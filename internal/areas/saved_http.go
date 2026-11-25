@@ -43,9 +43,9 @@ func (repo Repository) SavedHandler(resolve func(*http.Request) access.Identity)
 func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Identity) http.Handler {
 	slots := make(chan struct{}, 2)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+		// The budget runs from the end of the body: the upload is the client's time.
+		r, cancel := httpapi.ProcessingBudget(r, 3*time.Second)
 		defer cancel()
-		r = r.WithContext(ctx)
 		httpapi.Observe(r, httpapi.AreaRead)
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")

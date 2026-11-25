@@ -498,20 +498,30 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 }
 
 // stepBody runs during each body read before returning the next chunk.
+// pace runs before each new chunk; the rest of a chunk larger than the
+// caller's buffer is returned by the next reads without pacing.
 type stepBody struct {
 	chunks []string
 	during func()
+	pace   func()
+	rest   string
 }
 
 func (b *stepBody) Read(p []byte) (int, error) {
 	if b.during != nil {
 		b.during()
 	}
-	if len(b.chunks) == 0 {
-		return 0, io.EOF
+	if b.rest == "" {
+		if b.pace != nil {
+			b.pace()
+		}
+		if len(b.chunks) == 0 {
+			return 0, io.EOF
+		}
+		b.rest, b.chunks = b.chunks[0], b.chunks[1:]
 	}
-	n := copy(p, b.chunks[0])
-	b.chunks = b.chunks[1:]
+	n := copy(p, b.rest)
+	b.rest = b.rest[n:]
 	return n, nil
 }
 func (b *stepBody) Close() error { return nil }

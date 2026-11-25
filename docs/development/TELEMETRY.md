@@ -405,8 +405,33 @@ peer authorisation; an unrelated certificate cannot choose log correlation.
 Operation `renew` records a fresh decision taken through `access.Current` when a
 request's decision expired during its work: a client-paced upload, a lock wait or
 a slow write (a Java decision lives at most one second). Every copy of the
-principal shares the renewed decision, and one request renews at most four times.
+principal shares the renewed decision. Renewals have no count cap: each waits until
+250 ms (`renewalSpacing`) after the previous Java check, and the request's deadline
+bounds the total.
 Its stage is the `currentRelay` step reached (`relay_load`, `current_authority`,
 `relay_recheck`). Cause `inactive` means the relay, subject or session no longer
 matched, so the request is 401. Cause `dependency_unavailable` means Java could
 not answer, so the request is 503 and nothing is committed.
+
+Operation `upload` records one event per request body: how its upload phase ended,
+with `elapsed_ms` measured from the first body read. A body is bounded by progress,
+not by a fixed total: 2 s with no bytes, or an average below 128 KiB/s once those
+2 s have passed, is too slow. ApiGateway applies the same rule first.
+
+| stage | cause | response |
+| --- | --- | --- |
+| `body` | `completed` | the domain answers; processing gets `javaOperationLimit` (3 s) from now |
+| `body` | `too_slow` | 408 `UPLOAD_TIMEOUT`, sent by the edge; a later domain write is dropped |
+| `body` | `aborted` | the client or a hop ended the body early; the domain answers |
+| `admission` | `overloaded` | 429: all 32 per-edge upload slots are in use (`maxUploads`) |
+| `identity_rejoin` | `overloaded` | 429: no identity slot came free within 500 ms of the body's end |
+
+During the upload, a request holds an upload slot instead of an identity slot. A
+`domain/request` summary of 408 or 429 without a matching `upload` event did not
+come from these limits. A gateway 408 or 504 never reaches the edge, and a gateway
+504 `UPSTREAM_TIMEOUT` means the route's `maps.processing-timeout` ran out after the
+body ended (see CP-060). Domain handlers that read a body time their own work with
+`httpapi.ProcessingBudget`, which starts at the end of the body, so a domain 504 such as
+`AREA_TIMEOUT` is processing time, never upload time. An `upload body/aborted` event
+followed by `request_body_read deadline_exceeded` is the signature of a fixed timeout
+that still counts the upload.

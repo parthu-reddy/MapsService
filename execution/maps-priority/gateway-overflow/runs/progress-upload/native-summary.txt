@@ -1,0 +1,13 @@
+scripts/arearevisions/probe.py EXIT=0 49s evidence/P08/revision-runs/20261125T092813.987228Z
+scripts/areasaved/probe.py EXIT=1 33s evidence/P08/saved-runs/20261125T092902.855151Z
+scripts/implementation/probe_delivery.py EXIT=0 75s evidence/P05/delivery-runs/20261125T092935.711146Z
+scripts/routinggraph/probe.py EXIT=1 23s evidence/P09/graph-runs/20261125T093050.561707Z
+scripts/directions/probe.py EXIT=1 17s evidence/P09/directions-runs/20261125T093113.761186Z
+--- attempt 2 after symlinking the main checkout's .tools/pyosmium, tests/e2e/node_modules and evidence/P09/P09-W04 (attempt 1 failed on these missing worktree prerequisites)
+scripts/areasaved/probe.py attempt2 EXIT=1 40s evidence/P08/saved-runs/20261125T093213.100863Z
+scripts/routinggraph/probe.py attempt2 EXIT=0 42s evidence/P09/graph-runs/20261125T093252.628769Z
+scripts/directions/probe.py attempt2 EXIT=1 10s evidence/P09/directions-runs/20261125T093334.514523Z
+--- attempt 3 after also linking the historical receipts evidence/P02/cartographic-preview/20261019T122436.003801Z and evidence/P09/profile-runs/20261020T145246.047056Z (attempt 2 failed on them before testing)
+scripts/areasaved/probe.py attempt3 EXIT=1 38s evidence/P08/saved-runs/20261125T093402.515772Z
+scripts/directions/probe.py attempt3 EXIT=1 8s evidence/P09/directions-runs/20261125T093440.301746Z
+--- stopped: areasaved editor-browser attempt 3 needs evidence/P06/archive-runs/20261020T044240.680458Z, directions needs .tools/P09/profiles/20261020T145246.047056Z; each linked receipt names another untracked historical run of the main checkout. Evidence symlinks removed. Recorded as environment-blocked, not passed.

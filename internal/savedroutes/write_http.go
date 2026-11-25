@@ -1,7 +1,6 @@
 package savedroutes
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -117,8 +116,10 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			return
 		}
 		actor := resolve(r)
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		// The budget runs from the end of the body: the upload is the client's time.
+		r, cancel := httpapi.ProcessingBudget(r, 5*time.Second)
 		defer cancel()
+		ctx := r.Context()
 		active, err := store.authority.Active(ctx, actor)
 		if err != nil || !active {
 			failure(access.ErrUnauthenticated)

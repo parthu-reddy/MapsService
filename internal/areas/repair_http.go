@@ -20,9 +20,10 @@ import (
 // Product mounting still requires the shared Java/CSRF/origin/quota boundary.
 func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		// The budget runs from the end of the body: the upload is the client's time.
+		r, cancel := httpapi.ProcessingBudget(r, 5*time.Second)
 		defer cancel()
-		r = r.WithContext(ctx)
+		ctx := r.Context()
 		if r.Body == nil {
 			r.Body = http.NoBody
 		}

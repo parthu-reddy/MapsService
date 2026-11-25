@@ -90,6 +90,7 @@ from prevention that still depends on following the instructions.
 | [CP-057](#cp-057-check-a-cors-header-holds-one-value-after-every-hop) | CORS composition | Two hops can each add Access-Control-Allow-Origin. |
 | [CP-058](#cp-058-attribute-each-refusal-to-the-hop-that-sent-it-and-test-limits-at-every-hop) | Hop attribution | A refusal, or a log stage, can come from a different hop or step than it appears to. |
 | [CP-059](#cp-059-take-a-short-lived-authority-decision-after-client-paced-work) | Decision lifetime | A one-second identity decision expires during an upload, lock wait or slow write; renew it at the check, keep the error class. |
+| [CP-060](#cp-060-bound-a-client-paced-upload-by-progress-and-start-processing-budgets-after-it) | Upload and processing limits | A fixed total, or a gateway response timeout, counts the client's upload against the server's budget. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4497,3 +4498,50 @@ Added prevention rules:
   "renewed somewhere earlier in the function" passes when the wait sits inside the callee.
 - Predict a status from the real chain, not from reading one refusal path. Here source reading
   predicted 401, and the probe showed 404.
+
+## CP-060: Bound a client-paced upload by progress and start processing budgets after it
+
+**Fixed 2 s / 3 s totals, 25 November 2026** ([record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#upload-and-processing-limits-progress-based-25-november-2026)):
+area routes accept 10,000,000-byte bodies. However, the ApiGateway filter ended any upload after 2 s, and the edge
+gave the whole request 3 s, upload included. A valid 10 MB save needed about 40 Mbit/s. On the owned stack, a 6 MB
+create at 1 MB/s got 408 (or 499) at about 2.5 s, 2 of 2 times, with 0 commits.
+
+- Spring Cloud Gateway 4.1.4 `NettyRoutingFilter` applies the route `response-timeout` to the whole upstream
+  exchange, starting when it subscribes, so the time spent sending the body counts. A response timeout is
+  therefore also an upload limit. A negative value turns it off.
+- A cap on renewals per request (four) could never bind while the 3 s total did. A limit that another limit always
+  pre-empts is dead code that looks like a guard.
+- After both hops were fixed, the real chain still answered **504 `AREA_TIMEOUT` at 3.3 s**. Six body-reading
+  handlers took their own `context.WithTimeout(r.Context(), 2–5 s)` before reading the body:
+  - area saved, replace and repair;
+  - area publication;
+  - saved-route writes;
+  - the routing-graph transport.
+
+  Unit tests of the edge could not show this; only the 6 MB probe did. The new `upload` event attributed it at
+  once (`body/aborted` at 3.3 s, then `request_body_read deadline_exceeded`).
+- `time.AfterFunc` can fire before it returns. Storing its timer in a field that the callback reads is a race
+  unless the store holds the callback's lock. The first `-race` run caught it here.
+- A custom context must keep two behaviours:
+  - It must see a cancelled parent synchronously. `context.AfterFunc` runs on another goroutine, so a dropped
+    connection answered 400 instead of 499.
+  - It must report the parent's deadline. Existing area tests caught both, and only in the full suite.
+- A race guard is weakened by a later assertion that takes the same lock before the timer fires: the race
+  detector sees that as synchronization. The mutation of the timer store went green until the test also waited
+  on `Done` alone.
+
+Prevention rules:
+
+- Bound client-paced input by its progress (an idle gap and a minimum average rate), never by a total. Start the
+  server's processing budget when the input ends.
+- Apply the same rule at every hop. When the first hop turns off a library timeout, it must enforce the
+  replacement budget itself (`maps.processing-timeout`).
+- A slow client must not hold a scarce slot: identity admission or the upstream connection pool. Give uploads
+  their own cap, and take the scarce slot back after the body.
+- Give a hop-specific refusal its own diagnostic event, so it can be told apart from a downstream summary of the
+  same status.
+- Check every layer that owns a timer, not only the hops: list request-context timeouts taken before a body read
+  programmatically (`TestNoHandlerTimesItsUploadWithAFixedTimeout`), and use `httpapi.ProcessingBudget`.
+- Run the full suite of every package that consumes a changed context type before trusting the focused tests,
+  and re-run each mutation after any later change to the test it relies on.
+

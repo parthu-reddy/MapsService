@@ -56,6 +56,25 @@ Tested with IdentityService `60793156e9688972ea5815dd346cda313b8f36d0` and ApiGa
 `fc27ad5217b5beeb51817ec257f550120220e6f2`, with clean trees. Details are in the
 [residual 401 record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#residual-401s-renewal-at-every-currency-check-25-november-2026).
 
+## Maps uploads bounded by progress, route budgets after the body — 25 November 2026
+
+[ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4) now also carries
+`c7bc7f7082deca5a19162536564ada3af124a726` on `codex/maps-production-integration`, awaiting Java review.
+
+- `MapsGatewayFilter` no longer ends an upload after a fixed 2 s. A body gets 408 `UPLOAD_TIMEOUT` after 2 s with no
+  bytes, or when its average falls below 128 KiB/s once those 2 s have passed. The edge applies the same rule.
+- Concurrent uploads are capped by `gateway.maps.concurrent-uploads` (default 32, divided across `maximum-replicas`).
+  An upload over the cap gets 429.
+- Every Maps route sets `response-timeout` to -1, because Spring Cloud Gateway counts the upload against that timeout.
+  The route's former budget is now `maps.processing-timeout`. The filter starts it when the body ends and answers
+  504 `UPSTREAM_TIMEOUT` when it runs out.
+- The edge side needs no further Java change. Renewal now relies on the same credential being validated repeatedly in
+  one request, at most once per 250 ms after its previous decision expired, with no fixed count. The earlier "at most
+  five validations" statement above is superseded.
+
+Tested with IdentityService `60793156e9688972ea5815dd346cda313b8f36d0` and ApiGateway `c7bc7f7`, with clean trees.
+Details are in the [upload limits record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#upload-and-processing-limits-progress-based-25-november-2026).
+
 ## P05 scoped worker verified on review branches — 17 November 2026
 
 [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) at

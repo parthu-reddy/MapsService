@@ -352,11 +352,144 @@ whose transaction checks changed, the real-chain probes and the E2E. About 25 mi
 - A request that renews more than four times gets 503.
 - No original procedure closed.
 
+## Upload and processing limits: progress-based, 25 November 2026
+
+The previous section left three fixed limits:
+
+- ApiGateway ended every upload after 2 s;
+- the edge gave a whole request, upload included, `javaOperationLimit` = 3 s;
+- a request could renew its decision at most four times.
+
+Area routes accept 10,000,000-byte bodies, so a valid 10 MB save needed about 40 Mbit/s. The user chose the
+progress-based rule: refuse only after 2 s with no bytes, or below an average of 128 KiB/s; start processing budgets
+after the body; take identity slots after the upload, with a separate cap on concurrent uploads.
+
+**Real chain** (`harness/probe_progress_upload.py`, owned stack `maps-review-gwoverflow`, IdentityService `60793156`,
+clean trees). Each row is a valid area create padded with JSON whitespace:
+
+| Run | 6 MB unthrottled | 6 MB at 1 MB/s | 600 KB at 200 KB/s | 200 KB at 20 KB/s | Report SHA-256 |
+|---|---|---|---|---|---|
+| Before: ApiGateway `fc27ad5`, edge `6737b1789` | 200, 1 commit (2/2) | **408 / 499 at about 2.5 s, 0 commits (2/2)** | **408 at about 2.9 s, 0 (2/2)** | 408 / 499, 0 (2/2) | `15dca9c9…a58a` (`before-report.json`) |
+| Attempt 1: ApiGateway `c7bc7f7`, edge with upload rule only | 200, 1 (2/2) | **504 `AREA_TIMEOUT` at 3.8 s, 0 (2/2)** | 200, 1 (2/2) | 408 `UPLOAD_TIMEOUT`, 0 (2/2) | `6eb48a68…6e95` (`after-attempt1-report.json`) |
+| Attempt 2: plus domain processing budgets | 200, 1 (3/3) | 200, 1 (3/3) | 200, 1 (3/3) | 408, 0 (3/3) | `842234a6…db0e` (`after-attempt2-report.json`) |
+| **Final code** (edge `sha256:44866ace…`) | 200, 1 (3/3) | **200, 1 commit (3/3), about 5.8 s** | 200, 1 (3/3) | 408 `UPLOAD_TIMEOUT`, 0 (3/3) | `824e5c99…cce7` (`after-report.json`) |
+
+The trickle's client elapsed time (about 9.8 s) is curl finishing its own upload. The gateway refuses first: the edge
+has no event for those rows. In the before run, the 499 rows were the edge seeing the body cut by the gateway.
+
+**Attempt 1 found a third fixed limit.** The new `upload` event attributed the 504: `upload body/aborted` at 3.3 s,
+then `area_mutation request_body_read deadline_exceeded`. Six body-reading handlers took their own
+`context.WithTimeout(r.Context(), 2–5 s)` before reading the body:
+
+- areas saved, replace and repair;
+- areapublication;
+- savedroutes writes;
+- the routinggraph transport.
+
+An AST pass over every request-context timeout found them. Three other sites take the timeout after the read, or
+read no body, and are unchanged.
+
+**Change** (edge):
+
+- `internal/identity/java_upload.go`, `progressBody`:
+  - 2 s without bytes (`uploadIdle`) or an average below 128 KiB/s (`uploadFloor`) gives 408
+    `{"code":"UPLOAD_TIMEOUT"}`, claimed by the edge, so a later domain write is dropped.
+  - During the upload, a request holds one of 32 upload slots (`maxUploads`; 429 when they are full), not an
+    identity slot. At the end of the body it rejoins identity admission within 500 ms, or gets 429.
+- `httpapi.MovingDeadline` (`internal/platform/httpapi/deadline.go`) is the request deadline. `JavaAdapter.wrap` starts
+  `javaOperationLimit` at the end of the body. A body never read to its end is bounded by `uploadBackstop`
+  (the slowest valid 10 MB upload) plus 3 s.
+- `httpapi.ProcessingBudget` replaces the six domain timeouts. Each budget starts at the body's first read error
+  (io.EOF included) or Close, and from now for a bodyless request.
+- Renewal is spaced, not capped: each renewal waits until 250 ms (`renewalSpacing`) after the previous Java check. The
+  request deadline bounds the total.
+- A new diagnostic, `maps_identity operation=upload`, records `body/completed|too_slow|aborted`,
+  `admission/overloaded` and `identity_rejoin/overloaded` (TELEMETRY).
+
+**Change** (ApiGateway `c7bc7f7`, [PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4), not merged):
+
+- the same progress rule;
+- `gateway.maps.concurrent-uploads`, which gives 429;
+- every route sets `response-timeout: -1`, because Spring Cloud Gateway 4.1.4 counts the upload against it;
+- the route's budget moves to `maps.processing-timeout`, started at the end of the body (504 `UPSTREAM_TIMEOUT`).
+
+**Defects found by the gates, and fixed:**
+
+- First full `-race` run: `requestDeadline` stored its timer after `time.AfterFunc` could already fire.
+- Second full run, after moving the deadline to `httpapi`:
+  - a dropped connection answered 400, not 499, because the parent's cancellation reached the deadline only through
+    `context.AfterFunc`'s goroutine;
+  - `Deadline()` hid the parent's deadline.
+  - Existing area tests caught both (`TestAreaBodyReadFailuresAreNotLabelledAsTheWrite`,
+    `TestSavedTransportBoundsConcurrentPrivateWorkAndRetainsParentDeadline`, `TestPublicationBodyReadFailureIsNotLabelledAsTheWrite`).
+  - Both runs are kept (`go-test-race-attempt1.log`; the second run's failures are in this section).
+- The timer-store mutation went green after the deadline test gained a `Deadline()` assertion, because that assertion
+  takes the same lock before the timer fires. A `Done`-only case restored the guard.
+
+**Seen to fail** (`harness/mutate_progress_upload.py`, `runs/progress-upload/mutations.jsonl`, `bb6bc8fa…7d4f`). All 16
+went red and were restored by SHA-256:
+
+| Mutation | What it reintroduces | Caught by |
+|---|---|---|
+| E1 | the upload keeps its identity slot | `TestJavaUploadIsBoundedByProgressNotByATotal` |
+| E2 | processing timed from the request start | `TestJavaUploadIsBoundedByProgressNotByATotal` |
+| E3 | no upload floor | `TestJavaUploadIsBoundedByProgressNotByATotal` |
+| E4 | the old 4-renewal cap, exactly | `TestJavaRenewalIsSpacedNotCapped` |
+| E5 | a domain write after the edge refusal | `TestJavaUploadIsBoundedByProgressNotByATotal` |
+| E6 | no `upload` event | the upload event assertions |
+| E7 | unlocked timer store | `-race` |
+| E8 | a domain fixed timeout | `TestNoHandlerTimesItsUploadWithAFixedTimeout` |
+| E9 | the budget timed from the request start | `TestProcessingBudgetRunsFromTheEndOfTheBody` |
+| E10 | parent cancellation seen only asynchronously | `TestMovingDeadlineStartsOnce`, area body-read test |
+| E11 | the parent deadline hidden | `TestMovingDeadlineStartsOnce`, saved transport test |
+| G1–G5 | the gateway's fixed 2 s, no floor, budget from the start, no upload cap, response-timeout 3000 | gateway tests |
+
+Earlier attempts are kept:
+
+- `mutations-attempt1.jsonl`: the first E4 was not faithful and stayed green;
+- `mutations-attempt2.jsonl`: E1–E9 and G1–G5, before the deadline fixes;
+- `mutations-attempt3.jsonl`: E7 stayed green, as described above.
+
+**Gates on the final code:**
+
+- `go test -race -count=1 -p 4 ./...`: 81 of 81 ok (`go-test-race.log`, `ded831b4…fcae`).
+- `go vet ./...` and `go vet -tags integration ./...` passed.
+- `make contracts-test` and `make contracts-check` passed.
+- ApiGateway `mvn -o test`: 147/147.
+- On the owned stack with the final edge:
+  - the body-admission E2E passed 34/34 (`e2e-report.json`, `ed8fe070…ae84`);
+  - `probe_residual_401.py`: control 200, lockwait 200, outage 503, each 3/3 (`3df8daba…3e14`);
+  - `probe_decision_lifetime.py`: fast and slow both 200, 3/3 (`5382e5d3…5f48`).
+  - Each probe was also run on attempt 2, with the same results (the `*-attempt1.json` files).
+- `harness/stack.py down` left 0 containers and volumes, and the extra edge image tags were removed.
+- **Native suites** (`native-summary.txt`):
+  - area revisions (`evidence/P08/revision-runs/20261125T092813.987228Z`), delivery
+    (`evidence/P05/delivery-runs/20261125T092935.711146Z`) and routing graph
+    (`evidence/P09/graph-runs/20261125T093252.628769Z`) passed. The routing graph needed a second attempt after linking
+    the main checkout's `.tools/pyosmium`.
+  - **Area saved: not passed.** Its Go native tests passed (`TestNativeAreas`, `TestNativeAreaGeometry`), but the
+    browser stage could not start in this worktree.
+  - **Directions: not run to a test.**
+  - Both suites read chains of untracked historical receipts from the main checkout (`evidence/P02`, `P06`, `P09`,
+    `.tools/P09/profiles`). Linking one exposed the next, so I stopped after three attempts and removed the links.
+  - Saved-route writes stay covered by the `savedroutes` unit tests and the E2E saved-route cases.
+  - These two suites are environment-blocked, not passed.
+
+**Remaining.**
+
+- The area-saved browser stage and the directions suite need a run from a checkout with the historical receipts.
+- The upload cap and floor are per edge and per gateway replica. They are not measured under real client mixes.
+- No original procedure closed.
+
 ## Counts
 
 No original procedure closed. Counts are unchanged.
 
 ## Applicable pitfalls
+
+- CP-060 (new): bound a client-paced upload by progress, start processing budgets after it at every layer that owns a
+  timer (hops and domain handlers), keep a custom context's parent semantics, and re-run a mutation after any change to
+  its test.
 
 - CP-059 (recurrence, entry updated): renew a short decision where currency is checked and keep its error class; renew
   after the last wait that precedes a policy check; predict a status from the real chain (source predicted 401, the probe

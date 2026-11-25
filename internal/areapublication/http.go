@@ -26,9 +26,10 @@ func Handler(s Service, resolve func(*http.Request) access.Identity) http.Handle
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		// The budget runs from the end of the body: the upload is the client's time.
+		r, cancel := httpapi.ProcessingBudget(r, 5*time.Second)
 		defer cancel()
-		r = r.WithContext(ctx)
+		ctx := r.Context()
 		started := time.Now()
 		parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/v1/areas/"), "/")
 		if !strings.HasPrefix(r.URL.Path, "/api/v1/areas/") || len(parts) != 2 || !resourceID.MatchString(parts[0]) || !(parts[1] == "publication" || parts[1] == "publish" || parts[1] == "withdraw") {

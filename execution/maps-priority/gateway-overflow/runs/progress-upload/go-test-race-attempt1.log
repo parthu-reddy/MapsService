@@ -1,0 +1,123 @@
+?   	mapsservice.local/maps/cmd/maps-assets	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-backup-object	2.404s
+?   	mapsservice.local/maps/cmd/maps-basemap-prepare	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-build-plan	2.376s
+?   	mapsservice.local/maps/cmd/maps-build-watch	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-country-preview	1.527s
+ok  	mapsservice.local/maps/cmd/maps-country-search-proof	1.922s
+ok  	mapsservice.local/maps/cmd/maps-db	1.708s
+?   	mapsservice.local/maps/cmd/maps-discovery	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-edge	1.551s
+ok  	mapsservice.local/maps/cmd/maps-engine-build	1.599s
+ok  	mapsservice.local/maps/cmd/maps-graph	1.784s
+ok  	mapsservice.local/maps/cmd/maps-ingest	1.669s
+ok  	mapsservice.local/maps/cmd/maps-jobs	1.644s
+?   	mapsservice.local/maps/cmd/maps-local-search-check	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-national-routing	1.579s
+ok  	mapsservice.local/maps/cmd/maps-national-search	1.506s
+ok  	mapsservice.local/maps/cmd/maps-national-tiles	1.546s
+ok  	mapsservice.local/maps/cmd/maps-osm-prepare	1.617s
+ok  	mapsservice.local/maps/cmd/maps-osm-stage	1.506s
+ok  	mapsservice.local/maps/cmd/maps-osm-stream	1.424s
+ok  	mapsservice.local/maps/cmd/maps-postal-geometry	2.585s
+ok  	mapsservice.local/maps/cmd/maps-postal-graph	2.502s
+ok  	mapsservice.local/maps/cmd/maps-postal-import	1.748s
+ok  	mapsservice.local/maps/cmd/maps-postal-source	1.431s
+?   	mapsservice.local/maps/cmd/maps-probe	[no test files]
+?   	mapsservice.local/maps/cmd/maps-public	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-quality	1.671s
+?   	mapsservice.local/maps/cmd/maps-relay-keys	[no test files]
+?   	mapsservice.local/maps/cmd/maps-release	[no test files]
+?   	mapsservice.local/maps/cmd/maps-routing	[no test files]
+?   	mapsservice.local/maps/cmd/maps-search-index	[no test files]
+?   	mapsservice.local/maps/cmd/maps-spatial	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-terrain-tile	2.969s
+?   	mapsservice.local/maps/cmd/maps-work-dashboard	[no test files]
+ok  	mapsservice.local/maps/internal/access	5.264s
+--- FAIL: TestPublicationBodyReadFailureIsNotLabelledAsTheWrite (0.00s)
+    http_test.go:103: publish: status 400 diagnostics [], want 499 and one area_mutation/request_body_read/context_canceled
+FAIL
+FAIL	mapsservice.local/maps/internal/areapublication	1.064s
+--- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite (0.02s)
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_connection_dropped (0.00s)
+        body_read_http_test.go:111: status 400 diagnostics [], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_connection_dropped (0.00s)
+        body_read_http_test.go:111: status 400 diagnostics [], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_connection_dropped (0.00s)
+        body_read_http_test.go:111: status 400 diagnostics [], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_connection_dropped (0.00s)
+        body_read_http_test.go:111: status 400 diagnostics [], want 499 and one request_body_read/context_canceled
+{"time":"2026-11-25T14:43:21.743307+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_validation","stage":"validation_configuration","error_kind":"dependency_unavailable","sqlstate":"","context_state":"active","request_id":"","trace_id":"","duration_seconds":0.000956375}
+{"time":"2026-11-25T14:43:33.604301+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_read","stage":"area_revision_read","error_kind":"dependency_error","sqlstate":"","context_state":"active","request_id":"","trace_id":"","duration_seconds":0.000033584}
+--- FAIL: TestSavedTransportBoundsConcurrentPrivateWorkAndRetainsParentDeadline (0.00s)
+    saved_http_test.go:294: missing bounded operation deadline: -1ns
+    saved_http_test.go:294: missing bounded operation deadline: -1ns
+    saved_http_test.go:322: earlier caller deadline lost: -1ns
+FAIL
+FAIL	mapsservice.local/maps/internal/areas	54.827s
+ok  	mapsservice.local/maps/internal/backupobject	1.861s
+ok  	mapsservice.local/maps/internal/buildplan	1.398s
+ok  	mapsservice.local/maps/internal/buildwatch	1.527s
+ok  	mapsservice.local/maps/internal/canary	1.443s
+ok  	mapsservice.local/maps/internal/catalogue	1.549s
+ok  	mapsservice.local/maps/internal/countrymap	3.618s
+ok  	mapsservice.local/maps/internal/countryrouting	1.519s
+ok  	mapsservice.local/maps/internal/countrysearch	1.629s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/discovery	1.580s
+ok  	mapsservice.local/maps/internal/edge	1.837s
+ok  	mapsservice.local/maps/internal/enginejobs	3.286s
+ok  	mapsservice.local/maps/internal/freshness	1.570s
+ok  	mapsservice.local/maps/internal/graphupgrade	1.667s
+ok  	mapsservice.local/maps/internal/identity	44.123s
+ok  	mapsservice.local/maps/internal/ingestion	34.236s
+ok  	mapsservice.local/maps/internal/inspection	1.693s
+ok  	mapsservice.local/maps/internal/jobs	5.841s
+ok  	mapsservice.local/maps/internal/mapadmission	1.845s
+ok  	mapsservice.local/maps/internal/mapassets	2.976s
+ok  	mapsservice.local/maps/internal/metadata	1.936s
+ok  	mapsservice.local/maps/internal/nationaltiles	2.166s
+ok  	mapsservice.local/maps/internal/nativelease	3.547s
+?   	mapsservice.local/maps/internal/nativeosm/pb	[no test files]
+?   	mapsservice.local/maps/internal/nativevalhalla/enginepb	[no test files]
+ok  	mapsservice.local/maps/internal/osmstaging	1.575s
+ok  	mapsservice.local/maps/internal/placeindex	1.666s
+ok  	mapsservice.local/maps/internal/platform/database	1.695s
+ok  	mapsservice.local/maps/internal/platform/httpapi	4.519s
+ok  	mapsservice.local/maps/internal/platform/readiness	1.982s
+?   	mapsservice.local/maps/internal/platform/runtimefile	[no test files]
+ok  	mapsservice.local/maps/internal/platform/server	1.611s
+ok  	mapsservice.local/maps/internal/postal	1.693s
+ok  	mapsservice.local/maps/internal/postaldirectory	1.489s
+ok  	mapsservice.local/maps/internal/postalgeometry	1.498s
+ok  	mapsservice.local/maps/internal/postalgraph	1.500s
+ok  	mapsservice.local/maps/internal/privateareas	1.542s
+ok  	mapsservice.local/maps/internal/privaterouting	1.639s
+ok  	mapsservice.local/maps/internal/publicmaps	1.542s
+ok  	mapsservice.local/maps/internal/publicspatial	1.597s
+ok  	mapsservice.local/maps/internal/quality	1.600s
+ok  	mapsservice.local/maps/internal/recoveryfence	1.530s
+ok  	mapsservice.local/maps/internal/regionalmap	1.670s
+ok  	mapsservice.local/maps/internal/relations	1.938s
+ok  	mapsservice.local/maps/internal/releasegraph	3.175s
+ok  	mapsservice.local/maps/internal/releasepool	13.498s
+?   	mapsservice.local/maps/internal/releasepostal	[no test files]
+ok  	mapsservice.local/maps/internal/releases	2.517s
+?   	mapsservice.local/maps/internal/releasesearch	[no test files]
+ok  	mapsservice.local/maps/internal/releasestartup	3.027s
+?   	mapsservice.local/maps/internal/releasetiles	[no test files]
+ok  	mapsservice.local/maps/internal/roadnative	1.750s
+ok  	mapsservice.local/maps/internal/roads	4.265s
+ok  	mapsservice.local/maps/internal/routeinspection	1.962s
+ok  	mapsservice.local/maps/internal/routing	1.704s
+ok  	mapsservice.local/maps/internal/routinganalysis	1.912s
+ok  	mapsservice.local/maps/internal/routingcontrols	1.825s
+ok  	mapsservice.local/maps/internal/routinggraph	7.092s
+ok  	mapsservice.local/maps/internal/savedroutes	1.933s
+ok  	mapsservice.local/maps/internal/searchindex	1.894s
+?   	mapsservice.local/maps/internal/spatial	[no test files]
+ok  	mapsservice.local/maps/internal/terrain	4.133s
+ok  	mapsservice.local/maps/internal/workdashboard	4.498s
+?   	mapsservice.local/maps/scripts/national/queueprobe	[no test files]
+ok  	mapsservice.local/maps/scripts/national/sourceincidence	1.539s
+FAIL

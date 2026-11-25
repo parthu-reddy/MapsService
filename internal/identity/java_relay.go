@@ -83,6 +83,7 @@ type JavaAdapter struct {
 	intentCookieName, logoutCookieName string
 	now                                func() time.Time
 	admitted                           chan struct{}
+	uploads                            chan struct{}
 }
 
 func LoadJavaConfig(path string) (JavaAdapterConfig, error) {
@@ -211,7 +212,7 @@ func newJavaAdapter(c JavaAdapterConfig, client *JavaClient, store RelayStore) *
 	suffix := sha256.Sum256([]byte(c.BasePath))
 	name := hex.EncodeToString(suffix[:4])
 	return &JavaAdapter{config: c, client: client, store: store, cookieName: "__Host-maps-" + name,
-		loginCookieName: "__Host-maps-login-" + name, intentCookieName: "__Host-maps-signout-" + name, logoutCookieName: "__Host-maps-logout-" + name, now: time.Now, admitted: make(chan struct{}, 64)}
+		loginCookieName: "__Host-maps-login-" + name, intentCookieName: "__Host-maps-signout-" + name, logoutCookieName: "__Host-maps-logout-" + name, now: time.Now, admitted: make(chan struct{}, 64), uploads: make(chan struct{}, maxUploads)}
 }
 func (a *JavaAdapter) Close() {
 	a.client.Close()
@@ -334,21 +335,34 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		}
 		select {
 		case a.admitted <- struct{}{}:
-			defer func() { <-a.admitted }()
 		default:
 			a.fail(w, ErrIdentityOverload)
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), javaOperationLimit)
-		defer cancel()
-		// Only requests with a body need an upload deadline. Setting a
-		// connection read deadline on a bodyless request can interrupt the
-		// server's disconnect watcher on a reused HTTP/1 connection.
-		if r.Body != nil && r.Body != http.NoBody {
-			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
+		slot := &identitySlot{admitted: a.admitted, held: true}
+		defer slot.release()
+		// A bodyless request has javaOperationLimit from now. A request with a
+		// body has it from the end of its upload, which progressBody bounds by
+		// progress (uploadIdle, uploadFloor); uploadBackstop bounds a body never
+		// read to its end. Only requests with a body get a read deadline: one on a
+		// bodyless request can interrupt the server's disconnect watcher on a
+		// reused HTTP/1 connection.
+		upload := r.Body != nil && r.Body != http.NoBody
+		first := javaOperationLimit
+		if upload {
+			first = uploadBackstop + javaOperationLimit
 		}
+		deadline, cancel := httpapi.NewMovingDeadline(r.Context(), first)
+		defer cancel()
 		state := &javaRequestState{}
-		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, state))
+		r = r.WithContext(context.WithValue(deadline, javaRequestKey{}, state))
+		if upload {
+			body := &progressBody{ReadCloser: r.Body, adapter: a, response: observed, control: http.NewResponseController(w),
+				deadline: deadline, slot: slot, ctx: r.Context()}
+			_ = body.control.SetReadDeadline(time.Now().Add(uploadIdle))
+			defer body.abandon()
+			r.Body = body
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -1202,7 +1216,18 @@ func (a *JavaAdapter) reconcile(ctx context.Context) {
 
 type javaResponse struct {
 	http.ResponseWriter
-	status int
+	status  int
+	claimed bool
+}
+
+// claim lets the edge answer for the domain (an upload it refused). It applies
+// only before the domain wrote a status; the domain's later writes are dropped.
+func (w *javaResponse) claim(write func(http.ResponseWriter)) {
+	if w.status != 0 || w.claimed {
+		return
+	}
+	write(w)
+	w.claimed = true
 }
 
 func (w *javaResponse) Unwrap() http.ResponseWriter { return w.ResponseWriter }
@@ -1217,6 +1242,9 @@ func (w *javaResponse) WriteHeader(status int) {
 	}
 }
 func (w *javaResponse) Write(data []byte) (int, error) {
+	if w.claimed {
+		return len(data), nil
+	}
 	if w.status == 0 {
 		w.WriteHeader(200)
 	}

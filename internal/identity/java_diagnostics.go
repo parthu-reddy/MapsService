@@ -56,17 +56,17 @@ func javaCause(err error) string {
 func javaDiagnostic(ctx context.Context, operation, stage, cause string, started time.Time) {
 	ctx = javaContext(ctx)
 	switch operation {
-	case "otp", "session", "validate", "refresh", "logout", "resolve", "renew", "delegate", "reconcile", "domain":
+	case "otp", "session", "validate", "refresh", "logout", "resolve", "renew", "delegate", "reconcile", "domain", "upload":
 	default:
 		operation = "unknown"
 	}
 	switch stage {
-	case "request", "admission", "transport", "decode", "response", "upstream_call", "cookie", "relay_load", "current_authority", "relay_recheck", "actor_admission", "pending_select", "reconcile_logout", "relay_confirm", "quarantine":
+	case "request", "admission", "transport", "decode", "response", "upstream_call", "cookie", "relay_load", "current_authority", "relay_recheck", "actor_admission", "pending_select", "reconcile_logout", "relay_confirm", "quarantine", "body", "identity_rejoin":
 	default:
 		stage = "unknown"
 	}
 	switch cause {
-	case "completed", "cancelled", "deadline_exceeded", "overloaded", "inactive", "conflict", "choice_unavailable", "dependency_unavailable", "refused", "invalid_envelope", "invalid_pending_state":
+	case "completed", "cancelled", "deadline_exceeded", "overloaded", "inactive", "conflict", "choice_unavailable", "dependency_unavailable", "refused", "invalid_envelope", "invalid_pending_state", "too_slow", "aborted":
 	default:
 		cause = "dependency_unavailable"
 	}

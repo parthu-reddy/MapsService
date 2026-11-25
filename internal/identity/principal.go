@@ -21,17 +21,18 @@ type Principal struct {
 	renewal *renewal
 }
 
-// maxRenewals bounds the Java checks one decision can add. A request is itself
-// bounded by javaOperationLimit, so only a looping caller reaches it; that is a
-// Maps fault, not an ended session, so it is ErrUnavailable rather than 401.
-const maxRenewals = 4
+// renewalSpacing is the least time between two Java checks for one decision.
+// A renewal happens only once the previous decision expired (about 750 ms), so
+// a normal request never waits; a decision Java returns already near expiry
+// cannot make a caller loop on Java. The request deadline bounds the total.
+const renewalSpacing = 250 * time.Millisecond
 
 type renewal struct {
 	adapter            *JavaAdapter
 	relayID, sessionID string
 	mu                 sync.Mutex
 	current            Principal
-	count              int
+	checked            time.Time
 }
 
 func (p Principal) Authority() (string, string, bool, time.Time) {
@@ -53,7 +54,7 @@ func (a *JavaAdapter) renewable(p Principal, relayID, sessionID string) Principa
 	if p.subject == "" {
 		return p
 	}
-	p.renewal = &renewal{adapter: a, relayID: relayID, sessionID: sessionID}
+	p.renewal = &renewal{adapter: a, relayID: relayID, sessionID: sessionID, checked: a.now()}
 	p.renewal.current = p
 	return p
 }
@@ -74,10 +75,16 @@ func (p Principal) Renew(ctx context.Context) (access.Identity, error) {
 	if a.now().Before(r.current.expires) {
 		return r.current, nil
 	}
-	if r.count >= maxRenewals {
-		return nil, access.ErrUnavailable
+	if wait := renewalSpacing - a.now().Sub(r.checked); wait > 0 {
+		pause := time.NewTimer(wait)
+		select {
+		case <-pause.C:
+		case <-ctx.Done():
+			pause.Stop()
+			return nil, access.ErrUnavailable
+		}
 	}
-	r.count++
+	r.checked = a.now()
 	started, stage := time.Now(), "relay_load"
 	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
 	defer cancel()

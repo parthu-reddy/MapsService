@@ -59,8 +59,10 @@ func NativeTransport(pool *Pool) http.Handler {
 			fail(429, "ANALYSIS_BUSY")
 			return
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		// The budget runs from the end of the body: the upload is the client's time.
+		r, cancel := httpapi.ProcessingBudget(r, 2*time.Second)
 		defer cancel()
+		ctx := r.Context()
 		stage = "request_body"
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if err != nil {
