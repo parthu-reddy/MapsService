@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-11-13T04:48:43.635769+00:00",
+  "updated_at_utc": "2026-11-25T13:53:25.472946+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -44025,10 +44025,16 @@
       "run_id": "20261101T073038.306428Z"
     },
     "XC-T011": {
-      "status": "passed",
-      "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
-      "evidence_path": "evidence/P15/scenarios/XC-T011/manifest.json",
-      "run_id": "20261101T073038.306428Z"
+      "status": "deferred_by_existing_scope",
+      "scope": "user_scoped_unsupported_compressed_request_bodies",
+      "reason": "Direct user decision 25 November 2026: Maps does not support compressed request bodies at any layer. ApiGateway refuses any Content-Encoding with 415 REQUEST_ENCODING_REFUSED (pinned by ApiGateway 33ef230), and the Go edge decoder was removed, so every Maps body handler now refuses any Content-Encoding with 415 UNSUPPORTED_MEDIA_TYPE before reading a byte. The original procedure prepares a compressed body that expands past the limit and expects 413 PAYLOAD_TOO_LARGE, which no longer has a product path. The 1 November local-scope pass (historical_receipt) described the removed decoder. Keep the complete original scenario unfinished; it is not passed on a narrowed reading. The safety property it guarded (no unbounded expansion, no identity/SQL work, no persisted change) is now enforced by refusal and covered by internal/areas/compressed_native_integration_test.go.",
+      "decision_path": "execution/maps-priority/next-java-combined-runtime/DECISIONS.md",
+      "historical_execution": {
+        "status": "passed",
+        "scope": "Complete original procedure within the explicitly permitted owned local Maps/native/browser scope; not Java integration, source/India admission, final rated/deployed or production acceptance.",
+        "evidence_path": "evidence/P15/scenarios/XC-T011/manifest.json",
+        "run_id": "20261101T073038.306428Z"
+      }
     },
     "P14-T003": {
       "status": "passed",
@@ -44569,6 +44575,42 @@
       "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition.",
       "evidence_path": "evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json",
       "run_id": "20261117T155701.848447Z"
+    },
+    "P05-T022": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+      "evidence_path": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+      "run_id": "20261125T112850Z"
+    },
+    "P10-T023": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+      "evidence_path": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+      "run_id": "20261125T112850Z"
+    },
+    "P15-T003": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+      "evidence_path": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+      "run_id": "20261125T112850Z"
+    },
+    "XC-T010": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+      "evidence_path": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+      "run_id": "20261125T112850Z"
+    },
+    "XC-T013": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+      "evidence_path": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+      "run_id": "20261125T112850Z"
+    },
+    "P05-T028": {
+      "status": "deferred_by_existing_scope",
+      "scope": "user_scoped_unsupported_compressed_request_bodies",
+      "reason": "Direct user decision 25 November 2026: Maps public ingress does not support compressed request bodies; ApiGateway's 415 REQUEST_ENCODING_REFUSED is the contract (pinned by ApiGateway 33ef230). The original procedure's compressed L-1/L/L+1 variant and its 413 expectation therefore have no supported product path. The uncompressed matrix meets the procedure. Keep the complete original scenario unfinished; it is not passed on a narrowed reading.",
+      "decision_path": "execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md"
     }
   },
   "external_gates": {
@@ -46764,7 +46806,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Batch maps-p05-p03-nine closed nine originals (P05-T005..T009, P05-T013, P05-T027, P03-T008, P03-T010). Choose the next dependency-ready original batch from REMAINING.json.",
+  "next_safe_action": "Batch next-java-combined-runtime closed P05-T022, P10-T023, P15-T003, XC-T010 and XC-T013. P05-T028 and XC-T011 are user-scoped (compressed request bodies unsupported). P15-T007 and P13-T025/T028 stay blocked. Choose the next dependency-ready original batch from REMAINING.json.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -48008,7 +48050,7 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p05-p03-nine/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/next-java-combined-runtime/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -48073,5 +48115,20 @@
       "remaining": 45
     },
     "open": []
+  },
+  "current_maps_next_java_combined_runtime": {
+    "status": "unfinished",
+    "checkpoint": "execution/maps-priority/next-java-combined-runtime/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 466,
+      "new_passed": 127,
+      "remaining": 41
+    },
+    "open": [
+      "P05-T028",
+      "P15-T007",
+      "P13-T025",
+      "P13-T028"
+    ]
   }
 }

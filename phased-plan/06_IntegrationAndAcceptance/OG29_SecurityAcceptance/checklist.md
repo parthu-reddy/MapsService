@@ -1,6 +1,6 @@
 # OG29 — Implementation checklist
 
-**Current remaining work — reconciled 26 October 2026:** Scoped local input-security/body-admission procedures P15-T006/XC-T011 pass; final threat/dependency/Java/deployment acceptance still follows P12-W06 and remains open.
+**Current remaining work — reconciled 26 October 2026:** Scoped local input-security procedure P15-T006 passes (XC-T011 became user-scoped on 25 November 2026); final threat/dependency/Java/deployment acceptance still follows P12-W06 and remains open.
 
 Checked entries describe only the work and proof scope explicitly stated. Original unchecked scenario rows still require their complete variants. The [entry-by-entry reconciliation](../../../evidence/planning/checklist-reconciliation/20261026T171641.420963Z/decisions.json) retains every prior unchecked entry and its decision; historical scope notes link to the original acceptance gates that remain open.
 
@@ -8,7 +8,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 **State:** in progress; two original local procedures pass, with final system security acceptance open.
 
 - [x] Read the current folder, contracts, tracker and available completed-predecessor lessons.
-- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Scoped local input-security/body-admission procedures P15-T006/XC-T011 pass; final threat/dependency/Java/deployment acceptance still follows P12-W06 and remains open.
+- [ ] Before implementation, resolve the exact original contract/source/permission/environment prerequisites and owned fixtures. Scoped local input-security procedure P15-T006 passes (XC-T011 became user-scoped on 25 November 2026); final threat/dependency/Java/deployment acceptance still follows P12-W06 and remains open.
 
 ## Work packages
 
@@ -27,7 +27,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T008` — Telemetry secrets and location retention audit; execute all variants.
 - [ ] `P15-T024` — Independent client hosting and machine credential lifecycle; execute all variants.
 - [x] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.
-- [x] `XC-T011` — Compressed request crosses uncompressed limit; execute all variants.
+- [ ] `XC-T011` — Compressed request crosses uncompressed limit; execute all variants. **User-scoped, 25 November 2026:** compressed request bodies are unsupported, the edge decoder was removed and every body handler refuses any `Content-Encoding` with 415, so the expected 413 has no product path. The 1 November local pass is historical; see the [decision](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md#xc-t011-and-the-edge-decoder--25-november-2026).
 - [x] `XC-T013` — Reverse proxy host and forwarded header poisoning; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `XC-T021` — Queued job outlives the editor grant; execute all variants.
 - [x] `XC-T022` — Malicious custom data across every representation; execute all variants.

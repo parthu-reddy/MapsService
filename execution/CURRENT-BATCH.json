@@ -170,7 +170,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
-          "sha256": "d6ce5e0185b00b8cd3b4230c3a44faf492629c99f8e1f64d70f53eaf1bd5aa6e"
+          "sha256": "8d8864d2725c3c0f9a441dcb527f72a016879f28bbce65837552a0ca7a99938b"
         }
       ]
     },
@@ -362,7 +362,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
-          "sha256": "f7639ad411f7bb5a5121e43301dab521921e545fa67e8656b39c0427078dcef7"
+          "sha256": "4addf7647180416f0c1dfec77416cfaf025f358e98d9b1b6ef54080331759a47"
         }
       ]
     },
@@ -552,7 +552,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
-          "sha256": "45db86d6540bb2c81624f2312936e8fc4c26b765ac3dd2d63c6f6f6eb16aad6e"
+          "sha256": "19e480239f35bfc760f0c69c44169298e714c503d25878739686f4898c238b7e"
         }
       ]
     },
@@ -1004,7 +1004,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
-          "sha256": "7c48aa8d050eda3f361beaf820f43ef95dbff58704b1273ee07e588ac6398506"
+          "sha256": "419fa6c91f524acf4c047e5a12560d566e012e53332ab9331ba7e80befe1b4d0"
         }
       ]
     },
@@ -1558,7 +1558,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
-          "sha256": "624cb63ee99e4d296ef9241f983e9b75755d4853097cb29664c4cf46443a9b41"
+          "sha256": "28bbc3e89af3fe710cba6f528f445664d499b1987657bbd939edc7195d3a5b1b"
         }
       ]
     }

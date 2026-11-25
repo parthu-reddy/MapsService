@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"bytes"
-	"compress/gzip"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,16 +11,6 @@ import (
 	"time"
 )
 
-func zipped(t *testing.T, b []byte) []byte {
-	t.Helper()
-	var out bytes.Buffer
-	w := gzip.NewWriter(&out)
-	_, _ = w.Write(b)
-	if w.Close() != nil {
-		t.Fatal("gzip fixture")
-	}
-	return out.Bytes()
-}
 func TestControlsStreamingBodyBoundaries(t *testing.T) {
 	// The larger envelope reuses the same strict grammar and inclusive byte
 	// bound; exact decimal tokens inside record strings are left untouched.
@@ -41,78 +30,68 @@ func TestControlsStreamingBodyBoundaries(t *testing.T) {
 			t.Fatal("object byte boundary", n, w.Code)
 		}
 	}
-	// Hold expanded content constant while varying the complete valid compressed
-	// representation, including its optional header, across its own byte limit.
-	for _, n := range []int{63, 64, 65} {
-		var b bytes.Buffer
-		gz := gzip.NewWriter(&b)
-		gz.Header.Extra = make([]byte, n-len(zipped(t, []byte("x")))-2)
-		_, _ = gz.Write([]byte("x"))
-		_ = gz.Close()
-		if b.Len() != n {
-			t.Fatal("compressed wire oracle")
-		}
-		r := httptest.NewRequest("POST", "https://maps.test/", bytes.NewReader(b.Bytes()))
-		r.ContentLength = -1
-		r.Header.Set("Content-Encoding", "gzip")
-		w := httptest.NewRecorder()
-		if ok := BoundBody(w, r, 64, 128); ok != (n <= 64) || n > 64 && w.Code != 413 {
-			t.Fatal("compressed wire boundary")
-		}
-	}
-	for _, compressed := range []bool{false, true} {
+	// The wire limit is inclusive and enforced for declared and streamed
+	// lengths; an accepted body is passed on whole and unchanged.
+	for _, declared := range []bool{true, false} {
 		for _, n := range []int{63, 64, 65} {
-			t.Run(strconv.FormatBool(compressed)+"-"+strconv.Itoa(n), func(t *testing.T) {
-				data := []byte(strings.Repeat("x", n))
-				wire := data
-				if compressed {
-					wire = zipped(t, data)
-				}
-				r := httptest.NewRequest("POST", "https://maps.test/", bytes.NewReader(wire))
-				r.ContentLength = -1
-				if compressed {
-					r.Header.Set("Content-Encoding", "gzip")
+			t.Run("plain-"+strconv.FormatBool(declared)+"-"+strconv.Itoa(n), func(t *testing.T) {
+				data := []byte(strings.Repeat("a", n))
+				r := httptest.NewRequest("POST", "https://maps.test/", bytes.NewReader(data))
+				if !declared {
+					r.ContentLength = -1
 				}
 				w := httptest.NewRecorder()
-				ok := BoundBody(w, r, 128, 64)
+				ok := BoundBody(w, r, 64)
 				if n > 64 {
-					if ok || w.Code != 413 {
-						t.Fatal("expanded excess accepted")
+					if ok || w.Code != 413 || !strings.Contains(w.Body.String(), "PAYLOAD_TOO_LARGE") {
+						t.Fatal("excess accepted", w.Code)
 					}
 					return
 				}
-				if !ok {
-					t.Fatal("inclusive body rejected")
-				}
 				got, _ := io.ReadAll(r.Body)
-				if !bytes.Equal(data, got) {
-					t.Fatal("body truncated or changed")
+				if !ok || !bytes.Equal(data, got) {
+					t.Fatal("inclusive body rejected, truncated or changed")
 				}
 			})
 		}
 	}
-	for _, n := range []int{63, 64, 65} {
-		r := httptest.NewRequest("POST", "https://maps.test/", strings.NewReader(strings.Repeat("a", n)))
-		r.ContentLength = -1
-		w := httptest.NewRecorder()
-		if ok := BoundBody(w, r, 64, 128); ok != (n <= 64) || n > 64 && w.Code != 413 {
-			t.Fatal("wire boundary")
-		}
+	// Compressed request bodies are unsupported: any declared content coding,
+	// including identity or an empty value, is refused 415 before a byte is read.
+	for _, encoding := range []string{"gzip", "br", "deflate", "identity", ""} {
+		t.Run("encoded-"+encoding, func(t *testing.T) {
+			body := &countingReader{Reader: strings.NewReader("{}")}
+			r := httptest.NewRequest("POST", "https://maps.test/", body)
+			r.Header["Content-Encoding"] = []string{encoding}
+			w := httptest.NewRecorder()
+			if BoundBody(w, r, 64) || w.Code != 415 || !strings.Contains(w.Body.String(), "UNSUPPORTED_MEDIA_TYPE") || body.reads != 0 {
+				t.Fatal("encoded body admitted or read", w.Code, body.reads)
+			}
+		})
 	}
-	bad := zipped(t, []byte("sensitive"))
-	bad[len(bad)-1] ^= 1
-	r := httptest.NewRequest("POST", "https://maps.test/", bytes.NewReader(bad))
+	// A declared oversize length is refused 413 from headers alone.
+	r := httptest.NewRequest("POST", "https://maps.test/", strings.NewReader("{}"))
+	r.ContentLength = 65
 	r.Header.Set("Content-Encoding", "gzip")
 	w := httptest.NewRecorder()
-	if BoundBody(w, r, 128, 128) || w.Code != 400 {
-		t.Fatal("corrupt gzip accepted")
+	if BoundBody(w, r, 64) || w.Code != 413 {
+		t.Fatal("declared oversize admitted", w.Code)
 	}
 }
+
+type countingReader struct {
+	io.Reader
+	reads int
+}
+
+func (c *countingReader) Read(p []byte) (int, error) {
+	c.reads++
+	return c.Reader.Read(p)
+}
+
 func TestControlsCorsAndPreauthRejection(t *testing.T) {
 	p := DefaultControlPolicy("https://maps.test")
 	p.ReadOrigins = []string{"https://viewer.test"}
-	p.WireBytes = 64
-	p.ExpandedBytes = 64
+	p.BodyBytes = 64
 	c := NewControls(p)
 	calls := 0
 	h := c.Wrap(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++; w.WriteHeader(200) }))

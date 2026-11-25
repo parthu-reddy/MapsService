@@ -1,0 +1,29 @@
+{
+  "status": "unfinished",
+  "batch_id": "next-java-combined-runtime",
+  "counts": {
+    "current_passed": 466,
+    "new_passed": 127,
+    "remaining": 41
+  },
+  "original_passes_added": 5,
+  "closed_targets": [
+    "P05-T022",
+    "P10-T023",
+    "P15-T003",
+    "XC-T010",
+    "XC-T013"
+  ],
+  "user_scoped": [
+    "P05-T028",
+    "XC-T011"
+  ],
+  "remaining_targets": [
+    "P05-T028",
+    "P15-T007",
+    "P13-T025",
+    "P13-T028"
+  ],
+  "finish": "execution/maps-priority/next-java-combined-runtime/finish-4.json",
+  "production_ready": false
+}

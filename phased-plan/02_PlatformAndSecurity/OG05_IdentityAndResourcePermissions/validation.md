@@ -572,7 +572,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t022"></a>
 ### P05-T022 — Permission cache never crosses actors or tenant context
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json). **Category:** security. **Stable milestone:** P05. **Work:** P05-W05. **Coverage:** R14, U30.
 
 **Preconditions**
 
@@ -720,7 +720,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p05-t028"></a>
 ### P05-T028 — Oversized requests fail before authentication-adjacent expensive processing
 
-**Status:** planned / not run. **Category:** boundary. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R22, U28, U44.
+**Status:** unfinished, user-scoped: compressed request bodies are unsupported (user decision, 25 November 2026), so the compressed variant has no product path. [Decision](../../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md). **Category:** boundary. **Stable milestone:** P05. **Work:** P05-W04. **Coverage:** R14, R22, U28, U44.
 
 **Preconditions**
 

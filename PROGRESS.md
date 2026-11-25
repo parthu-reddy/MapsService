@@ -5012,3 +5012,19 @@ Several harness oracles from the handoff contradicted the source and were correc
 The [batch record](execution/maps-priority/next-java-combined-runtime/DECISIONS.md)
 holds the corrections, mutation checks, gates and retained first failures. All
 receipts keep `production_ready=false`. Native integration suites were not run.
+
+
+## Compressed request bodies removed — 25 November 2026
+
+Maps no longer accepts compressed request bodies anywhere. ApiGateway (`33ef230`) and the Go edge both refuse any
+`Content-Encoding` with 415 before reading a byte. The edge's gzip decoders and its expanded-size limit are deleted,
+and the contracts, contract validator, tests and docs are updated to match.
+
+- **Rescoped:** XC-T011, which depended on the removed decoder, is now user-scoped like P05-T028.
+- **Ledger:** 466/507 scoped, 127/168 delivery, 41 open.
+- **Checks:** all four refusal guards went red under mutation. The area and metadata native suites pass on owned
+  PostGIS; the metadata suite needed two test fixes first, and both failed runs are kept.
+- **Records:** the five batch receipts were rebound to their recorded bytes and pass the audit again. STATE, the
+  owning validation statuses and the remaining-work projection are synced.
+
+[Record](execution/maps-priority/next-java-combined-runtime/DECISIONS.md#xc-t011-and-the-edge-decoder--25-november-2026).

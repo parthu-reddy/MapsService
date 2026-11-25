@@ -829,3 +829,5 @@ Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4
   `Content-Encoding` is the Maps ingress contract. ApiGateway `33ef230` pins it with a test across four private body
   routes and four encodings. The test failed when the refusal was removed. P05-T028 stays unfinished as user-scoped; see the
   [P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
+  The Go edge now matches: it refuses any `Content-Encoding` with 415 `UNSUPPORTED_MEDIA_TYPE` and has no gzip
+  request decoder. ApiGateway's refusal remains the first refusal on the public path.

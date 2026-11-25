@@ -74,7 +74,9 @@ func TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority(t *testing.T) {
 		{"editor/raw/under", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit - 1), true, false, 204, 1},
 		{"editor/raw/limit", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit), true, false, 204, 1},
 		{"editor/raw/declared-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit + 1), true, false, 413, 0},
-		{"editor/gzip/passes-encoded", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, gzipBytes(t, raw(limit)), true, false, 204, 1},
+		{"editor/gzip/refused-before-authority", "POST", "/api/v1/area-editor/import", "gzip", areas.AdmitEditorBody, gzipBytes(t, raw(limit)), true, false, 415, 0},
+		{"editor/identity/refused-before-authority", "POST", "/api/v1/area-editor/validate", "identity", areas.AdmitEditorBody, raw(64), true, false, 415, 0},
+		{"editor/anonymous/gzip-refused", "POST", "/api/v1/area-editor/validate", "gzip", areas.AdmitEditorBody, gzipBytes(t, raw(limit)), true, true, 415, 0},
 		{"editor/anonymous/within-limit", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit), true, true, 401, 0},
 		{"editor/anonymous/streamed-overflow", "POST", "/api/v1/area-editor/validate", "", areas.AdmitEditorBody, raw(limit + 1), false, true, 401, 0},
 		{"editor/anonymous/declared-overflow", "POST", "/api/v1/area-editor/repair", "", areas.AdmitEditorBody, raw(limit + 1), true, true, 413, 0},
@@ -201,7 +203,7 @@ func TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains(t *testing.T) {
 	})
 }
 
-// Overflow that headers cannot reveal (streamed or decoded size) is refused by
+// Overflow that headers cannot reveal (a streamed size) is refused by
 // the real domain handlers after one authority decision and before parsing.
 // Bodies at exactly the limit parse without truncation.
 func TestJavaGuardAreaBodyOverflowRefusedByHandlerBeforeParsing(t *testing.T) {
@@ -221,8 +223,6 @@ func TestJavaGuardAreaBodyOverflowRefusedByHandlerBeforeParsing(t *testing.T) {
 		{"raw/limit/parsed-untruncated", "", padded(limit), true, 503, "VALIDATION_UNAVAILABLE"},
 		{"raw/streamed-limit/parsed-untruncated", "", padded(limit), false, 503, "VALIDATION_UNAVAILABLE"},
 		{"raw/streamed-overflow", "", padded(limit + 1<<20), false, 413, "PAYLOAD_TOO_LARGE"},
-		{"gzip/limit/parsed-untruncated", "gzip", gzipBytes(t, padded(limit)), true, 503, "VALIDATION_UNAVAILABLE"},
-		{"gzip/expanded-overflow", "gzip", gzipBytes(t, padded(limit+1)), true, 413, "PAYLOAD_TOO_LARGE"},
 	}
 	for _, tc := range testCases {
 		t.Run("editor/"+tc.name, func(t *testing.T) {

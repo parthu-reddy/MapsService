@@ -43,10 +43,6 @@ func handler(analyzer *Analyzer, resolve func(*http.Request) Actor, current func
 			httpapi.Fail(w, r, 403, "FORBIDDEN", "Current approval is required.")
 			return
 		}
-		if encoding := r.Header.Get("Content-Encoding"); encoding != "" && encoding != "identity" {
-			httpapi.Fail(w, r, 415, "UNSUPPORTED_CONTENT_ENCODING", "Use an uncompressed JSON request.")
-			return
-		}
 		var q Request
 		if !httpapi.DecodeObjectLimit(w, r, &q, ByteLimit) {
 			return

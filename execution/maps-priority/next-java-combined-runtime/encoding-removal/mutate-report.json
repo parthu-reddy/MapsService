@@ -1,0 +1,100 @@
+{
+  "all_killed_and_restored": true,
+  "results": [
+    {
+      "mutation": "boundbody-guard",
+      "file": "internal/platform/httpapi/controls.go",
+      "tests": "TestControlsStreamingBodyBoundaries|TestEncodedRelationRequestsAreRefusedUnread",
+      "mutant_exit": 1,
+      "mutant_failures": [
+        "--- FAIL: TestControlsStreamingBodyBoundaries (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded-gzip (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded-br (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded-deflate (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded-identity (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded- (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding=gzip (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding=br (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding=deflate (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding=identity (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding= (0.00s)"
+      ],
+      "mutant_seconds": 1.43,
+      "killed": true,
+      "restored_exit": 0,
+      "restored_seconds": 0.75
+    },
+    {
+      "mutation": "identity-leniency",
+      "file": "internal/platform/httpapi/controls.go",
+      "tests": "TestControlsStreamingBodyBoundaries|TestEncodedRelationRequestsAreRefusedUnread|TestEditorHTTPBudgetsEncodingRefusalAndReadOnlyRoutes|TestAreaAbuseBeforeNativeWorkOverHTTP",
+      "mutant_exit": 1,
+      "mutant_failures": [
+        "--- FAIL: TestControlsStreamingBodyBoundaries (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded-identity (0.00s)",
+        "--- FAIL: TestControlsStreamingBodyBoundaries/encoded- (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding=identity (0.00s)",
+        "--- FAIL: TestEncodedRelationRequestsAreRefusedUnread/encoding= (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP (1.04s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/identity-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/identity-encoding/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/identity-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/identity-encoding/length=false (0.00s)",
+        "--- FAIL: TestEditorHTTPBudgetsEncodingRefusalAndReadOnlyRoutes (0.03s)"
+      ],
+      "mutant_seconds": 1.79,
+      "killed": true,
+      "restored_exit": 0,
+      "restored_seconds": 1.63
+    },
+    {
+      "mutation": "editor-guard",
+      "file": "internal/areas/editor.go",
+      "tests": "TestEditorHTTPBudgetsEncodingRefusalAndReadOnlyRoutes|TestAreaAbuseBeforeNativeWorkOverHTTP",
+      "mutant_exit": 1,
+      "mutant_failures": [
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP (0.97s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/compressed-bomb/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/broken-gzip/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/identity-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/unknown-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/compressed-bomb/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/broken-gzip/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/identity-encoding/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/unknown-encoding/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/compressed-bomb/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/broken-gzip/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/identity-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/unknown-encoding/length=true (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/compressed-bomb/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/broken-gzip/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/identity-encoding/length=false (0.00s)",
+        "--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/unknown-encoding/length=false (0.00s)",
+        "--- FAIL: TestEditorHTTPBudgetsEncodingRefusalAndReadOnlyRoutes (0.03s)"
+      ],
+      "mutant_seconds": 1.56,
+      "killed": true,
+      "restored_exit": 0,
+      "restored_seconds": 1.51
+    },
+    {
+      "mutation": "admission-guard",
+      "file": "internal/areas/admission.go",
+      "tests": "TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority",
+      "mutant_exit": 1,
+      "mutant_failures": [
+        "--- FAIL: TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority (0.11s)",
+        "--- FAIL: TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority/editor/gzip/refused-before-authority (0.00s)",
+        "--- FAIL: TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority/editor/identity/refused-before-authority (0.00s)",
+        "--- FAIL: TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority/editor/anonymous/gzip-refused (0.00s)",
+        "--- FAIL: TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority/saved/gzip/still-unsupported (0.00s)"
+      ],
+      "mutant_seconds": 1.0,
+      "killed": true,
+      "restored_exit": 0,
+      "restored_seconds": 0.92
+    }
+  ]
+}

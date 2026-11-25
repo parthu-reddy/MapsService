@@ -133,8 +133,9 @@ All routes are under `/api/v1/metadata/` and return `private, no-store`.
 | `templates/{id}/retire` | POST exact definition with precondition and key |
 | `public/{id}?at=UTC` | GET the effective approved record projection |
 
-Mutation wire and expanded bodies are each bounded at 65,536 bytes; gzip framing,
-CRC/trailer and expanded limits use the shared bounded reader. Parsed complexity
+Mutation bodies are bounded at 65,536 bytes by the shared bounded reader, which
+refuses any `Content-Encoding` with 415 before reading (compressed request bodies
+are unsupported). Parsed complexity
 retains W01's independent field/depth/string/key/array limits. Duplicate unknown
 query/envelope fields and forged actor/role fields do not select authority.
 

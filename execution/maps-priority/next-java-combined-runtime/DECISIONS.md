@@ -11,11 +11,12 @@ This batch continued from a handoff left by an agent that ran out of context. Th
 | P15-T003 | **Passed** |
 | XC-T010 | **Passed** |
 | XC-T013 | **Passed** |
+| XC-T011 | Reopened, user-scoped: its 1 November local pass relied on the edge gzip decoder, which was removed on 25 November ([below](#xc-t011-and-the-edge-decoder--25-november-2026)) |
 | P05-T028 | Unfinished, user-scoped: on 25 November the user kept the gateway's refusal of compressed bodies, so the compressed variant has no supported path ([decision](P05-T028-BLOCKER.md)) |
 | P15-T007 | Blocked: explicit staging precondition ([blocker](P15-T007-BLOCKER.md)) |
 | P13-T025, P13-T028 | Blocked: the admitted-source and full release QA chain ([blocker](P13-BLOCKERS.md)) |
 
-- **Ledger:** 462 → **467/507** scoped, 123 → **128/168** delivery, 45 → **40** open.
+- **Ledger:** 462 → 467 → **466/507** scoped, 123 → 128 → **127/168** delivery, 45 → 40 → **41** open (XC-T011 rescoped).
 - **`acceptance_batch.py --finish`:** exit 2, unfinished with evidenced blockers. It counts 5 audited passes ([finish-1.json](finish-1.json)).
 - **Final run:** `20261125T112850Z`, one serial run of all six procedures on one stack. Reports are in [final-20261125T112850Z/](final-20261125T112850Z/).
 - **Production readiness:** every receipt keeps `production_ready=false`.
@@ -113,4 +114,71 @@ The user chose to keep the refusal.
   - the ledger row becomes `deferred_by_existing_scope` with `parked_by_user`, following the precedent for user-parked variants;
   - the plan's blocker reason and `remaining_work` record the decision.
 - **Count:** unchanged at 467/128/40.
-- **Not changed:** the Go edge still decodes gzip request bodies in `httpapi.BoundBody`, behind the gateway. Removing that now-unreachable decoder is a separate cleanup.
+- **Follow-up:** the Go edge's gzip request decoder was then removed; see the next section.
+
+## XC-T011 and the edge decoder — 25 November 2026
+
+The user chose to remove the Go edge's gzip request decoder and rescope XC-T011. Compressed request bodies are now
+unsupported at every Maps layer.
+
+**Code:**
+
+- `httpapi.BoundBody(w, r, limit)` refuses any `Content-Encoding` header with 415 `UNSUPPORTED_MEDIA_TYPE`, from
+  headers alone and before reading a byte. That includes `identity` and an empty value, matching ApiGateway's
+  `containsKey`. The expanded limit (`ExpandedBytes`, `expandedLimit`) is gone, and `WireBytes` is now `BodyBytes`.
+- `httpapi.HasContentEncoding` is the one shared check. It is used by `BoundBody`, the area-editor handler and area
+  admission, where `AdmitEditorBody` now refuses before authority as `AdmitSavedBody` already did.
+- The area editor's gzip decoder is deleted.
+- The relations handler's own encoding check duplicated the shared reader (its mutation survived) and is deleted.
+- Contracts: `controls.v1.json` now has `request_bytes_inclusive.body` and `request_content_coding`. In
+  `limits.v1.json`, `area_request_bytes` replaces the compressed/uncompressed pair. The contract validator, contract
+  test and docs are updated to match.
+- No client in the repository sends a compressed request body; this was checked across apps, the e2e suites and scripts.
+
+**Tests:** the gzip cases in the httpapi, areas, identity-contract and metadata-native tests now expect 415 with no
+body read. New: `TestEncodedRelationRequestsAreRefusedUnread`. The native compressed-ingress test keeps its name
+(`scripts/arearevisions/probe.py` checks it). It now proves a 19,595-byte body that would expand to 10,000,001 bytes
+is refused 415 on direct and ingress paths, declared and chunked, in all 48 observations. It also proves zero
+identity calls, zero SQL acquires, unchanged persisted state and bounded heap.
+
+**Mutation checks** ([encoding-removal/mutate.py](encoding-removal/mutate.py),
+[report](encoding-removal/mutate-report.json)). Each defect was reintroduced, the tests failed, and the restore
+passed:
+
+| Mutation | Tests that failed |
+|---|---|
+| `BoundBody` guard removed | `TestControlsStreamingBodyBoundaries`, `TestEncodedRelationRequestsAreRefusedUnread` |
+| Old `identity`/empty leniency | the two above, plus the editor HTTP and area abuse tests |
+| Editor guard removed | editor HTTP and area abuse tests |
+| Admission guard removed | `TestJavaGuardAreaAdmissionIsHeaderOnlyBeforeAuthority` |
+
+**Native suites** (owned disposable PostGIS):
+
+- `scripts/arearevisions/probe.py` passed (`evidence/P08/revision-runs/20261125T134757.787486Z`).
+- `scripts/implementation/probe_metadata_editor.py` failed twice before passing. The two retained first failures are
+  `evidence/P10/editor-native-runs/20261125T134959.021762Z` and `…T135104.791881Z`. Both came from compressed test
+  variants my first enumeration missed (CP-063). The passing run is the last run in that directory.
+
+**XC-T011:**
+
+- The ledger row is now `deferred_by_existing_scope` with `parked_by_user`, and its 1 November receipt is kept as
+  `historical_receipt`. Its expected 413 for a compressed body has no product path.
+- STATE keeps the old pass under `historical_execution`.
+- OG29's checklist and validation status are reopened.
+- Counts are recomputed from the rows: **466/507** scoped, **127/168** delivery, **41** open.
+
+**Receipt integrity (CP-048):**
+
+- The five batch receipts pinned `internal/metadata/http.go`.
+- `scripts/testing/bind_receipt_inputs.py` (new, with a foundation test whose refusal mutation went red) rebound
+  that input to its exact recorded bytes from git `HEAD`, kept each previous manifest, and refreshed the PLAN digests.
+  All five pass `audit_manifest` again ([bind-receipts.json](encoding-removal/bind-receipts.json)).
+- Many older receipts pin live source paths that later commits changed. Nothing re-audits them; this is recorded,
+  not changed.
+
+**Projections:** `harness/sync_projections.py`, idempotent, writes the outcomes to STATE, CHECKPOINT, the owning
+`validation.md` status lines, `REMAINING.json` and this batch's `CHECKPOINT.json`. My earlier reconciliation had not
+updated STATE or the validation status lines for the five passes; this fills that gap.
+
+**Older gap:** six ledger passes from earlier batches (P06-T018, P07-T034, P11-T007, P12-T002, P12-T003, P12-T004)
+have no STATE entry. They were not added here, because their receipts were not re-audited in this change.

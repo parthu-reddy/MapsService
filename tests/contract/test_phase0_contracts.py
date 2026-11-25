@@ -294,7 +294,7 @@ class Phase0Contracts(unittest.TestCase):
         limits=self.bundle['limits']
         # Independent API oracle: request bodies use 413; parsed per-field and
         # geometry complexity use 422, even when a field is measured in bytes.
-        expected_status={'area_request_compressed_bytes':413,'area_request_uncompressed_bytes':413,
+        expected_status={'area_request_bytes':413,
                          'metadata_record_bytes':413,'geometry_vertices':422,'geometry_parts':422,
                          'geometry_holes':422,'metadata_top_level_fields':422,'metadata_nesting_depth':422,
                          'metadata_string_utf8_bytes':422,'metadata_array_items':422}

@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 467,
-  "new_passed": 128,
-  "remaining": 40,
+  "current_passed": 466,
+  "new_passed": 127,
+  "remaining": 41,
   "production_ready": false,
   "rows": [
     {
@@ -12154,7 +12154,7 @@
       "title": "Compressed request crosses uncompressed limit",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "passed",
+      "status": "deferred_by_existing_scope",
       "original_procedure": {
         "id": "XC-T011",
         "phase_id": "P15",
@@ -12234,8 +12234,10 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Original criterion review passes in declared owned local Maps scope; exact runtime/proof/shared closures retained. No Java/source/deployed/whole-unit completion inferred.",
-      "verified_receipt": "evidence/P15/scenarios/XC-T011/manifest.json"
+      "decision": "Direct user decision 25 November 2026: Maps does not support compressed request bodies at any layer. ApiGateway refuses any Content-Encoding with 415 REQUEST_ENCODING_REFUSED (pinned by ApiGateway 33ef230), and the Go edge decoder was removed, so every Maps body handler now refuses any Content-Encoding with 415 UNSUPPORTED_MEDIA_TYPE before reading a byte. The original procedure prepares a compressed body that expands past the limit and expects 413 PAYLOAD_TOO_LARGE, which no longer has a product path. The 1 November local-scope pass (historical_receipt) described the removed decoder. Keep the complete original scenario unfinished; it is not passed on a narrowed reading. The safety property it guarded (no unbounded expansion, no identity/SQL work, no persisted change) is now enforced by refusal and covered by internal/areas/compressed_native_integration_test.go.",
+      "verified_receipt": null,
+      "parked_by_user": true,
+      "historical_receipt": "evidence/P15/scenarios/XC-T011/manifest.json"
     },
     {
       "scenario_id": "XC-T013",
@@ -13057,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-25T11:53:43.668402+00:00",
+  "updated_at_utc": "2026-11-25T13:49:29.192333+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

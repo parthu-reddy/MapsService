@@ -120,7 +120,7 @@ func CandidateHandler(commands Commands, resolve func(*http.Request) access.Iden
 		if len(parts) == 2 {
 			limit = 4096
 		}
-		if !httpapi.BoundBody(w, r, limit, limit) {
+		if !httpapi.BoundBody(w, r, limit) {
 			return
 		}
 		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))

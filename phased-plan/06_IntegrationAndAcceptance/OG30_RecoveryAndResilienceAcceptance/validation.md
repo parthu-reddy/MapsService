@@ -591,7 +591,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t010"></a>
 ### XC-T010 — Identity key rotation with independent public reads
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P05-W01, P06-W06, P15-W03. **Coverage:** R01, R14, R24, U01, U29, U30.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P05-W01, P06-W06, P15-W03. **Coverage:** R01, R14, R24, U01, U29, U30.
 
 **Preconditions**
 

@@ -12,6 +12,11 @@ not passed on a narrowed reading. See the
 [P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
 Reopen only if the user decides to accept compressed bodies.
 
+Same day, the user decided to remove the Go edge's gzip request decoder as well.
+Every Maps body handler now refuses any `Content-Encoding` with 415, and XC-T011
+(a compressed body expanding past the limit returns 413) became user-scoped too.
+Its 1 November local pass is historical.
+
 ## P10-T025 variants — 17 November 2026
 
 The user decided that both variants of P10-T025's step "Revoke grant or withdraw

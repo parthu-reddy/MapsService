@@ -44,7 +44,9 @@ func TestEditorClosesBodiesAndCancelledReadersReleaseSlots(t *testing.T) {
 		r := httptest.NewRequest(tc.method, "/api/v1/area-editor/"+tc.path, nil)
 		r.Body = body
 		r.Header.Set("Content-Type", "application/json")
-		r.Header.Set("Content-Encoding", tc.encoding)
+		if tc.encoding != "" {
+			r.Header.Set("Content-Encoding", tc.encoding)
+		}
 		h.ServeHTTP(httptest.NewRecorder(), r)
 		if body.closed.Load() != 1 {
 			t.Fatal("body not closed exactly once", tc.path, body.closed.Load())
@@ -116,12 +118,14 @@ func TestEditorExplicitImportAndInertAuthority(t *testing.T) {
 	}
 }
 
-func TestEditorHTTPCompressedBudgetsAndReadOnlyRoutes(t *testing.T) {
+func TestEditorHTTPBudgetsEncodingRefusalAndReadOnlyRoutes(t *testing.T) {
 	h := EditorHandler(nil)
 	invoke := func(path, method, encoding string, b []byte, known bool) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, bytes.NewReader(b))
 		r.Header.Set("Content-Type", "application/json")
-		r.Header.Set("Content-Encoding", encoding)
+		if encoding != "" {
+			r.Header.Set("Content-Encoding", encoding)
+		}
 		if !known {
 			r.ContentLength = -1
 		}
@@ -139,14 +143,16 @@ func TestEditorHTTPCompressedBudgetsAndReadOnlyRoutes(t *testing.T) {
 	gz := gzip.NewWriter(&zipped)
 	_, _ = gz.Write(bytes.Repeat([]byte(" "), RequestBytes+1))
 	_ = gz.Close()
+	// Compressed request bodies are unsupported: a small body that would
+	// expand past the limit is refused 415 without being decoded.
 	w := invoke("/api/v1/area-editor/import", "POST", "gzip", zipped.Bytes(), true)
-	if w.Code != 413 {
-		t.Fatal("expanded cap", w.Code, w.Body.String())
+	if w.Code != 415 || !strings.Contains(w.Body.String(), "UNSUPPORTED_MEDIA_TYPE") {
+		t.Fatal("compressed body admitted", w.Code, w.Body.String())
 	}
 	for _, c := range []struct {
 		path, method, encoding string
 		status                 int
-	}{{"/api/v1/area-editor/import", "GET", "", 405}, {"/api/v1/areas", "POST", "", 404}, {"/api/v1/area-editor/repair?url=https://invalid", "POST", "", 404}, {"/api/v1/area-editor/import", "POST", "br", 415}} {
+	}{{"/api/v1/area-editor/import", "GET", "", 405}, {"/api/v1/areas", "POST", "", 404}, {"/api/v1/area-editor/repair?url=https://invalid", "POST", "", 404}, {"/api/v1/area-editor/import", "POST", "br", 415}, {"/api/v1/area-editor/import", "POST", "identity", 415}} {
 		w = invoke(c.path, c.method, c.encoding, []byte("{}"), true)
 		if w.Code != c.status {
 			t.Fatal(c, w.Code)

@@ -21,8 +21,9 @@ refused by the Go parser before use. Import preview does not change the draft;
 "Use imported draft" replaces it. The browser checks file size before reading it and uses fatal UTF-8 decoding;
 malformed bytes and unsupported BOM input cannot silently replace text. The
 rendered round-trip downloads the canonical file and imports that same file.
-The read-only HTTP adapter additionally caps both compressed and expanded bodies
-at 10,000,000 bytes and admits at most two request bodies concurrently.
+The read-only HTTP adapter additionally caps bodies at 10,000,000 bytes, refuses
+any `Content-Encoding` with 415 (compressed request bodies are unsupported), and
+admits at most two request bodies concurrently.
 
 ```json
 {"format":"maps-area-v1","crs":"EPSG:4326","document":{"name":"Example","attributes":{},"geometry":{"type":"Polygon","coordinates":[[[77.6,12.97],[77.61,12.97],[77.61,12.98],[77.6,12.97]]]}}}
@@ -93,8 +94,7 @@ reader before accumulating more than 10,000,000 bytes and releases its lock on
 success, refusal, invalid UTF-8 and cancellation.
 
 The Go handler closes request bodies exactly once, including early refusals. A
-cancelled context closes blocked reads and releases admission slots; compressed
-readers, validation transactions, pool leases and deadlines have scoped cleanup.
+cancelled context closes blocked reads and releases admission slots; validation transactions, pool leases and deadlines have scoped cleanup.
 Repeated native tests observe GC-retained heap/goroutines, zero acquired pool
 leases and no idle transactions. Browser regressions repeat eight actual dialog
 open/style/close cycles, accounting for WebGL contexts, workers, document listeners

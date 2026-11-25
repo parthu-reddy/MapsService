@@ -1,0 +1,5 @@
+
+> maps-service-web@0.1.0 contract:generate
+> node ../../scripts/dev/generate_api_types.mjs
+
+Generated TypeScript from contracts/openapi/maps-v1.json

@@ -20,7 +20,7 @@
     "internal/identity/java_relay.go": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
     "internal/identity/java_store.go": "45147f0db9d28d66601cba92cce3c639b1934bd1107b84783800adbda6664459",
     "internal/identity/fixture_credential_test.go": "4da1ccf19c2ddebb120b536435cbaa42df6061ec5629184bdf763a60f923ceed",
-    "internal/metadata/http.go": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
     "internal/metadata/lifecycle.go": "a4b0cc5e4463bdb502ea3bb09f89c731b3bebc126bdf6784520f02287af77c8e",
     "internal/access/access.go": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
     "internal/mapassets/assets.go": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
@@ -40,6 +40,7 @@
     "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition; not production readiness.",
     "Forged and expired credentials come from the owned-fixture tool internal/identity/fixture_credential_test.go, which re-signs a live relay's claims with one targeted change; IdentityService does not issue them.",
     "Key rotation is a configuration change plus IdentityService restart; the identity outage is a docker pause of the owned identity container, not a host or network partition.",
-    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30."
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "Input internal/metadata/http.go changed after this run (BoundBody lost its expanded-limit parameter when compressed request-body support was removed, 25 November 2026). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot, retrieved from git HEAD. The run was not re-executed and its result is unchanged."
   ]
 }

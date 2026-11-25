@@ -13,7 +13,7 @@ import (
 // Trace bodies need a separate, bounded 1 MiB envelope for up to 5000 points.
 func DecodeAnalysisObject(w http.ResponseWriter, r *http.Request, target any) bool {
 	const limit = 1 << 20
-	if !BoundBody(w, r, limit, limit) {
+	if !BoundBody(w, r, limit) {
 		return false
 	}
 	media, _, e := mime.ParseMediaType(r.Header.Get("Content-Type"))

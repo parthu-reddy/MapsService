@@ -1,0 +1,61 @@
+{
+  "operation": "bind_receipt_inputs",
+  "revision": "HEAD",
+  "changed": [
+    {
+      "receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.20261125T135325.219670Z.previous.json",
+      "rebound": [
+        [
+          "internal/metadata/http.go",
+          "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot"
+        ]
+      ],
+      "sha256": "419fa6c91f524acf4c047e5a12560d566e012e53332ab9331ba7e80befe1b4d0"
+    },
+    {
+      "receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.20261125T135325.219670Z.previous.json",
+      "rebound": [
+        [
+          "internal/metadata/http.go",
+          "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot"
+        ]
+      ],
+      "sha256": "28bbc3e89af3fe710cba6f528f445664d499b1987657bbd939edc7195d3a5b1b"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.20261125T135325.219670Z.previous.json",
+      "rebound": [
+        [
+          "internal/metadata/http.go",
+          "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot"
+        ]
+      ],
+      "sha256": "8d8864d2725c3c0f9a441dcb527f72a016879f28bbce65837552a0ca7a99938b"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.20261125T135325.219670Z.previous.json",
+      "rebound": [
+        [
+          "internal/metadata/http.go",
+          "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot"
+        ]
+      ],
+      "sha256": "4addf7647180416f0c1dfec77416cfaf025f358e98d9b1b6ef54080331759a47"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.20261125T135325.219670Z.previous.json",
+      "rebound": [
+        [
+          "internal/metadata/http.go",
+          "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/internal/metadata/http.go.snapshot"
+        ]
+      ],
+      "sha256": "19e480239f35bfc760f0c69c44169298e714c503d25878739686f4898c238b7e"
+    }
+  ]
+}

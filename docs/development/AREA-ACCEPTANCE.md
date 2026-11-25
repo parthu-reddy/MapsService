@@ -26,10 +26,10 @@ Physical touch and assistive-technology review remain open.
 
 `TestAreaAbuseBeforeNativeWorkOverHTTP` sends real known-length and chunked HTTP
 requests to the read-only editor with no native validator. Both validation and
-repair must reject raw/expanded overflow, duplicate keys, invalid UTF-8, trailing
-JSON, malformed compression and excessive vertices/parts/holes before SQL/GEOS.
-Valid compressed imports at exactly 9,999,999 and 10,000,000 expanded bytes prove
-the inclusive byte boundary. Existing native tests separately establish accepted
+repair must reject raw overflow, any `Content-Encoding` (415; compressed request
+bodies are unsupported), duplicate keys, invalid UTF-8, trailing JSON and
+excessive vertices/parts/holes before SQL/GEOS. Valid uncompressed imports at
+exactly 9,999,999 and 10,000,000 bytes prove the inclusive byte boundary. Existing native tests separately establish accepted
 geometry boundaries, statement deadlines, bounded admission, cancellation,
 returned pool leases, rollback and save/restart recovery.
 

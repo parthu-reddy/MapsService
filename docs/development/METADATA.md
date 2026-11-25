@@ -54,8 +54,8 @@ Inclusive limits are 65,536 submitted or canonical UTF-8 bytes per complete inpu
 UTF-8 bytes per string/key and 1,024 items per array. Whole-body excess is
 413 PAYLOAD_TOO_LARGE; parsed complexity is 422 TOO_COMPLEX. Invalid JSON is
 400 MALFORMED_REQUEST, duplicate keys 400 DUPLICATE_KEY, unsafe numeric tokens
-422 UNSAFE_NUMBER. Decode accepts uncompressed JSON readers. A future HTTP
-adapter must separately reject encodings or bound compressed and expanded bytes.
+422 UNSAFE_NUMBER. Decode accepts uncompressed JSON readers. HTTP adapters use
+`httpapi.BoundBody`, which refuses any `Content-Encoding` with 415.
 
 Valid-time fields are optional/null, strictly UTC RFC3339 with Z and at most nine
 fractional digits. Nonempty intervals require from < to and use [from,to).

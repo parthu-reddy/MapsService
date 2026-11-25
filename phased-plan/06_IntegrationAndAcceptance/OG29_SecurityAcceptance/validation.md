@@ -66,7 +66,7 @@ No acceptance-count increase is claimed.
 <a id="p15-t003"></a>
 ### P15-T003 — Invalid issuer audience key and expired session rejection
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R23, U29, U30, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R14, R23, U29, U30, U49.
 
 **Preconditions**
 
@@ -252,7 +252,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t011"></a>
 ### XC-T011 — Compressed request crosses uncompressed limit
 
-**Status:** passed within the declared fixture/browser procedure; [reviewed evidence](../../../evidence/P15/scenarios/XC-T011/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
+**Status:** unfinished, user-scoped: compressed request bodies are unsupported (user decision, 25 November 2026), so the compressed variant has no product path. The earlier local pass is historical. [Decision](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
 
 **Preconditions**
 
@@ -277,7 +277,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t013"></a>
 ### XC-T013 — Reverse proxy host and forwarded header poisoning
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P03-W03, P06-W02, P15-W01. **Coverage:** R14, R23, R33, U01, U29.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P03-W03, P06-W02, P15-W01. **Coverage:** R14, R23, R33, U01, U29.
 
 **Preconditions**
 

@@ -93,6 +93,7 @@ from prevention that still depends on following the instructions.
 | [CP-060](#cp-060-bound-a-client-paced-upload-by-progress-and-start-processing-budgets-after-it) | Upload and processing limits | A fixed total, or a gateway response timeout, counts the client's upload against the server's budget. |
 | [CP-061](#cp-061-prove-a-hostile-test-input-reached-the-wire) | Security test oracles | A client helper silently overwrote the hostile header, so a CSRF test could only pass. |
 | [CP-062](#cp-062-check-every-edge-route-is-reachable-through-every-hop) | Route parity across hops | A route mounted at the edge but not routed by the gateway, or a grant kind naming two schemas, is unreachable. |
+| [CP-063](#cp-063-enumerate-every-variant-with-a-structural-search) | Change completeness | An unsupported grep pattern hid two compressed test loops; a duplicate guard survived its mutation. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4298,6 +4299,15 @@ retained first-failure record rather than replacing it. Evidence:
 ## CP-048: Record acceptance receipts last
 
 
+**Compressed-body removal, 25 November 2026** ([record](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md#xc-t011-and-the-edge-decoder--25-november-2026)).
+A source change made after recording, `httpapi.BoundBody` losing a parameter, changed
+`internal/metadata/http.go`. That is an input pinned by all five fresh receipts of the batch, so every one failed
+`audit_manifest` with a digest mismatch. Receipts pin live source paths. A scan found many older passed receipts
+already mismatched, for example 0 of 68 that pin `httpapi/controls.go`, because nothing re-audits them after later
+commits. Prevention rule: before editing a file after recording, scan the active receipts for that input. Rebind
+the ones still audited to their exact recorded bytes with `scripts/testing/bind_receipt_inputs.py --revision <rev>`,
+which refuses bytes that do not match the recorded digest. Then rerun `--finish`.
+
 **PR #24 recurrence, 17 November 2026.** The final browser reports existed in
 the submitting checkout but were omitted from its commit. The finish checker
 audited the manifest's direct artifacts and did not recurse into the supporting
@@ -4585,3 +4595,18 @@ Prevention rules:
 - Derive "every protected route" from the running composition: a route is absent only if anonymous and signed-in callers
   get the same `httpapi.NotFound` answer; never exclude a route by name.
 - When one kind name exists in two schemas, give each API kind exactly one store.
+
+## CP-063: Enumerate every variant with a structural search
+
+**Compressed-body removal, 25 November 2026** ([record](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md#xc-t011-and-the-edge-decoder--25-november-2026)):
+the native metadata suite failed twice after unit tests passed. The first failure was a `reject()` helper that resends
+every invalid input gzip-compressed. The second was an at-limit loop over `[]bool{false, true}`. My `git grep -E` used
+`\b`, which that engine does not support, so it matched nothing and hid both loops. A duplicate encoding check in the
+relations handler also survived its mutation, because the shared reader already refused first.
+
+Prevention rules:
+
+- Enumerate the call sites of a changed behaviour with a structural scan (Python regex over the files, or the Go AST),
+  and include integration-tagged files. Never conclude from an empty grep whose pattern you have not seen match.
+- Run the owning native suites before calling the change done, and keep each failed run.
+- When a guard's mutation survives, look for a duplicate check upstream and delete the redundant one.

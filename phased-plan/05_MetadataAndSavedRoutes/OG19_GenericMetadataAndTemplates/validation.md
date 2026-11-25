@@ -608,7 +608,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t023"></a>
 ### P10-T023 — Actor by metadata representation permission matrix
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P10. **Work:** P10-W01, P10-W03, P10-W05, P10-W06. **Coverage:** R14, R19, R20, R29, U29, U30, U38, U49, U50.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json). **Category:** security. **Stable milestone:** P10. **Work:** P10-W01, P10-W03, P10-W05, P10-W06. **Coverage:** R14, R19, R20, R29, U29, U30, U38, U49, U50.
 
 **Preconditions**
 

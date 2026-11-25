@@ -4,7 +4,6 @@ package areas
 // current context when this handler is mounted on the product edge.
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -213,7 +212,7 @@ func EditorHandler(v *Validator) http.Handler {
 			return
 		}
 		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" {
+		if err != nil || media != "application/json" || httpapi.HasContentEncoding(r) {
 			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
 			return
 		}
@@ -239,19 +238,7 @@ func EditorHandler(v *Validator) http.Handler {
 			}
 			return
 		}
-		var body io.Reader = bytes.NewReader(raw)
-		if encoding := r.Header.Get("Content-Encoding"); encoding == "gzip" {
-			gz, e := gzip.NewReader(body)
-			if e != nil {
-				fail(issue(400, "MALFORMED_REQUEST"))
-				return
-			}
-			defer gz.Close()
-			body = gz
-		} else if encoding != "" && encoding != "identity" {
-			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
-			return
-		}
+		body := bytes.NewReader(raw)
 		var d Document
 		if r.URL.Path == "/api/v1/area-editor/import" {
 			d, err = DecodeImport(body)

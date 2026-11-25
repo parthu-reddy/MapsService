@@ -1,0 +1,73 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P15-T003",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T010",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T013",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T007",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "The unchanged original procedure requires staging ingress/network/service grants and deployed Martin public sources. Record staging-only network and database assertions separately from local synthetic checks."
+      ]
+    },
+    {
+      "scenario_id": "P05-T028",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "None scheduled: the compressed-body variant is out of product scope by user decision (25 November 2026). Reopen only if the user decides Maps ingress should accept compressed request bodies."
+      ]
+    },
+    {
+      "scenario_id": "P05-T022",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P13-T025",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Mount and exercise real release-aware public/private operations, warm S1 caches, revoke during S2 activation and replay identical URLs/IDs/old cache keys through switch, pin and rollback with current-grant oracles."
+      ]
+    },
+    {
+      "scenario_id": "P13-T028",
+      "status": "blocked_unfinished",
+      "remaining_work": [
+        "Call real mounted admin job/release operations as anonymous/editor/publisher/admin actors; forge roles, headers and manifest paths and verify active-set immutability, trusted audit actors and rights/QA/source refusal."
+      ]
+    },
+    {
+      "scenario_id": "P10-T023",
+      "status": "passed",
+      "remaining_work": []
+    }
+  ],
+  "acceptance_passes_added": 5,
+  "counts": {
+    "current_passed": 466,
+    "new_passed": 127,
+    "remaining": 41
+  },
+  "net_acceptance_count_change": 4,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "d8ab2543cc9405563715fd2f57f34c1b",
+  "duration_seconds": 0.02372729207854718,
+  "error_kind": "original_acceptance_unfinished"
+}

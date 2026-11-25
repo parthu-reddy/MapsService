@@ -168,7 +168,7 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
 			return
 		}
-		if !httpapi.BoundBody(w, r, RecordBytes, RecordBytes) {
+		if !httpapi.BoundBody(w, r, RecordBytes) {
 			return
 		}
 		key := r.Header.Get("Idempotency-Key")

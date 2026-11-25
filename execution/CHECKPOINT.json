@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch maps-p05-p03-nine closed nine originals (P05-T005..T009, P05-T013, P05-T027, P03-T008, P03-T010). Choose the next dependency-ready original batch from REMAINING.json.",
+  "next_safe_action": "Batch next-java-combined-runtime closed P05-T022, P10-T023, P15-T003, XC-T010 and XC-T013. P05-T028 and XC-T011 are user-scoped (compressed request bodies unsupported). P15-T007 and P13-T025/T028 stay blocked. Choose the next dependency-ready original batch from REMAINING.json.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-13T04:48:43.635769+00:00",
+  "updated_at_utc": "2026-11-25T13:53:25.473231+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -2958,7 +2958,7 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p05-p03-nine/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/next-java-combined-runtime/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -3051,5 +3051,20 @@
       "remaining": 45
     },
     "open": []
+  },
+  "current_maps_next_java_combined_runtime": {
+    "status": "unfinished",
+    "checkpoint": "execution/maps-priority/next-java-combined-runtime/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 466,
+      "new_passed": 127,
+      "remaining": 41
+    },
+    "open": [
+      "P05-T028",
+      "P15-T007",
+      "P13-T025",
+      "P13-T028"
+    ]
   }
 }

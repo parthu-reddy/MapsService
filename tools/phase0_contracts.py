@@ -204,7 +204,7 @@ def limit_error(limits: dict, name: str, value: int) -> dict | None:
         return {'http_status': 400, 'code': 'MALFORMED_REQUEST'}
     if value <= limits['limits'][name]:
         return None
-    request_byte_limits={'area_request_compressed_bytes','area_request_uncompressed_bytes','metadata_record_bytes'}
+    request_byte_limits={'area_request_bytes','metadata_record_bytes'}
     return limits['errors']['byte_budget' if name in request_byte_limits else 'computation_budget']
 
 

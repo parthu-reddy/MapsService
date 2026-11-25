@@ -1,0 +1,7 @@
+{
+  "evidence": "evidence/P10/editor-native-runs/20261125T135104.791881Z",
+  "outcome": "failed",
+  "errors": [
+    "RuntimeError: Native integration failed; first attempt retained"
+  ]
+}

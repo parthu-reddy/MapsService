@@ -1,0 +1,22 @@
+{"operation": "foundation_ci", "stage": "go-version", "index": 0, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "node-version", "index": 1, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "npm-version", "index": 2, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "repository-guard", "index": 3, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "foundation", "index": 4, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "map-contracts", "index": 5, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "browser-scopes", "index": 6, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "go-modules", "index": 7, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "go-vet", "index": 8, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "integration-compile", "index": 9, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "go-race", "index": 10, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "http-contract", "index": 11, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "api-types", "index": 12, "exit_code": 1, "timed_out": false}
+{"operation": "foundation_ci", "stage": "web-build", "index": 13, "exit_code": 0, "timed_out": false}
+{"operation": "foundation_ci", "stage": "contracts-check", "index": 14, "exit_code": 0, "timed_out": false}
+{
+  "evidence": "evidence/P03/ci-runs/20261125T135454.577649Z",
+  "passed": false,
+  "errors": [
+    "CI gate failed: api-types; logs retained for command 12"
+  ]
+}
