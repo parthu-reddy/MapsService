@@ -120,6 +120,7 @@ func Handler(s Service, resolve func(*http.Request) access.Identity) http.Handle
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256))
 		if err != nil {
 			if ctx.Err() != nil {
+				stage = httpapi.AreaRequestBodyRead
 				fail(ctx.Err())
 			} else {
 				var limit *http.MaxBytesError

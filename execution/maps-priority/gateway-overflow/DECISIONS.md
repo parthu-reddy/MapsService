@@ -58,11 +58,62 @@ The harness is copied from `pr-28-review/harness` and adapted:
 
 The gateway image was not rebuilt for the corrected run, because PR #4 changes only a test.
 
+## Edge body-read stage: fixed, 25 November 2026
+
+**Every site enumerated.** All `DependencyFailure` callers that read a body were found with `git grep` across
+`internal/`. Routes decoding through `httpapi.DecodeObject`/`DecodeObjectLimit`/`BoundBody` answer read errors
+themselves (400/413) and never emit a dependency diagnostic, so they cannot mislabel. Exactly four raw
+`io.ReadAll(http.MaxBytesReader(...))` sites reported a failed read under a write stage:
+
+- `internal/areas/saved_http.go` (create, archive, restore, and repair through the saved route);
+- `internal/areas/replace_http.go`;
+- `internal/areas/repair_http.go`;
+- `internal/areapublication/http.go` (publish and withdraw).
+
+**Change.**
+
+- New `httpapi.AreaRequestBodyRead` stage, logged as operation `area_mutation`, stage `request_body_read`. Each of
+  the four sites switches to it on a read error, and the write stage stays for everything after the read.
+- The replace and repair handlers now hold a `stage` variable instead of a hardcoded write stage.
+- **Repair bug found by the new test and fixed.** A stream cut while the client was still connected returned 503
+  `AREA_UNAVAILABLE` and logged `dependency_error`. It now returns the client's 400 `MALFORMED_REQUEST` with no
+  dependency diagnostic, as saved and replace already did.
+
+**Tests.**
+
+- `TestAreaBodyReadFailuresAreNotLabelledAsTheWrite` (`internal/areas/body_read_http_test.go`) covers saved create,
+  saved archive, replacement and repair. Each handler is tested with a dropped connection (499 and exactly one
+  `request_body_read/context_canceled`) and with a cut stream (400 and no diagnostic). A write-failure control
+  expects 504 and `area_revision_write/deadline_exceeded`.
+- `TestPublicationBodyReadFailureIsNotLabelledAsTheWrite` covers publish and withdraw.
+- The `telemetry_test.go` stage-list contract now includes the new stage.
+- These are separate from the status tables because they assert the diagnostic stage contract, which those tables
+  do not check.
+
+**Red → green.** Logs are in `runs/body-read-stage/`.
+
+- On the unchanged code, every dropped-connection case logged `area_revision_write/context_canceled` (publication:
+  `area_publication_write`). Repair with a cut stream gave 503 with `dependency_error`.
+- With the fix: 9/9 subtests pass, plus the publication test.
+- Mutation M1 (setting the read stage before the read, so it stays for the write) turned the control red with
+  `request_body_read/deadline_exceeded`. It was restored from a pre-mutation copy.
+
+**Gates.**
+
+- `go test -race` passed for areas, areapublication, platform/httpapi, edge, identity and `cmd/...`.
+- `go vet ./internal/... ./cmd/...` and `go vet -tags integration` passed for areas and areapublication.
+- `make contracts-test` and `make contracts-check` passed.
+- Native regression `scripts/arearevisions/probe.py` (owned disposable PostGIS, run
+  `evidence/P08/revision-runs/20261125T024652.990250Z`) returned `passed_area_revisions`. It covered
+  TestNativeAreas, TestNativeAreaGeometry, TestNativeAreaRevisions (whose lock-timeout case still asserts
+  `area_revision_write` for a genuine write failure) and TestNativeAreaPublication, with 0 owned containers left.
+  The first attempt failed before running anything because the worktree lacked `.tools/go`; that log is retained as
+  `native-arearevisions-attempt1-missing-toolchain.log`.
+- I did not rerun the Compose E2E. The change only relabels a diagnostic and corrects one repair status, and the
+  unit and native tests cover both directly.
+
 ## Remaining (not done here)
 
-- **Edge telemetry.** The edge logs a cancelled body read under `area_revision_write`, so logs cannot tell a read
-  cancel from a write cancel. A distinct body-read stage in `internal/areas/saved_http.go` (and in its siblings, if they
-  share the pattern) would close the gap. This is a MapsService change and is not made here.
 - **401 after a cancelled write.** The PR 28 record also reported creates refused with 401 right after a cancelled
   area write. It was not investigated here. In this run's valid create after the overflow cases, the create succeeded.
 

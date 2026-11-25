@@ -1,0 +1,6 @@
+--- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite (0.00s)
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_write_failure (0.00s)
+        body_read_http_test.go:68: status 504 calls 1 diagnostics [request_body_read/deadline_exceeded], want 504 and one area_revision_write/deadline_exceeded
+FAIL
+FAIL	mapsservice.local/maps/internal/areas	0.405s
+FAIL

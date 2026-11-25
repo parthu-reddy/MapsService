@@ -1,0 +1,44 @@
+# mapsservice.local/maps/internal/buildwatch
+native_darwin.c:19:5: warning: 'FSEventStreamScheduleWithRunLoop' is deprecated: first deprecated in macOS 13.0 - Use FSEventStreamSetDispatchQueue instead. [-Wdeprecated-declarations]
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/FSEvents.framework/Headers/FSEvents.h:1159:1: note: 'FSEventStreamScheduleWithRunLoop' has been explicitly marked deprecated here
+ok  	mapsservice.local/maps/internal/areas	22.148s
+ok  	mapsservice.local/maps/internal/areapublication	1.824s
+ok  	mapsservice.local/maps/internal/platform/httpapi	1.996s
+ok  	mapsservice.local/maps/internal/edge	1.554s
+ok  	mapsservice.local/maps/internal/identity	12.924s
+?   	mapsservice.local/maps/cmd/maps-assets	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-backup-object	1.453s
+?   	mapsservice.local/maps/cmd/maps-basemap-prepare	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-build-plan	1.459s
+?   	mapsservice.local/maps/cmd/maps-build-watch	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-country-preview	1.438s
+ok  	mapsservice.local/maps/cmd/maps-country-search-proof	1.556s
+ok  	mapsservice.local/maps/cmd/maps-db	1.600s
+?   	mapsservice.local/maps/cmd/maps-discovery	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-edge	1.455s
+ok  	mapsservice.local/maps/cmd/maps-engine-build	1.536s
+ok  	mapsservice.local/maps/cmd/maps-graph	1.624s
+ok  	mapsservice.local/maps/cmd/maps-ingest	1.580s
+ok  	mapsservice.local/maps/cmd/maps-jobs	1.591s
+?   	mapsservice.local/maps/cmd/maps-local-search-check	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-national-routing	1.500s
+ok  	mapsservice.local/maps/cmd/maps-national-search	1.475s
+ok  	mapsservice.local/maps/cmd/maps-national-tiles	1.500s
+ok  	mapsservice.local/maps/cmd/maps-osm-prepare	1.594s
+ok  	mapsservice.local/maps/cmd/maps-osm-stage	1.587s
+ok  	mapsservice.local/maps/cmd/maps-osm-stream	1.504s
+ok  	mapsservice.local/maps/cmd/maps-postal-geometry	1.549s
+ok  	mapsservice.local/maps/cmd/maps-postal-graph	1.544s
+ok  	mapsservice.local/maps/cmd/maps-postal-import	1.580s
+ok  	mapsservice.local/maps/cmd/maps-postal-source	1.487s
+?   	mapsservice.local/maps/cmd/maps-probe	[no test files]
+?   	mapsservice.local/maps/cmd/maps-public	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-quality	1.489s
+?   	mapsservice.local/maps/cmd/maps-relay-keys	[no test files]
+?   	mapsservice.local/maps/cmd/maps-release	[no test files]
+?   	mapsservice.local/maps/cmd/maps-routing	[no test files]
+?   	mapsservice.local/maps/cmd/maps-search-index	[no test files]
+?   	mapsservice.local/maps/cmd/maps-spatial	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-terrain-tile	1.893s
+?   	mapsservice.local/maps/cmd/maps-work-dashboard	[no test files]
+go test -race -count=1 ./internal/areas/ ./internal/areapublication/      95.46s user 16.89s system 316% cpu 35.454 total

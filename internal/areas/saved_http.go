@@ -287,6 +287,7 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 		}
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, RequestBytes))
 		if err != nil {
+			stage = httpapi.AreaRequestBodyRead
 			var large *http.MaxBytesError
 			if errors.As(err, &large) {
 				fail(issue(413, "PAYLOAD_TOO_LARGE"))

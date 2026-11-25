@@ -33,6 +33,7 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		httpapi.Observe(r, httpapi.AreaMutation)
 		started := time.Now()
+		stage := httpapi.AreaRevisionWrite
 		fail := func(err error) {
 			status, code := 503, "AREA_UNAVAILABLE"
 			var input *Issue
@@ -55,7 +56,7 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 				status, code = 499, "REQUEST_CANCELLED"
 			}
 			if status >= 500 || status == 499 {
-				httpapi.DependencyFailure(ctx, httpapi.AreaRevisionWrite, started, err)
+				httpapi.DependencyFailure(ctx, stage, started, err)
 			}
 			httpapi.Fail(w, r, status, code, "The accepted area repair could not be saved.")
 		}
@@ -118,9 +119,14 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 		}
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, RequestBytes))
 		if err != nil {
+			stage = httpapi.AreaRequestBodyRead
 			var limit *http.MaxBytesError
 			if errors.As(err, &limit) {
 				err = issue(413, "PAYLOAD_TOO_LARGE")
+			} else if ctx.Err() == nil {
+				// The stream ended without its terminator while the client was still
+				// connected: a malformed request, not an unavailable dependency.
+				err = issue(400, "MALFORMED_REQUEST")
 			}
 			fail(err)
 			return

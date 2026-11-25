@@ -1,0 +1,4 @@
+ok  	mapsservice.local/maps/internal/areas	15.301s
+ok  	mapsservice.local/maps/internal/areapublication	1.425s
+ok  	mapsservice.local/maps/internal/platform/httpapi	1.705s
+ok  	mapsservice.local/maps/internal/edge	1.497s

@@ -1,0 +1,5 @@
+--- FAIL: TestPublicationBodyReadFailureIsNotLabelledAsTheWrite (0.00s)
+    http_test.go:103: publish: status 499 diagnostics [area_mutation/area_publication_write/context_canceled], want 499 and one area_mutation/request_body_read/context_canceled
+FAIL
+FAIL	mapsservice.local/maps/internal/areapublication	0.447s
+FAIL

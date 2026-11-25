@@ -1,0 +1,6 @@
+{
+  "evidence": "evidence/P08/revision-runs/20261125T024652.990250Z",
+  "outcome": "passed_area_revisions",
+  "errors": []
+}
+python3 scripts/arearevisions/probe.py  197.58s user 31.85s system 170% cpu 2:14.19 total

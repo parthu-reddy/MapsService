@@ -1,0 +1,15 @@
+--- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite (0.00s)
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_connection_dropped (0.00s)
+        body_read_http_test.go:100: status 499 diagnostics [area_revision_write/context_canceled], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_connection_dropped (0.00s)
+        body_read_http_test.go:100: status 499 diagnostics [area_revision_write/context_canceled], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_connection_dropped (0.00s)
+        body_read_http_test.go:100: status 499 diagnostics [area_revision_write/context_canceled], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_connection_dropped (0.00s)
+        body_read_http_test.go:100: status 499 diagnostics [area_revision_write/context_canceled], want 499 and one request_body_read/context_canceled
+    --- FAIL: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_stream_cut (0.00s)
+        body_read_http_test.go:105: status 503 diagnostics [area_revision_write/dependency_error] body {"error":{"code":"AREA_UNAVAILABLE","message":"The accepted area repair could not be saved.","request_id":"231a785eab33fb9618564284ee986807"}}
+            , want the client's 400 MALFORMED_REQUEST without a dependency diagnostic
+FAIL
+FAIL	mapsservice.local/maps/internal/areas	0.905s
+FAIL

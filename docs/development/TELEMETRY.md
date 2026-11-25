@@ -91,6 +91,12 @@ sink and shares the generated request/trace IDs. SQLSTATE 57014 is classified as
 otherwise it remains `query_canceled`. Raw database messages/details are omitted.
 Responses remain generic and metrics gain no per-request labels.
 
+An area command whose body never fully arrived is logged as operation `area_mutation`, stage `request_body_read`,
+never as `area_revision_write` or `area_publication_write`. This covers saved create, archive, restore and repair,
+replacement, and publish/withdraw. A dropped connection gives `context_canceled` with 499. A stream cut while the
+client is still connected is the client's 400 `MALFORMED_REQUEST`, with no dependency diagnostic. Routes that decode
+through `httpapi.DecodeObject`/`BoundBody` answer body-read errors themselves and emit no dependency diagnostic.
+
 Authority page reads emit safe `authority_page` dependency diagnostics for parent
 acquisition/authorization/guard, candidate query/scan, current grant recheck,
 projection and commit. The road metadata list holds its parent and child authority

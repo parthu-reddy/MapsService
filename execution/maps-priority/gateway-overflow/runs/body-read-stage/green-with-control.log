@@ -1,0 +1,22 @@
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_write_failure
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_connection_dropped
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_stream_cut
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_connection_dropped
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_stream_cut
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_connection_dropped
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_stream_cut
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_connection_dropped
+=== RUN   TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_stream_cut
+--- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_write_failure (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_connection_dropped (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_create_stream_cut (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_connection_dropped (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/saved_archive_stream_cut (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_connection_dropped (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/replacement_stream_cut (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_connection_dropped (0.00s)
+    --- PASS: TestAreaBodyReadFailuresAreNotLabelledAsTheWrite/repair_stream_cut (0.00s)
+PASS
+ok  	mapsservice.local/maps/internal/areas	0.489s

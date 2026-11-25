@@ -33,6 +33,7 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		httpapi.Observe(r, httpapi.AreaMutation)
 		started := time.Now()
+		stage := httpapi.AreaRevisionWrite
 		fail := func(err error) {
 			status, code := 503, "AREA_UNAVAILABLE"
 			var input *Issue
@@ -52,7 +53,7 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 				status, code = 499, "REQUEST_CANCELLED"
 			}
 			if status >= 500 || status == 499 {
-				httpapi.DependencyFailure(r.Context(), httpapi.AreaRevisionWrite, started, err)
+				httpapi.DependencyFailure(r.Context(), stage, started, err)
 			}
 			httpapi.Fail(w, r, status, code, "The area update could not be completed.")
 		}
@@ -93,6 +94,7 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 		}
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, RequestBytes))
 		if err != nil {
+			stage = httpapi.AreaRequestBodyRead
 			var limit *http.MaxBytesError
 			if errors.As(err, &limit) {
 				fail(issue(413, "PAYLOAD_TOO_LARGE"))
