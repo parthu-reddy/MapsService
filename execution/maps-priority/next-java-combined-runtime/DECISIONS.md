@@ -11,7 +11,7 @@ This batch continued from a handoff left by an agent that ran out of context. Th
 | P15-T003 | **Passed** |
 | XC-T010 | **Passed** |
 | XC-T013 | **Passed** |
-| P05-T028 | Unfinished: the compressed-body variant needs a product decision ([blocker](P05-T028-BLOCKER.md)) |
+| P05-T028 | Unfinished, user-scoped: on 25 November the user kept the gateway's refusal of compressed bodies, so the compressed variant has no supported path ([decision](P05-T028-BLOCKER.md)) |
 | P15-T007 | Blocked: explicit staging precondition ([blocker](P15-T007-BLOCKER.md)) |
 | P13-T025, P13-T028 | Blocked: the admitted-source and full release QA chain ([blocker](P13-BLOCKERS.md)) |
 
@@ -102,3 +102,15 @@ The handoff's own logs (`runtime-p05-t022-1.log`, `-2.log`, `runtime-first-failu
 ## Applicable pitfalls
 
 CP-001, CP-037, CP-046, CP-055, CP-056, CP-057, CP-058, CP-059, CP-060, CP-061 (new) and CP-062 (new).
+
+## P05-T028 decision — 25 November 2026
+
+The user chose to keep the refusal.
+
+- **ApiGateway `33ef230`** adds `compressedRequestBodiesAreRefusedBeforeAnyByteIsReadOrForwarded`. It covers 4 private body routes × `gzip`/`br`/`deflate`/`identity`, and asserts 415 `REQUEST_ENCODING_REFUSED`, no forwarding and a body that is never subscribed.
+- **Mutation check:** deleting the refusal line made the test fail with "encoded body was forwarded: gzip". Restoring the line returned 25/25.
+- **Records:**
+  - the ledger row becomes `deferred_by_existing_scope` with `parked_by_user`, following the precedent for user-parked variants;
+  - the plan's blocker reason and `remaining_work` record the decision.
+- **Count:** unchanged at 467/128/40.
+- **Not changed:** the Go edge still decodes gzip request bodies in `httpapi.BoundBody`, behind the gateway. Removing that now-unreachable decoder is a separate cleanup.

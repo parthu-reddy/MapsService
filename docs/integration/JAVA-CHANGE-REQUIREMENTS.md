@@ -825,6 +825,7 @@ Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4
   the gateway refuses (prefix-only mounts and the `/api/v1/auth/` BFF are not browser routes).
 - Tested set: IdentityService 6079315, ApiGateway c2cbdb1, MapsService main 6e092d4 plus this batch.
   Receipts: [batch decisions](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md).
-- Open product decision, not a Java defect: `MapsGatewayFilter` refuses any request `Content-Encoding` with 415. P05-T028's
-  original compressed-body cases need either that refusal confirmed as the contract or gzip forwarding with the edge's
-  expanded-size limit. See [P05-T028 blocker](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
+- Product decision, 25 November 2026: the user kept the refusal. `MapsGatewayFilter`'s 415 for any request
+  `Content-Encoding` is the Maps ingress contract. ApiGateway `33ef230` pins it with a test across four private body
+  routes and four encodings. The test failed when the refusal was removed. P05-T028 stays unfinished as user-scoped; see the
+  [P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).

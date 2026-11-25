@@ -1,5 +1,17 @@
 # Existing Maps input and decision records
 
+## Compressed request bodies — 25 November 2026
+
+The user decided that Maps public ingress keeps refusing compressed request
+bodies. ApiGateway's 415 `REQUEST_ENCODING_REFUSED` for any `Content-Encoding`
+is the contract (pinned by ApiGateway `33ef230`).
+
+P05-T028's compressed L−1/L/L+1 variant therefore has no supported path. The
+scenario stays unfinished as user-scoped (`deferred_by_existing_scope`), and is
+not passed on a narrowed reading. See the
+[P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
+Reopen only if the user decides to accept compressed bodies.
+
 ## P10-T025 variants — 17 November 2026
 
 The user decided that both variants of P10-T025's step "Revoke grant or withdraw

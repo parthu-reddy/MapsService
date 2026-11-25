@@ -30,7 +30,7 @@ DECISIONS = {
     "XC-T013": "Original procedure passed on the owned Java/Go composition: hostile Host/forwarded headers never reach URLs, origins or redirects; style and TileJSON stay byte-identical and point only at the trusted origin; attacker-origin and missing-CSRF cookie mutations are refused with no persisted change while the trusted origin succeeds.",
 }
 P05_T028_BLOCKER = {
-    "reason": "ApiGateway MapsGatewayFilter refuses every request carrying Content-Encoding with 415 REQUEST_ENCODING_REFUSED before reading the body, so the original compressed L-1/L/L+1 cases never reach an expanded-size limit and the compressed L+1 case cannot return 413. The uncompressed cases meet the procedure. Whether public ingress should accept compressed request bodies (and then enforce the expanded limit) or the refusal is the intended contract is a product decision that is not recorded anywhere.",
+    "reason": "User decision 25 November 2026: compressed request bodies are unsupported at Maps public ingress and ApiGateway MapsGatewayFilter refuses any Content-Encoding with 415 REQUEST_ENCODING_REFUSED before reading the body. The original compressed L-1/L/L+1 cases (preconditions:1) and their 413 expectation (expected:0) are out of product scope, so the complete original procedure cannot pass. The uncompressed cases meet the procedure.",
     "affected_criteria": ["preconditions:1", "expected:0"],
     "evidence_path": "execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md",
 }

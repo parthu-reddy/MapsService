@@ -25,11 +25,11 @@ Observed on the owned stack in `P05-T028-runtime.json`, 126 cases:
   - The machine client's bearer token on a cookie route is refused by the gateway with 400 `MIXED_CREDENTIAL_REFUSED`.
 - **Compressed:** every case gets 415 `REQUEST_ENCODING_REFUSED` from the gateway, or 400 first for the machine client. None reaches the edge.
 
-## Decision needed
+## Decision — 25 November 2026
 
-Only the user can decide which of these is the contract:
+The user decided to **keep the refusal**. Compressed request bodies are not supported at Maps public ingress. ApiGateway's 415 `REQUEST_ENCODING_REFUSED` is the contract. ApiGateway `33ef230` pins it with a test that failed when the refusal was removed.
 
-1. **Keep the refusal.** Compressed request bodies stay unsupported at public ingress. The compressed variant is then inapplicable and needs an explicit, recorded decision. It cannot be silently passed, because the original text expects 413.
-2. **Accept compressed bodies.** ApiGateway forwards gzip bodies, and the edge's expanded-size limit enforces L. The compressed L−1/L/L+1 cases are then re-run.
+- **Status:** the original scenario stays unfinished, with ledger status `deferred_by_existing_scope` and `parked_by_user`. Its compressed variant (`preconditions:1`) and its 413 expectation (`expected:0`) have no supported product path. A pass on a narrowed reading would change the procedure. This follows the precedent for user-parked variants (P11-T008, P11-T009, XC-T026).
+- **Reopening:** only if the user decides that ingress should accept compressed bodies.
 
 All evidence keeps `production_ready=false`.

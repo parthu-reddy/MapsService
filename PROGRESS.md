@@ -5003,8 +5003,9 @@ Several harness oracles from the handoff contradicted the source and were correc
 
 **Still open:**
 
-- P05-T028 needs a product decision: the gateway refuses compressed request bodies
-  with 415, while the procedure expects 413 on the expanded-size limit.
+- P05-T028 is user-scoped. The gateway refuses compressed request bodies with 415,
+  which the user confirmed as the contract on 25 November (pinned by ApiGateway
+  `33ef230`). The procedure's compressed 413 variant therefore has no supported path.
 - P15-T007 needs staging.
 - P13-T025 and P13-T028 need the admitted-source and full QA chain.
 

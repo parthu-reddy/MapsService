@@ -1976,7 +1976,7 @@
       "title": "Oversized requests fail before authentication-adjacent expensive processing",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "deferred_by_existing_scope",
       "original_procedure": {
         "id": "P05-T028",
         "phase_id": "P05",
@@ -2030,8 +2030,9 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Direct user decision 25 November 2026: Maps public ingress does not support compressed request bodies; ApiGateway's 415 REQUEST_ENCODING_REFUSED is the contract (pinned by ApiGateway 33ef230). The original procedure's compressed L-1/L/L+1 variant and its 413 expectation therefore have no supported product path. The uncompressed matrix meets the procedure. Keep the complete original scenario unfinished; it is not passed on a narrowed reading.",
+      "verified_receipt": null,
+      "parked_by_user": true
     },
     {
       "scenario_id": "P05-T029",
@@ -13056,7 +13057,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-25T11:36:01.473693+00:00",
+  "updated_at_utc": "2026-11-25T11:53:43.668402+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
