@@ -56,7 +56,7 @@ func javaCause(err error) string {
 func javaDiagnostic(ctx context.Context, operation, stage, cause string, started time.Time) {
 	ctx = javaContext(ctx)
 	switch operation {
-	case "otp", "session", "validate", "refresh", "logout", "resolve", "delegate", "reconcile", "domain":
+	case "otp", "session", "validate", "refresh", "logout", "resolve", "renew", "delegate", "reconcile", "domain":
 	default:
 		operation = "unknown"
 	}

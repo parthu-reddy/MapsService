@@ -28,6 +28,21 @@ Tested with IdentityService `60793156`, Deployment `b066ead` and MapsService `11
 E2E passed 34/34. No dependency order. Details are in the
 [gateway overflow record](../../execution/maps-priority/gateway-overflow/DECISIONS.md).
 
+## Edge renews the current decision after a request upload — 25 November 2026
+
+No Java change is required. The edge now relies on two existing IdentityService contracts:
+
+- `MapsIdentityProperties.decisionLifetime` stays at most 1 s.
+- `/internal/maps/v1` validation of the same credential can be called twice within one request.
+
+Previously, a valid create whose upload outlasted the 1 s decision got 401. That was the PR 28 "401 after a cancelled
+write". Now, a Java-guarded body mutation takes one more validate call after its body has been read, and writes with that
+decision. A Java change that lengthens `decisionLifetime`, or rate-limits repeated validation per session, would change
+this behaviour.
+
+Tested on the owned stack with IdentityService `60793156` and ApiGateway `28d3a6e`. Details are in the
+[gateway overflow record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#401-after-a-cancelled-area-write-root-caused-and-fixed-25-november-2026).
+
 ## P05 scoped worker verified on review branches — 17 November 2026
 
 [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) at

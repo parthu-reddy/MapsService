@@ -110,6 +110,12 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 			fail(err)
 			return
 		}
+		// The decision resolved before the upload covers the headers only; the
+		// write uses the current decision taken once the document is ready.
+		if principal = resolve(r); principal == nil {
+			fail(access.ErrUnauthenticated)
+			return
+		}
 		receipt, err := repo.Replace(r.Context(), principal, id, revision, r.Header.Get("Idempotency-Key"), document)
 		if err != nil {
 			if ctx.Err() != nil {

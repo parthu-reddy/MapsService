@@ -1,0 +1,4 @@
+scripts/arearevisions/probe.py EXIT=0 48s
+scripts/implementation/probe_metadata.py EXIT=0 22s
+scripts/implementation/probe_saved_routes.py EXIT=0 31s
+scripts/implementation/probe_roads.py EXIT=0 28s

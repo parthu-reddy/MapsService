@@ -1,0 +1,5 @@
+--- FAIL: TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority (0.01s)
+    java_area_contract_test.go:351: saved mutation did not take exactly one post-upload decision or skipped reauthorised acknowledgement 200 3 1
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.487s
+FAIL

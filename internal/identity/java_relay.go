@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -266,6 +267,23 @@ type javaRequestState struct {
 	relay     RelayState
 	id        string
 	err       error
+	// bodyReads counts reads of the request body. decidedAt is its value when the
+	// bound decision was taken, so a later count means the upload continued after it.
+	bodyReads atomic.Int64
+	decidedAt int64
+	renewal   sync.Mutex
+	renewed   bool
+}
+
+// uploadBody counts reads of a wrapped request body. It never reads ahead.
+type uploadBody struct {
+	io.ReadCloser
+	reads *atomic.Int64
+}
+
+func (b uploadBody) Read(p []byte) (int, error) {
+	b.reads.Add(1)
+	return b.ReadCloser.Read(p)
 }
 
 // Wrap creates a fresh unexported context for every request. The same once-bound
@@ -347,7 +365,11 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		if r.Body != nil && r.Body != http.NoBody {
 			_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(javaCallLimit))
 		}
-		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, &javaRequestState{}))
+		state := &javaRequestState{}
+		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, state))
+		if r.Body != nil && r.Body != http.NoBody {
+			r.Body = uploadBody{r.Body, &state.bodyReads}
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -438,13 +460,51 @@ func strictCookie(r *http.Request, name string) (string, error) {
 	return value, nil
 }
 
+// Resolve returns this request's current decision. The decision is taken once and
+// reused, except that a decision taken before the request body was read does not
+// cover work after the upload: a Java decision lives at most decisionLimit, and a
+// client-paced upload can outlast it. The first Resolve after body reads therefore
+// takes one fresh decision for the same relay, which must name the same subject and
+// session. It is not charged to the actor quota again, and Origin/CSRF stay bound
+// to the first decision.
 func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 	r = r.WithContext(javaContext(r.Context()))
 	state := a.requestState(r)
 	if state == nil {
 		return Principal{}, access.ErrUnavailable
 	}
+	a.resolveOnce(r, state)
+	if state.err == nil && state.principal.subject != "" && state.bodyReads.Load() != state.decidedAt {
+		a.renewAfterUpload(r, state)
+	}
+	return state.principal, state.err
+}
+
+func (a *JavaAdapter) renewAfterUpload(r *http.Request, state *javaRequestState) {
+	state.renewal.Lock()
+	defer state.renewal.Unlock()
+	if state.renewed || state.err != nil {
+		return
+	}
+	state.renewed = true
+	started, stage := time.Now(), "relay_load"
+	ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
+	defer cancel()
+	current, principal, err := a.currentRelay(ctx, state.id, &stage)
+	if err == nil && (principal.subject != state.principal.subject || current.SessionID != state.relay.SessionID) {
+		err = access.ErrUnauthenticated
+	}
+	javaDiagnostic(r.Context(), "renew", stage, javaCause(err), started)
+	if err != nil {
+		state.principal, state.relay, state.err = Principal{}, RelayState{}, err
+		return
+	}
+	state.relay, state.principal = current, principal
+}
+
+func (a *JavaAdapter) resolveOnce(r *http.Request, state *javaRequestState) {
 	state.once.Do(func() {
+		state.decidedAt = state.bodyReads.Load()
 		started, stage := time.Now(), "cookie"
 		defer func() { javaDiagnostic(r.Context(), "resolve", stage, javaCause(state.err), started) }()
 		if !a.peer(r) {
@@ -490,7 +550,6 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 		state.relay = current
 		state.principal = principal
 	})
-	return state.principal, state.err
 }
 
 // MachineExportsEnabled is consumed only by the explicitly synthetic area composition.

@@ -1,0 +1,244 @@
+{
+ "project": "maps-review-gwoverflow",
+ "size_bytes": 200000,
+ "rates": {
+  "fast": null,
+  "slow": "100K"
+ },
+ "rows": [
+  {
+   "trial": 0,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.11,
+   "request_id": "09c855cdbfb71b49cee83483a429f680",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 74
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.0749615
+    }
+   ]
+  },
+  {
+   "trial": 0,
+   "kind": "slow",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.976,
+   "request_id": "0d215e31a7fb23f1bc17ebbe07ee43cd",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 14
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 16
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1911
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR",
+     "duration_seconds": 1.911275126
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.055,
+   "request_id": "44aa53f91d437a6a4dd9fba9ff697ec9",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 15
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 22
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.022319458
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "slow",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.973,
+   "request_id": "40ed5b73a8d8257260eb6f84a0e72076",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 8
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1916
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR",
+     "duration_seconds": 1.916948209
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.04,
+   "request_id": "d512ec36839c35b4cd9fab207f1eb92a",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 8
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 16
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.01661875
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "slow",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.975,
+   "request_id": "90fc5c178e4ef4f71cf8008747f3dcc5",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 7
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 8
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1919
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR",
+     "duration_seconds": 1.919707001
+    }
+   ]
+  }
+ ]
+}

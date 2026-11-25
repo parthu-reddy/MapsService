@@ -1,0 +1,17 @@
+internal/areas/saved_http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/areas/saved_http.go: a body read has no identity resolve after it in the same function']
+internal/areas/replace_http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/areas/replace_http.go: a body read has no identity resolve after it in the same function']
+internal/areas/repair_http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/areas/repair_http.go: a body read has no identity resolve after it in the same function']
+internal/areapublication/http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/areapublication/http.go: a body read has no identity resolve after it in the same function']
+internal/metadata/http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/metadata/http.go: a body read has no identity resolve after it in the same function']
+internal/savedroutes/write_http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/savedroutes/write_http.go: a body read has no identity resolve after it in the same function']
+internal/roads/http.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/roads/http.go: a body read has no identity resolve after it in the same function']
+internal/delivery/grants.go: exit=1 red_names_file=True restored=True
+    ['post_upload_identity_test.go:102: internal/delivery/grants.go: a body read has no identity resolve after it in the same function']
+ALL_RED_AND_RESTORED

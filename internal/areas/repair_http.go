@@ -136,6 +136,12 @@ func RepairHandler(repo Repository, resolve func(*http.Request) access.Identity)
 			fail(err)
 			return
 		}
+		// The decision resolved before the upload covers the headers only; the
+		// write uses the current decision taken once the document is ready.
+		if principal = resolve(r); principal == nil {
+			fail(access.ErrUnauthenticated)
+			return
+		}
 		receipt, err := repo.AcceptRepair(ctx, principal, id, expected, r.Header.Get("Idempotency-Key"), document, preview)
 		if err != nil {
 			fail(err)

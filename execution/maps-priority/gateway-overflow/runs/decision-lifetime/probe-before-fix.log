@@ -1,0 +1,7 @@
+{"trial": 0, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.11, "request_id": "09c855cdbfb71b49cee83483a429f680", "committed": 1}
+{"trial": 0, "kind": "slow", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.976, "request_id": "0d215e31a7fb23f1bc17ebbe07ee43cd", "committed": 0}
+{"trial": 1, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.055, "request_id": "44aa53f91d437a6a4dd9fba9ff697ec9", "committed": 1}
+{"trial": 1, "kind": "slow", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.973, "request_id": "40ed5b73a8d8257260eb6f84a0e72076", "committed": 0}
+{"trial": 2, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.04, "request_id": "d512ec36839c35b4cd9fab207f1eb92a", "committed": 1}
+{"trial": 2, "kind": "slow", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.975, "request_id": "90fc5c178e4ef4f71cf8008747f3dcc5", "committed": 0}
+{"report": "execution/maps-priority/gateway-overflow/runs/decision-lifetime/report-before-fix.json", "statuses": [["fast", 200, null, 0.11, 1], ["slow", 401, "AUTHENTICATION_REQUIRED", 1.976, 0], ["fast", 200, null, 0.055, 1], ["slow", 401, "AUTHENTICATION_REQUIRED", 1.973, 0], ["fast", 200, null, 0.04, 1], ["slow", 401, "AUTHENTICATION_REQUIRED", 1.975, 0]]}

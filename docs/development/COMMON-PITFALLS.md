@@ -89,6 +89,7 @@ from prevention that still depends on following the instructions.
 | [CP-056](#cp-056-budget-per-client-and-per-user-limits-across-a-whole-browser-group) | Live test grouping | Sign-in and session limits span a group's logins and later groups. |
 | [CP-057](#cp-057-check-a-cors-header-holds-one-value-after-every-hop) | CORS composition | Two hops can each add Access-Control-Allow-Origin. |
 | [CP-058](#cp-058-attribute-each-refusal-to-the-hop-that-sent-it-and-test-limits-at-every-hop) | Hop attribution | A refusal, or a log stage, can come from a different hop or step than it appears to. |
+| [CP-059](#cp-059-take-a-short-lived-authority-decision-after-client-paced-work) | Decision lifetime | A one-second identity decision resolved before an upload expires during it. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4455,3 +4456,25 @@ Prevention rules:
 - Before reading a log stage as progress, check in the source where that stage is assigned.
 - Confirm a claimed wire behaviour by observing the bytes the upstream received, and by reading
   the library source, before planning a fix.
+
+## CP-059: Take a short-lived authority decision after client-paced work
+
+**401 after a cancelled write, 25 November 2026** ([record](../../execution/maps-priority/gateway-overflow/DECISIONS.md)):
+the PR 28 review saw valid area creates answered 401 and linked them to an earlier cancelled
+write. The cause was unrelated to that write.
+
+- A Java decision is valid for at most one second (Java `decisionLifetime` ≤ 1 s, Go
+  `decisionLimit`). The edge subtracts 250 ms of clock skew, which leaves about 750 ms.
+- Body domains resolved identity before reading the body and wrote with that principal.
+  `access.Store` then refused the expired decision with `ErrUnauthenticated`, so a slow but
+  valid upload was told to sign in again.
+- `maps_identity operation=domain stage=request cause=refused` is the edge's summary for any
+  response of 400 or above. It is not a refusal from Java.
+
+Prevention rules:
+
+- When an authority decision is short-lived, take the one that authorizes a write after every
+  client-paced or unbounded step (upload, decode), not before it.
+- Reproduce with the controlling variable, not the circumstance. Here a `curl --limit-rate`
+  upload of a valid body showed it 3 of 3 times; the cancelled write before it did not matter.
+- Read where a summary log field is computed before treating it as the cause.

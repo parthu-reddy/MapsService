@@ -298,30 +298,36 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 			}
 			return
 		}
-		var receipt access.Receipt
+		var document Document
 		if action == "archive" || action == "restore" {
 			var empty struct{}
 			if httpapi.StrictObject(raw, &empty) != nil {
 				fail(issue(400, "MALFORMED_REQUEST"))
 				return
 			}
-			if action == "archive" {
-				receipt, err = repo.Archive(r.Context(), principal, id, expected, key)
-			} else {
-				receipt, err = repo.Restore(r.Context(), principal, id, expected, key)
-			}
-		} else {
-			var document Document
-			document, err = Decode(strings.NewReader(string(raw)))
-			if err == nil {
-				if action == "repair" {
-					receipt, err = repo.AcceptRepair(r.Context(), principal, id, expected, key, document, preview)
-				} else if id == "" {
-					receipt, err = repo.Create(r.Context(), principal, key, document)
-				} else {
-					receipt, err = repo.Replace(r.Context(), principal, id, expected, key, document)
-				}
-			}
+		} else if document, err = Decode(strings.NewReader(string(raw))); err != nil {
+			fail(err)
+			return
+		}
+		// The decision resolved before the upload covers the headers only, and a
+		// client-paced upload and its decode can outlast it. The write and its
+		// read-back use the current decision taken once the document is ready.
+		if principal = resolve(r); principal == nil {
+			fail(access.ErrUnauthenticated)
+			return
+		}
+		var receipt access.Receipt
+		switch {
+		case action == "archive":
+			receipt, err = repo.Archive(r.Context(), principal, id, expected, key)
+		case action == "restore":
+			receipt, err = repo.Restore(r.Context(), principal, id, expected, key)
+		case action == "repair":
+			receipt, err = repo.AcceptRepair(r.Context(), principal, id, expected, key, document, preview)
+		case id == "":
+			receipt, err = repo.Create(r.Context(), principal, key, document)
+		default:
+			receipt, err = repo.Replace(r.Context(), principal, id, expected, key, document)
 		}
 		if err != nil {
 			fail(err)

@@ -496,6 +496,120 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 		t.Fatal("positive decision cached across requests")
 	}
 }
+// stepBody runs during each body read before returning the next chunk.
+type stepBody struct {
+	chunks []string
+	during func()
+}
+
+func (b *stepBody) Read(p []byte) (int, error) {
+	if b.during != nil {
+		b.during()
+	}
+	if len(b.chunks) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, b.chunks[0])
+	b.chunks = b.chunks[1:]
+	return n, nil
+}
+func (b *stepBody) Close() error { return nil }
+
+// A Java decision lives at most one second, so one taken before a client-paced
+// upload must not authorize the work after it. Resolve takes one fresh decision
+// for the same relay after body reads, never more, without charging the actor
+// quota again, and fails closed if the session ended during the upload.
+// Separate from the one-decision test: it covers the body-read renewal contract.
+func TestJavaResolveRenewsOnceAfterTheBodyUpload(t *testing.T) {
+	type observed struct {
+		first, second, third Principal
+		errs                 [3]error
+	}
+	run := func(t *testing.T, body *stepBody, readBetween bool) (observed, int32, int) {
+		f, a, store, cookie, state := adapterFixture(t)
+		var got observed
+		handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			got.first, got.errs[0] = a.Resolve(r)
+			if body != nil {
+				_, _ = io.ReadAll(r.Body)
+			}
+			got.second, got.errs[1] = a.Resolve(r)
+			if readBetween {
+				body.chunks = []string{"more"}
+				_, _ = io.ReadAll(r.Body)
+			}
+			got.third, got.errs[2] = a.Resolve(r)
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
+		r.Header.Set("Origin", a.config.PublicOrigin)
+		r.Header.Set("X-CSRF-Token", state.CSRF)
+		if body != nil {
+			r.Body, r.ContentLength = body, -1
+		}
+		handler.ServeHTTP(httptest.NewRecorder(), r)
+		quota := 0
+		for _, n := range store.quotas {
+			quota += n
+		}
+		return got, f.calls.Load(), quota
+	}
+	t.Run("no body read reuses the decision", func(t *testing.T) {
+		got, calls, quota := run(t, nil, false)
+		if calls != 1 || quota != 1 || got.errs != [3]error{} || !got.first.expires.Equal(got.third.expires) {
+			t.Fatalf("calls=%d quota=%d errs=%v", calls, quota, got.errs)
+		}
+	})
+	t.Run("a slow upload gets one fresh decision for the same actor", func(t *testing.T) {
+		slept := false
+		body := &stepBody{chunks: []string{`{"name":"slow"}`}, during: func() {
+			if !slept {
+				slept = true
+				time.Sleep(1100 * time.Millisecond)
+			}
+		}}
+		got, calls, quota := run(t, body, true)
+		if calls != 2 || quota != 1 || got.errs != [3]error{} {
+			t.Fatalf("calls=%d quota=%d errs=%v, want exactly one renewal and one quota charge", calls, quota, got.errs)
+		}
+		if time.Now().Before(got.first.expires) || !time.Now().Before(got.second.expires) || got.second.subject != got.first.subject {
+			t.Fatalf("first expires %v, second %v at %v: the work after the upload needs an unexpired decision for the same subject", got.first.expires, got.second.expires, time.Now())
+		}
+		if !got.third.expires.Equal(got.second.expires) {
+			t.Fatal("a second body read renewed again; renewal is bounded to once per request")
+		}
+	})
+	t.Run("a session that ended during the upload fails closed", func(t *testing.T) {
+		var ended bool
+		body := &stepBody{chunks: []string{`{}`}}
+		f, a, store, cookie, state := adapterFixture(t)
+		body.during = func() {
+			if !ended {
+				ended = true
+				row := store.rows[digest(cookie)]
+				row.PendingLogout = true
+				store.rows[digest(cookie)] = row
+			}
+		}
+		var second Principal
+		var errs [2]error
+		handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, errs[0] = a.Resolve(r)
+			_, _ = io.ReadAll(r.Body)
+			second, errs[1] = a.Resolve(r)
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
+		r.Header.Set("Origin", a.config.PublicOrigin)
+		r.Header.Set("X-CSRF-Token", state.CSRF)
+		r.Body, r.ContentLength = body, -1
+		handler.ServeHTTP(httptest.NewRecorder(), r)
+		if errs[0] != nil || !errors.Is(errs[1], access.ErrUnauthenticated) || second.subject != "" {
+			t.Fatalf("errs=%v subject=%q, want the post-upload decision refused", errs, second.subject)
+		}
+	})
+}
+
 func TestJavaAlternatingActorsNeverShareRequestAuthority(t *testing.T) {
 	f, a, store, cookieA, stateA := adapterFixture(t)
 	cookieB, _ := wireRandom()

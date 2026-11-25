@@ -112,10 +112,121 @@ themselves (400/413) and never emit a dependency diagnostic, so they cannot misl
 - I did not rerun the Compose E2E. The change only relabels a diagnostic and corrects one repair status, and the
   unit and native tests cover both directly.
 
-## Remaining (not done here)
+## 401 after a "cancelled area write": root-caused and fixed, 25 November 2026
 
-- **401 after a cancelled write.** The PR 28 record also reported creates refused with 401 right after a cancelled
-  area write. It was not investigated here. In this run's valid create after the overflow cases, the create succeeded.
+The PR 28 record reported that two of three creates sent straight after a cancelled area write got 401, with Java
+"domain authorization" reporting `domain`/`request`/`refused` (example `e8836bfb750e0a0d774c45af72a1c6be`). **Both parts of
+that reading were wrong.** The cancelled write was unrelated, and Java did not refuse anything.
+
+**What the retained logs show.** These come from the PR 28 session transcript, as captured at the time.
+
+- Request `e8836bfb…`, the mutant E2E's final valid create, logged `validate response completed` and
+  `resolve actor_admission completed`. Then, 872 ms after the request started, it logged `domain request refused` and
+  `request_completed status=401 code=OTHER_ERROR`.
+- The trunc probe's exact-limit 10,000,000-byte chunked create got `401 AUTHENTICATION_REQUIRED`.
+- `domain`/`request`/`refused` is the edge's own summary for any response of 400 or above
+  (`internal/identity/java_relay.go`, the `wrap` deferred diagnostic). It is not a Java answer.
+
+**Cause, read in source.**
+
+- Java's current-session decision is valid for at most 1 s. IdentityService enforces this with
+  `MapsIdentityProperties.decisionLifetime` ≤ 1 s; the edge enforces it with `decisionLimit` = 1 s.
+- The edge subtracts `clockSkew` = 250 ms (`java_client.go`), so a principal expires about 750 ms after Java's check.
+- Body domains resolved identity before reading the body and wrote with that principal.
+- `access.Store.begin` and `commit` (and `SavedHandler`'s own pre-write check) return `ErrUnauthenticated` for an expired
+  principal, and the domains map that to 401. I enumerated every `ErrUnauthenticated` return on the area write path. For a
+  resolved, provisioned subject, the expiry checks are the only 401 source; the rest require an empty subject.
+- So any create whose upload, decode or wait after Resolve exceeded about 750 ms was told to sign in again. A large or slow
+  upload is enough, and so is a busy edge after the 10 MB cases.
+- The 5-minute idle limit was checked as an alternative cause and is not it: that run lasted about 26 s.
+
+**Reproduced with the controlling variable.** The probe is `harness/probe_decision_lifetime.py`, run on the owned stack
+`maps-review-gwoverflow`. Each trial sends one valid ~200 KB area create, chunked, with a valid key: once unthrottled, and
+once with `curl --limit-rate 100K` (about 2 s).
+
+| Edge image | Fast | Slow (~2 s) | Report SHA-256 |
+|---|---|---|---|
+| `sha256:327c2713…` (unchanged `48e989682`) | 200, 1 commit (3/3) | **401 `AUTHENTICATION_REQUIRED`, 0 commits (3/3)**; edge: resolve completed → domain refused → 401 `OTHER_ERROR`, the same signature as `e8836bfb…` | `ef570a8d…da58` (`runs/decision-lifetime/report-before-fix.json`) |
+| `sha256:41b6a9f2…` (this fix) | 200, 1 commit (3/3) | **200, 1 commit (3/3)**; edge: resolve → `renew relay_recheck completed` → 200 | `d5a2054a…c045` (`runs/decision-lifetime/report-after-fix.json`) |
+
+**Fix.**
+
+- **Identity boundary** (`internal/identity/java_relay.go`).
+  - `wrap` counts reads of the request body.
+  - `Resolve` still takes one decision per request. When the body has been read since that decision, the first `Resolve`
+    afterwards takes one fresh decision for the same relay (`currentRelay`). That decision must name the same subject and
+    session.
+  - The renewal happens once per request. It is not charged to the actor quota, and Origin/CSRF stay bound to the first
+    decision.
+  - If the session ended during the upload, the request fails closed.
+  - The decision lifetime and revocation latency are unchanged. Diagnostics record the renewal as operation `renew`
+    (`docs/development/TELEMETRY.md`).
+- **Domains.** Every Java-guarded body domain now takes the identity for its write after the body read. The production
+  domains are areas `SavedHandler` (after the decode, just before the write), metadata, savedroutes, roads and delivery
+  grants. Areas replace, repair and publication are test-wired only and received the same change. In metadata, reads
+  resolve up front and mutations resolve once after the body, so the existing one-identity-per-request matrix still
+  holds.
+  - Relations (`current(r)` after the decode) and routing controls (resolve after `BoundBody`) already did this.
+  - A full listing of body readers found no other Java-guarded writer.
+
+**Tests**, each separate from existing coverage for the reason given.
+
+- `TestJavaResolveRenewsOnceAfterTheBodyUpload` (`internal/identity/java_test.go`) covers the renewal contract.
+  - With no body read, one decision is taken.
+  - A 1.1 s upload gets exactly one fresh, unexpired decision for the same subject, charged to the quota once, and is
+    not renewed again after a second read.
+  - A session ended during the upload is refused.
+- `TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority` extends the existing Java-over-mTLS saved-area
+  composition.
+  - Its assertion now expects exactly two decisions per mutation.
+  - A new case uploads a valid create over 1.1 s and expects 200.
+  - The fake `Create` now refuses an expired principal, as `access.Store.commit` does.
+- `TestBodyDomainsResolveIdentityAfterTheUpload` (`internal/edge/post_upload_identity_test.go`) is a Go AST check over the
+  ten body-domain files. Every body read must be followed by an identity resolve in the same function, or be wrapped by a
+  helper that resolves.
+  - It exists because the savedroutes, roads and delivery write paths have only native DB tests, and no unit fake can
+  record which identity a write received.
+  - Its first run flagged routing controls. The checker was wrong there: the flagged read was a re-decode of a body
+  already buffered before a resolve. I refined the rule, and the production code is unchanged.
+
+**Seen to fail.** The logs are in `runs/decision-lifetime/`.
+
+- M2 removed the renewal in `Resolve`. The slow-upload and session-ended subtests and the composition test went red.
+- M3 removed the saved-area post-upload resolve, and the composition test went red.
+- M4 removed each of the eight domain re-resolves in turn, and the source check went red naming that file 8 of 8 times.
+- Every file was restored from a pre-mutation copy and compared byte for byte (CP-055).
+
+**Gates** (preflight: the affected packages and their importers, the native suites owning each changed write domain, and
+the real-chain probe plus E2E on the already-running owned stack; about 10 minutes expected).
+
+- `go test -race` passed for identity, areas, areapublication, metadata, savedroutes, roads, delivery, relations,
+  routingcontrols, edge, platform/httpapi and `cmd/...` (32 packages).
+- `go vet ./internal/... ./cmd/...` passed, as did `go vet -tags integration` for the changed packages.
+- `make contracts-test` and `make contracts-check` passed.
+- Native PostgreSQL suites:
+  - `scripts/arearevisions/probe.py` returned `passed_area_revisions` (`evidence/P08/revision-runs/20261125T045423.691611Z`).
+  - `scripts/implementation/probe_metadata.py` returned `passed_metadata_contracts` (`evidence/P10/contract-runs/20261125T045511.321287Z`).
+  - `scripts/implementation/probe_saved_routes.py` returned `passed_saved_routes`
+    (`evidence/P10/saved-route-runs/20261125T045533.187169Z`). Its `TestNativeSavedRoutes` drives the real HTTP `Handler`;
+    17 subtests passed.
+  - `scripts/implementation/probe_roads.py` returned `passed_road_bindings`
+    (`evidence/P10/road-runs/20261125T045604.628042Z`), including `TestNativeRoads/SelectionHTTPAuthorityPinsExactScopeAndStrictWire`,
+    which drives the changed road HTTP handler.
+  - The native probes left 0 owned containers.
+- Metadata's and area revisions' native suites test domain methods, not the HTTP handlers changed here. Unit tests and the
+  source check cover those handlers.
+- The corrected Compose E2E on the fixed edge passed 34/34 (`317e6537…b554`, `runs/decision-lifetime/e2e-report-after-fix.json`).
+
+**Residual, recorded rather than fixed.**
+
+- If Java becomes unavailable between the two decisions, the domains' `resolve` closures return nil and the client gets
+  401, not 503.
+- A write that itself takes longer than about 750 ms after the fresh decision (for example, waiting on a lock up to
+  `lock_timeout` = 3 s) still fails closed with 401.
+- Both are consequences of the one-second decision and the shared `ErrUnauthenticated` mapping across about 38 domain
+  files. Changing them would change status semantics across every domain, beyond this fix.
+
+The PR 28 record is left unchanged; this section supersedes its "create right after a cancelled area write" finding.
 
 ## Counts
 
@@ -126,6 +237,9 @@ No original procedure closed. Counts are unchanged.
 - CP-058 (recurrence, entry updated): attribute each refusal to its hop, send the headers a route checks before
   its body read, and confirm where a log stage is assigned before reading it as progress.
 - CP-055: the gateway mutation was restored from a pre-mutation copy, and `git status` was checked afterwards.
-- CP-001: admission before identity stays header-only. This was unaffected and passes in the E2E.
+- CP-001: admission before identity stays header-only. This was unaffected and passes in the E2E. The renewal reads
+  nothing before identity: the domains still read the body after the first decision.
+- CP-059 (new): take a short-lived authority decision after client-paced work. It also records that `domain`/`refused` is
+  the edge's summary, not Java's answer.
 
 Gateway fixture extracts, with the full-log SHA-256 prefixes, are in `runs/gateway-fixture-summary.txt`.

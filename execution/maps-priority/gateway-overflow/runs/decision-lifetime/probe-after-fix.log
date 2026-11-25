@@ -1,0 +1,7 @@
+{"trial": 0, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.102, "request_id": "50d5a732d0574b5ccfb697ec8b2a78be", "committed": 1}
+{"trial": 0, "kind": "slow", "status": 200, "code": null, "elapsed_s": 1.972, "request_id": "d5dfbc82b6b87b46da83bcab7c4a20ce", "committed": 1}
+{"trial": 1, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.045, "request_id": "4eaa49ca4a162889ffc6cc8db7a08db8", "committed": 1}
+{"trial": 1, "kind": "slow", "status": 200, "code": null, "elapsed_s": 1.968, "request_id": "c2cb2bf5285ef7e8140b7a445a32822e", "committed": 1}
+{"trial": 2, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.045, "request_id": "6173e224d822e02dd21958d80bc84c82", "committed": 1}
+{"trial": 2, "kind": "slow", "status": 200, "code": null, "elapsed_s": 1.97, "request_id": "a1da9c4cf91c638f10653f4cb16d409f", "committed": 1}
+{"report": "execution/maps-priority/gateway-overflow/runs/decision-lifetime/report-after-fix.json", "statuses": [["fast", 200, null, 0.102, 1], ["slow", 200, null, 1.972, 1], ["fast", 200, null, 0.045, 1], ["slow", 200, null, 1.968, 1], ["fast", 200, null, 0.045, 1], ["slow", 200, null, 1.97, 1]]}

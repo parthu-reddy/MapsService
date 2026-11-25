@@ -225,6 +225,8 @@ func Handler(s Store, resolve func(*http.Request) access.Identity) http.Handler 
 		if !httpapi.DecodeRoadObject(w, r, &raw) {
 			return
 		}
+		// The write uses the current decision taken after the body arrived.
+		p = resolve(r)
 		var v selectionInput
 		decoder := json.NewDecoder(bytes.NewReader(raw))
 		decoder.DisallowUnknownFields()

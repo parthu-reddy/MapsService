@@ -1,0 +1,10 @@
+--- FAIL: TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority (0.01s)
+    java_area_contract_test.go:351: saved mutation did not take exactly one post-upload decision or skipped reauthorised acknowledgement 200 3 1
+--- FAIL: TestJavaResolveRenewsOnceAfterTheBodyUpload (1.12s)
+    --- FAIL: TestJavaResolveRenewsOnceAfterTheBodyUpload/a_slow_upload_gets_one_fresh_decision_for_the_same_actor (1.11s)
+        java_test.go:573: calls=1 quota=1 errs=[<nil> <nil> <nil>], want exactly one renewal and one quota charge
+    --- FAIL: TestJavaResolveRenewsOnceAfterTheBodyUpload/a_session_that_ended_during_the_upload_fails_closed (0.01s)
+        java_test.go:608: errs=[<nil> <nil>] subject="11111111-1111-4111-8111-111111111111", want the post-upload decision refused
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	1.593s
+FAIL
