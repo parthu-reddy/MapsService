@@ -1,0 +1,8 @@
+{
+  "scenario": "P05-T022",
+  "type": "FileNotFoundError",
+  "detail": "[Errno 2] No such file or directory: '/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/.tools/next-java-combined-runtime/control/publisher-login.json'",
+  "started_at": "2026-11-25T05:15:48Z",
+  "production_ready": false,
+  "partial_results": []
+}

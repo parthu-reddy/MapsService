@@ -1,0 +1,3418 @@
+{
+  "scenario": "P15-T003",
+  "production_ready": false,
+  "mounted_protected_route_count": 69,
+  "source_routes_not_mounted_here": [
+    {
+      "method": "POST",
+      "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/publish",
+      "reason": "not mounted in this composition: same NOT_FOUND for anonymous and signed-in callers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/withdraw",
+      "reason": "not mounted in this composition: same NOT_FOUND for anonymous and signed-in callers"
+    }
+  ],
+  "invalid_credentials": [
+    {
+      "variant": "issuer",
+      "credential": {
+        "after": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://untrusted-issuer.maps-review.test/maps",
+          "aud": "maps-local",
+          "iat": 1795606208,
+          "exp": 1795607108,
+          "credential_fp": "f3df4464b710",
+          "credential_expires": "2026-11-25T11:45:08Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "before": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606208,
+          "exp": 1795607108,
+          "credential_fp": "a0f9cf9c2524",
+          "credential_expires": "2026-11-25T11:45:08Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "variant": "issuer"
+      },
+      "routes": [
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1ff4a94038011e4d303ce4463d2501a8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8cb4b91ede57ef80ec7e22242a5fc4b4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "720cd35be16c332dbc2cbd1d8f6ef6a7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "24d4421c863a2125234fd7c2cecfc96c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e69d079a6a3092386fa078d3639d8228",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/overlay/14/12075/7406"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6b457d61becc8a09762189e9d0576b52",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6d5843874d025e8be8a604f941430c65",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/road-sections/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3816d3ffb1fc0cfd6a36459c3c8e7b3f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0d5535546cc2dd130afce1b97bc75a89",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-route-roads/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "59bfc02bb042aed94fec985b2e5e41fd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7dd9da425ba9dd91f51781fba009908d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b32f5d91907179bf94a84027beedfc23",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7f51ba559bfcf1fb0adfcf33abe2a991",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3af7fd93d12acc14c40c57825a74500e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "978813106218b63f6073a87d49dd7054",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d5302c9b3b0f07b6429710f3dc606278",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "14e56e8eae697d02bfe99622cf0ee776",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3758712070a4d385baf891742456779f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f799bacb441ded6233f97aa21a2b28af",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/download"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f947952abb0b63309e54ad05c09fa2ec",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f740ec9a56deded1ba5b1ef9977b4188",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0a388350dca3d7126ce4feec2a92bd94",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1a0b070b4e52fe5872d47250b0586087",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "115f0b2cd03244d4f53a5f750d6eb1af",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/12075/7406.mvt"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8fc171615bd28767367e5865f12a9d26",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "afddc552b8526af670932f4a1f8ada6e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d2de35af98d0fb26b16e7811cc7f9030",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "689d25454a21d20d36a47e90db59cb53",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "061db1a79a6b708f5c01f68588eb0533",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "10cf5afe5cc38e70171d070bee8cf4d3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "97f12d703c2603bdb53c769626e8bae0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "59de828edb3a4a7c29c2018b4f8f9f4f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "84210f7603db20ce594ef6ea24cbf10c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "908b055b79c5bf8b9bcc467102b4edf9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/revisions/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "bac5bd55129755586bb55f722fd330bb",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/search/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "32bd54601b2a5973109fd9c929a599ad",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/import"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5b38a2d140437b13e3bf393ba6d7d01b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "86dbce4127a960e5ad6eab97f7a48794",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/validate"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1551b10607cb012c7ef80f9a1bff59c9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0d1e79ccf4131a84707d710f50b1beda",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b9568952ebbc5fc95d766f7710d3445d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2408c3fef392ee2ebc673a3afeaa8e17",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "108e7663cfb71281fddea32cff736b0c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e45588406a33e90df93e88b8f63caa9d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "94096d6817a6ecac0d4dbff477af88c8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "745801b7b3481dfe71e15901a65dec7d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1aab3e3d08212febe02c755b1bd11093",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2971ecf122a3ffe3ba2d07bd764a2384",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "df31e489927b79529f64889347a5bb8f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9b8baa4e8b093519783a3fc0fb63086a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/execute"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2d4c3fa6821b5b88f13c6eff48664869",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "aa73c41ecd8e78f188990634cc0a15f6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c1dd63d2069fdb02ead7a3d75a7c0a6c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fcd303db532359e5a8b16366273ece75",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "15f19ffc4b122341f2853b7dae95cc68",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/preview"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "401ea63e8ec7ba318916991bf3c20248",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/sections"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5bbe45d96df414dfdf149d19487342b6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "838b3e1af9296f05f11f57644eabf04e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0b84c3adaa0862f5ed3775a31ad7828d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations/11111111-1111-4111-8111-111111111111/remove"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e76004f2444c65411c7bcfb7202c0999",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1cfc2e6d895cdf23428e663e9d5dbcff",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/name"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "54cf1b602e62dfb57653e8a32fd8ed8f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/path"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b0ea42994303f831382d37b4cf096452",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5c03aeaf8422192c361bbd3c03f7033c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/spatial/relations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "882e1ebda334e8cefd0fa8c36e94844b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b64466a2a94f5ebd1ddad9a65bd0f4f2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9b8a2a2ca5a35f02bfe4d2ee6dfa5423",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9e33a00b0ed1a846d52bb19678d808af",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "df5a0d7094eadd291ec2548163b56d26",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "persisted_delta": "none"
+    },
+    {
+      "variant": "audience",
+      "credential": {
+        "after": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "food-delivery",
+          "iat": 1795606212,
+          "exp": 1795607112,
+          "credential_fp": "2d3838f6d332",
+          "credential_expires": "2026-11-25T11:45:12Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "before": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606212,
+          "exp": 1795607112,
+          "credential_fp": "f979fce7944e",
+          "credential_expires": "2026-11-25T11:45:12Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "variant": "audience"
+      },
+      "routes": [
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "99dfc6ab8cee3335fbbd05f417715b6d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9843dd9e7eae77d005e22017f81aa0ac",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b12c7f703a97767d33f4159412b05485",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6cc0476a26fd7796ff647b07a58c3100",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2ef7aa74f5ee026fe6d13860076dff61",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/overlay/14/12075/7406"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ced481c57e4a5100812a1efbeaf42993",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1dd2c2c6d49d844432109dd2607a56b5",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/road-sections/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c5b17bd337dd0d472c762a81226aa351",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b8281feb526e707de779ac5dfa7e8dd0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-route-roads/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "62045d7edd8f0df69479b6e52b581ed8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3e6d87601a65dc24cfc41f9c7c2a8840",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3a5443b7134cd89e1c0666ada3eb0f64",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4abcd6cd6f9ff9f1fcceaedb70585b3f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ac7d6f969982e15ee7f168fd09764e44",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e1628ac288de9c5caa1b697d058467e2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "91bc5e1b958dc468edf8786fefefe510",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "447efeab06e509b0d5cc1334a26c96bc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3dcb46d15056ee97ef1fb57dbdf0cb6a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fce634a236f133c10259a0d9ac9a42fc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/download"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dddf290d30fe507856aef0b43c4f5aca",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "159d8496f3bc2b626cd26d7d5b9f262b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b30ee5d6f3369212ddfc098f8d1ca47e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "82ba34c047fcceec712f1441b64a53ff",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e0aa38dc446a07a56346b226203061cd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/12075/7406.mvt"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "28bdaf3e6a250f1334295c5b89a7aeca",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "abb194b146283f3fa30711e46bcb9755",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e4a0bb0081feea51468391fc469b5cf4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0a0f2b1e921d47bafb5341dfabdb8e81",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f103ffd82c79376af94b784009b5420d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c5403d0f304eddd9afed61a5e308de64",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9672afa97e90efbc3a2567aab2a6d65c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "933182190563ecb6e9e2572f6faddf09",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1f28376da862bd0ff64ec4539e1bd3bb",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3a3bb61b3e79d7ecced87e85312c2fca",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/revisions/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7814a4ad770735d1ce299158a9125786",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/search/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3324bd4d15dcf2b9773b6f4e2366085d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/import"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1ba6a017fb1b43a8f6cc718ee731086b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9ccf0a33f403ffa094b949111a5f491d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/validate"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "cba0f076e140d8746716c215853fd886",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6370ba60e97f4d06d77038ff01ad2dfc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5e2cf2e0908e0813654091cde41cdab5",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3ec445ffa87d3b12566e0f78e1759e1d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e9e7a1570b0d37be4394cd04631488a4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "717ddcd480321cac1a5bec4b7a3cf82a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "17f5d7addf3b77bd2a26cd7f247c5180",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c34ea1e445b1548f788281c3f02bbda9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5dcfd5cd950c165ef6ad9772699f2f03",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b2e64e5fe54c79b12d9c59c3b31da753",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e969a6da46c001156f0365c50e94185f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2232cd7ad48af1beebe0e506bce3ef07",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/execute"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5dd84871cc226df934f81b8b0ec982fd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c2ea7acebb88f2f078a863b18e013c4b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5b21dc65870b1d71671d2b32b833b663",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d681181c151452152d93f4af08a5cb22",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0449d56b68d918bcf0df2193fc66f4c6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/preview"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "92abeb8069410fc4309513d43909904c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/sections"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "428b77ccf53450dab4fd4e17cf169e77",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6956639e3afe4b331631d7230615adab",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0313cdc6afa80a84be84e8c58b73a5d7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations/11111111-1111-4111-8111-111111111111/remove"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e0454e985539894b540e96af284acab2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4bbb77d6a299065754b8bac99846ed20",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/name"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "35754731ae65f6d41138fb1ef6e7d27d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/path"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7e37c455775083ffd50a8e16502eea2c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "75c4c98ac9af0c32a2bd6216069df7b4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/spatial/relations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "083b2865544a3b9d05b220993b95405a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3f82a1c4ef646677c5aae4dc6ba19e98",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d41d5931c6bdf7cade2070e5f14de737",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b9f0aea1cfd50275a3a0c84a4c65468b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9b3ea7d88c291ff42d904cc979a121a9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "persisted_delta": "none"
+    },
+    {
+      "variant": "untrusted_key",
+      "credential": {
+        "after": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606217,
+          "exp": 1795607117,
+          "credential_fp": "03d1f1fdbfb0",
+          "credential_expires": "2026-11-25T11:45:17Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "before": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606217,
+          "exp": 1795607117,
+          "credential_fp": "0ce9eb438e90",
+          "credential_expires": "2026-11-25T11:45:17Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "variant": "untrusted_key"
+      },
+      "routes": [
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c295edfcb4ec9b968d35657f029fc1ed",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "70befbd27509da40c72137c8a7ce76d2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "460914a4d23ead6b56b04436a6a53980",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "43d061a3f7b0993d7d1f9d64e42bd4dd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3557d0208c08599fbebc1b5cd7e67db0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/overlay/14/12075/7406"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "cd41ee8bc8378b0e2d0c1679856e0640",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5b860e1d1916d58dca15097940286ab1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/road-sections/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dd29a92eb64e7b835d7ef15c6155fb4f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "70560069e040787392af0177b2cfe833",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-route-roads/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "da39abc27d30ef1198aa7877a3e1bf7e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e2556d2007bb034537f7a072c7335515",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "67feb7e409cf955138aabd25f4750679",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dc37fd2d44655ece36436f0bed314805",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3da0bbf1ad280dae4c685b79f4b4c3a7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b4a78c31406a2ac1de67ee24c86f4681",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ad64b8d9bc836e59a9d4c68688bf2041",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d2aa64db79ca10c4289a4b892b8abe2f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "12386f20b38bde55f5f506ef467a59d8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b2c36852b5f68cb0e69f2b4d6b0510cc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/download"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1bc8a3ebbfb57544bfed318763c00a67",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "a0c30cf0951a8f7f5bc66a74b22c4e44",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "52d8aa73facfaeb8417bb0e62d7c83c5",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fb19e032f2ea5333d5e8eb4e9f614062",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4df973c73ae9ed54221143410fb83081",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/12075/7406.mvt"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "bac6d0d1b63e613776c3fe26811629ec",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e5ee5be956bb923f0f2976dacaaa6150",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "a88fe32a5905d00d5f8b4cc9d547ee8e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3412be4e1eb4cc98755e3b4686d95b45",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dd33453ba2902024d9c24124b3c3e195",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5c1cf311b76cebcafdb417469d8029e1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c8c2a33cc994e6444ff1fe135ab191bf",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "260e5c75189e257becbb20675fc63460",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9731cefafef7c5865df448243da40de8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "031b20c56f3b83be3ab931c81b8fb44a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/revisions/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5e2a4c426d6a47d528e904c750ff1236",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/search/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "41b5cdebe171c11008d7fe2dc8b9c157",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/import"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d2680a59634911e9d8b02d41b1af7869",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5228f1b2492f273de9cdf07679fc38ea",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/validate"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "90ce1685fa11cf3d9ab3073088c6697f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "95103b6f0140438ddf29e0416bed82f7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3e9913028dcae640374eaacdb97d7550",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c2e8536b278932fcba1ef7826b3d7631",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0e25110bbf39645a169e766ddc5c6b0c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ce8e5439f3d5aa1b6e4238c31d5b6743",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3011a3e675a2986f6f3500ed8c7a8c2a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1710051bd11dd98bf76e7ad12cbdbf8f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fb5aee252fc198bc97c271f6dc10b0a8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4ca793dc1072010764dfe9742fd8df86",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "50a49de08f2a02bcad1cad27cda0e768",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e7bf84f01fe19dcc8afcdfa5f7cba045",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/execute"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e37126f1de3db8e60234f8330001d948",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "49bfb8010a6267b63114ec42a3d07288",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "17d5a10c54ee4571d4b4f3734635fca9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "53a2e420d14750228d3ef65d21edbf5f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ef80dab0ba98699c203c61b222d54643",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/preview"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b61fd2cf21b7210cba5cf4666a1d3e64",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/sections"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "de04dff25f8d097deed9694da3f5c6e9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e1c79db7aa644c141afa4df5966f14f3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1a140577e83b09f271066c97ab8f4128",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations/11111111-1111-4111-8111-111111111111/remove"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ee819a35b41869697341dae07856867e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9f125ecbcdecc99c0558088c957ad8b2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/name"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d80b9eca9559413a79ff00e613aea996",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/path"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c6c791074c9443f95242ce16a2d1be1f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "358edbe1ea5b8cb0a971810c69fd7639",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/spatial/relations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "a1e6303892474218794436e7d9173b10",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2f93c76049ab49dca48bd78dc61d82a3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dcdc9d98d87e144350b1669e1cbef33b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "56f0a46e300d30276bb3b5109e5a75a8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dab1c10fa13684c24f27ccb6aac406b1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "persisted_delta": "none"
+    },
+    {
+      "variant": "expired",
+      "credential": {
+        "after": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606222,
+          "exp": 1795606224,
+          "credential_fp": "994f5a7cdda5",
+          "credential_expires": "2026-11-25T11:30:24Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "before": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606222,
+          "exp": 1795607122,
+          "credential_fp": "bb0228adc6f3",
+          "credential_expires": "2026-11-25T11:45:22Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "variant": "expired"
+      },
+      "routes": [
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9e9f6718b4481e96646bd847f144dbb6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6b443b32c660ccd6497bd5a99275d0be",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "083e0d72a0412306f119679d1a85283e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "16640e6e4a01da37e964799f758d58ed",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1aaab1ce429d4c0f1303d13033c22b12",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/overlay/14/12075/7406"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dfb199a345176eeec3c2cb1b22cc1c21",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f82588b2f3cdad82e769c22cdf23c247",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/road-sections/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "a7befc524350bf08324a0b24e8ee345d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8aa7e3f7b79ba30940ac5c6831318886",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-route-roads/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "29ca838c71144e44071c5873070fef82",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f60b2042e91f21aba9518e0ff82888d3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e9c850bdd1bfba7c6d60c21e84876ffd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2b96d3cb901a8080179175cc19ae38f3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "88bc72cd02493b8242b2b025da85017d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8e5553d68ff0b4a9d775cab29c6071aa",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0dd46803adb23e527a73b07ec20c3e88",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0673b882c4da2b11ac77fb23e70ad539",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fee35cb036e2fd5edbd200e7755b25da",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d7e726d855fef96400b2b21950adef35",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/download"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9312303a15c83e445c541933455ae789",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3e8f6791bd4041e286096a0dfd375faa",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "75a34f063e1fbba223789f0331067f9b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2190714f9cbc8df1235aef1101c6ef27",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "14e5cc26f645878a59e2f943006baa6a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/12075/7406.mvt"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8fcb598f89ba6a5c2fb4abb511b90e15",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d110c3740104f6e2ad40e84a9cef335f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c360a0b6484c3bc0aff5ed67ece6f58e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "13b2b7d295228c8cdaa4d0740379844c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7a15013f27f3cbd929c6e2fe5c0b9623",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7cbeb83b5a915a7d649d1144d7da213c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "14ee4ee5e796054c282e08b2486bf0bc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "38731673a0aaa69e578da97e6e8298a8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e36121dd32456fbf5ea17ea776e1f4b2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4741f5ce260f85323a9524acf2f00ab4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/revisions/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3de0be31c270c4338f493eb6b45bb9e9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/search/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "415da5aa19d659495b41ad6b9cff63a2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/import"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1682e6ba6ccbc2ace22cd26a28fc615b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6b5274b7aea372ef35c28b797f7528c4",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/validate"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2bd0d2552e7e8879b641d893c1de48a2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "745e96b204fa5061f3fff68e3ad538f7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c5b097d5137dd3d84db78dcb6024cf6e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "226469aacf5b01859b595b475dc51975",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1ecb2308284745fe0f16e58ec0709038",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "584980f5fa6710cc087448af57098ae2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2823164302675a5432de31213411831b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e427c2a651802d782d48c884497a64b9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3e89323e4006602430264519277b9861",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3d21cd94e5e9d6e4e31ef7e8709b7314",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9c31fc91844734f03aac20e0d0554567",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "17095affb0cdcb44a76c6c33ea59f04c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/execute"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d0fdb13efbc65c4b1bfa864ece391c17",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "38d7a5a7d379064edb0baaf2ea9a4c1d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5ae9fc706741557cdca973ef3922a675",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fb0ce1c22c930ef81338808e6bd5c70b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "824f518e6f223a5ec374670bcb3ea9cb",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/preview"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e7a402cf2314ae850cf1f7a5aacf269c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/sections"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "20aad83d031834cb8ada7097214a95ed",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "af77a43b189309b345056f2245d4ecd0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8ee0d9b08a0a131044128b07cd1d4077",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations/11111111-1111-4111-8111-111111111111/remove"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "22b31a29bffdb635c4392a6d0e2b5e7d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c9cb4e33388aa107e1aeb33299ab965a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/name"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ac73240e1891387e18ca3e8be8f8004e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/path"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6cabb2b761df59622707ed0e90302a44",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1e503de63cf9fdfdfd53cd344ae43eeb",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/spatial/relations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e402e96e4e5ac34aff32e2777d7ddd14",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "70b62e620bc8f4bac70965fad65396c0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7e6ff28331a1f36c42eab52ec27df509",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "306eefca204caece633514a5a582b96d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "876d19f7e0aacdc3eee93238601f6421",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "persisted_delta": "none"
+    },
+    {
+      "variant": "unknown_kid",
+      "credential": {
+        "after": {
+          "kid": "maps-unknown-signing-key",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606230,
+          "exp": 1795607130,
+          "credential_fp": "60950f4a9eae",
+          "credential_expires": "2026-11-25T11:45:30Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "before": {
+          "kid": "local-1",
+          "alg": "RS256",
+          "iss": "https://identity.local/maps",
+          "aud": "maps-local",
+          "iat": 1795606230,
+          "exp": 1795607130,
+          "credential_fp": "7180395dab3a",
+          "credential_expires": "2026-11-25T11:45:30Z",
+          "header_fields": [
+            "alg",
+            "kid",
+            "typ"
+          ],
+          "claim_fields": [
+            "aud",
+            "ev",
+            "exp",
+            "iat",
+            "iss",
+            "session_id",
+            "sub"
+          ]
+        },
+        "variant": "unknown_kid"
+      },
+      "routes": [
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "5e1120c3141de0545dcd527e16d8f0aa",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "bfdb60b4cf6091b905887963bf250a4e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "dc9941fbdf976d8d59de562e00e9b587",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "23fbdb8d1a8df4340aede225c45629b0",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8551c2b36f26ef8898c0af64063df8b8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/areas/overlay/14/12075/7406"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1f707ad1762da6fa87a8c0fda8037370",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "55313297e00b39d7fb5eb96ea7313987",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/road-sections/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4ac361a4301462a277ebfa18cb1b633f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/routes/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "26f457204e4d09faf5e0719c6ad0ab03",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-route-roads/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c13cde8abde914b5e7f6882b35a68f46",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "79c1365d42043e93c8dde7ebfdae260a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ee3e10c05df42d6b0a6ef864a9544606",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e9686cc69573a7079e4ed6fb1987eca8",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2c834de91b71e5ac92b10da8d09bd75c",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "df49da980f8d204f43f2f59187ae9fa1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "687f4fe7f975b1292816516a18284e84",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ef7dc3af176c409cd7028935483f5b43",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ddc800091bfc41c574a3fb0ee479fd89",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "2de60521a14e4983f22dec45089b7c95",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/download"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "f92ccc195ce11b419accad102f8861f1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4fb98b13113f9282a0d56f3bf7c77a99",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "035f9372b0876d2f94bab888e1741313",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d33f3f49396c54ccfc6b42890f39dd96",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/history"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d0c074a3337aa7f4f3aa8c4548f03f91",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/12075/7406.mvt"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "da6bce8d05f1c339b8d0fb584b081690",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "059874ac1e03926cf2a0ce57209a6a27",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "20f55b6dfb2dbb007a45a5052afb1008",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "40ff1c84a142cbb1f3e43a2cb58cf938",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "4b837b7001142ad25c41a7b16f1ed5cd",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "61c8259cd9ca69ba2516a6ef221c21d6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "72dda4cc7f8cfdd2648c36408f239d64",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/catalog/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "fada0cb1070fb80ac1b43b6220dd1370",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/roads/sections/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "520cfb8373a3aa22524bd3330c71f793",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e207911e0d7eef4250870e9074981270",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/revisions/1"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6b1dbffff9c579c4a57a8f034d86355e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "GET",
+          "path": "/api/v1/search/resources"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1c049bff6817e3abdd56dd9b7d90265b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/import"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "530a12e276803d77908b40cefa3d0233",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3ee44167808e6c35339972451623716f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/area-editor/validate"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "446539ccc6c14ce3761ae54696787ae9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e9bf34c633fb2dfc2a62084d2a71c51d",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "331129b45567c3e2177b52ec9787bccc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "12cb4eb70934d3f4e0fb3f67a4c33efc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ca747b265bb08ef0a2a035c1938999fc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/areas/repair"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ef9c62aec8ae7f4e273b8c4516ca7a05",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7382c5759683d5912b1cd296a6468ee7",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c69c62ebea220b50739d51386100d71e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "9fe133e2f413ce9739ba92649c95c31e",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "6ce833fd3a42b0e4d1c07f1bd1d02af1",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "45d7c09f114e4704603507d73e1ae304",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-grants/area/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e117aa4463e1de4019833b6553079f23",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resource-jobs/11111111-1111-4111-8111-111111111111/execute"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c2b8addf48a4e6681586ab181c7ba6dc",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/resources/11111111-1111-4111-8111-111111111111/export-jobs"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b8b199a1f7f5ffe92e5d73a58646876f",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/records"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "3f11725a858b1ebb77fd6f88a5dd0692",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "31329b715a8734b54ffa80721b547735",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111/retire"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d92a62bebe1782aef195487dd5ca0fb9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/preview"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "7fd66c5acec93e6454950e947b01a5a2",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/roads/sections"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d8092173a7afb2966c70f02b285729c3",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "ad3ed584281fea40145df69ab5a054b6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "e2571927b3d5365353d281c1787eb578",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/annotations/11111111-1111-4111-8111-111111111111/remove"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c19ff23a47f764a63b1225a27f6c9926",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/archive"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "0b930307e46a4cbedf018d252a820566",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/name"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "d2b8fbb9b99eb540f93766dfff214f19",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/path"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "8e309b002a76968c3ec0e9aec44e1e17",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/saved-routes/11111111-1111-4111-8111-111111111111/restore"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "c7a0e6e751283ad25bcb2783e0276dc9",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "POST",
+          "path": "/api/v1/spatial/relations"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "b179a7132e59d07b4f4c5eb9cef316ea",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/areas/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "15264073385136858f0a521b9167be6a",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "38cf796d51f33c5b2ce212808aaf2ad5",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/metadata/templates/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "1a83a7d62f2e24f71b2704b5eb3028a6",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "request_id": "274a878eb6b89ba0ce7365944d0bf88b",
+          "bytes": 28,
+          "cache_control": "private, no-store",
+          "method": "PUT",
+          "path": "/api/v1/road-metadata/templates/11111111-1111-4111-8111-111111111111"
+        }
+      ],
+      "persisted_delta": "none"
+    }
+  ],
+  "rotation": {
+    "overlap": {
+      "old": 200,
+      "new": 200
+    },
+    "old_after_revocation": 401,
+    "new_after_revocation": 200
+  },
+  "passed": true
+}

@@ -1,0 +1,14 @@
+START XC-T013
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 759, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 729, in main
+    actors = make_actors()
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 212, in make_actors
+    actors["publisher"] = Client("publisher").login("publisher", publisher_credentials)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 151, in login
+    assert status == 200 and body.get("signed_in"), (self.name, "login", status)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('publisher', 'login', 409)

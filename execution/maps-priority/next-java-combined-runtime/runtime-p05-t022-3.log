@@ -1,0 +1,12 @@
+START P05-T022
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 627, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 598, in main
+    results[scenario] = {"P05-T022": tenant_matrix, "P05-T028": body_matrix, "P10-T023": metadata_matrix, "XC-T013": hostile_origins}[scenario](actors)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 327, in tenant_matrix
+    assert bodies.setdefault(key, digest) == digest, (key, organisation, "organisation header changed the representation")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (('private', 'B'), 'tenant-b', 'organisation header changed the representation')

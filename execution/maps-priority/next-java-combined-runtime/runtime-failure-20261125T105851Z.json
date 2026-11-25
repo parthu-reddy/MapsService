@@ -1,0 +1,10 @@
+{
+  "scenario": "XC-T013",
+  "type": "AssertionError",
+  "detail": "('host', 'attacker_origin', {'status': 421, 'code': None, 'request_id': None, 'bytes': 0, 'cache_control': None})",
+  "started_at": "2026-11-25T10:58:51Z",
+  "production_ready": false,
+  "partial_results": [
+    "P05-T028"
+  ]
+}

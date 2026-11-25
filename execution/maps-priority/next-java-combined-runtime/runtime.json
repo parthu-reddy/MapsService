@@ -1,0 +1,19 @@
+{
+  "project": "maps-review-javacombined",
+  "origin": "https://localhost:65502",
+  "subnet": "172.30.244.0/24",
+  "maps_head": "bbf0368a27b5e277adfcb6ea3ab71175d6692514",
+  "java_heads": {
+    "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
+    "ApiGateway": "c2cbdb148ae8e40d0616e629669fe4df2173614f"
+  },
+  "images": {
+    "identity": "sha256:8312a2614921613e59491878ba80aa5df6fb136d0e6daa1f14f69b5d81c5b06b",
+    "gateway": "sha256:97b8852ab953ca6dd4b66167abc40f6dce6d321a637b0386ee6346e0185172c0",
+    "edge": "sha256:67c3274c33d41460b16c46195991d64eb0dfee7b0adff3c28b0277e56e0a1694",
+    "public": "sha256:f335c171d82832a4c65e71cc9a0e8b0f03f7582f02356750bda1ca3cdd49d7b6",
+    "assets": "sha256:058b366c8cbfe167ecd165cb14563b3fe8d10aadf0538efeec27a3a0cef2ec7a",
+    "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
+    "routing": "sha256:5ef5d2153ba20be9dbf2ea64dbec401a84cd8962f049263690e163242bb9e5f4"
+  }
+}

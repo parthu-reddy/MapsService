@@ -1,0 +1,1566 @@
+{
+  "schema_version": 1,
+  "batch_id": "maps-next-java-combined-runtime",
+  "status": "unfinished",
+  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/maps-priority/next-java-combined-runtime/BASELINE-LEDGER.json",
+    "sha256": "d2c7f8268b0664844dabfebaedf780030f278a2801035e35e1f96cf4afe0430a"
+  },
+  "baseline_counts": {
+    "current_passed": 462,
+    "new_passed": 123,
+    "remaining": 45
+  },
+  "baseline_main": "48e989682b96666af0fbae63e921098652c7d329",
+  "previous_batch": {
+    "plan": "execution/maps-priority/p05-p03-nine/CURRENT-BATCH.json",
+    "checkpoint": "execution/maps-priority/p05-p03-nine/CHECKPOINT.json",
+    "active_plan_before_this_batch": "execution/CURRENT-BATCH.json",
+    "active_batch_id": "maps-next-java-combined-runtime",
+    "active_plan_sha256": "9f086e1494e04b3b578aa3bbf54eb265312fc99fd3660d8b2bd114d420077100"
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes"
+  },
+  "review": "execution/maps-priority/next-java-combined-runtime/PREFLIGHT.md",
+  "dependency_disposition": {
+    "local_original_procedures": "The original procedures permit owned synthetic fixtures unless a criterion explicitly says otherwise. In-progress/planned parent packages and unrelated production/source gates do not by themselves block a locally executable negative/security procedure.",
+    "XC-T010": "P15-W03 is the owning failure-drill package; its broader backup/capacity dependencies remain open, but this scenario's original key-rotation/identity-outage/public-read steps are locally executable and will not be waived.",
+    "P13-T025_and_P13-T028": "P13-W06 and admitted-source/QA chain remain open. Missing private release mounting is implementation work, not a blocker. Only complete original local observations can pass these scenarios; no production/source admission is inferred.",
+    "P15-T007": "The explicit staging precondition cannot be satisfied by a local composition and remains blocked unfinished."
+  },
+  "targets": [
+    {
+      "scenario_id": "P15-T003",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P15-T003",
+        "phase_id": "P15",
+        "title": "Invalid issuer audience key and expired session rejection",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U49"
+        ],
+        "work_package_ids": [
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Valid and forged JWT/cookie sessions, rotated keys and revoked users are available."
+        ],
+        "steps": [
+          "Exercise every protected API/tile/search/history/export/job path with invalid issuer/audience/signature/expiry and stale keys."
+        ],
+        "expected": [
+          "No protected data/mutation succeeds under invalid identity; errors avoid private-resource existence leakage.",
+          "Key rotation follows overlap/revocation policy without granting fallback anonymous privileges."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T003/manifest.json",
+          "Planned: evidence/P15/P15-T003/identity-token-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "7ec84a27f890551f5e851e1644462799474827c1c2816639abb3fa8b7f506cde",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Run invalid issuer/audience/key/time and rotation through the integrated Java/gateway/Maps boundary; old provider tests do not supply this new path.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Valid and forged JWT/cookie sessions, rotated keys and revoked users are available.",
+          "criterion_sha256": "50efa5847a9a9db39b0666935fb84adfd34ce4cc6675ec4826bde87fd176cd16",
+          "classification": "needs_runtime",
+          "production_entry_point": "IdentityService src/main/java/com/fooddelivery/identity/service/MapsSessionTokens.java:verified",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+            "internal/identity/native_integration_test.go::TestNativeOIDC"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Valid and forged JWT/cookie sessions, rotated keys and revoked users are available."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Exercise every protected API/tile/search/history/export/job path with invalid issuer/audience/signature/expiry and stale keys.",
+          "criterion_sha256": "20a7563d7bdbf5192fd9fde830cc9bf732e28e795e37bab3e393e975cdf926c7",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService src/main/java/com/fooddelivery/identity/service/MapsSessionTokens.java:verified",
+          "planned_test": "MapsSessionTokensTest.invalidCredentialMatrixFailsClosedWithoutTokenOrResourceDisclosure",
+          "independent_expected_outcome": "Every correctly signed but out-of-scope, expired or unknown-key credential is INACTIVE; no actor or resource data is returned.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+            "internal/identity/native_integration_test.go::TestNativeOIDC"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Exercise every protected API/tile/search/history/export/job path with invalid issuer/audience/signature/expiry and stale keys."
+          ]
+        },
+        "expected:0": {
+          "criterion": "No protected data/mutation succeeds under invalid identity; errors avoid private-resource existence leakage.",
+          "criterion_sha256": "3b736f208739f9e2a129e171505e2af3e6d7e262441032c434f4eeace4a1dda8",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService src/main/java/com/fooddelivery/identity/service/MapsSessionTokens.java:verified",
+          "planned_test": "MapsSessionTokensTest.invalidCredentialMatrixFailsClosedWithoutTokenOrResourceDisclosure",
+          "independent_expected_outcome": "Every correctly signed but out-of-scope, expired or unknown-key credential is INACTIVE; no actor or resource data is returned.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+            "internal/identity/native_integration_test.go::TestNativeOIDC"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for No protected data/mutation succeeds under invalid identity; errors avoid private-resource existence leakage."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Key rotation follows overlap/revocation policy without granting fallback anonymous privileges.",
+          "criterion_sha256": "1a9905d08d33d759757b7b681ec46804060d8a271b1d9bea2c4fdbc73a6971b5",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService src/main/java/com/fooddelivery/identity/service/MapsSessionTokens.java:verified",
+          "planned_test": "MapsSessionTokensTest.invalidCredentialMatrixFailsClosedWithoutTokenOrResourceDisclosure",
+          "independent_expected_outcome": "Every correctly signed but out-of-scope, expired or unknown-key credential is INACTIVE; no actor or resource data is returned.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure",
+            "internal/identity/native_integration_test.go::TestNativeOIDC"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Key rotation follows overlap/revocation policy without granting fallback anonymous privileges."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "Enumerate every mounted protected API, tile, search, history, export and job route; replay valid/forged JWT and cookie sessions, rotation overlap/stale keys and revoked users through Caddy, ApiGateway, IdentityService and Go edge with SQL/log oracles."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+          "sha256": "d6ce5e0185b00b8cd3b4230c3a44faf492629c99f8e1f64d70f53eaf1bd5aa6e"
+        }
+      ]
+    },
+    {
+      "scenario_id": "XC-T010",
+      "owner": "OG30",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "XC-T010",
+        "phase_id": "P15",
+        "title": "Identity key rotation with independent public reads",
+        "category": "recovery",
+        "requirement_ids": [
+          "R01",
+          "R14",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U29",
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W01",
+          "P06-W06",
+          "P15-W03"
+        ],
+        "preconditions": [
+          "Rotate identity signing keys while public map data is healthy and one identity dependency is temporarily unavailable.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Exercise public tiles and protected mutations with valid, expired and unknown-key sessions.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "No protected operation bypasses identity checks; expiry/unknown key follows declared deny/unavailable contract.",
+          "Independent public reads continue where their own dependencies are healthy."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T010/manifest.json",
+          "evidence/P15/scenarios/XC-T010/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "daf9fb471d61c3918e8289b4c08c52e3c62ed8a863ee795d35321191cbe78728",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P05-W01": [
+          "P03-W02",
+          "P03-W03"
+        ],
+        "P06-W06": [
+          "P06-W05"
+        ],
+        "P15-W03": [
+          "P15-W02",
+          "P14-W06"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P05/P05-W01/manifest.json",
+        "evidence/P06/P06-W06/manifest.json"
+      ],
+      "inherited_gap": "Repeat the current Java identity outage/rotation path with valid policy and independent public traffic; old provider fixture recovery is historical only.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PRODUCTION-WORKLOAD-BUDGET",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Rotate identity signing keys while public map data is healthy and one identity dependency is temporarily unavailable.",
+          "criterion_sha256": "f446ae703667b7845fb73413822e5b4494a983ed77ce1e633da35fb2b3d43105",
+          "classification": "needs_runtime",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Rotate identity signing keys while public map data is healthy and one identity dependency is temporarily unavailable."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed.",
+          "criterion_sha256": "5524a7a82c20c0eefdad9cf78b120740d4eaf25626111b309efdb23f0a4b10da",
+          "classification": "needs_runtime",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Exercise public tiles and protected mutations with valid, expired and unknown-key sessions.",
+          "criterion_sha256": "400f31c6c0eabcf99a34609fbd383a05efa239dd47bce8ba5294a6012b75acb6",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": "MapsSessionTokensTest.configuredOverlapAcceptsBothKeysAndRetirementRefusesTheOldKey; TestPublicSnapshotGuards",
+          "independent_expected_outcome": "Retired keys fail while overlap keys retain their own identities; public hosting performs no identity call and remains available.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Exercise public tiles and protected mutations with valid, expired and unknown-key sessions."
+          ]
+        },
+        "steps:1": {
+          "criterion": "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry.",
+          "criterion_sha256": "0d61e71200e31670a8502300ecd0128c9a85c65122ed882f16978dfc0e343c09",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": "MapsSessionTokensTest.configuredOverlapAcceptsBothKeysAndRetirementRefusesTheOldKey; TestPublicSnapshotGuards",
+          "independent_expected_outcome": "Retired keys fail while overlap keys retain their own identities; public hosting performs no identity call and remains available.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          ]
+        },
+        "expected:0": {
+          "criterion": "No protected operation bypasses identity checks; expiry/unknown key follows declared deny/unavailable contract.",
+          "criterion_sha256": "f88ddf0b8d0bea72dbc2cdaeecf5acb8ad33ddb409624257f596d8ed8408e482",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": "MapsSessionTokensTest.configuredOverlapAcceptsBothKeysAndRetirementRefusesTheOldKey; TestPublicSnapshotGuards",
+          "independent_expected_outcome": "Retired keys fail while overlap keys retain their own identities; public hosting performs no identity call and remains available.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for No protected operation bypasses identity checks; expiry/unknown key follows declared deny/unavailable contract."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Independent public reads continue where their own dependencies are healthy.",
+          "criterion_sha256": "e92591d8edb9263353247534fae257cceadb9de2474d5ef00dc859f047d3f7e8",
+          "classification": "covered_in_process",
+          "production_entry_point": "IdentityService MapsSessionTokens.verified; MapsService internal/publicmaps/hosting.go:Hosting.ServeHTTP",
+          "planned_test": "MapsSessionTokensTest.configuredOverlapAcceptsBothKeysAndRetirementRefusesTheOldKey; TestPublicSnapshotGuards",
+          "independent_expected_outcome": "Retired keys fail while overlap keys retain their own identities; public hosting performs no identity call and remains available.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/identity/bff_test.go::TestVerifiedIDTokenPolicy",
+            "internal/identity/bff_test.go::TestKeyAlgorithmAndRevocation",
+            "internal/identity/bff_test.go::TestSessionExpiryLogoutAndPolicyFailure"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Independent public reads continue where their own dependencies are healthy."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "Run real Identity key rotation and an owned identity dependency outage while public synthetic map artifacts stay healthy; observe protected mutation refusals, public reads, persisted state, versions and service telemetry."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+          "sha256": "f7639ad411f7bb5a5121e43301dab521921e545fa67e8656b39c0427078dcef7"
+        }
+      ]
+    },
+    {
+      "scenario_id": "XC-T013",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "XC-T013",
+        "phase_id": "P15",
+        "title": "Reverse proxy host and forwarded header poisoning",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R23",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U29"
+        ],
+        "work_package_ids": [
+          "P03-W03",
+          "P06-W02",
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Use the deployed proxy/base-path fixture and requests with attacker-controlled Host/forwarded headers.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Fetch style/TileJSON/auth redirects and make a protected cookie mutation.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "Only trusted proxy configuration determines external URLs/origins; no attacker host/token redirect or CSRF bypass.",
+          "Asset URLs and CORS continue to match the documented public/private integration contract."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T013/manifest.json",
+          "evidence/P15/scenarios/XC-T013/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "98942d6f75c3bd5e8ae8c732e96b6f271f80ab1488753f7802b1b1260548ba27",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P03-W03": [
+          "P03-W01",
+          "P02-W01"
+        ],
+        "P06-W02": [
+          "P06-W01",
+          "P03-W03"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P03/P03-W03/manifest.json",
+        "evidence/P06/P06-W02/manifest.json"
+      ],
+      "inherited_gap": "The current Java ingress trust chain and auth redirects/origin namespace remain unverified; execute the full forwarded-header/base-path/private-CORS poisoning matrix.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Use the deployed proxy/base-path fixture and requests with attacker-controlled Host/forwarded headers.",
+          "criterion_sha256": "0f18f736f20a76b78946473846028da93f618379a18b349a0b7179676a724f7b",
+          "classification": "needs_runtime",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Use the deployed proxy/base-path fixture and requests with attacker-controlled Host/forwarded headers."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed.",
+          "criterion_sha256": "5524a7a82c20c0eefdad9cf78b120740d4eaf25626111b309efdb23f0a4b10da",
+          "classification": "needs_runtime",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Fetch style/TileJSON/auth redirects and make a protected cookie mutation.",
+          "criterion_sha256": "3418d2788dbc3982b9fe3bd1c17540f2099159390117420319a8cb2f5d9b031c",
+          "classification": "covered_in_process",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": "MapsGatewayFilterTest.forwardedHostAndHeadersCannotChooseAuthorityOrOrigin; TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority",
+          "independent_expected_outcome": "Attacker forwarding and host fields never reach trusted upstream authority; configured origins remain the only mutation/CORS policy.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Fetch style/TileJSON/auth redirects and make a protected cookie mutation."
+          ]
+        },
+        "steps:1": {
+          "criterion": "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry.",
+          "criterion_sha256": "0d61e71200e31670a8502300ecd0128c9a85c65122ed882f16978dfc0e343c09",
+          "classification": "covered_in_process",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": "MapsGatewayFilterTest.forwardedHostAndHeadersCannotChooseAuthorityOrOrigin; TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority",
+          "independent_expected_outcome": "Attacker forwarding and host fields never reach trusted upstream authority; configured origins remain the only mutation/CORS policy.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Only trusted proxy configuration determines external URLs/origins; no attacker host/token redirect or CSRF bypass.",
+          "criterion_sha256": "de1216dc25b92b792a18aff6e895ed19c93b7b0b812d75f3f691cf501b3eb84d",
+          "classification": "covered_in_process",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": "MapsGatewayFilterTest.forwardedHostAndHeadersCannotChooseAuthorityOrOrigin; TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority",
+          "independent_expected_outcome": "Attacker forwarding and host fields never reach trusted upstream authority; configured origins remain the only mutation/CORS policy.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Only trusted proxy configuration determines external URLs/origins; no attacker host/token redirect or CSRF bypass."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Asset URLs and CORS continue to match the documented public/private integration contract.",
+          "criterion_sha256": "eee82c470cdd72aec7184372c7155939542455cfccbf08460fb2908667c461de",
+          "classification": "covered_in_process",
+          "production_entry_point": "ApiGateway MapsGatewayFilter.filter; MapsCorsFilter.filter; MapsService JavaAdapter.GuardWithBodyAdmission",
+          "planned_test": "MapsGatewayFilterTest.forwardedHostAndHeadersCannotChooseAuthorityOrOrigin; TestJavaRejectsWrongPeerMixedDuplicateAndForeignCsrfBeforeAuthority",
+          "independent_expected_outcome": "Attacker forwarding and host fields never reach trusted upstream authority; configured origins remain the only mutation/CORS policy.",
+          "existing_coverage": [
+            "internal/identity/bff_test.go::TestLoginBindingAndRedirectAdmission",
+            "internal/identity/bff_test.go::TestStrictConfiguration",
+            "internal/publicmaps/hosting_test.go::TestPublicSnapshotGuards",
+            "internal/publicmaps/hosting_test.go::TestPublicLiveBoundary"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Asset URLs and CORS continue to match the documented public/private integration contract."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "Exercise the deployed Caddy base path with hostile Host/forwarded headers across style, TileJSON, authentication redirects and a protected cookie mutation; independently verify state, generated origins, CORS and telemetry."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+          "sha256": "45db86d6540bb2c81624f2312936e8fc4c26b765ac3dd2d63c6f6f6eb16aad6e"
+        }
+      ]
+    },
+    {
+      "scenario_id": "P15-T007",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P15-T007",
+        "phase_id": "P15",
+        "title": "Public tile and private source direct-access boundary",
+        "category": "security",
+        "requirement_ids": [
+          "R01",
+          "R14",
+          "R23",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U05",
+          "U30",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Ingress/network/service DB grants and Martin public sources are deployed to staging."
+        ],
+        "steps": [
+          "Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network."
+        ],
+        "expected": [
+          "Only documented public interfaces are reachable and public read role cannot access private tables.",
+          "Hidden internal service URLs or role query parameters cannot bypass first-party ACLs."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T007/manifest.json",
+          "Planned: evidence/P15/P15-T007/network-boundary-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b3b5f677df9052209eb61bb4f6a53cbc06d061d38c1b897404791d8cc1834c1b",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Shared representation/revocation/machine/public-source isolation is covered in fixtures; complete the original actual product/cache/replica/direct-access variants with current Java identity.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Ingress/network/service DB grants and Martin public sources are deployed to staging.",
+          "criterion_sha256": "8af44d69d09fe29bf2fcb24e05d069352f576859251c9d619f40dc118beea240",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/publicmaps/hosting.go:Hosting.fetch; internal/identity/java_relay.go:JavaAdapter.trustedPeer",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Ingress/network/service DB grants and Martin public sources are deployed to staging."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network.",
+          "criterion_sha256": "da0bb6f5a41524d0fd4bcadbbebcf3aaab14a57885c847f54a3dccaf50d35053",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/publicmaps/hosting.go:Hosting.fetch; internal/identity/java_relay.go:JavaAdapter.trustedPeer",
+          "planned_test": "TestPublicLiveBoundary; TestJavaEdgeListenerRequiresActualGatewayClientTLS",
+          "independent_expected_outcome": "The public snapshot client connects only to its configured upstream and forwards no client-selected role, credentials or forwarding headers.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Only documented public interfaces are reachable and public read role cannot access private tables.",
+          "criterion_sha256": "2da46b908e69970026b191fcdb40edd5b8c7458a682492ccb8e5f444ab354de9",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/publicmaps/hosting.go:Hosting.fetch; internal/identity/java_relay.go:JavaAdapter.trustedPeer",
+          "planned_test": "TestPublicLiveBoundary; TestJavaEdgeListenerRequiresActualGatewayClientTLS",
+          "independent_expected_outcome": "The public snapshot client connects only to its configured upstream and forwards no client-selected role, credentials or forwarding headers.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Only documented public interfaces are reachable and public read role cannot access private tables."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Hidden internal service URLs or role query parameters cannot bypass first-party ACLs.",
+          "criterion_sha256": "a21a356b6ba739a3888badbb2a199e62b371f7a4f994aaae5755324d665d2e4b",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/publicmaps/hosting.go:Hosting.fetch; internal/identity/java_relay.go:JavaAdapter.trustedPeer",
+          "planned_test": "TestPublicLiveBoundary; TestJavaEdgeListenerRequiresActualGatewayClientTLS",
+          "independent_expected_outcome": "The public snapshot client connects only to its configured upstream and forwards no client-selected role, credentials or forwarding headers.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Hidden internal service URLs or role query parameters cannot bypass first-party ACLs."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": false,
+      "remaining_work": [
+        "The unchanged original procedure requires staging ingress/network/service grants and deployed Martin public sources. Record staging-only network and database assertions separately from local synthetic checks."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "blocker": {
+        "reason": "The original precondition explicitly requires ingress/network/service database grants and Martin public sources deployed to staging. This owned local synthetic composition is not staging and cannot satisfy or substitute for that environment precondition.",
+        "affected_criteria": [
+          "preconditions:0",
+          "steps:0",
+          "expected:0",
+          "expected:1"
+        ],
+        "evidence_path": "execution/maps-priority/next-java-combined-runtime/P15-T007-BLOCKER.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T028",
+      "owner": "OG05",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P05-T028",
+        "phase_id": "P05",
+        "title": "Oversized requests fail before authentication-adjacent expensive processing",
+        "category": "boundary",
+        "requirement_ids": [
+          "R14",
+          "R22"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P05-W04"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use compressed and uncompressed bodies at L−1, L and L+1 byte limits.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Submit each with known parser/worker instrumentation."
+        ],
+        "expected": [
+          "Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T028/manifest.json",
+          "evidence/P05/scenarios/P05-T028/request-size-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b35c0c6d99006b80d464a0060067dd3596fc6b958d340d76834df94b9d0a5439",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P05-W04": [
+          "P05-W02"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P05/P05-W04/manifest.json"
+      ],
+      "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
+      "transitive_external_gates": [],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "criterion_sha256": "b36f53bc6d2e7b3c1d7e4a48c5dcdcc0e8cd82e14b81762ef27675cc8be9f62c",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Use compressed and uncompressed bodies at L−1, L and L+1 byte limits.",
+          "criterion_sha256": "d6228ee6a3e4de685da0017f7c4b2e1a213eb3b8db0c83ad4e6f7e6635291763",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Use compressed and uncompressed bodies at L−1, L and L+1 byte limits."
+          ]
+        },
+        "preconditions:2": {
+          "criterion": "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed.",
+          "criterion_sha256": "58a90bc52dc1473c874a41129690b84034b84692dcdd6b219974724baeeb2dac",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Submit each with known parser/worker instrumentation.",
+          "criterion_sha256": "71d159d4ff728d615dbe50a25629da3d7e5b4cfa5a87b5fe218dc3b4a2d295d0",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+          "planned_test": "TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains",
+          "independent_expected_outcome": "Declared oversize bodies are refused with 413 before Java/domain invocation and zero body reads; exact-limit controls remain unread until the authorized domain handler.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Submit each with known parser/worker instrumentation."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs.",
+          "criterion_sha256": "442c5cba3acf990a77b06fd38031ca22b48e546e9815a945ee5d4e2bc6c3150e",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.GuardBody; internal/edge/areas.go and routing.go mounts",
+          "planned_test": "TestJavaGuardBodyAdmissionIsHeaderOnlyAcrossDomains",
+          "independent_expected_outcome": "Declared oversize bodies are refused with 413 before Java/domain invocation and zero body reads; exact-limit controls remain unread until the authorized domain handler.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
+      "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
+      "full_scenario_passed": false,
+      "remaining_work": [
+        "Exercise the full actor/resource matrix with compressed and uncompressed L-1/L/L+1 bodies on protected mutation routes; attribute each refusal to Gateway or Go and count identity/parser/worker events."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "blocker": {
+        "reason": "ApiGateway MapsGatewayFilter refuses every request carrying Content-Encoding with 415 REQUEST_ENCODING_REFUSED before reading the body, so the original compressed L-1/L/L+1 cases never reach an expanded-size limit and the compressed L+1 case cannot return 413. The uncompressed cases meet the procedure. Whether public ingress should accept compressed request bodies (and then enforce the expanded limit) or the refusal is the intended contract is a product decision that is not recorded anywhere.",
+        "affected_criteria": [
+          "preconditions:1",
+          "expected:0"
+        ],
+        "evidence_path": "execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md"
+      }
+    },
+    {
+      "scenario_id": "P05-T022",
+      "owner": "OG05",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P05-T022",
+        "phase_id": "P05",
+        "title": "Permission cache never crosses actors or tenant context",
+        "category": "security",
+        "requirement_ids": [
+          "R14"
+        ],
+        "requested_feature_ids": [
+          "U30"
+        ],
+        "work_package_ids": [
+          "P05-W05"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use alternating A/B requests through the same connection pool/cache and tenant context.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Read identical URLs in A→B→A and organisation-switch order."
+        ],
+        "expected": [
+          "Each response is actor/resource authorised; DB pool context resets and no private canary crosses to B/other tenant."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T022/manifest.json",
+          "evidence/P05/scenarios/P05-T022/cache-tenant-isolation-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "73d5e2b6bffe5f8d2d4a3c894d2baa00bcbf787c1a9d3432909e292e07d0ef5f",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P05-W05": [
+          "P05-W03",
+          "P05-W04"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P05/P05-W05/manifest.json"
+      ],
+      "inherited_gap": "Verify Java logout/session/account/entitlement changes and Maps grants across real protected overlays/search/drafts/caches; the synthetic preview and old provider cannot establish the new product path.",
+      "transitive_external_gates": [],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "criterion_sha256": "b36f53bc6d2e7b3c1d7e4a48c5dcdcc0e8cd82e14b81762ef27675cc8be9f62c",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Use alternating A/B requests through the same connection pool/cache and tenant context.",
+          "criterion_sha256": "2cd03cfd3bed1f58431255c1ce4bfcbecded628a07b49721647ef21bc035cee2",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Use alternating A/B requests through the same connection pool/cache and tenant context."
+          ]
+        },
+        "preconditions:2": {
+          "criterion": "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed.",
+          "criterion_sha256": "58a90bc52dc1473c874a41129690b84034b84692dcdd6b219974724baeeb2dac",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Read identical URLs in A→B→A and organisation-switch order.",
+          "criterion_sha256": "14fbdc71c43d06ff638549727e11c0e870c579c6cd81b7dc5b8a3a9add0e6ddf",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+          "planned_test": "TestJavaAlternatingActorsNeverShareRequestAuthority",
+          "independent_expected_outcome": "A→B→A calls on one adapter each validate their own relay and return only their own subject; no positive decision crosses request contexts.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Read identical URLs in A→B→A and organisation-switch order."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Each response is actor/resource authorised; DB pool context resets and no private canary crosses to B/other tenant.",
+          "criterion_sha256": "d405c14856fb57f763d027ac3441a161bda4f0fbc1f8448dcdcd8ecaa4b373b7",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/identity/java_relay.go:JavaAdapter.Resolve and javaRequestState",
+          "planned_test": "TestJavaAlternatingActorsNeverShareRequestAuthority",
+          "independent_expected_outcome": "A→B→A calls on one adapter each validate their own relay and return only their own subject; no positive decision crosses request contexts.",
+          "existing_coverage": [
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "tests/e2e/session-recovery/recovery.spec.ts::expiry outage revoke and disabled account clear private preview and isolate draft",
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Each response is actor/resource authorised; DB pool context resets and no private canary crosses to B/other tenant."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
+      "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "Use one real connection pool and cache for anonymous, viewer, editors A/B, publisher, revoked and machine actors; alternate A-B-A and organisation-switch reads with independent SQL canaries and DB-context checks."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+          "sha256": "7c48aa8d050eda3f361beaf820f43ef95dbff58704b1273ee07e588ac6398506"
+        }
+      ]
+    },
+    {
+      "scenario_id": "P13-T025",
+      "owner": "OG07",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P13-T025",
+        "phase_id": "P13",
+        "title": "Cache namespace and revocation survive release switch",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R19",
+          "R32"
+        ],
+        "requested_feature_ids": [
+          "U20",
+          "U30",
+          "U38",
+          "U48"
+        ],
+        "work_package_ids": [
+          "P13-W03",
+          "P13-W06"
+        ],
+        "preconditions": [
+          "Warm public/private caches exist for S1; grant revoked while S2 activates."
+        ],
+        "steps": [
+          "Switch release; request same URLs/IDs with multiple actors and old cache keys."
+        ],
+        "expected": [
+          "Data release and authorisation revision are present in applicable cache identity.",
+          "No stale private/withdrawn response is revived by release rollback or namespace collision.",
+          "A pinned release or rollback never revives revoked private access; current grants are rechecked before response projection."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T025/manifest.json",
+          "Planned: evidence/P13/P13-T025/release-cache-authz.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "a658cc64dcd2e3a9706e52cd991dd6723aab78507d6e7fc6cac63897ba9d3762",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P13-W03": [
+          "P13-W01",
+          "P09-W01",
+          "P06-W06"
+        ],
+        "P13-W06": [
+          "P13-W02",
+          "P13-W03",
+          "P13-W04",
+          "P13-W05"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P13/P13-W03/manifest.json"
+      ],
+      "inherited_gap": "Complete the real admitted release switch/retention and current Java private-grant projection variants across supported clients; in-memory/domain fixtures and public pairs alone do not close them.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Warm public/private caches exist for S1; grant revoked while S2 activates.",
+          "criterion_sha256": "70dd5d6f2a82b5e506643b83e8e8a04d69f3d78ca7a630a7226a41accf18395f",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/delivery/handler.go:Handler.page and serveHTTP; internal/releasepool/pool.go:Manager.Acquire",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/releasepool/pool_test.go::TestWholeSetSwitchRetainsInflightAndOldClient",
+            "internal/releasepool/pool_test.go::TestDurableRetentionReconstructsPinAndNeverExtendsExpiry",
+            "internal/releasepool/pool_test.go::TestDrainBoundaryQuotaAndNoEarlyClose",
+            "internal/releasepool/pool_test.go::TestWarmRejectsPartialWrongOutageAndAdmissionRace",
+            "internal/releasepool/pool_test.go::TestRevocationBeforeProjectionAndReadmissionFence",
+            "internal/releasepool/pool_test.go::TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+            "internal/releasepool/pool_test.go::TestConcurrentSwitchChainsNeverMix",
+            "internal/releasepool/pool_test.go::TestCloseWaitsForHandlerAndDeadlineCannotProject",
+            "internal/releasepool/pool_test.go::TestPostalCapabilityIsWholeSetBoundAndDrained",
+            "internal/releasepool/composition_native_integration_test.go::TestNativeReleaseComposition"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Warm public/private caches exist for S1; grant revoked while S2 activates."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Switch release; request same URLs/IDs with multiple actors and old cache keys.",
+          "criterion_sha256": "a81599e74d887bed1e20ad1089144d7384fbfdc580c8fc111c1b57ad4284fc51",
+          "classification": "partially_in_process",
+          "production_entry_point": "MapsService internal/delivery/handler.go:Handler.page and serveHTTP; internal/releasepool/pool.go:Manager.Acquire",
+          "planned_test": "TestPrivatePageCursorBindsActorPathAndRevisionContext; TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+          "independent_expected_outcome": "Actor-bound encrypted cursors cannot cross principals or query/path/revision context; private responses stay no-store and public cache identity remains release-specific.",
+          "existing_coverage": [
+            "internal/releasepool/pool_test.go::TestWholeSetSwitchRetainsInflightAndOldClient",
+            "internal/releasepool/pool_test.go::TestDurableRetentionReconstructsPinAndNeverExtendsExpiry",
+            "internal/releasepool/pool_test.go::TestDrainBoundaryQuotaAndNoEarlyClose",
+            "internal/releasepool/pool_test.go::TestWarmRejectsPartialWrongOutageAndAdmissionRace",
+            "internal/releasepool/pool_test.go::TestRevocationBeforeProjectionAndReadmissionFence",
+            "internal/releasepool/pool_test.go::TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+            "internal/releasepool/pool_test.go::TestConcurrentSwitchChainsNeverMix",
+            "internal/releasepool/pool_test.go::TestCloseWaitsForHandlerAndDeadlineCannotProject",
+            "internal/releasepool/pool_test.go::TestPostalCapabilityIsWholeSetBoundAndDrained",
+            "internal/releasepool/composition_native_integration_test.go::TestNativeReleaseComposition"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Switch release; request same URLs/IDs with multiple actors and old cache keys."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Data release and authorisation revision are present in applicable cache identity.",
+          "criterion_sha256": "72ae2e5e4c780f0c4e171eb95cba3c1725869793189e5f169d973db0f3e2d3d1",
+          "classification": "partially_in_process",
+          "production_entry_point": "MapsService internal/delivery/handler.go:Handler.page and serveHTTP; internal/releasepool/pool.go:Manager.Acquire",
+          "planned_test": "TestPrivatePageCursorBindsActorPathAndRevisionContext; TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+          "independent_expected_outcome": "Actor-bound encrypted cursors cannot cross principals or query/path/revision context; private responses stay no-store and public cache identity remains release-specific.",
+          "existing_coverage": [
+            "internal/releasepool/pool_test.go::TestWholeSetSwitchRetainsInflightAndOldClient",
+            "internal/releasepool/pool_test.go::TestDurableRetentionReconstructsPinAndNeverExtendsExpiry",
+            "internal/releasepool/pool_test.go::TestDrainBoundaryQuotaAndNoEarlyClose",
+            "internal/releasepool/pool_test.go::TestWarmRejectsPartialWrongOutageAndAdmissionRace",
+            "internal/releasepool/pool_test.go::TestRevocationBeforeProjectionAndReadmissionFence",
+            "internal/releasepool/pool_test.go::TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+            "internal/releasepool/pool_test.go::TestConcurrentSwitchChainsNeverMix",
+            "internal/releasepool/pool_test.go::TestCloseWaitsForHandlerAndDeadlineCannotProject",
+            "internal/releasepool/pool_test.go::TestPostalCapabilityIsWholeSetBoundAndDrained",
+            "internal/releasepool/composition_native_integration_test.go::TestNativeReleaseComposition"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Data release and authorisation revision are present in applicable cache identity."
+          ]
+        },
+        "expected:1": {
+          "criterion": "No stale private/withdrawn response is revived by release rollback or namespace collision.",
+          "criterion_sha256": "82511fd8d4c3cf5ab0f23b5881b4e7eacddc03a68eed117616b00f3c343f7f5b",
+          "classification": "partially_in_process",
+          "production_entry_point": "MapsService internal/delivery/handler.go:Handler.page and serveHTTP; internal/releasepool/pool.go:Manager.Acquire",
+          "planned_test": "TestPrivatePageCursorBindsActorPathAndRevisionContext; TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+          "independent_expected_outcome": "Actor-bound encrypted cursors cannot cross principals or query/path/revision context; private responses stay no-store and public cache identity remains release-specific.",
+          "existing_coverage": [
+            "internal/releasepool/pool_test.go::TestWholeSetSwitchRetainsInflightAndOldClient",
+            "internal/releasepool/pool_test.go::TestDurableRetentionReconstructsPinAndNeverExtendsExpiry",
+            "internal/releasepool/pool_test.go::TestDrainBoundaryQuotaAndNoEarlyClose",
+            "internal/releasepool/pool_test.go::TestWarmRejectsPartialWrongOutageAndAdmissionRace",
+            "internal/releasepool/pool_test.go::TestRevocationBeforeProjectionAndReadmissionFence",
+            "internal/releasepool/pool_test.go::TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+            "internal/releasepool/pool_test.go::TestConcurrentSwitchChainsNeverMix",
+            "internal/releasepool/pool_test.go::TestCloseWaitsForHandlerAndDeadlineCannotProject",
+            "internal/releasepool/pool_test.go::TestPostalCapabilityIsWholeSetBoundAndDrained",
+            "internal/releasepool/composition_native_integration_test.go::TestNativeReleaseComposition"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for No stale private/withdrawn response is revived by release rollback or namespace collision."
+          ]
+        },
+        "expected:2": {
+          "criterion": "A pinned release or rollback never revives revoked private access; current grants are rechecked before response projection.",
+          "criterion_sha256": "ac15d871df8f10311ac8a9ed86d8c5655fec0a4b3eb2e6a18956a583b78addff",
+          "classification": "partially_in_process",
+          "production_entry_point": "MapsService internal/delivery/handler.go:Handler.page and serveHTTP; internal/releasepool/pool.go:Manager.Acquire",
+          "planned_test": "TestPrivatePageCursorBindsActorPathAndRevisionContext; TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+          "independent_expected_outcome": "Actor-bound encrypted cursors cannot cross principals or query/path/revision context; private responses stay no-store and public cache identity remains release-specific.",
+          "existing_coverage": [
+            "internal/releasepool/pool_test.go::TestWholeSetSwitchRetainsInflightAndOldClient",
+            "internal/releasepool/pool_test.go::TestDurableRetentionReconstructsPinAndNeverExtendsExpiry",
+            "internal/releasepool/pool_test.go::TestDrainBoundaryQuotaAndNoEarlyClose",
+            "internal/releasepool/pool_test.go::TestWarmRejectsPartialWrongOutageAndAdmissionRace",
+            "internal/releasepool/pool_test.go::TestRevocationBeforeProjectionAndReadmissionFence",
+            "internal/releasepool/pool_test.go::TestHTTPConditionalCredentialsVersionsAndBoundedResponses",
+            "internal/releasepool/pool_test.go::TestConcurrentSwitchChainsNeverMix",
+            "internal/releasepool/pool_test.go::TestCloseWaitsForHandlerAndDeadlineCannotProject",
+            "internal/releasepool/pool_test.go::TestPostalCapabilityIsWholeSetBoundAndDrained",
+            "internal/releasepool/composition_native_integration_test.go::TestNativeReleaseComposition"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for A pinned release or rollback never revives revoked private access; current grants are rechecked before response projection."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
+      "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
+      "full_scenario_passed": false,
+      "remaining_work": [
+        "Mount and exercise real release-aware public/private operations, warm S1 caches, revoke during S2 activation and replay identical URLs/IDs/old cache keys through switch, pin and rollback with current-grant oracles."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "blocker": {
+        "reason": "P13-W06 depends on P13-W02, which depends on the still-planned P04-W06 admitted release and full QA chain. The required admitted source releases, rights and full release QA are not available; synthetic releasepool component tests cannot satisfy this original S1/S2 release acceptance.",
+        "affected_criteria": [
+          "preconditions:0",
+          "steps:0",
+          "expected:0",
+          "expected:1",
+          "expected:2"
+        ],
+        "evidence_path": "execution/maps-priority/next-java-combined-runtime/P13-BLOCKERS.md"
+      }
+    },
+    {
+      "scenario_id": "P13-T028",
+      "owner": "OG07",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P13-T028",
+        "phase_id": "P13",
+        "title": "Unauthorised publish import or rollback cannot mutate active set",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R23",
+          "R25",
+          "R32",
+          "R36"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U46",
+          "U47",
+          "U48",
+          "U49"
+        ],
+        "work_package_ids": [
+          "P13-W01",
+          "P13-W06"
+        ],
+        "preconditions": [
+          "Anonymous/editor/publisher/admin permissions distinguish build, approve, activate and rollback."
+        ],
+        "steps": [
+          "Call admin jobs and release endpoints directly; forge role/header/manifest object paths."
+        ],
+        "expected": [
+          "Only authorised current-revision operations can mutate active set and audit names trusted actor.",
+          "Untrusted input cannot select arbitrary filesystem/network source or bypass rights/QA gates."
+        ],
+        "evidence": [
+          "Planned: evidence/P13/P13-T028/manifest.json",
+          "Planned: evidence/P13/P13-T028/release-admin-security.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "3dca48766d8003b78b9159f981fb903f1043bb26fc87e7a6bc7c439bc917c2fd",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P13-W01": [
+          "P04-W05",
+          "P10-W01"
+        ],
+        "P13-W06": [
+          "P13-W02",
+          "P13-W03",
+          "P13-W04",
+          "P13-W05"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P13/P13-W01/manifest.json"
+      ],
+      "inherited_gap": "Execute import/publish/rollback authorization and arbitrary-source refusal with current Java publisher identity on real mounted product operations.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Anonymous/editor/publisher/admin permissions distinguish build, approve, activate and rollback.",
+          "criterion_sha256": "8512595c5b2829fefd3953216a58a597109679cbd7b97125c56b66508b30f057",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/releases/authority.go:Store.begin and commit",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/releases/native_integration_test.go::TestNativeReleases"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Anonymous/editor/publisher/admin permissions distinguish build, approve, activate and rollback."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Call admin jobs and release endpoints directly; forge role/header/manifest object paths.",
+          "criterion_sha256": "18638b15e451e879fcb8847baf7bca4f5795b5e961c7f22ba11b93e8bedf676f",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/releases/authority.go:Store.begin and commit",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/releases/native_integration_test.go::TestNativeReleases"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Call admin jobs and release endpoints directly; forge role/header/manifest object paths."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Only authorised current-revision operations can mutate active set and audit names trusted actor.",
+          "criterion_sha256": "f5a475c8d9b0c44e1c6fc71c3e375dfe5af05ebbb984f431efe5c106dd36115b",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/releases/authority.go:Store.begin and commit",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/releases/native_integration_test.go::TestNativeReleases"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Only authorised current-revision operations can mutate active set and audit names trusted actor."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Untrusted input cannot select arbitrary filesystem/network source or bypass rights/QA gates.",
+          "criterion_sha256": "e302b09d29c5b0b66423b8e8ce3b66db581fe518062f15f1bc17b685f4ae0061",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/releases/authority.go:Store.begin and commit",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/releases/native_integration_test.go::TestNativeReleases"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Untrusted input cannot select arbitrary filesystem/network source or bypass rights/QA gates."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
+      "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
+      "full_scenario_passed": false,
+      "remaining_work": [
+        "Call real mounted admin job/release operations as anonymous/editor/publisher/admin actors; forge roles, headers and manifest paths and verify active-set immutability, trusted audit actors and rights/QA/source refusal."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "blocker": {
+        "reason": "P13-W06 depends on P13-W02 and the still-planned P04-W06 admitted-source/full-QA chain. No admitted S1/S2 releases with rights and QA exist, so real mounted release-admin acceptance—including the original rights/QA refusal—cannot be completed by a synthetic component probe.",
+        "affected_criteria": [
+          "preconditions:0",
+          "steps:0",
+          "expected:0",
+          "expected:1"
+        ],
+        "evidence_path": "execution/maps-priority/next-java-combined-runtime/P13-BLOCKERS.md"
+      }
+    },
+    {
+      "scenario_id": "P10-T023",
+      "owner": "OG19",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P10-T023",
+        "phase_id": "P10",
+        "title": "Actor by metadata representation permission matrix",
+        "category": "security",
+        "requirement_ids": [
+          "R14",
+          "R19",
+          "R20",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U29",
+          "U30",
+          "U38",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P10-W01",
+          "P10-W03",
+          "P10-W05",
+          "P10-W06"
+        ],
+        "preconditions": [
+          "Anonymous, viewer, editors A/B, publisher, revoked and expired identities; separately scoped private/draft/public metadata records exist. Different public/private content is held in separate records under record-level grants."
+        ],
+        "steps": [
+          "Attempt direct/list/map/route/search/history/export reads and mutations for each actor."
+        ],
+        "expected": [
+          "Only explicit record/resource-level grants permit access and mutation across direct/list/map/route/search/history/export representations; no per-field ACL mechanism is assumed.",
+          "A published record exposes its permitted record projection as one scope. Sensitive values requiring narrower access reside in a separate private record and are never merged into that public projection.",
+          "Denied reads disclose neither private record existence nor its keys, values, history or source details."
+        ],
+        "evidence": [
+          "Planned: evidence/P10/P10-T023/manifest.json",
+          "Planned: evidence/P10/P10-T023/metadata-authorization-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "99f2699ba60239fe2ebb0005649326b51f6051cf575e39945c99fa071da8c05e",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P10-W01": [
+          "P03-W04",
+          "P05-W05"
+        ],
+        "P10-W03": [
+          "P10-W01",
+          "P06-W04"
+        ],
+        "P10-W05": [
+          "P10-W02",
+          "P10-W03",
+          "P10-W04"
+        ],
+        "P10-W06": [
+          "P10-W05"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P10/P10-W01/manifest.json",
+        "evidence/P10/P10-W03/manifest.json",
+        "evidence/P10/P10-W05/manifest.json",
+        "evidence/P10/P10-W06/manifest.json"
+      ],
+      "inherited_gap": "Existing metadata primitives and fixtures are verified; actual Java-authenticated subject/template/publisher product paths and all original scenario variants remain open.",
+      "transitive_external_gates": [],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Anonymous, viewer, editors A/B, publisher, revoked and expired identities; separately scoped private/draft/public metadata records exist. Different public/private content is held in separate records under record-level grants.",
+          "criterion_sha256": "266fd1e632c091f78f098114734d35d817e76d6b8c9ab9c4fbe895afa2b897bf",
+          "classification": "needs_runtime",
+          "production_entry_point": "MapsService internal/metadata/http.go:EditorHandler",
+          "planned_test": null,
+          "independent_expected_outcome": null,
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Anonymous, viewer, editors A/B, publisher, revoked and expired identities; separately scoped private/draft/public metadata records exist. Different public/private content is held in separate records under record-level grants."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Attempt direct/list/map/route/search/history/export reads and mutations for each actor.",
+          "criterion_sha256": "1390b4185b7106a44506c34000c5816786e6ccf43e062e0a8e45f9e3baa7e33c",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/metadata/http.go:EditorHandler",
+          "planned_test": "TestMetadataHandlerActorRepresentationMatrix",
+          "independent_expected_outcome": "Every direct/list/history/write route forwards the current resolver identity; denied responses are identical NOT_FOUND envelopes with no record fields or private canaries.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Attempt direct/list/map/route/search/history/export reads and mutations for each actor."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Only explicit record/resource-level grants permit access and mutation across direct/list/map/route/search/history/export representations; no per-field ACL mechanism is assumed.",
+          "criterion_sha256": "df89580205d7d141d89740634b67fd9c88f0c8baffef9427492a156dd63ca1fe",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/metadata/http.go:EditorHandler",
+          "planned_test": "TestMetadataHandlerActorRepresentationMatrix",
+          "independent_expected_outcome": "Every direct/list/history/write route forwards the current resolver identity; denied responses are identical NOT_FOUND envelopes with no record fields or private canaries.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Only explicit record/resource-level grants permit access and mutation across direct/list/map/route/search/history/export representations; no per-field ACL mechanism is assumed."
+          ]
+        },
+        "expected:1": {
+          "criterion": "A published record exposes its permitted record projection as one scope. Sensitive values requiring narrower access reside in a separate private record and are never merged into that public projection.",
+          "criterion_sha256": "c300d4dbc25beafa872a954381d351e0e645429d0ed0ded5b28552c6fb82b843",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/metadata/http.go:EditorHandler",
+          "planned_test": "TestMetadataHandlerActorRepresentationMatrix",
+          "independent_expected_outcome": "Every direct/list/history/write route forwards the current resolver identity; denied responses are identical NOT_FOUND envelopes with no record fields or private canaries.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for A published record exposes its permitted record projection as one scope. Sensitive values requiring narrower access reside in a separate private record and are never merged into that public projection."
+          ]
+        },
+        "expected:2": {
+          "criterion": "Denied reads disclose neither private record existence nor its keys, values, history or source details.",
+          "criterion_sha256": "9347ce435c76c0489156b92fbe8bacd1189774aa3461b9d5d94de2deec709923",
+          "classification": "covered_in_process",
+          "production_entry_point": "MapsService internal/metadata/http.go:EditorHandler",
+          "planned_test": "TestMetadataHandlerActorRepresentationMatrix",
+          "independent_expected_outcome": "Every direct/list/history/write route forwards the current resolver identity; denied responses are identical NOT_FOUND envelopes with no record fields or private canaries.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery"
+          ],
+          "remaining_checks": [
+            "Combined owned runtime acceptance remains required for Denied reads disclose neither private record existence nor its keys, values, history or source details."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/checklist.md",
+      "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "Create separate private, draft and public records and execute direct/list/map/route/search/history/export reads and mutations for every named identity; verify record grants and non-disclosing denials with SQL oracles."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/next-java-combined-runtime/harness/",
+        "tests/e2e/maps-live/p05-authorization.spec.ts (reuse shared actors and existing helpers where applicable)"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+          "sha256": "624cb63ee99e4d296ef9241f983e9b75755d4853097cb29664c4cf46443a9b41"
+        }
+      ]
+    }
+  ]
+}

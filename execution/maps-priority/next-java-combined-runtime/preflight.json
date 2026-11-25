@@ -1,0 +1,13 @@
+{
+  "status": "invalid",
+  "batch_complete": false,
+  "errors": [
+    "original procedure hash changed"
+  ],
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "5815ab4055f98a1dcd28bc9e35c1e649",
+  "duration_seconds": 0.01159725000616163,
+  "error_kind": "invalid_delivery_contract"
+}

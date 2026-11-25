@@ -1,0 +1,12 @@
+START P10-T023
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 792, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 757, in main
+    results[scenario] = {"P05-T022": tenant_matrix, "P05-T028": body_matrix, "P10-T023": metadata_matrix, "XC-T013": hostile_origins}[scenario](actors)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 478, in metadata_matrix
+    assert after_grant[0] == 200, response_summary(after_grant)
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 404, 'code': 'NOT_FOUND', 'request_id': 'ef2306ee3a3ec5e805c3b4e294d79915', 'bytes': 21, 'cache_control': 'private, no-store'}

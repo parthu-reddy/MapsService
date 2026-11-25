@@ -25,6 +25,10 @@ func TestAreaCompositionRequiresExplicitRepositoryAndJavaBoundary(t *testing.T) 
 			{"POST", "/api/v1/area-editor/repair"},
 			{"POST", "/api/v1/spatial/relations"},
 			{"POST", "/api/v1/metadata/records"},
+			{"GET", "/api/v1/metadata/public/11111111-1111-4111-8111-111111111111"},
+			{"GET", "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history"},
+			{"POST", "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/publish"},
+			{"POST", "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/withdraw"},
 			{"GET", "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1"},
 		} {
 			w := httptest.NewRecorder()

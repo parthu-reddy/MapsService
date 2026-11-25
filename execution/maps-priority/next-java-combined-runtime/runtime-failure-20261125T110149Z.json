@@ -1,0 +1,8 @@
+{
+  "scenario": "P10-T023",
+  "type": "AssertionError",
+  "detail": "(404, {'error': {'code': 'NOT_FOUND', 'message': 'The requested operation is unavailable.', 'request_id': '3cd8d6eaf6c558c0d7c49a2af317977e'}})",
+  "started_at": "2026-11-25T11:01:49Z",
+  "production_ready": false,
+  "partial_results": []
+}

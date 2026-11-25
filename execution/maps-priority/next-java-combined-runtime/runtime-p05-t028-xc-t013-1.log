@@ -1,0 +1,14 @@
+START P05-T028
+UNFINISHED P05-T028
+START XC-T013
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 753, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 724, in main
+    results[scenario] = {"P05-T022": tenant_matrix, "P05-T028": body_matrix, "P10-T023": metadata_matrix, "XC-T013": hostile_origins}[scenario](actors)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 702, in hostile_origins
+    assert response[0] == 403 and counts() == before, (variant, check, response_summary(response))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('host', 'attacker_origin', {'status': 421, 'code': None, 'request_id': None, 'bytes': 0, 'cache_control': None})

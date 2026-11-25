@@ -43,7 +43,8 @@ func TestOwnedFixtureCredentialSubstitution(t *testing.T) {
 		t.Fatal("fixture request refused")
 	}
 	config, err := LoadJavaConfig(os.Getenv("MAPS_FIXTURE_ADAPTER_CONFIG"))
-	if err != nil || !strings.HasPrefix(config.PublicOrigin, "https://maps-review.test") {
+	localOwnedOrigin := regexp.MustCompile(`^https://localhost:[0-9]+$`).MatchString(config.PublicOrigin)
+	if err != nil || !strings.HasPrefix(config.PublicOrigin, "https://maps-review.test") && !localOwnedOrigin {
 		t.Fatal("owned review adapter configuration required")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

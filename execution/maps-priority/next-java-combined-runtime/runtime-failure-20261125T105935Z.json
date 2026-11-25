@@ -1,0 +1,8 @@
+{
+  "scenario": "XC-T013",
+  "type": "AssertionError",
+  "detail": "('forwarded_host', 'tilejson')",
+  "started_at": "2026-11-25T10:59:35Z",
+  "production_ready": false,
+  "partial_results": []
+}

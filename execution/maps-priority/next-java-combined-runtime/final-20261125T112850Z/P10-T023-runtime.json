@@ -1,0 +1,1792 @@
+{
+  "scenario": "P10-T023",
+  "production_ready": false,
+  "matrix": [
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "e5277ec7c8110045e7142495b367d0a8",
+      "bytes": 571,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "eb83557933368133c104fe7de9102dbc",
+      "bytes": 91,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "b04fab306428e7429a575926fef8e890",
+      "bytes": 100,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "66e7d6d95cdf956e45e0286fa0eb2c3e",
+      "bytes": 1063,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "b13bd4a3b7fcab0d5156a9940d1a1af1",
+      "bytes": 606,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "1221f52550628a9a3c0b974a3661c38e",
+      "bytes": 125,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "ac45c54d63bc30fda299f986cde2452d",
+      "bytes": 266,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "fe3fd300cfc8e3d1b4f85cb4d58d2519",
+      "bytes": 569,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "335cd1ef2d2b127a22e7860e9c5fee3e",
+      "bytes": 91,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "fd10f76ab8523ef00683ad84ae0e0051",
+      "bytes": 100,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "c11461e2d02bb5b3fe460f534365a235",
+      "bytes": 1057,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "c9f56f1a1df5cb9eaf887247f1cbd66f",
+      "bytes": 606,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "6097fe90232ae86b08ff3d24646b8f2f",
+      "bytes": 125,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "98d41b139d33ff3658a9d11987c183bc",
+      "bytes": 262,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "3d7d8754210628181ab456b598c89f03",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "9109e0ea10ed466ab7333e67634096a0",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "bd7dcf8d74ba225dd5a8adc380de418c",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "5bdd3ef1724156488de2dbfc27ff1a85",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "7d99f380bb425123672e12c518da8911",
+      "bytes": 606,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "dcfbe6b49a90cabdca815dfbeb3fca7b",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "0d746d81afb16708c0f13363a48f595e",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "3952e5aecdd9774156d66a2ea9042af3",
+      "bytes": 128,
+      "cache_control": "private, no-store",
+      "actor": "A",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "ed589b3fa13afd390f3c5fe70146332f",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "93ef087edb82b06aa56a7a7b36185230",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "a3b3cf5d4557ec87cc4275c6299aa112",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "4d36add9380b65fc140c4c014ad246cf",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "33313046b343666457fb63a7272da764",
+      "bytes": 12,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "df909cc775b0ef70c048963cb5539d70",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "9539d6612db415188898a8241355cf95",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "89c479f741ae11ecaeccc780a8c7d957",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "50435bef84d50c88316e38f54b4b1eba",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "c1d41f2451e0e084410d5bf933b17f5c",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "447a09c29797d9c03bdd76720d8427b1",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "5ef913176badea725d439c5ab894c4a3",
+      "bytes": 12,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "639c7792b1588df8cef0d7933a77c47d",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "de9ed6b91dfb34ad619ed72cf883230f",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "313ab61097b0bbf9565b5e45c98095e3",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "18610150dd59c52ccc0394c9522c78d3",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "21e5928fbf78611279bf7edb8cc8d000",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "fafddfd2a31cf3b96d4ca114f8322463",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "9b42d1cafca586a4e0a4537ae8810edd",
+      "bytes": 12,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "9587a655d5fcf0c626894186fdf829b0",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "3857e90850c4a5beaa5e4bc19cdc1b8a",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "d80d4f5e3bfe995b9e87d5adbd3e7e52",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "d900da452986ad362bdf6b2e4f60189a",
+      "bytes": 565,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "f56a126f4b4010f0575f4247d5df06c6",
+      "bytes": 91,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "e67bc834fae8d742fb81c91d38a7aa20",
+      "bytes": 100,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "46aa39fbc3afddd98d9c14a8fd5cdd48",
+      "bytes": 1063,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "d4831d4bc786f75dff35ff143b9ce5bc",
+      "bytes": 500,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "8c9e490465b415e39d4f36ca6dd61c67",
+      "bytes": 232,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "cf45dba6b9f7c7f2f70aa9527ec2afc2",
+      "bytes": 266,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "c2ddd43e2c6dfbd0c8239294cdcedb82",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "b21c697ec2212d2644f6f794b37386ed",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "2b5b2833aaafdb00a6142ecaed3d68ff",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "5bdb02f5dffdfcb1b9c4919425f55811",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "07ca79e7491ea37a27e46de9ebf0bdab",
+      "bytes": 500,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "f3d5a341c160aa983fa0cf860476c520",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "b89268fcca8eb2ebf4f44cd095acfb5c",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "82ff1fd61ae5329b58737fd3ab08b033",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "624c6d3dd0caef932a5b7b0ed843de29",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "c082e4588d1b3b3e421bb1d8779381f6",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "0d9e5079eb54d51d192553fe8c5114c4",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "96a1e392b515468a59cd7a2c1af1d390",
+      "bytes": 500,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "acf0980b03cc33dcdc5a8a8962043131",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "b56df73fa6e767584ceaee4e2ab5aad3",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "ca48561b9ddb5f2821c81e454a137d5b",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "viewer",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "26c6bfd18d70e15fb3583bbe13a782ad",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "d071b23998b09e0bb56eb97e94d84464",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "a4a7c2282c6d89f59acc05156aafc5ac",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "9ea28308845b59153553e3935d666adc",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "64e66a1a9cb6cf8f8e7d869c55ff62bf",
+      "bytes": 1034,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "85884374e2833119471256c19b02b9b5",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "50ffa6181bd7ff6e92b1acf3e7d5ea81",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "cae927d0d3b708eeac614031f635af4e",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "54509ab28b8b0f1b449d7b9c0a32afc5",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "279c0f5c1ffd5c0d32e4784474e49b95",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "6e7b5522e7a1f9be8f0b17709370e445",
+      "bytes": 138,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "398fde2ca61c5e15428df460b3be7985",
+      "bytes": 1034,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "0f4594094fd4421a3989e8a85e493d0e",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "09e36f8dab328f69e8347b59d2272c11",
+      "bytes": 131,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "a1402e267af136e0afe8ba40e4d9619b",
+      "bytes": 586,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "bfd4d53dd086293a0f53bb47c23b8d05",
+      "bytes": 95,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "544ab6aff446b64af1adc4614f7d1c31",
+      "bytes": 100,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "1aa10f5b37f15700c24a5f76eae53c62",
+      "bytes": 1060,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "fdf3ae82412372d9d2d81aa4ba6d6b5b",
+      "bytes": 1034,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "c4364c5f6c9ba22d9ed68dbc313f74f9",
+      "bytes": 254,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "1afd7d2205cf5646408e9674bdd9697f",
+      "bytes": 264,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "17bca197f10937a1fca7728d570aaba7",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "publisher",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "6797a1bf5c58132fbb98ca1015e99973",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "b9df607fc54d0e2fef83027d71690903",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "b80eb504b3e45acebc3598fbf8087f78",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "6ae273b2f8754d305000b252e73e2aae",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "30d566e9ad102bebe07e27fe9396b240",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "a1330eb524a8c500e42655514e03f47c",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "33ab832a65e05637e2ec17066cc8face",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "7b6e171f6fa30eb20527d13d552c5a4d",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "18bb65c0caf571295aa8400e5edde061",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "db282a06a6ce311856e2bcaddc1fe7f8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "8114231550d790058695706fc27742a0",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "fb332e8e506a8f0549acd875fbf40e25",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "f3d06d09f9fd7e1d2bcfe683d898362a",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "c5a4273ec1554cea4a20ff7e39801a75",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "3252cb56dd98262c07eda80b83d3f5c8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "47d90081c1ea1e44d9ea7e98ce657733",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "2b77b43f1c66288b1e37ee90ba3bf973",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "65448bbd42d47724f06346dab6665b7f",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "34e232b0fd9c15b1e6cb111dcb8eb4b8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "4376fce3c626610ee56461eb990bf977",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "ac847e581cfa442f9d594956c99df150",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "fbb3d2cfa7c969e9b3e75cc63b107aa0",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "revoked",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "4624f72e4215c42b5330b2f1604cbf4a",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "730599fb11967df87508b46edeabb92b",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "3b4180431733ddd864a6ab97241cc87f",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "eafdd6a74a01665fd9966d2ad6e772cb",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "dcec8a7228a72cbe1d5110e5cc67a255",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "9da9cc803127c64a945ff15cc3805ede",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "5f963a9488f7bc0d447a062420b0c037",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "4426e5e9bbc9160874ca1368ba7e3f35",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "1d5b084f057dd0382af6a464e7d72584",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "b6e1ccb93ded69a427cbdd3b0f37b6d6",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "b27fa66f169f56a087e5c79eb0dd317a",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "908007538923441c99b12a8a76e4db98",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "cc9ca8eef158b264298ce03d90334d85",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "8d9fe80792dfb86bb81a9172a23e10e8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "c4c432623d8e78252fecaa9aef419624",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "0d01a473c87f0d9c8ca04752b20479c5",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "c9cc777916abd8b083e6a9d135c0c5bd",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "42aa8cd33d72af9a82de72515642a565",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "1ce3d4acb0c8c9e3fd7209e67281e363",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "38251bf397da62dc6cf39cb5cbe06874",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "96080230442713217006579833efeda8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "e26ffbb3148286014c08769c7c165c7c",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "expired",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "8e89e3d31e974f1a1cdf7e8209744cf4",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "7fbe53f60203067ba4e938c80768c777",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "a2990452fcfbc83c1d6152faca8a0baa",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "322fe633507dacf29d4f2b225f535365",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "76cde4de50bb73647ad63d053e314ef1",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "49bc1e73fbdb7abe9f90dd273bc1ec85",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "24fb8ead67df35c559daceaabb95f3c3",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "e81fcaef18f0d30043099c78ce07da8a",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "0ee92e2398182263a3f618960b494d27",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "9a281eb0a5fb6ccc0d3801d845673fd9",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "e0202af3abb90c1a4d97287a8389fc3d",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "8bd1912f57b97eee28df354a84e6dba5",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "e00595ab3ff6f986b1830c1fe1640334",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "d07fb31ccce716326a020f0c45710985",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "80f58cfd9f1d396d7f7d52bacce3a4d8",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "2479c130a2d9e427e6e85bfc5a1b0e1b",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "7335bb0cca2ee54d9fb46fe933e179f9",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "8538a3a72bdc4d7d58a9935f3d7f2dbf",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "07611e5c48678728b88fbbbed5d79b82",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "ca8584c93c65afb767c7c200e1729deb",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "c2794d16405c41dc9f7be1018cf7e726",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 401,
+      "code": "SIGN_IN_REQUIRED",
+      "request_id": "79757cd98fd460cd070428e1fa34b393",
+      "bytes": 28,
+      "cache_control": "private, no-store",
+      "actor": "anonymous",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "direct"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "list"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "map"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "route"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "search"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "history"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "export"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "direct"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "list"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "map"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "route"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "search"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "history"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "draft",
+      "representation": "export"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "direct"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "list"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "map"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "route"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "search"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "history"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "public",
+      "representation": "export"
+    },
+    {
+      "status": 400,
+      "code": "MIXED_CREDENTIAL_REFUSED",
+      "request_id": null,
+      "bytes": 35,
+      "cache_control": "no-store",
+      "actor": "machine",
+      "record": "private",
+      "representation": "mutation"
+    },
+    {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "request_id": "f66f67550e98bad5383caa3042883f99",
+      "bytes": 21,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "shared",
+      "representation": "mutation-before-record-grant"
+    },
+    {
+      "status": 200,
+      "code": null,
+      "request_id": "7c241e57934a94b3119fced099e6da04",
+      "bytes": 128,
+      "cache_control": "private, no-store",
+      "actor": "B",
+      "record": "shared",
+      "representation": "mutation-after-record-grant"
+    }
+  ],
+  "public_projection": {
+    "status": 200,
+    "private_fields_absent": true,
+    "separate_private_values_absent": true
+  },
+  "passed": true
+}

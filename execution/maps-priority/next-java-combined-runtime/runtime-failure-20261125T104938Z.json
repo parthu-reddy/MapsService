@@ -1,0 +1,8 @@
+{
+  "scenario": "P05-T028",
+  "type": "AssertionError",
+  "detail": "(404, {'timestamp': '2026-11-25T10:49:42.582+00:00', 'path': '/api/v1/metadata/records/87f05a2d-b1f4-8a4d-81b4-a4f31b041f12/publish', 'status': 404, 'error': 'Not Found', 'requestId': '196b7612-39'})",
+  "started_at": "2026-11-25T10:49:38Z",
+  "production_ready": false,
+  "partial_results": []
+}

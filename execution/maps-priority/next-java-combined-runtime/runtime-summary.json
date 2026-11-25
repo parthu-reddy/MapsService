@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-11-25T11:28:50Z",
+  "completed_at": "2026-11-25T11:35:53Z",
+  "production_ready": false,
+  "scenarios": {
+    "P05-T022": {
+      "passed": true,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/P05-T022-runtime.json"
+    },
+    "P05-T028": {
+      "passed": false,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/P05-T028-runtime.json"
+    },
+    "P10-T023": {
+      "passed": true,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/P10-T023-runtime.json"
+    },
+    "XC-T013": {
+      "passed": true,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/XC-T013-runtime.json"
+    },
+    "P15-T003": {
+      "passed": true,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/P15-T003-runtime.json"
+    },
+    "XC-T010": {
+      "passed": true,
+      "receipt": "execution/maps-priority/next-java-combined-runtime/XC-T010-runtime.json"
+    }
+  },
+  "passed": false
+}

@@ -1,0 +1,15 @@
+START P05-T022
+PASS P05-T022
+START P05-T028
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 704, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 675, in main
+    results[scenario] = {"P05-T022": tenant_matrix, "P05-T028": body_matrix, "P10-T023": metadata_matrix, "XC-T013": hostile_origins}[scenario](actors)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 292, in body_matrix
+    assert summary["status"] == 200, summary
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 400, 'code': 'MALFORMED_REQUEST', 'request_id': '480b46ed4cb08644395205322c97289a', 'bytes': 144, 'cache_control': 'private, no-store', 'actor': 'A', 'resource': 'A-private', 'encoding': 'none', 'expanded_bytes': 4096, 'wire_bytes': 4096, 'answered_by': 'edge', 'body_read': True, 'identity_events': 2}
+EXIT=1

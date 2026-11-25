@@ -1,0 +1,25 @@
+START P05-T022
+PASS P05-T022
+START P05-T028
+UNFINISHED P05-T028
+START P10-T023
+PASS P10-T023
+START P15-T003
+PASS P15-T003
+START XC-T010
+PASS XC-T010
+START XC-T013
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 809, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 774, in main
+    results[scenario] = {"P05-T022": tenant_matrix, "P05-T028": body_matrix, "P10-T023": metadata_matrix, "XC-T013": hostile_origins}[scenario](actors)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 710, in hostile_origins
+    area = create_area(actor, "XC-T013 protected", "XC-HOSTILE")
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 194, in create_area
+    assert status == 200, (label, status, body)
+           ^^^^^^^^^^^^^
+AssertionError: ('XC-T013 protected', 401, {'code': 'SIGN_IN_REQUIRED'})
+EXIT=1

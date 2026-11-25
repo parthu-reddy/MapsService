@@ -47,7 +47,7 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `XC-T007` — Failed import under live request load; execute all variants.
 - [x] `XC-T008` — Competing publishers switch one active manifest; execute all variants.
 - [x] `XC-T009` — Source rollback during acknowledged user write; execute all variants.
-- [ ] `XC-T010` — Identity key rotation with independent public reads; execute all variants.
+- [x] `XC-T010` — Identity key rotation with independent public reads; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `XC-T012` — Cache stampede while database capacity is reduced; execute all variants.
 - [x] `XC-T014` — Old browser assets survive a new release; execute all variants.
 - [x] `XC-T018` — Required control dependency fails before pathfinding; execute all variants.

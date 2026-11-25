@@ -1,0 +1,9 @@
+[10:39:04] generating throwaway certificates and keys
+[10:39:08] building IdentityService
+[10:39:27] building ApiGateway
+[10:39:38] building the Maps services
+[10:39:46] building the web app
+[10:39:48] preparing the relay database
+[10:39:57] starting IdentityService, the gateway, the Maps services and the proxy
+{"project": "maps-review-javacombined", "remaining": {"containers": [], "volumes": [], "networks": []}}
+docker compose failed with exit 1 after 50s; output in /Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/.tools/next-java-combined-runtime/local-identity/last-failure.log

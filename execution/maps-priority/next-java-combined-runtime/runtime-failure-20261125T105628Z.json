@@ -1,0 +1,10 @@
+{
+  "scenario": "P05-T028",
+  "type": "AssertionError",
+  "detail": "{'status': 400, 'code': 'MALFORMED_REQUEST', 'request_id': '480b46ed4cb08644395205322c97289a', 'bytes': 144, 'cache_control': 'private, no-store', 'actor': 'A', 'resource': 'A-private', 'encoding': 'none', 'expanded_bytes': 4096, 'wire_bytes': 4096, 'answered_by': 'edge', 'body_read': True, 'identity_events': 2}",
+  "started_at": "2026-11-25T10:56:28Z",
+  "production_ready": false,
+  "partial_results": [
+    "P05-T022"
+  ]
+}

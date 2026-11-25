@@ -1,0 +1,8 @@
+{
+  "scenario": "P05-T022",
+  "type": "AssertionError",
+  "detail": "(('private', 'B'), 'tenant-b', 'organisation header changed the representation')",
+  "started_at": "2026-11-25T10:46:27Z",
+  "production_ready": false,
+  "partial_results": []
+}

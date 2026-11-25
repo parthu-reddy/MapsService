@@ -67,13 +67,18 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 }
 
 func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity) {
-	notes := auth.GuardBody(metadata.Handler(store, resolve), metadata.RecordBytes)
+	notesHandler := metadata.Handler(store, resolve)
+	mux.Handle("GET /api/v1/metadata/public/{id}", auth.Wrap(notesHandler))
+	notes := auth.GuardBody(notesHandler, metadata.RecordBytes)
 	for _, route := range []string{
 		"GET /api/v1/metadata/areas/{id}",
 		"POST /api/v1/metadata/records",
 		"GET /api/v1/metadata/records/{id}",
 		"PUT /api/v1/metadata/records/{id}",
 		"GET /api/v1/metadata/records/{id}/{revision}",
+		"GET /api/v1/metadata/records/{id}/history",
+		"POST /api/v1/metadata/records/{id}/publish",
+		"POST /api/v1/metadata/records/{id}/withdraw",
 		"GET /api/v1/metadata/templates",
 		"POST /api/v1/metadata/templates",
 		"GET /api/v1/metadata/templates/{id}/{revision}",

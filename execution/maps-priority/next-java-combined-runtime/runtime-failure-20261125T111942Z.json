@@ -1,0 +1,14 @@
+{
+  "scenario": "XC-T013",
+  "type": "AssertionError",
+  "detail": "('XC-T013 protected', 401, {'code': 'SIGN_IN_REQUIRED'})",
+  "started_at": "2026-11-25T11:19:42Z",
+  "production_ready": false,
+  "partial_results": [
+    "P05-T022",
+    "P05-T028",
+    "P10-T023",
+    "P15-T003",
+    "XC-T010"
+  ]
+}

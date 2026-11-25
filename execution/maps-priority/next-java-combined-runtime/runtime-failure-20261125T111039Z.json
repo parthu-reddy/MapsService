@@ -1,0 +1,8 @@
+{
+  "scenario": "P15-T003",
+  "type": "AssertionError",
+  "detail": "('issuer', 'POST', '/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/publish', {'status': 404, 'code': 'NOT_FOUND', 'request_id': 'da2037b4c1f023c58f827ecd43b2be9a', 'bytes': 121, 'cache_control': 'private, no-store'})",
+  "started_at": "2026-11-25T11:10:39Z",
+  "production_ready": false,
+  "partial_results": []
+}

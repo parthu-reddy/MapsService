@@ -1,0 +1,8 @@
+{
+  "scenario": "P10-T023",
+  "type": "AssertionError",
+  "detail": "('viewer', 'draft', 'direct', {'status': 404, 'code': 'NOT_FOUND', 'request_id': '40976d853261a4b550fcd16f199b2c2f', 'bytes': 21, 'cache_control': 'private, no-store'})",
+  "started_at": "2026-11-25T11:08:56Z",
+  "production_ready": false,
+  "partial_results": []
+}

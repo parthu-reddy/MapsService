@@ -1,0 +1,12 @@
+START P15-T003
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 794, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 761, in main
+    results[scenario] = invalid_identity_matrix()
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 586, in invalid_identity_matrix
+    assert summary["status"] == 401 and summary["code"] == "SIGN_IN_REQUIRED", (variant, method, path, summary)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('issuer', 'POST', '/api/v1/road-metadata/records/11111111-1111-4111-8111-111111111111/publish', {'status': 404, 'code': 'NOT_FOUND', 'request_id': 'da2037b4c1f023c58f827ecd43b2be9a', 'bytes': 121, 'cache_control': 'private, no-store'})

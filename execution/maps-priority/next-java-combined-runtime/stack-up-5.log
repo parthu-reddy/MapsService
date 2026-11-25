@@ -1,0 +1,13 @@
+[10:46:50] generating throwaway certificates and keys
+[10:46:51] building IdentityService
+[10:47:00] building ApiGateway
+[10:47:07] building the Maps services
+[10:47:14] building the web app
+[10:47:15] preparing the relay database
+[10:47:25] starting IdentityService, the gateway, the Maps services and the proxy
+[10:48:05] ready: https://localhost:61584 (the browser will warn about the local certificate)
+identity (mTLS only): https://localhost:61585
+sign-in code:         python3 scripts/dev/local_identity_stack.py otp --phone <number>
+stop and remove:      python3 scripts/dev/local_identity_stack.py down
+Local synthetic areas, directions, saved routes and roads ready.
+{"project": "maps-review-javacombined", "origin": "https://localhost:61584", "ready": true}

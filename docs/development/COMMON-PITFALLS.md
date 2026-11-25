@@ -91,6 +91,8 @@ from prevention that still depends on following the instructions.
 | [CP-058](#cp-058-attribute-each-refusal-to-the-hop-that-sent-it-and-test-limits-at-every-hop) | Hop attribution | A refusal, or a log stage, can come from a different hop or step than it appears to. |
 | [CP-059](#cp-059-take-a-short-lived-authority-decision-after-client-paced-work) | Decision lifetime | A one-second identity decision expires during an upload, lock wait or slow write; renew it at the check, keep the error class. |
 | [CP-060](#cp-060-bound-a-client-paced-upload-by-progress-and-start-processing-budgets-after-it) | Upload and processing limits | A fixed total, or a gateway response timeout, counts the client's upload against the server's budget. |
+| [CP-061](#cp-061-prove-a-hostile-test-input-reached-the-wire) | Security test oracles | A client helper silently overwrote the hostile header, so a CSRF test could only pass. |
+| [CP-062](#cp-062-check-every-edge-route-is-reachable-through-every-hop) | Route parity across hops | A route mounted at the edge but not routed by the gateway, or a grant kind naming two schemas, is unreachable. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4545,3 +4547,41 @@ Prevention rules:
 - Run the full suite of every package that consumes a changed context type before trusting the focused tests,
   and re-run each mutation after any later change to the test it relies on.
 
+## CP-061: Prove a hostile test input reached the wire
+
+**Combined runtime batch, 25 November 2026** ([record](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md)):
+the XC-T013 harness sent an attacker `Origin` on a cookie mutation, and its `request()` helper then applied the
+trusted `Origin` after the caller's headers. Every "attacker origin" request carried the trusted origin. The defect
+showed only when a forged `X-Forwarded-Host` case answered 200; the earlier forged-`Host` case was masked because Caddy
+answers it 421 first. The pre-handoff harness had the same flaw.
+
+- Several other oracle errors in the same batch were also the client's, not the product's: a revoke sent with
+  permissions, a 404 body compared with its per-request id, an expired credential forged before the relay's creation
+  time, and fixed phone numbers that hit the OTP rate limit on a rerun.
+
+Prevention rules:
+
+- In a hostile-input test, caller-supplied headers must win over helper defaults, and the test must show the hostile
+  value was sent: a trusted-origin control in the same run must succeed while the hostile one is refused.
+- Separate the variables. A foreign `Origin` and a forged forwarded host change different decisions (CORS versus URL
+  generation); combining them hid which one caused a 403.
+- Before calling a status a product finding, read the code that produced it and the exact request that was sent.
+
+## CP-062: Check every edge route is reachable through every hop
+
+**Combined runtime batch, 25 November 2026** ([record](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md)):
+the edge gained mounts for area-metadata publish, withdraw and the public projection, and the edge composition tests
+passed. Through the real chain, ApiGateway answered all three with its own Spring 404, because `MapsRoutes` admits only
+operations the edge implemented when it was written. A gateway test even asserted they stayed closed.
+
+- The grant API's `metadata` kind looks only in the routing schema (road metadata). Area-metadata records are also stored
+  as kind `metadata`, in the spatial schema, so no API could grant on one. The fix is an explicit `area_metadata` kind.
+- A route-table scrape of edge source includes conditional mounts (reviewed road publication) that are absent at runtime.
+
+Prevention rules:
+
+- When the edge mounts a route, probe it through the gateway in the same change. The probe classifies a 404 without an
+  edge `X-Request-ID` as a gateway refusal.
+- Derive "every protected route" from the running composition: a route is absent only if anonymous and signed-in callers
+  get the same `httpapi.NotFound` answer; never exclude a route by name.
+- When one kind name exists in two schemas, give each API kind exactly one store.

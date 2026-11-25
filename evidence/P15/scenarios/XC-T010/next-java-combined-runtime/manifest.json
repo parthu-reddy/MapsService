@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "XC-T010",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition. The Maps source under test is pinned by inputs_sha256 (built from a local pre-commit tree on main 6e092d4).",
+  "command": [
+    "python3",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py"
+  ],
+  "started_at_utc": "2026-11-25T11:28:50+00:00",
+  "finished_at_utc": "2026-11-25T11:35:53+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/next-java-combined-runtime/harness/stack.py": "aa4b2568417d756bf3120154d03b1e0c38d844e8e86659fc16862b9452760b29",
+    "execution/maps-priority/next-java-combined-runtime/runtime.json": "56c5105b220a6ff9530eeb614120b90617bd5d5f00fb2c41c56a237b415e460c",
+    "internal/edge/areas.go": "7ba23de8540ad5275933137f0d75afb02bbf3071338f3b135dfa3073cd6f0467",
+    "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
+    "internal/edge/handler.go": "bfe195e61ee138bc2d1e91fbe64c9369ed5bb5eaa97413971e57bb5a1d8223fe",
+    "internal/delivery/grants.go": "cce49aa99e2903b2c1928d43755ba9b0d887a6932c7a0fb899d342fd17a8f675",
+    "internal/identity/java_relay.go": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
+    "internal/identity/java_store.go": "45147f0db9d28d66601cba92cce3c639b1934bd1107b84783800adbda6664459",
+    "internal/identity/fixture_credential_test.go": "4da1ccf19c2ddebb120b536435cbaa42df6061ec5629184bdf763a60f923ceed",
+    "internal/metadata/http.go": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "internal/metadata/lifecycle.go": "a4b0cc5e4463bdb502ea3bb09f89c731b3bebc126bdf6784520f02287af77c8e",
+    "internal/access/access.go": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
+    "internal/mapassets/assets.go": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "cmd/maps-edge/main.go": "ddd09526c36332ac9357f07d0b88a172b1293217694dca70c9d0852e4f7dc80d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/observations.json",
+      "sha256": "716c7db2003cc6c8e93aa25cf73d2fab13223025a58545cb1d050141634254b6"
+    },
+    {
+      "path": "execution/maps-priority/next-java-combined-runtime/final-20261125T112850Z/runtime-summary.json",
+      "sha256": "5a3556d03c082b5f24c080a6dd2e9fcdae14960d6a255e5379a7fd9b10fda1ba"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, Go edge and PostGIS composition; not production readiness.",
+    "Forged and expired credentials come from the owned-fixture tool internal/identity/fixture_credential_test.go, which re-signs a live relay's claims with one targeted change; IdentityService does not issue them.",
+    "Key rotation is a configuration change plus IdentityService restart; the identity outage is a docker pause of the owned identity container, not a host or network partition.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30."
+  ]
+}

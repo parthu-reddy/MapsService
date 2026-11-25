@@ -1,0 +1,8 @@
+{
+  "scenario": "P05-T028",
+  "type": "AssertionError",
+  "detail": "('A', 'otp', 429)",
+  "started_at": "2026-11-25T10:48:35Z",
+  "production_ready": false,
+  "partial_results": []
+}

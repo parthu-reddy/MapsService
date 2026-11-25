@@ -1,0 +1,13 @@
+START P15-T003
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 802, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 769, in main
+    results[scenario] = invalid_identity_matrix()
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 587, in invalid_identity_matrix
+    fixture = credential_fixture(actor, variant)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 573, in credential_fixture
+    raise RuntimeError("owned credential fixture refused " + variant)
+RuntimeError: owned credential fixture refused expired

@@ -1,0 +1,83 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P15-T003",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Enumerate every mounted protected API, tile, search, history, export and job route; replay valid/forged JWT and cookie sessions, rotation overlap/stale keys and revoked users through Caddy, ApiGateway, IdentityService and Go edge with SQL/log oracles."
+      ]
+    },
+    {
+      "scenario_id": "XC-T010",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run real Identity key rotation and an owned identity dependency outage while public synthetic map artifacts stay healthy; observe protected mutation refusals, public reads, persisted state, versions and service telemetry."
+      ]
+    },
+    {
+      "scenario_id": "XC-T013",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Exercise the deployed Caddy base path with hostile Host/forwarded headers across style, TileJSON, authentication redirects and a protected cookie mutation; independently verify state, generated origins, CORS and telemetry."
+      ]
+    },
+    {
+      "scenario_id": "P15-T007",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "The unchanged original procedure requires staging ingress/network/service grants and deployed Martin public sources. Record staging-only network and database assertions separately from local synthetic checks."
+      ]
+    },
+    {
+      "scenario_id": "P05-T028",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Exercise the full actor/resource matrix with compressed and uncompressed L-1/L/L+1 bodies on protected mutation routes; attribute each refusal to Gateway or Go and count identity/parser/worker events."
+      ]
+    },
+    {
+      "scenario_id": "P05-T022",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Use one real connection pool and cache for anonymous, viewer, editors A/B, publisher, revoked and machine actors; alternate A-B-A and organisation-switch reads with independent SQL canaries and DB-context checks."
+      ]
+    },
+    {
+      "scenario_id": "P13-T025",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Mount and exercise real release-aware public/private operations, warm S1 caches, revoke during S2 activation and replay identical URLs/IDs/old cache keys through switch, pin and rollback with current-grant oracles."
+      ]
+    },
+    {
+      "scenario_id": "P13-T028",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Call real mounted admin job/release operations as anonymous/editor/publisher/admin actors; forge roles, headers and manifest paths and verify active-set immutability, trusted audit actors and rights/QA/source refusal."
+      ]
+    },
+    {
+      "scenario_id": "P10-T023",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Create separate private, draft and public records and execute direct/list/map/route/search/history/export reads and mutations for every named identity; verify record grants and non-disclosing denials with SQL oracles."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 462,
+    "new_passed": 123,
+    "remaining": 45
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "b427e13de8d986ae7ac60bb2b2232214",
+  "duration_seconds": 0.037355124950408936,
+  "error_kind": "none"
+}

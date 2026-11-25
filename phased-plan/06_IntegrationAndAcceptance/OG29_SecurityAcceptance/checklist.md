@@ -19,7 +19,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 ## Primary scenario execution
 
 - [ ] `P15-T002` — Threat model and dependency supply chain gate; execute all variants.
-- [ ] `P15-T003` — Invalid issuer audience key and expired session rejection; execute all variants.
+- [x] `P15-T003` — Invalid issuer audience key and expired session rejection; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T004` — Cookie CSRF CORS logout and session fixation; execute all variants.
 - [ ] `P15-T005` — Private resource path matrix includes every derivative; execute all variants.
 - [x] `P15-T006` — Injection stored content archive and URL import attacks; execute all variants.
@@ -28,7 +28,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T024` — Independent client hosting and machine credential lifecycle; execute all variants.
 - [x] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.
 - [x] `XC-T011` — Compressed request crosses uncompressed limit; execute all variants.
-- [ ] `XC-T013` — Reverse proxy host and forwarded header poisoning; execute all variants.
+- [x] `XC-T013` — Reverse proxy host and forwarded header poisoning; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `XC-T021` — Queued job outlives the editor grant; execute all variants.
 - [x] `XC-T022` — Malicious custom data across every representation; execute all variants.
 

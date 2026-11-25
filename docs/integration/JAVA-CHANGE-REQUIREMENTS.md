@@ -809,3 +809,22 @@ Implemented and tested on `codex/maps-production-integration`; awaiting Java rev
   Receipts: [verification](../../execution/maps-priority/p05-p03-nine/VERIFICATION.json).
 - Still open for the Java owner: `OpenApiGenerationTest` (AuditEvent) fails on IdentityService base c649c7e and on d964ac8,
   unrelated to these changes. There is no live verification-key reload; a restart is the documented rotation step.
+
+## Batch next-java-combined-runtime Java returns — 25 November 2026
+
+Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4)); awaiting Java review.
+
+- **ApiGateway 25fa101**: routes three area-metadata operations the Maps edge now mounts and its metadata handler already
+  implemented: `POST /api/v1/metadata/records/{id}/publish`, `.../withdraw` (private `area-metadata`, 65,536-byte limit),
+  and `GET /api/v1/metadata/public/{id}` (public `public-metadata`; the filter strips Cookie, Authorization and CSRF).
+  Before this change the gateway answered all three with its own Spring 404. Used by P10-T023.
+- **ApiGateway c2cbdb1**: admits the grant kind `area_metadata` on the existing exact private grant policy. Maps uses it for
+  record-level grants on area-metadata records (the existing `metadata` kind is road metadata in the routing schema). Used by
+  P10-T023.
+- A programmatic probe of all 74 Maps edge route strings through the owned chain found no other route the edge mounts and
+  the gateway refuses (prefix-only mounts and the `/api/v1/auth/` BFF are not browser routes).
+- Tested set: IdentityService 6079315, ApiGateway c2cbdb1, MapsService main 6e092d4 plus this batch.
+  Receipts: [batch decisions](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md).
+- Open product decision, not a Java defect: `MapsGatewayFilter` refuses any request `Content-Encoding` with 415. P05-T028's
+  original compressed-body cases need either that refusal confirmed as the contract or gzip forwarding with the edge's
+  expanded-size limit. See [P05-T028 blocker](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).

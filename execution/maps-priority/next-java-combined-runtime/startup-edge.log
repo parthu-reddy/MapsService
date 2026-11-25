@@ -1,0 +1,4 @@
+2026/11/25 05:10:35 INFO service starting service=edge address=0.0.0.0:8780
+2026/11/25 05:10:35 WARN dependency readiness check failed operation=dependency_readiness stage=areas_database run_id=TGQQRS3ET2TE3AFPT4AGEITSUB duration_seconds=0.09971675 error_kind=dependency_unavailable
+{"time":"2026-11-25T05:10:40.771432013Z","level":"INFO","msg":"maps identity operation","event":"maps_identity","operation":"reconcile","stage":"pending_select","cause":"completed","request_id":"2882d74fdae7fc36799741e02bd0dcd4","elapsed_ms":2}
+{"time":"2026-11-25T05:10:45.771724876Z","level":"INFO","msg":"maps identity operation","event":"maps_identity","operation":"reconcile","stage":"pending_select","cause":"completed","request_id":"5af0fb3e41729d296a2efd21105637ae","elapsed_ms":1}

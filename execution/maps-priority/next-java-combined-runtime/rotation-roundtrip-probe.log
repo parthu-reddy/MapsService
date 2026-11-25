@@ -1,0 +1,6 @@
+before 200 local-1
+overlap 41
+revoked 79
+old-only 117
+after round trip 200 {'id': '716a3ab0-9168-8e12-a2c0-40e83a4dc662', 'revision': 1, 'lifecycle': 'active', 'etag': '"area:716a3ab0-9168-8e12-a2c0-40e83a4dc662:1"', 'document_json': '{"attributes":{"canary":"RT-PROBE"},"geometry":{"coordinates":[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]],"type":"Polygon"},"name":"rotation probe"}', 'document_sha256': '66c436466a2e828b5cd3bde14efc46698e35548723f32574844c05f858b1b048', 'metadata_json': '{"attributes":{"canary":"RT-PROBE"}}', 'summary': {'shape_sha256': 'sha256:117b71d6972a68623fba26874b30ea0028839e09e92e91dc58ee0b043eff71cf', 'coverage_snapshot': 'sha256:cc5430f3cf7d5653a6dd0576481f6e5e3b4d356f96374a44cffb7c980077afac', 'source_release': '91000000-0000-4000-8000-000000000030', 'coverage_release': '91000000-0000-4000-8000-000000000030', 'policy': 'area-v1:2d-wgs84:ogc-valid:explicit-closure:ccw-shells:cw-holes:whole-covers:no-buffer:no-repair', 'area_m2': 432100.95586514473, 'perimeter_m': 2629.500334061575, 'parts': 1, 'holes': 0, 'vertices': 5}}
+fresh after 200

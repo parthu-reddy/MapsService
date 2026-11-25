@@ -1,0 +1,9 @@
+{
+  "project": "maps-review-javacombined",
+  "remaining": {
+    "containers": [],
+    "volumes": [],
+    "networks": []
+  },
+  "passed": true
+}

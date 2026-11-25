@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 462,
-  "new_passed": 123,
-  "remaining": 45,
+  "current_passed": 467,
+  "new_passed": 128,
+  "remaining": 40,
   "production_ready": false,
   "rows": [
     {
@@ -1602,7 +1602,7 @@
       "title": "Permission cache never crosses actors or tenant context",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T022",
         "phase_id": "P05",
@@ -1654,8 +1654,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: A→B→A and organisation-switch reads authorise per actor, organisation headers never change the representation, B's refusal equals absence, no pooled connection is left in a transaction and request code changes database settings only per transaction.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json"
     },
     {
       "scenario_id": "P05-T023",
@@ -4446,7 +4446,7 @@
       "title": "Actor by metadata representation permission matrix",
       "owner": "OG19",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P10-T023",
         "phase_id": "P10",
@@ -4529,8 +4529,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG19_GenericMetadataAndTemplates/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: 9 actors × private/draft/public records across direct/list/map/route/search/history/export reads and mutation; record-level grants (new area_metadata grant kind) gate access and edit; the published projection is anonymous and carries no private record values.",
+      "verified_receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json"
     },
     {
       "scenario_id": "P10-T025",
@@ -9284,7 +9284,7 @@
       "title": "Invalid issuer audience key and expired session rejection",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T003",
         "phase_id": "P15",
@@ -9342,8 +9342,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: issuer, audience, untrusted key, expiry and unknown kid each get 401 on every protected route mounted in this composition (69; the 2 conditional road-publication routes are absent here) with no persisted change; key rotation overlap admits old and new, revocation refuses the old key without anonymous fallback.",
+      "verified_receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json"
     },
     {
       "scenario_id": "P15-T004",
@@ -12070,7 +12070,7 @@
       "title": "Identity key rotation with independent public reads",
       "owner": "OG30",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T010",
         "phase_id": "P15",
@@ -12145,8 +12145,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: during an IdentityService outage valid, expired and unknown-key mutations get 503 AUTHORITY_UNAVAILABLE with no persisted change while TileJSON, a vector tile, the style and capabilities stay byte-identical; rotation recovery admits the new key and refuses the revoked one.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json"
     },
     {
       "scenario_id": "XC-T011",
@@ -12241,7 +12241,7 @@
       "title": "Reverse proxy host and forwarded header poisoning",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T013",
         "phase_id": "P15",
@@ -12314,8 +12314,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: hostile Host/forwarded headers never reach URLs, origins or redirects; style and TileJSON stay byte-identical and point only at the trusted origin; attacker-origin and missing-CSRF cookie mutations are refused with no persisted change while the trusted origin succeeds.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json"
     },
     {
       "scenario_id": "XC-T015",
@@ -13056,7 +13056,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-13T14:40:50.266132+00:00",
+  "updated_at_utc": "2026-11-25T11:36:01.473693+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

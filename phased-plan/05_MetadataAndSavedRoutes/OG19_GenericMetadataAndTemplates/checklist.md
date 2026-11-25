@@ -114,7 +114,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P10-T020` — Metadata lifecycle uses immutable revisions; execute all variants.
 - [x] `P10-T021` — Effective-time boundary and late-recorded correction; execute all variants.
 - [x] `P10-T022` — Unsourced and unknown values remain honest; execute all variants.
-- [ ] `P10-T023` — Actor by metadata representation permission matrix; execute all variants.
+- [x] `P10-T023` — Actor by metadata representation permission matrix; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `P10-T024` — Publisher approval is separate from editor write; execute all variants.
 - [x] `P10-T026` — Concurrent record edits return safe stale conflict; execute all variants.
 - [x] `P10-T027` — Idempotent create commits one record and event; execute all variants.

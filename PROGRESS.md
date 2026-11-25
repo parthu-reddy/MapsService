@@ -4982,3 +4982,32 @@ metadata. The companion NewServerAndLocalStack DECISIONS owns exact unit/native/
 mutation results and PR delivery. Real-data policy, graph/runtime composition,
 private features, rendered page and Oracle/operator acceptance remain open.
 No production-ready, deployment or whole-unit completion claim is made.
+
+
+## Combined Java/Go runtime batch — 25 November 2026
+
+Five original procedures passed on one owned Caddy → Java ApiGateway → Go edge →
+Java IdentityService → PostGIS composition: **P05-T022, P10-T023, P15-T003,
+XC-T010 and XC-T013**. The ledger is now 467/507 scoped, 128/168 delivery and
+40 open. `acceptance_batch.py --finish` exits 2 with evidenced blockers.
+
+The runs exposed three missing product pieces, now fixed:
+
+- the edge mounts and gateway routes for area-metadata history, publish, withdraw
+  and the public projection (ApiGateway `25fa101` on
+  `codex/maps-production-integration`);
+- an `area_metadata` record-grant kind (`internal/delivery/grants.go`, ApiGateway
+  `c2cbdb1`).
+
+Several harness oracles from the handoff contradicted the source and were corrected.
+
+**Still open:**
+
+- P05-T028 needs a product decision: the gateway refuses compressed request bodies
+  with 415, while the procedure expects 413 on the expanded-size limit.
+- P15-T007 needs staging.
+- P13-T025 and P13-T028 need the admitted-source and full QA chain.
+
+The [batch record](execution/maps-priority/next-java-combined-runtime/DECISIONS.md)
+holds the corrections, mutation checks, gates and retained first failures. All
+receipts keep `production_ready=false`. Native integration suites were not run.

@@ -1,0 +1,233 @@
+[
+  {
+    "service": "identity",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 98608,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:04.48091701Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-25T05:10:24.769961339Z",
+            "End": "2026-11-25T05:10:24.848755964Z",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:29.850823175Z",
+            "End": "2026-11-25T05:10:29.93468305Z",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:34.935357511Z",
+            "End": "2026-11-25T05:10:35.184641719Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:40.185455471Z",
+            "End": "2026-11-25T05:10:40.255752305Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:45.260646585Z",
+            "End": "2026-11-25T05:10:45.32134596Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-identity.log"
+  },
+  {
+    "service": "gateway",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 3251,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:36.280833345Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-25T05:10:41.378990722Z",
+            "End": "2026-11-25T05:10:41.453067555Z",
+            "ExitCode": 1,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:46.455069585Z",
+            "End": "2026-11-25T05:10:46.683121752Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-gateway.log"
+  },
+  {
+    "service": "edge",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 3154,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:35.643772219Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-edge.log"
+  },
+  {
+    "service": "public",
+    "state": {
+      "Status": "restarting",
+      "Running": true,
+      "Paused": false,
+      "Restarting": true,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:28.392348049Z",
+      "FinishedAt": "2026-11-25T05:10:28.477189049Z"
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-public.log"
+  },
+  {
+    "service": "assets",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 96824,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:09:58.757117466Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-assets.log"
+  },
+  {
+    "service": "martin",
+    "state": {
+      "Status": "restarting",
+      "Running": true,
+      "Paused": false,
+      "Restarting": true,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:29.313913925Z",
+      "FinishedAt": "2026-11-25T05:10:29.476822633Z",
+      "Health": {
+        "Status": "unhealthy",
+        "FailingStreak": 0,
+        "Log": []
+      }
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-martin.log"
+  },
+  {
+    "service": "routing",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 96885,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:09:59.001144174Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-25T05:10:35.426365677Z",
+            "End": "2026-11-25T05:10:35.457981052Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:38.459557137Z",
+            "End": "2026-11-25T05:10:38.491905429Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:41.492861305Z",
+            "End": "2026-11-25T05:10:41.514481222Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:44.516854168Z",
+            "End": "2026-11-25T05:10:44.546117918Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-25T05:10:47.546959169Z",
+            "End": "2026-11-25T05:10:47.570802877Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-routing.log"
+  },
+  {
+    "service": "proxy",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 4538,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-25T05:10:46.930648127Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/next-java-combined-runtime/startup-proxy.log"
+  }
+]

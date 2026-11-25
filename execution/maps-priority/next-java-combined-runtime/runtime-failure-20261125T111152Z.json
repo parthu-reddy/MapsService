@@ -1,0 +1,8 @@
+{
+  "scenario": "P15-T003",
+  "type": "RuntimeError",
+  "detail": "owned credential fixture refused expired",
+  "started_at": "2026-11-25T11:11:52Z",
+  "production_ready": false,
+  "partial_results": []
+}

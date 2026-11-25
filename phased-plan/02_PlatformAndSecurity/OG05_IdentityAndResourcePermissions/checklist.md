@@ -81,13 +81,13 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [x] `P05-T019` — Machine credential cannot substitute for private user grants; execute all variants.
 - [x] `P05-T020` — Machine expiry rotation and revocation are effective; execute all variants.
 - [x] `P05-T021` — Grant revocation takes effect on next server read; execute all variants.
-- [ ] `P05-T022` — Permission cache never crosses actors or tenant context; execute all variants.
+- [x] `P05-T022` — Permission cache never crosses actors or tenant context; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `P05-T023` — Concurrent revoke and edit serialise without unauthorised write; execute all variants.
 - [x] `P05-T024` — Inactive account loses protected access without public outage; execute all variants.
 - [x] `P05-T025` — Identity outage never downgrades protected reads to anonymous permission; execute all variants.
 - [x] `P05-T026` — Idempotent retry produces one redacted audit mutation; execute all variants.
 - [x] `P05-T027` — Rate limits cover identity network and expensive operations; execute all variants.
-- [ ] `P05-T028` — Oversized requests fail before authentication-adjacent expensive processing; execute all variants.
+- [ ] `P05-T028` — Oversized requests fail before authentication-adjacent expensive processing; execute all variants. **Still open, 25 November 2026:** the uncompressed L−1/L/L+1 matrix (126 cases) meets the procedure; every compressed case is refused 415 at ApiGateway before reaching the expanded limit. Needs a product decision; [blocker](../../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
 - [x] `P05-T029` — Client clears private UI state after session expiry; execute all variants.
 - [x] `P05-T030` — External-service direct access cannot bypass trusted edge; execute all variants.
 - [x] `P05-T031` — Response authorisation has a defined revoke ordering; execute all variants.

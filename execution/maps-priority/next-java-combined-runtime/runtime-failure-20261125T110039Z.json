@@ -1,0 +1,8 @@
+{
+  "scenario": "XC-T013",
+  "type": "AssertionError",
+  "detail": "('publisher', 'login', 409)",
+  "started_at": "2026-11-25T11:00:39Z",
+  "production_ready": false,
+  "partial_results": []
+}

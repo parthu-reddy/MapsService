@@ -34,8 +34,14 @@ func (h *Handler) changeGrant(w http.ResponseWriter, r *http.Request, principal 
 	}
 	kind, id := parts[0], parts[1]
 	store := h.Store
+	// The stored authority kind. "metadata" is a road-metadata record in the routing
+	// schema; an area-metadata record is stored as kind "metadata" in the spatial schema,
+	// so its route kind is "area_metadata".
+	stored := kind
 	switch kind {
 	case "area":
+	case "area_metadata":
+		stored = "metadata"
 	case "saved_route", "metadata":
 		if h.RoutingSearch == nil || h.RoutingSearch.Store.DB == nil {
 			fail(w, r, access.ErrNotFound)
@@ -74,10 +80,10 @@ func (h *Handler) changeGrant(w http.ResponseWriter, r *http.Request, principal 
 	issuer, _, _, _ := principal.Authority()
 	started := time.Now()
 	receipt, err := store.Mutate(r.Context(), principal, access.Mutation{
-		Key: keys[0], Action: command.Action, ID: id, Kind: kind, Expected: command.Revision,
+		Key: keys[0], Action: command.Action, ID: id, Kind: stored, Expected: command.Revision,
 		GranteeIssuer: issuer, GranteeSubject: command.Subject, Permissions: command.Permissions,
 		Guard: func(_ context.Context, _ pgx.Tx, resource access.Resource) error {
-			if resource.Kind != kind {
+			if resource.Kind != stored {
 				return access.ErrNotFound
 			}
 			return nil

@@ -44,6 +44,8 @@ var bodyRoutes = []bodyRoute{
 	{"/api/v1/area-editor/repair", areas.RequestBytes},
 	{"POST /api/v1/metadata/records", metadata.RecordBytes},
 	{"PUT /api/v1/metadata/records/{id}", metadata.RecordBytes},
+	{"POST /api/v1/metadata/records/{id}/publish", metadata.RecordBytes},
+	{"POST /api/v1/metadata/records/{id}/withdraw", metadata.RecordBytes},
 	{"POST /api/v1/metadata/templates", metadata.RecordBytes},
 	{"PUT /api/v1/metadata/templates/{id}", metadata.RecordBytes},
 	{"POST /api/v1/metadata/templates/{id}/retire", metadata.RecordBytes},
@@ -76,6 +78,7 @@ var privateReadRoutes = []string{
 	"GET /api/v1/metadata/areas/{id}",
 	"GET /api/v1/metadata/records/{id}",
 	"GET /api/v1/metadata/records/{id}/{revision}",
+	"GET /api/v1/metadata/records/{id}/history",
 	"GET /api/v1/metadata/templates",
 	"GET /api/v1/metadata/templates/{id}/{revision}",
 	"GET /api/v1/inspection/areas/{id}/{revision}",
@@ -107,6 +110,7 @@ var privateReadRoutes = []string{
 // Routes mounted in internal/edge that are deliberately outside these two
 // guard-matrix tables, with the reason.
 var otherMountedRoutes = map[string]string{
+	"GET /api/v1/metadata/public/{id}":                               "published public projection with no cookie access",
 	"POST /api/v1/machine/resource-jobs/{id}/execute":                "machine mTLS wrapper, mounted only when reviewed machine exports are enabled",
 	"GET /api/v1/inspection/public-routes/{selection}/{alternative}": "public reader with no cookie access, mounted only with reviewed road publication",
 	"/api/v1/auth/":                  "Java adapter session endpoints; pre-identity by design, bodies capped by DecodeObject (httpapi.ObjectBytes)",

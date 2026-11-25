@@ -1,0 +1,8 @@
+{
+  "scenario": "XC-T013",
+  "type": "AssertionError",
+  "detail": "('forwarded_host', 'attacker_origin', {'status': 200, 'code': None, 'request_id': '25da00870c62562b66c5e2ceb19d46c0', 'bytes': 128, 'cache_control': 'private, no-store'})",
+  "started_at": "2026-11-25T11:01:11Z",
+  "production_ready": false,
+  "partial_results": []
+}

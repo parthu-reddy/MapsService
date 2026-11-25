@@ -1,0 +1,77 @@
+{
+  "scenario": "XC-T010",
+  "production_ready": false,
+  "healthy_public": {
+    "tilejson": {
+      "status": 200,
+      "bytes": 1560,
+      "sha256": "bc673204ba9833b7a7f6d31552fe6a4e6443be138549501b3c6a9ae75141c628"
+    },
+    "tile": {
+      "status": 200,
+      "bytes": 1675,
+      "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca"
+    },
+    "style": {
+      "status": 200,
+      "bytes": 5740,
+      "sha256": "98eac2a60be16d64c1127cdbcd5b8bac6cf10dab53aa75391d341bc7f01c4e3f"
+    },
+    "capabilities": {
+      "status": 200,
+      "bytes": 458,
+      "sha256": "7ec71d17b1f2d41bec0daeea7a1eb322531e748a4ca09c0f30dd0fc445f8d2ed"
+    }
+  },
+  "protected_during_outage": {
+    "valid": {
+      "status": 503,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "request_id": "9f876de49d384c94d476f71e64105359",
+      "bytes": 33,
+      "cache_control": "private, no-store"
+    },
+    "expired": {
+      "status": 503,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "request_id": "bae0e8d27614551681a2b189829413a3",
+      "bytes": 33,
+      "cache_control": "private, no-store"
+    },
+    "unknown_key": {
+      "status": 503,
+      "code": "AUTHORITY_UNAVAILABLE",
+      "request_id": "578a19b2cf4989fe71686fbd3eacd59d",
+      "bytes": 33,
+      "cache_control": "private, no-store"
+    }
+  },
+  "public_during_outage": {
+    "tilejson": {
+      "status": 200,
+      "bytes": 1560,
+      "sha256": "bc673204ba9833b7a7f6d31552fe6a4e6443be138549501b3c6a9ae75141c628"
+    },
+    "tile": {
+      "status": 200,
+      "bytes": 1675,
+      "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca"
+    },
+    "style": {
+      "status": 200,
+      "bytes": 5740,
+      "sha256": "98eac2a60be16d64c1127cdbcd5b8bac6cf10dab53aa75391d341bc7f01c4e3f"
+    },
+    "capabilities": {
+      "status": 200,
+      "bytes": 458,
+      "sha256": "7ec71d17b1f2d41bec0daeea7a1eb322531e748a4ca09c0f30dd0fc445f8d2ed"
+    }
+  },
+  "persisted_delta_during": "none",
+  "recovery_after_old_key_revocation": {
+    "fresh": 200,
+    "old": 401
+  },
+  "passed": true
+}
