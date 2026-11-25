@@ -10,6 +10,24 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## Streamed body overflow guard — 25 November 2026
+
+[ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4) at
+`fc27ad5217b5beeb51817ec257f550120220e6f2` is a test-only change on
+`codex/maps-production-integration`, awaiting Java review.
+
+The PR 28 finding said `MapsGatewayFilter` forwards a chunked overflow as a terminated prefix. That finding was wrong.
+On overflow, reactor-netty closes the upstream connection without the terminating chunk, and the Go edge's read fails.
+The E2E's edge 400 was the edge refusing a missing `Idempotency-Key` from headers.
+
+`MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody` now pins two things: the upstream
+sees an aborted stream, and the client gets the gateway's 413. The test was seen red under a mutation that completes the
+stream instead.
+
+Tested with IdentityService `60793156`, Deployment `b066ead` and MapsService `1181502`. The corrected body-admission
+E2E passed 34/34. No dependency order. Details are in the
+[gateway overflow record](../../execution/maps-priority/gateway-overflow/DECISIONS.md).
+
 ## P05 scoped worker verified on review branches — 17 November 2026
 
 [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) at

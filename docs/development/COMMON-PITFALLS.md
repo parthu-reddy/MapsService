@@ -88,6 +88,7 @@ from prevention that still depends on following the instructions.
 | [CP-055](#cp-055-restore-from-a-known-good-source-not-from-the-mutated-state) | Fault injection | A restore derived from the mutated state repeats the fault. |
 | [CP-056](#cp-056-budget-per-client-and-per-user-limits-across-a-whole-browser-group) | Live test grouping | Sign-in and session limits span a group's logins and later groups. |
 | [CP-057](#cp-057-check-a-cors-header-holds-one-value-after-every-hop) | CORS composition | Two hops can each add Access-Control-Allow-Origin. |
+| [CP-058](#cp-058-attribute-each-refusal-to-the-hop-that-sent-it-and-test-limits-at-every-hop) | Hop attribution | A refusal, or a log stage, can come from a different hop or step than it appears to. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4428,8 +4429,18 @@ edge answers `{"error":{"code":…}}`. Three other mistakes added to the count:
   uploading;
 - an unprovisioned subject gets domain 401/404 before any body is read.
 
-The real defect appeared only at a hop boundary. A chunked body that crosses the gateway limit
-mid-stream reached the edge as a terminated prefix.
+That review then reported one remaining "defect": a chunked body crossing the gateway limit
+mid-stream was said to reach the edge as a terminated prefix.
+
+**Recurrence, gateway-overflow follow-up, 25 November 2026:** that diagnosis was wrong
+([record](../../execution/maps-priority/gateway-overflow/DECISIONS.md)).
+
+- The area streamed case sent no `Idempotency-Key`. The edge therefore refused it from headers
+  before reading any body byte, and the gateway relayed that early answer.
+- "Reached `area_revision_write`" was the edge's stage label. It is assigned before `io.ReadAll`,
+  so a cancelled read logs under the write stage.
+- reactor-netty closes the upstream connection on overflow without sending the terminating chunk,
+  and Go reports `ErrUnexpectedEOF`. Both were read in source, and the fixture showed it on the wire.
 
 Prevention rules:
 
@@ -4439,3 +4450,8 @@ Prevention rules:
 - Use a client that reads a response while it uploads, such as curl.
 - Provision actors the way the live suite does.
 - Prove the E2E gate by mutating a mount and watching it go red.
+- Send every header a route checks before its body read (here `Idempotency-Key`). Otherwise a
+  body-limit case is refused from headers and never tests a limit.
+- Before reading a log stage as progress, check in the source where that stage is assigned.
+- Confirm a claimed wire behaviour by observing the bytes the upstream received, and by reading
+  the library source, before planning a fix.

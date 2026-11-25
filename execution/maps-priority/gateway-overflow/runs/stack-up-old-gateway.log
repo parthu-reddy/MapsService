@@ -1,0 +1,13 @@
+[06:04:26] generating throwaway certificates and keys
+[06:04:27] building IdentityService
+[06:04:58] building ApiGateway
+[06:05:19] building the Maps services
+[06:05:30] building the web app
+[06:05:32] preparing the relay database
+[06:05:52] starting IdentityService, the gateway, the Maps services and the proxy
+[06:06:52] ready: https://localhost:49232 (the browser will warn about the local certificate)
+identity (mTLS only): https://localhost:49233
+sign-in code:         python3 scripts/dev/local_identity_stack.py otp --phone <number>
+stop and remove:      python3 scripts/dev/local_identity_stack.py down
+Local synthetic areas, directions, saved routes and roads ready.
+{"project": "maps-review-gwoverflow", "origin": "https://localhost:49232", "runtime": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-gw-overflow/.tools/gw-overflow-e2e/local-identity"}

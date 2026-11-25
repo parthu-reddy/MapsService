@@ -1,0 +1,20 @@
+== red-run-1.log (sha256 f8ab6fc846266089)
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.606 s -- in com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+== probe-print.log (sha256 4af3afeebc99d142)
+PROBE client RawResponse[status=413, headers={Cache-Control=private, no-store, content-length=28, Content-Type=application/json, Vary=Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin}, body={"code":"PAYLOAD_TOO_LARGE"}]
+PROBE edge incomplete:9994729
+PROBE edge terminated:10000000
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.31 s -- in com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+== mutant-terminated-prefix.log (sha256 f917cc48c52dbdba)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.185 s <<< FAILURE! -- in com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+[INFO] BUILD FAILURE
+org.opentest4j.AssertionFailedError: trial 0: the edge received terminated:9994729 ==> expected: <true> but was: <false>
+== green-class.log (sha256 ff87a8f7fd9ed503)
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.045 s -- in com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
