@@ -57,8 +57,11 @@ func (h *Handler) executePerson(ctx context.Context, id string, p access.Identit
 	if p == nil {
 		return access.ErrUnauthenticated
 	}
-	issuer, subject, _, expires := p.Authority()
-	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+	if p, err = access.Current(ctx, p); err != nil {
+		return err
+	}
+	issuer, subject, _, _ := p.Authority()
+	if issuer == "" || subject == "" {
 		return access.ErrUnauthenticated
 	}
 	j, err := h.loadJob(ctx, id)
@@ -72,8 +75,12 @@ func (h *Handler) executeCurrent(ctx context.Context, store access.Store, j job,
 	if p == nil {
 		return access.ErrUnauthenticated
 	}
-	issuer, subject, _, expires := p.Authority()
-	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+	p, err := access.Current(ctx, p)
+	if err != nil {
+		return err
+	}
+	issuer, subject, _, _ := p.Authority()
+	if issuer == "" || subject == "" {
 		return access.ErrUnauthenticated
 	}
 	if issuer != j.actor.issuer || subject != j.actor.subject || !time.Now().Before(j.actor.expires) {

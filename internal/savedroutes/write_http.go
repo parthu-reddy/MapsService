@@ -124,14 +124,6 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			failure(access.ErrUnauthenticated)
 			return
 		}
-		// The write uses the current decision taken after the body arrived: the one
-		// resolved before the upload covers the headers only.
-		decoded := func(ok bool) bool {
-			if ok {
-				actor = resolve(r)
-			}
-			return ok
-		}
 		var receipt access.Receipt
 		var revision int64
 		if !create {
@@ -153,7 +145,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 				Name      string         `json:"name"`
 				Selection selectionInput `json:"selection"`
 			}
-			if !decoded(httpapi.DecodeObject(w, r, &body)) {
+			if !httpapi.DecodeObject(w, r, &body) {
 				return
 			}
 			if body.Selection.Alternative == nil {
@@ -164,7 +156,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			receipt, err = store.CreateSelection(ctx, actor, r.Header.Get("Idempotency-Key"), body.Name, ref, selections)
 		} else if parts[2] == "archive" || parts[2] == "restore" {
 			var body struct{}
-			if !decoded(httpapi.DecodeObject(w, r, &body)) {
+			if !httpapi.DecodeObject(w, r, &body) {
 				return
 			}
 			receipt, err = store.Archive(ctx, actor, parts[1], r.Header.Get("Idempotency-Key"), revision, parts[2] == "archive")
@@ -172,7 +164,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			var body struct {
 				Name string `json:"name"`
 			}
-			if !decoded(httpapi.DecodeObject(w, r, &body)) {
+			if !httpapi.DecodeObject(w, r, &body) {
 				return
 			}
 			receipt, err = store.Rename(ctx, actor, parts[1], r.Header.Get("Idempotency-Key"), revision, body.Name)
@@ -180,7 +172,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			var body struct {
 				Selection *selectionInput `json:"selection"`
 			}
-			if !decoded(httpapi.DecodeObject(w, r, &body)) {
+			if !httpapi.DecodeObject(w, r, &body) {
 				return
 			}
 			if body.Selection == nil || body.Selection.Alternative == nil {
@@ -190,7 +182,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 			receipt, err = store.ReplaceSelection(ctx, actor, parts[1], r.Header.Get("Idempotency-Key"), revision, body.Selection.reference(), selections)
 		} else if len(parts) == 5 {
 			var body struct{}
-			if !decoded(httpapi.DecodeObject(w, r, &body)) {
+			if !httpapi.DecodeObject(w, r, &body) {
 				return
 			}
 			receipt, err = store.RemoveAnnotation(ctx, actor, parts[1], parts[3], r.Header.Get("Idempotency-Key"), revision)
@@ -201,7 +193,7 @@ func Handler(store Store, selections *Selections, resolve func(*http.Request) ac
 				Scope        scopeInput `json:"scope"`
 				Record       string     `json:"record_json"`
 			}
-			if !decoded(httpapi.DecodeObjectLimit(w, r, &body, AnnotationBytes)) {
+			if !httpapi.DecodeObjectLimit(w, r, &body, AnnotationBytes) {
 				return
 			}
 			scope, valid := body.Scope.scope()

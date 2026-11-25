@@ -1,0 +1,286 @@
+{
+ "project": "maps-review-gwoverflow",
+ "size_bytes": 200000,
+ "rates": {
+  "fast": null,
+  "slow": "100K"
+ },
+ "rows": [
+  {
+   "trial": 0,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.063,
+   "request_id": "1604f6269852212e50bb318415ba66b9",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 15
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 31
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.031723542
+    }
+   ]
+  },
+  {
+   "trial": 0,
+   "kind": "slow",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 2.009,
+   "request_id": "2fc5f6be2136388f9ae07ececf8ba2d8",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 18
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 21
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 20
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 22
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 1972
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 1.972800001
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.125,
+   "request_id": "cc826e2018642c4701fefdd0ac358c41",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 73
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 88
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 100
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.100838625
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "slow",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 1.977,
+   "request_id": "87faebf90c801299668a1aa73a6cd82c",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 8
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 18
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 20
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 1946
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 1.946317917
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "fast",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.059,
+   "request_id": "26dcfa317f59f3ab53d9fdb19795f4da",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 14
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 17
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 28
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 0.028559208
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "slow",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 1.966,
+   "request_id": "ec70c8c45bf0c8e508f766de9fa5b75c",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 11
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 15
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 17
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 1939
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK",
+     "duration_seconds": 1.939663043
+    }
+   ]
+  }
+ ]
+}

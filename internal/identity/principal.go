@@ -1,8 +1,12 @@
 package identity
 
 import (
+	"context"
 	"net/http"
+	"sync"
 	"time"
+
+	"mapsservice.local/maps/internal/access"
 )
 
 // Principal has no JSON constructor or exported authority fields. Only a
@@ -12,10 +16,82 @@ type Principal struct {
 	issuer, subject string
 	mfa             bool
 	expires         time.Time
+	// renewal is shared by every copy of a Java decision, so a renewed decision is
+	// reused rather than taken again. It is nil for a principal that cannot renew.
+	renewal *renewal
+}
+
+// maxRenewals bounds the Java checks one decision can add. A request is itself
+// bounded by javaOperationLimit, so only a looping caller reaches it; that is a
+// Maps fault, not an ended session, so it is ErrUnavailable rather than 401.
+const maxRenewals = 4
+
+type renewal struct {
+	adapter            *JavaAdapter
+	relayID, sessionID string
+	mu                 sync.Mutex
+	current            Principal
+	count              int
 }
 
 func (p Principal) Authority() (string, string, bool, time.Time) {
 	return p.issuer, p.subject, p.mfa, p.expires
+}
+
+// latest returns the newest decision shared with p.
+func (p Principal) latest() Principal {
+	if p.renewal == nil {
+		return p
+	}
+	p.renewal.mu.Lock()
+	defer p.renewal.mu.Unlock()
+	return p.renewal.current
+}
+
+// renewable binds a Java decision to the relay and session it was taken for.
+func (a *JavaAdapter) renewable(p Principal, relayID, sessionID string) Principal {
+	if p.subject == "" {
+		return p
+	}
+	p.renewal = &renewal{adapter: a, relayID: relayID, sessionID: sessionID}
+	p.renewal.current = p
+	return p
+}
+
+// Renew implements access.Renewer. It returns the shared decision while that is
+// still valid, otherwise takes one fresh Java decision for the same relay. The
+// fresh decision must name the same subject and session; a session that ended
+// is ErrUnauthenticated and an unreachable Java is ErrUnavailable. Renewal is not
+// charged to the actor quota again: the request was admitted once.
+func (p Principal) Renew(ctx context.Context) (access.Identity, error) {
+	r := p.renewal
+	if r == nil {
+		return nil, access.ErrUnauthenticated
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	a := r.adapter
+	if a.now().Before(r.current.expires) {
+		return r.current, nil
+	}
+	if r.count >= maxRenewals {
+		return nil, access.ErrUnavailable
+	}
+	r.count++
+	started, stage := time.Now(), "relay_load"
+	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
+	defer cancel()
+	current, principal, err := a.currentRelay(ctx, r.relayID, &stage)
+	if err == nil && (principal.subject != r.current.subject || current.SessionID != r.sessionID) {
+		err = access.ErrUnauthenticated
+	}
+	javaDiagnostic(ctx, "renew", stage, javaCause(err), started)
+	if err != nil {
+		return nil, err
+	}
+	principal.renewal = r
+	r.current = principal
+	return principal, nil
 }
 func (b *BFF) Resolve(r *http.Request) (Principal, error) {
 	s, ok, err := b.current(r)
@@ -29,5 +105,5 @@ func (b *BFF) Resolve(r *http.Request) (Principal, error) {
 	if idle := s.lastRead.Add(IdleTTL); idle.Before(expires) {
 		expires = idle
 	}
-	return Principal{b.config.Issuer, s.subject, s.mfa, expires}, nil
+	return Principal{issuer: b.config.Issuer, subject: s.subject, mfa: s.mfa, expires: expires}, nil
 }

@@ -103,8 +103,12 @@ func (a *Analyzer) AnalyzeIdentity(parent context.Context, principal access.Iden
 	if principal == nil {
 		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
 	}
-	issuer, subject, _, expires := principal.Authority()
-	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+	principal, err := access.Current(parent, principal)
+	if err != nil {
+		return Page{}, authorityProblem(parent, err)
+	}
+	issuer, subject, _, _ := principal.Authority()
+	if issuer == "" || subject == "" {
 		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
 	}
 	scope, _ := json.Marshal([]string{issuer, subject})
@@ -121,7 +125,19 @@ func (a *Analyzer) AnalyzeIdentity(parent context.Context, principal access.Iden
 			return dbError(ctx, err)
 		}
 		return nil
-	}, func() bool { return time.Now().Before(expires) })
+	}, func(ctx context.Context) error {
+		_, err := access.Current(ctx, principal)
+		return err
+	})
+}
+
+// authorityProblem keeps an ended session as 401 and an unreachable identity
+// authority as a dependency failure, never as a request for a new sign-in.
+func authorityProblem(ctx context.Context, err error) error {
+	if errors.Is(err, access.ErrUnauthenticated) {
+		return problem(401, "AUTHENTICATION_REQUIRED")
+	}
+	return dbError(ctx, err)
 }
 
 func (a *Analyzer) Analyze(parent context.Context, actor Actor, q Request) (Page, error) {
@@ -131,7 +147,7 @@ func (a *Analyzer) Analyze(parent context.Context, actor Actor, q Request) (Page
 	return a.analyze(parent, actor, q, nil, nil)
 }
 
-func (a *Analyzer) analyze(parent context.Context, actor Actor, q Request, authority func(context.Context, pgx.Tx) error, current func() bool) (Page, error) {
+func (a *Analyzer) analyze(parent context.Context, actor Actor, q Request, authority func(context.Context, pgx.Tx) error, current func(context.Context) error) (Page, error) {
 	page := Page{CRS: "EPSG:4326", Algorithm: postalgraph.Algorithm, Results: []Result{}}
 	if actor.ID == "" {
 		return page, problem(401, "AUTHENTICATION_REQUIRED")
@@ -169,7 +185,7 @@ func (a *Analyzer) analyze(parent context.Context, actor Actor, q Request, autho
 	return a.run(ctx, q, page, token, authority, current)
 }
 
-func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string, authority func(context.Context, pgx.Tx) error, current func() bool) (Page, error) {
+func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string, authority func(context.Context, pgx.Tx) error, current func(context.Context) error) (Page, error) {
 	mode := pgx.ReadOnly
 	if authority != nil {
 		mode = pgx.ReadWrite
@@ -195,8 +211,10 @@ func (a *Analyzer) run(ctx context.Context, q Request, page Page, token string, 
 	if err != nil {
 		return Page{}, err
 	}
-	if current != nil && !current() {
-		return Page{}, problem(401, "AUTHENTICATION_REQUIRED")
+	if current != nil {
+		if err = current(ctx); err != nil {
+			return Page{}, authorityProblem(ctx, err)
+		}
 	}
 	if err = tx.Commit(ctx); err != nil {
 		return Page{}, dbError(ctx, err)

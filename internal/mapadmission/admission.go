@@ -139,6 +139,9 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		defer func() { <-h.resolving }()
 		return h.resolve(ctx, r.WithContext(ctx), operation)
 	}()
+	if err == nil && principal != nil {
+		principal, err = access.Current(ctx, principal)
+	}
 	if ctx.Err() != nil {
 		err = ctx.Err()
 	}
@@ -158,8 +161,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
-		issuer, subject, _, expires := principal.Authority()
-		if issuer == "" || subject == "" || len(issuer) > 2048 || len(subject) > 2048 || strings.ContainsRune(issuer, '\x00') || strings.ContainsRune(subject, '\x00') || !time.Now().Before(expires) {
+		issuer, subject, _, _ := principal.Authority()
+		if issuer == "" || subject == "" || len(issuer) > 2048 || len(subject) > 2048 || strings.ContainsRune(issuer, '\x00') || strings.ContainsRune(subject, '\x00') {
 			httpapi.DependencyFailure(ctx, httpapi.HeavyOperationResolve, started, access.ErrUnauthenticated)
 			httpapi.Fail(w, r, 401, "AUTHENTICATION_REQUIRED", "Current operation authority is unavailable.")
 			return

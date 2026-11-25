@@ -1,0 +1,7 @@
+{"trial": 0, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.063, "request_id": "1604f6269852212e50bb318415ba66b9", "committed": 1}
+{"trial": 0, "kind": "slow", "status": 200, "code": null, "elapsed_s": 2.009, "request_id": "2fc5f6be2136388f9ae07ececf8ba2d8", "committed": 1}
+{"trial": 1, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.125, "request_id": "cc826e2018642c4701fefdd0ac358c41", "committed": 1}
+{"trial": 1, "kind": "slow", "status": 200, "code": null, "elapsed_s": 1.977, "request_id": "87faebf90c801299668a1aa73a6cd82c", "committed": 1}
+{"trial": 2, "kind": "fast", "status": 200, "code": null, "elapsed_s": 0.059, "request_id": "26dcfa317f59f3ab53d9fdb19795f4da", "committed": 1}
+{"trial": 2, "kind": "slow", "status": 200, "code": null, "elapsed_s": 1.966, "request_id": "ec70c8c45bf0c8e508f766de9fa5b75c", "committed": 1}
+{"report": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-gw-overflow/execution/maps-priority/gateway-overflow/runs/decision-renewal/slow-upload-report.json", "statuses": [["fast", 200, null, 0.063, 1], ["slow", 200, null, 2.009, 1], ["fast", 200, null, 0.125, 1], ["slow", 200, null, 1.977, 1], ["fast", 200, null, 0.059, 1], ["slow", 200, null, 1.966, 1]]}

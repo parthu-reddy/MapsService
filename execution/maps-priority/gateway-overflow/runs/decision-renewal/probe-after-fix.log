@@ -1,0 +1,10 @@
+{"trial": 0, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.11, "request_id": "5b1050818826854b66c15fac032b700a", "committed": 1}
+{"trial": 0, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.212, "request_id": "a84e021bc8c43cfabbbf97d5140a4a01", "committed": 0}
+{"trial": 0, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.974, "request_id": "2255e427d3ee52b3109115ae1a6c6e24", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 1, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.649, "request_id": "9c03c12cc7ef055a1f9ccab5bc1ef904", "committed": 1}
+{"trial": 1, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.204, "request_id": "be0864950a6e159af2032de711a71d35", "committed": 0}
+{"trial": 1, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.979, "request_id": "54060f1044e24876b31334756a7d249d", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 2, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.571, "request_id": "a86185c23f09814098c8a2088e9d5e25", "committed": 1}
+{"trial": 2, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.222, "request_id": "2f2a6e91ae68cdea4ea674749c7562b1", "committed": 0}
+{"trial": 2, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.988, "request_id": "51c0e697923410e88a4262ecbe19cda4", "identity_restarted_healthy": true, "committed": 0}
+{"report": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-gw-overflow/execution/maps-priority/gateway-overflow/runs/decision-renewal/report-after-fix.json", "statuses": [["control", 200, null, 0.11, 1], ["lockwait", 404, "NOT_FOUND", 1.212, 0], ["outage", 503, "AREA_UNAVAILABLE", 1.974, 0], ["control", 200, null, 0.649, 1], ["lockwait", 404, "NOT_FOUND", 1.204, 0], ["outage", 503, "AREA_UNAVAILABLE", 1.979, 0], ["control", 200, null, 0.571, 1], ["lockwait", 404, "NOT_FOUND", 1.222, 0], ["outage", 503, "AREA_UNAVAILABLE", 1.988, 0]]}

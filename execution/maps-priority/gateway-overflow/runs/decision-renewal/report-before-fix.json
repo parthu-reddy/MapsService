@@ -1,0 +1,482 @@
+{
+ "project": "maps-review-gwoverflow",
+ "size_bytes": 200000,
+ "kinds": [
+  "control",
+  "lockwait",
+  "outage"
+ ],
+ "rows": [
+  {
+   "trial": 0,
+   "kind": "control",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.134,
+   "request_id": "cc0f9eda9f1ea639c188a144ed07504c",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 9
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 99
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK"
+    }
+   ]
+  },
+  {
+   "trial": 0,
+   "kind": "lockwait",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "elapsed_s": 1.2,
+   "request_id": "ca83cd986468fd10038ecef5acf7ccbd",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 32
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 35
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 78
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 79
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1151
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 404,
+     "code": "NOT_FOUND"
+    }
+   ]
+  },
+  {
+   "trial": 0,
+   "kind": "outage",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.968,
+   "request_id": "bd795abc1371e643101ab54b20e9796a",
+   "identity_restarted_healthy": true,
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 20
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 24
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "transport",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 5
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "current_authority",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 6
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1922
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR"
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "control",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.699,
+   "request_id": "486c50e024c15118aa4887615724f343",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 614
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 619
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 645
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK"
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "lockwait",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "elapsed_s": 1.202,
+   "request_id": "2b1ffcb08ef4c0cc6b218f4e723ccfe4",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 11
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 13
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 9
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 10
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1148
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 404,
+     "code": "NOT_FOUND"
+    }
+   ]
+  },
+  {
+   "trial": 1,
+   "kind": "outage",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.97,
+   "request_id": "779a00fe99297343a926bbe9b027fedd",
+   "identity_restarted_healthy": true,
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 12
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 14
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "transport",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 4
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "current_authority",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 5
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1923
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "control",
+   "status": 200,
+   "code": null,
+   "elapsed_s": 0.986,
+   "request_id": "90988e0fade34448a7e52466c1afa45b",
+   "committed": 1,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 881
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 885
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 12
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 12
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "completed",
+     "elapsed_ms": 936
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 200,
+     "code": "OK"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "lockwait",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "elapsed_s": 1.204,
+   "request_id": "04a2b2bb7bbe732c08f73ce3e9047351",
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 14
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 19
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 9
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "relay_recheck",
+     "cause": "completed",
+     "elapsed_ms": 9
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1157
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 404,
+     "code": "NOT_FOUND"
+    }
+   ]
+  },
+  {
+   "trial": 2,
+   "kind": "outage",
+   "status": 401,
+   "code": "AUTHENTICATION_REQUIRED",
+   "elapsed_s": 1.976,
+   "request_id": "e846c8d4d5ab8bec65c7b70fea8a068e",
+   "identity_restarted_healthy": true,
+   "committed": 0,
+   "edge": [
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "response",
+     "cause": "completed",
+     "elapsed_ms": 64
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "resolve",
+     "stage": "actor_admission",
+     "cause": "completed",
+     "elapsed_ms": 70
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "validate",
+     "stage": "transport",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 4
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "renew",
+     "stage": "current_authority",
+     "cause": "dependency_unavailable",
+     "elapsed_ms": 5
+    },
+    {
+     "msg": "maps identity operation",
+     "operation": "domain",
+     "stage": "request",
+     "cause": "refused",
+     "elapsed_ms": 1906
+    },
+    {
+     "msg": "request_completed",
+     "operation": "area_mutation",
+     "status": 401,
+     "code": "OTHER_ERROR"
+    }
+   ]
+  }
+ ]
+}

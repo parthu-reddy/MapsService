@@ -28,8 +28,12 @@ func (s Repository) Overlay(parent context.Context, p access.Identity, z, x, y i
 	if p == nil {
 		return nil, access.ErrUnauthenticated
 	}
-	issuer, subject, _, expires := p.Authority()
-	if issuer == "" || subject == "" || !time.Now().Before(expires) {
+	p, err := access.Current(parent, p)
+	if err != nil {
+		return nil, err
+	}
+	issuer, subject, _, _ := p.Authority()
+	if issuer == "" || subject == "" {
 		return nil, access.ErrUnauthenticated
 	}
 	ctx, cancel := context.WithTimeout(parent, 3*time.Second)
@@ -37,7 +41,7 @@ func (s Repository) Overlay(parent context.Context, p access.Identity, z, x, y i
 	started := time.Now()
 	var out []byte
 	predicate := `r.kind='area' AND r.visibility='private' AND EXISTS(SELECT FROM spatial.area_records a JOIN spatial.area_revisions v ON(v.area_id,v.revision)=(a.id,a.current_revision) WHERE a.id=r.id AND a.lifecycle='active' AND v.geometry_state='validated' AND public.ST_Intersects(v.canonical,public.ST_Transform(public.ST_TileEnvelope($6,$7,$8),4326)))`
-	err := s.Authority.PageWhere(ctx, p, "", 50, predicate, []any{z, x, y}, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
+	err = s.Authority.PageWhere(ctx, p, "", 50, predicate, []any{z, x, y}, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
 		if len(resources) >= 50 {
 			return issue(422, "OVERLAY_TOO_COMPLEX")
 		}

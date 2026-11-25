@@ -89,7 +89,7 @@ from prevention that still depends on following the instructions.
 | [CP-056](#cp-056-budget-per-client-and-per-user-limits-across-a-whole-browser-group) | Live test grouping | Sign-in and session limits span a group's logins and later groups. |
 | [CP-057](#cp-057-check-a-cors-header-holds-one-value-after-every-hop) | CORS composition | Two hops can each add Access-Control-Allow-Origin. |
 | [CP-058](#cp-058-attribute-each-refusal-to-the-hop-that-sent-it-and-test-limits-at-every-hop) | Hop attribution | A refusal, or a log stage, can come from a different hop or step than it appears to. |
-| [CP-059](#cp-059-take-a-short-lived-authority-decision-after-client-paced-work) | Decision lifetime | A one-second identity decision resolved before an upload expires during it. |
+| [CP-059](#cp-059-take-a-short-lived-authority-decision-after-client-paced-work) | Decision lifetime | A one-second identity decision expires during an upload, lock wait or slow write; renew it at the check, keep the error class. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4478,3 +4478,22 @@ Prevention rules:
 - Reproduce with the controlling variable, not the circumstance. Here a `curl --limit-rate`
   upload of a valid body showed it 3 of 3 times; the cancelled write before it did not matter.
 - Read where a summary log field is computed before treating it as the cause.
+
+**Recurrence, same day: the residual 401s** ([record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#residual-401s-renewal-at-every-currency-check-25-november-2026)).
+The first fix renewed once after the upload. Two cases remained, and both were reproduced on the owned stack.
+
+- If Java failed between the two decisions, the domain's `resolve` closure turned the error into
+  nil, and nil meant 401.
+- A write that waited on a lock past the decision failed. The first real-chain answer was 404,
+  not the 401 that had been predicted: `access.allowed` treats an expired actor as having no
+  permission. The intermediate fix renewed at `begin` start, before `begin`'s own actor-row lock
+  wait, and still answered 404 for that reason.
+
+Added prevention rules:
+
+- Renew a short decision where currency is checked (`access.Current`), not at one chosen point in
+  the request. Keep the renewal's error class: an unreachable authority is 503, never a sign-in.
+- Renew after the last wait that precedes a policy check, not before it. A guard that only checks
+  "renewed somewhere earlier in the function" passes when the wait sits inside the callee.
+- Predict a status from the real chain, not from reading one refusal path. Here source reading
+  predicted 401, and the probe showed 404.

@@ -496,6 +496,7 @@ func TestJavaResolveSharesOneCurrentDecisionAndKeepsPassiveActivityReadOnly(t *t
 		t.Fatal("positive decision cached across requests")
 	}
 }
+
 // stepBody runs during each body read before returning the next chunk.
 type stepBody struct {
 	chunks []string
@@ -515,97 +516,95 @@ func (b *stepBody) Read(p []byte) (int, error) {
 }
 func (b *stepBody) Close() error { return nil }
 
-// A Java decision lives at most one second, so one taken before a client-paced
-// upload must not authorize the work after it. Resolve takes one fresh decision
-// for the same relay after body reads, never more, without charging the actor
-// quota again, and fails closed if the session ended during the upload.
-// Separate from the one-decision test: it covers the body-read renewal contract.
-func TestJavaResolveRenewsOnceAfterTheBodyUpload(t *testing.T) {
-	type observed struct {
-		first, second, third Principal
-		errs                 [3]error
+// A Java decision lives at most one second, so a slow upload, lock wait or write
+// outlasts it. access.Current then takes one fresh decision for the same relay,
+// shared by every copy of the principal, without charging the actor quota again.
+// An ended session stays 401 and an unreachable Java stays 503 (ErrUnavailable).
+// Separate from the one-decision test: it covers the renewal contract.
+func TestJavaDecisionRenewsThroughAccessCurrent(t *testing.T) {
+	type outcome struct {
+		first, renewed, again, resolved access.Identity
+		errs                            [3]error
+		calls                           int32
+		quota                           int
 	}
-	run := func(t *testing.T, body *stepBody, readBetween bool) (observed, int32, int) {
+	run := func(t *testing.T, change func(*javaFixture, *memoryRelays, string)) outcome {
 		f, a, store, cookie, state := adapterFixture(t)
-		var got observed
+		var got outcome
 		handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			got.first, got.errs[0] = a.Resolve(r)
-			if body != nil {
-				_, _ = io.ReadAll(r.Body)
-			}
-			got.second, got.errs[1] = a.Resolve(r)
-			if readBetween {
-				body.chunks = []string{"more"}
-				_, _ = io.ReadAll(r.Body)
-			}
-			got.third, got.errs[2] = a.Resolve(r)
-			w.WriteHeader(http.StatusNoContent)
-		}))
-		r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
-		r.Header.Set("Origin", a.config.PublicOrigin)
-		r.Header.Set("X-CSRF-Token", state.CSRF)
-		if body != nil {
-			r.Body, r.ContentLength = body, -1
-		}
-		handler.ServeHTTP(httptest.NewRecorder(), r)
-		quota := 0
-		for _, n := range store.quotas {
-			quota += n
-		}
-		return got, f.calls.Load(), quota
-	}
-	t.Run("no body read reuses the decision", func(t *testing.T) {
-		got, calls, quota := run(t, nil, false)
-		if calls != 1 || quota != 1 || got.errs != [3]error{} || !got.first.expires.Equal(got.third.expires) {
-			t.Fatalf("calls=%d quota=%d errs=%v", calls, quota, got.errs)
-		}
-	})
-	t.Run("a slow upload gets one fresh decision for the same actor", func(t *testing.T) {
-		slept := false
-		body := &stepBody{chunks: []string{`{"name":"slow"}`}, during: func() {
-			if !slept {
-				slept = true
+			first, err := a.Resolve(r)
+			got.first, got.errs[0] = first, err
+			if change != nil {
 				time.Sleep(1100 * time.Millisecond)
+				change(f, store, cookie)
 			}
-		}}
-		got, calls, quota := run(t, body, true)
-		if calls != 2 || quota != 1 || got.errs != [3]error{} {
-			t.Fatalf("calls=%d quota=%d errs=%v, want exactly one renewal and one quota charge", calls, quota, got.errs)
-		}
-		if time.Now().Before(got.first.expires) || !time.Now().Before(got.second.expires) || got.second.subject != got.first.subject {
-			t.Fatalf("first expires %v, second %v at %v: the work after the upload needs an unexpired decision for the same subject", got.first.expires, got.second.expires, time.Now())
-		}
-		if !got.third.expires.Equal(got.second.expires) {
-			t.Fatal("a second body read renewed again; renewal is bounded to once per request")
-		}
-	})
-	t.Run("a session that ended during the upload fails closed", func(t *testing.T) {
-		var ended bool
-		body := &stepBody{chunks: []string{`{}`}}
-		f, a, store, cookie, state := adapterFixture(t)
-		body.during = func() {
-			if !ended {
-				ended = true
-				row := store.rows[digest(cookie)]
-				row.PendingLogout = true
-				store.rows[digest(cookie)] = row
-			}
-		}
-		var second Principal
-		var errs [2]error
-		handler := a.Guard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, errs[0] = a.Resolve(r)
-			_, _ = io.ReadAll(r.Body)
-			second, errs[1] = a.Resolve(r)
+			got.renewed, got.errs[1] = access.Current(r.Context(), first)
+			got.again, got.errs[2] = access.Current(r.Context(), first)
+			got.resolved, _ = a.Resolve(r)
 			w.WriteHeader(http.StatusNoContent)
 		}))
 		r := peerRequest(f, a, "POST", "/api/v1/resources", cookie)
 		r.Header.Set("Origin", a.config.PublicOrigin)
 		r.Header.Set("X-CSRF-Token", state.CSRF)
-		r.Body, r.ContentLength = body, -1
 		handler.ServeHTTP(httptest.NewRecorder(), r)
-		if errs[0] != nil || !errors.Is(errs[1], access.ErrUnauthenticated) || second.subject != "" {
-			t.Fatalf("errs=%v subject=%q, want the post-upload decision refused", errs, second.subject)
+		got.calls = f.calls.Load()
+		for _, n := range store.quotas {
+			got.quota += n
+		}
+		return got
+	}
+	expiry := func(p access.Identity) time.Time {
+		if p == nil {
+			return time.Time{}
+		}
+		_, _, _, e := p.Authority()
+		return e
+	}
+	t.Run("a current decision is reused", func(t *testing.T) {
+		t.Parallel()
+		got := run(t, nil)
+		if got.calls != 1 || got.quota != 1 || got.errs != [3]error{} || got.renewed != got.first || got.again != got.first {
+			t.Fatalf("calls=%d quota=%d errs=%v", got.calls, got.quota, got.errs)
+		}
+	})
+	t.Run("an expired decision is renewed once for the same actor", func(t *testing.T) {
+		t.Parallel()
+		got := run(t, func(*javaFixture, *memoryRelays, string) {})
+		if got.calls != 2 || got.quota != 1 || got.errs != [3]error{} {
+			t.Fatalf("calls=%d quota=%d errs=%v, want exactly one renewal and one quota charge", got.calls, got.quota, got.errs)
+		}
+		_, firstSubject, _, _ := got.first.Authority()
+		_, renewedSubject, _, _ := got.renewed.Authority()
+		if time.Now().Before(expiry(got.first)) || !time.Now().Before(expiry(got.renewed)) || renewedSubject != firstSubject {
+			t.Fatalf("first expires %v, renewed %v at %v: the work needs an unexpired decision for the same subject", expiry(got.first), expiry(got.renewed), time.Now())
+		}
+		if !expiry(got.again).Equal(expiry(got.renewed)) || !expiry(got.resolved).Equal(expiry(got.renewed)) {
+			t.Fatal("a copy of the expired principal renewed again or Resolve kept the expired decision")
+		}
+	})
+	t.Run("a session that ended stays unauthenticated", func(t *testing.T) {
+		t.Parallel()
+		got := run(t, func(_ *javaFixture, store *memoryRelays, cookie string) {
+			row := store.rows[digest(cookie)]
+			row.PendingLogout = true
+			store.rows[digest(cookie)] = row
+		})
+		if got.errs[0] != nil || !errors.Is(got.errs[1], access.ErrUnauthenticated) || got.renewed != nil {
+			t.Fatalf("errs=%v, want the renewal refused as unauthenticated", got.errs)
+		}
+	})
+	t.Run("an unreachable Java is unavailable, not a sign-in", func(t *testing.T) {
+		t.Parallel()
+		got := run(t, func(f *javaFixture, _ *memoryRelays, _ string) { f.unavailable.Store(true) })
+		if got.errs[0] != nil || !errors.Is(got.errs[1], access.ErrUnavailable) || errors.Is(got.errs[1], access.ErrUnauthenticated) || got.renewed != nil {
+			t.Fatalf("errs=%v, want ErrUnavailable so the client sees 503", got.errs)
+		}
+	})
+	t.Run("a principal without a relay cannot renew", func(t *testing.T) {
+		t.Parallel()
+		expired := Principal{issuer: "https://issuer.test", subject: "s", expires: time.Now().Add(-time.Second)}
+		if _, err := access.Current(context.Background(), expired); !errors.Is(err, access.ErrUnauthenticated) {
+			t.Fatalf("err=%v", err)
 		}
 	})
 }

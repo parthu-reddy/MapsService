@@ -61,12 +61,18 @@ func (h *Handler) executeDelegated(ctx context.Context, token, id string) error 
 	if err = h.executeCurrent(ctx, access.Store{DB: tx}, j, p); err != nil {
 		return jobVisibilityError(err)
 	}
-	_, _, _, initiatorExpiry := p.Authority()
+	// The initiator's decision must still be current at commit; a renewal that
+	// finds the session ended hides the job exactly as a failed initial check does.
+	if _, err = access.Current(ctx, p); errors.Is(err, access.ErrUnauthenticated) {
+		return access.ErrNotFound
+	} else if err != nil {
+		return err
+	}
 	now := time.Now()
 	if !now.Before(workerExpiry) {
 		return access.ErrUnauthenticated
 	}
-	if !now.Before(initiatorExpiry) || !now.Before(j.actor.expires) {
+	if !now.Before(j.actor.expires) {
 		return access.ErrNotFound
 	}
 	if err := tx.Commit(ctx); err != nil {

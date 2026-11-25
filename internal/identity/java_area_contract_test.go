@@ -268,19 +268,27 @@ type javaAreaRepository struct {
 	expectedIssuer, expectedSubject string
 }
 
-func (s *javaAreaRepository) GetSavedView(_ context.Context, p access.Identity, id string) (areas.SavedView, error) {
+// The fake checks decisions as access.Store does: through access.Current.
+func (s *javaAreaRepository) GetSavedView(ctx context.Context, p access.Identity, id string) (areas.SavedView, error) {
 	s.calls++
-	issuer, subject, mfa, expires := p.Authority()
-	if issuer != s.expectedIssuer || subject != s.expectedSubject || mfa || !time.Now().Before(expires) {
+	p, err := access.Current(ctx, p)
+	if err != nil {
+		return areas.SavedView{}, err
+	}
+	issuer, subject, mfa, _ := p.Authority()
+	if issuer != s.expectedIssuer || subject != s.expectedSubject || mfa {
 		return areas.SavedView{}, access.ErrUnauthenticated
 	}
 	return areas.SavedView{ID: id, Revision: 1, Lifecycle: "active", ETag: `"area:` + id + `:1"`, DocumentJSON: `{"name":"permitted-native-wire"}`, DocumentSHA256: strings.Repeat("a", 64)}, nil
 }
-// Create refuses an expired decision as access.Store's commit does.
-func (s *javaAreaRepository) Create(_ context.Context, p access.Identity, key string, d areas.Document) (access.Receipt, error) {
+func (s *javaAreaRepository) Create(ctx context.Context, p access.Identity, key string, d areas.Document) (access.Receipt, error) {
 	s.calls++
-	issuer, subject, _, expires := p.Authority()
-	if issuer != s.expectedIssuer || subject != s.expectedSubject || !time.Now().Before(expires) {
+	p, err := access.Current(ctx, p)
+	if err != nil {
+		return access.Receipt{}, err
+	}
+	issuer, subject, _, _ := p.Authority()
+	if issuer != s.expectedIssuer || subject != s.expectedSubject {
 		return access.Receipt{}, access.ErrUnauthenticated
 	}
 	return access.Receipt{ResourceID: "11111111-1111-4111-8111-111111111111", Revision: 1}, nil
@@ -346,36 +354,48 @@ func TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority(t *testing.T)
 	w = httptest.NewRecorder()
 	before = f.calls.Load()
 	handler.ServeHTTP(w, request(a.config.PublicOrigin, state.CSRF))
-	// One decision for the headers and one fresh decision after the upload.
-	if w.Code != 200 || repo.calls != 3 || f.calls.Load() != before+2 {
-		t.Fatal("saved mutation did not take exactly one post-upload decision or skipped reauthorised acknowledgement", w.Code, repo.calls, f.calls.Load()-before)
+	// A fast mutation reuses its one current decision.
+	if w.Code != 200 || repo.calls != 3 || f.calls.Load() != before+1 {
+		t.Fatal("saved mutation did not reuse one current decision or skipped reauthorised acknowledgement", w.Code, repo.calls, f.calls.Load()-before)
+	}
+	slowRequest := func(key string, after func()) *http.Request {
+		slow := request(a.config.PublicOrigin, state.CSRF)
+		slow.Header.Set("Idempotency-Key", key)
+		slept := false
+		slow.Body, slow.ContentLength = &stepBody{chunks: []string{document}, during: func() {
+			if !slept {
+				slept = true
+				time.Sleep(1100 * time.Millisecond)
+				after()
+			}
+		}}, -1
+		return slow
 	}
 	// A valid create whose upload outlasts the one-second Java decision is not
-	// told to sign in again: the write and read-back use the post-upload decision.
-	slow := request(a.config.PublicOrigin, state.CSRF)
-	slow.Header.Set("Idempotency-Key", "java-area-contract-key-0002")
-	slow.Body, slow.ContentLength = &stepBody{chunks: []string{document}, during: func() {
-		if slow.Header.Get("X-Test-Slept") == "" {
-			slow.Header.Set("X-Test-Slept", "1")
-			time.Sleep(1100 * time.Millisecond)
-		}
-	}}, -1
+	// told to sign in again: the write renews the decision once.
 	w = httptest.NewRecorder()
 	before = f.calls.Load()
-	handler.ServeHTTP(w, slow)
+	handler.ServeHTTP(w, slowRequest("java-area-contract-key-0002", func() {}))
 	if w.Code != 200 || repo.calls != 5 || f.calls.Load() != before+2 {
 		t.Fatal("slow valid upload was refused or used a stale decision", w.Code, w.Body.String(), repo.calls, f.calls.Load()-before)
+	}
+	// Java failing between the two decisions is a dependency failure, not a sign-in.
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, slowRequest("java-area-contract-key-0003", func() { f.unavailable.Store(true) }))
+	f.unavailable.Store(false)
+	if w.Code != 503 || repo.calls != 6 {
+		t.Fatal("an unreachable Java during the write was not 503", w.Code, w.Body.String(), repo.calls)
 	}
 	w = httptest.NewRecorder()
 	r = peerRequest(f, a, "GET", path, "")
 	handler.ServeHTTP(w, r)
-	if w.Code != 401 || repo.calls != 5 {
+	if w.Code != 401 || repo.calls != 6 {
 		t.Fatal("anonymous request created area authority", w.Code, repo.calls)
 	}
 	f.unavailable.Store(true)
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, peerRequest(f, a, "GET", path, cookie))
-	if w.Code != 503 || repo.calls != 5 {
+	if w.Code != 503 || repo.calls != 6 {
 		t.Fatal("authority failure reached saved area repository", w.Code, repo.calls)
 	}
 }

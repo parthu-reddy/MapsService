@@ -11,6 +11,7 @@ import (
 type actor struct {
 	issuer, subject, role string
 	expires               time.Time
+	identity              access.Identity
 }
 
 func rollback(tx pgx.Tx) {
@@ -23,9 +24,14 @@ func (s Store) begin(ctx context.Context, p access.Identity, publisher bool) (pg
 	if p == nil {
 		return nil, a, access.ErrUnauthenticated
 	}
+	p, err := access.Current(ctx, p)
+	if err != nil {
+		return nil, a, err
+	}
 	var mfa bool
 	a.issuer, a.subject, mfa, a.expires = p.Authority()
-	if a.issuer == "" || a.subject == "" || !time.Now().Before(a.expires) {
+	a.identity = p
+	if a.issuer == "" || a.subject == "" {
 		return nil, a, access.ErrUnauthenticated
 	}
 	tx, e := s.DB.Begin(ctx)
@@ -52,8 +58,8 @@ func (s Store) begin(ctx context.Context, p access.Identity, publisher bool) (pg
 	return tx, a, nil
 }
 func commit(ctx context.Context, tx pgx.Tx, a actor) error {
-	if !time.Now().Before(a.expires) {
-		return access.ErrUnauthenticated
+	if _, err := access.Current(ctx, a.identity); err != nil {
+		return err
 	}
 	if tx.Commit(ctx) != nil {
 		return access.ErrUnavailable

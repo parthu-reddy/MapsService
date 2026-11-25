@@ -43,6 +43,19 @@ this behaviour.
 Tested on the owned stack with IdentityService `60793156` and ApiGateway `28d3a6e`. Details are in the
 [gateway overflow record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#401-after-a-cancelled-area-write-root-caused-and-fixed-25-november-2026).
 
+**Superseded later the same day.** The edge now renews an expired decision wherever Maps checks one (`access.Current`),
+not once after the upload. Again, no Java change is required. The relied-on contracts are now:
+
+- `decisionLifetime` ≤ 1 s;
+- the same credential can be validated up to five times in one request (one initial decision and at most four renewals,
+  each only after the previous decision expired);
+- an unreachable `/internal/maps/v1` stays distinguishable from an inactive session, which the edge needs in order to
+  answer 503 rather than 401.
+
+Tested with IdentityService `60793156e9688972ea5815dd346cda313b8f36d0` and ApiGateway
+`fc27ad5217b5beeb51817ec257f550120220e6f2`, with clean trees. Details are in the
+[residual 401 record](../../execution/maps-priority/gateway-overflow/DECISIONS.md#residual-401s-renewal-at-every-currency-check-25-november-2026).
+
 ## P05 scoped worker verified on review branches — 17 November 2026
 
 [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) at

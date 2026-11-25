@@ -228,12 +228,139 @@ the real-chain probe plus E2E on the already-running owned stack; about 10 minut
 
 The PR 28 record is left unchanged; this section supersedes its "create right after a cancelled area write" finding.
 
+Both residual cases are fixed in the next section, which also replaces this section's renewal mechanism.
+
+## Residual 401s: renewal at every currency check, 25 November 2026
+
+The previous section left two cases: a Java outage between the two decisions answered 401, and a write that waited past
+the decision failed. Both are now fixed, by replacing the once-after-upload renewal with renewal where currency is checked.
+
+**Reproduced first** (`harness/probe_residual_401.py`, owned stack `maps-review-gwoverflow`, IdentityService `60793156`,
+ApiGateway `fc27ad5`, clean trees). Each trial sends a valid ~200 KB area create.
+
+- `control`: no interference.
+- `lockwait`: an owned admin session holds `EXCLUSIVE` on `spatial.actor_authorities` for 1.4 s, so the write's
+  actor-row `FOR SHARE` waits past the decision.
+- `outage`: a ~2 s upload, with the owned IdentityService container stopped 0.6 s in and restarted afterwards.
+
+| Edge image | control | lockwait | outage | Report SHA-256 |
+|---|---|---|---|---|
+| `sha256:895e3d01…` (`8efca369d`, before) | 200, 1 commit (3/3) | **404 `NOT_FOUND`, 0 commits (3/3)** | **401 `AUTHENTICATION_REQUIRED`, 0 commits (3/3)** | `ece7f50d…bb84` (`runs/decision-renewal/report-before-fix.json`) |
+| `sha256:c0728470…` (first attempt) | 200, 1 (3/3) | **404 `NOT_FOUND`, 0 (3/3)**; no `renew` event | 503, 0 (3/3) | rows retained in `runs/decision-renewal/probe-after-fix.log` |
+| `sha256:734a74e8…` (this fix) | 200, 1 (3/3) | **200, 1 commit (3/3)**; edge: `renew relay_recheck completed` | **503, 0 commits (3/3)**; edge: `renew current_authority dependency_unavailable` | `e3d8604d…7e86` (`runs/decision-renewal/report-after-fix.json`) |
+
+The lock-wait case was predicted from source to be 401. The real chain answered **404**: `access.allowed` treats an
+expired actor as having no permission, and `denied` reports that as not found. The first attempt renewed at the start of
+`access.Store.begin`, before begin's own actor-row lock wait, and so still answered 404. That attempt's report file was
+overwritten by the second run. Its per-row results are kept in `probe-after-fix.log`.
+
+**Fix.**
+
+- `access.Current(ctx, p)` (`internal/access/access.go`) returns `p` while its decision is valid. Otherwise it takes one
+  fresh decision through the optional `access.Renewer`.
+  - The renewal must keep the same issuer and subject, must not lose MFA, and must be unexpired. Any of those failing is
+    `ErrUnauthenticated`.
+  - A principal that cannot renew is `ErrUnauthenticated`. The renewer's own error is returned unchanged, so an
+    unreachable Java stays `ErrUnavailable` (503).
+- **Java principal** (`internal/identity/principal.go`).
+  - `Principal.Renew` runs `currentRelay` for the same relay and session.
+  - The renewed decision is shared by every copy of the principal, and a still-valid renewal is reused.
+  - It is not charged to the actor quota again.
+  - At most four renewals are allowed per decision; a fifth is `ErrUnavailable` (a Maps looping fault, not an ended
+    session).
+  - `Resolve` returns the latest decision, and `AuthorizeMutation` renews too.
+- **Transaction stores.**
+  - `access.Store.begin` renews before and after its actor-row read. `authorize`, `pageWhere` and `commit` renew.
+  - `releases` and `catalogue` begin and commit renew in the same way.
+- **Other currency checks** now go through `Current`:
+  - area overlay and `SavedHandler`;
+  - delivery person jobs, and the initiator at delegated-job commit;
+  - graph-upgrade `List`;
+  - map admission;
+  - relations, both up front and in the pre-commit check (now `func(context.Context) error`). Relations maps
+    `ErrUnauthenticated` to 401 and everything else to 503.
+- **Removed:** the previous section's mechanism.
+  - Body-read counting in `wrap`, and `renewAfterUpload`.
+  - The eight domain post-upload re-resolves, reverted to `48e989682`.
+  - The `internal/edge/post_upload_identity_test.go` source check.
+  - Renewal at the check covers the upload case: the slow-upload probe still passes on this image
+    (`runs/decision-renewal/slow-upload-report.json`, `f106aa05…3a31`: fast and slow both 200 with 1 commit, 3/3).
+- **Kept as job-lifetime bindings,** not currency checks: catalogue job `identity_expires`, delivery `enqueue`, and
+  graph-upgrade `delegated_until`.
+
+**Tests**, each separate from existing coverage for the reason given.
+
+- `TestCurrentRenewsOnlyAnExpiredDecisionForTheSameActor` (`internal/access/current_test.go`) covers the policy rows
+  directly: renewal down, ended, nil, other subject or issuer, lost MFA, and still expired.
+- `TestDecisionExpiryIsCheckedOnlyThroughCurrent` is a Go AST check over `internal/` and `cmd/`. Binding a principal's
+  expiry from `Authority()`, or comparing a transaction actor's `a.expires`, fails it, except at the named binding sites.
+  Each site in that list must still exist.
+- `TestAllowedRunsOnARenewedActor` checks two things:
+  - every `allowed` caller renews first in the same function;
+  - `begin` renews after its last database read.
+  The second check was added because the first passes even when the wait is inside `begin`.
+- `TestJavaDecisionRenewsThroughAccessCurrent` (`internal/identity/java_test.go`) replaces the upload-renewal test. It
+  covers four cases:
+  - a valid decision is reused;
+  - an expired one is renewed once, with one quota charge, shared by copies and by `Resolve`;
+  - an ended session is 401;
+  - an unreachable Java is `ErrUnavailable`.
+- `TestJavaGuardComposesSavedAreaTransportWithoutHeaderAuthority` changes as follows:
+  - fast mutations take one decision again;
+  - the slow create renews once;
+  - a new case stops Java during the upload and expects 503 with nothing written;
+  - the fake repository now checks decisions through `Current`, as `access.Store` does.
+- The relations native contract checks both mappings: 401 for an ended session and 503 for an unreachable authority.
+
+**Seen to fail** (`harness/mutate_decision_renewal.py`, `runs/decision-renewal/mutations.jsonl`). Each mutation went red,
+and each file was restored and compared by SHA-256.
+
+- M1: a raw expiry check in `SavedHandler`.
+- M2: a raw expiry check in `access` `commit`.
+- M3: an outage reported as a sign-in.
+- M4: no renewal in `Current`.
+- M5: `begin` without its renewal after the actor read.
+
+The first full set, run before M5's fix, is in `mutations-attempt1.jsonl`.
+
+**Gates.** Preflight: the access layer is shared, so this ran the full module unit run, the native suites of every store
+whose transaction checks changed, the real-chain probes and the E2E. About 25 minutes were expected.
+
+- `go test -race ./...`:
+  - **First run:** 79 ok and 2 failed (`runs/decision-renewal/go-test-race-attempt1.log`). The failures were
+    `TestAreaAbuseBeforeNativeWorkOverHTTP` (client timeouts on area-editor validate/import) and
+    `TestNativeDiskMonitorAndSafeErrors`. Neither touches the changed paths. Both passed when run alone
+    (`retry-areas-abuse.log`, `retry-enginejobs.log`), so I classed them as host load.
+  - **Final run** (with `-p 4`, after the `begin` change): 81 of 81 ok (`go-test-race.log`).
+- `go vet ./...` and `go vet -tags integration ./...` passed; the first integration vet caught the relations native test's
+  old predicate type.
+- `make contracts-test` and `make contracts-check` passed.
+- **Native PostgreSQL suites** (`runs/decision-renewal/native-summary.txt`):
+  - area revisions (`evidence/P08/revision-runs/20261125T072140.984879Z`, final), delivery
+    (`evidence/P05/delivery-runs/20261125T072240.302041Z`, final) and graph upgrade
+    (`evidence/P13/rebinding-native/20261125T072352.787384Z`, final) passed on the final code;
+  - releases (`evidence/P13/releases-native/20261125T070152.791325Z`) and catalogue
+    (`evidence/P12/catalogue-native/20261125T070300.072636Z`) passed. Neither calls `access.begin`.
+  - Relations failed on attempt 1, before any test, because this worktree had no `.tools/topology-oracle`. I symlinked
+    the main checkout's environment, and it passed (`evidence/P07/relations-runs/20261125T070724.337298Z`).
+- The owned Compose E2E passed 34/34 on `sha256:734a74e8…` (`runs/decision-renewal/e2e-report.json`, `0de3e7b3…275e`).
+- `harness/stack.py down` left 0 containers, volumes and images. The temporary before-fix build worktree was removed.
+
+**Remaining.**
+
+- A request is still bounded by `javaOperationLimit` = 3 s, and its upload by the 2 s read deadline. Neither changed.
+- A request that renews more than four times gets 503.
+- No original procedure closed.
+
 ## Counts
 
 No original procedure closed. Counts are unchanged.
 
 ## Applicable pitfalls
 
+- CP-059 (recurrence, entry updated): renew a short decision where currency is checked and keep its error class; renew
+  after the last wait that precedes a policy check; predict a status from the real chain (source predicted 401, the probe
+  showed 404).
 - CP-058 (recurrence, entry updated): attribute each refusal to its hop, send the headers a route checks before
   its body read, and confirm where a log stage is assigned before reading it as progress.
 - CP-055: the gateway mutation was restored from a pre-mutation copy, and `git status` was checked afterwards.

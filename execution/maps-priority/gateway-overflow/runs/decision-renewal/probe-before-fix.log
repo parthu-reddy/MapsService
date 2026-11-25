@@ -1,0 +1,10 @@
+{"trial": 0, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.134, "request_id": "cc0f9eda9f1ea639c188a144ed07504c", "committed": 1}
+{"trial": 0, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.2, "request_id": "ca83cd986468fd10038ecef5acf7ccbd", "committed": 0}
+{"trial": 0, "kind": "outage", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.968, "request_id": "bd795abc1371e643101ab54b20e9796a", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 1, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.699, "request_id": "486c50e024c15118aa4887615724f343", "committed": 1}
+{"trial": 1, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.202, "request_id": "2b1ffcb08ef4c0cc6b218f4e723ccfe4", "committed": 0}
+{"trial": 1, "kind": "outage", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.97, "request_id": "779a00fe99297343a926bbe9b027fedd", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 2, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.986, "request_id": "90988e0fade34448a7e52466c1afa45b", "committed": 1}
+{"trial": 2, "kind": "lockwait", "status": 404, "code": "NOT_FOUND", "elapsed_s": 1.204, "request_id": "04a2b2bb7bbe732c08f73ce3e9047351", "committed": 0}
+{"trial": 2, "kind": "outage", "status": 401, "code": "AUTHENTICATION_REQUIRED", "elapsed_s": 1.976, "request_id": "e846c8d4d5ab8bec65c7b70fea8a068e", "identity_restarted_healthy": true, "committed": 0}
+{"report": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-gw-overflow/execution/maps-priority/gateway-overflow/runs/decision-renewal/report-before-fix.json", "statuses": [["control", 200, null, 0.134, 1], ["lockwait", 404, "NOT_FOUND", 1.2, 0], ["outage", 401, "AUTHENTICATION_REQUIRED", 1.968, 0], ["control", 200, null, 0.699, 1], ["lockwait", 404, "NOT_FOUND", 1.202, 0], ["outage", 401, "AUTHENTICATION_REQUIRED", 1.97, 0], ["control", 200, null, 0.986, 1], ["lockwait", 404, "NOT_FOUND", 1.204, 0], ["outage", 401, "AUTHENTICATION_REQUIRED", 1.976, 0]]}

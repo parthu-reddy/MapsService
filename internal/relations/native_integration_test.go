@@ -609,10 +609,14 @@ func currentAuthorityContract(t *testing.T, ctx context.Context, config *pgxpool
 	expired := principal
 	expired.expires = time.Now().Add(-time.Second)
 	deny(expired, q, 401, "Expired principal entered analysis")
-	_, err = analyzer.analyze(ctx, Actor{"expiry-contract", true}, q, nil, func() bool { return false })
-	var issue *Issue
-	if !errors.As(err, &issue) || issue.Status != 401 {
-		t.Fatal("Current principal expiry was not rechecked before commit", err)
+	// The pre-commit recheck keeps an ended session as 401 and an unreachable
+	// identity authority as 503, never a request to sign in again.
+	for want, cause := range map[int]error{401: access.ErrUnauthenticated, 503: access.ErrUnavailable} {
+		_, err = analyzer.analyze(ctx, Actor{"expiry-contract", true}, q, nil, func(context.Context) error { return cause })
+		var issue *Issue
+		if !errors.As(err, &issue) || issue.Status != want {
+			t.Fatal("Current principal was not rechecked before commit", want, err)
+		}
 	}
 }
 

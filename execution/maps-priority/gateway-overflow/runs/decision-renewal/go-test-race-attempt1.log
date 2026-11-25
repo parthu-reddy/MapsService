@@ -1,0 +1,141 @@
+?   	mapsservice.local/maps/cmd/maps-assets	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-backup-object	2.364s
+?   	mapsservice.local/maps/cmd/maps-basemap-prepare	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-build-plan	1.999s
+?   	mapsservice.local/maps/cmd/maps-build-watch	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-country-preview	1.806s
+# mapsservice.local/maps/internal/buildwatch [mapsservice.local/maps/internal/buildwatch.test]
+native_darwin.c:19:5: warning: 'FSEventStreamScheduleWithRunLoop' is deprecated: first deprecated in macOS 13.0 - Use FSEventStreamSetDispatchQueue instead. [-Wdeprecated-declarations]
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/FSEvents.framework/Headers/FSEvents.h:1159:1: note: 'FSEventStreamScheduleWithRunLoop' has been explicitly marked deprecated here
+ok  	mapsservice.local/maps/cmd/maps-country-search-proof	1.932s
+ok  	mapsservice.local/maps/cmd/maps-db	2.970s
+?   	mapsservice.local/maps/cmd/maps-discovery	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-edge	2.107s
+ok  	mapsservice.local/maps/cmd/maps-engine-build	2.466s
+ok  	mapsservice.local/maps/cmd/maps-graph	2.769s
+ok  	mapsservice.local/maps/cmd/maps-ingest	2.429s
+ok  	mapsservice.local/maps/cmd/maps-jobs	1.941s
+?   	mapsservice.local/maps/cmd/maps-local-search-check	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-national-routing	2.032s
+ok  	mapsservice.local/maps/cmd/maps-national-search	1.920s
+ok  	mapsservice.local/maps/cmd/maps-national-tiles	1.802s
+ok  	mapsservice.local/maps/cmd/maps-osm-prepare	1.945s
+ok  	mapsservice.local/maps/cmd/maps-osm-stage	2.138s
+ok  	mapsservice.local/maps/cmd/maps-osm-stream	1.828s
+ok  	mapsservice.local/maps/cmd/maps-postal-geometry	1.908s
+ok  	mapsservice.local/maps/cmd/maps-postal-graph	1.961s
+ok  	mapsservice.local/maps/cmd/maps-postal-import	1.878s
+ok  	mapsservice.local/maps/cmd/maps-postal-source	1.733s
+?   	mapsservice.local/maps/cmd/maps-probe	[no test files]
+?   	mapsservice.local/maps/cmd/maps-public	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-quality	1.840s
+?   	mapsservice.local/maps/cmd/maps-relay-keys	[no test files]
+?   	mapsservice.local/maps/cmd/maps-release	[no test files]
+?   	mapsservice.local/maps/cmd/maps-routing	[no test files]
+?   	mapsservice.local/maps/cmd/maps-search-index	[no test files]
+?   	mapsservice.local/maps/cmd/maps-spatial	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-terrain-tile	3.026s
+?   	mapsservice.local/maps/cmd/maps-work-dashboard	[no test files]
+ok  	mapsservice.local/maps/internal/access	14.851s
+ok  	mapsservice.local/maps/internal/areapublication	2.006s
+{"time":"2026-11-25T12:27:23.831085+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_validation","stage":"validation_context","error_kind":"context_canceled","sqlstate":"","context_state":"canceled","request_id":"","trace_id":"","duration_seconds":0.000055292}
+{"time":"2026-11-25T12:27:31.133549+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_validation","stage":"validation_context","error_kind":"context_canceled","sqlstate":"","context_state":"canceled","request_id":"","trace_id":"","duration_seconds":0.000057875}
+--- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP (75.81s)
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/vertices/length=true (5.01s)
+        abuse_test.go:67: Post "http://127.0.0.1:64764/api/v1/area-editor/validate": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/validate/vertices/length=false (5.01s)
+        abuse_test.go:67: Post "http://127.0.0.1:64764/api/v1/area-editor/validate": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/vertices/length=true (5.01s)
+        abuse_test.go:67: Post "http://127.0.0.1:64764/api/v1/area-editor/repair": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/vertices/length=false (5.01s)
+        abuse_test.go:67: Post "http://127.0.0.1:64764/api/v1/area-editor/repair": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/parts/length=false (0.02s)
+        abuse_test.go:75: status=429 body={"code":"VALIDATION_BUSY"}
+             error=<nil>
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/repair/holes/length=false (0.00s)
+        abuse_test.go:75: status=429 body={"code":"VALIDATION_BUSY"}
+             error=<nil>
+    --- FAIL: TestAreaAbuseBeforeNativeWorkOverHTTP/accepted-byte-boundary-9999999 (18.48s)
+        abuse_test.go:95: Post "http://127.0.0.1:64764/api/v1/area-editor/import": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+{"time":"2026-11-25T12:28:25.521782+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_validation","stage":"validation_configuration","error_kind":"dependency_unavailable","sqlstate":"","context_state":"active","request_id":"","trace_id":"","duration_seconds":0.000609542}
+{"time":"2026-11-25T12:28:32.194219+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"area_read","stage":"area_revision_read","error_kind":"dependency_error","sqlstate":"","context_state":"active","request_id":"","trace_id":"","duration_seconds":0.000029334}
+FAIL
+FAIL	mapsservice.local/maps/internal/areas	92.112s
+ok  	mapsservice.local/maps/internal/backupobject	5.035s
+ok  	mapsservice.local/maps/internal/buildplan	1.629s
+ok  	mapsservice.local/maps/internal/buildwatch	1.612s
+ok  	mapsservice.local/maps/internal/canary	1.700s
+ok  	mapsservice.local/maps/internal/catalogue	2.211s
+ok  	mapsservice.local/maps/internal/countrymap	4.809s
+ok  	mapsservice.local/maps/internal/countryrouting	2.364s
+ok  	mapsservice.local/maps/internal/countrysearch	3.586s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/discovery	2.653s
+ok  	mapsservice.local/maps/internal/edge	3.093s
+{"time":"2026-11-25T12:27:04.273628+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"arguments","run_id":"c3d37fe0cc54513fa78f3f4a9c577aaf","elapsed_seconds":0.000069875,"error_kind":"refused","code":"INVALID_ENGINE_ARGUMENT"}
+{"time":"2026-11-25T12:27:04.277999+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"manifest","run_id":"90b17f20eb9a904e243424f4a9046617","elapsed_seconds":0.003823708,"error_kind":"refused","code":"ENGINE_OUTPUT_CORRUPT"}
+{"time":"2026-11-25T12:27:04.284589+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"manifest","run_id":"6387e56aa7dbb3cd95a8ed943389fba7","elapsed_seconds":0.006353125,"error_kind":"refused","code":"ENGINE_JOB_IDENTITY_CONFLICT"}
+{"time":"2026-11-25T12:27:04.290985+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"worker_lock","run_id":"f0c0ee0b1821cd38d5ff1423f3f34519","elapsed_seconds":0.000918542,"error_kind":"refused","code":"ENGINE_WORKER_BUSY"}
+{"time":"2026-11-25T12:27:04.297049+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"inventory","run_id":"30ab974a6a13b7bef1044d647a8295ff","elapsed_seconds":0.005563458,"error_kind":"canceled","code":"CANCELLED"}
+{"time":"2026-11-25T12:27:04.530032+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"inventory","run_id":"9497b69b963157d7e54157b2e8807eea","elapsed_seconds":0.151370708,"error_kind":"refused","code":"ENGINE_OUTPUT_CORRUPT"}
+{"time":"2026-11-25T12:27:04.547893+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"inventory","run_id":"74f1f77e34ccc0c9f4fd8142e62c2f24","elapsed_seconds":0.014473042,"error_kind":"refused","code":"ENGINE_OUTPUT_CORRUPT"}
+{"time":"2026-11-25T12:27:04.574839+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"inventory","run_id":"0f1d924c6dd7dd58b08bbffd7d6b372f","elapsed_seconds":0.026412,"error_kind":"refused","code":"UNSAFE_JOB_WORKSPACE"}
+{"time":"2026-11-25T12:27:04.601341+05:30","level":"ERROR","msg":"completed_native_inspection_failed","operation":"native_completed_inspection","stage":"checkpoint","run_id":"3a81fc21f081ca3dfd68876b0e64e8a4","elapsed_seconds":0.004018709,"error_kind":"refused","code":"JOB_NOT_COMPLETE"}
+--- FAIL: TestNativeDiskMonitorAndSafeErrors (1.26s)
+    store_test.go:330: ENGINE_EXEC_FAILED:engine_job
+FAIL
+FAIL	mapsservice.local/maps/internal/enginejobs	5.748s
+ok  	mapsservice.local/maps/internal/freshness	2.202s
+ok  	mapsservice.local/maps/internal/graphupgrade	2.058s
+ok  	mapsservice.local/maps/internal/identity	89.664s
+ok  	mapsservice.local/maps/internal/ingestion	75.676s
+ok  	mapsservice.local/maps/internal/inspection	2.175s
+ok  	mapsservice.local/maps/internal/jobs	11.985s
+ok  	mapsservice.local/maps/internal/mapadmission	2.467s
+ok  	mapsservice.local/maps/internal/mapassets	4.754s
+ok  	mapsservice.local/maps/internal/metadata	3.572s
+ok  	mapsservice.local/maps/internal/nationaltiles	4.016s
+ok  	mapsservice.local/maps/internal/nativelease	7.558s
+?   	mapsservice.local/maps/internal/nativeosm/pb	[no test files]
+?   	mapsservice.local/maps/internal/nativevalhalla/enginepb	[no test files]
+ok  	mapsservice.local/maps/internal/osmstaging	1.857s
+ok  	mapsservice.local/maps/internal/placeindex	2.374s
+ok  	mapsservice.local/maps/internal/platform/database	1.948s
+ok  	mapsservice.local/maps/internal/platform/httpapi	3.159s
+ok  	mapsservice.local/maps/internal/platform/readiness	2.110s
+?   	mapsservice.local/maps/internal/platform/runtimefile	[no test files]
+ok  	mapsservice.local/maps/internal/platform/server	1.808s
+ok  	mapsservice.local/maps/internal/postal	2.153s
+ok  	mapsservice.local/maps/internal/postaldirectory	1.679s
+ok  	mapsservice.local/maps/internal/postalgeometry	1.666s
+ok  	mapsservice.local/maps/internal/postalgraph	1.539s
+ok  	mapsservice.local/maps/internal/privateareas	1.860s
+ok  	mapsservice.local/maps/internal/privaterouting	1.872s
+ok  	mapsservice.local/maps/internal/publicmaps	1.853s
+ok  	mapsservice.local/maps/internal/publicspatial	1.714s
+ok  	mapsservice.local/maps/internal/quality	1.659s
+ok  	mapsservice.local/maps/internal/recoveryfence	1.580s
+ok  	mapsservice.local/maps/internal/regionalmap	1.947s
+ok  	mapsservice.local/maps/internal/relations	2.036s
+ok  	mapsservice.local/maps/internal/releasegraph	2.891s
+ok  	mapsservice.local/maps/internal/releasepool	9.800s
+?   	mapsservice.local/maps/internal/releasepostal	[no test files]
+ok  	mapsservice.local/maps/internal/releases	2.355s
+?   	mapsservice.local/maps/internal/releasesearch	[no test files]
+ok  	mapsservice.local/maps/internal/releasestartup	2.616s
+?   	mapsservice.local/maps/internal/releasetiles	[no test files]
+ok  	mapsservice.local/maps/internal/roadnative	1.724s
+ok  	mapsservice.local/maps/internal/roads	3.625s
+ok  	mapsservice.local/maps/internal/routeinspection	1.906s
+ok  	mapsservice.local/maps/internal/routing	1.923s
+ok  	mapsservice.local/maps/internal/routinganalysis	1.974s
+ok  	mapsservice.local/maps/internal/routingcontrols	1.757s
+ok  	mapsservice.local/maps/internal/routinggraph	7.043s
+ok  	mapsservice.local/maps/internal/savedroutes	2.071s
+ok  	mapsservice.local/maps/internal/searchindex	2.342s
+?   	mapsservice.local/maps/internal/spatial	[no test files]
+ok  	mapsservice.local/maps/internal/terrain	4.006s
+ok  	mapsservice.local/maps/internal/workdashboard	5.524s
+?   	mapsservice.local/maps/scripts/national/queueprobe	[no test files]
+ok  	mapsservice.local/maps/scripts/national/sourceincidence	1.654s
+FAIL

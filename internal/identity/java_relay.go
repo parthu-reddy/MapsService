@@ -17,7 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -267,23 +266,6 @@ type javaRequestState struct {
 	relay     RelayState
 	id        string
 	err       error
-	// bodyReads counts reads of the request body. decidedAt is its value when the
-	// bound decision was taken, so a later count means the upload continued after it.
-	bodyReads atomic.Int64
-	decidedAt int64
-	renewal   sync.Mutex
-	renewed   bool
-}
-
-// uploadBody counts reads of a wrapped request body. It never reads ahead.
-type uploadBody struct {
-	io.ReadCloser
-	reads *atomic.Int64
-}
-
-func (b uploadBody) Read(p []byte) (int, error) {
-	b.reads.Add(1)
-	return b.ReadCloser.Read(p)
 }
 
 // Wrap creates a fresh unexported context for every request. The same once-bound
@@ -367,9 +349,6 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		}
 		state := &javaRequestState{}
 		r = r.WithContext(context.WithValue(ctx, javaRequestKey{}, state))
-		if r.Body != nil && r.Body != http.NoBody {
-			r.Body = uploadBody{r.Body, &state.bodyReads}
-		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -460,13 +439,9 @@ func strictCookie(r *http.Request, name string) (string, error) {
 	return value, nil
 }
 
-// Resolve returns this request's current decision. The decision is taken once and
-// reused, except that a decision taken before the request body was read does not
-// cover work after the upload: a Java decision lives at most decisionLimit, and a
-// client-paced upload can outlast it. The first Resolve after body reads therefore
-// takes one fresh decision for the same relay, which must name the same subject and
-// session. It is not charged to the actor quota again, and Origin/CSRF stay bound
-// to the first decision.
+// Resolve returns this request's decision, taken once and reused by every caller.
+// A decision lives at most decisionLimit; work that outlasts it renews through
+// access.Current, which keeps the same relay, subject and session.
 func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 	r = r.WithContext(javaContext(r.Context()))
 	state := a.requestState(r)
@@ -474,37 +449,11 @@ func (a *JavaAdapter) Resolve(r *http.Request) (Principal, error) {
 		return Principal{}, access.ErrUnavailable
 	}
 	a.resolveOnce(r, state)
-	if state.err == nil && state.principal.subject != "" && state.bodyReads.Load() != state.decidedAt {
-		a.renewAfterUpload(r, state)
-	}
-	return state.principal, state.err
-}
-
-func (a *JavaAdapter) renewAfterUpload(r *http.Request, state *javaRequestState) {
-	state.renewal.Lock()
-	defer state.renewal.Unlock()
-	if state.renewed || state.err != nil {
-		return
-	}
-	state.renewed = true
-	started, stage := time.Now(), "relay_load"
-	ctx, cancel := context.WithTimeout(r.Context(), javaCallLimit)
-	defer cancel()
-	current, principal, err := a.currentRelay(ctx, state.id, &stage)
-	if err == nil && (principal.subject != state.principal.subject || current.SessionID != state.relay.SessionID) {
-		err = access.ErrUnauthenticated
-	}
-	javaDiagnostic(r.Context(), "renew", stage, javaCause(err), started)
-	if err != nil {
-		state.principal, state.relay, state.err = Principal{}, RelayState{}, err
-		return
-	}
-	state.relay, state.principal = current, principal
+	return state.principal.latest(), state.err
 }
 
 func (a *JavaAdapter) resolveOnce(r *http.Request, state *javaRequestState) {
 	state.once.Do(func() {
-		state.decidedAt = state.bodyReads.Load()
 		started, stage := time.Now(), "cookie"
 		defer func() { javaDiagnostic(r.Context(), "resolve", stage, javaCause(state.err), started) }()
 		if !a.peer(r) {
@@ -548,7 +497,7 @@ func (a *JavaAdapter) resolveOnce(r *http.Request, state *javaRequestState) {
 			return
 		}
 		state.relay = current
-		state.principal = principal
+		state.principal = a.renewable(principal, state.id, current.SessionID)
 	})
 }
 
@@ -573,8 +522,11 @@ func (a *JavaAdapter) ResolveJobInitiator(ctx context.Context, id string) (_ Pri
 	}
 	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
 	defer cancel()
-	_, principal, err := a.currentRelay(ctx, id, &stage)
-	return principal, err
+	current, principal, err := a.currentRelay(ctx, id, &stage)
+	if err != nil {
+		return Principal{}, err
+	}
+	return a.renewable(principal, id, current.SessionID), nil
 }
 
 func (a *JavaAdapter) currentRelay(ctx context.Context, id string, stage *string) (RelayState, Principal, error) {
@@ -623,7 +575,7 @@ func (a *JavaAdapter) currentRelay(ctx context.Context, id string, stage *string
 	if !a.now().Before(expires) {
 		return RelayState{}, Principal{}, access.ErrUnavailable
 	}
-	return current, Principal{a.config.Identity.Authority, current.Subject, decision.mfa, expires}, nil
+	return current, Principal{issuer: a.config.Identity.Authority, subject: current.Subject, mfa: decision.mfa, expires: expires}, nil
 }
 
 func (a *JavaAdapter) localMutation(r *http.Request, csrf string) bool {
@@ -632,7 +584,13 @@ func (a *JavaAdapter) localMutation(r *http.Request, csrf string) bool {
 }
 func (a *JavaAdapter) AuthorizeMutation(r *http.Request) bool {
 	principal, err := a.Resolve(r)
-	return err == nil && principal.subject != "" && a.now().Before(principal.expires) && a.localMutation(r, a.requestState(r).relay.CSRF)
+	if err != nil || principal.subject == "" {
+		return false
+	}
+	if _, err = access.Current(r.Context(), principal); err != nil {
+		return false
+	}
+	return a.localMutation(r, a.requestState(r).relay.CSRF)
 }
 
 func (a *JavaAdapter) setCookie(w http.ResponseWriter, name, value string, age int) {

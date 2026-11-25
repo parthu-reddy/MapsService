@@ -60,15 +60,6 @@ func (h *Handler) changeGrant(w http.ResponseWriter, r *http.Request, principal 
 	if !httpapi.DecodeObject(w, r, &command) {
 		return
 	}
-	// The change uses the current decision taken after the body arrived.
-	principal, err := h.Resolve(r)
-	if err == nil && principal == nil {
-		err = access.ErrUnauthenticated
-	}
-	if err != nil {
-		fail(w, r, err)
-		return
-	}
 	if !uuid.MatchString(command.Subject) || command.Revision < 1 ||
 		!(command.Action == "grant" && len(command.Permissions) > 0 || command.Action == "revoke" && len(command.Permissions) == 0) {
 		malformed(w, r)

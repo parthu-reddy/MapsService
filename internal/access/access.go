@@ -34,6 +34,47 @@ var (
 type Identity interface {
 	Authority() (issuer, subject string, mfa bool, expires time.Time)
 }
+
+// Renewer is implemented by a principal whose short-lived decision can be taken
+// again for the same session while its request runs. Renew returns the current
+// decision, ErrUnauthenticated when the session has ended, or ErrUnavailable when
+// the authority cannot answer.
+type Renewer interface {
+	Renew(context.Context) (Identity, error)
+}
+
+// Current returns p while its decision is valid, otherwise one fresh decision for
+// the same issuer and subject. A slow upload, lock wait or write therefore does not
+// turn a valid session into 401, and an unreachable authority stays ErrUnavailable.
+// An expired principal that cannot be renewed is ErrUnauthenticated. A renewal that
+// names another actor or loses MFA is ErrUnauthenticated. Anonymous principals
+// (nil, or without a subject) are returned unchanged.
+func Current(ctx context.Context, p Identity) (Identity, error) {
+	if p == nil {
+		return nil, nil
+	}
+	issuer, subject, mfa, expires := p.Authority()
+	if subject == "" || time.Now().Before(expires) {
+		return p, nil
+	}
+	renewer, ok := p.(Renewer)
+	if !ok {
+		return nil, ErrUnauthenticated
+	}
+	next, err := renewer.Renew(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if next == nil {
+		return nil, ErrUnauthenticated
+	}
+	i, s, m, e := next.Authority()
+	if i != issuer || s != subject || mfa && !m || !time.Now().Before(e) {
+		return nil, ErrUnauthenticated
+	}
+	return next, nil
+}
+
 type Beginner interface {
 	Begin(context.Context) (pgx.Tx, error)
 }
@@ -57,7 +98,23 @@ type actor struct {
 	issuer, subject, role string
 	approved, active, mfa bool
 	expires               time.Time
+	identity              Identity
 }
+
+// current renews the actor's decision when it has expired during the transaction.
+func current(ctx context.Context, a actor) (actor, error) {
+	if a.subject == "" || time.Now().Before(a.expires) {
+		return a, nil
+	}
+	p, err := Current(ctx, a.identity)
+	if err != nil {
+		return a, err
+	}
+	a.identity = p
+	_, _, a.mfa, a.expires = p.Authority()
+	return a, nil
+}
+
 type Resource struct {
 	ID, Kind, OwnerIssuer, OwnerSubject, Visibility, Publication string
 	Revision, Epoch                                              int64
@@ -114,10 +171,15 @@ func allowed(a actor, action string, r Resource, grants []string) bool {
 }
 func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 	a := actor{}
+	p, err := Current(ctx, p)
+	if err != nil {
+		return nil, a, err
+	}
 	if p != nil {
 		a.issuer, a.subject, a.mfa, a.expires = p.Authority()
+		a.identity = p
 	}
-	if a.subject != "" && (a.issuer == "" || !time.Now().Before(a.expires)) {
+	if a.subject != "" && a.issuer == "" {
 		return nil, a, ErrUnauthenticated
 	}
 	tx, err := s.DB.Begin(ctx)
@@ -137,6 +199,11 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 			return nil, a, ErrUnavailable
 		}
 	}
+	// The actor row lock can wait past the decision, and allowed runs next.
+	if a, err = current(ctx, a); err != nil {
+		rollback(tx)
+		return nil, a, err
+	}
 	return tx, a, nil
 }
 func rollback(tx pgx.Tx) {
@@ -145,8 +212,8 @@ func rollback(tx pgx.Tx) {
 	_ = tx.Rollback(ctx)
 }
 func commit(ctx context.Context, tx pgx.Tx, a actor) error {
-	if a.subject != "" && !time.Now().Before(a.expires) {
-		return ErrUnauthenticated
+	if _, err := current(ctx, a); err != nil {
+		return err
 	}
 	if tx.Commit(ctx) != nil {
 		return ErrUnavailable
@@ -361,6 +428,9 @@ func (s Store) authorize(ctx context.Context, tx pgx.Tx, a actor, action, id str
 			return Resource{}, ErrUnavailable
 		}
 		err = nil // An absent explicit grant is normal for an owner/public read.
+	}
+	if a, err = current(ctx, a); err != nil {
+		return Resource{}, err
 	}
 	// History uses the same owner/read-grant policy as a private view.
 	if !allowed(a, action, r, grants) || requirePrivateRead && !allowed(a, "history", r, grants) {

@@ -1,0 +1,12 @@
+scripts/arearevisions/probe.py EXIT=0 102s
+scripts/releases/probe.py EXIT=0 67s
+scripts/catalogue/probe.py EXIT=0 44s
+scripts/relations/probe.py EXIT=1 53s
+scripts/implementation/probe_delivery.py EXIT=0 102s
+scripts/graphupgrade/probe.py EXIT=0 43s
+scripts/relations/probe.py attempt2 (attempt1: missing .tools/topology-oracle in worktree; symlinked the main checkout's) EXIT=0 23s
+--- rerun after begin renews after the actor read
+scripts/arearevisions/probe.py EXIT=0 60s (final)
+scripts/implementation/probe_delivery.py EXIT=0 72s (final)
+scripts/graphupgrade/probe.py EXIT=0 33s (final)
+mut=0

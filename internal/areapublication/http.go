@@ -137,12 +137,6 @@ func Handler(s Service, resolve func(*http.Request) access.Identity) http.Handle
 			httpapi.Fail(w, r, 400, "MALFORMED_REQUEST", "Use an empty JSON object.")
 			return
 		}
-		// The decision resolved before the upload covers the headers only; the
-		// write uses the current decision taken once the body is validated.
-		if p = resolve(r); p == nil {
-			fail(access.ErrUnauthenticated)
-			return
-		}
 		var receipt access.Receipt
 		if parts[1] == "publish" {
 			receipt, err = s.Areas.Publish(ctx, p, parts[0], revision, r.Header.Get("Idempotency-Key"))

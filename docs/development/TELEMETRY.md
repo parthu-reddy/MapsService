@@ -402,8 +402,11 @@ finite cause and marks the row without claiming upstream revocation. Receipt CAS
 failures remain observable. Direct Java requests preserve IDs only after exact
 peer authorisation; an unrelated certificate cannot choose log correlation.
 
-Operation `renew` records the one fresh decision a request takes when its body
-was read after the bound decision (a Java decision lives at most one second, and
-an upload can outlast it). Its stage is the `currentRelay` step reached
-(`relay_load`, `current_authority`, `relay_recheck`). Cause `inactive` means the
-relay, subject or session no longer matched, so the request fails closed.
+Operation `renew` records a fresh decision taken through `access.Current` when a
+request's decision expired during its work: a client-paced upload, a lock wait or
+a slow write (a Java decision lives at most one second). Every copy of the
+principal shares the renewed decision, and one request renews at most four times.
+Its stage is the `currentRelay` step reached (`relay_load`, `current_authority`,
+`relay_recheck`). Cause `inactive` means the relay, subject or session no longer
+matched, so the request is 401. Cause `dependency_unavailable` means Java could
+not answer, so the request is 503 and nothing is committed.

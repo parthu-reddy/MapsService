@@ -1,0 +1,10 @@
+{"trial": 0, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.084, "request_id": "2d3431c34cf6ca2e0b325041376ff710", "committed": 1}
+{"trial": 0, "kind": "lockwait", "status": 200, "code": null, "elapsed_s": 1.198, "request_id": "0d9a046df88c34eef8bd163c52461187", "committed": 1}
+{"trial": 0, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.972, "request_id": "e650d531c7b50b91102b7fe52ac74767", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 1, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.439, "request_id": "e46eb7f0a35ee27943940e07bc67f0a2", "committed": 1}
+{"trial": 1, "kind": "lockwait", "status": 200, "code": null, "elapsed_s": 1.229, "request_id": "ec954773f8627369fc32f245669a6b47", "committed": 1}
+{"trial": 1, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.967, "request_id": "f798197abea91e5292044cb387f0753e", "identity_restarted_healthy": true, "committed": 0}
+{"trial": 2, "kind": "control", "status": 200, "code": null, "elapsed_s": 0.838, "request_id": "b60af4a54ffbf082088fc4408169f2ec", "committed": 1}
+{"trial": 2, "kind": "lockwait", "status": 200, "code": null, "elapsed_s": 1.229, "request_id": "635e9b5fbdd68b2fce37362943462d26", "committed": 1}
+{"trial": 2, "kind": "outage", "status": 503, "code": "AREA_UNAVAILABLE", "elapsed_s": 1.976, "request_id": "0e43519a6f1e4bfd9b426d840f7658f6", "identity_restarted_healthy": true, "committed": 0}
+{"report": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-gw-overflow/execution/maps-priority/gateway-overflow/runs/decision-renewal/report-after-fix.json", "statuses": [["control", 200, null, 0.084, 1], ["lockwait", 200, null, 1.198, 1], ["outage", 503, "AREA_UNAVAILABLE", 1.972, 0], ["control", 200, null, 0.439, 1], ["lockwait", 200, null, 1.229, 1], ["outage", 503, "AREA_UNAVAILABLE", 1.967, 0], ["control", 200, null, 0.838, 1], ["lockwait", 200, null, 1.229, 1], ["outage", 503, "AREA_UNAVAILABLE", 1.976, 0]]}

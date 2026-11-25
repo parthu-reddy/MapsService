@@ -110,6 +110,9 @@ func (s Store) pageWhere(ctx context.Context, tx pgx.Tx, a actor, after string, 
 	}
 	// A revoke may have won a row lock after the candidate scan's snapshot.
 	// Re-read each grant after acquiring locks; hidden candidates are omitted.
+	if a, err = current(ctx, a); err != nil {
+		return err
+	}
 	visible := items[:0]
 	for _, r := range items {
 		var grants []string

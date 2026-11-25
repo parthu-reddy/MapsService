@@ -330,8 +330,12 @@ func (s Store) List(ctx context.Context, p access.Identity, after string, limit 
 	if p == nil {
 		return nil, access.ErrUnauthenticated
 	}
-	i, a, _, expires := p.Authority()
-	if i == "" || a == "" || !time.Now().Before(expires) {
+	p, e := access.Current(ctx, p)
+	if e != nil {
+		return nil, e
+	}
+	i, a, _, _ := p.Authority()
+	if i == "" || a == "" {
 		return nil, access.ErrUnauthenticated
 	}
 	ctx, cancel := context.WithTimeout(ctx, 6*time.Second)
@@ -371,8 +375,8 @@ func (s Store) List(ctx context.Context, p access.Identity, after string, limit 
 			return nil, e
 		}
 	}
-	if !time.Now().Before(expires) {
-		return nil, access.ErrUnauthenticated
+	if _, e = access.Current(ctx, p); e != nil {
+		return nil, e
 	}
 	return out, nil
 }

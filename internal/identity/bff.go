@@ -373,7 +373,7 @@ func (b *BFF) current(r *http.Request) (session, bool, error) {
 	}
 	if ok && b.AccountActive != nil {
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
-		active, err := b.AccountActive(ctx, Principal{b.config.Issuer, s.subject, s.mfa, s.expires})
+		active, err := b.AccountActive(ctx, Principal{issuer: b.config.Issuer, subject: s.subject, mfa: s.mfa, expires: s.expires})
 		cancel()
 		if err != nil {
 			return session{}, false, errors.New("account authority unavailable")

@@ -67,12 +67,7 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 				return
 			}
 		}
-		// Reads resolve here. A mutation resolves once, after its body arrived: a
-		// decision taken before a client-paced upload can expire during it.
-		var p access.Identity
-		if r.Method == "GET" {
-			p = resolve(r)
-		}
+		p := resolve(r)
 		if len(parts) > 0 && parts[0] == "templates" && templates == nil {
 			fail(issue(422, "TEMPLATES_UNAVAILABLE"))
 			return
@@ -176,7 +171,6 @@ func EditorHandler(s RecordEditor, templates TemplateEditor, prefix, subjects st
 		if !httpapi.BoundBody(w, r, RecordBytes, RecordBytes) {
 			return
 		}
-		p = resolve(r)
 		key := r.Header.Get("Idempotency-Key")
 		reason := r.Header.Get("X-Change-Reason")
 		if len(r.Header.Values("X-Change-Reason")) > 1 || len(r.Header.Values("If-Match")) > 1 || len(r.Header.Values("Idempotency-Key")) > 1 {
