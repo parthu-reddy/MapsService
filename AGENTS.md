@@ -158,6 +158,14 @@ use `--apply` for its verified allowlist. Follow `docs/development/CLEANUP.md`.
 Preserve evidence, original data/uploads, active releases/resources, pinned tools
 and other projects. Never use global Docker prune. Retain each cleanup receipt.
 
+On 3 November 2026 the user decided cold evidence and cold `.tools` builds go to
+the registered external drive `/Volumes/Parthu`, reconfirmed on 25 November
+2026. At each idle boundary, when SSD free space is low, follow
+[Repeat at every idle boundary](docs/development/EVIDENCE-ARCHIVE.md#repeat-at-every-idle-boundary):
+plan with `scripts/maintenance/archive_plan.py`, move with
+`evidence_archive.py move`, retire finished clones with
+`scripts/maintenance/clone_retire.py`, then run `cleanup.py`.
+
 
 ## Fastest reliable execution — 27 October 2026
 

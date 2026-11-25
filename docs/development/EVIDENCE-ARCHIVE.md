@@ -86,3 +86,65 @@ deleted. Keep each audit/apply/transfer receipt.
 
 Current transfer plan, tests, exact source snapshots and receipts:
 `evidence/maintenance/external-archive/20261103T063300.309386Z/`.
+
+## Repeat at every idle boundary
+
+The 3 November rules are now a tested planner instead of one-off snapshots. Run
+it from the active clone against the workspace, review summary.json, then move
+the plan with the workspace's own mover (its archive identity binds the
+workspace path):
+
+```sh
+python3 scripts/maintenance/archive_plan.py --root /Users/parthureddy/Documents/MapsService.nosync \
+  --consumer /Users/parthureddy/Documents/MapsDependenciesClones.nosync
+cd /Users/parthureddy/Documents/MapsService.nosync
+python3 scripts/maintenance/evidence_archive.py move --plan PLAN --plan-sha256 SHA
+```
+
+`archive_plan.py` writes `plan.json` and `summary.json` under
+`evidence/maintenance/external-archive/<stamp>/` and moves nothing. It plans
+only regular single-link files of at least 256 KiB under `evidence/`, or 1 MiB
+in an older run directory of a cold `.tools` build root, unchanged for 48 hours.
+It keeps on the SSD, counting each reason in the summary:
+
+- git-tracked files;
+- STATE, CHECKPOINT and CURRENT-BATCH references, and every canonical manifest;
+- `.tools` paths a canonical manifest names (receipt inputs under `evidence/`
+  may move, because `review_maps_core.Files` resolves catalogued evidence from
+  the archive and still checks the recorded SHA-256);
+- Docker mount sources of every container, `.tools` pointer files and the
+  active runtime bases;
+- targets of symlinks from the dependency clones;
+- the newest run of every family, by its UTC run name (directory mtime changes
+  when files move, so it is not used);
+- files any process holds open, private or credential-like path names, and
+  the archive's own receipts.
+
+A failed git, Docker or lsof probe stops the planner rather than producing a
+plan from a partial view.
+
+Then retire finished dependency clones with `scripts/maintenance/clone_retire.py`.
+Without `--apply` it reports only. A clone is retirable only when it is a
+standalone repository with no changes, no stash, no linked worktree, no other
+repository borrowing its objects through `objects/info/alternates`, every local
+branch on its remote after a fresh fetch, no process using it and no change for
+24 hours. `--apply NAME` copies every gitignored file outside reproducible
+directories (`.tools`, `node_modules`, build outputs, caches) to
+`/Volumes/Parthu/MapsService-Archives/clones/<clone>/<stamp>/`, re-reads each
+SHA-256 from the drive into `manifest.json`, then deletes the clone. The receipt
+is written after each clone and on failure. Keep base integration clones
+(ApiGateway, IdentityService, CommonLibrary, FoodDeliveryAppUI, IdentitySigning)
+and non-clone directories unless the user says otherwise.
+
+Finish with `scripts/maintenance/cleanup.py` (audit, then `--apply`). Pass
+`--keep-cache-since` a timestamp about a week back so recently used Go and npm
+cache entries survive and nothing is rebuilt. Review its Docker proposals
+individually: never remove an init container of a running compose project.
+
+First repeat, 25 November 2026: 2,080 files (7.95 GiB) moved
+(`evidence/maintenance/external-archive/20261125T163632.740814Z/`), 14 finished
+clones retired with 6,742 unique ignored files archived
+(`evidence/maintenance/clone-retire/`), and 6.7 GiB of Go cache unused for over
+a week removed. SSD free space went from 32 GiB to 51 GiB. The canonical
+receipt audit found no error on any moved path, and `make contracts-check`
+passed.

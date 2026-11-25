@@ -94,6 +94,7 @@ from prevention that still depends on following the instructions.
 | [CP-061](#cp-061-prove-a-hostile-test-input-reached-the-wire) | Security test oracles | A client helper silently overwrote the hostile header, so a CSRF test could only pass. |
 | [CP-062](#cp-062-check-every-edge-route-is-reachable-through-every-hop) | Route parity across hops | A route mounted at the edge but not routed by the gateway, or a grant kind naming two schemas, is unreachable. |
 | [CP-063](#cp-063-enumerate-every-variant-with-a-structural-search) | Change completeness | An unsupported grep pattern hid two compressed test loops; a duplicate guard survived its mutation. |
+| [CP-064](#cp-064-find-every-repository-that-depends-on-one-before-deleting-it) | Storage safety | Deleting a clean, pushed clone broke a clone that borrowed its git objects; worktree owners were nearly deleted too. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4610,3 +4611,24 @@ Prevention rules:
   and include integration-tagged files. Never conclude from an empty grep whose pattern you have not seen match.
 - Run the owning native suites before calling the change done, and keep each failed run.
 - When a guard's mutation survives, look for a duplicate check upstream and delete the redundant one.
+
+## CP-064: Find every repository that depends on one before deleting it
+
+**Clone retirement, 25 November 2026** ([procedure](EVIDENCE-ARCHIVE.md#repeat-at-every-idle-boundary)):
+the first clone-retirement run deleted `MapsService-batch9`, which was clean and fully pushed. But
+`MapsService-batch9-delivery`, which held uncommitted work, borrowed its git objects through
+`.git/objects/info/alternates`. Three other clones borrowed through `batch9-delivery` in turn. Their git commands then
+failed, though their working files were intact. Nothing was lost: every object came back from the workspace repository
+(the same remote), and `git repack -a -d` made each affected repository self-contained. The first audit had also marked
+`ApiGateway`, `IdentityService` and `MapsService-pr-3-4` retirable while git worktrees were linked to them. And the run
+stopped without a receipt for the 7 clones it had already deleted; that receipt was rebuilt from the archived
+manifests.
+
+Prevention rules:
+
+- Before deleting a repository, enumerate what depends on it: linked worktrees (`git worktree list`), every sibling
+  whose `objects/info/alternates` resolves to its object directory, and symlinks into it. `clone_retire.py` now refuses
+  each one, and each refusal has a test that fails without it.
+- "Clean and pushed" proves only that the repository's own work is safe. It says nothing about who relies on its files.
+- A destructive batch writes its receipt after each item and on failure, never only at the end.
+
