@@ -1,0 +1,73 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P08-T041",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "XC-T002",
+      "status": "unfinished",
+      "remaining_work": [
+        "Reusing the P08-T041 consumer: publish a metadata record, prime route enrichment/search/export projections, delay outbox delivery, withdraw while reads run across two edge replicas, replay the delayed publication event, and assert no stale event resurrects published data, with persisted state, version context and worker/cache/engine telemetry captured."
+      ]
+    },
+    {
+      "scenario_id": "P09-T029",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P14-T019",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P10-T043",
+      "status": "unfinished",
+      "remaining_work": [
+        "Build and activate a second routing graph G2 that changes controlled edge IDs/geometry while a compatible G1 control exists; retry controlled routes and assert the compatibility gate recompiles/reviews against G2 or blocks publication, that bare G1 edge IDs are not reused and that required policy is not dropped."
+      ]
+    },
+    {
+      "scenario_id": "P12-T030",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T015",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T021",
+      "status": "unfinished",
+      "remaining_work": [
+        "Record the per-hop deadline/retry/circuit-breaker policy for edge->PostGIS, edge->routing engine and edge->Java Identity, then partition and delay each link with Docker network controls while reads and idempotent writes run; assert bounded jittered retries, bounded queues/resources, and no successful empty answer, duplicate write or authorisation fallback."
+      ]
+    },
+    {
+      "scenario_id": "P15-T012",
+      "status": "unfinished",
+      "remaining_work": [
+        "Implement the recovery security fence and lost-revocation/withdrawal reconciliation it references, take a backup spanning a grant revocation, a published withdrawal and a graph-binding update, restore a point that predates a lost security update into an isolated owned stack, keep protected serving fenced until reconciled, then run public/editor map/route/history/export checks and inspect release context."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 5,
+  "counts": {
+    "current_passed": 472,
+    "new_passed": 133,
+    "remaining": 35
+  },
+  "net_acceptance_count_change": 5,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "fec83fc5a225be689627a2f7aa130b21",
+  "duration_seconds": 0.023062500054948032,
+  "error_kind": "original_acceptance_unfinished"
+}
