@@ -1,0 +1,294 @@
+{
+  "scenario": "P09-T029",
+  "production_ready": false,
+  "route_quota_boundary": {
+    "anonymous": 60,
+    "scoped": 60,
+    "network": 600,
+    "observed": [
+      {
+        "block": "anonymous route budget",
+        "admitted": 60,
+        "admitted_per_edge": {
+          "maps-review-javacombined-edge-1": 28,
+          "maps-review-javacombined-edge-2": 32
+        },
+        "replica_switchover": [
+          {
+            "stopped": "maps-review-javacombined-edge-1",
+            "stop_seconds": 2.22
+          },
+          {
+            "restarted": "maps-review-javacombined-edge-1",
+            "listening_after_s": 0.76
+          }
+        ],
+        "bypass_refusals": [
+          {
+            "variant": "calculate same body",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "calculate other key order",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "directions other options",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "reused connection",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "forged client pseudonym",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "spoofed forwarded-for",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          },
+          {
+            "variant": "whitespace and sorted keys",
+            "status": 429,
+            "code": "RATE_LIMITED",
+            "retry_after": 54
+          }
+        ],
+        "path_encodings": [
+          {
+            "path": "/api/v1/routes//directions",
+            "status": 404,
+            "hop": "gateway",
+            "code": null
+          },
+          {
+            "path": "/api/v1/routes/./directions",
+            "status": 404,
+            "hop": "gateway",
+            "code": null
+          },
+          {
+            "path": "/api/v1/routes/directions/",
+            "status": 404,
+            "hop": "gateway",
+            "code": null
+          },
+          {
+            "path": "/api/v1/routes/%64irections",
+            "status": 400,
+            "hop": "gateway",
+            "code": "INVALID_PATH"
+          },
+          {
+            "path": "/api/v1/routes/directions?alternatives=false",
+            "status": 400,
+            "hop": "edge",
+            "code": "MALFORMED_REQUEST"
+          },
+          {
+            "path": "/api/v1/routes/directions?",
+            "status": 429,
+            "hop": "edge",
+            "code": "RATE_LIMITED"
+          },
+          {
+            "path": "/API/v1/routes/directions",
+            "status": 405,
+            "hop": "proxy",
+            "code": null
+          },
+          {
+            "path": "/api/v1/routes/directions%2F",
+            "status": 404,
+            "hop": "gateway",
+            "code": null
+          },
+          {
+            "path": "/api/v1/routes/../routes/directions",
+            "status": 404,
+            "hop": "gateway",
+            "code": null
+          }
+        ],
+        "client_address_oracle": "172.30.244.1",
+        "anonymous_bucket_used": 60,
+        "network_bucket_used": 68
+      },
+      {
+        "block": "scoped actor budget",
+        "admitted": 60,
+        "refused_same_actor": [
+          429,
+          429
+        ],
+        "other_actor": 200,
+        "anonymous_editor": {
+          "status": 401,
+          "hop": "edge",
+          "code": "AUTHENTICATION_REQUIRED"
+        },
+        "scoped_bucket_used": {
+          "A": 60,
+          "B": 1
+        }
+      },
+      {
+        "block": "network budget across identities",
+        "statuses": {
+          "200": 60,
+          "429": 540
+        },
+        "network_bucket_used": 600,
+        "fresh_actor": 429
+      }
+    ]
+  },
+  "concurrency": {
+    "parallel": 16,
+    "statuses": {
+      "200": 1,
+      "429": 15
+    },
+    "refusal_codes": [
+      "ANALYSIS_BUSY"
+    ]
+  },
+  "saved_route_canary_kind": "saved route name",
+  "inspection_status": 200,
+  "logs_scanned": {
+    "analysis-isochrones-1": {
+      "bytes": 123201,
+      "lines": 346
+    },
+    "analysis-match-1": {
+      "bytes": 92904,
+      "lines": 262
+    },
+    "analysis-matrix-1": {
+      "bytes": 92894,
+      "lines": 262
+    },
+    "analysis-optimise-1": {
+      "bytes": 92899,
+      "lines": 262
+    },
+    "assets-1": {
+      "bytes": 125,
+      "lines": 1
+    },
+    "database-1": {
+      "bytes": 3633,
+      "lines": 68
+    },
+    "edge-1": {
+      "bytes": 210232,
+      "lines": 753
+    },
+    "edge-2": {
+      "bytes": 2065767,
+      "lines": 7020
+    },
+    "gateway-1": {
+      "bytes": 14152,
+      "lines": 41
+    },
+    "identity-1": {
+      "bytes": 1130996,
+      "lines": 1179
+    },
+    "identity-cache-1": {
+      "bytes": 488,
+      "lines": 7
+    },
+    "identity-database-1": {
+      "bytes": 3967,
+      "lines": 69
+    },
+    "martin-1": {
+      "bytes": 2961,
+      "lines": 15
+    },
+    "proxy-1": {
+      "bytes": 3565,
+      "lines": 26
+    },
+    "public-1": {
+      "bytes": 130,
+      "lines": 1
+    },
+    "routing-1": {
+      "bytes": 375355,
+      "lines": 1046
+    },
+    "secrets-init-1": {
+      "bytes": 0,
+      "lines": 0
+    },
+    "spatial-1": {
+      "bytes": 94449,
+      "lines": 271
+    }
+  },
+  "metric_label_keys": {
+    "maps-review-javacombined-edge-1": [
+      "code",
+      "method",
+      "operation",
+      "service",
+      "status_class"
+    ],
+    "maps-review-javacombined-edge-2": [
+      "code",
+      "method",
+      "operation",
+      "service",
+      "status_class"
+    ],
+    "routing": [
+      "code",
+      "method",
+      "operation",
+      "service",
+      "status_class"
+    ]
+  },
+  "canary_classes": [
+    "coordinates (6 forms)",
+    "trace points (2)",
+    "saved route name",
+    "relay cookies (4)",
+    "CSRF tokens",
+    "gateway client key",
+    "client pseudonym",
+    "Authorization canary"
+  ],
+  "traces": "no tracing exporter: gateway management.tracing.enabled=false and the Go services export none; trace_id in logs equals the request id",
+  "redaction_policy": {
+    "path": "docs/development/TELEMETRY.md",
+    "sha256": "c2e73d2e1e7d58f5b7a39b6d7318254904d5a974baab4c97e3e5bbc9671ca6f2"
+  },
+  "budget_policy": {
+    "path": "config/contracts/controls.v1.json",
+    "process_budgets_per_minute": {
+      "network": 600,
+      "identity_flow_per_network": 60,
+      "actor": 240,
+      "expensive_per_actor": 60
+    }
+  },
+  "elapsed_s": 142.2,
+  "passed": true
+}

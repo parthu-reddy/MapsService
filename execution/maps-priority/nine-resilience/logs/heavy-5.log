@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 519, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 512, in main
+    p09 = p09_t029(actors, caps, evidence, p14)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 470, in p09_t029
+    concurrency_result = concurrency(evidence["analysis_bodies"])
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 423, in concurrency
+    assert r[0] in (200, 429, 503), p15.summary(r)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 502, 'code': 'UPSTREAM_UNAVAILABLE', 'request_id': None, 'bytes': 31, 'cache_control': 'no-store', 'vary': 'Origin'}
+exit 1

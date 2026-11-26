@@ -1,0 +1,274 @@
+{
+  "scenario": "P14-T019",
+  "production_ready": false,
+  "blocks": [
+    {
+      "block": "anonymous route budget",
+      "admitted": 60,
+      "admitted_per_edge": {
+        "maps-review-javacombined-edge-1": 30,
+        "maps-review-javacombined-edge-2": 30
+      },
+      "replica_switchover": [
+        {
+          "stopped": "maps-review-javacombined-edge-1",
+          "stop_seconds": 2.21
+        },
+        {
+          "restarted": "maps-review-javacombined-edge-1",
+          "listening_after_s": 0.21
+        }
+      ],
+      "bypass_refusals": [
+        {
+          "variant": "calculate same body",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "calculate other key order",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "directions other options",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "reused connection",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "forged client pseudonym",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "spoofed forwarded-for",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        },
+        {
+          "variant": "whitespace and sorted keys",
+          "status": 429,
+          "code": "RATE_LIMITED",
+          "retry_after": 53
+        }
+      ],
+      "path_encodings": [
+        {
+          "path": "/api/v1/routes//directions",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/routes/./directions",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/routes/directions/",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/routes/%64irections",
+          "status": 400,
+          "hop": "gateway",
+          "code": "INVALID_PATH"
+        },
+        {
+          "path": "/api/v1/routes/directions?alternatives=false",
+          "status": 400,
+          "hop": "edge",
+          "code": "MALFORMED_REQUEST"
+        },
+        {
+          "path": "/api/v1/routes/directions?",
+          "status": 429,
+          "hop": "edge",
+          "code": "RATE_LIMITED"
+        },
+        {
+          "path": "/API/v1/routes/directions",
+          "status": 405,
+          "hop": "proxy",
+          "code": null
+        },
+        {
+          "path": "/api/v1/routes/directions%2F",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/routes/../routes/directions",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        }
+      ],
+      "client_address_oracle": "172.30.244.1",
+      "anonymous_bucket_used": 60,
+      "network_bucket_used": 68
+    },
+    {
+      "block": "per-endpoint budgets",
+      "after_route_exhaustion": [
+        {
+          "operation": "matrix",
+          "status": 200
+        },
+        {
+          "operation": "optimise",
+          "status": 200
+        },
+        {
+          "operation": "trace",
+          "status": 200
+        },
+        {
+          "operation": "isochrone",
+          "status": 200
+        },
+        {
+          "operation": "elevation",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "block": "scoped actor budget",
+      "admitted": 60,
+      "refused_same_actor": [
+        429,
+        429
+      ],
+      "other_actor": 200,
+      "anonymous_editor": {
+        "status": 401,
+        "hop": "edge",
+        "code": "AUTHENTICATION_REQUIRED"
+      },
+      "scoped_bucket_used": {
+        "A": 60,
+        "B": 1
+      }
+    },
+    {
+      "block": "network budget across identities",
+      "statuses": {
+        "200": 60,
+        "429": 540
+      },
+      "network_bucket_used": 600,
+      "fresh_actor": 429
+    },
+    {
+      "block": "size and validity",
+      "oversize": [
+        {
+          "case": "calculate 4.1 KB",
+          "status": 413,
+          "hop": "gateway"
+        },
+        {
+          "case": "match 1 MiB+",
+          "status": 413,
+          "hop": "gateway"
+        }
+      ],
+      "budget_unchanged_by_413": true,
+      "invalid_single_stop_optimise": {
+        "status": 422,
+        "code": "TOO_COMPLEX"
+      }
+    },
+    {
+      "block": "scoped export budget",
+      "admitted": 60,
+      "admitted_per_entry": {
+        "/api/v1/areas/{id}/export": 20,
+        "/api/v1/resources/{id}/export": 20,
+        "/api/v1/resources/{id}/export-jobs": 20
+      },
+      "bypass_refusals": [
+        {
+          "variant": "GET export via areas",
+          "status": 429,
+          "retry_after": 40
+        },
+        {
+          "variant": "GET export via resources",
+          "status": 429,
+          "retry_after": 40
+        },
+        {
+          "variant": "POST export-jobs via resources",
+          "status": 429,
+          "retry_after": 40
+        },
+        {
+          "variant": "forged client pseudonym",
+          "status": 429,
+          "retry_after": 40
+        },
+        {
+          "variant": "spoofed forwarded-for",
+          "status": 429,
+          "retry_after": 40
+        }
+      ],
+      "path_encodings": [
+        {
+          "path": "/api/v1/areas/{id}/%65xport",
+          "status": 400,
+          "hop": "gateway",
+          "code": "INVALID_PATH"
+        },
+        {
+          "path": "/api/v1/areas/{id}/export/",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/areas//{id}/export",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        },
+        {
+          "path": "/api/v1/areas/{id}/export?format=geojson",
+          "status": 400,
+          "hop": "edge",
+          "code": "MALFORMED_REQUEST"
+        },
+        {
+          "path": "/api/v1/resources/{ID}/export",
+          "status": 404,
+          "hop": "gateway",
+          "code": null
+        }
+      ],
+      "other_actor": 200,
+      "scoped_bucket_used": {
+        "A": 60,
+        "B": 1
+      }
+    }
+  ],
+  "elapsed_s": 119.3,
+  "passed": true
+}

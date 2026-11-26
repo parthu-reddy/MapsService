@@ -34,6 +34,7 @@ COMMON = [H + "stack.py", H + "final.py", "execution/maps-priority/p15-t005-deri
 COMMON_LIMITS = [
     "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, two Go edge replicas, PostGIS, routing and four analysis engines on the synthetic routing fixture graph; not production readiness, data-rights or capacity admission.",
     "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "The evidence run (final-<run>/) used the same stack build as two preceding heavy.py iterations (logs/heavy-5.log, a first failure: one 502 UPSTREAM_UNAVAILABLE from SslHandshakeTimeoutException on the 500 ms gateway-to-edge mTLS handshake bound during 16 parallel isochrones at host load ~11.6; logs/heavy-6.log passed); every harness signs in fresh actors and budgets are per-minute windows, and runtime.json pins the images.",
     "Reactor-netty pools gateway connections to the first resolved edge address, so the second replica takes traffic after the first refuses connections (failover, not load balancing); the drills stop or kill the replica that is serving to make both replicas carry load.",
 ]
 TARGETS = {
