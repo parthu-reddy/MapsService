@@ -80,6 +80,10 @@ func (s Store) Mutate(ctx context.Context, p Identity, c Mutation, effect Effect
 	if err != nil {
 		return Receipt{}, err
 	}
+	c.Key = key
+	if err = s.record(ctx, p, c, m.receipt); err != nil {
+		return Receipt{}, err
+	}
 	return m.receipt, nil
 }
 func (m *mutation) lock(ctx context.Context, tx pgx.Tx, a actor) error {

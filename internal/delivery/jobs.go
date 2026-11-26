@@ -96,6 +96,12 @@ func (h *Handler) enqueue(w http.ResponseWriter, r *http.Request, p access.Ident
 	}
 	started := time.Now()
 	err = h.inspectJobResource(r.Context(), p, id, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
+		// Queue only what the domain can export now. An authorized resource of a kind
+		// with no export projection (a published metadata record) would otherwise wait
+		// in the queue as a job that no execution can ever complete.
+		if _, err := h.Domain.Project(ctx, tx, res, View{Name: "export"}); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO spatial.delivery_jobs(id,resource_id,issuer,subject,mfa,expires_at,initiating_relay) VALUES($1,$2,$3,$4,$5,$6,$7)`, jid, id, issuer, subject, mfa, expires, relay); err != nil {
 			return err
 		}

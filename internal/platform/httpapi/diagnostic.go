@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"log/slog"
+	"mapsservice.local/maps/internal/platform/hop"
 	"os"
 	"time"
 
@@ -119,6 +120,8 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 		kind = "deadline_exceeded"
 	case errors.Is(err, context.Canceled):
 		kind = "context_canceled"
+	case errors.Is(err, hop.ErrOpen):
+		kind = "circuit_open"
 	case err != nil:
 		kind = "dependency_error"
 	}

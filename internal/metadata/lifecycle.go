@@ -136,6 +136,25 @@ func (s SpatialStore) change(ctx context.Context, p access.Identity, id, key str
 	if e != nil {
 		return access.Receipt{}, e
 	}
+	return s.keyed(ctx, p, id, k, expected, action, d, reason)
+}
+
+// ReplayWithdraw re-applies a journaled withdrawal after a database restore,
+// with its original internal key and body: an applied one replays its stored
+// receipt, a lost one is applied again through the same domain effect.
+func (s SpatialStore) ReplayWithdraw(ctx context.Context, p access.Identity, c access.Mutation) (access.Receipt, error) {
+	var body []json.RawMessage
+	var reason string
+	if c.Action != "withdraw" || json.Unmarshal(c.Body, &body) != nil || len(body) != 2 || string(body[0]) != "null" || json.Unmarshal(body[1], &reason) != nil {
+		return access.Receipt{}, access.ErrDenied
+	}
+	if _, e := pgxUUID(c.ID); e != nil || !reasonOK(reason) {
+		return access.Receipt{}, access.ErrDenied
+	}
+	return s.keyed(ctx, p, c.ID, c.Key, c.Expected, "withdraw", Document{}, reason)
+}
+
+func (s SpatialStore) keyed(ctx context.Context, p access.Identity, id, k string, expected int64, action string, d Document, reason string) (access.Receipt, error) {
 	body, _ := json.Marshal([]any{json.RawMessage(d.raw), reason})
 	return s.Authority.Mutate(ctx, p, access.Mutation{Key: k, Action: action, ID: id, Expected: expected, Body: body}, func(ctx context.Context, tx pgx.Tx, r access.Resource) error {
 		old, e := loadRecord(ctx, tx, id, 0)

@@ -1,0 +1,4 @@
+2026-11-26 full `go test -race -count=1 ./internal/... ./cmd/...` on the working tree (before commit):
+first failure: --- FAIL: TestNativeCancellationKillsDescendantsAndReleasesResources (1.03s) in internal/enginejobs (package untouched by this batch; git diff HEAD -- internal/enginejobs empty).
+selective retry (`go test -race -count=1 -run TestNativeCancellationKillsDescendantsAndReleasesResources ./internal/enginejobs`) x3: ok 2.285s, ok 2.275s, ok 2.284s.
+Classified as a pre-existing load-timing flake under full parallel race run; first failure retained here, retries are distinct.

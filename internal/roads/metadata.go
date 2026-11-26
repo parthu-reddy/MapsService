@@ -146,13 +146,33 @@ func (s Store) publishMetadata(ctx context.Context, p access.Identity, id, key s
 	if !uuid.MatchString(id) {
 		return access.Receipt{}, ErrInput
 	}
-	action, state := "withdraw", "withdrawn"
+	action := "withdraw"
 	if publish {
-		action, state = "publish", "published"
+		action = "publish"
 	}
 	_, k, e := command(p, "roads:metadata-"+action+":v1", key)
 	if e != nil {
 		return access.Receipt{}, e
+	}
+	return s.keyedPublication(ctx, p, id, k, expected, publish, reason, editor)
+}
+
+// ReplayWithdraw re-applies a journaled road-metadata withdrawal after a
+// database restore with its original internal key and body. The journaled
+// actor's withdrawal reduces exposure, so the editor section guard is not
+// re-run; the publisher authority check inside the mutation still is.
+func (s Store) ReplayWithdraw(ctx context.Context, p access.Identity, c access.Mutation) (access.Receipt, error) {
+	var reason string
+	if c.Action != "withdraw" || !uuid.MatchString(c.ID) || len(c.Body) > 0 && (json.Unmarshal(c.Body, &reason) != nil || reason == "") {
+		return access.Receipt{}, access.ErrDenied
+	}
+	return s.keyedPublication(ctx, p, c.ID, c.Key, c.Expected, false, reason, false)
+}
+
+func (s Store) keyedPublication(ctx context.Context, p access.Identity, id, k string, expected int64, publish bool, reason string, editor bool) (access.Receipt, error) {
+	action, state := "withdraw", "withdrawn"
+	if publish {
+		action, state = "publish", "published"
 	}
 	var body []byte
 	if reason != "" {

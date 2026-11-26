@@ -1,0 +1,62 @@
+# Per-hop deadline, retry and circuit policy
+
+Adopted 26 November 2026 for P15-T021. Each row was read in the source named
+beside it; `internal/platform/hop` holds the retry and breaker constants.
+
+The rules that apply to every hop:
+
+- **Every hop has a deadline.** No call waits on an unbounded socket.
+- **Retries are rare and bounded.** A request is retried at most once, after a
+  jittered pause, and only when two things hold:
+  - it provably never reached the upstream (the connection was refused, the dial
+    timed out, or the name did not resolve);
+  - its body can be replayed.
+
+  A request that may have reached the upstream is never retried by the edge.
+  Clients retry writes with their `Idempotency-Key`. The server stores the first
+  answer and replays it, so a retried write never commits twice.
+- **Breakers count only transport failures.** These are a refused connection, a
+  timeout or a reset. Any HTTP answer is the upstream speaking: `503 ROUTING_BUSY`,
+  for example, is backpressure and passes through to the client.
+- **Overload fails fast.** Every hop has a bulkhead. When it is full the request
+  is answered at once: a bounded 503, or 429 with `Retry-After`. It never waits in
+  an unbounded queue.
+- **Authority never falls back.** A request that carries a session cookie and
+  cannot reach Java Identity fails 503 `AUTHORITY_UNAVAILABLE`. It is never treated
+  as anonymous, never served from a cached positive decision, and never given a
+  wider scope.
+
+| Hop | Deadline | Retry | Breaker | Bulkhead | Source |
+|---|---|---|---|---|---|
+| gateway → edge | connect 300 ms, mTLS handshake 500 ms, response 3 s (analyses: `PROCESSING_TIMEOUT` 3–22 s from the end of the body) | none: the gateway never retries | none: the edge's listener closes while it is unready or draining, and reactor-netty then tries the next resolved replica | pool 64 connections, acquire 500 ms | ApiGateway `application-maps.yml`, `MapsGatewayConfiguration.java` |
+| edge request | operation deadline 3 s from the request (or from the end of its upload) | — | — | 64 admitted requests per edge, fail-fast `ErrOverloaded` | `internal/identity/java_relay.go` (`admitted`, `javaOperationLimit`) |
+| edge → PostGIS | connect 300 ms; `statement_timeout` 750 ms per pool, 5 s inside authority transactions; `lock_timeout` 250 ms / 3 s; bounded by the request's operation deadline | none in the request path (a retried transaction could repeat an ambiguous commit) | fail-fast: a lost database fails each new connection in 300 ms, and a delayed one ends at the request deadline | 2 connections per role pool; waiting acquirers are bounded by the admitted-request bulkhead and the deadline | `internal/platform/database/spatial.go`, `internal/access/access.go` |
+| edge → routing engine | connect 300 ms, response header 25 s as a backstop (the gateway's deadline governs) | at most one retry, after 25–75 ms jitter, for a replayable request that never reached the engine | 5 consecutive transport failures open it for a jittered 1–2 s, then one probe; while open the edge answers 503 `ROUTING_UNAVAILABLE` with `Retry-After: 2` without dialling | 32 idle connections; the heavy-operation budget and the admitted-request bulkhead bound concurrency | `internal/edge/heavy.go`, `hop.RoutingEngine` |
+| edge → Java Identity | connect 300 ms, total 2 s per call | none | 5 consecutive transport failures open it for a jittered 1–2 s, then one probe; while open, resolution fails with 503 `AUTHORITY_UNAVAILABLE` | 16 calls in flight, fail-fast `ErrOverloaded` | `internal/identity/java_client.go`, `hop.JavaIdentity` |
+| outbox worker → PostGIS | each dispatch transaction | jittered backoff `[d/2, d]` with `d = min(1 s·2^(n−1), 60 s)`, at most 8 attempts, then a visible dead letter | — | batches of 50, one tick per second | `internal/access/mutation.go`, `internal/outbox/worker.go` |
+
+## Telemetry
+
+The edge logs three structured events:
+
+- `hop_breaker` on each breaker transition. Its stage is `open`, `half_open` or
+  `closed`, and `error_kind` is `circuit_open`, `circuit_probe` or `none`.
+- `hop_retry` for each retry it sends.
+- `circuit_open` as the `error_kind` of every dependency failure the breaker
+  refused. The routing hop reports this through `httpapi.DependencyFailure`, and
+  the identity hop through `javaCause`.
+
+No event carries a payload, a credential or a raw upstream error text.
+
+## The gateway's 500 ms handshake bound
+
+In heavy-5 (26 November 2026) one request in a 16-way burst at host load 11.6 got
+502 `UPSTREAM_UNAVAILABLE` from `SslHandshakeTimeoutException`. That is this
+policy working as intended:
+
+- the hop failed fast;
+- the answer was attributed and bounded;
+- the client may retry, idempotently for a write.
+
+The bound is unchanged. Raising it would only make a saturated host hold
+connections longer.

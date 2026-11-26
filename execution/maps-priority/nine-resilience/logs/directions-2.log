@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "evidence": "evidence/P09/directions-runs/20261126T182356.976689Z/report.json",
+  "errors": []
+}
+exit 0

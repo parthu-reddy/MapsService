@@ -324,3 +324,36 @@ func TestCloseWaitsForPreviouslyAdmittedFinalWrite(t *testing.T) {
 		t.Fatal("scope reopened after close")
 	}
 }
+
+func TestCoveringReleasesOnlyWhenEveryScopeIsOpen(t *testing.T) {
+	f := newFence(t, 64, 2)
+	calls := 0
+	h := f.Covering([]Scope{Areas, Roads}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++; w.Write([]byte("protected")) }))
+	status := func() int {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/x", nil))
+		return w.Code
+	}
+	if status() != 503 || calls != 0 {
+		t.Fatal("closed scopes released a response")
+	}
+	openFence(t, f, Areas)
+	if status() != 503 || calls != 0 {
+		t.Fatal("one open scope of two released a response")
+	}
+	openFence(t, f, Roads)
+	if status() != 200 || calls != 1 {
+		t.Fatal("both scopes open but the response was withheld")
+	}
+	f.Close()
+	if status() != 503 || calls != 1 {
+		t.Fatal("Close did not refence the covering handler")
+	}
+	if code := func() int {
+		w := httptest.NewRecorder()
+		f.Covering(nil, http.NotFoundHandler()).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/x", nil))
+		return w.Code
+	}(); code != 503 {
+		t.Fatal("an empty scope list released a response")
+	}
+}

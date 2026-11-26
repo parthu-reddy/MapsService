@@ -14,7 +14,9 @@ import (
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/mapadmission"
+	"mapsservice.local/maps/internal/platform/hop"
 	"mapsservice.local/maps/internal/platform/httpapi"
+	"net"
 )
 
 // ClientHeader carries the gateway's keyed pseudonym of the end client. The edge
@@ -175,7 +177,15 @@ func routingProxy(upstream *url.URL) http.Handler {
 }
 
 func reverseProxy(upstream *url.URL) *httputil.ReverseProxy {
-	transport := &http.Transport{MaxIdleConnsPerHost: 32, IdleConnTimeout: 90 * time.Second, ResponseHeaderTimeout: 25 * time.Second, DisableCompression: true}
+	// Per-hop policy (hop.RoutingEngine): a 300 ms connect bound, one jittered retry
+	// only for a replayable request that never reached the engine, and a breaker
+	// that answers 503 at once while the engine is unreachable.
+	base := &http.Transport{DialContext: (&net.Dialer{Timeout: 300 * time.Millisecond, KeepAlive: 30 * time.Second}).DialContext,
+		MaxIdleConnsPerHost: 32, IdleConnTimeout: 90 * time.Second, ResponseHeaderTimeout: 25 * time.Second, DisableCompression: true}
+	transport, err := hop.New(base, hop.RoutingEngine, hop.Logged(hop.RoutingEngine))
+	if err != nil {
+		panic(err) // the adopted policy is a constant
+	}
 	return &httputil.ReverseProxy{
 		Transport: transport,
 		Rewrite: func(pr *httputil.ProxyRequest) {
@@ -199,6 +209,9 @@ func reverseProxy(upstream *url.URL) *httputil.ReverseProxy {
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			httpapi.DependencyFailure(r.Context(), httpapi.RoutingUpstream, started(r), err)
+			if errors.Is(err, hop.ErrOpen) {
+				w.Header().Set("Retry-After", "2")
+			}
 			httpapi.Fail(w, r, http.StatusServiceUnavailable, "ROUTING_UNAVAILABLE", "Routing is unavailable.")
 		},
 	}

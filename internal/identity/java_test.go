@@ -29,6 +29,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/hop"
 )
 
 type javaFixture struct {
@@ -455,7 +456,7 @@ func TestJavaEdgeListenerRequiresActualGatewayClientTLS(t *testing.T) {
 	if json.NewDecoder(response.Body).Decode(&value) != nil || response.StatusCode != 200 || !value.Authenticated || value.Subject != state.Subject {
 		t.Fatal("actual peer did not reach current authority")
 	}
-	trust := f.client.http.Transport.(*http.Transport).TLSClientConfig.Clone()
+	trust := f.client.http.Transport.(*hop.Transport).Base.(*http.Transport).TLSClientConfig.Clone()
 	trust.Certificates = nil
 	untrustedTransport := &http.Transport{TLSClientConfig: trust}
 	defer untrustedTransport.CloseIdleConnections()

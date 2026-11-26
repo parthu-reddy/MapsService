@@ -1,0 +1,31 @@
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "local-docker", "time": "2026-11-26T17:46:59.496789+00:00"}
+{"elapsed_seconds": 0.03491058305371553, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "local-docker", "time": "2026-11-26T17:46:59.531696+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "preexisting-resources", "time": "2026-11-26T17:46:59.531956+00:00"}
+{"elapsed_seconds": 0.09861566696781665, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "preexisting-resources", "time": "2026-11-26T17:46:59.630580+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "unit-contracts", "time": "2026-11-26T17:46:59.632436+00:00"}
+{"elapsed_seconds": 6.465222208993509, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "unit-contracts", "time": "2026-11-26T17:47:06.097778+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "build-integration", "time": "2026-11-26T17:47:06.098015+00:00"}
+{"elapsed_seconds": 25.055869959061965, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "build-integration", "time": "2026-11-26T17:47:31.154071+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "build-cli", "time": "2026-11-26T17:47:31.154445+00:00"}
+{"elapsed_seconds": 21.184804416960105, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "build-cli", "time": "2026-11-26T17:47:52.339269+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "start-database", "time": "2026-11-26T17:47:52.373921+00:00"}
+{"elapsed_seconds": 5.961139707942493, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "start-database", "time": "2026-11-26T17:47:58.335080+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "graph-host-build", "time": "2026-11-26T17:47:58.353149+00:00"}
+{"elapsed_seconds": 20.168043582933024, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "graph-host-build", "time": "2026-11-26T17:48:18.521213+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "prepare-g1", "time": "2026-11-26T17:48:18.526025+00:00"}
+{"elapsed_seconds": 0.6085330420173705, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "prepare-g1", "time": "2026-11-26T17:48:19.134562+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "convert-g1", "time": "2026-11-26T17:48:19.134859+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "database-logs", "time": "2026-11-26T17:48:19.137679+00:00"}
+{"elapsed_seconds": 0.16769637493416667, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "database-logs", "time": "2026-11-26T17:48:19.305372+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "volume-owner", "time": "2026-11-26T17:48:19.305557+00:00"}
+{"elapsed_seconds": 0.04211658297572285, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "volume-owner", "time": "2026-11-26T17:48:19.347680+00:00"}
+{"event": "started", "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "cleanup-owned-stack", "time": "2026-11-26T17:48:19.347870+00:00"}
+{"elapsed_seconds": 0.7870294579770416, "error_kind": "none", "event": "completed", "exit_code": 0, "operation": "graph_upgrade_verification", "run_id": "20261126T174658.611620Z", "stage": "cleanup-owned-stack", "time": "2026-11-26T17:48:20.134912+00:00"}
+{
+  "evidence": "evidence/P13/rebinding-native/20261126T174658.611620Z",
+  "outcome": "failed",
+  "errors": [
+    "FileNotFoundError: [Errno 2] No such file or directory: '/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/.tools/pyosmium/bin/python'"
+  ]
+}
+python3 scripts/graphupgrade/probe.py --native-graphs  155.15s user 23.06s system 217% cpu 1:21.90 total

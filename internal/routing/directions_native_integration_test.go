@@ -262,6 +262,34 @@ func TestNativeDirections(t *testing.T) {
 	srv.Start()
 	defer srv.Close()
 	client := srv.Client()
+	// capabilities answers why each mode is unavailable: a validated profile
+	// whose graph cannot be checked now is GRAPH_UNAVAILABLE, never
+	// PROFILE_NOT_VALIDATED, and the inactive view pins no release.
+	capabilities := func(t *testing.T, active bool) {
+		t.Helper()
+		resp, e := client.Get(srv.URL + "/api/v1/routes/capabilities")
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(resp.Body)
+		var view ProfileCandidateCapabilities
+		if resp.StatusCode != 200 || json.Unmarshal(raw, &view) != nil || (view.GraphRelease != "") != active {
+			t.Fatalf("capabilities %d active=%v: %s", resp.StatusCode, active, raw)
+		}
+		for _, m := range view.Modes {
+			want := "PROFILE_NOT_VALIDATED"
+			if gate.Allows(m.Profile) {
+				want = "GRAPH_UNAVAILABLE"
+				if active {
+					want = "SYNTHETIC_CORPUS_ONLY"
+				}
+			}
+			if m.Reason != want || m.Available != (active && gate.Allows(m.Profile)) {
+				t.Fatalf("mode %+v want %s active=%v", m, want, active)
+			}
+		}
+	}
 	request := func(t *testing.T, points []routinggraph.Point, profile string, status int) DirectionSet {
 		t.Helper()
 		locations := make([]map[string]float64, len(points))
@@ -434,6 +462,7 @@ func TestNativeDirections(t *testing.T) {
 		if failure.Error.Code != "GRAPH_UNAVAILABLE" {
 			t.Fatal("stopped engine misclassified", failure)
 		}
+		capabilities(t, false)
 		if err := os.WriteFile("/results/engine-up.request", []byte("restore owned fixture"), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -451,6 +480,7 @@ func TestNativeDirections(t *testing.T) {
 			t.Fatal("recovered graph readiness", err)
 		}
 		request(t, points, "car", 200)
+		capabilities(t, true)
 	})
 	t.Run("LiveNativeSelectionSaveHTTPAndNameOnlyEdit", func(t *testing.T) {
 		enrichment.verifyAreaIsolation(t, ctx, admin, db, release, func() DirectionSet {

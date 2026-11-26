@@ -5,7 +5,13 @@ set -eu
 place() { owner="$1"; target="$2"; shift 2; for file in "$@"; do install -D -o "$owner" -g "$owner" -m 0400 "/source/$file" "$target/$file"; done; }
 # 65532: the Maps application image (deploy/Dockerfile.app).
 place 65532 /edge java-adapter.json identity-ca.pem edge-client.pem edge-client-key.pem relay-dsn relay-aes-key \
-  edge-server.pem edge-server-key.pem gateway-ca.pem database-ca.pem
+  edge-server.pem edge-server-key.pem gateway-ca.pem database-ca.pem security-journal-key
+# The edge's security journal (docs/development/RECOVERY-SECURITY-FENCE.md) lives on
+# its own volume, never the database's; the edge appends to it as 65532.
+if [ -d /journal ]; then
+  chown 65532:65532 /journal
+  chmod 0700 /journal
+fi
 # Optional private-area dependencies are a pair; a partial configuration fails.
 # Remove stale optional files when the operator disables this feature.
 rm -f /edge/areas-config.json /edge/areas-dsn

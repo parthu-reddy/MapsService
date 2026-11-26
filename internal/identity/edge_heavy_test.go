@@ -2,6 +2,7 @@ package identity_test
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -9,6 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
@@ -165,5 +167,79 @@ func TestEdgeHeavyAdmissionIsPerTrustedClient(t *testing.T) {
 		if w.Code != http.StatusOK {
 			t.Fatalf("%s: %d", pattern, w.Code)
 		}
+	}
+}
+
+// The routing hop (hop.RoutingEngine): an engine answer of any status passes
+// through and never opens the breaker; an unreachable engine answers a bounded
+// 503 ROUTING_UNAVAILABLE, and after the failure threshold the edge refuses at
+// once with Retry-After instead of dialling. A probe after the open interval
+// closes the breaker when the engine is back.
+func TestEdgeRoutingHopBreaker(t *testing.T) {
+	fx := identity.NewEdgeFixture(t)
+	var busy atomic.Bool
+	var calls atomic.Int64
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		if busy.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"error":{"code":"ROUTING_BUSY"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	})
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := listener.Addr().String()
+	up := &http.Server{Handler: handler}
+	go func() { _ = up.Serve(listener) }()
+	u, _ := url.Parse("http://" + address)
+	h, err := edge.HandlerWithHeavyAdmission(fx.Adapter, u, http.NotFoundHandler())
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func() *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, heavyRequest(fx, "GET", "/api/v1/routes/capabilities", "", "", -1, nil))
+		return w
+	}
+	busy.Store(true)
+	for i := 0; i < 10; i++ {
+		if w := get(); w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), "ROUTING_BUSY") {
+			t.Fatalf("engine backpressure not passed through: %d %s", w.Code, w.Body)
+		}
+	}
+	busy.Store(false)
+	if w := get(); w.Code != http.StatusOK {
+		t.Fatalf("engine answers opened the breaker: %d %s", w.Code, w.Body)
+	}
+	_ = up.Close()
+	for i := 1; i <= 5; i++ {
+		w := get()
+		if w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), `"code":"ROUTING_UNAVAILABLE"`) || w.Header().Get("Retry-After") != "" {
+			t.Fatalf("unreachable engine attempt %d: %d %q %s", i, w.Code, w.Header().Get("Retry-After"), w.Body)
+		}
+	}
+	w := get()
+	if w.Code != http.StatusServiceUnavailable || w.Header().Get("Retry-After") != "2" || !strings.Contains(w.Body.String(), `"code":"ROUTING_UNAVAILABLE"`) {
+		t.Fatalf("breaker did not open after the threshold: %d %q %s", w.Code, w.Header().Get("Retry-After"), w.Body)
+	}
+	// The engine comes back on the same address; after the open interval one probe closes the breaker.
+	listener, err = net.Listen("tcp", address)
+	if err != nil {
+		t.Skip("address reuse unavailable on this host")
+	}
+	up = &http.Server{Handler: handler}
+	go func() { _ = up.Serve(listener) }()
+	t.Cleanup(func() { _ = up.Close() })
+	before := calls.Load()
+	if w := get(); w.Code != http.StatusServiceUnavailable || w.Header().Get("Retry-After") != "2" || calls.Load() != before {
+		t.Fatalf("open breaker reached the engine: %d calls %d", w.Code, calls.Load()-before)
+	}
+	time.Sleep(2100 * time.Millisecond) // hop.RoutingEngine.OpenMax
+	if w := get(); w.Code != http.StatusOK || calls.Load() != before+1 {
+		t.Fatalf("probe did not close the breaker: %d calls %d", w.Code, calls.Load()-before)
 	}
 }

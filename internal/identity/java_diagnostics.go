@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"mapsservice.local/maps/internal/platform/hop"
 	"net"
 	"time"
 
@@ -43,6 +44,8 @@ func javaCause(err error) string {
 		return "deadline_exceeded"
 	case errors.Is(err, access.ErrOverloaded):
 		return "overloaded"
+	case errors.Is(err, hop.ErrOpen):
+		return "circuit_open"
 	case errors.Is(err, access.ErrUnauthenticated):
 		return "inactive"
 	case errors.Is(err, access.ErrConflict):

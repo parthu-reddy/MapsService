@@ -1,0 +1,25 @@
+{
+  "evidence": "evidence/P05/delivery-runs/20261126T182133.569485Z",
+  "status": "passed",
+  "cases_passed": [
+    "DirectIDAndAlternateRepresentationsDenyWithoutDisclosure",
+    "PublicProjectionAndDecodedTilesExcludePrivateProperties",
+    "ExplicitGrantsAndHistoryReauthorize",
+    "VisibilityFilteredPaginationCursorIsolationAndSearch",
+    "ForgedRolesIdentifiersPathsAndConditionalRequestsDoNotGrant",
+    "JobsRecheckAtExecutionAndNeverProduceRevokedArtifacts",
+    "JobCompletionRetryDownloadAndEpochReauthorization",
+    "CurrentPersonJobsUseFreshAuthorityAndAcceptEmptyStreamingCommands",
+    "OwnerGrantChangesAreBoundedIdempotentAndReauthorizeReads",
+    "MachineScopeCannotReadUserDataOrMixCookies",
+    "JobAuditWriteFailureRollsBackJob",
+    "MachineExpiryDuringExecutionRollsBackResultAndAudit",
+    "MachineRotationExpiryRevocationAndSharedQuota",
+    "ServiceRolesCannotDiscoverPrivateSourcesOrProvisionMachines",
+    "CurrentInactiveActorAndExpiredQueuedIdentityFailClosed",
+    "ResponseAuthorizationSerializesBothRevokeOrders",
+    "QueueRequiresCSRFAndResponseFailureRollsBack",
+    "UnexportableResourceIsNeverQueued"
+  ],
+  "errors": []
+}

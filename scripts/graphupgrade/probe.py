@@ -139,7 +139,7 @@ def main():
         expected=['PinnedPrivateQueueAndDurableRetry', 'ReviewedSplitAndMetadataStaysDraft', 'ReviewedMergeDirectionAndScope', 'DeletedRealignedAndReusedIdentityQuarantine', 'SavedHistoryAndControlApprovalNotMigrated', 'StaleSubjectRevisionAndCurrentAvailability', 'CancelRestartAndLateGenerationFence', 'CurrentACLRevocationAndExpiredDelegation', 'ReleaseRejectionReadmissionFence', 'ConcurrentReviewOneLogicalDecision', 'AtomicDecisionFailureAndCancellation', 'BoundedQueueAndJobQuota', 'OwnerQueuePaginationAndRevocation', 'SQLIsolationAndImmutableDecisions', 'AdmissionLockHeldThroughDomainCommit', 'DurableSeedForRestart']
         output=(run/'native-integration.stdout').read_text()
         expected.append('CatalogueConsumesActualReviewedQueue')
-        if args.native_graphs:expected.append('EngineBuiltCataloguesAndReviewedUpgrade')
+        if args.native_graphs:expected+=['EngineBuiltCataloguesAndReviewedUpgrade','EngineBuiltCataloguesAndReviewedUpgrade/ControlGraphCompatibility']
         if any('--- PASS: TestNativeUpgrade/'+name+' (' not in output for name in expected):
             raise ValueError('Missing required release native inventory')
         report['integration_cases_passed']=expected

@@ -803,6 +803,30 @@ func TestNativeRepresentationPermissions(t *testing.T) {
 			t.Fatal("unbounded response")
 		}
 	})
+	t.Run("UnexportableResourceIsNeverQueued", func(t *testing.T) {
+		// A resource the actor may export but the domain has no export projection for
+		// (a published metadata record in the product) is refused before any job row.
+		h.Domain = unexportableDomain{}
+		defer func() { h.Domain = deliveryFixtureDomain{} }()
+		count := func() string {
+			var n string
+			if e := admin.QueryRow(ctx, `SELECT count(*)::text FROM spatial.delivery_jobs WHERE resource_id=$1`, pub).Scan(&n); e != nil {
+				t.Fatal(e)
+			}
+			return n
+		}
+		before := count()
+		refused := request(t, "editor-a", "POST", route(pub, "/export-jobs"), "", 404)
+		absent := request(t, "editor-a", "POST", route(id(999), "/export-jobs"), "", 404)
+		code := func(raw []byte) string {
+			var v struct{ Error struct{ Code string } }
+			_ = json.Unmarshal(raw, &v)
+			return v.Error.Code
+		}
+		if code(refused) != "NOT_FOUND" || code(refused) != code(absent) || strings.Contains(string(refused), pub) || count() != before {
+			t.Fatal("an unexportable resource was queued or disclosed")
+		}
+	})
 	t.Log("16 shared representation inventories exercise real BFF, native decoded MVT, transactional jobs and audit, and scoped machine lifecycle.")
 }
 
@@ -925,6 +949,18 @@ func decodeMVTStrings(t *testing.T, raw []byte) []string {
 		t.Fatal("empty MVT")
 	}
 	return out
+}
+
+type unexportableDomain struct{}
+
+func (unexportableDomain) Project(ctx context.Context, tx pgx.Tx, r access.Resource, v delivery.View) (delivery.Payload, error) {
+	if v.Name == "export" {
+		return delivery.Payload{}, access.ErrNotFound
+	}
+	return (deliveryFixtureDomain{}).Project(ctx, tx, r, v)
+}
+func (unexportableDomain) Summary(ctx context.Context, tx pgx.Tx, r access.Resource, q string) (json.RawMessage, error) {
+	return (deliveryFixtureDomain{}).Summary(ctx, tx, r, q)
 }
 
 type gatedDeliveryDomain struct {

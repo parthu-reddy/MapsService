@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 318, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 256, in main
+    assert not [o for o in outcomes if o["empty_success"] or o.get("content") is False], ("an empty or substituted success", [o for o in outcomes if o.get("content") is False][:5])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('an empty or substituted success', [{'loop': 'capabilities', 'status': 200, 'hop': 'edge', 'code': None, 'retry_after': None, 't': 41.05, 'elapsed_s': 0.325, 'empty_success': False, 'content': False}, {'loop': 'capabilities', 'status': 200, 'hop': 'edge', 'code': None, 'retry_after': None, 't': 41.87, 'elapsed_s': 0.331, 'empty_success': False, 'content': False}, {'loop': 'capabilities', 'status': 200, 'hop': 'edge', 'code': None, 'retry_after': None, 't': 42.71, 'elapsed_s': 0.333, 'empty_success': False, 'content': False}, {'loop': 'capabilities', 'status': 200, 'hop': 'edge', 'code': None, 'retry_after': None, 't': 43.54, 'elapsed_s': 0.326, 'empty_success': False, 'content': False}, {'loop': 'capabilities', 'status': 200, 'hop': 'edge', 'code': None, 'retry_after': None, 't': 44.37, 'elapsed_s': 0.336, 'empty_success': False, 'content': False}])

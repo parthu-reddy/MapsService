@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/withdrawal.py", line 342, in <module>
+    xc_t002()
+    ~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/withdrawal.py", line 213, in xc_t002
+    assert jobs == {"road": "NOT_FOUND", "area": "NOT_FOUND"} and job_rows == 0, ("a note export job was queued that no execution can complete", jobs, job_rows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('a note export job was queued that no execution can complete', {'road': 'NOT_FOUND', 'area': None}, 1)

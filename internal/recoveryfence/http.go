@@ -72,6 +72,27 @@ func validHeaders(h http.Header) bool {
 // The adapter must honor context, buffer side effects transactionally and never
 // hijack/stream: this writer deliberately implements neither Flusher nor Hijacker.
 func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
+	return f.Covering([]Scope{scope}, next)
+}
+
+// allOpen reports whether every scope is open; the caller holds f.mu.
+func (f *Fence) allOpen(scopes []Scope) bool {
+	for _, s := range scopes {
+		if !f.open[s] {
+			return false
+		}
+	}
+	return len(scopes) > 0
+}
+
+// Covering is Handler for a response that depends on several scopes: it is
+// released only while every one of them is open, with a single bounded buffer.
+func (f *Fence) Covering(scopes []Scope, next http.Handler) http.Handler {
+	scopes = append([]Scope(nil), scopes...)
+	scope := Scope(0)
+	if len(scopes) > 0 {
+		scope = scopes[0]
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started, run := time.Now(), correlation()
 		deny := func(cause string) {
@@ -84,7 +105,7 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 			httpapi.Fail(w, r, 503, "RECOVERY_SECURITY_FENCED", "Current security reconciliation is required.")
 		}
 		f.mu.RLock()
-		opened, ticket := f.open[scope], Ticket{f.boot, f.generation}
+		opened, ticket := f.allOpen(scopes), Ticket{f.boot, f.generation}
 		f.mu.RUnlock()
 		if !opened || next == nil || r.Context().Err() != nil {
 			deny("closed")
@@ -100,7 +121,7 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 		ctx, cancel := context.WithCancel(r.Context())
 		defer cancel()
 		f.mu.Lock()
-		if !f.open[scope] || ticket != (Ticket{f.boot, f.generation}) || ctx.Err() != nil {
+		if !f.allOpen(scopes) || ticket != (Ticket{f.boot, f.generation}) || ctx.Err() != nil {
 			f.mu.Unlock()
 			deny("superseded")
 			return
@@ -121,7 +142,7 @@ func (f *Fence) Handler(scope Scope, next http.Handler) http.Handler {
 		}
 		f.mu.RLock()
 		defer f.mu.RUnlock()
-		if !f.open[scope] || ticket != (Ticket{f.boot, f.generation}) || ctx.Err() != nil {
+		if !f.allOpen(scopes) || ticket != (Ticket{f.boot, f.generation}) || ctx.Err() != nil {
 			deny("superseded")
 			return
 		}

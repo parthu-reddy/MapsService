@@ -255,6 +255,8 @@ func runEngineUpgrade(t *testing.T, ctx context.Context, admin *pgx.Conn, routin
 	grant(roadIDs[0], 1, publisher, "read")
 	grant(seed.Sections[0], 1, publisher, "read")
 	meta = must(old.PublishMetadata(ctx, publisher, meta.ResourceID, key(), 1, true))
+	g1Selection, _ := catalogues[0].Resolve(requests[0][0])
+	controls := beforeUpgrade(t, ctx, routing, catalogues, leas, points[0], seed.Sections[0], g1Selection, author, publisher, key, grant)
 	path, err := savedroutes.Select(actualDirection, opt, savedroutes.Context{SetID: "native-engineering-set", ProfileGate: "synthetic-coverage-fixture", Coverage: "synthetic-coverage", CoverageSource: "synthetic-source"})
 	if err != nil {
 		t.Fatal(err)
@@ -305,6 +307,19 @@ func runEngineUpgrade(t *testing.T, ctx context.Context, admin *pgx.Conn, routin
 	job = must(store.Review(ctx, worker, job.ResourceID, key(), job.Revision, 1, Ref{saved.ResourceID, 1}, Decision{"retain", "Keep exact native history; no old-engine replay promise", nil}))
 	job = must(store.Step(ctx, worker, job.ResourceID, key(), job.Revision, 1, "complete"))
 	seed.Job = job.ResourceID
+	t.Run("ControlGraphCompatibility", func(t *testing.T) {
+		var revision int64
+		if err := admin.QueryRow(ctx, `SELECT current_revision FROM routing.road_sections WHERE id=$1`, seed.Sections[0]).Scan(&revision); err != nil || revision < 2 {
+			t.Fatal("accepted target section revision", err, revision)
+		}
+		current, err := fresh.ReadSection(ctx, author, seed.Sections[0], 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		controls.afterUpgrade(t, routing, store, worker, author, publisher, key, grant, revision, current.Selection, func(items ...Ref) Plan {
+			return Plan{Source: fences[0], Target: fences[1], Items: items}
+		})
+	})
 	meta = must(fresh.CorrectMetadataBinding(ctx, author, meta.ResourceID, key(), meta.Revision, 2, "Explicit native reviewed binding"))
 	if scalar(`SELECT publication FROM routing.resource_authorities WHERE id=$1`, meta.ResourceID) != "draft" {
 		t.Fatal("implicit native publication")

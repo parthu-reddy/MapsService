@@ -14,7 +14,8 @@
         "${MAPS_RUNTIME_DIR:?runtime directory required}/private:/source:ro",
         "edge_secrets:/edge",
         "gateway_secrets:/gateway",
-        "database_tls:/database"
+        "database_tls:/database",
+        "security_journal:/journal"
       ]
     },
     "proxy": {
@@ -157,7 +158,8 @@
         "identity_egress"
       ],
       "volumes": [
-        "edge_secrets:/run/maps:ro"
+        "edge_secrets:/run/maps:ro",
+        "security_journal:/run/maps-journal"
       ],
       "environment": {
         "MAPS_LISTEN_ADDR": "0.0.0.0:8780",
@@ -165,7 +167,10 @@
         "MAPS_PRIVATE_AREAS_CONFIG": "${MAPS_PRIVATE_AREAS_CONFIG:-}",
         "MAPS_PRIVATE_ROUTING_CONFIG": "${MAPS_PRIVATE_ROUTING_CONFIG:-}",
         "MAPS_TERRAIN_CONFIG": "${MAPS_TERRAIN_CONFIG:-}",
-        "MAPS_ROUTING_UPSTREAM": "http://routing:8782"
+        "MAPS_ROUTING_UPSTREAM": "http://routing:8782",
+        "MAPS_SECURITY_JOURNAL_DIR": "/run/maps-journal",
+        "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",
+        "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}"
       },
       "depends_on": {
         "secrets-init": {
@@ -464,7 +469,8 @@
     "proxy_data": {},
     "edge_secrets": {},
     "gateway_secrets": {},
-    "database_tls": {}
+    "database_tls": {},
+    "security_journal": {}
   },
   "secrets": {
     "database_password": {

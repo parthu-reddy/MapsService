@@ -231,6 +231,25 @@ func (s Store) decision(ctx context.Context, p access.Identity, id, key string, 
 	if e != nil {
 		return access.Receipt{}, e
 	}
+	return s.keyedDecision(ctx, p, id, k, expected, approve)
+}
+
+// ReplayWithdraw re-applies a journaled control withdrawal after a database
+// restore with its original internal key: an applied one replays its stored
+// receipt, a lost one is applied again through the same decision effect.
+func (s Store) ReplayWithdraw(ctx context.Context, p access.Identity, c access.Mutation) (access.Receipt, error) {
+	if c.Action != "withdraw" || !uuid.MatchString(c.ID) || len(c.Body) != 0 {
+		return access.Receipt{}, access.ErrDenied
+	}
+	return s.keyedDecision(ctx, p, c.ID, c.Key, c.Expected, false)
+}
+
+func (s Store) keyedDecision(ctx context.Context, p access.Identity, id, k string, expected int64, approve bool) (access.Receipt, error) {
+	var e error
+	action := "withdraw"
+	if approve {
+		action = "publish"
+	}
 	return s.authority.Mutate(ctx, p, access.Mutation{ID: id, Key: k, Action: action, Expected: expected}, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
 		if res.Kind != "routing_control" {
 			return ErrInput

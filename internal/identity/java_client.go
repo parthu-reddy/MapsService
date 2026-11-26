@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/access"
+	"mapsservice.local/maps/internal/platform/hop"
 	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
@@ -108,7 +109,12 @@ func NewJavaClient(c JavaClientConfig) (*JavaClient, error) {
 		MaxConnsPerHost: 16, MaxIdleConnsPerHost: 16, MaxIdleConns: 16, IdleConnTimeout: time.Minute,
 		DisableCompression: true,
 	}
-	return &JavaClient{base: c.URL, authority: c.Authority, audience: c.Audience, http: &http.Client{Transport: transport, Timeout: javaCallLimit,
+	// Per-hop policy (hop.JavaIdentity): no retry, a breaker over transport failures.
+	guarded, err := hop.New(transport, hop.JavaIdentity, hop.Logged(hop.JavaIdentity))
+	if err != nil {
+		return nil, access.ErrUnavailable
+	}
+	return &JavaClient{base: c.URL, authority: c.Authority, audience: c.Audience, http: &http.Client{Transport: guarded, Timeout: javaCallLimit,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, now: time.Now, inflight: make(chan struct{}, 16)}, nil
 }
 

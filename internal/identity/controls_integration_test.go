@@ -24,6 +24,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/recoveryfence"
+	"mapsservice.local/maps/internal/securityjournal"
+	"mapsservice.local/maps/internal/securityrecovery"
 )
 
 // This is an explicitly isolated HTTP/domain adapter for W02 native tests.
@@ -598,6 +601,123 @@ func TestNativeMutationControls(t *testing.T) {
 				}
 			}
 			db.Close(ctx)
+		}
+	})
+	t.Run("SecurityJournalReplaysALostRevokeBeforeTheFenceOpens", func(t *testing.T) {
+		// P15-T012: a revoke acknowledged before a restore point that lost it is
+		// replayed from the independent journal before protected serving resumes.
+		key := []byte("p15-t012-security-journal-key-32")
+		dir := t.TempDir()
+		w, e := securityjournal.Open(dir, "edge-fixture", key)
+		if e != nil {
+			t.Fatal(e)
+		}
+		access.UseSecurityJournal(w)
+		defer func() { access.UseSecurityJournal(nil); w.Close() }()
+		owner := principals["editor-a"]
+		ownerIssuer, ownerSubject, _, _ := owner.Authority()
+		viewer := material.Subjects["viewer"]
+		grants := func(id string) int {
+			var n int
+			if e := admin.QueryRow(ctx, `SELECT count(*) FROM spatial.resource_grants WHERE resource_id=$1 AND issuer=$2 AND subject=$3`, id, c.Issuer, viewer).Scan(&n); e != nil {
+				t.Fatal(e)
+			}
+			return n
+		}
+		kept, lost := newID(40), newID(41)
+		for _, id := range []string{kept, lost} {
+			if e := s.Create(ctx, owner, id, "area", nil); e != nil {
+				t.Fatal(e)
+			}
+			if e := s.Grant(ctx, owner, id, 1, c.Issuer, viewer, []string{"read"}); e != nil {
+				t.Fatal(e)
+			}
+		}
+		// A revoke without a replayable key cannot be journaled, so it is refused.
+		if e := s.Revoke(ctx, owner, kept, 1, c.Issuer, viewer); !errors.Is(e, access.ErrDenied) || grants(kept) != 1 {
+			t.Fatal("keyless revoke acknowledged without a journal entry", e)
+		}
+		revoke := func(id, key string) access.Mutation {
+			return access.Mutation{Key: key, Action: "revoke", ID: id, Expected: 1, GranteeIssuer: c.Issuer, GranteeSubject: viewer}
+		}
+		acked, e := s.Mutate(ctx, owner, revoke(kept, "journal-revoke-key-0040"), nil)
+		if e != nil || grants(kept) != 0 {
+			t.Fatal(e)
+		}
+		h, e := securityjournal.Load(dir, key)
+		if e != nil || len(h.Entries) != 1 || h.Entries[0].Entry.Receipt != acked || h.Entries[0].Entry.Command.Key != "journal-revoke-key-0040" || h.Entries[0].Entry.ActorSubject != ownerSubject {
+			t.Fatal("acknowledged revoke not journaled", e, h.Entries)
+		}
+		// The restore lost this acknowledged revoke: the journal holds it, the
+		// database never saw it.
+		if e := w.Record(ctx, access.Journaled{ActorIssuer: ownerIssuer, ActorSubject: ownerSubject, Command: revoke(lost, "journal-lost-revoke-0041"), Receipt: access.Receipt{EventID: "05400000-0000-4000-8000-0000000004f1", ResourceID: lost, Revision: 1, Epoch: 3}}); e != nil {
+			t.Fatal(e)
+		}
+		events := count("permission_events", lost)
+		if grants(lost) != 1 {
+			t.Fatal("lost revoke precondition")
+		}
+		reconciler := func(dir string) *securityrecovery.Reconciler {
+			return &securityrecovery.Reconciler{Dir: dir, Key: key, Domains: []*securityrecovery.Domain{{Schema: "spatial", Authority: s, Withdraw: map[string]securityrecovery.Replayer{}, Scope: func(string) recoveryfence.Scope { return recoveryfence.Areas }}}}
+		}
+		reconcile := func(r *securityrecovery.Reconciler) (*recoveryfence.Fence, error) {
+			f, e := recoveryfence.New([]recoveryfence.Scope{recoveryfence.Areas}, 1024, 1, nil)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return f, f.Reconcile(ctx, f.Ticket(), recoveryfence.Areas, r.Review(recoveryfence.Areas))
+		}
+		r := reconciler(dir)
+		f, e := reconcile(r)
+		if e != nil || !f.Ready(recoveryfence.Areas) {
+			t.Fatal("reconciled scope stayed fenced", e)
+		}
+		if grants(lost) != 0 || count("permission_events", lost) != events+1 {
+			t.Fatal("lost revoke was not replayed")
+		}
+		if rep := r.Reports(); len(rep) != 1 || rep[0].Replayed != 1 || rep[0].AlreadyApplied != 1 || rep[0].JournalFiles["edge-fixture"] == "" {
+			t.Fatal("reconciliation report", rep)
+		}
+		var watermark, epoch int64
+		if e := admin.QueryRow(ctx, `SELECT (SELECT epoch FROM spatial.resource_invalidations WHERE resource_id=$1),(SELECT epoch FROM spatial.resource_authorities WHERE id=$1)`, lost).Scan(&watermark, &epoch); e != nil || watermark != epoch {
+			t.Fatal("replayed revoke invalidation not delivered", watermark, epoch, e)
+		}
+		// A second restart replays nothing new.
+		r = reconciler(dir)
+		if f, e = reconcile(r); e != nil || !f.Ready(recoveryfence.Areas) || count("permission_events", lost) != events+1 {
+			t.Fatal("repeated reconciliation", e)
+		}
+		if rep := r.Reports(); rep[0].Replayed != 0 || rep[0].AlreadyApplied != 2 {
+			t.Fatal("repeat replayed again", rep)
+		}
+		if h, e = securityjournal.Load(dir, key); e != nil || len(h.Entries) != 2 {
+			t.Fatal("replays were journaled again", e, len(h.Entries))
+		}
+		// Effective state that contradicts the newest journaled revoke stays fenced.
+		exec(t, `INSERT INTO spatial.resource_grants VALUES($1,$2,$3,ARRAY['read'])`, lost, c.Issuer, viewer)
+		r = reconciler(dir)
+		if f, e = reconcile(r); e == nil || f.Ready(recoveryfence.Areas) {
+			t.Fatal("contradicting grant opened the fence")
+		}
+		if e := r.Review(recoveryfence.Areas).VerifyCurrent(ctx); !errors.Is(e, securityrecovery.ErrState) {
+			t.Fatal("contradiction cause", e)
+		}
+		exec(t, `DELETE FROM spatial.resource_grants WHERE resource_id=$1`, lost)
+		// A journal started after the restored database's newest authority event
+		// cannot prove nothing was lost in between.
+		time.Sleep(1100 * time.Millisecond)
+		late := t.TempDir()
+		lw, e := securityjournal.Open(late, "edge-fixture", key)
+		if e != nil {
+			t.Fatal(e)
+		}
+		lw.Close()
+		r = reconciler(late)
+		if f, e = reconcile(r); e == nil || f.Ready(recoveryfence.Areas) {
+			t.Fatal("non-covering journal opened the fence")
+		}
+		if e := r.Review(recoveryfence.Areas).ReconcileHistory(ctx); !errors.Is(e, securityrecovery.ErrCoverage) {
+			t.Fatal("coverage cause", e)
 		}
 	})
 	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")

@@ -91,3 +91,75 @@ their earlier build. All four fail exact-input audit on this branch and need
 fresh product runs on the merged sources. No original acceptance credit was
 added. Real restored-process mounting and Java-backed reconciliation remain
 open.
+
+## Restored edge: security journal and reconciler — 26 November 2026
+
+P15-T012 mounts the fence on the real edge process. `cmd/maps-edge`
+installs it when `MAPS_RECOVERY_MODE=fenced`. Any other non-empty value is a
+startup error. Normal mode serves unfenced, but it still journals.
+
+**Independent history.** `internal/securityjournal` is the durable record
+outside the database. `access.Store.Mutate` writes every acknowledged revoke
+and withdrawal there after commit, as do receipt replays. A journal failure
+answers `ErrUnavailable`: the client retries with the same key, the stored
+receipt replays, and the entry is written then.
+
+- **Keys.** A keyless revoke or withdraw is refused while a journal is
+  installed, because it could not be replayed under its original
+  idempotency key.
+- **Files.** Each instance appends to `<dir>/<instance>.jsonl`, defaulting to
+  the container hostname. Every line is HMAC-SHA256 authenticated and chained,
+  and every file starts with a genesis line.
+- **Mounts.** The key file is `MAPS_SECURITY_JOURNAL_KEY_FILE`, placed by
+  `secrets-init`. The journal is the `security_journal` volume. Neither is on
+  the database volume.
+- **Failing load.** Any foreign file, wrong key, reordering, removed genesis
+  or torn tail fails the whole load. So does an empty directory, which is
+  "no proof", not "nothing to replay".
+- **Truncation.** A cleanly truncated tail cannot be detected from the
+  file alone. Replicating the volume off the database host is a deployment
+  obligation (P15-T031). It is not proven here.
+
+**Reconciliation.** `internal/securityrecovery` supplies the fence's three
+callbacks for each scope. Scopes come from the path, per
+`cmd/maps-edge/recovery_paths.go`: areas, roads and controls each get their
+own, and an unknown path needs all four. Identity, release capability
+documents and terrain stay unfenced.
+
+1. **History** loads the journal and refuses with `journal_coverage` when
+   the earliest genesis is later than the restored database's newest
+   authority event. It then replays each entry through its owning domain with
+   the original key and actor. A surviving change replays its stored receipt,
+   which must equal the journaled one. A lost change is applied again.
+   - Revokes replay through the authority ledger, with a kind guard.
+   - Withdrawals replay through spatial metadata, road metadata or routing
+     controls (`ReplayWithdraw`).
+   - Replays run under `access.Replaying(ctx)`, so they are not journaled
+     again on every restart.
+2. **Invalidate** dispatches the outbox until each reconciled resource's
+   delivered watermark equals its epoch. A dead letter keeps the scope
+   fenced.
+3. **Verify current** requires each receipt's event. Where that event is
+   still the resource's newest, it also requires that the grant is absent or
+   the resource is unpublished. In the jobs scope, no completed export of a
+   revoked grantee may still match the current epoch.
+
+Every failure is logged as `recovery_reconcile_failed`, with its stage,
+scope, elapsed time and a payload-free `error_kind`. Opening a scope logs
+`recovery_scope_opened`. Failed scopes are retried every 5 s and never open
+on a timeout.
+
+**Evidence.**
+- *Native:* `TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens`
+  checks the journaled acknowledgement, keyless refusal, lost-revoke replay,
+  watermark delivery and an idempotent second restart. It also checks that a
+  contradicting grant stays fenced (`state_contradiction`) and that a
+  non-covering journal stays fenced (`journal_coverage`).
+- *Restore drill:* `execution/maps-priority/nine-resilience/harness/restore.py`
+  restores a physical database volume taken before a revoke and two
+  withdrawals. With the journal removed, every protected path stays 503. With
+  the journal present, the scopes open only after the reconciled state is
+  served.
+
+This is not an RPO/RTO claim. P15-T031 and XC-T020 stay open on the user's
+"Not now" decision.

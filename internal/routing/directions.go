@@ -123,9 +123,13 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 		}
 		for _, p := range []string{"car", "truck", "bicycle", "pedestrian", "motorcycle", "transit"} {
 			mode := Mode{Profile: p, Reason: "PROFILE_NOT_VALIDATED"}
-			if profiles.Allows(p) && active {
+			switch {
+			case profiles.Allows(p) && active:
 				mode.Available = true
 				mode.Reason = "SYNTHETIC_CORPUS_ONLY"
+			case profiles.Allows(p):
+				// Validated, but the graph or coverage cannot be checked now.
+				mode.Reason = "GRAPH_UNAVAILABLE"
 			}
 			view.Modes = append(view.Modes, mode)
 		}

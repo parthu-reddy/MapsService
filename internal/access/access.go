@@ -331,6 +331,11 @@ func (s Store) apply(ctx context.Context, p Identity, action, id string, expecte
 	if !known(action) || action == "create" || (action == "grant" || action == "revoke") && granteeSubject == "" {
 		return ErrDenied
 	}
+	// With a security journal installed, a revoke or withdraw must come through
+	// Mutate: a keyless change could not be replayed after a restore.
+	if m == nil && securityReducing(action) && journal.Load() != nil {
+		return ErrDenied
+	}
 	tx, a, err := s.begin(ctx, p)
 	if err != nil {
 		return err

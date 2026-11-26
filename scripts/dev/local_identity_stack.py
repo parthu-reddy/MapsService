@@ -220,6 +220,7 @@ def write_config(state, origin):
     (PRIVATE/'relay-dsn').write_text(f"postgres://relay_runtime:{state['relay_password']}@database:5432/maps"
                                      '?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem')
     (PRIVATE/'relay-aes-key').write_text(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip('='))
+    (PRIVATE/'security-journal-key').write_bytes(secrets.token_bytes(32))
     (PRIVATE/'java-adapter.json').write_text(json.dumps({
         'identity': {'url': 'https://identity:8446', 'authority': AUTHORITY, 'audience': AUDIENCE, 'ca_file': '/run/maps/identity-ca.pem',
                      'certificate_file': '/run/maps/edge-client.pem', 'key_file': '/run/maps/edge-client-key.pem'},

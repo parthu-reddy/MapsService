@@ -74,6 +74,15 @@ func main() {
 			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
 			os.Exit(1)
 		}
+		recovery, err := configureRecovery(repo, routing)
+		if err != nil {
+			slog.Error("invalid Maps recovery configuration", "operation", "edge_startup", "stage", "recovery_configuration", "error_kind", "invalid_recovery_configuration")
+			os.Exit(1)
+		}
+		defer recovery.close()
+		if recovery.fence != nil {
+			handler = recovering(handler, recovery.fence)
+		}
 		checks := readinessChecks(auth.ReadinessChecks(), repo)
 		queues := []outbox.Queue{}
 		if repo != nil {
@@ -91,6 +100,7 @@ func main() {
 				}()
 			}
 			auth.RunReconciler(ctx)
+			recovery.run(ctx)
 		}
 		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, background, checks)
 		return
