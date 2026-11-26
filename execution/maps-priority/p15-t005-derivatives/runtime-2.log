@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 360, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 256, in main
+    assert lists_after[name] == lists_before[name], (name, lists_before[name], lists_after[name], "list/search changed with another actor's private records")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('B', {'resources': {'status': 200, 'sha256': '12d120c9897e721a9ae232c9412f226ab6a0340daa69eec185b4de827455e312', 'bytes': 465}, 'jobs': {'status': 200, 'sha256': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'bytes': 2}, 'search': {'status': 200, 'sha256': '387a792b752c1aa0a41071e541b6b47c28001decf868eb221e45ace5640a8d57', 'bytes': 495}}, {'resources': {'status': 200, 'sha256': 'a6f2b2340bf77ce767dd4c0407e2a7d251181685b4c390841ff65c441526f243', 'bytes': 465}, 'jobs': {'status': 200, 'sha256': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'bytes': 2}, 'search': {'status': 200, 'sha256': '1457da139b27db9a9677e2f61ace563c3df4b0ebd33ed25c8a12adf5c1815001', 'bytes': 495}}, "list/search changed with another actor's private records")

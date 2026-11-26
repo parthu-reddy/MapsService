@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 402, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 378, in main
+    assert same and not leaks(overlays_after[name]["raw"], private_canaries), (name, "overlay changed with another actor's private area")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('B', "overlay changed with another actor's private area")

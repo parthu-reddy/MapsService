@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 389, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 308, in main
+    probe(actor, row, ids[row["resource"]], private_canaries, observations, owner)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 210, in probe
+    assert any(c.encode() in real[0][3] for c in canaries), (actor.name, row["derivative"], "authorised body lacks its record")
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('A', 'history/metadata', 'authorised body lacks its record')

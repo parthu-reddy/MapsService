@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 404, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 273, in main
+    assert response[0] == 404 and normalized(response, [w["id"]]) == normalized(unknown_public, [unknown_note]), (summary(response), summary(unknown_public))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'status': 200, 'code': None, 'request_id': '14d78e57d4d15a939ddee2578f11d630', 'bytes': 448, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers'}, {'status': 404, 'code': 'NOT_FOUND', 'request_id': '57af28be01f2a20faacc1de291715152', 'bytes': 21, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers'})

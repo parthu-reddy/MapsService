@@ -95,6 +95,7 @@ from prevention that still depends on following the instructions.
 | [CP-062](#cp-062-check-every-edge-route-is-reachable-through-every-hop) | Route parity across hops | A route mounted at the edge but not routed by the gateway, or a grant kind naming two schemas, is unreachable. |
 | [CP-063](#cp-063-enumerate-every-variant-with-a-structural-search) | Change completeness | An unsupported grep pattern hid two compressed test loops; a duplicate guard survived its mutation. |
 | [CP-064](#cp-064-find-every-repository-that-depends-on-one-before-deleting-it) | Storage safety | Deleting a clean, pushed clone broke a clone that borrowed its git objects; worktree owners were nearly deleted too. |
+| [CP-065](#cp-065-compare-representations-only-after-removing-per-response-values) | Acceptance oracles | Identical list, search and inspection calls differed by a nonce-sealed cursor and a read instant, which looked like an existence leak. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4632,3 +4633,17 @@ Prevention rules:
 - "Clean and pushed" proves only that the repository's own work is safe. It says nothing about who relies on its files.
 - A destructive batch writes its receipt after each item and on failure, never only at the end.
 
+## CP-065: Compare representations only after removing per-response values
+
+**P15-T005 derivative matrix, 26 November 2026** ([record](../../execution/maps-priority/p15-t005-derivatives/DECISIONS.md)):
+the matrix compared B's resource list and search before and after A created private records. The digests differed at
+identical lengths, which looked like an existence-count leak. Two identical calls a second apart also differed: every
+page carries a `next_cursor` sealed with a fresh nonce, even a one-item page. Area inspection likewise reports a
+per-request `effective_at`, which broke the organisation-header invariance check.
+
+Prevention rules:
+
+- Before reading a changed body as a leak, send the same request twice and diff the bytes. Blank only the fields that
+  differ between identical calls, and name each one (cursor, read instant, request id).
+- A blanked cursor can hide paged data. Follow every cursor and compare the items on each page.
+- A comparison oracle needs a planted defect that turns it red (here a stray read grant), seen after the blanking.

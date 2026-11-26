@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 466,
-  "new_passed": 127,
-  "remaining": 41,
+  "current_passed": 467,
+  "new_passed": 128,
+  "remaining": 40,
   "production_ready": false,
   "rows": [
     {
@@ -9415,7 +9415,7 @@
       "title": "Private resource path matrix includes every derivative",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T005",
         "phase_id": "P15",
@@ -9486,8 +9486,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Java/Go composition: 8 actors x every mounted derivative of a private area, its metadata record, a saved route, export jobs and a withdrawn public note (direct, list, resource and overlay tile, search, export, history, inspection, route, rebinding, jobs). Every refusal equals the unknown-ID answer under two organisation headers with no persisted change; unrelated actors' lists and searches are unchanged by another actor's private records; a revoked grant closes the viewer's derivatives and its own job result; public reads stay byte-identical.",
+      "verified_receipt": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json"
     },
     {
       "scenario_id": "P15-T006",
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-25T13:49:29.192333+00:00",
+  "updated_at_utc": "2026-11-26T01:35:18.732611+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

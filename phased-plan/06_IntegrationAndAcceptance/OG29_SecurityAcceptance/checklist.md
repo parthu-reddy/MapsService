@@ -21,7 +21,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [ ] `P15-T002` — Threat model and dependency supply chain gate; execute all variants.
 - [x] `P15-T003` — Invalid issuer audience key and expired session rejection; execute all variants. **Passed 25 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json), [decisions](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T004` — Cookie CSRF CORS logout and session fixation; execute all variants.
-- [ ] `P15-T005` — Private resource path matrix includes every derivative; execute all variants.
+- [x] `P15-T005` — Private resource path matrix includes every derivative; execute all variants. **Passed 26 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json), [decisions](../../../execution/maps-priority/p15-t005-derivatives/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T006` — Injection stored content archive and URL import attacks; execute all variants.
 - [ ] `P15-T007` — Public tile and private source direct-access boundary; execute all variants.
 - [ ] `P15-T008` — Telemetry secrets and location retention audit; execute all variants.

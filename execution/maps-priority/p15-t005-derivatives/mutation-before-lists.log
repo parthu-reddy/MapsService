@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 398, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 291, in main
+    assert lists_after[name] == lists_before[name], (name, lists_before[name], lists_after[name], "list/search changed with another actor's private records")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('B', {'resources': {'status': 200, 'items': [[{'id': '130055c2-8a66-8c10-b7b0-580597f57f8b', 'kind': 'area', 'revision': 1, 'label': 'P15 B own'}], []], 'pages': 2}, 'jobs': {'status': 200, 'items': [[]], 'pages': 1}, 'search': {'status': 200, 'items': [[{'id': '130055c2-8a66-8c10-b7b0-580597f57f8b', 'kind': 'area', 'revision': 1, 'label': 'P15 B own'}], []], 'pages': 2}}, {'resources': {'status': 200, 'items': [[{'id': '130055c2-8a66-8c10-b7b0-580597f57f8b', 'kind': 'area', 'revision': 1, 'label': 'P15 B own'}, {'id': '7251ec49-49de-8782-b5d9-ac6257567c91', 'kind': 'area', 'revision': 2, 'label': 'P15T0054d61cf01 private area'}], []], 'pages': 2}, 'jobs': {'status': 200, 'items': [[]], 'pages': 1}, 'search': {'status': 200, 'items': [[{'id': '130055c2-8a66-8c10-b7b0-580597f57f8b', 'kind': 'area', 'revision': 1, 'label': 'P15 B own'}, {'id': '7251ec49-49de-8782-b5d9-ac6257567c91', 'kind': 'area', 'revision': 2, 'label': 'P15T0054d61cf01 private area'}], []], 'pages': 2}}, "list/search changed with another actor's private records")

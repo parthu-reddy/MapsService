@@ -1,0 +1,12 @@
+d2db22135b42 maps-review-javacombined-edge-1
+maps-review-javacombined-routing:local maps-review-javacombined-routing-1
+caddy:2-alpine maps-review-javacombined-proxy-1
+8a0731e5b27f maps-review-javacombined-gateway-1
+maps-review-javacombined-public:current maps-review-javacombined-public-1
+95cc3cf496ca maps-review-javacombined-identity-1
+d2db22135b42 maps-review-javacombined-spatial-1
+maps-review-javacombined-assets:current maps-review-javacombined-assets-1
+ghcr.io/maplibre/martin:1.16.1 maps-review-javacombined-martin-1
+mapsservice/postgis:18.6-3.6.4-arm64 maps-review-javacombined-identity-database-1
+4c88bb9ebf3e maps-review-javacombined-identity-cache-1
+mapsservice/postgis:18.6-3.6.4-arm64 maps-review-javacombined-database-1

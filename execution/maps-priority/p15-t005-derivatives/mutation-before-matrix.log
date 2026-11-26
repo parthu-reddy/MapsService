@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 398, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 317, in main
+    probe(actor, row, ids[row["resource"]], private_canaries, observations, owner)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 220, in probe
+    assert real[0][0] in (400, 401, 403, 404), (actor.name, row["derivative"], row["resource"], summary(real[0]))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('B', 'direct/resource', 'PA', {'status': 200, 'code': None, 'request_id': '4c6ce79d0d5a9d6d273625ac37fc576a', 'bytes': 945, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin'})

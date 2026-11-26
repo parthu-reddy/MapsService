@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 381, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 300, in main
+    probe(actor, row, ids[row["resource"]], private_canaries, observations, owner)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-next-java-combined-runtime/execution/maps-priority/p15-t005-derivatives/harness/derivatives.py", line 201, in probe
+    assert real[0][0] == 200, (actor.name, row, summary(real[0]))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('A', {'resource': 'PA', 'derivative': 'inspection/area', 'method': 'GET', 'path': '/api/v1/inspection/areas/3cbe089e-3167-8c5b-9fc7-d1110c5f4dbd/1', 'raw': None, 'owners': {'A'}, 'carries_canary': True}, {'status': 404, 'code': 'NOT_FOUND', 'request_id': '446460ed7d8766b84e0bee1720f89a6d', 'bytes': 21, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin'})

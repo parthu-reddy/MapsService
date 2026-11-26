@@ -112,7 +112,7 @@ No acceptance-count increase is claimed.
 <a id="p15-t005"></a>
 ### P15-T005 — Private resource path matrix includes every derivative
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01, P15-W04. **Coverage:** R14, R19, R20, R29, U29, U30, U38, U49, U50.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01, P15-W04. **Coverage:** R14, R19, R20, R29, U29, U30, U38, U49, U50.
 
 **Preconditions**
 

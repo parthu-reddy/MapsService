@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "batch_id": "p15-t005-derivatives",
+  "counts": {
+    "current_passed": 467,
+    "new_passed": 128,
+    "remaining": 40
+  },
+  "original_passes_added": 1,
+  "closed_targets": [
+    "P15-T005"
+  ],
+  "remaining_targets": [],
+  "finish": "execution/maps-priority/p15-t005-derivatives/finish-1.json",
+  "production_ready": false
+}

@@ -1,0 +1,27 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P15-T005",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "On the owned Caddy, Java IdentityService/ApiGateway, Go edge and PostGIS composition, build the actor x operation x visibility matrix over every mounted derivative of a private area, its metadata record, a saved route, export jobs and a withdrawn public note: direct, list, overlay/resource tile, search, export, history, inspection, route, rebinding (metadata subject and spatial relations) and jobs. Enumerate real and unknown IDs for anonymous, viewer, editors A/B, publisher, revoked, expired and machine actors, alternate organisation headers and change resource context by revoking a grant; assert each refusal equals the unknown-ID answer, no private attribute/geometry/count/job result/withdrawn note appears in any public or refused response, private responses are not cacheable and the public tile and projection bytes are unchanged."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 466,
+    "new_passed": 127,
+    "remaining": 41
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "089a2afab4290be3dee0f00ea680f918",
+  "duration_seconds": 0.019313500029966235,
+  "error_kind": "none"
+}
