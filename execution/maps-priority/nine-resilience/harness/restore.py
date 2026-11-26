@@ -322,6 +322,7 @@ def main():
                             "public_reads": {k: q(p, anonymous)["status"] for k, p in public.items()}})
     report["elapsed_s"] = round(time.time() - started, 1)
     report["outcome"] = "passed"
+    report["passed"] = True
     (OUT / "P15-T012-runtime.json").write_text(json.dumps(report, indent=2, default=str) + "\n")
     shutil.rmtree(PRIVATE, ignore_errors=True)  # disposable backups of synthetic fixture data
     print(json.dumps({"outcome": "passed", "elapsed_s": report["elapsed_s"]}))
