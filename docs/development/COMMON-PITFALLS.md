@@ -104,6 +104,7 @@ from prevention that still depends on following the instructions.
 | [CP-071](#cp-071-start-background-work-before-a-call-that-blocks) | Process startup | The recovery reconciler was started after a blocking identity loop, so a fenced edge never opened any scope. |
 | [CP-072](#cp-072-a-replay-must-not-record-itself-again) | Security journal | Replaying a journaled revoke appended it again, so every reconciliation grew the journal. |
 | [CP-073](#cp-073-read-the-real-shape-before-writing-a-drill-oracle) | Acceptance oracles | Drill oracles counted an expected 404 and busy 429s as failures and asserted a guessed binding field and state. |
+| [CP-074](#cp-074-search-a-files-full-history-merges-included) | Receipt rebinding | Recorded bytes written by merge commits looked "never committed" because `git log --raw` hides merge diffs. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4777,3 +4778,21 @@ Prevention rules:
   the source.
 - Classify expected refusals (unknown-ID 404, bulkhead 429 with Retry-After) by their documented codes. A failure
   count must never include them, and a fix must not drop a class the procedure allows.
+
+## CP-074: Search a file's full history, merges included
+
+**Nine-resilience receipt rebinding, 27 November 2026**
+([decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md#receipt-rebinding-multi-revision)): the
+rebind tool searched `git log --raw HEAD -- <path>` and refused 12 receipts with "no commit on HEAD holds the
+recorded digest". An index over every ref, the reflog and the kept snapshots then found all 146 digests, most of them
+on HEAD. `git log` prints no diff for a merge commit, and its default history simplification follows only the
+unchanged parent of a merge, so a version first written by a merge (a conflict resolution) never appeared. A second
+defect: receipts that share one folder (`pr-5-followup/<SID>.json`) collided on a fixed `manifest.<stamp>.previous.json`
+name.
+
+Prevention rules:
+
+- To find every committed version of a path, use `git log --full-history -m --raw --no-abbrev HEAD -- <path>`. Before
+  reporting bytes as never committed, cross-check with an independent index (every ref and the kept snapshots).
+- Name per-receipt side files after the receipt's own file stem, never after a fixed name. Test two receipts in one
+  folder.

@@ -1,0 +1,229 @@
+package server
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"mapsservice.local/maps/internal/platform/httpapi"
+)
+
+// Behind the gateway every request has one peer address, so budgets must separate
+// the populations the gateway keeps apart.
+func TestEdgeBudgetsKeepPublicAndResourceFloodsFromSessionWork(t *testing.T) {
+	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	h := handler("edge", ok, nil, httpapi.NewTelemetry("edge", io.Discard), 10)
+	do := func(path string) int {
+		r := httptest.NewRequest("GET", path, nil)
+		r.RemoteAddr = "10.0.0.9:443"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	const session = "/api/v1/maps-session/session"
+	for _, flood := range []string{"/api/v1/capabilities", "/api/v1/resources"} {
+		for i := 0; i < 10; i++ {
+			if code := do(flood); code != http.StatusOK {
+				t.Fatalf("%s request %d: %d", flood, i, code)
+			}
+		}
+		if code := do(flood); code != http.StatusTooManyRequests {
+			t.Fatalf("%s budget never applied: %d", flood, code)
+		}
+		if code := do(session); code != http.StatusOK {
+			t.Fatalf("%s flood refused session work: %d", flood, code)
+		}
+	}
+
+	if code := do("/terrain/capabilities.json"); code != http.StatusTooManyRequests {
+		t.Fatal("Terrain did not share bounded public admission", code)
+	}
+	if code := do(session); code != http.StatusOK {
+		t.Fatal("Terrain flood refused session work", code)
+	}
+	for _, kind := range []string{"edge", "spatial", "routing"} {
+		fresh := handler(kind, ok, nil, httpapi.NewTelemetry(kind, io.Discard), 10)
+		w := httptest.NewRecorder()
+		fresh.ServeHTTP(w, httptest.NewRequest("GET", "/terrain/capabilities.json", nil))
+		want := 404
+		if kind == "edge" {
+			want = 200
+		}
+		if w.Code != want {
+			t.Fatal("Terrain outer listener composition", kind, w.Code, want)
+		}
+	}
+}
+
+type staticReady bool
+
+func (r staticReady) Ready() bool { return bool(r) }
+
+func TestEdgeEndpointBucketIsolationAndDrainReadiness(t *testing.T) {
+	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
+	var draining atomic.Bool
+	telemetry := httpapi.NewTelemetry("edge", io.Discard)
+	h := handlerWithDrain("edge", ok, staticReady(true), telemetry, 5, &draining)
+
+	do := func(method, path string, headers map[string]string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, path, nil)
+		r.RemoteAddr = "10.0.0.12:443"
+		for k, v := range headers {
+			r.Header.Set(k, v)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+
+	// Exhaust routing bucket (limit 5)
+	for i := 0; i < 5; i++ {
+		if w := do("POST", "/api/v1/routes/calculate", nil); w.Code != http.StatusOK {
+			t.Fatalf("route %d failed: %d", i, w.Code)
+		}
+	}
+	w429 := do("POST", "/api/v1/routes/%63alculate?b=2&a=1", map[string]string{
+		"X-Forwarded-For": "192.168.1.99",
+		"X-User-Id":       "spoofed-actor",
+	})
+	if w429.Code != http.StatusTooManyRequests || w429.Header().Get("Retry-After") == "" || !strings.Contains(w429.Body.String(), `"code":"RATE_LIMITED"`) {
+		t.Fatalf("expected 429 with Retry-After despite spoofed headers, got %d", w429.Code)
+	}
+
+	if !strings.Contains(telemetry.MetricsText(), `code="RATE_LIMITED"`) {
+		t.Fatal("quota rejection lost its bounded telemetry code")
+	}
+
+	// Tiles, search, capabilities and session admission survive a routing flood.
+	for _, endpoint := range []string{
+		"/api/v1/areas/overlay/14/11832/7474",
+		"/api/v1/resources/00000000-0000-4000-8000-000000000701/tiles/14/11832/7474.mvt",
+		"/api/v1/search/resources",
+		"/api/v1/search",
+		"/api/v1/reverse",
+		"/api/v1/capabilities",
+		"/api/v1/maps-session/session",
+	} {
+		if w := do("GET", endpoint, nil); w.Code != http.StatusOK {
+			t.Fatalf("routing flood starved %s: %d", endpoint, w.Code)
+		}
+	}
+
+	// The two discovery routes and resource search share one network budget.
+	// Consuming its remaining slots cannot consume the tile or CRUD budget.
+	for range 2 {
+		if w := do("GET", "/api/v1/search?q=map", nil); w.Code != http.StatusOK {
+			t.Fatalf("unexpected discovery rejection: %d", w.Code)
+		}
+	}
+	if w := do("GET", "/api/v1/reverse?lon=77.62&lat=12.975", nil); w.Code != http.StatusTooManyRequests {
+		t.Fatalf("discovery budget did not apply to reverse lookup: %d", w.Code)
+	}
+	for _, endpoint := range []string{"/api/v1/areas/overlay/14/11832/7474", "/api/v1/resources"} {
+		if w := do("GET", endpoint, nil); w.Code != http.StatusOK {
+			t.Fatalf("discovery flood starved %s: %d", endpoint, w.Code)
+		}
+	}
+
+	// Verify /readyz flips immediately from 200 to 503 when draining starts
+	if w := do("GET", "/readyz", nil); w.Code != http.StatusOK {
+		t.Fatalf("expected /readyz 200 before drain, got %d", w.Code)
+	}
+	draining.Store(true)
+	if w := do("GET", "/readyz", nil); w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected /readyz 503 during drain, got %d", w.Code)
+	}
+}
+
+func TestServerWaitsForActiveRequestDuringDrain(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	drain, startDrain := context.WithCancel(ctx)
+	defer startDrain()
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	entered, release := make(chan struct{}), make(chan struct{})
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(entered)
+		select {
+		case <-release:
+			w.WriteHeader(http.StatusNoContent)
+		case <-r.Context().Done():
+		}
+	})}
+	defer srv.Close()
+	shutdownStarted := make(chan struct{})
+	srv.RegisterOnShutdown(func() { close(shutdownStarted) })
+	var draining atomic.Bool
+	served := make(chan error, 1)
+	go func() {
+		served <- serveWithDrain(drain, "edge", srv, &draining, 0, func() error {
+			return srv.Serve(listener)
+		})
+	}()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+listener.Addr().String(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type reply struct {
+		status int
+		err    error
+	}
+	completed := make(chan reply, 1)
+	go func() {
+		resp, err := http.DefaultClient.Do(request)
+		if err != nil {
+			completed <- reply{err: err}
+			return
+		}
+		resp.Body.Close()
+		completed <- reply{status: resp.StatusCode}
+	}()
+	select {
+	case <-entered:
+	case <-ctx.Done():
+		t.Fatal("request never entered the handler")
+	}
+	startDrain()
+	select {
+	case <-shutdownStarted:
+	case <-ctx.Done():
+		t.Fatal("HTTP shutdown did not start")
+	}
+	if !draining.Load() {
+		t.Error("readiness still allowed traffic after listener closure")
+	}
+	select {
+	case err := <-served:
+		t.Fatalf("server returned before the active request could finish: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	close(release)
+	select {
+	case result := <-completed:
+		if result.err != nil || result.status != http.StatusNoContent {
+			t.Fatalf("active request did not complete: %+v", result)
+		}
+	case <-ctx.Done():
+		t.Fatal("active request did not return")
+	}
+	select {
+	case err := <-served:
+		if !errors.Is(err, http.ErrServerClosed) {
+			t.Fatalf("unexpected server result: %v", err)
+		}
+	case <-ctx.Done():
+		t.Fatal("server did not exit after the active request completed")
+	}
+}

@@ -9,15 +9,18 @@ revision holds every recorded input. This tool keeps each receipt truthful
 without re-running it. For every input whose current bytes differ from the
 recorded digest (or only the --path inputs, when given), it:
 
-1. searches the path's history on HEAD (`git log --raw HEAD -- <path>`) for the
+1. searches the path's full history on HEAD, merges included
+   (`git log --raw --full-history -m HEAD -- <path>`), for the
    newest commit whose blob hashes to the recorded SHA-256, and refuses the
    receipt when no commit does: bytes that were never committed cannot be
    recovered, and nothing is guessed;
-2. writes those bytes beside the receipt as inputs/<path>.snapshot;
+2. writes those bytes beside the receipt as inputs/<path>.snapshot (for a receipt
+   not named manifest.json, <stem>.inputs/<path>.snapshot, so receipts sharing a
+   folder never share snapshots);
 3. repoints the receipt's input key at that snapshot, keeping the digest;
 4. appends a limitation that names the path, the reason, the snapshot and the
    commit the bytes came from;
-5. keeps the previous manifest bytes as manifest.<stamp>.previous.json.
+5. keeps the previous receipt bytes as <stem>.<stamp>.previous.json.
 
 The rebound manifest must then pass audit_manifest, or that receipt is refused
 and every snapshot this run created for it is removed. Each receipt is decided
@@ -74,7 +77,10 @@ class History:
 
     def of(self, path):
         if path not in self.versions:
-            raw = self.git('log', '--format=commit %H', '--raw', '--no-abbrev', '--no-renames', 'HEAD', '--', path).decode()
+            # --full-history -m: a version first written by a merge (a conflict resolution)
+            # or kept on a merged side branch is part of HEAD's history too; the default
+            # simplification and merge-diff suppression would hide it.
+            raw = self.git('log', '--format=commit %H', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', 'HEAD', '--', path).decode()
             versions, commit = [], None
             for line in raw.splitlines():
                 if line.startswith('commit '):
@@ -82,7 +88,7 @@ class History:
                 elif line.startswith(':') and commit:
                     meta, name = line.split('\t', 1)
                     blob = meta.split()[3]
-                    if name == path and set(blob) != {'0'}:
+                    if name == path and set(blob) != {'0'} and (commit, blob) not in versions:
                         versions.append((commit, blob))
             self.blob_sha256({blob for _, blob in versions})
             self.versions[path] = [(commit, blob, self.blobs[blob]) for commit, blob in versions]
@@ -97,6 +103,13 @@ class History:
                     raise BindError(f'{path} at {commit} changed while reading')
                 return commit, data
         raise BindError(f'no commit on HEAD holds {path} with the recorded digest')
+
+
+def inputs_dir(manifest_path):
+    """Snapshots sit beside the receipt; receipts that share a folder each get their own."""
+    if manifest_path.name == 'manifest.json':
+        return manifest_path.parent / 'inputs'
+    return manifest_path.parent / (manifest_path.stem + '.inputs')
 
 
 def bind(root, history, receipt, paths, reason, stamp):
@@ -116,7 +129,7 @@ def bind(root, history, receipt, paths, reason, stamp):
         except (OSError, ValueError, TypeError):
             pass  # absent now: still recoverable from history
         commit, data = history.find(path, recorded)
-        snapshot = manifest_path.parent / 'inputs' / (path + '.snapshot')
+        snapshot = inputs_dir(manifest_path) / (path + '.snapshot')
         if snapshot.exists() and snapshot.read_bytes() != data:
             raise BindError(f'{snapshot.relative_to(root)} already holds different bytes')
         planned.append((path, snapshot, commit, data))
@@ -142,7 +155,7 @@ def bind(root, history, receipt, paths, reason, stamp):
         errors = audit_manifest(Files(root), manifest)
         if errors:
             raise BindError('still fails audit after rebinding: ' + '; '.join(sorted(set(errors))[:6]))
-        previous = manifest_path.with_name(f'manifest.{stamp}.previous.json')
+        previous = manifest_path.with_name(f'{manifest_path.stem}.{stamp}.previous.json')
         if previous.exists():
             raise BindError(f'{previous.relative_to(root)} already exists')
     except BindError:

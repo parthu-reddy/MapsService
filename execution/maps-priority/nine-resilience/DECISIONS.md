@@ -165,7 +165,26 @@ on the owned stack.
 
 ### Receipt rebinding (multi-revision)
 
-`scripts/testing/bind_receipt_inputs.py` now finds each changed input's recorded digest in that path's own git history,
-so receipts pinned across several batches can be rebound without rerunning them. It refuses bytes that were never
-committed. The rebinding of the earlier receipts is recorded in `logs/rebind-2.json`, run in the main checkout, where
-those receipts' untracked artifacts live.
+After main was fast-forwarded, 133 of the 137 passed receipts failed `audit_manifest`. Later commits had changed
+pinned inputs; `internal/access/access.go` alone is pinned by 105 receipts. 68 failed only on digests. 65 also need
+archived artifacts on `/Volumes/Parthu`, which is not mounted. `scripts/testing/bind_receipt_inputs.py` now finds each
+changed input's recorded digest in that path's own history on HEAD and binds the receipt to those exact bytes. It ran
+in the main checkout, where the receipts' untracked artifacts live:
+
+- `logs/rebind-2.json`: 56 rebound, 12 refused ("no commit on HEAD holds ...").
+- An index over every ref, the reflog and the kept snapshot files found all 146 refused digests, most of them in
+  commits on HEAD. So the refusals came from a tool defect, not from missing bytes. `git log --raw` shows no diff for a
+  merge commit, and history simplification hides merged side branches, so a version first written by a merge was
+  invisible. The tool now uses `--full-history -m` (CP-074). The test
+  `test_finds_a_version_first_written_by_a_merge` and the mutation `bind-hides-merge-versions` prove it.
+- `logs/rebind-3.json`: 9 rebound, 3 refused, because `pr-5-followup/<SID>.json` receipts share one folder and collided
+  on `manifest.<stamp>.previous.json` (and would have shared `inputs/`). The one receipt it rebound there, P06-T027,
+  was restored from its exact previous bytes and its new files were removed. The tool now names both after the receipt
+  (`<stem>.inputs/`, `<stem>.<stamp>.previous.json`). The test
+  `test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes` and the mutation
+  `bind-shares-folder-snapshots` prove it.
+- `logs/rebind-4.json`: the four `pr-5-followup` receipts rebound.
+
+Result: every receipt the audit can reach passes. The 65 that need the archive drive stay unaudited; 14 of them also
+name `.tools/go-cache` entries that are no longer on this disk. All four bind-tool mutations are killed
+(`logs/mutations-final2-4-bind.json`).

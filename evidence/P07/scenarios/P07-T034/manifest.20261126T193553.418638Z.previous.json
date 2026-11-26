@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "P07-T034",
+  "status": "passed",
+  "scope": "Actual TLS ingress, Java sessions and approved Maps editors, Go relations and native PostGIS with a pinned canonical synthetic postal/adjacency pair. Anonymous explicit, postal and private requests refused; hidden and unknown targets/candidates return the same nondisclosing answer. Authorized exact source and explicit relations match the independent WGS84 length oracle.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original P07-T034"
+  ],
+  "started_at_utc": "2026-11-13T14:39:14.502Z",
+  "finished_at_utc": "2026-11-13T14:39:47.135759+00:00",
+  "inputs_sha256": {
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "scripts/dev/owned_process.py": "615fbb19cf9598d1d6f261673d01091e67c4c0e22230397d6fd0bfab1ec7a46f",
+    "scripts/testing/browser_inventory.py": "3411e49167ecef759f0ea23ce3f781e5b3cf199dfb4994d17ba1f0e3df071b15",
+    "tests/e2e/maps-live.config.ts": "3aa482795c82f2dddd7e663829549dded1d39f2c3883a46697484e5209f8e16b",
+    "tests/e2e/maps-live/fixtures.ts": "b61121dcc6a0446f6ec99335f8911af5f49410ed640e7ce113ffae94c3a4493f",
+    "tests/e2e/maps-live/boundaries.spec.ts": "7e7b5060ab31273223cd0f88a62ab07c6303b4fc0afde41b3f34a70fabcefcf7",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "tests/fixtures/local-stack/postal/boundaries.json": "3630121416605b4a49d4cce993009e1f1523e8c39a236590fbd0bbf01aa09ab7",
+    "tests/fixtures/local-stack/postal/directory.json": "3d5b751bc2695f7f4eb2048675cff675cc84c333fa87817bad660c2c11c34b64",
+    "tests/fixtures/local-stack/postal/coverage.json": "5bc5182df6de061bc52176846ddc4b6c3eaddc44d3e43b20b8a91439ac65b0b9",
+    "execution/maps-priority/pr-12-review/harness/run.py.snapshot": "65e5de683c8d281a02cf06af1e3905006176e8105789f3f4d8ff0174be69bba5",
+    "execution/maps-priority/pr-12-review/harness/browser.py.snapshot": "7d1e7dd5d078f57d4fa211fdd8ac6c2209212dfd847e28f99253ccf339ea6932",
+    "execution/maps-priority/pr-12-review/harness/stack.py.snapshot": "b0678c3530c6c38305a5cf32fdf02f4b6e33ae1360ff5d8377784613650e1768",
+    "internal/areas/saved_http.go": "483abcc1e3f7f6a4329ac7fe0994ae3fe66f2761c48a5b8a6554ee80f75e75e2",
+    "internal/edge/areas.go": "144b8daf5e0ccdce5043a69c28aa43d1a44089f241631de8563c76503aa2622c",
+    "internal/relations/handler.go": "06bc8e46414b06aadc55959f749714ea086a34c734f2498c87c879606e7d7480",
+    "internal/relations/analyze.go": "9559981a32763d064f1af1d24190807a91e606571bdb4ae0e7e28c39eecabe5f",
+    "internal/relations/private.go": "3b0f8b4be86d3df38a5f7953ba16fa342441c2b32ec50c07720641333c6f6933",
+    "internal/relations/request.go": "e56cf21a44e8b1ccdcebfb7074b3f65d01bb732d11cec08e9d7839df895f2276",
+    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "internal/identity/java_relay.go": "fb6fe52159031a6c43ce686f0ba0424a224b8f22a51ce4d5e28ff4f156d75c61",
+    "deploy/publicmaps/martin.yaml": "1c5dbd3b87e71bf0f00ecc470bebaef68e7e4a7b8bb89a1b5ea78c33a649f43e",
+    "go.mod": "52210dd66c6b0852c9df8bde935a7a3f5ce924029f4386bf1819b335adc89af5",
+    "go.sum": "45d87bef57b37b8f654e33797cb7f14ebb7138d97e8d13d1a3d61e3c0689f1e7"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P07/scenarios/P07-T034/adhoc-authz-report.json",
+      "sha256": "14e15b8be3993c11985e4f9a0cb414bf4a132fc684db81d80df7a2e90c51a74a"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/live-postal-browser.json",
+      "sha256": "35b5abf4180952b5ae69ae1a216d918a4b2446b6d06c24dc6d71428b1bf2a0d9"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/live-postal-playwright.json",
+      "sha256": "cfe7bf53dabf8bd6e62c3ee4da258e6a9e9a72f8dcc7d79a4feec692d0717741"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/live-postal-inventory.json",
+      "sha256": "ed213fda01f766a95212838fd51b2a23a4e9192349059bcf9cf13e8a883faa0e"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/live-postal-teardown.json",
+      "sha256": "0caeb0dcd0e6b5f5a147425ed7f95bc46f12029ce697669fd445c5e92c5e2dc8"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/overlay-postal-graph.json",
+      "sha256": "4ab69734d3c727caec6fe4381de8409315f86673dc8a2733318a5422b789e7de"
+    },
+    {
+      "path": "execution/maps-priority/pr-12-review/VERIFICATION.json",
+      "sha256": "aad85661b7e10f27901528f690db42f6b4e58eb25f11f5f36fab5c137740ca1e"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic local procedure with ordinary Java editor authority. Source rights, national coverage, production rollout and privileged/machine authority remain open."
+  ]
+}

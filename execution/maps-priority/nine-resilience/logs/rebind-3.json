@@ -1,0 +1,1633 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+      "previous": "evidence/P06/scenarios/P06-T013/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "3caf5905db13b7fb0b049a052851523a2da6cef9"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "3caf5905db13b7fb0b049a052851523a2da6cef9"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "3caf5905db13b7fb0b049a052851523a2da6cef9"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "3caf5905db13b7fb0b049a052851523a2da6cef9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/internal/edge/areas.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/internal/access/page.go.snapshot",
+          "commit": "e7919b21b54869cec0d78c1d65ad8f5e3250696e"
+        }
+      ],
+      "sha256": "d3a7c40b92d28b17de6fbf923c10944cb1d08c3e4436cd97d84ae9bdd6be95a2"
+    },
+    {
+      "receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
+      "previous": "evidence/P06/scenarios/P06-T018/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "3fce6e74214dbe06bca7829d1d72f47c1948fd90"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T018/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "3a928bc6089b944a1dd8c620a369ab3c3177d8d80d4312e4af1c0abbdd861e78"
+    },
+    {
+      "receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+      "previous": "evidence/P06/scenarios/P06-T020/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P06/scenarios/P06-T020/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "044b00dabb6232fb5fd32a17ff1fb255d8a725e30d8ea3f9bb92c53aedd6714e"
+    },
+    {
+      "receipt": "evidence/P12/P12-T002/manifest.json",
+      "previous": "evidence/P12/P12-T002/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P12/P12-T002/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P12/P12-T002/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "3fce6e74214dbe06bca7829d1d72f47c1948fd90"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "evidence/P12/P12-T002/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P12/P12-T002/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "68e0675a089d1f16729c269a6cc324e0710912f4"
+        }
+      ],
+      "sha256": "240a5be862097fbb8cc25fe322dbb0ae83059a95e0bd084ec9d09234efcc1cbb"
+    },
+    {
+      "receipt": "evidence/P12/P12-T003/manifest.json",
+      "previous": "evidence/P12/P12-T003/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P12/P12-T003/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P12/P12-T003/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "3fce6e74214dbe06bca7829d1d72f47c1948fd90"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "evidence/P12/P12-T003/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "554168da5ecdeabdc048eb30bfb0a24f0996cf959e03c88dfb73e630956648c8"
+    },
+    {
+      "receipt": "evidence/P12/P12-T004/manifest.json",
+      "previous": "evidence/P12/P12-T004/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P12/P12-T004/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P12/P12-T004/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "3fce6e74214dbe06bca7829d1d72f47c1948fd90"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "evidence/P12/P12-T004/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "85b066fff3dfb7aad40095738f7c1f9dde9f175a037d5f5f1f40465446fd73d8"
+    },
+    {
+      "receipt": "evidence/P13/P13-T015/manifest.json",
+      "previous": "evidence/P13/P13-T015/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "evidence/P13/P13-T015/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/access/access.go.snapshot",
+          "commit": "e7919b21b54869cec0d78c1d65ad8f5e3250696e"
+        },
+        {
+          "path": "internal/access/access_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/access/access_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/access/page.go.snapshot",
+          "commit": "e7919b21b54869cec0d78c1d65ad8f5e3250696e"
+        },
+        {
+          "path": "internal/areas/abuse_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/abuse_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/compressed_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/compressed_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/areas/document_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/document_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/editor.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/editor.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/editor_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/editor_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "3caf5905db13b7fb0b049a052851523a2da6cef9"
+        },
+        {
+          "path": "internal/areas/repair_http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/repair_http.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/replace_http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/replace_http.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/areas/revisions.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/revisions.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/areas/revisions_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/revisions_native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "6430e08a7846255dedd03e06a07787198c146cbd"
+        },
+        {
+          "path": "internal/inspection/http_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/inspection/http_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/metadata/http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/metadata/http.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/metadata/lifecycle_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/metadata/lifecycle_native_integration_test.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/metadata/native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/metadata/native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/metadata/outbox_crash_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/metadata/outbox_crash_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/platform/database/consumers_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/consumers_native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/database_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/database_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/schema_window.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/schema_window.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/schema_window_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/schema_window_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0016_road_sections.sql",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/database/sql/migrations/0032_browser_identity_relays.sql.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/httpapi/analysis.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/analysis.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/controls.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/controls.go.snapshot",
+          "commit": "c8c6243ea41fc943690dc1144c2563d6d3fccf5a"
+        },
+        {
+          "path": "internal/platform/httpapi/controls_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/controls_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/http.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/road.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/road.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/publicmaps/hosting_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/publicmaps/hosting_test.go.snapshot",
+          "commit": "c8c6243ea41fc943690dc1144c2563d6d3fccf5a"
+        },
+        {
+          "path": "internal/releasepool/composition_startup_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/releasepool/composition_startup_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/releasepool/native_integration_test.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/releases/authority.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/releases/authority.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/releases/schema_downgrade_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/releases/schema_downgrade_native_integration_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/releasestartup/start.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/releasestartup/start.go.snapshot",
+          "commit": "c8c6243ea41fc943690dc1144c2563d6d3fccf5a"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/roads/native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/roads/native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/routing/analysis.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routing/analysis.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/routing/analysis_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routing/analysis_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/routing/directions.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routing/directions.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/routing/directions_native_integration_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routing/directions_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/routing/profile_candidate.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routing/profile_candidate.go.snapshot",
+          "commit": "869d28797817bc9f08e3cfc7a4836d6f1a83f443"
+        },
+        {
+          "path": "internal/routingcontrols/http.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routingcontrols/http.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/routingcontrols/rule_test.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routingcontrols/rule_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/routingcontrols/store.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routingcontrols/store.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/routinggraph/transport.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/routinggraph/transport.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "57fe0d939156833d41c42f22a9b12eef85af60d26eaea0f3a41af2f24d3b1141"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T022/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P15/scenarios/XC-T022/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "39fb72b2c0395d823db6fb96d705a157ed1bdf9b"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "evidence/P15/scenarios/XC-T022/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        }
+      ],
+      "sha256": "da6ca3ca6347bb147952c1a88a3fe2d657c75cc7b4fa24da14d7b46bc600320d"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T027.json",
+      "previous": "execution/maps-priority/pr-5-followup/manifest.20261126T194145.868650Z.previous.json",
+      "rebound": [
+        {
+          "path": "apps/web/src/Session.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/Session.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/AreaStudio.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/areas/AreaStudio.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/ResourceExport.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/areas/ResourceExport.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/areas/useSavedAreas.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/main.tsx.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/map/PrivateAreas.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/PrivateAreas.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SaveSelection.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/SaveSelection.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/SavedRoutePanel.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+          "commit": "1d4b8ec93c1d150a003edbfeae4082b13eb9917f"
+        },
+        {
+          "path": "apps/web/src/map/SearchPanel.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/SearchPanel.tsx.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/Workspace.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/Workspace.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/map/private-boundaries.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/private-boundaries.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "apps/web/src/map/release.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/map/release.ts.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "apps/web/src/metadata/useMetadata.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "apps/web/src/roads/RoadPanel.tsx",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "apps/web/src/session-controller.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/apps/web/src/session-controller.ts.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/access/access.go.snapshot",
+          "commit": "e7919b21b54869cec0d78c1d65ad8f5e3250696e"
+        },
+        {
+          "path": "internal/access/access_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/access/access_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/access/page.go.snapshot",
+          "commit": "e7919b21b54869cec0d78c1d65ad8f5e3250696e"
+        },
+        {
+          "path": "internal/areapublication/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areapublication/http.go.snapshot",
+          "commit": "c2f50877ab4b0793e8943eb9becc53877a291951"
+        },
+        {
+          "path": "internal/areapublication/http_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areapublication/http_test.go.snapshot",
+          "commit": "c2f50877ab4b0793e8943eb9becc53877a291951"
+        },
+        {
+          "path": "internal/areas/abuse_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/abuse_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/compressed_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/compressed_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/areas/delivery.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/delivery.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/areas/delivery_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/delivery_test.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/areas/document_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/document_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/editor.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/editor.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/editor_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/editor_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c2f50877ab4b0793e8943eb9becc53877a291951"
+        },
+        {
+          "path": "internal/areas/repair_http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/repair_http.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/replace_http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/replace_http.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/areas/revisions.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/revisions.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/areas/revisions_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/revisions_native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/areas/saved_http_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/areas/saved_http_test.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/catalogue/store.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/catalogue/store.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/delivery/handler.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/delivery/handler.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/edge/areas.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/edge/areas_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/edge/areas_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/edge/routing.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/graphupgrade/engine_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/graphupgrade/engine_native_integration_test.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/graphupgrade/store.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/graphupgrade/store.go.snapshot",
+          "commit": "38095607927303435f5637275aa0a7df7e5d571e"
+        },
+        {
+          "path": "internal/identity/bff.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/bff.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/controls_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/controls_integration_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/identity/delivery_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/delivery_integration_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/identity/java_area_contract_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_area_contract_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_diagnostics_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_diagnostics_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_store_native_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_store_native_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/identity/principal.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/identity/principal.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/inspection/http_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/inspection/http_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/mapadmission/admission.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/mapadmission/admission.go.snapshot",
+          "commit": "0b76e94505eebf9a1e9117a8bf557331a5216971"
+        },
+        {
+          "path": "internal/mapadmission/admission_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/mapadmission/admission_test.go.snapshot",
+          "commit": "0b76e94505eebf9a1e9117a8bf557331a5216971"
+        },
+        {
+          "path": "internal/metadata/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/metadata/http.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/metadata/lifecycle_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/metadata/lifecycle_native_integration_test.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/metadata/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/metadata/native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/metadata/outbox_crash_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/metadata/outbox_crash_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/platform/database/consumers_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/consumers_native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/database_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/database_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/schema_window.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/schema_window.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/schema_window_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/schema_window_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0016_road_sections.sql",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0032_browser_identity_relays.sql",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/database/sql/migrations/0032_browser_identity_relays.sql.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/httpapi/analysis.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/analysis.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/controls.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/controls.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/controls_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/controls_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/diagnostic.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/diagnostic.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/httpapi/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/http.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/road.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/road.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/telemetry.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/telemetry.go.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "internal/platform/httpapi/telemetry_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/httpapi/telemetry_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/platform/readiness/config.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/readiness/config.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/dependencies_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/readiness/dependencies_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/monitor.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/readiness/monitor.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/monitor_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/readiness/monitor_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/server/admission_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/server/admission_test.go.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "34159e6fb2d92ae13f1d46deb7ebb57c647ca511"
+        },
+        {
+          "path": "internal/privaterouting/config.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/privaterouting/config.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/privaterouting/config_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/privaterouting/config_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/publicmaps/hosting.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/publicmaps/hosting.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/publicmaps/hosting_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/publicmaps/hosting_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/recoveryfence/fence_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/recoveryfence/fence_test.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/recoveryfence/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/recoveryfence/http.go.snapshot",
+          "commit": "82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a"
+        },
+        {
+          "path": "internal/relations/analyze.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/relations/analyze.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/relations/handler.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/relations/handler.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/relations/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/relations/native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/releasepool/composition_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/composition_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/composition_startup_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/composition_startup_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/composition_workspace_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/composition_workspace_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/http.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/native_integration_test.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/releasepool/pool.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/pool.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releasepool/pool_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/pool_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/releasepool/search_skew_fixture_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasepool/search_skew_fixture_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/releases/authority.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releases/authority.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/releases/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releases/native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/releases/schema_downgrade_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releases/schema_downgrade_native_integration_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/releasestartup/start.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/releasestartup/start.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/roads/editor_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/roads/editor_native_integration_test.go.snapshot",
+          "commit": "c2f50877ab4b0793e8943eb9becc53877a291951"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/roads/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/roads/native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/rollingapp/rolling_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/rollingapp/rolling_integration_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/routing/analysis.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routing/analysis.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/routing/analysis_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routing/analysis_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/routing/directions.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routing/directions.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/routing/directions_native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routing/directions_native_integration_test.go.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "internal/routing/profile_candidate.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routing/profile_candidate.go.snapshot",
+          "commit": "869d28797817bc9f08e3cfc7a4836d6f1a83f443"
+        },
+        {
+          "path": "internal/routingcontrols/http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routingcontrols/http.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/routingcontrols/rule_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routingcontrols/rule_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/routingcontrols/store.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routingcontrols/store.go.snapshot",
+          "commit": "4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5"
+        },
+        {
+          "path": "internal/routinggraph/transport.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/routinggraph/transport.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/savedroutes/native_integration_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/savedroutes/native_integration_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/savedroutes/path.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/savedroutes/path.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/savedroutes/write_http.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/savedroutes/write_http.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "internal/terrain/http_test.go",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/internal/terrain/http_test.go.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/boundaries.spec.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/maps-live/boundaries.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/maps-live/overlays.spec.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/maps-live/overlays.spec.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        },
+        {
+          "path": "tests/e2e/package.json",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/package.json.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "tests/e2e/package-lock.json",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/package-lock.json.snapshot",
+          "commit": "803e6386bcd14c95f60c9a647c70d074b603c4b9"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "execution/maps-priority/pr-5-followup/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "41d8bc76c5e07931494c2033d75162449b73d7ef"
+        }
+      ],
+      "sha256": "b16648837bdb4e284da6f60f920e607d1b7d2858c5a6ab24325a3406f0df535b"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T028.json",
+      "error": "execution/maps-priority/pr-5-followup/manifest.20261126T194145.868650Z.previous.json already exists"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T029.json",
+      "error": "execution/maps-priority/pr-5-followup/manifest.20261126T194145.868650Z.previous.json already exists"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P11-T007.json",
+      "error": "execution/maps-priority/pr-5-followup/manifest.20261126T194145.868650Z.previous.json already exists"
+    }
+  ]
+}

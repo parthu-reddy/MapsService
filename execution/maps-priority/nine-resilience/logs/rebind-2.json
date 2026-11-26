@@ -1,0 +1,3423 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json",
+      "previous": "evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P03/scenarios/P03-T008/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "7e52269f811a2f9ec95cacbac36d4582dde1e9c17d422a7053992c2cb14acb92"
+    },
+    {
+      "receipt": "evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json",
+      "previous": "evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P03/scenarios/P03-T010/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "af0e87dcade951a294a67cf086a8671e05e755c9bf7d401f0d156e0f8ea90b1e"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T001/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "90cffcc8fe10c0bc5b5d2e03b6b80e1b89fccbf10e9f9dd4cebab0a7fb1204ab"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T002/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "f29a37972961b17568305cf3754305f1e3a76a2e79bc1d62dbcdd94ad046510b"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T003/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "813cb9616f2910060cfbe7e709df33a328f1888afb62897efcf0b745dab86c7e"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T004/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "34424ac5379a75aca9644d2524d67dde1cb4855199f31368ed92bbf6cb0ef601"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T005/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "5141cd1aac43e7a0b4571c69741a762d9a080639fd38d7ba7746e50873773783"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T006/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "8313a27879e9515be661ae66b08b5a17153e02861cb557b047620be9feac6b04"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T007/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "ddc810de93117b34f4833008a314eca6c605bbdd7dd40ef0ce2205bba1933584"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T008/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "8588e258d4df8e06cc66567c71f688caa05f9ae9819b9c38efca4a28536dd1a9"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T009/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "b8c9621a16447a14a675705a51eea10ab6e606073fb20ac7bcc68f2d18358ea6"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T010/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "4520645494711e960eb4059a1daa0a114aaa5807e29651dbf3fb7e815426de69"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T011/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "ffb394f2a6326c4580a4c815fb3ead81b14c248e7696e5000b648c7a0a722581"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T012/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "4aaec435dcb853c92289956c41a20186842096d60435a782282745e52de156d1"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T013/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "f39a247c655a7ebc7d7993b9583b4306a765d159fe5a9a122a9605ce70ede79d"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T014/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "b5550f615481103d25db276158ba1f769e8eb8779292e315d8ee9fb1f441de98"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T015/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "cfbf0b305bf17465881d1dc68d9eaeaeceb4cbf555c3ff9fcdc1d6e95c5e5b5d"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T016/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T016/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/implementation/probe_delivery.py",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/scripts/implementation/probe_delivery.py.snapshot",
+          "commit": "d3a752bd6b0c44d9116abccacb456668f0d1d300"
+        },
+        {
+          "path": "internal/identity/delivery_integration_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/internal/identity/delivery_integration_test.go.snapshot",
+          "commit": "d3a752bd6b0c44d9116abccacb456668f0d1d300"
+        },
+        {
+          "path": "internal/delivery/handler.go",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/internal/delivery/handler.go.snapshot",
+          "commit": "d3a752bd6b0c44d9116abccacb456668f0d1d300"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/internal/access/page.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "config/contracts/delivery.v1.json",
+          "snapshot": "evidence/P05/scenarios/P05-T016/inputs/config/contracts/delivery.v1.json.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        }
+      ],
+      "sha256": "8a727bf31f64762e95a831cd6ccef15c1f9614ae4fc37d158f48e4c58faed42d"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T017/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "fd72cefe1a2bc35c64a05d6262d6f462423c2e878d99d0dfc52fd1bc1fca2a4a"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T018/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "486b6d797c68000a84cb6b85135aa9bbe4389fd4908dc4c35e77fc16f1a3cc96"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T019/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "bbf0901bbdfdf2142752d2413590e789071370e339ee8e4aa33489693883e5ed"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T020/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "7ea0c85836d1341cf5d5f01972a3f225497040f776c8b70767368a09266f6b5a"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T021/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "95ea701c8be8f13b06c79bef20b9911668dac5b50c3366eda33a7ee072f8ff3d"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "dc820fda8b42f2303a3434539649fc4a74d839d1cd40fd8af9bee16bdf93da1d"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T023/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "83c57dd42a48a977baa38c8b60560c2324a6ae8b857a5b06ed1a9760bf6048f4"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T024/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "8e7a67eee2c9aa191f0da59fb799e80305d188a863232ac965d806130c6a1a18"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T025/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "debeb86bd62f16d55dfd399b924ecead54fd9bbe39d91275b61b5a33b4cca048"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T026/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "4ddb28efac306e0acbdf6b9dfd2b32307542841145261844337c016a492de5c8"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "9b25d81932bc1bf6df448a754cbdbc5dfb869d3d"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_store.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/identity/java_store.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_readiness.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/identity/java_readiness.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/fixture_credential_test.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/identity/fixture_credential_test.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "8778439695ef9d2eb86537ae033fbcf1b3376cf3"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T027/p05-p03-nine/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "8b45549709564140f3747d5e8505d9d44a7d848e133ba7b8806a69e2e131baf1"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T029/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "c2a2594a06503aa43691523dcbb20513848185aafa4d66cb25a118c78208e07f"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T030/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "eb2e1f1b235a88e92439847fec38826c63f3bd199c6da9558ac7363975d72595"
+    },
+    {
+      "receipt": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P05/scenarios/P05-T031/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "9c3e73a2ff01e5f2d014c44e085563405325dcd1c745e73cbaf89794e12367a3"
+    },
+    {
+      "receipt": "evidence/P07/scenarios/P07-T030/manifest.json",
+      "previous": "evidence/P07/scenarios/P07-T030/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/dev/owned_process.py",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/scripts/dev/owned_process.py.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "deploy/compose.json",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/deploy/compose.json.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/postal/store.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/postal/store.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/postal/cache.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/postal/cache.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/postal/page_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/postal/page_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/native_integration_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/native_integration_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/consumers_native_integration_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/consumers_native_integration_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/schema_window.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/schema_window.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/database_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/database_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/schema_window_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/schema_window_test.go.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/sql/bootstrap.sql",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/sql/bootstrap.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0016_road_sections.sql",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0031_application_schema.sql",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/sql/migrations/0031_application_schema.sql.snapshot",
+          "commit": "3a16cfdba79b0d0f1e7caab520d6fe6cfa591bf0"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0018_saved_routes.sql",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/analysis.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/analysis.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/telemetry_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/telemetry_test.go.snapshot",
+          "commit": "869d28797817bc9f08e3cfc7a4836d6f1a83f443"
+        },
+        {
+          "path": "internal/platform/httpapi/controls.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/controls.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/controls_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/controls_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/telemetry.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/telemetry.go.snapshot",
+          "commit": "fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc"
+        },
+        {
+          "path": "internal/platform/httpapi/road.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/road.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/http.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/http.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/httpapi/diagnostic.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/httpapi/diagnostic.go.snapshot",
+          "commit": "869d28797817bc9f08e3cfc7a4836d6f1a83f443"
+        },
+        {
+          "path": "internal/platform/server/server.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/server/server.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/config.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/readiness/config.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/monitor.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/readiness/monitor.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/monitor_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/readiness/monitor_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/platform/readiness/dependencies_test.go",
+          "snapshot": "evidence/P07/scenarios/P07-T030/inputs/internal/platform/readiness/dependencies_test.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "1a78fdeb9b4f7ea05e30e684ad4f4aaea7c30e87e34c05b17e8fcfa46c16adc4"
+    },
+    {
+      "receipt": "evidence/P07/scenarios/P07-T034/manifest.json",
+      "previous": "evidence/P07/scenarios/P07-T034/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4"
+        },
+        {
+          "path": "tests/e2e/maps-live/fixtures.ts",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/tests/e2e/maps-live/fixtures.ts.snapshot",
+          "commit": "6d961c39a4d66f9aacc96b255c23643cc0feabab"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/edge/areas.go.snapshot",
+          "commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4"
+        },
+        {
+          "path": "internal/relations/handler.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/relations/handler.go.snapshot",
+          "commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4"
+        },
+        {
+          "path": "internal/relations/analyze.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/relations/analyze.go.snapshot",
+          "commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/access/page.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P07/scenarios/P07-T034/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        }
+      ],
+      "sha256": "38392e61506a95c1a7e65710bd080a01b01121543e5fe2ef84ed09ae13ab6e97"
+    },
+    {
+      "receipt": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json",
+      "previous": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P08/scenarios/P08-T026/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "3bf00583b5df9a0c430d4dce37ff2ac238b549ad29cad190a688d24fc7fe6209"
+    },
+    {
+      "receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+      "previous": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P08/scenarios/P08-T032/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "08fd6449036b7ada53fe43cd1491bf7fe51d1ff10c57da8a78e8319121710ac2"
+    },
+    {
+      "receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+      "previous": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P08/scenarios/P08-T033/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "b07ff5a0434f2de40dd1503cc53616da0effe18b46f6dadf1111ab4ce67b74c9"
+    },
+    {
+      "receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+      "previous": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "a24e23b2b111bf87b01047ec5b1d547283edc9d7"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/access/access.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P08/scenarios/P08-T036/pr-24-review/inputs/internal/access/page.go.snapshot",
+          "commit": "31a7fb5ab30b1a03cdb2c6f7aebcf347a3cf3137"
+        }
+      ],
+      "sha256": "0700f1270b7db4da0b6e9edc83468ed2d6a9c0c503267e77f22b7cd51d5c4d04"
+    },
+    {
+      "receipt": "evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json",
+      "previous": "evidence/P08/scenarios/P08-T041/nine-resilience/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P08/scenarios/P08-T041/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5"
+        },
+        {
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P08/scenarios/P08-T041/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P08/scenarios/P08-T041/nine-resilience/inputs/internal/access/mutation.go.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P08/scenarios/P08-T041/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        }
+      ],
+      "sha256": "ccda18a5c2c15b4bf9b903eed00dbd6865254296260b97b21944c9ce22835f90"
+    },
+    {
+      "receipt": "evidence/P09/P09-T030/manifest.json",
+      "previous": "evidence/P09/P09-T030/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/dev/owned_process.py",
+          "snapshot": "evidence/P09/P09-T030/inputs/scripts/dev/owned_process.py.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "tools/phase0_contracts.py",
+          "snapshot": "evidence/P09/P09-T030/inputs/tools/phase0_contracts.py.snapshot",
+          "commit": "85dedab4d44d2e727ba19dfb88b1840fe470cacd"
+        }
+      ],
+      "sha256": "58353cbd08e27ee027c157d44127889f33ec8a90440fed5c71dc0dec2ac98556"
+    },
+    {
+      "receipt": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json",
+      "previous": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P09/scenarios/P09-T029/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5"
+        },
+        {
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P09/scenarios/P09-T029/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "internal/edge/heavy.go",
+          "snapshot": "evidence/P09/scenarios/P09-T029/nine-resilience/inputs/internal/edge/heavy.go.snapshot",
+          "commit": "4a13e28796a2c6e265e8bdddabd3678b73d52f6e"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P09/scenarios/P09-T029/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        }
+      ],
+      "sha256": "d1b82fc4544479dc5bc1bda09b3292346540ede3dcc213e1c1eeb6a1ff9e6abd"
+    },
+    {
+      "receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "0501eec1300e83bf8896f83a7a1ae23779190588fc945f029f5710671081fffb"
+    },
+    {
+      "receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+      "previous": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/access/page.go",
+          "snapshot": "evidence/P10/scenarios/P10-T025/pr-22-review/inputs/internal/access/page.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        }
+      ],
+      "sha256": "25ea9eefc343ae3b4f303e557e139748e886cc4b871f6f76d21212ffc5cddcd7"
+    },
+    {
+      "receipt": "evidence/P11/P11-T011/manifest.json",
+      "previous": "evidence/P11/P11-T011/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P11/P11-T011/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        }
+      ],
+      "sha256": "446e1f3543ad76e775b1831f45e7c714badffd5f2232b890ab3610d20321258f"
+    },
+    {
+      "receipt": "evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json",
+      "previous": "evidence/P12/scenarios/P12-T030/nine-resilience/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P12/scenarios/P12-T030/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5"
+        },
+        {
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P12/scenarios/P12-T030/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P12/scenarios/P12-T030/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        }
+      ],
+      "sha256": "b7adb3c6f4d31bb0c052e8c7e849a360a1a29e98037295db973a0878383fb349"
+    },
+    {
+      "receipt": "evidence/P13/P13-T012/manifest.json",
+      "previous": "evidence/P13/P13-T012/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/http.go",
+          "snapshot": "evidence/P13/P13-T012/inputs/internal/metadata/http.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P13/P13-T012/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        }
+      ],
+      "sha256": "c28c116c42cb6bb4a14fae95695fe036d9ba7de36be28e716f455979a2e1ea86"
+    },
+    {
+      "receipt": "evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json",
+      "previous": "evidence/P14/scenarios/P14-T019/nine-resilience/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P14/scenarios/P14-T019/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5"
+        },
+        {
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P14/scenarios/P14-T019/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "internal/edge/heavy.go",
+          "snapshot": "evidence/P14/scenarios/P14-T019/nine-resilience/inputs/internal/edge/heavy.go.snapshot",
+          "commit": "4a13e28796a2c6e265e8bdddabd3678b73d52f6e"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P14/scenarios/P14-T019/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        }
+      ],
+      "sha256": "2f3a3d1b3a9e55d4674dbbfeb7472c4ba4400f879085ba5fcbc551f160d23d92"
+    },
+    {
+      "receipt": "evidence/P15/P15-T004/manifest.json",
+      "previous": "evidence/P15/P15-T004/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P15/P15-T004/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P15/P15-T004/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "d3a752bd6b0c44d9116abccacb456668f0d1d300"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P15/P15-T004/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "c30b6c1b030b9bd68dc1d151a27f1c1ba817b9b1"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P15/P15-T004/inputs/internal/edge/areas.go.snapshot",
+          "commit": "d3a752bd6b0c44d9116abccacb456668f0d1d300"
+        },
+        {
+          "path": "tests/e2e/maps-live.config.ts",
+          "snapshot": "evidence/P15/P15-T004/inputs/tests/e2e/maps-live.config.ts.snapshot",
+          "commit": "6d0d5fb130a53eb1e74aef1234fcbb77d7a894c4"
+        }
+      ],
+      "sha256": "3659ca672a0a65c9d0a08785bcd23ec7df20bf6aa60474b3098a1fcffe982089"
+    },
+    {
+      "receipt": "evidence/P15/P15-T016/manifest.json",
+      "previous": "evidence/P15/P15-T016/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P15/P15-T016/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        }
+      ],
+      "sha256": "80a8c02f8dbf58dcc7fc8f2550083f768f5bff3eb35329b6a5e574464fd332da"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "e22e5ca02a8823392028f7102f44f9dfa4cddbeea21a870f83775e1d7dd2608e"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "46c0ebcce2e851573f9557933a17f151286d68dc743795713367a2fdd94b89fd"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T015/nine-resilience/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "commit": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5"
+        },
+        {
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        },
+        {
+          "path": "internal/edge/heavy.go",
+          "snapshot": "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/internal/edge/heavy.go.snapshot",
+          "commit": "4a13e28796a2c6e265e8bdddabd3678b73d52f6e"
+        },
+        {
+          "path": "scripts/dev/local_identity_stack.py",
+          "snapshot": "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot",
+          "commit": "f76787058e1494ae8d9b4e1348ec38460da0a4cc"
+        }
+      ],
+      "sha256": "eca736ffb8cf2fed8b659de2c44b7e3fb8d49577b0324cbf0da1573f76bebe98"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T001/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T001/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P15/scenarios/XC-T001/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        }
+      ],
+      "sha256": "84f59af319e123eb2e5ca4f0096c234b70db666ba336f9e6c37470f201f816d2"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "002b6ae067a9545c326e6eb8b921ab9b1d0b81629746eb7705447b1889d7111b"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/metadata/lifecycle.go",
+          "snapshot": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/internal/metadata/lifecycle.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        }
+      ],
+      "sha256": "ee98004fd423e0e369307435cc1e04eca3bd6382c3f26572cf01e9859e242b4f"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.20261126T193553.418638Z.previous.json",
+      "rebound": [
+        {
+          "path": "internal/access/access.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/access/access.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "internal/access/export.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/access/export.go.snapshot",
+          "commit": "6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6"
+        },
+        {
+          "path": "internal/access/mutation.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/access/mutation.go.snapshot",
+          "commit": "cc766568c18b2fecd9b5366cdd5f65241576f332"
+        },
+        {
+          "path": "internal/areas/overlay.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/areas/overlay.go.snapshot",
+          "commit": "c6482dc3e31643a80963aadbe3844a50b2eaf8df"
+        },
+        {
+          "path": "internal/areas/saved_http.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/areas/saved_http.go.snapshot",
+          "commit": "97541c074ae2e269238b5f896f1546aa575a4c26"
+        },
+        {
+          "path": "internal/delivery/delegated_jobs.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/delivery/delegated_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/grants.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/delivery/grants.go.snapshot",
+          "commit": "6737b1789a4cae06c8be94360dfc9aac868429b7"
+        },
+        {
+          "path": "internal/delivery/jobs.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/delivery/jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/delivery/person_jobs.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/delivery/person_jobs.go.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        },
+        {
+          "path": "internal/edge/areas.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/edge/areas.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/edge/routing.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/edge/routing.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_client.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/identity/java_client.go.snapshot",
+          "commit": "4d2e89f17a59973003710afd0fddec1c75068ca8"
+        },
+        {
+          "path": "internal/identity/java_diagnostics.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/identity/java_diagnostics.go.snapshot",
+          "commit": "380cc2bf35cd30703fca749f3b299b61ee7bad5e"
+        },
+        {
+          "path": "internal/identity/java_relay.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/identity/java_relay.go.snapshot",
+          "commit": "0a1eaefe8f8ec5b791b94956b60fee3ecfc1fb0b"
+        },
+        {
+          "path": "internal/identity/java_test.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/identity/java_test.go.snapshot",
+          "commit": "256b996f5eb3db964e9281076ae084adb7335858"
+        },
+        {
+          "path": "internal/roads/metadata.go",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/internal/roads/metadata.go.snapshot",
+          "commit": "cda1a8010384b97ada1d385a34e37b7ec709b268"
+        },
+        {
+          "path": "scripts/e2e/maps_session.py",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/scripts/e2e/maps_session.py.snapshot",
+          "commit": "1459616ddbe4fba10028b8b3172ba551ca9e92df"
+        },
+        {
+          "path": "tests/e2e/maps-live/p05-authorization.spec.ts",
+          "snapshot": "evidence/P15/scenarios/XC-T021/pr-22-review/inputs/tests/e2e/maps-live/p05-authorization.spec.ts.snapshot",
+          "commit": "6fff9516be139fd17699e2f8b3aab12900ffbda9"
+        }
+      ],
+      "sha256": "a70a65016f9846c073d264ee10af08760756ecd604982890a3951f4dc520a68d"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P12/P12-T002/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P12/P12-T003/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P12/P12-T004/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P13/P13-T015/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T022/manifest.json",
+      "error": "no commit on HEAD holds apps/web/src/map/SavedRoutePanel.tsx with the recorded digest"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T027.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T028.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P06-T029.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    },
+    {
+      "receipt": "execution/maps-priority/pr-5-followup/P11-T007.json",
+      "error": "no commit on HEAD holds apps/web/src/areas/useSavedAreas.tsx with the recorded digest"
+    }
+  ]
+}

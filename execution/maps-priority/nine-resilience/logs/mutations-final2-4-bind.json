@@ -1,0 +1,38 @@
+[
+  {
+    "mutation": "bind-shares-folder-snapshots",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-shares-folder-snapshots.log",
+    "restored_sha256": "7fc50675b63ea83e66c54669240548b7b216895422137b9b9a9c8e264baad477"
+  },
+  {
+    "mutation": "bind-hides-merge-versions",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-hides-merge-versions.log",
+    "restored_sha256": "7fc50675b63ea83e66c54669240548b7b216895422137b9b9a9c8e264baad477"
+  },
+  {
+    "mutation": "bind-skips-audit",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-skips-audit.log",
+    "restored_sha256": "7fc50675b63ea83e66c54669240548b7b216895422137b9b9a9c8e264baad477"
+  },
+  {
+    "mutation": "bind-accepts-uncommitted-bytes",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-accepts-uncommitted-bytes.log",
+    "restored_sha256": "7fc50675b63ea83e66c54669240548b7b216895422137b9b9a9c8e264baad477"
+  }
+]

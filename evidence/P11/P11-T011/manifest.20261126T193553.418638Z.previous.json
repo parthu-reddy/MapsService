@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "P11-T011",
+  "status": "passed",
+  "scope": "Owned Java, Go, PostgreSQL, native routing and Chromium fixture. Real area, saved route and road note paths with owner, viewer, separate editor, anonymous and revoked sessions.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original XC-T001|original P11-T011"
+  ],
+  "started_at_utc": "2026-11-15T02:46:25.467000+00:00",
+  "finished_at_utc": "2026-11-15T02:47:05.823000+00:00",
+  "inputs_sha256": {
+    "tests/e2e/maps-live/private-search.spec.ts": "4500fb2146a9bda22de92c1ebc3217d3542382adb03cbc7f4ee22185cfabc552",
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P11/P11-T011/search-authz-matrix.json",
+      "sha256": "d8fdae3137db10ea7edf6fe2f2d5b1b61240f0d59e3ec2c4a4b92b4a58199bf5"
+    }
+  ],
+  "limitations": [
+    "Local owned synthetic sources and desktop Chromium. Broader deployment and physical device gates remain independent."
+  ]
+}

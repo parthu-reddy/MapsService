@@ -1,0 +1,201 @@
+package publicmaps
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestPublicSnapshotGuards(t *testing.T) {
+	dir := t.TempDir()
+	dir, _ = filepath.EvalSymlinks(dir)
+	archive := append([]byte("PMTiles\x03"), make([]byte, 119)...)
+	layers := map[string]any{}
+	vectorLayers := []map[string]any{}
+	for _, name := range []string{"land", "water", "roads", "buildings", "boundaries", "labels", "pois"} {
+		layers[name] = map[string]any{}
+		vectorLayers = append(vectorLayers, map[string]any{"id": name, "fields": map[string]string{"feature_ref": "String"}, "minzoom": 0, "maxzoom": 14})
+	}
+	schema, _ := json.Marshal(map[string]any{"common_required": map[string]string{"feature_ref": "string"}, "layers": layers})
+	tile := bytes.Join([][]byte{roadLayer, poiLayer, waterLayer}, nil)
+	for n, b := range map[string][]byte{"basemap.pmtiles": archive, "schema.json": schema} {
+		if err := os.WriteFile(filepath.Join(dir, n), b, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tj, _ := json.Marshal(map[string]any{"minzoom": 0, "maxzoom": 14, "bounds": []float64{0, 0, 1, 1}, "vector_layers": vectorLayers})
+	m := Manifest{Version: 1, Synthetic: true, ArchiveSHA256: hash(archive), MBTilesSHA256: hash(nil), SchemaSHA256: hash(schema), TileJSON: tj, Tiles: []Tile{{0, 0, 0, hash(tile)}}}
+	raw, _ := json.Marshal(m)
+	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/basemap/0/0/0" || r.Header.Get("Accept-Encoding") != "identity" {
+			t.Error("unexpected upstream request")
+		}
+		_, _ = w.Write(tile)
+	}))
+	defer up.Close()
+	c := Config{Directory: dir, PublicURL: "https://maps.example/maps/", MartinURL: up.URL}
+	h, err := New(context.Background(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	url := "/maps/public/" + h.Revision() + "/"
+	t.Run("ImmutableSnapshotAndCorruptCandidate", func(t *testing.T) {
+		if err := os.WriteFile(filepath.Join(dir, "basemap.pmtiles"), []byte("corrupt"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := New(context.Background(), c); err == nil {
+			t.Fatal("corrupt candidate accepted")
+		}
+		r := httptest.NewRecorder()
+		h.ServeHTTP(r, httptest.NewRequest("GET", url+"basemap.pmtiles", nil))
+		if !bytes.Equal(r.Body.Bytes(), archive) {
+			t.Fatal("served bytes mutated")
+		}
+	})
+	t.Run("StrictAddressesAndPrivateCatalogue", func(t *testing.T) {
+		for _, path := range []string{"/catalog", "/maps/public/catalog", url + "../catalog", url + "tiles/15/0/0.mvt", url + "tiles/1/2/0.mvt", url + "tiles/1/01/0.mvt", url + "tiles/1/0/0.mvt?source=private", url + "%73chema.json"} {
+			r := httptest.NewRecorder()
+			h.ServeHTTP(r, httptest.NewRequest("GET", path, nil))
+			if r.Code != 404 || r.Header().Get("Access-Control-Allow-Origin") != "" {
+				t.Fatalf("unsafe route %s: %d", path, r.Code)
+			}
+		}
+	})
+	t.Run("EncodingAndConditionalIdentity", func(t *testing.T) {
+		for _, row := range []struct {
+			encoding string
+			status   int
+			gzip     bool
+		}{{"gzip", 200, true}, {"gzip;q=0", 200, false}, {"gzip;q=0, identity;q=0", 406, false}, {"br", 200, false}, {"*;q=0", 406, false}, {"gzip;q=1.5, identity;q=0", 406, false}} {
+			r := httptest.NewRequest("GET", url+"tiles/0/0/0.mvt", nil)
+			r.Header.Set("Accept-Encoding", row.encoding)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != row.status || (w.Header().Get("Content-Encoding") == "gzip") != row.gzip {
+				t.Fatalf("encoding %q: %d %v", row.encoding, w.Code, w.Header())
+			}
+		}
+		r := httptest.NewRequest("GET", url+"schema.json", nil)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		etag := w.Header().Get("ETag")
+		r.Header.Set("If-None-Match", `"other", W/`+etag)
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 304 || w.Body.Len() != 0 {
+			t.Fatal("conditional response")
+		}
+	})
+	t.Run("FilteredTileTransport", func(t *testing.T) {
+		type result struct {
+			status                          int
+			key, etag, encoding, vary, cors string
+			body                            []byte
+		}
+		request := func(method, query, encoding, validator, preflight string) result {
+			r := httptest.NewRequest(method, url+"filtered/0/0/0.mvt?"+query, nil)
+			r.Header.Set("Origin", "https://public.example")
+			r.Header.Set("Accept-Encoding", encoding)
+			r.Header.Set("If-None-Match", validator)
+			r.Header.Set("Access-Control-Request-Method", "GET")
+			r.Header.Set("Access-Control-Request-Headers", preflight)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			head := w.Header()
+			if head.Get("Access-Control-Allow-Credentials") != "" {
+				t.Error("public tile allowed credentialed CORS")
+			}
+			return result{w.Code, head.Get("X-Maps-Cache-Key"), head.Get("ETag"), head.Get("Content-Encoding"), head.Get("Vary"), head.Get("Access-Control-Allow-Origin"), w.Body.Bytes()}
+		}
+		a, b := make(chan result, 1), make(chan result, 1)
+		go func() { a <- request("GET", "layers=roads,pois", "", "", "") }()
+		go func() { b <- request("GET", "layer=pois&layers=roads", "", "", "") }()
+		first, second := <-a, <-b
+		if first.status != 200 || second.status != 200 || first.key == "" || first.key != second.key || first.etag != second.etag ||
+			!bytes.Equal(first.body, bytes.Join([][]byte{roadLayer, poiLayer}, nil)) || !bytes.Equal(first.body, second.body) || first.vary != "Accept-Encoding" || first.cors != "*" {
+			t.Fatal("equivalent filters changed content or cache identity", first, second)
+		}
+		for _, query := range []string{"layers=water", "layers=water,land"} {
+			other := request("GET", query, "", first.etag, "")
+			if other.status != 200 || other.key == first.key || other.etag == first.etag || !bytes.Equal(other.body, waterLayer) {
+				t.Fatal("distinct filter collided", other)
+			}
+			first.key, first.etag = other.key, other.etag
+		}
+		zipped := request("GET", "layers=water,land", "gzip", first.etag, "")
+		cached := request("HEAD", "layers=land,water", "gzip", zipped.etag, "")
+		unsupported := request("GET", "layers=water,land", "gzip;q=0,identity;q=0", first.etag, "")
+		allowed := request("OPTIONS", "layers=roads", "", "", "If-None-Match")
+		denied := request("OPTIONS", "layers=roads", "", "", "Authorization")
+		if zipped.status != 200 || zipped.etag == first.etag || zipped.encoding != "gzip" || cached.status != 304 ||
+			cached.vary != "Accept-Encoding" || cached.cors != "*" || len(cached.body) != 0 || unsupported.status != 406 ||
+			allowed.status != 204 || allowed.cors != "*" || denied.status != 403 {
+			t.Fatal("filtered HTTP transport changed", zipped, cached, unsupported, allowed, denied)
+		}
+	})
+	t.Run("RangeAndCredentiallessCORS", func(t *testing.T) {
+		for _, bad := range []string{"bytes=1-2,4-5", "bytes=999-", "garbage", "bytes=-0", "bytes=9-2", "bytes=999999999999999999999-", "bytes=0-999999999999999999999"} {
+			r := httptest.NewRequest("GET", url+"basemap.pmtiles", nil)
+			r.Header.Set("Range", bad)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != 416 || w.Header().Get("Content-Range") != "bytes */127" {
+				t.Fatalf("bad range %q: %d", bad, w.Code)
+			}
+		}
+		r := httptest.NewRequest("OPTIONS", url+"basemap.pmtiles", nil)
+		r.Header.Set("Origin", "https://second.example")
+		r.Header.Set("Access-Control-Request-Method", "GET")
+		r.Header.Set("Access-Control-Request-Headers", "range,if-range")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 204 || w.Header().Get("Access-Control-Allow-Origin") != "*" || w.Header().Get("Access-Control-Allow-Credentials") != "" {
+			t.Fatal("public CORS")
+		}
+		r.Header.Set("Access-Control-Request-Headers", "authorization")
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 403 {
+			t.Fatal("unexpected credential preflight")
+		}
+	})
+	t.Run("UpstreamRedirectDenied", func(t *testing.T) {
+		redir := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "http://private.invalid", 302) }))
+		defer redir.Close()
+		h.client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		h.martin = redir.URL
+		if _, err := h.fetch(context.Background(), "/x"); err == nil {
+			t.Fatal("redirect accepted")
+		}
+	})
+}
+
+// Requests carry no private cookies, credentials, forwarded host, or query to Martin.
+func TestPublicLiveBoundary(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.String() != "/public_fixture/0/0/0?revision=2" || r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+			t.Error("unsafe upstream authority")
+		}
+		_, _ = io.Copy(w, strings.NewReader("mvt"))
+	}))
+	defer up.Close()
+	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client()}
+	r := httptest.NewRequest("GET", "/public/live/fixtures/2/0/0/0.mvt", nil)
+	r.Header.Set("Cookie", "private=secret")
+	r.Header.Set("Authorization", "Bearer secret")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 200 || w.Body.String() != "mvt" || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatal("live response")
+	}
+}

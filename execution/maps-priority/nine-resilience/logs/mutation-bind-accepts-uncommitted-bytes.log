@@ -5,7 +5,7 @@
   "refused": [
     {
       "receipt": "evidence/X/manifest.json",
-      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+      "error": "src/a.go at bd736c3c615ae68419b514d85e5c9d489f9bce57 changed while reading"
     }
   ]
 }
@@ -16,11 +16,22 @@
   "refused": [
     {
       "receipt": "evidence/Y/manifest.json",
-      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+      "error": "src/a.go at bd736c3c615ae68419b514d85e5c9d489f9bce57 changed while reading"
     },
     {
       "receipt": "evidence/X/manifest.json",
-      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+      "error": "src/a.go at bd736c3c615ae68419b514d85e5c9d489f9bce57 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/M/manifest.json",
+      "error": "src/c.go at a59a2d5ce025fb8f35b1adee6d761d36c0be7919 changed while reading"
     }
   ]
 }
@@ -31,7 +42,7 @@
   "refused": [
     {
       "receipt": "evidence/X/manifest.json",
-      "error": "src/b.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+      "error": "src/b.go at da2899349fee83686d22d9c1beae124d2b04d7e1 changed while reading"
     }
   ]
 }
@@ -42,7 +53,7 @@
   "refused": [
     {
       "receipt": "evidence/X/manifest.json",
-      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+      "error": "src/a.go at da2899349fee83686d22d9c1beae124d2b04d7e1 changed while reading"
     }
   ]
 }
@@ -53,7 +64,22 @@
   "refused": [
     {
       "receipt": "evidence/X/manifest.json",
-      "error": "src/a.go at f8105da7142df0369a9addc12cfe25ba8d2c918d changed while reading"
+      "error": "src/a.go at da2899349fee83686d22d9c1beae124d2b04d7e1 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/S/A.json",
+      "error": "src/a.go at 9b536aa3765fda6aa244769e816e5ad07151ebc5 changed while reading"
+    },
+    {
+      "receipt": "evidence/S/B.json",
+      "error": "src/a.go at 9b536aa3765fda6aa244769e816e5ad07151ebc5 changed while reading"
     }
   ]
 }
@@ -64,16 +90,16 @@
   "refused": [
     {
       "receipt": "evidence/Y/manifest.json",
-      "error": "src/a.go at c15db92c89e533c1e73b77ef6a4f3ff437dd8679 changed while reading"
+      "error": "src/a.go at 9b536aa3765fda6aa244769e816e5ad07151ebc5 changed while reading"
     }
   ]
 }
-.FFF.
+.FFFFF.
 ======================================================================
 FAIL: test_each_receipt_is_decided_on_its_own (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_each_receipt_is_decided_on_its_own)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 107, in test_each_receipt_is_decided_on_its_own
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 107, in test_each_receipt_is_decided_on_its_own
     self.assertEqual(bind.audit_manifest(bind.Files(self.root), json.loads((self.root / 'evidence/X/manifest.json').read_text())), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['Digest mismatch: src/a.go', 'Digest mismatch: src/b.go'] != []
@@ -86,10 +112,19 @@ First extra element 0:
 + []
 
 ======================================================================
+FAIL: test_finds_a_version_first_written_by_a_merge (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_finds_a_version_first_written_by_a_merge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 140, in test_finds_a_version_first_written_by_a_merge
+    self.assertEqual(self.run_tool('M'), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
 FAIL: test_path_limits_the_rebinding_and_a_partial_rebind_is_refused (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_path_limits_the_rebinding_and_a_partial_rebind_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 120, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 120, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
     self.assertEqual(self.run_tool('X', paths=['src/a.go', 'src/b.go']), 0)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 1 != 0
@@ -98,12 +133,21 @@ AssertionError: 1 != 0
 FAIL: test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 73, in test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 73, in test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit
     self.assertEqual(self.run_tool('X'), 0)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 1 != 0
 
+======================================================================
+FAIL: test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes)
 ----------------------------------------------------------------------
-Ran 5 tests in 1.611s
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 157, in test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes
+    self.assertEqual(bind.main(argv, root=self.root), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
 
-FAILED (failures=3)
+----------------------------------------------------------------------
+Ran 7 tests in 2.593s
+
+FAILED (failures=5)

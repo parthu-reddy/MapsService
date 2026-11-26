@@ -10,13 +10,13 @@
   "started_at_utc": "2026-11-15T02:43:33.732507+00:00",
   "finished_at_utc": "2026-11-15T02:44:27.315837+00:00",
   "inputs_sha256": {
-    "scripts/implementation/probe_delivery.py": "1946794bd272a3a8615bcef57c047ba03d0d31a75e1e55f5b369f92b53b54fb6",
+    "evidence/P05/scenarios/P05-T016/inputs/scripts/implementation/probe_delivery.py.snapshot": "1946794bd272a3a8615bcef57c047ba03d0d31a75e1e55f5b369f92b53b54fb6",
     "scripts/implementation/identity_fixture.py": "186e377c3c30b606030251a5f56fa630f24a563a80dcfa787c93bb774ab8298c",
-    "internal/identity/delivery_integration_test.go": "9c17ace1055dde7dab738256edd932cd247206f141b7e07b11dec160a5010955",
-    "internal/delivery/handler.go": "96b621249268cec686691d1db1e5108890929ff43d1a5e597e63fa69ee466564",
-    "internal/access/page.go": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
-    "internal/access/access.go": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
-    "config/contracts/delivery.v1.json": "2ba92cab54242d44c46a0c80f6179586ccb48967e02ae9fb1c8daea789c81d95"
+    "evidence/P05/scenarios/P05-T016/inputs/internal/identity/delivery_integration_test.go.snapshot": "9c17ace1055dde7dab738256edd932cd247206f141b7e07b11dec160a5010955",
+    "evidence/P05/scenarios/P05-T016/inputs/internal/delivery/handler.go.snapshot": "96b621249268cec686691d1db1e5108890929ff43d1a5e597e63fa69ee466564",
+    "evidence/P05/scenarios/P05-T016/inputs/internal/access/page.go.snapshot": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "evidence/P05/scenarios/P05-T016/inputs/internal/access/access.go.snapshot": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "evidence/P05/scenarios/P05-T016/inputs/config/contracts/delivery.v1.json.snapshot": "2ba92cab54242d44c46a0c80f6179586ccb48967e02ae9fb1c8daea789c81d95"
   },
   "artifacts": [
     {
@@ -25,6 +25,12 @@
     }
   ],
   "limitations": [
-    "Original shared authorization fixture only. Java ordinary OTP publication and the Maps product public publication flow are outside this evidence."
+    "Original shared authorization fixture only. Java ordinary OTP publication and the Maps product public publication flow are outside this evidence.",
+    "Input scripts/implementation/probe_delivery.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/scripts/implementation/probe_delivery.py.snapshot, found in git history at d3a752bd6b0c44d9116abccacb456668f0d1d300 (the newest commit on HEAD whose scripts/implementation/probe_delivery.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/delivery_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/internal/identity/delivery_integration_test.go.snapshot, found in git history at d3a752bd6b0c44d9116abccacb456668f0d1d300 (the newest commit on HEAD whose internal/identity/delivery_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/delivery/handler.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/internal/delivery/handler.go.snapshot, found in git history at d3a752bd6b0c44d9116abccacb456668f0d1d300 (the newest commit on HEAD whose internal/delivery/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/page.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/internal/access/page.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/access/page.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/internal/access/access.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/contracts/delivery.v1.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P05/scenarios/P05-T016/inputs/config/contracts/delivery.v1.json.snapshot, found in git history at 6f0aaa2bf2d79b561dc5199d05a851acaf5db2f6 (the newest commit on HEAD whose config/contracts/delivery.v1.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

@@ -40,8 +40,8 @@ class BindReceiptInputs(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def git(self, *args):
-        return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True, text=True).stdout
+    def git(self, *args, check=True):
+        return subprocess.run(['git', *args], cwd=self.root, check=check, capture_output=True, text=True).stdout
 
     def head(self):
         return self.git('rev-parse', 'HEAD').strip()
@@ -120,6 +120,48 @@ class BindReceiptInputs(unittest.TestCase):
         self.assertEqual(self.run_tool('X', paths=['src/a.go', 'src/b.go']), 0)
         rebound = json.loads((self.root / 'evidence/X/manifest.json').read_text())
         self.assertEqual(list(rebound['inputs_sha256']), ['evidence/X/inputs/src/a.go.snapshot', 'evidence/X/inputs/src/b.go.snapshot', 'src/c.go'])
+
+    def test_finds_a_version_first_written_by_a_merge(self):
+        # A conflict resolution writes bytes no parent has; git log hides merge diffs by default.
+        base = self.head()
+        self.git('checkout', '-q', '-b', 'side')
+        self.commit({'src/c.go': b'side\n'})
+        self.git('checkout', '-q', '-')
+        self.commit({'src/c.go': b'main\n'})
+        self.git('merge', '-q', '--no-commit', 'side', check=False)
+        resolved = b'resolved by the merge\n'
+        (self.root / 'src/c.go').write_bytes(resolved)
+        self.git('add', 'src/c.go')
+        self.git('commit', '-q', '-m', 'merge')
+        merge = self.head()
+        self.commit({'src/c.go': b'later\n'})
+        self.receipt('M', {'src/c.go': sha(resolved)})
+        self.assertNotEqual(base, merge)
+        self.assertEqual(self.run_tool('M'), 0)
+        rebound = json.loads((self.root / 'evidence/M/manifest.json').read_text())
+        self.assertEqual((self.root / 'evidence/M/inputs/src/c.go.snapshot').read_bytes(), resolved)
+        self.assertIn(merge, rebound['limitations'][-1])
+        self.assertEqual(bind.audit_manifest(bind.Files(self.root), rebound), [])
+
+    def test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes(self):
+        shared = self.root / 'evidence/S'
+        shared.mkdir(parents=True)
+        (shared / 'obs.json').write_text('{}\n')
+        made = {}
+        for name, digest in (('A', sha(self.a1)), ('B', sha(b'package src // a later\n'))):
+            manifest = dict(self.manifest, id=name + '-T001', inputs_sha256={'src/a.go': digest},
+                            artifacts=[{'path': 'evidence/S/obs.json', 'sha256': sha(b'{}\n')}])
+            (shared / f'{name}.json').write_text(json.dumps(manifest, indent=2) + '\n')
+            made[name] = manifest
+        argv = ['--receipt', 'evidence/S/A.json', '--receipt', 'evidence/S/B.json', '--reason', 'fixture change']
+        self.assertEqual(bind.main(argv, root=self.root), 0)
+        self.assertEqual((shared / 'A.inputs/src/a.go.snapshot').read_bytes(), self.a1)
+        self.assertEqual((shared / 'B.inputs/src/a.go.snapshot').read_bytes(), b'package src // a later\n')
+        for name in ('A', 'B'):
+            previous = list(shared.glob(f'{name}.*.previous.json'))
+            self.assertEqual(len(previous), 1)
+            self.assertEqual(json.loads(previous[0].read_text()), made[name])
+            self.assertEqual(bind.audit_manifest(bind.Files(self.root), json.loads((shared / f'{name}.json').read_text())), [])
 
 
 if __name__ == '__main__':

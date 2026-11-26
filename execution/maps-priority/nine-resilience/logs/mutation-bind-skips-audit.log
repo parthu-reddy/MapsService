@@ -3,20 +3,20 @@
   "changed": [
     {
       "receipt": "evidence/X/manifest.json",
-      "previous": "evidence/X/manifest.20261126T193148.868130Z.previous.json",
+      "previous": "evidence/X/manifest.20261126T194245.611648Z.previous.json",
       "rebound": [
         {
           "path": "src/a.go",
           "snapshot": "evidence/X/inputs/src/a.go.snapshot",
-          "commit": "ae68c65e7ff91094754cd376dfea3b5f0a2a4211"
+          "commit": "838be6c3881a7439f7e90ffe901fcba946ecf39e"
         },
         {
           "path": "src/b.go",
           "snapshot": "evidence/X/inputs/src/b.go.snapshot",
-          "commit": "03516f150302d0ed7db4c086677375f2f02365e0"
+          "commit": "fc9de12a3b5e3f6a6862612585e47ebe193a48b7"
         }
       ],
-      "sha256": "e585ebda9b8aa3929f3a2052ea26a182ef147961332675ae55cddfb3efdd09d2"
+      "sha256": "ad02b5ba3c83e20cc4108608bac2def16aceb808ca93049cd8e0019bc88ce3f3"
     }
   ],
   "unchanged": [],
@@ -27,20 +27,20 @@
   "changed": [
     {
       "receipt": "evidence/X/manifest.json",
-      "previous": "evidence/X/manifest.20261126T193149.229108Z.previous.json",
+      "previous": "evidence/X/manifest.20261126T194245.973910Z.previous.json",
       "rebound": [
         {
           "path": "src/a.go",
           "snapshot": "evidence/X/inputs/src/a.go.snapshot",
-          "commit": "0a48aa03dcf4d842ff085913d32621b72ccbdfb6"
+          "commit": "838be6c3881a7439f7e90ffe901fcba946ecf39e"
         },
         {
           "path": "src/b.go",
           "snapshot": "evidence/X/inputs/src/b.go.snapshot",
-          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+          "commit": "fc9de12a3b5e3f6a6862612585e47ebe193a48b7"
         }
       ],
-      "sha256": "18c92d70dd0aefaf17611076f2b6c4b5638475bd78d58247a7094cabda53319f"
+      "sha256": "ad02b5ba3c83e20cc4108608bac2def16aceb808ca93049cd8e0019bc88ce3f3"
     }
   ],
   "unchanged": [],
@@ -55,16 +55,16 @@
   "operation": "bind_receipt_inputs",
   "changed": [
     {
-      "receipt": "evidence/X/manifest.json",
-      "previous": "evidence/X/manifest.20261126T193149.613357Z.previous.json",
+      "receipt": "evidence/M/manifest.json",
+      "previous": "evidence/M/manifest.20261126T194246.625169Z.previous.json",
       "rebound": [
         {
-          "path": "src/b.go",
-          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
-          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+          "path": "src/c.go",
+          "snapshot": "evidence/M/inputs/src/c.go.snapshot",
+          "commit": "7ee83ef05fa3583ccf1ba2f6e72899a857776119"
         }
       ],
-      "sha256": "303037618270d129d836702eb06f73a3eaa29414bf8387d8fab48d39c9f9bbd1"
+      "sha256": "1762ea6e5a107a0220547221e57324604be43f891e61e42bc14f6c820a26eab8"
     }
   ],
   "unchanged": [],
@@ -75,20 +75,39 @@
   "changed": [
     {
       "receipt": "evidence/X/manifest.json",
-      "previous": "evidence/X/manifest.20261126T193149.900348Z.previous.json",
+      "previous": "evidence/X/manifest.20261126T194246.905629Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "eef252d2321178353f74fb0cb5632a6af1071cd8"
+        }
+      ],
+      "sha256": "fda813d8ca9a0856cfa1b05bfce299b3a6a53e7458ee009a098df406a5c395d1"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T194247.214917Z.previous.json",
       "rebound": [
         {
           "path": "src/a.go",
           "snapshot": "evidence/X/inputs/src/a.go.snapshot",
-          "commit": "0a48aa03dcf4d842ff085913d32621b72ccbdfb6"
+          "commit": "f0ed3e541e7097ec02ff1779743cc17c407b380a"
         },
         {
           "path": "src/b.go",
           "snapshot": "evidence/X/inputs/src/b.go.snapshot",
-          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+          "commit": "75be7bd0ad7c9daf9aa5ae4d59077aa9db9cac58"
         }
       ],
-      "sha256": "18c92d70dd0aefaf17611076f2b6c4b5638475bd78d58247a7094cabda53319f"
+      "sha256": "3e1bea59bc8ce2611f191196858a1c37f7035af50e4a1e7f1c58b96f5a9109a5"
     }
   ],
   "unchanged": [],
@@ -104,6 +123,37 @@
 }
 {
   "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/S/A.json",
+      "previous": "evidence/S/A.20261126T194247.596551Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/S/A.inputs/src/a.go.snapshot",
+          "commit": "f0ed3e541e7097ec02ff1779743cc17c407b380a"
+        }
+      ],
+      "sha256": "4cb96ac686e99f27692efc294218194e6a3bcddc27c6e97e8e62904924771abc"
+    },
+    {
+      "receipt": "evidence/S/B.json",
+      "previous": "evidence/S/B.20261126T194247.596551Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/S/B.inputs/src/a.go.snapshot",
+          "commit": "75be7bd0ad7c9daf9aa5ae4d59077aa9db9cac58"
+        }
+      ],
+      "sha256": "43851993ce5eeec21233879936f25d0d20eeee3b22a2f27d297f55d88e975f6f"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
   "changed": [],
   "unchanged": [],
   "refused": [
@@ -113,12 +163,12 @@
     }
   ]
 }
-F.F..
+F..F...
 ======================================================================
 FAIL: test_a_failed_audit_removes_the_snapshots_it_created (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_a_failed_audit_removes_the_snapshots_it_created)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 111, in test_a_failed_audit_removes_the_snapshots_it_created
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 111, in test_a_failed_audit_removes_the_snapshots_it_created
     self.assertEqual(self.run_tool('X'), 1)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 0 != 1
@@ -127,12 +177,12 @@ AssertionError: 0 != 1
 FAIL: test_path_limits_the_rebinding_and_a_partial_rebind_is_refused (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_path_limits_the_rebinding_and_a_partial_rebind_is_refused)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 117, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 117, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
     self.assertEqual(self.run_tool('X', paths=['src/b.go']), 1)
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 0 != 1
 
 ----------------------------------------------------------------------
-Ran 5 tests in 1.692s
+Ran 7 tests in 2.563s
 
 FAILED (failures=2)

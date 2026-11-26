@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "P15-T004",
+  "status": "passed",
+  "scope": "Actual Chromium, current Java Identity and Gateway, and Go Maps edge in a disposable HTTPS stack. Verified host cookie, browser CORS and CSRF, fixed-session refusal, real logout replay and exact persisted effects.",
+  "command": [
+    "python3",
+    "scripts/e2e/maps_session.py",
+    "--origin",
+    "https://maps-review.test",
+    "--live-stack",
+    "--project",
+    "chromium-desktop",
+    "--grep",
+    "original P15-T004|original P15-T016"
+  ],
+  "started_at_utc": "2026-11-15T02:49:38.055000+00:00",
+  "finished_at_utc": "2026-11-15T02:49:52.532000+00:00",
+  "inputs_sha256": {
+    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "tests/e2e/independent-vite.config.ts": "496c6f540695ec00d57a6b6ff0a80140155a708360b7a7ca9b9545e674aeac9f",
+    "internal/identity/java_relay.go": "9146fdd7cb86692d4e775350ff20e7275dc1dfd221cc3c65716583780a1f8ab4",
+    "internal/identity/java_client.go": "e088c9b67c10f48d387f4d6ffc8f1c60d7cbeddd5409c4ed1ef29799450b7fac",
+    "internal/edge/areas.go": "54c0f29515c0f2f9d618291514895902ea7d1aa567fa0724955f299ca94f8013",
+    "tests/e2e/maps-live/session-security.spec.ts": "f1f0e7876c6e188deff1cbb252c8345203b675bb5b87649c4bd562ce4450af2c",
+    "tests/e2e/maps-live/fixtures.ts": "87bcb1f1a4eb9543224337c926785a2a4b5913e90850abbbda5fe168514b3a2a",
+    "tests/e2e/maps-live.config.ts": "3aa482795c82f2dddd7e663829549dded1d39f2c3883a46697484e5209f8e16b",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "examples/public-map-client/main.ts": "611a5a632a3a1f4403091b6d86ffdb08c150a300b32c94071be383cdf1788a9f",
+    "tests/fixtures/local-stack/private-overlay-procedures.json": "5d7c883e40c8a1198fb95aa0b8a5ef99fe0f377e390f84cc2be4526eff1e8b58"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T004/browser-session-security.json",
+      "sha256": "da00ab94983354ba68be2f6862e8d058abbe1e37715ef5d964b1ef8221abed3b"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic local stack and pinned desktop Chromium. Independent device, operator and production gates remain."
+  ]
+}

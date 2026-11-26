@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scope": "Shared spatial representation boundary; explicit owning domain adapter required before exposure",
+  "page_limit_inclusive": [
+    1,
+    50
+  ],
+  "search_query_utf8_bytes_inclusive": [
+    0,
+    128
+  ],
+  "max_summary_bytes": 16384,
+  "max_response_bytes": 1048576,
+  "max_search_batches": 100,
+  "cursor_ttl_seconds": 300,
+  "tile_zoom_inclusive": [
+    0,
+    22
+  ],
+  "machine_scope": [
+    "jobs:execute"
+  ],
+  "machine_client_requests_per_minute_inclusive": [
+    1,
+    600
+  ],
+  "machine_secret_random_bytes": 32,
+  "request_timeout_seconds": 8,
+  "protected_cache_control": "private, no-store",
+  "response_authorization": "Current actor/resource and grant validation plus buffered projection serialized with revocation, before protected bytes are emitted",
+  "history": "Explicit owner/read grant; current public visibility never grants history",
+  "job_result": "Current creator session + export grant + exact current resource epoch",
+  "java_person_jobs": {
+    "mode": "explicit-current-person-only",
+    "retention_seconds": 900,
+    "stored_expiry_is_authority": false,
+    "execute": "POST /api/v1/resource-jobs/{uuid}/execute; empty body; current Java decision, exact Origin/CSRF, creator issuer/subject and current export grant",
+    "list": "GET /api/v1/resource-jobs; at most 50 currently visible unexpired job summaries for the active creator, ordered by resource and job ID; no query parameters or total count",
+    "download": "GET /api/v1/resource-jobs/{uuid}/download; current creator and export grant; exact current resource epoch",
+    "machine_execution": "unavailable; current-person handler independently refuses historical machine path"
+  }
+}

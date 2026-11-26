@@ -1,0 +1,175 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: evidence/X/obs.json"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T194240.502607Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "a9a219b08306923baa99841b2eb2411cfaf284f3"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "de10a4acbaa3e800ca2e738c04b9894a93268a82"
+        }
+      ],
+      "sha256": "1c189e59dfe4efc12d5fca935d49bcac94f700d9d7ceaeb3156e96d7a4c0efce"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/M/manifest.json",
+      "previous": "evidence/M/manifest.20261126T194241.131801Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/c.go",
+          "snapshot": "evidence/M/inputs/src/c.go.snapshot",
+          "commit": "00305775347eb3346a5119cb39e3f22db243fff1"
+        }
+      ],
+      "sha256": "34fe4e80bd660f04cb7e23e8ab9b10c28bd7adfc8ada2e73a584cd6e3770404e"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: src/a.go"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T194241.497309Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "1a6c6319308394a45846a3f5dde6462c772c4c1c"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "e6f7b94c8ce448a749e1d03fd02271e16d275bd3"
+        }
+      ],
+      "sha256": "4c296da8b19aa387c24c36c550b3ecd30d2cd2d6818d704827935de7a0dd9333"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T194241.860719Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "1a6c6319308394a45846a3f5dde6462c772c4c1c"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "e6f7b94c8ce448a749e1d03fd02271e16d275bd3"
+        }
+      ],
+      "sha256": "4c296da8b19aa387c24c36c550b3ecd30d2cd2d6818d704827935de7a0dd9333"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [
+    "evidence/X/manifest.json"
+  ],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/S/A.json",
+      "previous": "evidence/S/A.20261126T194242.210590Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/S/inputs/src/a.go.snapshot",
+          "commit": "658dc4a7426da53fb0314027971ab04654c5ae7f"
+        }
+      ],
+      "sha256": "0b315e0df39df90a1a033ab962d3d9321d5f0b5263cae0f18bf6fd5b35662f33"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/S/B.json",
+      "error": "evidence/S/inputs/src/a.go.snapshot already holds different bytes"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+.....F.
+======================================================================
+FAIL: test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 157, in test_receipts_sharing_a_folder_keep_their_own_snapshots_and_previous_bytes
+    self.assertEqual(bind.main(argv, root=self.root), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.642s
+
+FAILED (failures=1)

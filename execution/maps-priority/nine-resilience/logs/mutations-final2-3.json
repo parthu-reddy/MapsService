@@ -1,0 +1,11 @@
+[
+  {
+    "mutation": "bind-hides-merge-versions",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-hides-merge-versions.log",
+    "restored_sha256": "e25284f29c16a2fa4f1e2e18e8daecad2511f76bbd004cd9e8389239fbebde00"
+  }
+]

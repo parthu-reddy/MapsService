@@ -17,7 +17,7 @@
     "internal/edge/routing.go": "d4a288bc16c5b5e1ea5918c2b839f335ba6bf942e392665a3fb8eea8433f317b",
     "internal/edge/handler.go": "bfe195e61ee138bc2d1e91fbe64c9369ed5bb5eaa97413971e57bb5a1d8223fe",
     "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
-    "internal/delivery/jobs.go": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/jobs.go.snapshot": "585a9c0bf38900c5d580e64fb4492d84cecb744cc01e5d696c0ab29493e2d272",
     "internal/delivery/grants.go": "cce49aa99e2903b2c1928d43755ba9b0d887a6932c7a0fb899d342fd17a8f675",
     "internal/areas/overlay.go": "6060f5d69b3c617f64cf31c62f95c458db0969e747fd50ce76256713b72dc331",
     "internal/metadata/http.go": "3c1a73d04cb8bee5ec2e7965deafd4c759cd087da19a9de2ef57c8afdacd71b8",
@@ -56,6 +56,7 @@
     "The guard proofs (mutation-*.log) ran on the iteration stack, where the fixed publisher's per-phone OTP counter was cleared between runs (fixture-reset-1.txt); the evidence run used a fresh stack with no reset.",
     "Input internal/identity/java_relay.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
     "Input internal/access/access.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
-    "Input cmd/maps-edge/main.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged."
+    "Input cmd/maps-edge/main.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/delivery/jobs.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/delivery/jobs.go.snapshot, found in git history at 6fff9516be139fd17699e2f8b3aab12900ffbda9 (the newest commit on HEAD whose internal/delivery/jobs.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

@@ -10,9 +10,9 @@
   "started_at_utc": "2026-11-26T13:22:37+00:00",
   "finished_at_utc": "2026-11-26T13:26:46+00:00",
   "inputs_sha256": {
-    "cmd/maps-edge/main.go": "0fbb32f604d9d881f6560f70b0c044b5511c11f1fc02c1f4fc6f2832a5b10df6",
+    "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot": "0fbb32f604d9d881f6560f70b0c044b5511c11f1fc02c1f4fc6f2832a5b10df6",
     "cmd/maps-edge/readiness.go": "ff5e2ece60cb6e72ea01e2081348c416c9c72d6437de43b50e631540be5dc03e",
-    "deploy/compose.production.json": "76d91d616e0e2a93d6e45868ef8bced8f5cde958a46015f64f440284c1e14937",
+    "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/deploy/compose.production.json.snapshot": "76d91d616e0e2a93d6e45868ef8bced8f5cde958a46015f64f440284c1e14937",
     "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
     "execution/maps-priority/nine-resilience/harness/final.py": "362dd84a5e5c01bfa226c9e1e83a29eabd93702feb37efdae64d70c59fa661d0",
     "execution/maps-priority/nine-resilience/harness/nodeloss.py": "125077f3373d37535cb4fc50e0604e6ab4e9cf7d3509f234125ea5752a801312",
@@ -20,10 +20,10 @@
     "execution/maps-priority/nine-resilience/harness/stack.py": "6a3c77e5a83c6fd4b8b96e5c83a815cebbd338844758cb58e7b35719c2d6f016",
     "execution/maps-priority/p15-t005-derivatives/harness/derivatives.py": "c7fc6fdd3418517c85a2255d38489bccbc99f5a3b156b1892dd9e31aa90dd9df",
     "execution/maps-priority/p15-t005-derivatives/harness/stack.py": "74aea70b12658152eac8f791dfd83ae96ec426426b2bbbd36581aa31d85b56bd",
-    "internal/edge/heavy.go": "164ffbf2568483360ddaf08eb95096a901638c726b048b85002507f0d1b74d7d",
+    "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/internal/edge/heavy.go.snapshot": "164ffbf2568483360ddaf08eb95096a901638c726b048b85002507f0d1b74d7d",
     "internal/outbox/worker.go": "fbf483b209154541a08539553001dcf58df5f8437b807087371ce03ea8ab4b85",
     "internal/platform/server/server.go": "c612e33e313d7637bded1db168c0614e0f3b08bc001699eed7fcec3a9ac811ac",
-    "scripts/dev/local_identity_stack.py": "f45f9c6d6edd2ed8f87b5889c8e2022741a82fa6e23856ef905b6169716f5df1"
+    "evidence/P15/scenarios/P15-T015/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot": "f45f9c6d6edd2ed8f87b5889c8e2022741a82fa6e23856ef905b6169716f5df1"
   },
   "artifacts": [
     {
@@ -69,6 +69,10 @@
     "The evidence run (final-<run>/) used the same stack build as two preceding heavy.py iterations (logs/heavy-5.log, a first failure: one 502 UPSTREAM_UNAVAILABLE from SslHandshakeTimeoutException on the 500 ms gateway-to-edge mTLS handshake bound during 16 parallel isochrones at host load ~11.6; logs/heavy-6.log passed); every harness signs in fresh actors and budgets are per-minute windows, and runtime.json pins the images.",
     "Reactor-netty pools gateway connections to the first resolved edge address, so the second replica takes traffic after the first refuses connections (failover, not load balancing); the drills stop or kill the replica that is serving to make both replicas carry load.",
     "The unready replacement is produced by starting the stopped replica with its identity network disconnected; Docker DNS still lists it, and its listener opens only after its first passing readiness check.",
-    "Each edge replica is both API and outbox worker; export jobs execute on the API path (POST /api/v1/resource-jobs/{id}/execute)."
+    "Each edge replica is both API and outbox worker; export jobs execute on the API path (POST /api/v1/resource-jobs/{id}/execute).",
+    "Input cmd/maps-edge/main.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T015/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot, found in git history at bf1b3d37623a44822a8fe9ae9d9d09121089ead5 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input deploy/compose.production.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T015/nine-resilience/inputs/deploy/compose.production.json.snapshot, found in git history at f76787058e1494ae8d9b4e1348ec38460da0a4cc (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/heavy.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T015/nine-resilience/inputs/internal/edge/heavy.go.snapshot, found in git history at 4a13e28796a2c6e265e8bdddabd3678b73d52f6e (the newest commit on HEAD whose internal/edge/heavy.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input scripts/dev/local_identity_stack.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T015/nine-resilience/inputs/scripts/dev/local_identity_stack.py.snapshot, found in git history at f76787058e1494ae8d9b4e1348ec38460da0a4cc (the newest commit on HEAD whose scripts/dev/local_identity_stack.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

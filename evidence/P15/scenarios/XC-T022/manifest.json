@@ -17,7 +17,7 @@
   "started_at_utc": "2026-11-15T14:54:19.530000+00:00",
   "finished_at_utc": "2026-11-15T14:55:22.909000+00:00",
   "inputs_sha256": {
-    "scripts/e2e/maps_session.py": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
+    "evidence/P15/scenarios/XC-T022/inputs/scripts/e2e/maps_session.py.snapshot": "b2de2b57a91fa5486e447854ffbb228201b7fba9f8a75598ef68d9fb68a2e57e",
     "scripts/e2e/observe_valhalla.py": "6fe8bef35065b93efef54a07bc731b1aedbe2afc36d4aaf7ffd2417bdbaa1388",
     "tests/fixtures/local-stack/hostile-content-caddy.conf": "f39709c0390ed18c50dff9a8b63590ca2b4ef21f71d39afda60e40f44c1d40d4",
     "tests/e2e/maps-live/hostile-content.spec.ts": "8b255b93c2a7ac6e5158b2bbed27c9a9321fa10ad9907597b5d2125993cb1a0d",
@@ -25,7 +25,7 @@
     "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
     "apps/web/src/map/PrivateAreas.tsx": "b0b59ad65f99be32751f92d6a6ac35dc4053b7be866db55d57167ec4b27f2aad",
     "apps/web/src/map/PrivateContentSearch.tsx": "9074f9eec93ca4c1549f9becf794df764469c050c597a7508e1d339bb190a546",
-    "apps/web/src/map/SavedRoutePanel.tsx": "520398d08ee455da369e439f78c44c2086cd37bf5a9cb2a11a182cb27d0a8716",
+    "evidence/P15/scenarios/XC-T022/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot": "520398d08ee455da369e439f78c44c2086cd37bf5a9cb2a11a182cb27d0a8716",
     "apps/web/src/areas/ResourceExport.tsx": "bbf58e1425802b13be990e9d019f46ff21d8c0488c6ba0cadf58442903ccf650",
     "examples/public-map-client/main.ts": "611a5a632a3a1f4403091b6d86ffdb08c150a300b32c94071be383cdf1788a9f"
   },
@@ -36,6 +36,8 @@
     }
   ],
   "limitations": [
-    "Owned synthetic fixture and desktop Chromium."
+    "Owned synthetic fixture and desktop Chromium.",
+    "Input scripts/e2e/maps_session.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T022/inputs/scripts/e2e/maps_session.py.snapshot, found in git history at 39fb72b2c0395d823db6fb96d705a157ed1bdf9b (the newest commit on HEAD whose scripts/e2e/maps_session.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/SavedRoutePanel.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T022/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot, found in git history at 1d4b8ec93c1d150a003edbfeae4082b13eb9917f (the newest commit on HEAD whose apps/web/src/map/SavedRoutePanel.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

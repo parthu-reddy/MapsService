@@ -209,6 +209,18 @@ MUTATIONS = {
         "            if True:\n",
         ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
     ),
+    "bind-hides-merge-versions": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "'--no-renames', '--full-history', '-m', 'HEAD'",
+        "'--no-renames', 'HEAD'",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "bind-shares-folder-snapshots": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "    if manifest_path.name == 'manifest.json':\n        return manifest_path.parent / 'inputs'",
+        "    if True:\n        return manifest_path.parent / 'inputs'",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
     "bind-skips-audit": (
         "scripts/testing/bind_receipt_inputs.py",
         "        if errors:\n            raise BindError",
