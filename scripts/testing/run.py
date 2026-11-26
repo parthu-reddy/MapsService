@@ -65,6 +65,7 @@ def commands(args, go):
             ('go-race', [go, 'test', '-race', '-count=1', '-json', *(args.package or ['./...'])], 180),
             ('python-foundation', [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests/foundation', '-v'], 120),
             ('python-runner', [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests/testing', '-v'], 30),
+            ('python-maintenance', [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests/maintenance', '-v'], 60),
             ('map-model', ['node', '--test', 'tests/map/model.test.mjs', 'tests/map/postal.test.mjs'], 30),
             ('web-typecheck', ['npm', '--prefix', 'apps/web', 'run', 'typecheck'], 60),
         ]

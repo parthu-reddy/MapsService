@@ -11,6 +11,11 @@ import time
 import unittest
 from unittest.mock import patch
 
+# Resolved, so paths have no symlinked prefix (macOS /var -> /private/var) on any platform.
+REAL_TMP = os.path.realpath(tempfile.gettempdir())
+# reclaim_builds checks BSD file flags (st_flags), which exist only on macOS.
+BSD_FLAGS = unittest.skipUnless(sys.platform == 'darwin', 'reclaim_builds BSD st_flags contract')
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/maintenance'))
 spec = importlib.util.spec_from_file_location('audit_builds', ROOT/'scripts/maintenance/audit_builds.py')
@@ -20,7 +25,7 @@ spec.loader.exec_module(audit)
 
 class AuditReuseSafety(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(dir='/private/tmp')
+        folder = tempfile.TemporaryDirectory(dir=REAL_TMP)
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         for name in ('audit_builds.py','reclaim_builds.py','cleanup.py'):
@@ -51,6 +56,7 @@ class AuditReuseSafety(unittest.TestCase):
         path=max((self.root/'evidence/maintenance/storage-review').glob('*/report.json'), key=lambda p:p.parent.name)
         return json.loads(path.read_text())
 
+    @BSD_FLAGS
     def test_committed_source_and_target_do_not_repeat_without_new_copy(self):
         fresh=self.run_audit()
         self.assertEqual(fresh['duplicate_groups'],1)
@@ -62,6 +68,7 @@ class AuditReuseSafety(unittest.TestCase):
         self.assertTrue(self.source.is_file())
         self.assertTrue(self.target.is_file())
 
+    @BSD_FLAGS
     def test_new_copy_uses_one_known_representative_even_if_source_was_retired(self):
         self.record_sharing()
         new=self.binary('20261022T000000.000000Z')

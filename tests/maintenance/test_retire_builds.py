@@ -10,6 +10,11 @@ import time
 import unittest
 from unittest.mock import patch
 
+# Resolved, so paths have no symlinked prefix (macOS /var -> /private/var) on any platform.
+REAL_TMP = os.path.realpath(tempfile.gettempdir())
+# reclaim_builds checks BSD file flags (st_flags), which exist only on macOS.
+BSD_FLAGS = unittest.skipUnless(sys.platform == 'darwin', 'reclaim_builds BSD st_flags contract')
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'scripts/maintenance'))
 spec = importlib.util.spec_from_file_location('retire_builds', Path(sys.path[0])/'retire_builds.py')
 retire = importlib.util.module_from_spec(spec)
@@ -72,7 +77,7 @@ class RetireBuildsSafety(unittest.TestCase):
         self.assertFalse((runtime/'candidate-maps-release').exists());self.assertTrue(self.path.exists())
 
     def setUp(self):
-        self.folder = tempfile.TemporaryDirectory(dir='/private/tmp')
+        self.folder = tempfile.TemporaryDirectory(dir=REAL_TMP)
         self.addCleanup(self.folder.cleanup)
         self.root = Path(self.folder.name)
         self.name = '.tools/mapexperience/20261020T010203.123456Z/maps-assets'
@@ -96,18 +101,21 @@ class RetireBuildsSafety(unittest.TestCase):
                     receipt=str(self.receipt.relative_to(self.root)),
                     receipt_sha256=retire.reclaim.sha(self.receipt))
 
+    @BSD_FLAGS
     def test_real_unlink_only_successful_recorded_executable_preserves_receipt(self):
         original = self.receipt.read_bytes()
         retire.remove_one(self.root, self.item(), set())
         self.assertFalse(self.path.exists())
         self.assertEqual(self.receipt.read_bytes(), original)
 
+    @BSD_FLAGS
     def test_canonical_file_and_active_parent_both_refuse(self):
         for refs in ({self.name}, {str(self.path.parent.relative_to(self.root))}):
             with self.assertRaisesRegex(ValueError, 'disposable'):
                 retire.remove_one(self.root, self.item(), refs)
         self.assertTrue(self.path.exists())
 
+    @BSD_FLAGS
     def test_failed_unfinished_and_missing_finish_refuse(self):
         for value in ({'status':'failed'}, {'errors':['retained first failure']}, {'finished_at_utc':None}):
             prior = self.report.copy()
@@ -118,6 +126,7 @@ class RetireBuildsSafety(unittest.TestCase):
             self.report = prior
         self.assertTrue(self.path.exists())
 
+    @BSD_FLAGS
     def test_changed_receipt_or_binary_refuses(self):
         item = self.item()
         self.receipt.write_text('{}')
@@ -152,6 +161,7 @@ class RetireBuildsSafety(unittest.TestCase):
                      self.name.replace('maps-assets','source.go')):
             self.assertFalse(retire.eligible(self.root, name), name)
 
+    @BSD_FLAGS
     def test_candidate_selection_keeps_latest_failed_and_referenced(self):
         latest = self.root/self.name.replace('20261020T010203.123456Z','20261021T010203.123456Z')
         latest.parent.mkdir(parents=True)
@@ -188,6 +198,7 @@ class RetireBuildsSafety(unittest.TestCase):
         receipt.write_text(json.dumps(dict(status=status, finished_at_utc='2026-10-21T02:00:00Z', errors=[], build_sha256={name:retire.reclaim.sha(path)})))
         return path, receipt
 
+    @BSD_FLAGS
     def test_completion_mode_retires_recent_verified_superseded_binary_and_keeps_replacement(self):
         os.utime(self.path, None)
         newer, receipt = self.replacement()
@@ -201,6 +212,7 @@ class RetireBuildsSafety(unittest.TestCase):
         self.assertTrue(receipt.is_file())
         self.assertEqual(self.receipt.read_bytes(), original)
 
+    @BSD_FLAGS
     def test_completion_mode_failed_or_changed_successor_cannot_retire_last_success(self):
         newer, receipt = self.replacement(status='failed')
         self.assertEqual(retire.candidates(self.root, set(), after_build=True)[0], [])

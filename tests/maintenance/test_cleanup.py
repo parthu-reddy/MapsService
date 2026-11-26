@@ -11,6 +11,9 @@ import json
 import os
 import time
 
+# Resolved, so paths have no symlinked prefix (macOS /var -> /private/var) on any platform.
+REAL_TMP = os.path.realpath(tempfile.gettempdir())
+
 spec=importlib.util.spec_from_file_location('cleanup',Path(__file__).resolve().parents[2]/'scripts/maintenance/cleanup.py')
 cleanup=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cleanup)
@@ -18,7 +21,7 @@ spec.loader.exec_module(cleanup)
 
 class CleanupSafety(unittest.TestCase):
     def test_only_explicit_disposable_paths(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder)
             for rel in ['.tools/go-cache','.tools/npm-cache','.tools/pip-cache','.tools/go','.tools/P09/graph','evidence','data/originals']:
                 (root/rel).mkdir(parents=True)
@@ -27,7 +30,7 @@ class CleanupSafety(unittest.TestCase):
             self.assertFalse(cleanup.allowed(root,'.tools/../evidence',set()))
 
     def test_references_and_symlinks_refuse(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);(root/'.tools/go-cache').mkdir(parents=True)
             self.assertFalse(cleanup.allowed(root,'.tools/go-cache',{'.tools/go-cache/aa/proof'}))
             (root/'.tools/npm-cache').symlink_to(root/'.tools/go-cache',target_is_directory=True)
@@ -54,7 +57,7 @@ class CleanupSafety(unittest.TestCase):
             self.assertEqual(observed.iterations,1)
 
     def test_cache_cutoff_only_adds_protection_at_inclusive_boundary(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);cache=root/'.tools/go-cache';cache.mkdir(parents=True)
             old=cache/'aa/old';boundary=cache/'aa/new';future=cache/'bb/future'
             for path,stamp in [(old,99),(boundary,100),(future,101)]:
@@ -66,7 +69,7 @@ class CleanupSafety(unittest.TestCase):
             self.assertEqual(boundary.read_bytes(),b'owned fixture')
 
     def test_schema_install_requires_both_retained_package_files(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);rel='.tools/P13/releases/20261022T133430.326609Z/schema/node_modules';p=root/rel;p.mkdir(parents=True)
             self.assertFalse(cleanup.allowed(root,rel,set()))
             (p.parent/'package.json').write_text('{}');(p.parent/'package-lock.json').write_text('{}')
@@ -82,7 +85,7 @@ class CleanupSafety(unittest.TestCase):
         self.assertFalse(cleanup.disposable({'mapsservice.environment':'production'},'maps-production',set()))
 
     def test_orphan_cleanup_requires_exact_old_private_fixture_and_no_active_protection(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);rid='20261024T130642.479953Z'
             runtime=root/'.tools/P05/controls'/rid;runtime.mkdir(parents=True);(runtime/'fixture.json').write_text('{}')
             now=dt.datetime(2026,10,26,tzinfo=dt.timezone.utc)
@@ -98,7 +101,7 @@ class CleanupSafety(unittest.TestCase):
             self.assertTrue(cleanup.orphaned_controls(obj,root,set(),now,24))
 
     def test_successful_export_cleanup_preserves_failed_changed_referenced_and_linked_files(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);rid='20261024T130642.479953Z'
             p=root/'.tools/P03/repository-hygiene'/rid/'image.tar';p.parent.mkdir(parents=True);p.write_bytes(b'export')
             os.utime(p,(time.time()-7200,)*2)
@@ -122,7 +125,7 @@ class CleanupSafety(unittest.TestCase):
 
     def test_exact_preview_and_pinned_tool_runtime_exemptions(self):
         import hashlib
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);(root/'.tools/P02/actual-map-preview').mkdir(parents=True)
             preview=['/usr/bin/python3','-u','-m','http.server','8181','--bind','127.0.0.1','--directory','.tools/P02/actual-map-preview']
             self.assertTrue(cleanup.non_build_process(root,preview))
@@ -167,7 +170,7 @@ class CleanupSafety(unittest.TestCase):
             with self.assertRaises(RuntimeError):cleanup.open_files([Path('/owned/image.tar')])
 
     def test_retained_preview_requires_fresh_exact_supervisor_and_children(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);state=root/'.tools/regional/phone-preview/state.json';state.parent.mkdir(parents=True)
             pin=root/'config/toolchain/cloudflared.json';pin.parent.mkdir(parents=True);pin.write_text('{"version":"pinned"}')
             row={'status':'running','supervisor_pid':1234,'application_pid':1235,'tunnel_pid':1236,'heartbeat_at':dt.datetime.now(dt.timezone.utc).isoformat()}
@@ -186,7 +189,7 @@ class CleanupSafety(unittest.TestCase):
                 state.write_text(json.dumps({**row,'heartbeat_at':(dt.datetime.now(dt.timezone.utc)-dt.timedelta(seconds=20)).isoformat()}));self.assertFalse(cleanup.non_build_process(root,argv,1234))
 
     def test_dashboard_job_exemption_requires_serving_child_and_current_registry(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as folder:
+        with tempfile.TemporaryDirectory(dir=REAL_TMP) as folder:
             root=Path(folder);p=root/'.tools/work-dashboard/jobs/owned.json';p.parent.mkdir(parents=True)
             row={'state':'running','session_id':'owned-session','instance':'a'*32,'pid':4322,'heartbeat_at':dt.datetime.now(dt.timezone.utc).isoformat()};p.write_text(json.dumps(row))
             script='scripts/implementation/work_dashboard.py';argv=['python3',script,'job','--session-id','owned-session','--title','Retained','board','--','python3',script,'serve','--no-build']
