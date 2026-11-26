@@ -60,7 +60,9 @@ def main():
             assert report["passed"] is True and report["production_ready"] is False, name
             (final / name).write_bytes((OUT / name).read_bytes())
         if label == "graphupgrade":
-            evidence = json.loads(log.read_text()[log.read_text().index("{"):])["evidence"]
+            # The probe streams one JSON event per line, then prints its result as one indented object last.
+            text = log.read_text()
+            evidence = json.loads(text[text.rindex("\n{\n") + 1:])["evidence"]
             report = json.loads((ROOT / evidence / "report.json").read_text())
             assert report["outcome"] == "passed_graph_upgrade_domain" and not report.get("errors"), report.get("outcome")
             assert "EngineBuiltCataloguesAndReviewedUpgrade/ControlGraphCompatibility" in report["integration_cases_passed"], report["integration_cases_passed"]
