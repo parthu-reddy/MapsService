@@ -41,7 +41,7 @@ func javaCause(err error) string {
 		return "cancelled"
 	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &networkErr) && networkErr.Timeout():
 		return "deadline_exceeded"
-	case errors.Is(err, ErrIdentityOverload):
+	case errors.Is(err, access.ErrOverloaded):
 		return "overloaded"
 	case errors.Is(err, access.ErrUnauthenticated):
 		return "inactive"

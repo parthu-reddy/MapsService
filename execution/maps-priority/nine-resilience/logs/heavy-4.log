@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 519, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 509, in main
+    p14 = p14_t019(actors, caps, evidence)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 319, in p14_t019
+    assert over[0] == 429 and code(over) == "RATE_LIMITED", p15.summary(over)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 503, 'code': 'AUTHORITY_UNAVAILABLE', 'request_id': '1e602abe638509beaecfa64ee1a216b9', 'bytes': 147, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin'}
+exit 1

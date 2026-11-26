@@ -22,6 +22,8 @@ var (
 	ErrNotFound        = errors.New("resource unavailable")
 	ErrConflict        = errors.New("revision conflict")
 	ErrUnavailable     = errors.New("authority unavailable")
+	// ErrOverloaded is an admission refusal (a rate or concurrency limit): the caller retries later.
+	ErrOverloaded = errors.New("admission exceeded")
 	// Preserve ErrConflict compatibility for existing adapters while domain
 	// adapters can distinguish missing/stale preconditions from retry conflicts.
 	ErrPreconditionRequired = fmt.Errorf("precondition required: %w", ErrConflict)

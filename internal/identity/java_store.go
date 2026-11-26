@@ -184,7 +184,7 @@ func (s *PostgresRelayStore) Create(ctx context.Context, id string, state RelayS
 		return access.ErrUnavailable
 	}
 	if count >= s.capacity {
-		return ErrIdentityOverload
+		return access.ErrOverloaded
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO platform.browser_identity_relays(lookup_hash,generation,sealed,pending_logout,retain_until) VALUES($1,$2,$3,$4,$5)`,
 		id, state.Generation, sealed, state.PendingLogout, retention(state))

@@ -130,7 +130,7 @@ func TestJavaUploadIsBoundedByProgressNotByATotal(t *testing.T) {
 			}
 		}
 		got, _ := run(t, body, func(x *JavaAdapter) { a = x })
-		if got.status != http.StatusTooManyRequests || !errors.Is(got.read, ErrIdentityOverload) || len(a.uploads) != 0 {
+		if got.status != http.StatusTooManyRequests || !errors.Is(got.read, access.ErrOverloaded) || len(a.uploads) != 0 {
 			t.Fatalf("status=%d read=%v uploads=%d", got.status, got.read, len(a.uploads))
 		}
 		uploadEvent(t, got.records, "identity_rejoin", "overloaded")

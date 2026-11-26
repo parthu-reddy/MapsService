@@ -312,7 +312,8 @@ def p14_t019(actors, caps, evidence):
     start = fresh_window(40)
     before = heavy_rows()
     for i in range(SCOPED):
-        response = A.request("POST", "/api/v1/editor-routes/directions", route_body(caps, i), mutation=True)
+        body = route_body(caps, i)
+        response = A.request("POST", "/api/v1/editor-routes/directions", raw=body, mutation=True) if isinstance(body, bytes) else A.request("POST", "/api/v1/editor-routes/directions", body, mutation=True)
         assert response[0] == 200 and response[1].get("routes"), ("scoped admitted", i, p15.summary(response))
     over = A.request("POST", "/api/v1/editor-routes/directions", route_body(caps), mutation=True)
     assert over[0] == 429 and code(over) == "RATE_LIMITED", p15.summary(over)

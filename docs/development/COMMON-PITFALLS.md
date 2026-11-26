@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 18 November 2026. This rolling index shares observed mistakes across
+Last updated: 26 November 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -96,6 +96,10 @@ from prevention that still depends on following the instructions.
 | [CP-063](#cp-063-enumerate-every-variant-with-a-structural-search) | Change completeness | An unsupported grep pattern hid two compressed test loops; a duplicate guard survived its mutation. |
 | [CP-064](#cp-064-find-every-repository-that-depends-on-one-before-deleting-it) | Storage safety | Deleting a clean, pushed clone broke a clone that borrowed its git objects; worktree owners were nearly deleted too. |
 | [CP-065](#cp-065-compare-representations-only-after-removing-per-response-values) | Acceptance oracles | Identical list, search and inspection calls differed by a nonce-sealed cursor and a read instant, which looked like an existence leak. |
+| [CP-066](#cp-066-a-killed-mutation-must-fail-on-the-assertion-it-targets) | Guard proofs | A mutant "killed" by a SQL type error or an NPE in a loose assertion proved nothing. |
+| [CP-067](#cp-067-aim-a-node-loss-drill-at-the-node-that-is-serving) | Resilience drills | A SIGKILL of an idle replica passed with zero failures; the serving replica's loss later showed a gateway 500. |
+| [CP-068](#cp-068-gate-readiness-only-on-dependencies-the-process-is-configured-with) | Startup readiness | An edge without the areas dependency never listened because an always-unavailable check gated it. |
+| [CP-069](#cp-069-a-proxy-owns-the-correlation-header-it-sets) | Hop attribution | Proxied answers carried the edge's and the upstream's X-Request-ID, so a response had two ids. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4665,3 +4669,48 @@ Prevention rules:
 - In concurrency tests, `return` after recording an error, so a failed call is never counted as a success.
 - Mark a composition boundary with a context key that only that wrapper sets. Never infer it from state that fixtures
   or other layers also create.
+
+## CP-067: Aim a node-loss drill at the node that is serving
+
+**Nine-resilience P15-T015, 26 November 2026** ([decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md)):
+the first node-loss run passed with zero failures. Reactor-netty in ApiGateway pools connections to the first resolved
+`edge` address, so the replica the drill SIGKILLed carried no traffic. Once the drill chose its target from per-edge
+`request_completed` counts and released a burst of requests at the kill, in-flight requests came back as Spring's
+default 500 (`PrematureCloseException`, `Connection reset`). ApiGateway `338ab26` now answers them 502
+`UPSTREAM_UNAVAILABLE`. The P12-T030 restart drill also hit two harness traps. Re-signing in with a fresh phone made a
+new subject, which correctly got the unknown-ID 404. A failed oracle before the restart step left PostGIS stopped.
+
+Prevention rules:
+
+- Before stopping or killing a node, measure which node is serving (per-node request logs over the last seconds) and
+  assert afterwards that the survivor took the load. Put requests in flight at the moment of an abrupt kill.
+- Treat "zero failures" in a loss drill as a reason to check that the loss happened where traffic was.
+- Restore every stopped dependency in a `finally` block. Re-authenticate the same subject (same phone) and assert the
+  subject is unchanged.
+
+## CP-068: Gate readiness only on dependencies the process is configured with
+
+**Nine-resilience stack boot, 26 November 2026**: the edge's listener waits for its first passing readiness check, so a
+replica that Docker DNS lists receives no connection while unready. The first boot of the two-edge stack never listened,
+because `areasReadiness(nil)` was always unavailable before the fixture configured areas. `readinessChecks` now adds a
+check only for a configured dependency. `TestReadinessCoversExactlyTheConfiguredDependencies` covers it, and the
+mutation `identity-only-edge-checks-areas` fails it on its assertion.
+
+Prevention rules:
+
+- Build the readiness set from the dependencies actually constructed. Never add an always-failing check for an absent one.
+- When readiness gates the listener, test both directions: no listener before ready, and listening once ready.
+
+## CP-069: A proxy owns the correlation header it sets
+
+**Nine-resilience P14-T019, 26 November 2026**: responses proxied by the edge to routing carried two `X-Request-ID`
+values, the edge's and the upstream's. Hop attribution (CP-058) then read whichever value came first.
+`internal/edge/heavy.go` now deletes the upstream copy in `ModifyResponse`. `edge_heavy_test.go` asserts exactly one id,
+not the upstream's, and the mutation `edge-copies-upstream-request-id` fails it on that assertion.
+
+Prevention rules:
+
+- When a hop sets a correlation header, remove any copy the upstream returned. Assert the header count, not only its
+  presence.
+- Attribute a hop by a mark only that hop sets (the edge's 32-hex id), never by body shape. The identity relay keeps a
+  frozen flat `{"code"}` body.

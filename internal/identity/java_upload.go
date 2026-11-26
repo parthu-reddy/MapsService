@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mapsservice.local/maps/internal/access"
 	"net/http"
 	"time"
 
@@ -96,7 +97,7 @@ func (b *progressBody) Read(p []byte) (int, error) {
 		select {
 		case b.adapter.uploads <- struct{}{}:
 		default:
-			return 0, b.finish(ErrIdentityOverload, true)
+			return 0, b.finish(access.ErrOverloaded, true)
 		}
 		b.slot.release()
 		_ = b.control.SetReadDeadline(b.started.Add(uploadIdle))
@@ -144,9 +145,9 @@ func (b *progressBody) finish(err error, beforeUpload bool) error {
 		b.response.claim(func(w http.ResponseWriter) {
 			httpapi.JSON(w, http.StatusRequestTimeout, map[string]string{"code": "UPLOAD_TIMEOUT"})
 		})
-	case errors.Is(err, ErrIdentityOverload):
+	case errors.Is(err, access.ErrOverloaded):
 		stage, cause = "admission", "overloaded"
-		b.response.claim(func(w http.ResponseWriter) { b.adapter.fail(w, ErrIdentityOverload) })
+		b.response.claim(func(w http.ResponseWriter) { b.adapter.fail(w, access.ErrOverloaded) })
 	default:
 		if !errors.Is(err, io.EOF) {
 			// The client or a hop ended the body early; the domain answers.
@@ -154,8 +155,8 @@ func (b *progressBody) finish(err error, beforeUpload bool) error {
 		}
 		if !b.slot.rejoin(b.ctx) {
 			stage, cause = "identity_rejoin", "overloaded"
-			b.err = ErrIdentityOverload
-			b.response.claim(func(w http.ResponseWriter) { b.adapter.fail(w, ErrIdentityOverload) })
+			b.err = access.ErrOverloaded
+			b.response.claim(func(w http.ResponseWriter) { b.adapter.fail(w, access.ErrOverloaded) })
 		}
 	}
 	// One event per upload: its phase end, measured from the first read.

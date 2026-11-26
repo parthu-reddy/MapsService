@@ -1,0 +1,5 @@
+--- FAIL: TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack (0.01s)
+    admission_test.go:175: authority failure reached work 503 0
+FAIL
+FAIL	mapsservice.local/maps/internal/mapadmission	0.434s
+FAIL

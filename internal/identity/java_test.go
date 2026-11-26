@@ -299,7 +299,7 @@ func TestJavaClientAdmissionHasNoHiddenTransportQueue(t *testing.T) {
 	}
 	started := time.Now()
 	_, err := f.client.validate(context.Background(), "actor-a")
-	if !errors.Is(err, ErrIdentityOverload) || time.Since(started) > 200*time.Millisecond || f.calls.Load() != 16 {
+	if !errors.Is(err, access.ErrOverloaded) || time.Since(started) > 200*time.Millisecond || f.calls.Load() != 16 {
 		close(f.release)
 		group.Wait()
 		t.Fatal("excess validation queued or reached authority")
@@ -947,7 +947,7 @@ func TestJavaLoginFailureAfterIssueKeepsOldSessionAndReleasesTheIssuedOne(t *tes
 			a.store = refusing
 		}, 503},
 		{"relay capacity reached", func(_ *testing.T, a *JavaAdapter, store *memoryRelays, _ *loginProbe) {
-			refusing := &refusesCreate{memoryRelays: store, refusal: ErrIdentityOverload}
+			refusing := &refusesCreate{memoryRelays: store, refusal: access.ErrOverloaded}
 			refusing.remaining.Store(1)
 			a.store = refusing
 		}, 429},
@@ -1287,8 +1287,13 @@ func TestActorAdmissionRetryAfterIsTheWindowReset(t *testing.T) {
 	r := peerRequest(f, a, "POST", "/api/v1/resources/"+strings.Repeat("a", 8)+"-aaaa-4aaa-8aaa-aaaaaaaaaaaa/export-jobs", cookie)
 	_, err := a.Resolve(r)
 	var limited *identityRateLimitError
-	if !errors.As(err, &limited) || limited.retryAfterSeconds != 37 || !errors.Is(err, ErrIdentityOverload) {
+	if !errors.As(err, &limited) || limited.retryAfterSeconds != 37 || !errors.Is(err, access.ErrOverloaded) {
 		t.Fatal("actor refusal lost its window reset")
+	}
+	// Heavy admission reads the same reset through this interface (mapadmission answers 429 with it).
+	var exposed interface{ RetryAfterSeconds() int }
+	if !errors.As(err, &exposed) || exposed.RetryAfterSeconds() != 37 {
+		t.Fatal("actor refusal does not expose its window reset to other layers")
 	}
 	w := httptest.NewRecorder()
 	a.fail(w, err)

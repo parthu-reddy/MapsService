@@ -206,6 +206,18 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err == nil && principal == nil && editor {
 		err = access.ErrUnauthenticated
 	}
+	if errors.Is(err, access.ErrOverloaded) {
+		// The actor's identity admission is spent (the identity layer logged actor_admission/overloaded). It is the
+		// actor's limit, not a lost dependency: answer it like a spent budget, with the identity layer's Retry-After.
+		retry := 1
+		var limited interface{ RetryAfterSeconds() int }
+		if errors.As(err, &limited) && limited.RetryAfterSeconds() > 0 {
+			retry = limited.RetryAfterSeconds()
+		}
+		w.Header().Set("Retry-After", strconv.Itoa(retry))
+		httpapi.Fail(w, r, http.StatusTooManyRequests, "RATE_LIMITED", "The request budget is exhausted.")
+		return
+	}
 	if err != nil {
 		httpapi.DependencyFailure(ctx, httpapi.HeavyOperationResolve, started, err)
 		status, code := 503, "AUTHORITY_UNAVAILABLE"

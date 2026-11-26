@@ -1,0 +1,4 @@
+# mapsservice.local/maps/internal/buildwatch [mapsservice.local/maps/internal/buildwatch.test]
+native_darwin.c:19:5: warning: 'FSEventStreamScheduleWithRunLoop' is deprecated: first deprecated in macOS 13.0 - Use FSEventStreamSetDispatchQueue instead. [-Wdeprecated-declarations]
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/FSEvents.framework/Headers/FSEvents.h:1159:1: note: 'FSEventStreamScheduleWithRunLoop' has been explicitly marked deprecated here
+VET-OK

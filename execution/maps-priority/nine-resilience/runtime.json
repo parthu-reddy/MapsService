@@ -1,11 +1,11 @@
 {
   "project": "maps-review-javacombined",
-  "origin": "https://localhost:55217",
+  "origin": "https://localhost:52997",
   "subnet": "172.30.244.0/24",
-  "maps_head": "bf1b3d37623a44822a8fe9ae9d9d09121089ead5",
+  "maps_head": "87a85e34d7c3c72ebe24e47dd44096af7480e6ba",
   "java_heads": {
     "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
-    "ApiGateway": "fd96fe6ae923ecfbeedf932f250bad27332c3876",
+    "ApiGateway": "338ab266fb422085fafda4318763b91c216e2bde",
     "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
   },
   "edges": [
@@ -13,17 +13,17 @@
     "maps-review-javacombined-edge-2"
   ],
   "images": {
-    "identity": "sha256:4721545d6732b193af89ffb18b145d7e2fda94369801094980bd1ee65179a3a0",
-    "gateway": "sha256:70695200f30268253d60e1e483efc177750a157a304156893f5d75a72b1dbf4b",
-    "public": "sha256:bde1e4f320fe5e66b70792ede01b2ef217d95d3f9dc6d6478a2a54b9a037c46b",
-    "assets": "sha256:941fc851523f08816bdd0fdc47876fc6be96acc951fff3076c7db2c565cf1862",
+    "identity": "sha256:5598dd0e4973eaa0e8fe8260b4dde990bfd2f5d4e72a6ec60f6146363b02ad89",
+    "gateway": "sha256:f21f89b6c3f4d5f816736400979da26746be4a3a646ba6f2a26c6ea8acc0e97e",
+    "public": "sha256:e2a514e8249c1c081c2c85138a929a995d3d1ccbcbab38ea73d07317fe55fef5",
+    "assets": "sha256:c2b28b04ce713d47dd676f7c43b668edc4165d97d31d547020af86e5013b59eb",
     "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
-    "routing": "sha256:6cfa69ba5cc5108bf66728bdbf183de5b69b7473d49278c75cf3c87c7403d532",
-    "spatial": "sha256:6ce8008111ca2599434c4988d91dbbca3605a6b5c10c62f87244d840766eb555",
-    "analysis-matrix": "sha256:6cfa69ba5cc5108bf66728bdbf183de5b69b7473d49278c75cf3c87c7403d532",
-    "analysis-isochrones": "sha256:6cfa69ba5cc5108bf66728bdbf183de5b69b7473d49278c75cf3c87c7403d532",
-    "analysis-match": "sha256:6cfa69ba5cc5108bf66728bdbf183de5b69b7473d49278c75cf3c87c7403d532",
-    "analysis-optimise": "sha256:6cfa69ba5cc5108bf66728bdbf183de5b69b7473d49278c75cf3c87c7403d532",
-    "edge": "sha256:6ce8008111ca2599434c4988d91dbbca3605a6b5c10c62f87244d840766eb555"
+    "routing": "sha256:d07d80913917acedb3b22617c20d86ecd05a99453ae84a0dc58fb326c7b44760",
+    "spatial": "sha256:a1e8a124767e34626822859c2618d2f0622a0c87bd1d5b8d537feb5151750edc",
+    "analysis-matrix": "sha256:d07d80913917acedb3b22617c20d86ecd05a99453ae84a0dc58fb326c7b44760",
+    "analysis-isochrones": "sha256:d07d80913917acedb3b22617c20d86ecd05a99453ae84a0dc58fb326c7b44760",
+    "analysis-match": "sha256:d07d80913917acedb3b22617c20d86ecd05a99453ae84a0dc58fb326c7b44760",
+    "analysis-optimise": "sha256:d07d80913917acedb3b22617c20d86ecd05a99453ae84a0dc58fb326c7b44760",
+    "edge": "sha256:a1e8a124767e34626822859c2618d2f0622a0c87bd1d5b8d537feb5151750edc"
   }
 }

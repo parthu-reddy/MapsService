@@ -147,12 +147,22 @@ func TestMalformedPathsQueriesAndMethodsRefuseBeforeResolver(t *testing.T) {
 		t.Fatal("invalid request reached principal lookup", w.Code, resolved.Load())
 	}
 }
+type limitedAfter int
+
+func (limitedAfter) Error() string            { return "TOKEN_CANARY admission exceeded" }
+func (limitedAfter) Unwrap() error            { return access.ErrOverloaded }
+func (l limitedAfter) RetryAfterSeconds() int { return int(l) }
+
+// An actor whose identity admission is spent is refused like a spent budget (429 with the identity layer's
+// Retry-After), never as an unavailable authority, and is not logged as a dependency failure.
 func TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack(t *testing.T) {
 	for _, tc := range []struct {
 		p      access.Identity
 		err    error
 		status int
-	}{{nil, errors.New("TOKEN_CANARY private metadata"), 503}, {nil, access.ErrDenied, 403}, {nil, access.ErrUnauthenticated, 401}, {principal{"issuer", "A", time.Now().Add(-time.Second)}, nil, 401}, {principal{"", "A", time.Now().Add(time.Hour)}, nil, 401}, {principal{"issuer\x00collision", "A", time.Now().Add(time.Hour)}, nil, 401}} {
+		retry  string
+	}{{nil, errors.New("TOKEN_CANARY private metadata"), 503, ""}, {nil, access.ErrDenied, 403, ""}, {nil, access.ErrUnauthenticated, 401, ""}, {principal{"issuer", "A", time.Now().Add(-time.Second)}, nil, 401, ""}, {principal{"", "A", time.Now().Add(time.Hour)}, nil, 401, ""}, {principal{"issuer\x00collision", "A", time.Now().Add(time.Hour)}, nil, 401, ""},
+		{nil, access.ErrOverloaded, 429, "1"}, {nil, limitedAfter(37), 429, "37"}} {
 		var entered int
 		var logs bytes.Buffer
 		h, e := New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { entered++ }), policy(), func(context.Context, *http.Request, Operation) (access.Identity, error) { return tc.p, tc.err })
@@ -163,6 +173,9 @@ func TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack(t *testing.T) {
 		w := serve(t, telemetry.Wrap(h), "/api/v1/routes/matrix", "192.0.2.1:1")
 		if w.Code != tc.status || entered != 0 {
 			t.Fatal("authority failure reached work", w.Code, entered)
+		}
+		if tc.retry != "" && (w.Header().Get("Retry-After") != tc.retry || !strings.Contains(w.Body.String(), `"code":"RATE_LIMITED"`)) {
+			t.Fatal("spent identity admission not answered as a spent budget", w.Header().Get("Retry-After"), w.Body.String())
 		}
 		all := logs.String() + w.Body.String() + telemetry.MetricsText()
 		for _, private := range []string{"TOKEN_CANARY", "COORDINATE_CANARY", "private-actor-A", "private metadata", "issuer\x00collision"} {
@@ -183,8 +196,8 @@ func TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack(t *testing.T) {
 				}
 			}
 		}
-		if !found {
-			t.Fatal("principal failure diagnostic missing")
+		if found != (tc.retry == "") {
+			t.Fatal("dependency_failure diagnostic must accompany exactly the dependency failures", found, tc.status)
 		}
 	}
 }

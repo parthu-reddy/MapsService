@@ -31,13 +31,15 @@ const publisherFreshness = 5 * time.Minute
 const clockSkew = 250 * time.Millisecond
 
 var canonicalUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-var ErrIdentityOverload = errors.New("identity admission exceeded")
 var errSessionChoiceUnavailable = errors.New("session choice unavailable")
 
 type identityRateLimitError struct{ retryAfterSeconds int }
 
 func (*identityRateLimitError) Error() string { return "identity admission exceeded" }
-func (*identityRateLimitError) Unwrap() error { return ErrIdentityOverload }
+func (*identityRateLimitError) Unwrap() error { return access.ErrOverloaded }
+
+// RetryAfterSeconds lets another layer answer the same refusal with the same Retry-After.
+func (e *identityRateLimitError) RetryAfterSeconds() int { return e.retryAfterSeconds }
 
 type SessionChoice struct {
 	ID      string `json:"id"`
@@ -166,7 +168,7 @@ func (c *JavaClient) call(ctx context.Context, operation string, fields map[stri
 	case c.inflight <- struct{}{}:
 		defer func() { <-c.inflight }()
 	default:
-		return "", time.Time{}, ErrIdentityOverload
+		return "", time.Time{}, access.ErrOverloaded
 	}
 	ctx, cancel := context.WithTimeout(ctx, javaCallLimit)
 	defer cancel()

@@ -1,0 +1,109 @@
+# mapsservice.local/maps/internal/buildwatch [mapsservice.local/maps/internal/buildwatch.test]
+native_darwin.c:19:5: warning: 'FSEventStreamScheduleWithRunLoop' is deprecated: first deprecated in macOS 13.0 - Use FSEventStreamSetDispatchQueue instead. [-Wdeprecated-declarations]
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/FSEvents.framework/Headers/FSEvents.h:1159:1: note: 'FSEventStreamScheduleWithRunLoop' has been explicitly marked deprecated here
+# mapsservice.local/maps/internal/buildwatch
+native_darwin.c:19:5: warning: 'FSEventStreamScheduleWithRunLoop' is deprecated: first deprecated in macOS 13.0 - Use FSEventStreamSetDispatchQueue instead. [-Wdeprecated-declarations]
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/FSEvents.framework/Headers/FSEvents.h:1159:1: note: 'FSEventStreamScheduleWithRunLoop' has been explicitly marked deprecated here
+ok  	mapsservice.local/maps/internal/access	4.321s
+ok  	mapsservice.local/maps/internal/areapublication	1.504s
+ok  	mapsservice.local/maps/internal/areas	37.090s
+ok  	mapsservice.local/maps/internal/backupobject	1.976s
+ok  	mapsservice.local/maps/internal/buildplan	1.363s
+ok  	mapsservice.local/maps/internal/buildwatch	1.370s
+ok  	mapsservice.local/maps/internal/canary	1.521s
+ok  	mapsservice.local/maps/internal/catalogue	1.472s
+ok  	mapsservice.local/maps/internal/countrymap	3.543s
+ok  	mapsservice.local/maps/internal/countryrouting	1.475s
+ok  	mapsservice.local/maps/internal/countrysearch	1.612s
+?   	mapsservice.local/maps/internal/delivery	[no test files]
+ok  	mapsservice.local/maps/internal/discovery	1.570s
+ok  	mapsservice.local/maps/internal/edge	1.567s
+ok  	mapsservice.local/maps/internal/enginejobs	2.953s
+ok  	mapsservice.local/maps/internal/freshness	1.508s
+ok  	mapsservice.local/maps/internal/graphupgrade	1.496s
+ok  	mapsservice.local/maps/internal/identity	33.160s
+ok  	mapsservice.local/maps/internal/ingestion	24.514s
+ok  	mapsservice.local/maps/internal/inspection	1.440s
+ok  	mapsservice.local/maps/internal/jobs	2.802s
+ok  	mapsservice.local/maps/internal/mapadmission	1.642s
+ok  	mapsservice.local/maps/internal/mapassets	1.936s
+ok  	mapsservice.local/maps/internal/metadata	1.789s
+ok  	mapsservice.local/maps/internal/nationaltiles	1.831s
+ok  	mapsservice.local/maps/internal/nativelease	3.119s
+?   	mapsservice.local/maps/internal/nativeosm/pb	[no test files]
+?   	mapsservice.local/maps/internal/nativevalhalla/enginepb	[no test files]
+ok  	mapsservice.local/maps/internal/osmstaging	1.436s
+ok  	mapsservice.local/maps/internal/outbox	1.424s
+ok  	mapsservice.local/maps/internal/placeindex	1.470s
+ok  	mapsservice.local/maps/internal/platform/database	1.478s
+ok  	mapsservice.local/maps/internal/platform/httpapi	5.754s
+ok  	mapsservice.local/maps/internal/platform/readiness	2.201s
+?   	mapsservice.local/maps/internal/platform/runtimefile	[no test files]
+ok  	mapsservice.local/maps/internal/platform/server	2.147s
+ok  	mapsservice.local/maps/internal/postal	1.959s
+ok  	mapsservice.local/maps/internal/postaldirectory	1.580s
+ok  	mapsservice.local/maps/internal/postalgeometry	1.552s
+ok  	mapsservice.local/maps/internal/postalgraph	1.531s
+ok  	mapsservice.local/maps/internal/privateareas	1.582s
+ok  	mapsservice.local/maps/internal/privaterouting	2.223s
+ok  	mapsservice.local/maps/internal/publicmaps	1.565s
+ok  	mapsservice.local/maps/internal/publicspatial	1.517s
+ok  	mapsservice.local/maps/internal/quality	1.826s
+ok  	mapsservice.local/maps/internal/recoveryfence	1.645s
+ok  	mapsservice.local/maps/internal/regionalmap	1.664s
+ok  	mapsservice.local/maps/internal/relations	1.794s
+ok  	mapsservice.local/maps/internal/releasegraph	2.228s
+ok  	mapsservice.local/maps/internal/releasepool	8.056s
+?   	mapsservice.local/maps/internal/releasepostal	[no test files]
+ok  	mapsservice.local/maps/internal/releases	1.779s
+?   	mapsservice.local/maps/internal/releasesearch	[no test files]
+ok  	mapsservice.local/maps/internal/releasestartup	1.917s
+?   	mapsservice.local/maps/internal/releasetiles	[no test files]
+ok  	mapsservice.local/maps/internal/roadnative	1.509s
+ok  	mapsservice.local/maps/internal/roads	2.406s
+ok  	mapsservice.local/maps/internal/routeinspection	1.523s
+ok  	mapsservice.local/maps/internal/routing	1.558s
+ok  	mapsservice.local/maps/internal/routinganalysis	1.836s
+ok  	mapsservice.local/maps/internal/routingcontrols	1.727s
+ok  	mapsservice.local/maps/internal/routinggraph	8.642s
+ok  	mapsservice.local/maps/internal/savedroutes	1.882s
+ok  	mapsservice.local/maps/internal/searchindex	2.090s
+?   	mapsservice.local/maps/internal/spatial	[no test files]
+ok  	mapsservice.local/maps/internal/terrain	4.383s
+ok  	mapsservice.local/maps/internal/workdashboard	7.696s
+?   	mapsservice.local/maps/cmd/maps-assets	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-backup-object	1.536s
+?   	mapsservice.local/maps/cmd/maps-basemap-prepare	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-build-plan	1.502s
+?   	mapsservice.local/maps/cmd/maps-build-watch	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-country-preview	1.428s
+ok  	mapsservice.local/maps/cmd/maps-country-search-proof	1.687s
+ok  	mapsservice.local/maps/cmd/maps-db	1.574s
+?   	mapsservice.local/maps/cmd/maps-discovery	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-edge	1.440s
+ok  	mapsservice.local/maps/cmd/maps-engine-build	1.463s
+ok  	mapsservice.local/maps/cmd/maps-graph	1.643s
+ok  	mapsservice.local/maps/cmd/maps-ingest	1.544s
+ok  	mapsservice.local/maps/cmd/maps-jobs	1.528s
+?   	mapsservice.local/maps/cmd/maps-local-search-check	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-national-routing	1.459s
+ok  	mapsservice.local/maps/cmd/maps-national-search	1.480s
+ok  	mapsservice.local/maps/cmd/maps-national-tiles	1.452s
+ok  	mapsservice.local/maps/cmd/maps-osm-prepare	1.544s
+ok  	mapsservice.local/maps/cmd/maps-osm-stage	1.613s
+ok  	mapsservice.local/maps/cmd/maps-osm-stream	1.434s
+ok  	mapsservice.local/maps/cmd/maps-postal-geometry	1.599s
+ok  	mapsservice.local/maps/cmd/maps-postal-graph	1.493s
+ok  	mapsservice.local/maps/cmd/maps-postal-import	1.532s
+ok  	mapsservice.local/maps/cmd/maps-postal-source	1.449s
+?   	mapsservice.local/maps/cmd/maps-probe	[no test files]
+?   	mapsservice.local/maps/cmd/maps-public	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-quality	1.498s
+?   	mapsservice.local/maps/cmd/maps-relay-keys	[no test files]
+?   	mapsservice.local/maps/cmd/maps-release	[no test files]
+?   	mapsservice.local/maps/cmd/maps-routing	[no test files]
+?   	mapsservice.local/maps/cmd/maps-search-index	[no test files]
+?   	mapsservice.local/maps/cmd/maps-spatial	[no test files]
+ok  	mapsservice.local/maps/cmd/maps-terrain-tile	1.712s
+?   	mapsservice.local/maps/cmd/maps-work-dashboard	[no test files]
+race 0

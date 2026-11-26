@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"net/http"
@@ -176,7 +177,7 @@ func TestJavaRelayPostgres(t *testing.T) {
 	if one.Create(ctx, strings.Repeat("b", 64), state) != nil {
 		t.Fatal("second relay")
 	}
-	if !errors.Is(two.Create(ctx, strings.Repeat("c", 64), state), ErrIdentityOverload) {
+	if !errors.Is(two.Create(ctx, strings.Repeat("c", 64), state), access.ErrOverloaded) {
 		t.Fatal("global capacity exceeded")
 	}
 	t.Run("DedicatedRelayRoleIsolation", func(t *testing.T) {

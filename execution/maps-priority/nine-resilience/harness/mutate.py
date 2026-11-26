@@ -89,6 +89,18 @@ MUTATIONS = {
         "",
         EDGE_HEAVY,
     ),
+    "heavy-overload-as-unavailable": (
+        "internal/mapadmission/admission.go",
+        "	if errors.Is(err, access.ErrOverloaded) {\n",
+        "	if false {\n",
+        [GO, "test", "-race", "-count=1", "-run", "TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack", "./internal/mapadmission/"],
+    ),
+    "identity-hides-retry-after": (
+        "internal/identity/java_client.go",
+        "func (e *identityRateLimitError) RetryAfterSeconds() int { return e.retryAfterSeconds }",
+        "func (e *identityRateLimitError) RetryAfterSeconds() int { return 0 }",
+        [GO, "test", "-race", "-count=1", "-run", "TestActorAdmissionRetryAfterIsTheWindowReset", "./internal/identity/"],
+    ),
     # Gateway mutations run in the ApiGateway integration checkout (absolute path, own cwd).
     "gateway-omits-client-pseudonym": (GW_FILTER, "if(pseudonym!=null)headers.set(CLIENT_HEADER,pseudonym);", "", GW_TESTS, GATEWAY),
     "gateway-forwards-raw-client": (GW_FILTER, "return HexFormat.of().formatHex(mac.doFinal(client.getBytes(StandardCharsets.UTF_8)));",

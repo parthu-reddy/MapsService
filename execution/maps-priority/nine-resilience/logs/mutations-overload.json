@@ -1,0 +1,26 @@
+[
+  {
+    "mutation": "heavy-overload-as-unavailable",
+    "file": "internal/mapadmission/admission.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestUnavailableExpiredAndDeniedPrincipalsNeverFallBack (0.01s)",
+      "admission_test.go:175: authority failure reached work 503 0"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-heavy-overload-as-unavailable.log",
+    "restored_sha256": "d83c52e8da856ae47a9f76b4a2f7fdf47ce72f29ea52cecf3626e9c71338ea3e"
+  },
+  {
+    "mutation": "identity-hides-retry-after",
+    "file": "internal/identity/java_client.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestActorAdmissionRetryAfterIsTheWindowReset (0.03s)",
+      "java_test.go:1296: actor refusal does not expose its window reset to other layers"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-identity-hides-retry-after.log",
+    "restored_sha256": "59087324843c9390cbbdae1b84c4e01945fa9195acb3f960e9ea1299b13ec90d"
+  }
+]

@@ -346,7 +346,7 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		select {
 		case a.admitted <- struct{}{}:
 		default:
-			a.fail(w, ErrIdentityOverload)
+			a.fail(w, access.ErrOverloaded)
 			return
 		}
 		slot := &identitySlot{admitted: a.admitted, held: true}
@@ -635,7 +635,7 @@ func (a *JavaAdapter) fail(w http.ResponseWriter, err error) {
 	if errors.Is(err, access.ErrUnauthenticated) {
 		code = 401
 	}
-	if errors.Is(err, ErrIdentityOverload) {
+	if errors.Is(err, access.ErrOverloaded) {
 		code = 429
 		retry := 1
 		var limit *identityRateLimitError
@@ -918,7 +918,7 @@ func relayCause(err error) string {
 		return "deadline"
 	case errors.Is(err, context.Canceled):
 		return "cancelled"
-	case errors.Is(err, ErrIdentityOverload):
+	case errors.Is(err, access.ErrOverloaded):
 		return "capacity"
 	case errors.As(err, &limit):
 		return "session_limit"

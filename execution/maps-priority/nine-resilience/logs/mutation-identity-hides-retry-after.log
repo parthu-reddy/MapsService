@@ -1,0 +1,7 @@
+{"time":"2026-11-26T18:42:26.369749+05:30","level":"INFO","msg":"maps identity operation","event":"maps_identity","operation":"validate","stage":"response","cause":"completed","request_id":"72c97bd801bf73a01540ecdfbb2da726","elapsed_ms":12}
+{"time":"2026-11-26T18:42:26.370137+05:30","level":"INFO","msg":"maps identity operation","event":"maps_identity","operation":"resolve","stage":"actor_admission","cause":"overloaded","request_id":"72c97bd801bf73a01540ecdfbb2da726","elapsed_ms":12}
+--- FAIL: TestActorAdmissionRetryAfterIsTheWindowReset (0.03s)
+    java_test.go:1296: actor refusal does not expose its window reset to other layers
+FAIL
+FAIL	mapsservice.local/maps/internal/identity	0.557s
+FAIL
