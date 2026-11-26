@@ -368,6 +368,45 @@ def p14_t019(actors, caps, evidence):
     rows.append({"block": "size and validity", "oversize": [{"case": "calculate 4.1 KB", "status": oversize[0], "hop": hop(oversize)},
                                                             {"case": "match 1 MiB+", "status": oversize_analysis[0], "hop": hop(oversize_analysis)}],
                  "budget_unchanged_by_413": True, "invalid_single_stop_optimise": {"status": invalid[0], "code": code(invalid)}})
+
+    # Block 6: one scoped export budget across the three export entry points (mapadmission.Classify: area export,
+    # resource export, export-job enqueue); encodings and a forged client never reach a fresh budget.
+    A, B = actors["A"], actors["B"]
+    mine = p15.base.create_area(A, "P14-T019 export", "P14T019-EXPORT")
+    theirs = p15.base.create_area(B, "P14-T019 export other", "P14T019-EXPORT-B")
+    entries = [("GET", f"/api/v1/areas/{mine['id']}/export"), ("GET", f"/api/v1/resources/{mine['id']}/export"), ("POST", f"/api/v1/resources/{mine['id']}/export-jobs")]
+    start = fresh_window(30)
+    before = heavy_rows()
+    admitted_by = {path: 0 for _, path in entries}
+    for i in range(SCOPED):
+        method, path = entries[i % 3]
+        response = A.request(method, path, raw=b"" if method == "POST" else None, mutation=method == "POST")
+        assert response[0] in (200, 202) and len(response[3]) > 0, ("export admitted", i, path, p15.summary(response))
+        admitted_by[path] += 1
+    export_refusals = []
+    for label, method, path, headers in [*((f"{m} {p.rsplit('/', 1)[-1]} via {p.split('/')[3]}", m, p, {}) for m, p in entries),
+                                         ("forged client pseudonym", "GET", entries[0][1], {"X-Maps-Client": secrets.token_hex(32)}),
+                                         ("spoofed forwarded-for", "GET", entries[1][1], {"X-Forwarded-For": "198.51.100.9"})]:
+        response = A.request(method, path, raw=b"" if method == "POST" else None, headers=headers, mutation=method == "POST")
+        retry = int(response[2].get("retry-after", "0") or 0)
+        assert response[0] == 429 and code(response) == "RATE_LIMITED" and hop(response) == "edge" and 1 <= retry <= 60, (label, p15.summary(response))
+        export_refusals.append({"variant": label, "status": 429, "retry_after": retry})
+    export_encodings = []
+    for path in [f"/api/v1/areas/{mine['id']}/%65xport", f"/api/v1/areas/{mine['id']}/export/", f"/api/v1/areas//{mine['id']}/export",
+                 f"/api/v1/areas/{mine['id']}/export?format=geojson", f"/api/v1/resources/{mine['id'].upper()}/export"]:
+        response = A.request("GET", path)
+        assert response[0] in (400, 404, 405, 429) and response[0] != 200, (path, p15.summary(response))
+        export_encodings.append({"path": path.replace(mine["id"], "{id}").replace(mine["id"].upper(), "{ID}"), "status": response[0], "hop": hop(response), "code": code(response)})
+    independent = B.request("GET", f"/api/v1/areas/{theirs['id']}/export")
+    assert independent[0] == 200, ("another actor's export budget is independent", p15.summary(independent))
+    same_window(start)
+    after = heavy_rows()
+    a_export = bucket_hash("scoped", "export", base.AUTHORITY + "\x00" + A.subject)
+    b_export = bucket_hash("scoped", "export", base.AUTHORITY + "\x00" + B.subject)
+    assert after[a_export][1] == SCOPED and after[b_export][1] == 1, (after.get(a_export), after.get(b_export))
+    rows.append({"block": "scoped export budget", "admitted": SCOPED, "admitted_per_entry": {k.replace(mine["id"], "{id}"): v for k, v in admitted_by.items()},
+                 "bypass_refusals": export_refusals, "path_encodings": export_encodings, "other_actor": independent[0],
+                 "scoped_bucket_used": {"A": after[a_export][1], "B": after[b_export][1]}})
     return rows
 
 

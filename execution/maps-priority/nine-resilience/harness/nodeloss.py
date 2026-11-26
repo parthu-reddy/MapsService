@@ -31,6 +31,7 @@ OUT = ROOT / "execution/maps-priority/nine-resilience"
 sys.path.insert(0, str(ROOT / "execution/maps-priority/nine-resilience/harness"))
 sys.argv = sys.argv[:1]
 import heavy  # noqa: E402  (this batch: raw(), hop(), code(), route_body())
+import outbox  # noqa: E402  (this batch: rows(), wait_delivered())
 base, p15 = heavy.base, heavy.p15
 PROJECT = base.PROJECT
 E1, E2 = heavy.EDGES
@@ -275,6 +276,16 @@ def main():
     converged = [j for j in jobs if j["state"] == "complete"]
     assert len(jobs) == len(load.jobs), "an acknowledged job disappeared"
     assert len(converged) == len(jobs), ("every acknowledged job converged after retry", jobs)
+    # Both replicas are also outbox workers: every event of the drill is delivered by a survivor, none dead-lettered,
+    # and the resource's invalidation watermark reaches the last committed revision.
+    state = outbox.rows(area["id"])
+    events_all = [e["id"] for e in state["outbox"]]
+    delivered_in = outbox.wait_delivered(events_all, limit=60)
+    state = outbox.rows(area["id"])
+    assert all(e["delivered"] and not e["dead"] for e in state["outbox"]), ("outbox did not converge", [e for e in state["outbox"] if not e["delivered"] or e["dead"]][:3])
+    assert state["watermark"] and int(state["watermark"]["revision"]) == revisions[-1]["revision"], ("watermark behind the last committed revision", state["watermark"], revisions[-1]["revision"])
+    worker = {"events": len(events_all), "delivered_after_load_s": delivered_in, "dead_lettered": 0, "max_attempts": max(e["attempts"] for e in state["outbox"]),
+              "watermark_revision": int(state["watermark"]["revision"])}
     per_edge = {name: len(request_ids(name, "30m")) for name in (E1, E2)}
     counts = {}
     for o in outcomes:
@@ -283,7 +294,7 @@ def main():
     report = {"scenario": "P15-T015", "production_ready": False, "events": events, "attempt_counts": counts,
               "failures": failures, "acknowledged_writes": len(load.acknowledged), "stored_revisions": len(revisions),
               "unacknowledged_committed": unacknowledged, "jobs": {"enqueued": len(load.jobs), "states": sorted({j["state"] for j in jobs}), "converged": len(converged)},
-              "requests_logged_per_edge": per_edge, "served_per_phase": phases,
+              "requests_logged_per_edge": per_edge, "served_per_phase": phases, "outbox_worker": worker,
               "burst": [o for o in outcomes if o["loop"] == "burst"], "burst_capacity_refusals": len(capacity),
               "deadlines": {"drain_wait_s": 2, "shutdown_bound_s": 10, "stop_grace_period_s": 25, "readiness_interval_s": 1, "readiness_timeout_s": 1,
                             "readiness_max_age_s": 3, "listener_ready_poll_ms": 100, "gateway_connect_timeout_ms": 300, "gateway_response_timeout_s": 3},
