@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-11-26T19:32:29.770099+00:00",
+  "updated_at_utc": "2026-11-26T22:24:39.007598+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -46866,7 +46866,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Batch nine-resilience closed all nine targets (P08-T041, XC-T002, P09-T029, P14-T019, P10-T043, P12-T030, P15-T015, P15-T021, P15-T012); run acceptance_batch.py --finish, then choose the next dependency-ready batch from REMAINING.json. P15-T031 and XC-T020 stay open until the user decides RPO/RTO targets.",
+  "next_safe_action": "Batch nine-resilience is complete (all nine targets passed; finish-2.json). Choose the next dependency-ready batch from execution/maps-priority/nine-resilience/REMAINING.json. P15-T031 and XC-T020 stay open until the user decides RPO/RTO targets; 65 receipts with archived artifacts need /Volumes/Parthu mounted before they can be audited.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -48202,7 +48202,7 @@
     "open": []
   },
   "current_maps_nine_resilience": {
-    "status": "unfinished",
+    "status": "complete",
     "checkpoint": "execution/maps-priority/nine-resilience/CHECKPOINT.json",
     "counts": {
       "current_passed": 476,

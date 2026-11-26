@@ -1,0 +1,7 @@
+python3 tools/check_contracts.py
+{
+  "passed": true,
+  "errors": [],
+  "scope": "Engineering-contract consistency only; no production readiness claim."
+}
+exit 0
