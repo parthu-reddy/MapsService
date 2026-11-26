@@ -1,0 +1,140 @@
+{
+  "operation": "bind_receipt_inputs",
+  "revision": "d80ddfb68",
+  "changed": [
+    {
+      "receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/identity/java_store.go",
+          "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "7e33f8d2fd5273f0a7f08a65fa77e84d6d286fa67c6c209844c562c57df3eed5"
+    },
+    {
+      "receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/identity/java_store.go",
+          "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "7c3f10ea36f13190b69020cd00c67bf4bcd2f92b8bb18ed99a498f613c757b19"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/identity/java_store.go",
+          "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "c729605ffe2eb86518715002643d716b19e6dff31ea80715efadbc488afa898e"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/identity/java_store.go",
+          "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "7972865f7d00de8740ac73dcfdf52aa4c8f5293e0b4e84184e23eadd9f991452"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+      "previous": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/identity/java_store.go",
+          "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/internal/identity/java_store.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "bd3c981281813896c71f89661847ef0ce4121f604d32cb84e19338de1a756f6d"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.20261126T132941.939752Z.previous.json",
+      "rebound": [
+        [
+          "internal/identity/java_relay.go",
+          "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot"
+        ],
+        [
+          "internal/access/access.go",
+          "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot"
+        ],
+        [
+          "cmd/maps-edge/main.go",
+          "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot"
+        ]
+      ],
+      "sha256": "5df5082479574dede8366db6404521e650c9d95a73161920753ebaf6fb3a806b"
+    }
+  ]
+}

@@ -704,7 +704,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p09-t029"></a>
 ### P09-T029 — Routing quotas and sensitive location telemetry
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R14, R16, R22, R24, U29, U34, U44.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json). **Category:** security. **Stable milestone:** P09. **Work:** P09-W02. **Coverage:** R14, R16, R22, R24, U29, U34, U44.
 
 **Preconditions**
 

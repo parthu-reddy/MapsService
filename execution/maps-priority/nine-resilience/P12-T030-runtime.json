@@ -1,0 +1,287 @@
+{
+  "scenario": "P12-T030",
+  "production_ready": false,
+  "baseline": {
+    "A:area": {
+      "status": 200,
+      "sha256": "93ab30956f928256854d0fe26a4aa8a119f6e257b6d620d2ec019ad4f1793804",
+      "etag": "\"area:0970f1f3-f042-8c06-a448-5b0b3797dd3a:2\""
+    },
+    "B:area": {
+      "status": 200,
+      "sha256": "93ab30956f928256854d0fe26a4aa8a119f6e257b6d620d2ec019ad4f1793804",
+      "etag": "\"area:0970f1f3-f042-8c06-a448-5b0b3797dd3a:2\""
+    },
+    "A:saved-route": {
+      "status": 200,
+      "sha256": "e8eb33eb5a0fb6a55138f16dbc777a365a113fffb6a90e46b0a939ee5f3e8a85",
+      "etag": null
+    },
+    "publisher:note": {
+      "status": 200,
+      "sha256": "dfd13ffab723b3c20425f09a3ead8abe974276c3c38e3f4808e4bf1313fe6456",
+      "etag": "\"metadata:5b1f7535-37da-8c7f-bc18-2fa164463d58:2\""
+    },
+    "anonymous:published-note": {
+      "status": 200,
+      "sha256": "fa9600012e1ead53e7c52ef7188bfb8e9f6d903728c7116dc069cca028e26958",
+      "etag": null
+    },
+    "public": {
+      "tilejson": {
+        "status": 200,
+        "bytes": 1560,
+        "sha256": "55e69b66d9c558bf75f2826d8420014fac1985d38272a123ae92d504cf059094"
+      },
+      "tile": {
+        "status": 200,
+        "bytes": 1675,
+        "sha256": "e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca"
+      },
+      "style": {
+        "status": 200,
+        "bytes": 5740,
+        "sha256": "1eee50c6350256258afc118ab89b1073e2a808a92c55f6d0930e3cfbe286090f"
+      },
+      "capabilities": {
+        "status": 200,
+        "bytes": 458,
+        "sha256": "7ec71d17b1f2d41bec0daeea7a1eb322531e748a4ca09c0f30dd0fc445f8d2ed"
+      }
+    },
+    "A:overlay": [
+      "{\"document_sha256\": \"361d1ade1058600dd905ed1c8c79469ec467610a89c848c3d46d759c87337ce0\", \"id\": \"0970f1f3-f042-8c06-a448-5b0b3797dd3a\", \"name\": \"P12-T030\", \"revision\": 2}"
+    ],
+    "B:overlay-count": 1,
+    "directions": {
+      "status": 200,
+      "shape": {
+        "distance": 504,
+        "legs": 1
+      }
+    }
+  },
+  "tiers": [
+    {
+      "tier": "api",
+      "containers": [
+        "edge-1",
+        "edge-2",
+        "gateway-1"
+      ],
+      "during_outage": {
+        "A:area": {
+          "status": 502,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 0
+        },
+        "A:replace": {
+          "status": 502,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 0
+        },
+        "directions": {
+          "status": 502,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 0
+        },
+        "public:tile": {
+          "status": 502,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 0
+        }
+      },
+      "healthy_after_s": 11.2,
+      "edge_readiness": {
+        "maps-review-javacombined-edge-1": {
+          "waited_for_readiness": true,
+          "listening": true,
+          "unready_reports": 0
+        },
+        "maps-review-javacombined-edge-2": {
+          "waited_for_readiness": true,
+          "listening": true,
+          "unready_reports": 0
+        }
+      },
+      "relogged": [],
+      "session_answers_while_recovering": [],
+      "recovered_s": 45.2,
+      "reads_equal_baseline": true
+    },
+    {
+      "tier": "db",
+      "containers": [
+        "database-1"
+      ],
+      "during_outage": {
+        "A:area": {
+          "status": 503,
+          "hop": "edge",
+          "code": "AUTHORITY_UNAVAILABLE",
+          "bytes": 33
+        },
+        "A:replace": {
+          "status": 503,
+          "hop": "edge",
+          "code": "AUTHORITY_UNAVAILABLE",
+          "bytes": 33
+        },
+        "directions": {
+          "status": 503,
+          "hop": "edge",
+          "code": "ADMISSION_UNAVAILABLE",
+          "bytes": 139
+        },
+        "public:tile": {
+          "status": 200,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 1675
+        }
+      },
+      "healthy_after_s": 5.3,
+      "edge_readiness": {
+        "maps-review-javacombined-edge-1": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 2
+        },
+        "maps-review-javacombined-edge-2": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 2
+        }
+      },
+      "relogged": [],
+      "session_answers_while_recovering": [],
+      "recovered_s": 8.9,
+      "reads_equal_baseline": true
+    },
+    {
+      "tier": "cache",
+      "containers": [
+        "identity-cache-1"
+      ],
+      "during_outage": {
+        "A:area": {
+          "status": 503,
+          "hop": "edge",
+          "code": "AUTHORITY_UNAVAILABLE",
+          "bytes": 33
+        },
+        "A:replace": {
+          "status": 503,
+          "hop": "edge",
+          "code": "AUTHORITY_UNAVAILABLE",
+          "bytes": 33
+        },
+        "directions": {
+          "status": 200,
+          "hop": "edge",
+          "code": null,
+          "bytes": 1681
+        },
+        "public:tile": {
+          "status": 200,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 1675
+        }
+      },
+      "healthy_after_s": 3.2,
+      "edge_readiness": {
+        "maps-review-javacombined-edge-1": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 0
+        },
+        "maps-review-javacombined-edge-2": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 0
+        }
+      },
+      "relogged": [
+        "A",
+        "B",
+        "publisher"
+      ],
+      "session_answers_while_recovering": [],
+      "recovered_s": 8.8,
+      "reads_equal_baseline": true
+    },
+    {
+      "tier": "engine",
+      "containers": [
+        "routing-1",
+        "analysis-matrix-1",
+        "analysis-isochrones-1",
+        "analysis-match-1",
+        "analysis-optimise-1"
+      ],
+      "during_outage": {
+        "A:area": {
+          "status": 200,
+          "hop": "edge",
+          "code": null,
+          "bytes": 1243
+        },
+        "A:replace": {
+          "status": 412,
+          "hop": "edge",
+          "code": "STALE_REVISION",
+          "bytes": 143
+        },
+        "directions": {
+          "status": 503,
+          "hop": "edge",
+          "code": "ROUTING_UNAVAILABLE",
+          "bytes": 125
+        },
+        "public:tile": {
+          "status": 200,
+          "hop": "proxy",
+          "code": null,
+          "bytes": 1675
+        }
+      },
+      "healthy_after_s": 9.6,
+      "edge_readiness": {
+        "maps-review-javacombined-edge-1": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 0
+        },
+        "maps-review-javacombined-edge-2": {
+          "waited_for_readiness": false,
+          "listening": false,
+          "unready_reports": 0
+        }
+      },
+      "relogged": [],
+      "session_answers_while_recovering": [],
+      "recovered_s": 14.4,
+      "reads_equal_baseline": true
+    }
+  ],
+  "elapsed_s": 80.9,
+  "passed": true,
+  "persistent_state": {
+    "area_revisions": [
+      1,
+      2
+    ],
+    "watermark": {
+      "resource_id": "0970f1f3-f042-8c06-a448-5b0b3797dd3a",
+      "epoch": 3,
+      "revision": 2,
+      "event_id": "4d57f54b-f596-4056-aade-587da41d3253",
+      "applied_at": "2026-11-26T13:25:27.875912+00:00"
+    }
+  }
+}

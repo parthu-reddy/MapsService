@@ -1,0 +1,37 @@
+[
+  {
+    "step": "heavy",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 107.0,
+    "log": "heavy.log"
+  },
+  {
+    "step": "outbox",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 6.6,
+    "log": "outbox.log"
+  },
+  {
+    "step": "outbox-plant-stale-watermark",
+    "exit": 1,
+    "expected_exit": 1,
+    "seconds": 6.5,
+    "log": "outbox-plant-stale-watermark.log"
+  },
+  {
+    "step": "nodeloss",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 47.7,
+    "log": "nodeloss.log"
+  },
+  {
+    "step": "restart",
+    "exit": 0,
+    "expected_exit": 0,
+    "seconds": 81.1,
+    "log": "restart.log"
+  }
+]

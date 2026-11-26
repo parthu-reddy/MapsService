@@ -23,7 +23,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t030"></a>
 ### P12-T030 — Restart preserves full public and editor journeys
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W06. **Coverage:** R15, R17, R20, R23, R24, U26, U31, U36, U45, U46, U50.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json). **Category:** recovery. **Stable milestone:** P12. **Work:** P12-W06. **Coverage:** R15, R17, R20, R23, R24, U26, U31, U36, U45, U46, U50.
 
 **Preconditions**
 

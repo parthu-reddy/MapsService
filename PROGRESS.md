@@ -1,3 +1,12 @@
+## Nine-resilience owned-stack acceptance — 26 November 2026
+
+Five original procedures passed on the owned two-edge Caddy/Java IdentityService/Java ApiGateway `338ab26`/Go edge/
+PostGIS/routing composition: P14-T019, P09-T029, P08-T041, P15-T015 and P12-T030 (ledger 472 passed, 35 remaining).
+The runs found and fixed four product defects (edge readiness of unconfigured dependencies, duplicate X-Request-ID on
+proxied routes, gateway 500 on a lost edge, a spent actor admission reported as 503). XC-T002, P15-T021, P10-T043 and
+P15-T012 remain unfinished with exact next steps in
+[the batch handoff](execution/maps-priority/nine-resilience/HANDOFF.md). `production_ready=false`.
+
 ## Java-combined code and in-process tests — 24 November 2026
 
 Nine engineering targets received reviewed code and/or new red→green in-process

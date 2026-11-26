@@ -106,7 +106,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P09-T026` — Basic map matching detects ambiguity and discontinuity; execute all variants.
 - [x] `P09-T027` — Departure time is explicit and versioned; execute all variants.
 - [x] `P09-T028` — No traffic feed means static ETA disclosure; execute all variants.
-- [ ] `P09-T029` — Routing quotas and sensitive location telemetry; execute all variants.
+- [x] `P09-T029` — Routing quotas and sensitive location telemetry; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [ ] `P09-T030` — Reviewed India corpus and long-route resource envelope; execute all variants.
 
 ## Participating scenarios

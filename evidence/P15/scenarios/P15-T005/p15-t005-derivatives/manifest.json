@@ -24,10 +24,10 @@
     "internal/metadata/enrichment.go": "46d756181a29c0494d2de8b4833459669ba1f609137e466e56c2b35954720ea1",
     "internal/relations/private.go": "3b0f8b4be86d3df38a5f7953ba16fa342441c2b32ec50c07720641333c6f6933",
     "internal/savedroutes/write_http.go": "06d5747256194ae27ec4b897b58e266b95ba1e1e74b778df5df2f8efd483b2e5",
-    "internal/access/access.go": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
-    "internal/identity/java_relay.go": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot": "222dbbf265f0e4355f01adcd6fee3716457381fbb4b8a815f2cccd6ee94be19d",
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot": "d4c6a74d363e762d487d19442942304c53ad8e2e34d719379ccc4102fb5b28ce",
     "internal/identity/fixture_credential_test.go": "4da1ccf19c2ddebb120b536435cbaa42df6061ec5629184bdf763a60f923ceed",
-    "cmd/maps-edge/main.go": "ddd09526c36332ac9357f07d0b88a172b1293217694dca70c9d0852e4f7dc80d"
+    "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot": "ddd09526c36332ac9357f07d0b88a172b1293217694dca70c9d0852e4f7dc80d"
   },
   "artifacts": [
     {
@@ -53,6 +53,9 @@
     "Maps has no tenant or organisation context in its source; the tenant variant sends two organisation header values on every ID-addressed request and asserts identical bodies.",
     "The expired credential comes from the owned-fixture tool internal/identity/fixture_credential_test.go; IdentityService does not issue it.",
     "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
-    "The guard proofs (mutation-*.log) ran on the iteration stack, where the fixed publisher's per-phone OTP counter was cleared between runs (fixture-reset-1.txt); the evidence run used a fresh stack with no reset."
+    "The guard proofs (mutation-*.log) ran on the iteration stack, where the fixed publisher's per-phone OTP counter was cleared between runs (fixture-reset-1.txt); the evidence run used a fresh stack with no reset.",
+    "Input internal/identity/java_relay.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/identity/java_relay.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/internal/access/access.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (the nine-resilience batch (outbox worker, shared heavy admission, ready-gated listener, access.ErrOverloaded) changed these inputs after the run). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T005/p15-t005-derivatives/inputs/cmd/maps-edge/main.go.snapshot, retrieved from git d80ddfb68. The run was not re-executed and its result is unchanged."
   ]
 }

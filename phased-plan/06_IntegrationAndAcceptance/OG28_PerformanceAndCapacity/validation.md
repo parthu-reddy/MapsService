@@ -447,7 +447,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t019"></a>
 ### P14-T019 — Per-endpoint heavy quotas cannot be bypassed
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P14. **Work:** P14-W03, P14-W06. **Coverage:** R21, R22, R23, U35, U40, U41, U42, U44.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json). **Category:** security. **Stable milestone:** P14. **Work:** P14-W03, P14-W06. **Coverage:** R21, R22, R23, U35, U40, U41, U42, U44.
 
 **Preconditions**
 

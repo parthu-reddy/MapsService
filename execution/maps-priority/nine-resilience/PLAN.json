@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "maps-nine-resilience",
-  "status": "in_progress",
+  "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -214,7 +214,7 @@
       },
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "Implement the product outbox consumer for spatial.mutation_outbox (no product caller of access.Store.Dispatch exists). On the owned Java/Go stack, editors A/B and a separate publisher save canonical coverage with a hole/island; double-click save with one idempotency key, have the consumer deliver the same event twice, and assert one logical revision, one current overlay identity and independently recorded geometry/metric oracles."
       ],
@@ -223,7 +223,12 @@
         "new consumer command/worker",
         "internal/areas/*"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json",
+          "sha256": "2090bfbdce0a05551005bd1a12f2fef4c795afdb1539d253ab78a0559422239f"
+        }
+      ]
     },
     {
       "scenario_id": "XC-T002",
@@ -550,7 +555,7 @@
       },
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "Mount editor route calculation behind the Java decision (only public routing is mounted) and exceed anonymous and editor route/concurrency quotas through the full Caddy/ApiGateway/edge path, including arbitrary-option bypass attempts; inspect logs, traces, metrics and errors for raw coordinates, tokens and private route metadata using unique sensitive canaries."
       ],
@@ -559,7 +564,12 @@
         "internal/routing/*",
         "internal/platform/httpapi/telemetry.go"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json",
+          "sha256": "fcdb7af287d5b55e49846fbb185f50c757e4a66cc5bf87cd31cb2ec7b05e58c4"
+        }
+      ]
     },
     {
       "scenario_id": "P14-T019",
@@ -706,7 +716,7 @@
       },
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "Mount route/matrix/trace(match)/isochrone/export behind the Java decision with separate anonymous and scoped-client budgets, then alternate identities, options, path encodings, query ordering and connection reuse to try to exceed concurrency and work budgets; assert canonical 429/413/422 at the documented limits."
       ],
@@ -715,7 +725,12 @@
         "internal/routing/analysis.go",
         "internal/platform/httpapi/controls.go"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json",
+          "sha256": "21071246a936adb6643098e0a302ca579537dedcce35d74cc6998582077602a4"
+        }
+      ]
     },
     {
       "scenario_id": "P10-T043",
@@ -1052,14 +1067,19 @@
       },
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG26_VerticalEndToEndAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG26_VerticalEndToEndAcceptance/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "On the owned persistent stack, complete save/publish/calculate journeys with Java actors, restart the edge API, PostGIS, cache and routing engine in turn, and repeat public/editor reads; assert acknowledged areas/metadata/saved paths/grants survive, overlays reconcile to the committed revision and readiness is honest during each dependency's startup."
       ],
       "implementation_scope": [
         "harness only unless a defect is found"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json",
+          "sha256": "e1589d9543071885932b95ff8354b5af22490dd5517f6facdd39bfb9fd73ec7c"
+        }
+      ]
     },
     {
       "scenario_id": "P15-T015",
@@ -1168,7 +1188,7 @@
       },
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "Run two edge replicas and two job workers behind Caddy with recorded readiness/drain deadlines; terminate a serving node during route/read/write/job operations; assert retried idempotent operations converge, acknowledged state is preserved, an unready replacement gets no traffic and in-flight failures are reported truthfully."
       ],
@@ -1177,7 +1197,12 @@
         "cmd/maps-edge drain",
         "cmd/maps-jobs"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json",
+          "sha256": "eeaddf1d2dc471377e1c7399d314a137902b9fb65a45a802368de9fe3d03ef76"
+        }
+      ]
     },
     {
       "scenario_id": "P15-T021",

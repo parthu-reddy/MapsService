@@ -18,7 +18,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 
 ## Primary scenario execution
 
-- [ ] `P12-T030` — Restart preserves full public and editor journeys; execute all variants.
+- [x] `P12-T030` — Restart preserves full public and editor journeys; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 
 ## Participating scenarios
 

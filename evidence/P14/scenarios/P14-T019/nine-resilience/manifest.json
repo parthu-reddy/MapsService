@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "P14-T019",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+  "command": [
+    "python3",
+    "execution/maps-priority/nine-resilience/harness/heavy.py"
+  ],
+  "started_at_utc": "2026-11-26T13:22:37+00:00",
+  "finished_at_utc": "2026-11-26T13:26:46+00:00",
+  "inputs_sha256": {
+    "cmd/maps-edge/main.go": "0fbb32f604d9d881f6560f70b0c044b5511c11f1fc02c1f4fc6f2832a5b10df6",
+    "cmd/maps-edge/readiness.go": "ff5e2ece60cb6e72ea01e2081348c416c9c72d6437de43b50e631540be5dc03e",
+    "config/contracts/controls.v1.json": "31c54543f6cd3a13074c3602571cb2b07a553a4829839d2f4394c99b8ac94535",
+    "deploy/compose.production.json": "76d91d616e0e2a93d6e45868ef8bced8f5cde958a46015f64f440284c1e14937",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/nine-resilience/harness/final.py": "362dd84a5e5c01bfa226c9e1e83a29eabd93702feb37efdae64d70c59fa661d0",
+    "execution/maps-priority/nine-resilience/harness/heavy.py": "44a9fc932285fbe78e86ccd5fb470a849581a7b23c911cfde33c77af471cfa33",
+    "execution/maps-priority/nine-resilience/harness/stack.py": "6a3c77e5a83c6fd4b8b96e5c83a815cebbd338844758cb58e7b35719c2d6f016",
+    "execution/maps-priority/p15-t005-derivatives/harness/derivatives.py": "c7fc6fdd3418517c85a2255d38489bccbc99f5a3b156b1892dd9e31aa90dd9df",
+    "execution/maps-priority/p15-t005-derivatives/harness/stack.py": "74aea70b12658152eac8f791dfd83ae96ec426426b2bbbd36581aa31d85b56bd",
+    "internal/edge/heavy.go": "164ffbf2568483360ddaf08eb95096a901638c726b048b85002507f0d1b74d7d",
+    "internal/mapadmission/admission.go": "d83c52e8da856ae47a9f76b4a2f7fdf47ce72f29ea52cecf3626e9c71338ea3e",
+    "internal/mapadmission/memory.go": "21b122660084acbb58e0c95618055a9f5e955dfe0ecaac7770c7430546beac0f",
+    "scripts/dev/local_identity_stack.py": "f45f9c6d6edd2ed8f87b5889c8e2022741a82fa6e23856ef905b6169716f5df1"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/scenarios/P14-T019/nine-resilience/observations.json",
+      "sha256": "fa8ba01441ba124937583cf52e96e6dc6951c3579fe4a923fa5103971e74d3fe"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/P14-T019-runtime.json",
+      "sha256": "fa8ba01441ba124937583cf52e96e6dc6951c3579fe4a923fa5103971e74d3fe"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/heavy.log",
+      "sha256": "4e8777b11a234d7eeb739ef394195227357c366ba92bbdb256e61c1685e3a3a1"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/nodeloss.log",
+      "sha256": "f064d0110814c64ef3418ca3a2dd2a66a9103943809cf6d90b232d45b84eaaed"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/outbox-plant-stale-watermark.log",
+      "sha256": "27641345f95b58b5c480e3372865859eaabb601a777f5e594c45fa01885d0b86"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/outbox.log",
+      "sha256": "5fda0f55169090519c42161e47773b060d125e50f26104313efac268acf16b3d"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/restart.log",
+      "sha256": "f3255024df7e6c7e8817ff22416fdef65aab52b441719d8c0722954d8b7c766a"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/runtime.json",
+      "sha256": "91c4a9e1fc5c3aba8aaf3f0c30faaf35fdb79e29094591dd61e39937b6125d70"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final-20261126T132237Z/steps.json",
+      "sha256": "4d64df64fa47a354d9111ec67d30d4b82c84be61b8a56586852562c08d1da5f1"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, two Go edge replicas, PostGIS, routing and four analysis engines on the synthetic routing fixture graph; not production readiness, data-rights or capacity admission.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "The evidence run (final-<run>/) used the same stack build as two preceding heavy.py iterations (logs/heavy-5.log, a first failure: one 502 UPSTREAM_UNAVAILABLE from SslHandshakeTimeoutException on the 500 ms gateway-to-edge mTLS handshake bound during 16 parallel isochrones at host load ~11.6; logs/heavy-6.log passed); every harness signs in fresh actors and budgets are per-minute windows, and runtime.json pins the images.",
+    "Reactor-netty pools gateway connections to the first resolved edge address, so the second replica takes traffic after the first refuses connections (failover, not load balancing); the drills stop or kill the replica that is serving to make both replicas carry load.",
+    "Budgets are per fixed database minute window; each block is placed inside one window and asserted not to cross it.",
+    "The anonymous budget's cross-replica proof stops replica 1 mid-block (graceful drain) because the gateway would otherwise send every request to it."
+  ]
+}

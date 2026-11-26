@@ -154,3 +154,24 @@ Next (step 3 onward):
 - Run P14-T019 and P09-T029 (shared budget across 2 edges, editor family), then restart and partition
   (P15-T015, P12-T030, P15-T021, XC-T002).
 - Then push `fd96fe6` with a PR comment (PR parthu-reddy/ApiGateway#4 has that head), then steps 4–7.
+
+## Steps 3–7 — 26 November 2026 (continued session)
+
+Closed on the owned two-edge stack: P14-T019, P09-T029, P08-T041, P15-T015, P12-T030 (ledger 472 passed, 35
+remaining). See [DECISIONS](DECISIONS.md#owned-stack-acceptance-run--26-november-2026) for the run, the four product
+defects fixed (readiness of unconfigured dependencies, duplicate request ids, gateway 500 on a lost edge, spent actor
+admission reported as 503) and every first failure.
+
+Branch `codex/maps-nine-resilience` in `MapsDependenciesClones.nosync/MapsService-nine-resilience`; ApiGateway
+`338ab26` (on `fd96fe6`) in `nine-resilience-java/ApiGateway`.
+
+Next, in dependency order (all unfinished, none blocked):
+1. XC-T002 — extend `harness/outbox.py`: publish a metadata note on a road section and an area, prime public route
+   inspection, search and export, hold the worker back (stop both edges' dispatch by pausing delivery, or a planted
+   `next_attempt_at` far ahead), withdraw while both replicas serve reads, then release the delayed publication event
+   and assert no projection shows the withdrawn data and the audit rows are retained.
+2. P15-T021 — write the per-hop policy (deadline, bounded jittered retry, breaker or fail-fast) for edge→PostGIS,
+   edge→routing, edge→Identity and gateway→edge, implement it in the edge, then a Docker network partition/delay drill.
+3. P10-T043 — build G2 from the routing fixture with changed controlled edges; drill the compatibility gate.
+4. P15-T012 — recovery fence and isolated restore drill; P15-T031 stays open per the user.
+Follow-up outside these targets: 55 earlier receipts already fail `audit_manifest` (multi-revision pins).

@@ -41,3 +41,69 @@
 | Mutation: dead letter disabled | killed: "attempt 3 {0 1 0}" | same |
 
 Not yet done: the P08-T041 and XC-T002 runtime procedures on the owned Java/Go stack.
+
+## Owned-stack acceptance run — 26 November 2026
+
+**Closed** (original procedures, receipts under `evidence/<phase>/scenarios/<SID>/nine-resilience/`): P14-T019,
+P09-T029, P08-T041, P15-T015, P12-T030. The ledger moves from 467 to 472 current passes, with 35 remaining.
+Evidence run: `final-20261126T132237Z/` (`harness/final.py`; `steps.json` shows each exit, including the planted
+stale watermark failing on "redelivery changed persisted state").
+
+**Composition**: Caddy → ApiGateway `338ab26` → two edge replicas built from Maps `07f9b92b` → PostGIS, routing, four
+analysis engines, Martin public snapshot; IdentityService `6079315`, Deployment `b066ead` (`runtime.json` pins every
+image ID).
+
+### Product defects found by the runs, fixed, and re-verified on the stack
+
+| Found by | Defect | Fix | Guard (killed on its assertion) |
+|---|---|---|---|
+| stack-up-1 | An edge without the areas dependency never listened: `areasReadiness(nil)` always failed | `cmd/maps-edge/readiness.go` checks only configured dependencies | `identity-only-edge-checks-areas` (CP-068) |
+| heavy-2/3 | Proxied route answers carried two `X-Request-ID`s | `internal/edge/heavy.go` deletes the upstream copy | `edge-copies-upstream-request-id` (CP-069) |
+| nodeloss-3 | SIGKILL of the serving edge mid-request: gateway answered Spring's 500 | ApiGateway `338ab26`: 502 `UPSTREAM_UNAVAILABLE` before commit, abort after | three gateway mutants (`logs/gateway/`) |
+| heavy-4 | A spent per-actor identity quota on a heavy operation answered 503 `AUTHORITY_UNAVAILABLE` | `access.ErrOverloaded`; `mapadmission` answers 429 with the identity Retry-After | `heavy-overload-as-unavailable`, `identity-hides-retry-after` |
+
+### First failures kept (environment or harness, not product)
+
+- outbox-1: gateway 504/408 at host load 34.7 (readiness flapping on both edges).
+- heavy-5: one 502 `UPSTREAM_UNAVAILABLE` (`SslHandshakeTimeoutException`, the gateway's 500 ms edge mTLS handshake
+  bound) in the 16-way isochrone burst at load ~11.6 right after a rebuild; heavy-6 at load 4.4 passed. The oracle
+  was not widened. Whether 500 ms is the right bound under a cold pool is open for P15-T021's per-hop policy.
+- final-attempt-1, nodeloss-1/2, restart-1..4, outbox-2/3: harness defects (byte bodies, an idle kill target, a
+  fresh-phone re-login creating a new subject, a malformed probe ETag, GeoJSON overlay), each fixed in the harness.
+
+### What each run proves, and how it is bounded
+
+- **P15-T015**: the drain hit the serving replica; the unready replacement (identity network disconnected) logged
+  "service waiting for readiness", never listened and served 0 requests while its peer served 60; the then-serving
+  replica was SIGKILLed with six directions in flight: five 429 `ROUTING_BUSY` (routing ordinary capacity) and one
+  gateway 502 `UPSTREAM_UNAVAILABLE`. 53 acknowledged writes are exactly the 53 stored revisions after the first, no
+  key committed twice, 22 export jobs completed, 55 outbox events delivered with no dead letter, watermark at the last
+  revision (54). Recorded deadlines: drain 2 s, shutdown 10 s, stop grace 25 s, readiness 1 s/1 s/3 s, listener poll
+  100 ms, gateway connect 300 ms.
+- **P12-T030**: outage answers per tier — API: Caddy 502; PostGIS: edge 503 (`AUTHORITY_UNAVAILABLE`,
+  `ADMISSION_UNAVAILABLE`), public tiles 200 from the Martin snapshot; identity Redis: private 503, anonymous
+  directions 200, sessions ended and the same subjects signed in again; engines: directions 503
+  `ROUTING_UNAVAILABLE`, area reads 200 and a stale If-Match 412. Every committed read, the overlay at the committed
+  revision and the persisted rows equal the baseline after each restart.
+- **P14-T019/P09-T029**: six budget blocks and the redaction scan. The gateway pools to one replica, so the shared-budget
+  block stops replica 1 midway; both replicas served admitted requests of one budget (4 and 56).
+- **P08-T041**: unchanged from the iteration design; the planted stale watermark proves the comparison oracle.
+
+### Receipt maintenance
+
+`logs/rebind-1.json`: six earlier receipts (P05-T022, P10-T023, P15-T003, XC-T010, XC-T013, P15-T005) pinned inputs this
+batch changed; they are bound to their recorded bytes from `d80ddfb68` and pass the audit. 55 other passed receipts
+already failed the audit before this batch: their pins match older, differing revisions per file (web app, e2e
+specs, release pools), which the single-revision rebind tool cannot repair. That is recorded as a follow-up, not
+changed here; 67 receipts are archived outside this checkout.
+
+### Open targets (unfinished, not blocked)
+
+- **XC-T002**: the outbox consumer now exists; the procedure still needs metadata publication primed into route
+  enrichment, search and export projections, delivery held back, withdrawal under cross-replica reads, and replay of
+  the delayed publication event, with every projection checked.
+- **P15-T021**: no per-hop deadline/retry/circuit policy exists for edge→PostGIS, edge→routing and edge→Identity; it
+  must be written and implemented before the partition/delay drill (include the gateway's 500 ms edge handshake bound).
+- **P10-T043**: needs a second routing graph G2 that changes controlled edge IDs and its compatibility-gate drill.
+- **P15-T012**: needs the recovery fence and an isolated restore drill across a lost revocation/withdrawal; it
+  references P15-T031, which the user left open (RPO/RTO "not now").

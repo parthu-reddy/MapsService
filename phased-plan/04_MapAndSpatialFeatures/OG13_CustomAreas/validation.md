@@ -1155,7 +1155,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p08-t041"></a>
 ### P08-T041 — Duplicate save clicks and outbox retry do not duplicate overlays
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, R25, U26, U31, U47.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json). **Category:** concurrency. **Stable milestone:** P08. **Work:** P08-W04, P08-W05. **Coverage:** R11, R15, R25, U26, U31, U47.
 
 **Preconditions**
 

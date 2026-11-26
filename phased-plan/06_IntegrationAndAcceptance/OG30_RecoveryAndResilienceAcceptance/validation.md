@@ -196,7 +196,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t015"></a>
 ### P15-T015 — Node loss drains work without losing acknowledged state
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R23, R24, U45, U46.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R23, R24, U45, U46.
 
 **Preconditions**
 

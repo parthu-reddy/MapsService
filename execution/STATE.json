@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-11-26T01:35:18.770688+00:00",
+  "updated_at_utc": "2026-11-26T13:27:13.317871+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -44617,6 +44617,36 @@
       "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway c2cbdb1, Go edge and PostGIS composition built from Maps 2d45345.",
       "evidence_path": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json",
       "run_id": "20261126T013122Z"
+    },
+    "P14-T019": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+      "evidence_path": "evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json",
+      "run_id": "20261126T132237Z"
+    },
+    "P09-T029": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+      "evidence_path": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json",
+      "run_id": "20261126T132237Z"
+    },
+    "P08-T041": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+      "evidence_path": "evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json",
+      "run_id": "20261126T132237Z"
+    },
+    "P15-T015": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+      "evidence_path": "evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json",
+      "run_id": "20261126T132237Z"
+    },
+    "P12-T030": {
+      "status": "passed",
+      "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 07f9b92b.",
+      "evidence_path": "evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json",
+      "run_id": "20261126T132237Z"
     }
   },
   "external_gates": {
@@ -46812,7 +46842,7 @@
     "completion_summary": "evidence/acceptance/maps93/inspector-gap-20261029T120527.231480Z/completion-summary.json",
     "active_http_report": "evidence/acceptance/maps93/20261029T102726.387626Z/active-http-20261029T121035.588702Z/report.json"
   },
-  "next_safe_action": "Batch p15-t005-derivatives closed P15-T005. The next ready original procedures need product work first: an outbox consumer (P08-T041, XC-T002), editor route calculation on the edge (P09-T029) or a machine-credential lifecycle interface (P15-T024); see execution/maps-priority/p15-t005-derivatives/PREFLIGHT.md. P15-T007 and P13-T025/T028 stay blocked.",
+  "next_safe_action": "Batch nine-resilience closed P14-T019, P09-T029, P08-T041, P15-T015, P12-T030. Remaining ready targets need product work first (see execution/maps-priority/nine-resilience/HANDOFF.md): XC-T002 metadata withdrawal across route enrichment/search/export with delayed replay; P15-T021 a per-hop deadline/retry/circuit policy and partition drill; P10-T043 a G2 graph upgrade drill; P15-T012 the recovery fence and restore drill.",
   "maps_current_completion_summary": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "native_inventory_extension": {
     "status": "engineering_verified",
@@ -48056,7 +48086,7 @@
   "current_routing_acceptance_checkpoint": "evidence/P09/routing-acceptance/20261103T111836.249238Z/CURRENT-RUN.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/p15-t005-derivatives/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/nine-resilience/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -48146,5 +48176,20 @@
       "remaining": 40
     },
     "open": []
+  },
+  "current_maps_nine_resilience": {
+    "status": "unfinished",
+    "checkpoint": "execution/maps-priority/nine-resilience/CHECKPOINT.json",
+    "counts": {
+      "current_passed": 472,
+      "new_passed": 133,
+      "remaining": 35
+    },
+    "open": [
+      "XC-T002",
+      "P10-T043",
+      "P15-T021",
+      "P15-T012"
+    ]
   }
 }

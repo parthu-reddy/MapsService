@@ -4,6 +4,7 @@
 > **Workspace**: `/Users/parthureddy/Documents/MapsService.nosync`  
 > **Dependency Clones**: `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/` (`codex/maps-production-integration`)  
 > **Baseline Date**: 17 November 2026 | **Current Status**: 444 / 507 Scoped Scenarios Passed (87.6%) | **Remaining**: 63 Scenarios  
+> **Update 26 November 2026**: the delivery ledger (`execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json`) now records 472 current passes and 35 remaining delivery targets. The nine-resilience batch closed P14-T019, P09-T029, P08-T041, P15-T015 and P12-T030; XC-T002, P15-T021, P10-T043 and P15-T012 remain (see `execution/maps-priority/nine-resilience/HANDOFF.md`). The figures below are the 17 November baseline.  
 
 ---
 

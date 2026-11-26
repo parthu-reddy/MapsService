@@ -90,7 +90,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P08-T038` — Touch editing is usable at declared mobile complexity; execute all variants.
 - [x] `P08-T039` — Keyboard workflow exposes geometry and validation alternatives; execute all variants.
 - [x] `P08-T040` — Canonical export imports without permission or precision loss; execute all variants.
-- [ ] `P08-T041` — Duplicate save clicks and outbox retry do not duplicate overlays; execute all variants.
+- [x] `P08-T041` — Duplicate save clicks and outbox retry do not duplicate overlays; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [x] `P08-T042` — Database or validation timeout leaves prior revision intact; execute all variants.
 - [x] `P08-T043` — Bounded concurrent validation preserves service capacity; execute all variants.
 

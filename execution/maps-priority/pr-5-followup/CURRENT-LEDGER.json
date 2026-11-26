@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 467,
-  "new_passed": 128,
-  "remaining": 40,
+  "current_passed": 472,
+  "new_passed": 133,
+  "remaining": 35,
   "production_ready": false,
   "rows": [
     {
@@ -3893,7 +3893,7 @@
       "title": "Duplicate save clicks and outbox retry do not duplicate overlays",
       "owner": "OG13",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P08-T041",
         "phase_id": "P08",
@@ -3963,8 +3963,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG13_CustomAreas/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: editors A/B and a separate publisher double-clicked save/replace/publish with one key each (one logical revision each, a late replay equal); every event was redelivered by the outbox worker and persisted rows and watermarks stayed byte-identical; the overlay showed one current identity at the committed revision to authorised actors and none to others; geometry metrics of the hole/island fixtures matched an independent geodesic oracle.",
+      "verified_receipt": "evidence/P08/scenarios/P08-T041/nine-resilience/manifest.json"
     },
     {
       "scenario_id": "P09-T020",
@@ -4105,7 +4105,7 @@
       "title": "Routing quotas and sensitive location telemetry",
       "owner": "OG14",
       "group": "procedure_review",
-      "status": "unreviewed_current_procedure",
+      "status": "passed",
       "original_procedure": {
         "id": "P09-T029",
         "phase_id": "P09",
@@ -4165,8 +4165,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG14_RoutingAndDirections/validation.md",
-      "decision": null,
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: anonymous and editor route quotas and analysis concurrency refused at the documented boundaries (429 RATE_LIMITED, ROUTING_BUSY backpressure) without bypass through options; route, trace, token and saved-route canaries were absent from every container log and from edge/routing metric labels.",
+      "verified_receipt": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -6325,7 +6325,7 @@
       "title": "Restart preserves full public and editor journeys",
       "owner": "OG26",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T030",
         "phase_id": "P12",
@@ -6400,8 +6400,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG26_VerticalEndToEndAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG26_VerticalEndToEndAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: after area save/replace, grant, metadata publish, saved route, directions and public reads, the API tier (both edges and the gateway), PostGIS, the identity cache and the five engines each restarted; outage answers were attributed 502/503 or real answers from unaffected services, edges waited for readiness before listening, and every committed read, the overlay at the committed revision and the persisted area state equalled the pre-restart baseline.",
+      "verified_receipt": "evidence/P12/scenarios/P12-T030/nine-resilience/manifest.json"
     },
     {
       "scenario_id": "P12-T032",
@@ -8585,7 +8585,7 @@
       "title": "Per-endpoint heavy quotas cannot be bypassed",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T019",
         "phase_id": "P14",
@@ -8656,8 +8656,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "The Go native analysis handlers have anonymous per-operation budgets and separate workers, but no current Java-derived scoped route/matrix/trace/isochrone/export client adapter is mounted. A fixed-principal or spoofed-header test cannot supply the original anonymous-and-scoped-client precondition. The agreed Maps audience/principal/session contract and actual combined scoped ingress proof remain absent.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: one shared route budget across both replicas held against alternating calculate/directions, options, key order, forged X-Maps-Client, spoofed forwarded-for, connection reuse and nine path encodings (429 RATE_LIMITED or a non-200 refusal); each analysis kept its own budget; scoped actors on the editor family and the scoped export budget across area export, resource export and export jobs held at 60; the per-client network budget bound alternating identities at 600; declared oversize bodies got 413 without consuming budget and an invalid optimise got 400/422.",
+      "verified_receipt": "evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -10159,7 +10159,7 @@
       "title": "Node loss drains work without losing acknowledged state",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T015",
         "phase_id": "P15",
@@ -10213,8 +10213,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Existing native managed-host kill/drain and durable-domain retries are separate prerequisites. The current compiled public host mounts no authorised private writes and no complete protected API/worker replica composition. Terminating only the public process cannot satisfy the original simultaneous route/read/write/job node-loss drill. Actual Java-linked serving composition is still missing.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: while route, read, idempotent write and export-job loops ran, the serving replica was drained, restarted unready (no listener, no request served) and recovered, and the then-serving replica was SIGKILLed with a burst in flight; every acknowledged write is exactly one stored revision, no logical write committed twice, every job converged, the outbox drained with no dead letter, and each in-flight failure was a bounded attributed 502/503/504 or a lost connection (ApiGateway 338ab26 answers a lost edge with 502 UPSTREAM_UNAVAILABLE).",
+      "verified_receipt": "evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-26T01:35:18.732611+00:00",
+  "updated_at_utc": "2026-11-26T13:27:13.312062+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

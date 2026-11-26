@@ -51,7 +51,7 @@ Physical-only `P14-T015` is outside active acceptance by the 27 October user ins
 - [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
 - [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
 - [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
-- [ ] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants.
+- [x] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
 - [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.

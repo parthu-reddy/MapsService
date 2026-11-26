@@ -31,7 +31,7 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [ ] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants.
 - [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
 - [x] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
-- [ ] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants.
+- [x] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T016` — Identity outage never disables authorisation; execute all variants.
 - [x] `P15-T017` — Cache outage keeps semantics and avoids stampede; execute all variants.
 - [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
