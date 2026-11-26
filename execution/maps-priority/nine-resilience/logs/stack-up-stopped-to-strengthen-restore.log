@@ -1,0 +1,7 @@
+[00:29:39] generating throwaway certificates and keys
+[00:29:40] building IdentityService
+[00:29:47] building ApiGateway
+[00:29:52] building the Maps services
+[00:29:59] building the web app
+[00:30:00] preparing the relay database
+[00:30:11] starting IdentityService, the gateway, the Maps services and the proxy

@@ -1,0 +1,5 @@
+--- FAIL: TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease (0.00s)
+    rule_test.go:199: a rule from another graph compiled with a reused edge ID <nil>
+FAIL
+FAIL	mapsservice.local/maps/internal/routingcontrols	0.474s
+FAIL

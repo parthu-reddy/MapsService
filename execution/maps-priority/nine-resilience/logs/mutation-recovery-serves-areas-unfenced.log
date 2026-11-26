@@ -1,0 +1,5 @@
+--- FAIL: TestRecoveringFencesEveryProtectedPath (0.00s)
+    recovery_paths_test.go:41: protected path escaped the closed fence /api/v1/areas/x/export
+FAIL
+FAIL	mapsservice.local/maps/cmd/maps-edge	0.412s
+FAIL

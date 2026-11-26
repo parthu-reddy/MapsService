@@ -1,0 +1,487 @@
+{
+  "scenario": "XC-T002",
+  "production_ready": false,
+  "tag": "XCT002-21bae23d",
+  "steps": [
+    {
+      "step": "publish with delivery delayed",
+      "delayed_events": {
+        "road": {
+          "event_id": "e667d66a-b724-48b8-aac6-abf5a5ca7520",
+          "operation": "publish",
+          "revision": 2,
+          "epoch": 2,
+          "attempts": 1,
+          "delivered": false,
+          "dead": false,
+          "held": true
+        },
+        "area": {
+          "event_id": "c8d1a536-5bf9-4a00-ada7-765174c9cb41",
+          "operation": "publish",
+          "revision": 2,
+          "epoch": 2,
+          "attempts": 1,
+          "delivered": false,
+          "dead": false,
+          "held": true
+        }
+      },
+      "worker_telemetry": [
+        {
+          "edge": "1",
+          "event": "outbox_delivered",
+          "queue": "spatial",
+          "stage": "delivered",
+          "delivered": 2,
+          "failed": 0,
+          "dead_lettered": 0,
+          "error_kind": null
+        },
+        {
+          "edge": "1",
+          "event": "outbox_delivery_deferred",
+          "queue": "spatial",
+          "stage": "retry_scheduled",
+          "delivered": 0,
+          "failed": 1,
+          "dead_lettered": 0,
+          "error_kind": "sink_failed"
+        },
+        {
+          "edge": "2",
+          "event": "outbox_delivery_deferred",
+          "queue": "routing",
+          "stage": "retry_scheduled",
+          "delivered": 0,
+          "failed": 1,
+          "dead_lettered": 0,
+          "error_kind": "sink_failed"
+        },
+        {
+          "edge": "1",
+          "line": "queue=spatial duration_seconds=3.00472221 failed=1 stage=retry_scheduled error_kind=sink_failed"
+        },
+        {
+          "edge": "2",
+          "line": "queue=routing duration_seconds=3.003968502 failed=1 stage=retry_scheduled error_kind=sink_failed"
+        }
+      ]
+    },
+    {
+      "step": "prime projections",
+      "projections": {
+        "route_enrichment_anonymous": {
+          "status": 200,
+          "shows": [
+            "road"
+          ],
+          "request_id": "104ef8c67f63510b439de14ed27cfaa9",
+          "cache_control": "private, no-store",
+          "bytes": 576
+        },
+        "route_enrichment_viewer": {
+          "status": 200,
+          "shows": [
+            "road"
+          ],
+          "request_id": "7cd99a9c1471a959c3a238ac919da8cc",
+          "cache_control": "private, no-store",
+          "bytes": 576
+        },
+        "public_area_note_anonymous": {
+          "status": 200,
+          "shows": [
+            "area"
+          ],
+          "request_id": "fae62233976974b9b055ca8a66f2c9bc",
+          "cache_control": "private, no-store",
+          "bytes": 439
+        },
+        "public_area_note_viewer": {
+          "status": 200,
+          "shows": [
+            "area"
+          ],
+          "request_id": "3c6f29e8c895428819f05758234daf34",
+          "cache_control": "private, no-store",
+          "bytes": 439
+        },
+        "search_viewer": {
+          "status": 200,
+          "shows": [],
+          "request_id": "050f644525632de78a6d8cdd3c3165c1",
+          "cache_control": "private, no-store",
+          "bytes": 506
+        },
+        "search_viewer_metadata": {
+          "status": 200,
+          "shows": [],
+          "request_id": "570ceef42ed3f13d1e5d650fc71fefcf",
+          "cache_control": "private, no-store",
+          "bytes": 12
+        },
+        "search_owner": {
+          "status": 200,
+          "shows": [],
+          "request_id": "78e1316409ca5db31ee0011b09fdab08",
+          "cache_control": "private, no-store",
+          "bytes": 506
+        },
+        "search_owner_metadata": {
+          "status": 200,
+          "shows": [],
+          "request_id": "2346336bf680444f7866f051e8b40137",
+          "cache_control": "private, no-store",
+          "bytes": 12
+        },
+        "owner_road_notes": {
+          "status": 200,
+          "shows": [
+            "road"
+          ],
+          "request_id": "0816df99ae71dacea821de54a648880b",
+          "cache_control": "private, no-store",
+          "bytes": 95
+        },
+        "owner_area_notes": {
+          "status": 200,
+          "shows": [
+            "area"
+          ],
+          "request_id": "bb10672ca45b4f805c75073ab80dfdd6",
+          "cache_control": "private, no-store",
+          "bytes": 95
+        },
+        "area_export_owner": {
+          "status": 200,
+          "shows": [],
+          "request_id": "8efd91dde8b514f0d390356b5ea85bb9",
+          "cache_control": "private, no-store",
+          "bytes": 253
+        },
+        "area_export_viewer": {
+          "status": 200,
+          "shows": [],
+          "request_id": "bd45241e16bad4144b47eaed240e750d",
+          "cache_control": "private, no-store",
+          "bytes": 253
+        }
+      },
+      "owner_lifecycles": {
+        "road": "published",
+        "area": "published"
+      },
+      "note_export_jobs": {
+        "road": "NOT_FOUND",
+        "area": "NOT_FOUND"
+      },
+      "graph_release": "sha256:ed2485ac9366e811bbc60c0c028491a02d1d3357bcd1f1d431c298e54dcf488a",
+      "route_selection_bound": true
+    }
+  ],
+  "notes": {
+    "road": {
+      "schema": "routing",
+      "create_epoch": 1,
+      "publish_epoch": 2,
+      "publish_revision": 2,
+      "withdraw_epoch": 3,
+      "withdraw_revision": 3
+    },
+    "area": {
+      "schema": "spatial",
+      "create_epoch": 1,
+      "publish_epoch": 2,
+      "publish_revision": 2,
+      "withdraw_epoch": 3,
+      "withdraw_revision": 3
+    }
+  },
+  "withdraw_window_s": 0.187,
+  "replay": {
+    "road": {
+      "delivered_within_s": 0.82,
+      "row": {
+        "event_id": "e667d66a-b724-48b8-aac6-abf5a5ca7520",
+        "operation": "publish",
+        "revision": 2,
+        "epoch": 2,
+        "attempts": 2,
+        "delivered": true,
+        "dead": false,
+        "held": false
+      },
+      "watermark": {
+        "epoch": 3,
+        "revision": 3,
+        "event_id": "6dfb5374-92de-40f2-9fbc-06b5ef87179c"
+      }
+    },
+    "area": {
+      "delivered_within_s": 0.08,
+      "row": {
+        "event_id": "c8d1a536-5bf9-4a00-ada7-765174c9cb41",
+        "operation": "publish",
+        "revision": 2,
+        "epoch": 2,
+        "attempts": 2,
+        "delivered": true,
+        "dead": false,
+        "held": false
+      },
+      "watermark": {
+        "epoch": 3,
+        "revision": 3,
+        "event_id": "c9f114b4-18af-4ba8-aa46-0059ad4e30ef"
+      }
+    }
+  },
+  "replay_telemetry": [
+    {
+      "edge": "1",
+      "event": "outbox_delivered",
+      "queue": "spatial",
+      "stage": "delivered",
+      "delivered": 1,
+      "failed": 0,
+      "dead_lettered": 0,
+      "error_kind": null
+    },
+    {
+      "edge": "1",
+      "event": "outbox_delivered",
+      "queue": "routing",
+      "stage": "delivered",
+      "delivered": 1,
+      "failed": 0,
+      "dead_lettered": 0,
+      "error_kind": null
+    }
+  ],
+  "after": {
+    "route_enrichment_anonymous": {
+      "status": 200,
+      "shows": [],
+      "request_id": "24a3900698a1531a0c8d464f06aef3eb",
+      "cache_control": "private, no-store",
+      "bytes": 170
+    },
+    "route_enrichment_viewer": {
+      "status": 200,
+      "shows": [],
+      "request_id": "9fcd8a02f10a39249703c2cd4f5e6302",
+      "cache_control": "private, no-store",
+      "bytes": 170
+    },
+    "public_area_note_anonymous": {
+      "status": 404,
+      "shows": [],
+      "request_id": "f939ebeef4de850476ec4117e38c82bf",
+      "cache_control": "private, no-store",
+      "bytes": 21
+    },
+    "public_area_note_viewer": {
+      "status": 404,
+      "shows": [],
+      "request_id": "caff6924b62ad2404cf335e9d245a506",
+      "cache_control": "private, no-store",
+      "bytes": 21
+    },
+    "search_viewer": {
+      "status": 200,
+      "shows": [],
+      "request_id": "8d35c639ddeb5e88c693d61385754867",
+      "cache_control": "private, no-store",
+      "bytes": 506
+    },
+    "search_viewer_metadata": {
+      "status": 200,
+      "shows": [],
+      "request_id": "53a0c2f8fbec830e5fd820fd770781dc",
+      "cache_control": "private, no-store",
+      "bytes": 12
+    },
+    "search_owner": {
+      "status": 200,
+      "shows": [],
+      "request_id": "4c19ba2b5dcbf8cfe9c559fd1db6dbf4",
+      "cache_control": "private, no-store",
+      "bytes": 506
+    },
+    "search_owner_metadata": {
+      "status": 200,
+      "shows": [],
+      "request_id": "ee113ef0d83e694fd454208f964001f5",
+      "cache_control": "private, no-store",
+      "bytes": 12
+    },
+    "owner_road_notes": {
+      "status": 200,
+      "shows": [
+        "road"
+      ],
+      "request_id": "51d60077aaab75e3b0b505d6aff6b5cf",
+      "cache_control": "private, no-store",
+      "bytes": 95
+    },
+    "owner_area_notes": {
+      "status": 200,
+      "shows": [
+        "area"
+      ],
+      "request_id": "6677bd07a4b01b83dc1f798d383ec7b6",
+      "cache_control": "private, no-store",
+      "bytes": 95
+    },
+    "area_export_owner": {
+      "status": 200,
+      "shows": [],
+      "request_id": "98d4ea06294c4942c0884d60034b617b",
+      "cache_control": "private, no-store",
+      "bytes": 253
+    },
+    "area_export_viewer": {
+      "status": 200,
+      "shows": [],
+      "request_id": "625334ccbd6e0d217901e8774dfccf02",
+      "cache_control": "private, no-store",
+      "bytes": 253
+    }
+  },
+  "owner_lifecycles_after": {
+    "road": "withdrawn",
+    "area": "withdrawn"
+  },
+  "persisted": {
+    "road": {
+      "revisions": [
+        {
+          "revision": 1,
+          "lifecycle": "draft",
+          "reason": "",
+          "sha": "845932e7f751a07c4a4cc4995303f320fba86683f77da8007d26c248f8e28d1e"
+        },
+        {
+          "revision": 2,
+          "lifecycle": "published",
+          "reason": "XCT002-REASON-b61571f1-publish",
+          "sha": "845932e7f751a07c4a4cc4995303f320fba86683f77da8007d26c248f8e28d1e"
+        },
+        {
+          "revision": 3,
+          "lifecycle": "withdrawn",
+          "reason": "XCT002-REASON-b61571f1-withdraw",
+          "sha": "845932e7f751a07c4a4cc4995303f320fba86683f77da8007d26c248f8e28d1e"
+        }
+      ],
+      "events": [
+        {
+          "op": "create",
+          "revision": 1,
+          "epoch": 1
+        },
+        {
+          "op": "publish",
+          "revision": 2,
+          "epoch": 2
+        },
+        {
+          "op": "withdraw",
+          "revision": 3,
+          "epoch": 3
+        }
+      ],
+      "authority": {
+        "revision": 3,
+        "epoch": 3,
+        "visibility": "private",
+        "publication": "draft"
+      }
+    },
+    "area": {
+      "revisions": [
+        {
+          "revision": 1,
+          "lifecycle": "draft",
+          "reason": "Initial private record",
+          "sha": "cb8e647adc86ec11daba2e1ce8216881241ea3eafc030bc7091ea8f57dc894f4"
+        },
+        {
+          "revision": 2,
+          "lifecycle": "published",
+          "reason": "XCT002-REASON-b61571f1-publish",
+          "sha": "cb8e647adc86ec11daba2e1ce8216881241ea3eafc030bc7091ea8f57dc894f4"
+        },
+        {
+          "revision": 3,
+          "lifecycle": "withdrawn",
+          "reason": "XCT002-REASON-b61571f1-withdraw",
+          "sha": "cb8e647adc86ec11daba2e1ce8216881241ea3eafc030bc7091ea8f57dc894f4"
+        }
+      ],
+      "events": [
+        {
+          "op": "create",
+          "revision": 1,
+          "epoch": 1
+        },
+        {
+          "op": "publish",
+          "revision": 2,
+          "epoch": 2
+        },
+        {
+          "op": "withdraw",
+          "revision": 3,
+          "epoch": 3
+        }
+      ],
+      "authority": {
+        "revision": 3,
+        "epoch": 3,
+        "visibility": "private",
+        "publication": "draft"
+      }
+    }
+  },
+  "history": {
+    "road": {
+      "owner": 200,
+      "owner_revisions": 3,
+      "viewer": 404,
+      "anonymous": 401
+    },
+    "area": {
+      "owner": 200,
+      "owner_revisions": 3,
+      "viewer": 404,
+      "anonymous": 401
+    }
+  },
+  "reads": {
+    "total": 450,
+    "before_withdrawal": 56,
+    "after_acknowledgement": 391,
+    "served_after_ack_by_replica": {
+      "maps-review-javacombined-edge-1": 217,
+      "maps-review-javacombined-edge-2": 174
+    },
+    "statuses": [
+      [
+        200,
+        "edge"
+      ],
+      [
+        404,
+        "edge"
+      ]
+    ],
+    "edges_drained": [
+      "maps-review-javacombined-edge-2",
+      "maps-review-javacombined-edge-1"
+    ]
+  },
+  "elapsed_s": 36.8,
+  "passed": true
+}

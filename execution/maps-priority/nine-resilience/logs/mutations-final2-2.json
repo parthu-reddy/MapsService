@@ -1,0 +1,59 @@
+[
+  {
+    "mutation": "hop-reserve-dropped",
+    "file": "internal/platform/hop/policies.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestAdoptedRoutingPolicyEndsASilentAttemptBeforeTheCaller (0.00s)",
+      "hop_test.go:335: the routing hop has no usable reserve 0s"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-hop-reserve-dropped.log",
+    "restored_sha256": "f1059bfc1e52295c344eedfb1e3e5f974857d3ff3e68e8774f5166f5007e9f94"
+  },
+  {
+    "mutation": "control-compiles-across-graphs",
+    "file": "internal/routingcontrols/compiler.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease (0.00s)",
+      "rule_test.go:199: a rule from another graph compiled with a reused edge ID <nil>"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-control-compiles-across-graphs.log",
+    "restored_sha256": "3ade31a739045c70d91e09756ef1e90dfd816b9ca2e61fbfa41d7a0cd6453be4"
+  },
+  {
+    "mutation": "degraded-profile-reported-unvalidated",
+    "file": "internal/routing/directions.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "directions_native_integration_test.go:465: mode {Profile:car Available:false Reason:PROFILE_NOT_VALIDATED} want GRAPH_UNAVAILABLE active=false",
+      "directions_native_integration_test.go:487: directions status 503 want 200: {\"error\":{\"code\":\"GRAPH_UNAVAILABLE\",\"message\":\"The graph or routing engine is unavailable.\",\"request_id\":\"c32dc66904757c9eeb799133742933ff\"}}",
+      "--- FAIL: TestNativeDirections (9.63s)",
+      "--- FAIL: TestNativeDirections/NativeTimeoutEngineStopAndRecovery (1.60s)",
+      "--- FAIL: TestNativeDirections/LiveNativeSelectionSaveHTTPAndNameOnlyEdit (0.02s)"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-degraded-profile-reported-unvalidated.log",
+    "restored_sha256": "a04d935be9e6f2b89812eec40e35b8171b3e2f419a3e78979c5384e625ff5b60"
+  },
+  {
+    "mutation": "bind-accepts-uncommitted-bytes",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-accepts-uncommitted-bytes.log",
+    "restored_sha256": "4aabe91eafe88435d6300bcc709fbf5a44908ca78a64c27ad5c468d340feb750"
+  },
+  {
+    "mutation": "bind-skips-audit",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-skips-audit.log",
+    "restored_sha256": "4aabe91eafe88435d6300bcc709fbf5a44908ca78a64c27ad5c468d340feb750"
+  }
+]

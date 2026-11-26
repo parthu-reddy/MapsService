@@ -1,0 +1,5 @@
+--- FAIL: TestAdoptedRoutingPolicyEndsASilentAttemptBeforeTheCaller (0.00s)
+    hop_test.go:335: the routing hop has no usable reserve 0s
+FAIL
+FAIL	mapsservice.local/maps/internal/platform/hop	0.129s
+FAIL

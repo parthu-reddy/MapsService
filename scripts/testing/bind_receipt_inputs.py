@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Bind changed receipt inputs to their exact recorded bytes from git.
+"""Bind changed receipt inputs to their exact recorded bytes, found in git history.
 
 An acceptance receipt pins each input file by path and SHA-256. A later source
 change to a pinned path makes review_maps_core.audit_manifest report a digest
-mismatch, even though the run itself is unchanged. This tool keeps the receipt
-truthful without re-running it. For each named input it:
+mismatch, even though the run itself is unchanged. Receipts recorded across
+several batches pin different paths at different revisions, so no single
+revision holds every recorded input. This tool keeps each receipt truthful
+without re-running it. For every input whose current bytes differ from the
+recorded digest (or only the --path inputs, when given), it:
 
-1. reads that path at a git revision and refuses unless the bytes hash to the
-   digest the receipt recorded;
+1. searches the path's history on HEAD (`git log --raw HEAD -- <path>`) for the
+   newest commit whose blob hashes to the recorded SHA-256, and refuses the
+   receipt when no commit does: bytes that were never committed cannot be
+   recovered, and nothing is guessed;
 2. writes those bytes beside the receipt as inputs/<path>.snapshot;
 3. repoints the receipt's input key at that snapshot, keeping the digest;
 4. appends a limitation that names the path, the reason, the snapshot and the
-   revision;
+   commit the bytes came from;
 5. keeps the previous manifest bytes as manifest.<stamp>.previous.json.
 
-The rebound manifest must then pass audit_manifest. Plans passed with --plan
-have their supporting_reports digests refreshed for the rebound manifests.
-Status, scope, command, timing and every other input stay as they were. Nothing
-is re-executed or promoted.
+The rebound manifest must then pass audit_manifest, or that receipt is refused
+and every snapshot this run created for it is removed. Each receipt is decided
+on its own; the exit status is 1 if any receipt was refused. Plans passed with
+--plan have their supporting_reports digests refreshed for rebound manifests.
+Status, scope, command, timing, artifacts and every other input stay as they
+were. Nothing is re-executed or promoted.
 """
 import argparse
 import datetime as dt
@@ -36,53 +43,118 @@ class BindError(Exception):
     pass
 
 
-def git_bytes(root, revision, path):
-    proc = subprocess.run(['git', 'show', f'{revision}:{path}'], cwd=root, capture_output=True)
-    if proc.returncode != 0:
-        raise BindError(f'{path} is not present at {revision}')
-    return proc.stdout
+class History:
+    """SHA-256 of every committed version of a path on HEAD, newest first."""
+
+    def __init__(self, root):
+        self.root = root
+        self.versions = {}
+        self.blobs = {}
+
+    def git(self, *args, data=None):
+        proc = subprocess.run(['git', *args], cwd=self.root, input=data, capture_output=True)
+        if proc.returncode != 0:
+            raise BindError('git ' + ' '.join(args[:2]) + ' failed')
+        return proc.stdout
+
+    def blob_sha256(self, blobs):
+        wanted = [b for b in blobs if b not in self.blobs]
+        if not wanted:
+            return
+        out = self.git('cat-file', '--batch', data=''.join(b + '\n' for b in wanted).encode())
+        at = 0
+        for blob in wanted:
+            header_end = out.index(b'\n', at)
+            name, kind, size = out[at:header_end].decode().split()
+            if name != blob or kind != 'blob':
+                raise BindError(f'git object {blob} is not a blob')
+            start = header_end + 1
+            self.blobs[blob] = hashlib.sha256(out[start:start + int(size)]).hexdigest()
+            at = start + int(size) + 1
+
+    def of(self, path):
+        if path not in self.versions:
+            raw = self.git('log', '--format=commit %H', '--raw', '--no-abbrev', '--no-renames', 'HEAD', '--', path).decode()
+            versions, commit = [], None
+            for line in raw.splitlines():
+                if line.startswith('commit '):
+                    commit = line.split()[1]
+                elif line.startswith(':') and commit:
+                    meta, name = line.split('\t', 1)
+                    blob = meta.split()[3]
+                    if name == path and set(blob) != {'0'}:
+                        versions.append((commit, blob))
+            self.blob_sha256({blob for _, blob in versions})
+            self.versions[path] = [(commit, blob, self.blobs[blob]) for commit, blob in versions]
+        return self.versions[path]
+
+    def find(self, path, digest):
+        """The newest commit on HEAD whose path has the recorded digest, and its bytes."""
+        for commit, blob, sha in self.of(path):
+            if sha == digest:
+                data = self.git('cat-file', 'blob', blob)
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise BindError(f'{path} at {commit} changed while reading')
+                return commit, data
+        raise BindError(f'no commit on HEAD holds {path} with the recorded digest')
 
 
-def bind(root, receipt, paths, revision, reason, stamp):
-    """Rebind the named changed inputs of one receipt; return what changed."""
+def bind(root, history, receipt, paths, reason, stamp):
+    """Rebind one receipt's changed inputs; return what changed, or None."""
     manifest_path = root / receipt
     original = manifest_path.read_bytes()
     manifest = json.loads(original)
     inputs = manifest['inputs_sha256']
     current = Files(root)
-    rebound = []
-    for path in paths:
-        if path not in inputs:
+    planned = []
+    for path, recorded in inputs.items():
+        if paths and path not in paths:
             continue
-        recorded = inputs[path]
-        if (root / path).is_file() and current.sha(path) == recorded:
-            continue
-        data = git_bytes(root, revision, path)
-        if hashlib.sha256(data).hexdigest() != recorded:
-            raise BindError(f'{path} at {revision} does not match the digest {receipt} recorded')
+        try:
+            if current.sha(path) == recorded:
+                continue
+        except (OSError, ValueError, TypeError):
+            pass  # absent now: still recoverable from history
+        commit, data = history.find(path, recorded)
         snapshot = manifest_path.parent / 'inputs' / (path + '.snapshot')
         if snapshot.exists() and snapshot.read_bytes() != data:
-            raise BindError(f'{snapshot} already holds different bytes')
-        snapshot.parent.mkdir(parents=True, exist_ok=True)
-        snapshot.write_bytes(data)
-        rebound.append((path, str(snapshot.relative_to(root))))
-    if not rebound:
+            raise BindError(f'{snapshot.relative_to(root)} already holds different bytes')
+        planned.append((path, snapshot, commit, data))
+    if not planned:
         return None
-    renamed = dict(rebound)
-    manifest['inputs_sha256'] = {renamed.get(k, k): v for k, v in inputs.items()}
-    for path, snapshot in rebound:
-        manifest['limitations'].append(
-            f'Input {path} changed after this run ({reason}). It is bound to its exact recorded bytes at {snapshot}, '
-            f'retrieved from git {revision}. The run was not re-executed and its result is unchanged.')
-    errors = audit_manifest(Files(root), manifest)
-    if errors:
-        raise BindError(f'{receipt} still fails audit after rebinding: ' + '; '.join(errors))
-    previous = manifest_path.with_name(f'manifest.{stamp}.previous.json')
-    if previous.exists():
-        raise BindError(f'{previous} already exists')
+    created, made = [], []
+    try:
+        for _, snapshot, _, data in planned:
+            if not snapshot.exists():
+                missing = [d for d in reversed(snapshot.parents) if d.is_relative_to(manifest_path.parent) and not d.exists()]
+                for d in missing:
+                    d.mkdir()
+                made.extend(missing)
+                snapshot.write_bytes(data)
+                created.append(snapshot)
+        renamed = {path: str(snapshot.relative_to(root)) for path, snapshot, _, _ in planned}
+        manifest['inputs_sha256'] = {renamed.get(k, k): v for k, v in inputs.items()}
+        for path, snapshot, commit, _ in planned:
+            manifest['limitations'].append(
+                f'Input {path} changed after this run ({reason}). It is bound to its exact recorded bytes at '
+                f'{snapshot.relative_to(root)}, found in git history at {commit} (the newest commit on HEAD whose '
+                f'{path} has the recorded SHA-256). The run was not re-executed and its result is unchanged.')
+        errors = audit_manifest(Files(root), manifest)
+        if errors:
+            raise BindError('still fails audit after rebinding: ' + '; '.join(sorted(set(errors))[:6]))
+        previous = manifest_path.with_name(f'manifest.{stamp}.previous.json')
+        if previous.exists():
+            raise BindError(f'{previous.relative_to(root)} already exists')
+    except BindError:
+        for snapshot in created:
+            snapshot.unlink()
+        for d in reversed(made):
+            d.rmdir()
+        raise
     previous.write_bytes(original)
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
-    return {'receipt': receipt, 'previous': str(previous.relative_to(root)), 'rebound': rebound,
+    return {'receipt': receipt, 'previous': str(previous.relative_to(root)),
+            'rebound': [{'path': p, 'snapshot': str(s.relative_to(root)), 'commit': c} for p, s, c, _ in planned],
             'sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
 
 
@@ -100,20 +172,23 @@ def refresh_plans(root, plans, changed):
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--receipt', action='append', required=True, help='receipt manifest path, relative to the repository')
-    parser.add_argument('--path', action='append', required=True, help='changed input path to rebind')
-    parser.add_argument('--revision', required=True, help='git revision that holds the recorded bytes')
-    parser.add_argument('--reason', required=True, help='why the input changed after the run')
+    parser.add_argument('--path', action='append', default=[], help='only rebind this input (default: every mismatched input)')
+    parser.add_argument('--reason', required=True, help='why the inputs changed after the run')
     parser.add_argument('--plan', action='append', default=[], help='plan whose supporting_reports digests to refresh')
     args = parser.parse_args(argv)
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
-    try:
-        changed = [c for c in (bind(root, r, args.path, args.revision, args.reason, stamp) for r in args.receipt) if c]
-        refresh_plans(root, args.plan, changed)
-    except BindError as exc:
-        print(json.dumps({'operation': 'bind_receipt_inputs', 'error': str(exc)}))
-        return 1
-    print(json.dumps({'operation': 'bind_receipt_inputs', 'revision': args.revision, 'changed': changed}, indent=2))
-    return 0
+    history = History(root)
+    changed, refused, unchanged = [], [], []
+    for receipt in dict.fromkeys(args.receipt):
+        try:
+            result = bind(root, history, receipt, set(args.path), args.reason, stamp)
+        except (BindError, OSError, ValueError, KeyError) as exc:
+            refused.append({'receipt': receipt, 'error': str(exc)})
+            continue
+        (changed if result else unchanged).append(result or receipt)
+    refresh_plans(root, args.plan, changed)
+    print(json.dumps({'operation': 'bind_receipt_inputs', 'changed': changed, 'unchanged': unchanged, 'refused': refused}, indent=2))
+    return 1 if refused else 0
 
 
 if __name__ == '__main__':

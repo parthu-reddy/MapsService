@@ -1,0 +1,109 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+    },
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "src/b.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "src/a.go at a0df83b77466e760a4192f4e8085e77b2506d2d3 changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "src/a.go at f8105da7142df0369a9addc12cfe25ba8d2c918d changed while reading"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "src/a.go at c15db92c89e533c1e73b77ef6a4f3ff437dd8679 changed while reading"
+    }
+  ]
+}
+.FFF.
+======================================================================
+FAIL: test_each_receipt_is_decided_on_its_own (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_each_receipt_is_decided_on_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 107, in test_each_receipt_is_decided_on_its_own
+    self.assertEqual(bind.audit_manifest(bind.Files(self.root), json.loads((self.root / 'evidence/X/manifest.json').read_text())), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Digest mismatch: src/a.go', 'Digest mismatch: src/b.go'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'Digest mismatch: src/a.go'
+
+- ['Digest mismatch: src/a.go', 'Digest mismatch: src/b.go']
++ []
+
+======================================================================
+FAIL: test_path_limits_the_rebinding_and_a_partial_rebind_is_refused (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_path_limits_the_rebinding_and_a_partial_rebind_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 120, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
+    self.assertEqual(self.run_tool('X', paths=['src/a.go', 'src/b.go']), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 73, in test_rebinds_each_changed_input_from_its_own_revision_and_passes_audit
+    self.assertEqual(self.run_tool('X'), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.611s
+
+FAILED (failures=3)

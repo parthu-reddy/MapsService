@@ -1,0 +1,64 @@
+{
+  "g1": {
+    "approved_revision": 2,
+    "compiled_policy_sha256": "4180220ed17dc333fcb737168130820660841079d884649f4aba94e30228fadf",
+    "control": "45f56c67-77a0-8c70-ade4-e4d54ace9e52",
+    "controlled_route": "ok",
+    "factor_spans": [
+      {
+        "edge_id": "340287282",
+        "from_ppm": 0,
+        "to_ppm": 1000000
+      }
+    ],
+    "g2_edge_change": {
+      "340287282": "geometry_changed_in_g2"
+    },
+    "graph": "sha256:28eaa523e062ea52877736b482a244abfcb896588b015bee11a7a8526b19a39e",
+    "section_revision": 1
+  },
+  "g2": {
+    "approved_revision": 4,
+    "compiled_policy_sha256": "0031bf1bf988e3d83ab5ef6d31a7c025b5113c591086bb3b316646ecf33b60a8",
+    "controlled_route": "ok",
+    "factor_spans": [
+      {
+        "edge_id": "340287282",
+        "from_ppm": 0,
+        "to_ppm": 1000000
+      },
+      {
+        "edge_id": "440950578",
+        "from_ppm": 0,
+        "to_ppm": 1000000
+      }
+    ],
+    "graph": "sha256:2b112875e679aa8e154038ddeb87b07700b4b81d5b47fb612009e9cb1ad390a4",
+    "section_revision": 2,
+    "section_spans": [
+      {
+        "edge_id": "340287282",
+        "from_ppm": 0,
+        "to_ppm": 1000000
+      },
+      {
+        "edge_id": "440950578",
+        "from_ppm": 0,
+        "to_ppm": 1000000
+      }
+    ]
+  },
+  "upgrade": {
+    "accept_refused": true,
+    "author_approval": "refused",
+    "availability": "target_reapproval_required",
+    "bare_g1_ids_reused": false,
+    "between_revision_and_approval": "explicit author draft; no approved revision is compiled",
+    "decision": "quarantine",
+    "g1_compile_after_section_upgrade": "CONTROL_GRAPH_INCOMPATIBLE",
+    "g1_policy_on_g2_engine": "stale",
+    "g2_compile_with_g1_approval": "CONTROL_GRAPH_INCOMPATIBLE",
+    "g2_rule_on_g1_section_revision": "CONTROL_GRAPH_INCOMPATIBLE",
+    "job": "119b2249-d439-8dc6-a64d-a26c8aa91617"
+  }
+}

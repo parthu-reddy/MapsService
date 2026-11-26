@@ -325,3 +325,22 @@ func TestReserveTurnsASilentUpstreamIntoACountedFailure(t *testing.T) {
 		t.Fatal("a caller cancellation counted against the upstream", err, tr.Breaker().State())
 	}
 }
+
+// The adopted routing policy must end a silent attempt before the caller does:
+// the edge's operation deadline and the gateway's response timeout are equal,
+// so without a reserve a paused engine never opens the breaker (CP-070).
+func TestAdoptedRoutingPolicyEndsASilentAttemptBeforeTheCaller(t *testing.T) {
+	p := RoutingEngine
+	if !p.valid() || p.Reserve <= 0 || p.Reserve >= time.Second {
+		t.Fatal("the routing hop has no usable reserve", p.Reserve)
+	}
+	c := &clock{t: time.Unix(0, 0)}
+	var pauses []time.Duration
+	tr := transport(t, hang{}, p, c, &pauses, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), p.Reserve+300*time.Millisecond)
+	defer cancel()
+	r, _ := http.NewRequestWithContext(ctx, "GET", "http://upstream/x", nil)
+	if _, err := tr.RoundTrip(r); !errors.Is(err, ErrDeadline) || ctx.Err() != nil {
+		t.Fatal("a silent engine ended as the caller's cancellation", err, ctx.Err())
+	}
+}

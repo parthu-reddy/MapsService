@@ -100,6 +100,10 @@ from prevention that still depends on following the instructions.
 | [CP-067](#cp-067-aim-a-node-loss-drill-at-the-node-that-is-serving) | Resilience drills | A SIGKILL of an idle replica passed with zero failures; the serving replica's loss later showed a gateway 500. |
 | [CP-068](#cp-068-gate-readiness-only-on-dependencies-the-process-is-configured-with) | Startup readiness | An edge without the areas dependency never listened because an always-unavailable check gated it. |
 | [CP-069](#cp-069-a-proxy-owns-the-correlation-header-it-sets) | Hop attribution | Proxied answers carried the edge's and the upstream's X-Request-ID, so a response had two ids. |
+| [CP-070](#cp-070-end-a-hop-attempt-before-the-callers-deadline) | Hop policy | A paused routing engine never opened the breaker: every attempt ended as the caller's cancellation, which the breaker rightly ignores. |
+| [CP-071](#cp-071-start-background-work-before-a-call-that-blocks) | Process startup | The recovery reconciler was started after a blocking identity loop, so a fenced edge never opened any scope. |
+| [CP-072](#cp-072-a-replay-must-not-record-itself-again) | Security journal | Replaying a journaled revoke appended it again, so every reconciliation grew the journal. |
+| [CP-073](#cp-073-read-the-real-shape-before-writing-a-drill-oracle) | Acceptance oracles | Drill oracles counted an expected 404 and busy 429s as failures and asserted a guessed binding field and state. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4311,8 +4315,9 @@ A source change made after recording, `httpapi.BoundBody` losing a parameter, ch
 `audit_manifest` with a digest mismatch. Receipts pin live source paths. A scan found many older passed receipts
 already mismatched, for example 0 of 68 that pin `httpapi/controls.go`, because nothing re-audits them after later
 commits. Prevention rule: before editing a file after recording, scan the active receipts for that input. Rebind
-the ones still audited to their exact recorded bytes with `scripts/testing/bind_receipt_inputs.py --revision <rev>`,
-which refuses bytes that do not match the recorded digest. Then rerun `--finish`.
+them to their exact recorded bytes with `scripts/testing/bind_receipt_inputs.py --receipt <manifest> --reason <why>`.
+It finds each changed input's recorded digest in that path's git history (one receipt can pin paths at different
+commits) and refuses a receipt whose bytes were never committed. Then rerun `--finish`.
 
 **PR #24 recurrence, 17 November 2026.** The final browser reports existed in
 the submitting checkout but were omitted from its commit. The finish checker
@@ -4714,3 +4719,61 @@ Prevention rules:
   presence.
 - Attribute a hop by a mark only that hop sets (the edge's 32-hex id), never by body shape. The identity relay keeps a
   frozen flat `{"code"}` body.
+
+## CP-070: End a hop attempt before the caller's deadline
+
+**Nine-resilience P15-T021, 26 November 2026** ([decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md),
+first failure `execution/maps-priority/nine-resilience/logs/partition-4-routing-breaker-not-opened.log`): while the routing engine was paused (it accepts
+nothing and answers nothing), every directions request ran until the edge's operation deadline. The hop then saw the
+caller's context cancelled and recorded the attempt as abandoned, which is correct for a client that gave up. The
+breaker therefore never opened. `hop.Policy.Reserve` now ends each attempt that much before the caller's deadline, and
+the deadline is re-checked every 250 ms, so it follows a moving deadline. The attempt fails as `hop.ErrDeadline`
+(`upstream_deadline`), which counts toward the breaker. `TestReserveTurnsASilentUpstreamIntoACountedFailure` covers it.
+
+Prevention rules:
+
+- A breaker that ignores caller cancellation needs the hop to fail on its own before the caller does. Give every hop
+  with a breaker a reserve below the shortest enclosing deadline, and test a silent (paused) peer as well as a refused one.
+- Classify the hop's own deadline separately from the caller's cancellation in telemetry and diagnostics.
+
+## CP-071: Start background work before a call that blocks
+
+**Nine-resilience P15-T012, 26 November 2026** (first failure `execution/maps-priority/nine-resilience/logs/restore-3-reconciler-never-started.log`): in
+`cmd/maps-edge/main.go` the background function called `auth.RunReconciler(ctx)`, which blocks for the process
+lifetime, before `recovery.run(ctx)`. A fenced edge with a valid journal never reconciled and stayed fenced. Unit tests
+passed because they call each piece directly. Only the composed drill exposed it. The order is fixed and commented.
+
+Prevention rules:
+
+- In a startup or background function, start every goroutine-launching step before any call that blocks, and comment
+  which call blocks.
+- Prove composed startup paths in the owned stack (a recovery drill must observe `recovery_reconciled` in the edge
+  log), not only through the units they call.
+
+## CP-072: A replay must not record itself again
+
+**Nine-resilience P15-T012, 26 November 2026** (first failure `execution/maps-priority/nine-resilience/logs/controls-3-replays-rejournaled.log`): the recovery
+reconciler replays journaled security reductions through the owning `Mutate`, and `Mutate` journals every security
+reduction. Each reconciliation therefore appended its replays to the journal again. `access.Replaying(ctx)` now marks
+the replay context, and the journal hook skips it. The controls integration test asserts that the journal length is
+unchanged after a repeat reconciliation. The mutation `replays-rejournaled` fails it on that assertion.
+
+Prevention rules:
+
+- A replay path that reuses the write path must carry an explicit marker that the recording hook honours. Assert that a
+  second replay changes neither the domain nor the log.
+
+## CP-073: Read the real shape before writing a drill oracle
+
+**Nine-resilience drills, 26 November 2026**: two partition runs failed on oracle mistakes, not product defects
+(`execution/maps-priority/nine-resilience/logs/partition-2-*`, `execution/maps-priority/nine-resilience/logs/partition-3-*`). The first counted the foreign-loop 404 and the edge's 429
+`ROUTING_BUSY`/`RATE_LIMITED` backpressure as failures. The fix for that then over-narrowed what was allowed. Two restore
+runs (`execution/maps-priority/nine-resilience/logs/restore-4-*`, `execution/maps-priority/nine-resilience/logs/restore-5-*`) asserted a binding field that the section read does not return (it
+returns `document_json`), then a guessed state name (the states are `matched` and `review_required`).
+
+Prevention rules:
+
+- Before writing an oracle, read the emitting handler and print one real response. Assert only names that exist in
+  the source.
+- Classify expected refusals (unknown-ID 404, bulkhead 429 with Retry-After) by their documented codes. A failure
+  count must never include them, and a fix must not drop a class the procedure allows.

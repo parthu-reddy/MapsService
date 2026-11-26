@@ -1,0 +1,6 @@
+--- FAIL: TestRetryOnlyWhenNeverSentReplayableAndBounded (0.00s)
+    --- FAIL: TestRetryOnlyWhenNeverSentReplayableAndBounded/reset_after_sending_never_retried (0.00s)
+        hop_test.go:127: calls 2 pauses [20ms]
+FAIL
+FAIL	mapsservice.local/maps/internal/platform/hop	1.299s
+FAIL

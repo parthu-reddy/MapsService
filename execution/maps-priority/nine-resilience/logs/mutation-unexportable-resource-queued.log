@@ -1,0 +1,8 @@
+{
+  "evidence": "evidence/P05/delivery-runs/20261126T192733.441940Z",
+  "status": "failed",
+  "cases_passed": [],
+  "errors": [
+    "native failed; retained output"
+  ]
+}

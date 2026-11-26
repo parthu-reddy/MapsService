@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "evidence": "evidence/P09/directions-runs/20261126T193112.129886Z/report.json",
+  "errors": [
+    "ValueError: native fixture failed; retained logs"
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "scenario": "P15-T021",
+  "production_ready": false,
+  "policy": "docs/development/HOP-POLICY.md",
+  "events": [
+    {
+      "fault": "gateway-edge partition",
+      "at": 5.09,
+      "healed_at": 13.28,
+      "recovered_after_s": 1.75
+    },
+    {
+      "fault": "edge-postgis partition",
+      "at": 21.16,
+      "healed_at": 29.38,
+      "recovered_after_s": 5.17
+    },
+    {
+      "fault": "edge-postgis delay",
+      "at": 40.69,
+      "healed_at": 48.75,
+      "recovered_after_s": 0.09
+    },
+    {
+      "fault": "edge-routing partition",
+      "at": 55.11,
+      "healed_at": 63.35,
+      "recovered_after_s": 0.04
+    },
+    {
+      "fault": "edge-routing delay",
+      "at": 69.53,
+      "healed_at": 77.61,
+      "recovered_after_s": 0.04
+    },
+    {
+      "fault": "edge-identity partition",
+      "at": 83.7,
+      "healed_at": 91.88,
+      "recovered_after_s": 1.57
+    },
+    {
+      "fault": "edge-identity delay",
+      "at": 99.54,
+      "healed_at": 107.59,
+      "recovered_after_s": 0.72
+    }
+  ],
+  "attempt_counts": {
+    "directions:429": 11,
+    "capabilities:200": 160,
+    "session:200": 76,
+    "foreign:404": 71,
+    "write-read:200": 1,
+    "read:200": 166,
+    "write:200": 86,
+    "directions:200": 35,
+    "session:502": 6,
+    "directions:502": 4,
+    "foreign:504": 1,
+    "write:504": 1,
+    "capabilities:504": 1,
+    "read:504": 2,
+    "write:502": 7,
+    "capabilities:502": 7,
+    "read:502": 6,
+    "foreign:502": 4,
+    "session:503": 25,
+    "directions:503": 16,
+    "foreign:503": 25,
+    "write:503": 42,
+    "read:503": 43,
+    "write:429": 6,
+    "foreign:429": 2,
+    "read:429": 5,
+    "capabilities:503": 13,
+    "capabilities:429": 6
+  },
+  "outcomes_per_fault": {
+    "gateway-edge partition": [
+      "capabilities:200:None",
+      "capabilities:502:UPSTREAM_UNAVAILABLE",
+      "capabilities:504:UPSTREAM_TIMEOUT",
+      "directions:200:None",
+      "directions:429:ROUTING_BUSY",
+      "directions:502:UPSTREAM_UNAVAILABLE",
+      "foreign:404:NOT_FOUND",
+      "foreign:502:UPSTREAM_UNAVAILABLE",
+      "foreign:504:UPSTREAM_TIMEOUT",
+      "read:200:None",
+      "read:502:UPSTREAM_UNAVAILABLE",
+      "read:504:UPSTREAM_TIMEOUT",
+      "session:200:None",
+      "session:502:UPSTREAM_UNAVAILABLE",
+      "write:200:None",
+      "write:502:UPSTREAM_UNAVAILABLE",
+      "write:504:UPSTREAM_TIMEOUT"
+    ],
+    "edge-postgis partition": [
+      "capabilities:200:None",
+      "directions:200:None",
+      "directions:429:ROUTING_BUSY",
+      "directions:503:ADMISSION_UNAVAILABLE",
+      "foreign:404:NOT_FOUND",
+      "foreign:429:AREA_BUSY",
+      "foreign:503:AUTHORITY_UNAVAILABLE",
+      "read:200:None",
+      "read:429:AREA_BUSY",
+      "read:503:AUTHORITY_UNAVAILABLE",
+      "read:504:UPSTREAM_TIMEOUT",
+      "session:200:None",
+      "session:503:AUTHORITY_UNAVAILABLE",
+      "write:200:None",
+      "write:429:AREA_BUSY",
+      "write:503:AUTHORITY_UNAVAILABLE"
+    ],
+    "edge-postgis delay": [
+      "capabilities:200:None",
+      "capabilities:429:ROUTING_BUSY",
+      "capabilities:503:ROUTING_UNAVAILABLE",
+      "directions:200:None",
+      "directions:429:ROUTING_BUSY",
+      "directions:503:ADMISSION_UNAVAILABLE",
+      "foreign:404:NOT_FOUND",
+      "foreign:503:AUTHORITY_UNAVAILABLE",
+      "read:200:None",
+      "read:503:AUTHORITY_UNAVAILABLE",
+      "session:200:None",
+      "session:503:AUTHORITY_UNAVAILABLE",
+      "write:200:None",
+      "write:503:AUTHORITY_UNAVAILABLE"
+    ],
+    "edge-routing partition": [
+      "capabilities:200:None",
+      "capabilities:429:ROUTING_BUSY",
+      "capabilities:503:ROUTING_UNAVAILABLE",
+      "directions:200:None",
+      "directions:503:ROUTING_UNAVAILABLE",
+      "foreign:404:NOT_FOUND",
+      "read:200:None",
+      "session:200:None",
+      "write:200:None"
+    ],
+    "edge-routing delay": [
+      "capabilities:200:None",
+      "capabilities:429:ROUTING_BUSY",
+      "capabilities:503:ROUTING_UNAVAILABLE",
+      "directions:200:None",
+      "directions:503:ROUTING_UNAVAILABLE",
+      "foreign:404:NOT_FOUND",
+      "read:200:None",
+      "session:200:None",
+      "write:200:None"
+    ],
+    "edge-identity partition": [
+      "capabilities:200:None",
+      "capabilities:429:ROUTING_BUSY",
+      "directions:200:None",
+      "foreign:404:NOT_FOUND",
+      "foreign:503:AUTHORITY_UNAVAILABLE",
+      "read:200:None",
+      "read:503:AUTHORITY_UNAVAILABLE",
+      "session:200:None",
+      "session:503:AUTHORITY_UNAVAILABLE",
+      "write:200:None",
+      "write:503:AUTHORITY_UNAVAILABLE"
+    ],
+    "edge-identity delay": [
+      "capabilities:200:None",
+      "capabilities:429:ROUTING_BUSY",
+      "directions:200:None",
+      "directions:429:ROUTING_BUSY",
+      "foreign:404:NOT_FOUND",
+      "foreign:503:AUTHORITY_UNAVAILABLE",
+      "read:200:None",
+      "read:429:AREA_BUSY",
+      "read:503:AUTHORITY_UNAVAILABLE",
+      "session:200:None",
+      "session:503:AUTHORITY_UNAVAILABLE",
+      "write:200:None",
+      "write:503:AUTHORITY_UNAVAILABLE"
+    ]
+  },
+  "failures": 216,
+  "backpressure_429": 17,
+  "max_elapsed_s": 3.02,
+  "bound_s": 5.0,
+  "routing_requests": 253,
+  "hop_retries": 0,
+  "breaker_transitions": [
+    {
+      "edge": "1",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "1",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "1",
+      "stage": "closed",
+      "hop": "java_identity",
+      "error_kind": "none"
+    },
+    {
+      "edge": "2",
+      "stage": "closed",
+      "hop": "routing_engine",
+      "error_kind": "none"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "routing_engine",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "closed",
+      "hop": "routing_engine",
+      "error_kind": "none"
+    },
+    {
+      "edge": "2",
+      "stage": "closed",
+      "hop": "routing_engine",
+      "error_kind": "none"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "open",
+      "hop": "java_identity",
+      "error_kind": "circuit_open"
+    },
+    {
+      "edge": "2",
+      "stage": "half_open",
+      "hop": "java_identity",
+      "error_kind": "circuit_probe"
+    },
+    {
+      "edge": "2",
+      "stage": "closed",
+      "hop": "java_identity",
+      "error_kind": "none"
+    },
+    {
+      "edge": "2",
+      "stage": "closed",
+      "hop": "java_identity",
+      "error_kind": "none"
+    }
+  ],
+  "open_breaker_refusals": 8,
+  "role_connections": {
+    "before": {
+      "maps_bootstrap": 2
+    },
+    "edge-postgis delay": {
+      "maps_bootstrap": 2
+    },
+    "after": {
+      "maps_bootstrap": 2
+    }
+  },
+  "acknowledged_writes": 86,
+  "stored_revisions": 87,
+  "unacknowledged_committed": [],
+  "mutation_receipts": 88,
+  "elapsed_s": 121.3,
+  "passed": true
+}

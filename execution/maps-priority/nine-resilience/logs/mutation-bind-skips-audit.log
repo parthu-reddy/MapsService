@@ -1,0 +1,138 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T193148.868130Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "ae68c65e7ff91094754cd376dfea3b5f0a2a4211"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "03516f150302d0ed7db4c086677375f2f02365e0"
+        }
+      ],
+      "sha256": "e585ebda9b8aa3929f3a2052ea26a182ef147961332675ae55cddfb3efdd09d2"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T193149.229108Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "0a48aa03dcf4d842ff085913d32621b72ccbdfb6"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+        }
+      ],
+      "sha256": "18c92d70dd0aefaf17611076f2b6c4b5638475bd78d58247a7094cabda53319f"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T193149.613357Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+        }
+      ],
+      "sha256": "303037618270d129d836702eb06f73a3eaa29414bf8387d8fab48d39c9f9bbd1"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T193149.900348Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "0a48aa03dcf4d842ff085913d32621b72ccbdfb6"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "43f20313b4d1bb12ce530def1188c2631d504497"
+        }
+      ],
+      "sha256": "18c92d70dd0aefaf17611076f2b6c4b5638475bd78d58247a7094cabda53319f"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [
+    "evidence/X/manifest.json"
+  ],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+F.F..
+======================================================================
+FAIL: test_a_failed_audit_removes_the_snapshots_it_created (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_a_failed_audit_removes_the_snapshots_it_created)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 111, in test_a_failed_audit_removes_the_snapshots_it_created
+    self.assertEqual(self.run_tool('X'), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_path_limits_the_rebinding_and_a_partial_rebind_is_refused (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_path_limits_the_rebinding_and_a_partial_rebind_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/tests/foundation/test_bind_receipt_inputs.py", line 117, in test_path_limits_the_rebinding_and_a_partial_rebind_is_refused
+    self.assertEqual(self.run_tool('X', paths=['src/b.go']), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.692s
+
+FAILED (failures=2)

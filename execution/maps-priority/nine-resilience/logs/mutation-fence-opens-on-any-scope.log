@@ -1,0 +1,5 @@
+--- FAIL: TestCoveringReleasesOnlyWhenEveryScopeIsOpen (0.00s)
+    fence_test.go:338: closed scopes released a response
+FAIL
+FAIL	mapsservice.local/maps/internal/recoveryfence	0.455s
+FAIL

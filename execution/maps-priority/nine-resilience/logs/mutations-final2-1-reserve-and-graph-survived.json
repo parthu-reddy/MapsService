@@ -1,0 +1,224 @@
+[
+  {
+    "mutation": "revoke-not-journaled",
+    "file": "internal/access/journal.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:649: acknowledged revoke not journaled <nil> []",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (2.07s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.03s)",
+      "{\"Time\":\"2026-11-27T00:49:17.832364+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:49:17.832468+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:49:22.886242+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:49:25.488868+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-revoke-not-journaled.log",
+    "restored_sha256": "03407229097b2a81025a4492860067a8c74bd5499f9523950f2f8169fa04d2d9"
+  },
+  {
+    "mutation": "keyless-revoke-acknowledged",
+    "file": "internal/access/access.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:638: keyless revoke acknowledged without a journal entry <nil>",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (1.86s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.02s)",
+      "{\"Time\":\"2026-11-27T00:50:32.9859+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:50:32.986031+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:50:38.12198+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:50:40.734904+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-keyless-revoke-acknowledged.log",
+    "restored_sha256": "7fb895b62c8df4da051920af9923713059638a600d0e6cf1cdad6f3027883e8a"
+  },
+  {
+    "mutation": "replays-rejournaled",
+    "file": "internal/access/journal.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:691: repeat replayed again [{areas 2026-11-26 19:22:36.012624 +0000 UTC map[edge-fixture:db6d20fe87fc7e8b4733efeecd932027dd9ef255aca27f46bd116dc8b043a4a6] 0 4 0}]",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (2.06s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.21s)",
+      "{\"Time\":\"2026-11-27T00:51:39.309591+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:51:39.309713+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:51:44.536755+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:51:47.134704+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-replays-rejournaled.log",
+    "restored_sha256": "03407229097b2a81025a4492860067a8c74bd5499f9523950f2f8169fa04d2d9"
+  },
+  {
+    "mutation": "journal-coverage-unchecked",
+    "file": "internal/securityrecovery/reconcile.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:717: non-covering journal opened the fence",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (3.30s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (1.34s)",
+      "{\"Time\":\"2026-11-27T00:52:41.545242+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:52:41.545393+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:52:46.661195+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:52:49.261964+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-journal-coverage-unchecked.log",
+    "restored_sha256": "8e87ce5070394d184b11bff48aadff184d2122e56f03d0cb1c730afd65f763d2"
+  },
+  {
+    "mutation": "lost-revoke-trusted-not-replayed",
+    "file": "internal/securityrecovery/reconcile.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:673: reconciled scope stayed fenced recovery security reconciliation required",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (1.99s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.12s)",
+      "{\"Time\":\"2026-11-27T00:53:46.409098+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:53:46.409226+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:53:51.487844+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:53:54.093682+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-lost-revoke-trusted-not-replayed.log",
+    "restored_sha256": "8e87ce5070394d184b11bff48aadff184d2122e56f03d0cb1c730afd65f763d2"
+  },
+  {
+    "mutation": "verify-ignores-effective-grant",
+    "file": "internal/securityrecovery/reconcile.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:700: contradicting grant opened the fence",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (2.28s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.19s)",
+      "{\"Time\":\"2026-11-27T00:54:43.817689+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:54:43.81783+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:54:48.981507+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:54:51.584229+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-verify-ignores-effective-grant.log",
+    "restored_sha256": "8e87ce5070394d184b11bff48aadff184d2122e56f03d0cb1c730afd65f763d2"
+  },
+  {
+    "mutation": "invalidation-not-awaited",
+    "file": "internal/securityrecovery/reconcile.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "controls_integration_test.go:683: replayed revoke invalidation not delivered 0 0 can't scan into dest[0] (col: epoch): cannot scan NULL into *int64",
+      "controls_integration_test.go:723: real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark",
+      "--- FAIL: TestNativeMutationControls (1.94s)",
+      "--- FAIL: TestNativeMutationControls/SecurityJournalReplaysALostRevokeBeforeTheFenceOpens (0.06s)",
+      "{\"Time\":\"2026-11-27T00:55:39.951612+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}",
+      "{\"Time\":\"2026-11-27T00:55:39.951761+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestActorAdmissionConcurrentInsert\",\"Output\":\"    java_admission_native_test.go:19: requires owned disposable PostgreSQL fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:55:45.207199+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaProducerContract\",\"Output\":\"    java_contract_test.go:22: requires owned live Java TLS fixture\\n\"}",
+      "{\"Time\":\"2026-11-27T00:55:47.805396+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestJavaRelayPostgres\",\"Output\":\"    java_store_native_test.go:29: requires owned disposable PostGIS fixture\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-invalidation-not-awaited.log",
+    "restored_sha256": "8e87ce5070394d184b11bff48aadff184d2122e56f03d0cb1c730afd65f763d2"
+  },
+  {
+    "mutation": "fence-opens-on-any-scope",
+    "file": "internal/recoveryfence/http.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestCoveringReleasesOnlyWhenEveryScopeIsOpen (0.00s)",
+      "fence_test.go:338: closed scopes released a response"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-fence-opens-on-any-scope.log",
+    "restored_sha256": "f1c10fc3af58371f0d5c3e09a58d957b5a6da5dc286079ecec24c9836b34f954"
+  },
+  {
+    "mutation": "recovery-serves-areas-unfenced",
+    "file": "cmd/maps-edge/recovery_paths.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestRecoveringFencesEveryProtectedPath (0.00s)",
+      "recovery_paths_test.go:41: protected path escaped the closed fence /api/v1/areas/x/export"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-recovery-serves-areas-unfenced.log",
+    "restored_sha256": "442296fe2391a1394f65277cf0b9ce4433bafc82914d99a0134d3ac058e12371"
+  },
+  {
+    "mutation": "hop-retries-sent-request",
+    "file": "internal/platform/hop/hop.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestRetryOnlyWhenNeverSentReplayableAndBounded (0.00s)",
+      "--- FAIL: TestRetryOnlyWhenNeverSentReplayableAndBounded/reset_after_sending_never_retried (0.00s)",
+      "hop_test.go:127: calls 2 pauses [20ms]"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-hop-retries-sent-request.log",
+    "restored_sha256": "36df332edd867be96718f5361d1a5d40e193d0ed7e79ca31d5f89f8786cda0c2"
+  },
+  {
+    "mutation": "hop-caller-cancel-trips-breaker",
+    "file": "internal/platform/hop/hop.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestSuccessResetsCountAndCancellationIsNeutral (0.00s)",
+      "hop_test.go:221: caller cancellation opened the breaker",
+      "--- FAIL: TestReserveTurnsASilentUpstreamIntoACountedFailure (0.61s)",
+      "hop_test.go:325: a caller cancellation counted against the upstream context canceled open"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-hop-caller-cancel-trips-breaker.log",
+    "restored_sha256": "36df332edd867be96718f5361d1a5d40e193d0ed7e79ca31d5f89f8786cda0c2"
+  },
+  {
+    "mutation": "hop-reserve-dropped",
+    "file": "internal/platform/hop/policies.go",
+    "exit_code": 0,
+    "outcome": "survived",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-hop-reserve-dropped.log",
+    "restored_sha256": "f1059bfc1e52295c344eedfb1e3e5f974857d3ff3e68e8774f5166f5007e9f94"
+  },
+  {
+    "mutation": "degraded-profile-reported-unvalidated",
+    "file": "internal/routing/directions.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-degraded-profile-reported-unvalidated.log",
+    "restored_sha256": "a04d935be9e6f2b89812eec40e35b8171b3e2f419a3e78979c5384e625ff5b60"
+  },
+  {
+    "mutation": "unexportable-resource-queued",
+    "file": "internal/delivery/jobs.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "delivery_integration_test.go:248: decoded actual PostGIS MVT public keys/values [id label 05030000-0000-4000-8000-000000000001 Visible-001]",
+      "delivery_integration_test.go:352: original P05-T016: editor B ordered list and search [05030000-0000-4000-8000-000000000001 05030000-0000-4000-8000-000000000005 05030000-0000-4000-8000-000000000006], terminal response; anonymous and separately revoked [05030000-0000-4000-8000-000000000001 05030000-0000-4000-8000-000000000005]; scoped machine denied; all fixtures use the same bounds",
+      "delivery_integration_test.go:782: observed actual HTTP revoke-before-projection denial and projection-before-revoke snapshot, using SQL waiters before emitting bytes",
+      "delivery_integration_test.go:819: editor-a /api/v1/resources/05030000-0000-4000-8000-000000000001/export-jobs got 202 want 404: {\"id\":\"b3dd885f-e49c-4aba-8e74-df7b35e0b0cb\",\"state\":\"queued\"}",
+      "delivery_integration_test.go:830: 16 shared representation inventories exercise real BFF, native decoded MVT, transactional jobs and audit, and scoped machine lifecycle.",
+      "--- FAIL: TestNativeRepresentationPermissions (8.30s)",
+      "--- FAIL: TestNativeRepresentationPermissions/UnexportableResourceIsNeverQueued (0.01s)",
+      "{\"Time\":\"2026-11-27T00:57:38.729519+05:30\",\"Action\":\"output\",\"Package\":\"mapsservice.local/maps/internal/identity\",\"Test\":\"TestOwnedFixtureCredentialSubstitution\",\"Output\":\"    fixture_credential_test.go:35: owned review fixture tool only\\n\"}"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-unexportable-resource-queued.log",
+    "restored_sha256": "cc37054bed4348ef2dfbead0ba22250381a60626ce053e8da5f992687b66a2a5"
+  },
+  {
+    "mutation": "control-compiles-across-graphs",
+    "file": "internal/routingcontrols/compiler.go",
+    "exit_code": 0,
+    "outcome": "survived",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-control-compiles-across-graphs.log",
+    "restored_sha256": "3ade31a739045c70d91e09756ef1e90dfd816b9ca2e61fbfa41d7a0cd6453be4"
+  }
+]

@@ -1,0 +1,2 @@
+{"final": "final2-20261126T191332Z", "steps": [{"step": "withdrawal", "exit": 0, "expected_exit": 0, "seconds": 37.0, "log": "withdrawal.log"}, {"step": "partition", "exit": 0, "expected_exit": 0, "seconds": 114.2, "log": "partition.log"}, {"step": "restore", "exit": 0, "expected_exit": 0, "seconds": 63.5, "log": "restore.log"}, {"step": "graphupgrade", "exit": 0, "expected_exit": 0, "seconds": 52.0, "log": "graphupgrade.log", "evidence": "evidence/P13/rebinding-native/20261126T191707.265538Z"}]}
+exit 0

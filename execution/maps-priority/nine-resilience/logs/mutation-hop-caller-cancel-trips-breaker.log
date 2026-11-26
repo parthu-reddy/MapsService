@@ -1,0 +1,7 @@
+--- FAIL: TestSuccessResetsCountAndCancellationIsNeutral (0.00s)
+    hop_test.go:221: caller cancellation opened the breaker
+--- FAIL: TestReserveTurnsASilentUpstreamIntoACountedFailure (0.61s)
+    hop_test.go:325: a caller cancellation counted against the upstream context canceled open
+FAIL
+FAIL	mapsservice.local/maps/internal/platform/hop	1.350s
+FAIL

@@ -1,0 +1,42 @@
+{
+  "evidence": "evidence/P05/controls-runs/20261126T192439.833477Z",
+  "status": "failed",
+  "cases_passed": [],
+  "errors": [
+    "native failed; retained output"
+  ]
+}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "unit-race", "time": "2026-11-26T19:24:39.844974+00:00"}
+{"elapsed_seconds": 22.60248225007672, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "unit-race", "stderr_path": "unit-race.stderr", "stdout_path": "unit-race.stdout", "time": "2026-11-26T19:25:02.447468+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "vet", "time": "2026-11-26T19:25:02.447961+00:00"}
+{"elapsed_seconds": 0.39058970799669623, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "vet", "stderr_path": "vet.stderr", "stdout_path": "vet.stdout", "time": "2026-11-26T19:25:02.838554+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "local-docker", "time": "2026-11-26T19:25:02.838735+00:00"}
+{"elapsed_seconds": 0.02236645796801895, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "local-docker", "stderr_path": "local-docker.stderr", "stdout_path": "local-docker.stdout", "time": "2026-11-26T19:25:02.861106+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "resources-before", "time": "2026-11-26T19:25:02.861294+00:00"}
+{"elapsed_seconds": 0.07057879096828401, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "resources-before", "stderr_path": "resources-before.stderr", "stdout_path": "resources-before.stdout", "time": "2026-11-26T19:25:02.931878+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "provider-image", "time": "2026-11-26T19:25:02.932493+00:00"}
+{"elapsed_seconds": 0.03280320798512548, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "provider-image", "stderr_path": "provider-image.stderr", "stdout_path": "provider-image.stdout", "time": "2026-11-26T19:25:02.965302+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "start-provider", "time": "2026-11-26T19:25:02.965488+00:00"}
+{"elapsed_seconds": 0.24690637493040413, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "start-provider", "stderr_path": "start-provider.stderr", "stdout_path": "start-provider.stdout", "time": "2026-11-26T19:25:03.212402+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "database-image", "time": "2026-11-26T19:25:03.212643+00:00"}
+{"elapsed_seconds": 0.07629629201255739, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "database-image", "stderr_path": "database-image.stderr", "stdout_path": "database-image.stdout", "time": "2026-11-26T19:25:03.288950+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "start-database", "time": "2026-11-26T19:25:03.289336+00:00"}
+{"elapsed_seconds": 0.35400220891460776, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "start-database", "stderr_path": "start-database.stderr", "stdout_path": "start-database.stdout", "time": "2026-11-26T19:25:03.643348+00:00"}
+{"attempts": 0, "budget_seconds": 75, "event": "started", "last_error_kind": "not_attempted", "last_http_status": null, "run_id": "20261126T192439.833477Z", "stage": "provider_discovery", "time": "2026-11-26T19:25:03.643711+00:00"}
+{"attempts": 84, "budget_seconds": 75, "elapsed_seconds": 25.628092583967373, "event": "ready", "last_error_kind": "none", "last_http_status": 200, "run_id": "20261126T192439.833477Z", "stage": "provider_discovery", "time": "2026-11-26T19:25:29.271816+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "database-ready", "time": "2026-11-26T19:25:29.272660+00:00"}
+{"elapsed_seconds": 0.08901954104658216, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "database-ready", "stderr_path": "database-ready.stderr", "stdout_path": "database-ready.stdout", "time": "2026-11-26T19:25:29.361685+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "native", "time": "2026-11-26T19:25:29.362042+00:00"}
+{"elapsed_seconds": 6.794927999959327, "event": "completed", "exit_code": 1, "run_id": "20261126T192439.833477Z", "stage": "native", "stderr_path": "native.stderr", "stdout_path": "native.stdout", "time": "2026-11-26T19:25:36.156969+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "provider-log", "time": "2026-11-26T19:25:36.157198+00:00"}
+{"elapsed_seconds": 0.03129154199268669, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "provider-log", "stderr_path": "provider-log.stderr", "stdout_path": "provider-log.stdout", "time": "2026-11-26T19:25:36.188495+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "provider-owner", "time": "2026-11-26T19:25:36.188650+00:00"}
+{"elapsed_seconds": 0.026880042045377195, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "provider-owner", "stderr_path": "provider-owner.stderr", "stdout_path": "provider-owner.stdout", "time": "2026-11-26T19:25:36.215536+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "cleanup-provider", "time": "2026-11-26T19:25:36.215715+00:00"}
+{"elapsed_seconds": 0.3468535839347169, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "cleanup-provider", "stderr_path": "cleanup-provider.stderr", "stdout_path": "cleanup-provider.stdout", "time": "2026-11-26T19:25:36.562575+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "database-log", "time": "2026-11-26T19:25:36.562826+00:00"}
+{"elapsed_seconds": 0.035989707917906344, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "database-log", "stderr_path": "database-log.stderr", "stdout_path": "database-log.stdout", "time": "2026-11-26T19:25:36.598823+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "database-owner", "time": "2026-11-26T19:25:36.599018+00:00"}
+{"elapsed_seconds": 0.02858445793390274, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "database-owner", "stderr_path": "database-owner.stderr", "stdout_path": "database-owner.stdout", "time": "2026-11-26T19:25:36.627610+00:00"}
+{"event": "started", "run_id": "20261126T192439.833477Z", "stage": "cleanup-database", "time": "2026-11-26T19:25:36.627778+00:00"}
+{"elapsed_seconds": 0.3301210419740528, "event": "completed", "exit_code": 0, "run_id": "20261126T192439.833477Z", "stage": "cleanup-database", "stderr_path": "cleanup-database.stderr", "stdout_path": "cleanup-database.stdout", "time": "2026-11-26T19:25:36.957908+00:00"}

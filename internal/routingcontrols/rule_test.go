@@ -176,3 +176,36 @@ func TestDecoderRejectsIrrelevantFieldsAndCompilerCacheEvidence(t *testing.T) {
 		t.Fatal("compiler evidence cache alias")
 	}
 }
+
+// P10-T043: the compiler refuses a rule approved on another graph on its own,
+// even when every edge it names also exists in this graph's catalogue (a bare
+// G1 edge ID reused on G2), and refuses a rule for another profile release.
+// The store's section check is a second, independent gate.
+func TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease(t *testing.T) {
+	c := compiler(t, Support{true, true, true, true})
+	r := base()
+	r.Kind = "road_preference"
+	r.Polygon = nil
+	r.Section = "10000000-0000-4000-8000-000000000001"
+	r.SectionRevision = 1
+	r.Factor = 100
+	span := roads.Span{EdgeID: "9007199254740993", From: 0, To: roads.FractionScale}
+	if _, e := c.combine(context.Background(), []selected{{r, Revision{"id", 1}, []roads.Span{span}}}, "car"); e != nil {
+		t.Fatal("same-graph rule", e)
+	}
+	other := r
+	other.Graph = "graph-G2"
+	if _, e := c.combine(context.Background(), []selected{{other, Revision{"id", 1}, []roads.Span{span}}}, "car"); !errors.Is(e, ErrGraph) {
+		t.Fatal("a rule from another graph compiled with a reused edge ID", e)
+	}
+	polygon := base()
+	polygon.Graph = "graph-G2"
+	if _, e := c.combine(context.Background(), []selected{{rule: polygon}}, "car"); !errors.Is(e, ErrGraph) {
+		t.Fatal("a polygon rule from another graph compiled", e)
+	}
+	release := r
+	release.ProfileRelease = "profile-car-2"
+	if _, e := c.combine(context.Background(), []selected{{release, Revision{"id", 1}, []roads.Span{span}}}, "car"); !errors.Is(e, ErrGraph) {
+		t.Fatal("a rule from another profile release compiled", e)
+	}
+}

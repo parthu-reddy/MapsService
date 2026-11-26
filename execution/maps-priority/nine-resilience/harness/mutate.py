@@ -22,6 +22,8 @@ GW_FILTER = GATEWAY + "/src/main/java/com/fooddelivery/apigateway/filter/MapsGat
 GW_TESTS = ["env", "JAVA_HOME=/opt/homebrew/opt/openjdk@21", "mvn", "-o", "-q", "test", "-Dtest=MapsGatewayFilterTest,MapsGatewayConfigurationTest"]
 EDGE_HEAVY = [GO, "test", "-race", "-count=1", "-run", "TestEdgeHeavy", "./internal/identity/"]
 LOGS = Path(__file__).resolve().parents[1] / "logs"
+CONTROLS = ["python3", "scripts/implementation/probe_controls.py"]
+DIRECTIONS = ["python3", "scripts/directions/probe.py", "--native-only"]
 MUTATIONS = {
     "watermark-not-monotonic": (
         "internal/access/mutation.go",
@@ -110,6 +112,115 @@ MUTATIONS = {
                                         "String envelope = operation;", GW_TESTS, GATEWAY),
     "gateway-routes-bypass-edge": (GATEWAY + "/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
                                    'return new Policy("edge", "route-calculate", true, POST);', 'return new Policy("postal", "route-calculate", true, POST);', GW_TESTS, GATEWAY),
+    # P15-T012: security journal and restore reconciliation.
+    "revoke-not-journaled": (
+        "internal/access/journal.go",
+        "if j == nil || !securityReducing(c.Action) || ctx.Value(replayingKey{}) != nil {",
+        "if true || j == nil || !securityReducing(c.Action) || ctx.Value(replayingKey{}) != nil {",
+        CONTROLS,
+    ),
+    "keyless-revoke-acknowledged": (
+        "internal/access/access.go",
+        "if m == nil && securityReducing(action) && journal.Load() != nil {",
+        "if false && m == nil && securityReducing(action) && journal.Load() != nil {",
+        CONTROLS,
+    ),
+    "replays-rejournaled": (
+        "internal/access/journal.go",
+        " || ctx.Value(replayingKey{}) != nil {",
+        " {",
+        CONTROLS,
+    ),
+    "journal-coverage-unchecked": (
+        "internal/securityrecovery/reconcile.go",
+        "if newest != nil && h.Since.After(*newest) {",
+        "if false && newest != nil && h.Since.After(*newest) {",
+        CONTROLS,
+    ),
+    "lost-revoke-trusted-not-replayed": (
+        "internal/securityrecovery/reconcile.go",
+        "receipt, err = d.Authority.Mutate(replaying, who, c, nil)",
+        "receipt, err = e.Receipt, nil",
+        CONTROLS,
+    ),
+    "verify-ignores-effective-grant": (
+        "internal/securityrecovery/reconcile.go",
+        "\t\t\tif unsafe {\n\t\t\t\treturn ErrState",
+        "\t\t\tif false && unsafe {\n\t\t\t\treturn ErrState",
+        CONTROLS,
+    ),
+    "invalidation-not-awaited": (
+        "internal/securityrecovery/reconcile.go",
+        "if due > 0 || watermark != epoch {",
+        "if false {",
+        CONTROLS,
+    ),
+    "fence-opens-on-any-scope": (
+        "internal/recoveryfence/http.go",
+        "\t\tif !f.open[s] {\n\t\t\treturn false",
+        "\t\tif f.open[s] {\n\t\t\treturn true",
+        [GO, "test", "-race", "-count=1", "-run", "TestCovering", "./internal/recoveryfence"],
+    ),
+    "recovery-serves-areas-unfenced": (
+        "cmd/maps-edge/recovery_paths.go",
+        '"/api/v1/auth/", "/api/v1/maps-session/", "/terrain/"}',
+        '"/api/v1/auth/", "/api/v1/maps-session/", "/terrain/", "/api/v1/areas"}',
+        [GO, "test", "-race", "-count=1", "-run", "TestRecovering", "./cmd/maps-edge"],
+    ),
+    # P15-T021: per-hop policy and degraded capabilities.
+    "hop-retries-sent-request": (
+        "internal/platform/hop/hop.go",
+        "NeverSent(err) && replayable(r)",
+        "replayable(r)",
+        [GO, "test", "-race", "-count=1", "./internal/platform/hop"],
+    ),
+    "hop-caller-cancel-trips-breaker": (
+        "internal/platform/hop/hop.go",
+        "done(Abandoned) // the caller",
+        "done(Failed) // the caller",
+        [GO, "test", "-race", "-count=1", "./internal/platform/hop"],
+    ),
+    "degraded-profile-reported-unvalidated": (
+        "internal/routing/directions.go",
+        'mode.Reason = "GRAPH_UNAVAILABLE"',
+        'mode.Reason = "PROFILE_NOT_VALIDATED"',
+        DIRECTIONS,
+    ),
+    # XC-T002: an unexportable resource is never queued.
+    "unexportable-resource-queued": (
+        "internal/delivery/jobs.go",
+        'if _, err := h.Domain.Project(ctx, tx, res, View{Name: "export"}); err != nil {',
+        'if _, err := h.Domain.Project(ctx, tx, res, View{Name: "export"}); false && err != nil {',
+        ["python3", "scripts/implementation/probe_delivery.py"],
+    ),
+    # P10-T043: a control approved on G1 is incompatible with G2.
+    "control-compiles-across-graphs": (
+        "internal/routingcontrols/compiler.go",
+        "if c == nil || r.Graph != c.doc.Graph || r.ProfileRelease != c.doc.Profile {",
+        "if c == nil || r.ProfileRelease != c.doc.Profile {",
+        # The native probe's store path also pins graph and catalogue hash (internal/routingcontrols/store.go),
+        # so the compiler's own check is proved by its unit test.
+        [GO, "test", "-race", "-count=1", "-run", "TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease", "./internal/routingcontrols"],
+    ),
+    # Receipt rebinding: bytes never committed are refused; a failed audit leaves nothing behind.
+    "bind-accepts-uncommitted-bytes": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "            if sha == digest:\n",
+        "            if True:\n",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "bind-skips-audit": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "        if errors:\n            raise BindError",
+        "        if False:\n            raise BindError",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "hop-reserve-dropped": (
+        "internal/platform/hop/policies.go",
+        "OpenMax: 2 * time.Second, Reserve: 250 * time.Millisecond}",
+        "OpenMax: 2 * time.Second}",
+        [GO, "test", "-race", "-count=1", "-run", "TestAdoptedRoutingPolicy", "./internal/platform/hop"],
+    ),
 }
 
 
@@ -127,7 +238,7 @@ def run(name):
     log = LOGS / f"mutation-{name}.log"
     try:
         path.write_text(text.replace(old, new))
-        proc = subprocess.run(command, cwd=cwd[0] if cwd else ROOT, capture_output=True, text=True, timeout=600)
+        proc = subprocess.run(command, cwd=cwd[0] if cwd else ROOT, capture_output=True, text=True, timeout=1200)
     finally:
         path.write_bytes(original)
     if sha(path.read_bytes()) != sha(original):
@@ -136,7 +247,7 @@ def run(name):
     log.write_text(output)
     # Probes write Go output under their evidence directory; scan it too.
     texts = [output]
-    for match in sorted(set(re.findall(r'"(evidence/[^"]+-runs/[0-9TZ.]+)"', output))):
+    for match in sorted(set(re.findall(r'"(evidence/[^"]+-runs/[0-9TZ.]+)(?:/[^"]*)?"', output))):
         for item in sorted((ROOT / match).rglob("*")):
             if item.is_file() and item.stat().st_size < 4 << 20:
                 texts.append(item.read_text(errors="replace"))
