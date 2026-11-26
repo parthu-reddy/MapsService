@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 199, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 148, in main
+    honest(during, tier)
+    ~~~~~~^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 123, in honest
+    assert s is None or row["hop"] in ("edge", "gateway", "proxy"), (tier, name, row)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('db', 'A:area', {'status': 503, 'hop': 'edge?', 'code': 'AUTHORITY_UNAVAILABLE', 'bytes': 33})
+exit 1

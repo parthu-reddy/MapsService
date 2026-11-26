@@ -1,0 +1,558 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.fooddelivery:api-gateway >--------------------
+[INFO] Building api-gateway 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-java) @ api-gateway ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ api-gateway ---
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ api-gateway ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 17 source files with javac [forked debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- exec:3.1.0:exec (check-stale-contracts) @ api-gateway ---
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ api-gateway ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ api-gateway ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 18 source files with javac [forked debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ api-gateway ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.fooddelivery.apigateway.EndpointAuthorizationCoverageTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in com.fooddelivery.apigateway.EndpointAuthorizationCoverageTest
+[INFO] Running com.fooddelivery.apigateway.config.IpKeyResolverTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.569 s -- in com.fooddelivery.apigateway.config.IpKeyResolverTest
+[INFO] Running com.fooddelivery.apigateway.config.MapsGatewayConfigurationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.380 s -- in com.fooddelivery.apigateway.config.MapsGatewayConfigurationTest
+[INFO] Running com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+02:33:36.551 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.fooddelivery.apigateway.config.MapsStandaloneProfileTest]: MapsStandaloneProfileTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+02:33:36.597 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.fooddelivery.apigateway.ApiGatewayApplication for test class com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+{"@timestamp":"2026-11-26T12:48:38.73816Z","@version":"1","message":"Starting MapsStandaloneProfileTest using Java 21.0.12.1 with PID 19184 (started by parthureddy in /Users/parthureddy/Documents/MapsDependenciesClones.nosync/nine-resilience-java/ApiGateway)","logger_name":"com.fooddelivery.apigateway.config.MapsStandaloneProfileTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:38.748067Z","@version":"1","message":"The following 1 profile is active: \"maps\"","logger_name":"com.fooddelivery.apigateway.config.MapsStandaloneProfileTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.110135Z","@version":"1","message":"Multiple Spring Data modules found, entering strict repository configuration mode","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.112172Z","@version":"1","message":"Bootstrapping Spring Data Redis repositories in DEFAULT mode.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.136784Z","@version":"1","message":"Finished Spring Data repository scanning in 13 ms. Found 0 Redis repository interfaces.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.514198Z","@version":"1","message":"BeanFactory id=353d1141-7b9c-3c93-af88-d9410c23a0b5","logger_name":"org.springframework.cloud.context.scope.GenericScope","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.599333Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.601201Z","@version":"1","message":"Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.602612Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.603604Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.604431Z","@version":"1","message":"Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:40.874238Z","@version":"1","message":"Unable to load io.netty.resolver.dns.macos.MacOSDnsServerAddressStreamProvider, fallback to system defaults. This may result in incorrect DNS resolutions on MacOS. Check whether you have a dependency on 'io.netty:netty-resolver-dns-native-macos'. Use DEBUG level to see the full stack: java.lang.UnsatisfiedLinkError: failed to load the required native library","logger_name":"io.netty.resolver.dns.DnsServerAddressStreamProviders","thread_name":"main","level":"ERROR","level_value":40000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.718829Z","@version":"1","message":"Loaded RoutePredicateFactory [After]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719101Z","@version":"1","message":"Loaded RoutePredicateFactory [Before]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719245Z","@version":"1","message":"Loaded RoutePredicateFactory [Between]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719345Z","@version":"1","message":"Loaded RoutePredicateFactory [Cookie]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719441Z","@version":"1","message":"Loaded RoutePredicateFactory [Header]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719524Z","@version":"1","message":"Loaded RoutePredicateFactory [Host]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719603Z","@version":"1","message":"Loaded RoutePredicateFactory [Method]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719713Z","@version":"1","message":"Loaded RoutePredicateFactory [Path]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.719809Z","@version":"1","message":"Loaded RoutePredicateFactory [Query]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.720012Z","@version":"1","message":"Loaded RoutePredicateFactory [ReadBody]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.720104Z","@version":"1","message":"Loaded RoutePredicateFactory [RemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.720172Z","@version":"1","message":"Loaded RoutePredicateFactory [XForwardedRemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.720237Z","@version":"1","message":"Loaded RoutePredicateFactory [Weight]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:41.720312Z","@version":"1","message":"Loaded RoutePredicateFactory [CloudFoundryRouteService]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:42.030601Z","@version":"1","message":"Eureka HTTP Client uses RestTemplate.","logger_name":"org.springframework.cloud.netflix.eureka.config.DiscoveryClientOptionalArgsConfiguration","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:42.170183Z","@version":"1","message":"Netty started on port 50545 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:42.21104Z","@version":"1","message":"Exposing 1 endpoint beneath base path '/actuator'","logger_name":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:42.234728Z","@version":"1","message":"Netty started on port 50546 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:42.286923Z","@version":"1","message":"Started MapsStandaloneProfileTest in 5.646 seconds (process running for 7.374)","logger_name":"com.fooddelivery.apigateway.config.MapsStandaloneProfileTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[ERROR] Tests run: 11, Failures: 10, Errors: 0, Skipped: 0, Time elapsed: 6.553 s <<< FAILURE! -- in com.fooddelivery.apigateway.config.MapsStandaloneProfileTest
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.privateSavedAreaPutUsesTheDeclaredOriginAndCanonicalEdgeHop -- Time elapsed: 0.607 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.privateSavedAreaPutUsesTheDeclaredOriginAndCanonicalEdgeHop(MapsStandaloneProfileTest.java:229)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.filteredTilesUseThePublicBackendWithoutCredentials -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+WebSockets request was expected
+ ==> expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.filteredTilesUseThePublicBackendWithoutCredentials(MapsStandaloneProfileTest.java:187)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.theBrowserOriginPassesThoughTlsEndedAtTheProxyAndNoOtherOriginDoes -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+WebSockets request was expected
+ ==> expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.theBrowserOriginPassesThoughTlsEndedAtTheProxyAndNoOtherOriginDoes(MapsStandaloneProfileTest.java:205)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.anythingTheMapsContractDoesNotDeclareIsRefused -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: /api/v1/auth/session ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: / ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /index.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /v3/api-docs ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /swagger-ui.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /webjars/swagger-ui/index.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: expected: <404> but was: <400>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:54)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:48)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2978)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.anythingTheMapsContractDoesNotDeclareIsRefused(MapsStandaloneProfileTest.java:222)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	Suppressed: org.opentest4j.AssertionFailedError: /api/v1/auth/session ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: / ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: /index.html ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: /v3/api-docs ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: /swagger-ui.html ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: /webjars/swagger-ui/index.html ==> expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$10(MapsStandaloneProfileTest.java:219)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+	Suppressed: org.opentest4j.AssertionFailedError: expected: <404> but was: <400>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+		at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+		at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+		at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.lambda$anythingTheMapsContractDoesNotDeclareIsRefused$11(MapsStandaloneProfileTest.java:221)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:682)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 7 more
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.frontendLogControllerIsUnavailableOnMaps -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <404> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.frontendLogControllerIsUnavailableOnMaps(MapsStandaloneProfileTest.java:212)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.privateExportJobListUsesTheMtlsEdgeAtBothBases -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+WebSockets request was expected
+ ==> expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.privateExportJobListUsesTheMtlsEdgeAtBothBases(MapsStandaloneProfileTest.java:317)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody -- Time elapsed: 0.009 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <edge> but was: <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody(MapsStandaloneProfileTest.java:301)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.edgeIsReachedOverMutualTlsWithTheSessionCookie -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+WebSockets request was expected
+ ==> expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.edgeIsReachedOverMutualTlsWithTheSessionCookie(MapsStandaloneProfileTest.java:197)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.healthIsServedOnlyOnTheManagementPortAndNeedsNoRedis -- Time elapsed: 0.122 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <404> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.healthIsServedOnlyOnTheManagementPortAndNeedsNoRedis(MapsStandaloneProfileTest.java:173)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.plainBackendIsReachedAndReceivesNoCredentials -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+WebSockets request was expected
+ ==> expected: <200> but was: <400>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.fooddelivery.apigateway.config.MapsStandaloneProfileTest.plainBackendIsReachedAndReceivesNoCredentials(MapsStandaloneProfileTest.java:178)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.fooddelivery.apigateway.config.PrincipalKeyResolverTest
+{"@timestamp":"2026-11-26T12:48:44.515229Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/dining/outlets/o/sessions roles=[KITCHEN]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.434 s -- in com.fooddelivery.apigateway.config.PrincipalKeyResolverTest
+[INFO] Running com.fooddelivery.apigateway.security.ActuatorAccessFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.297 s -- in com.fooddelivery.apigateway.security.ActuatorAccessFilterTest
+[INFO] Running com.fooddelivery.apigateway.security.PersonSessionVerifierTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.fooddelivery.apigateway.security.PersonSessionVerifierTest
+[INFO] Running com.fooddelivery.apigateway.security.e2e.E2eOtpRunnerAccessFilterTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.fooddelivery.apigateway.security.e2e.E2eOtpRunnerAccessFilterTest
+[INFO] Running com.fooddelivery.apigateway.OrganisationGatewayRoutesTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.281 s -- in com.fooddelivery.apigateway.OrganisationGatewayRoutesTest
+[INFO] Running com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest
+{"@timestamp":"2026-11-26T12:48:45.147521Z","@version":"1","message":"Could not detect default configuration classes for test class [com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest]: ApiGatewayApplicationStartupTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.","logger_name":"org.springframework.test.context.support.AnnotationConfigContextLoaderUtils","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.166944Z","@version":"1","message":"Found @SpringBootConfiguration com.fooddelivery.apigateway.ApiGatewayApplication for test class com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest","logger_name":"org.springframework.boot.test.context.SpringBootTestContextBootstrapper","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+{"@timestamp":"2026-11-26T12:48:45.265914Z","@version":"1","message":"Starting ApiGatewayApplicationStartupTest using Java 21.0.12.1 with PID 19184 (started by parthureddy in /Users/parthureddy/Documents/MapsDependenciesClones.nosync/nine-resilience-java/ApiGateway)","logger_name":"com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.266763Z","@version":"1","message":"No active profile set, falling back to 1 default profile: \"default\"","logger_name":"com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.596885Z","@version":"1","message":"Multiple Spring Data modules found, entering strict repository configuration mode","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.597045Z","@version":"1","message":"Bootstrapping Spring Data Redis repositories in DEFAULT mode.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.602066Z","@version":"1","message":"Finished Spring Data repository scanning in 4 ms. Found 0 Redis repository interfaces.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.645434Z","@version":"1","message":"BeanFactory id=666094c8-9815-351b-91a9-3482d10b8ba4","logger_name":"org.springframework.cloud.context.scope.GenericScope","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.746487Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.747687Z","@version":"1","message":"Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.749493Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.750436Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:45.750877Z","@version":"1","message":"Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.166924Z","@version":"1","message":"Loaded RoutePredicateFactory [After]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167078Z","@version":"1","message":"Loaded RoutePredicateFactory [Before]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.16714Z","@version":"1","message":"Loaded RoutePredicateFactory [Between]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167196Z","@version":"1","message":"Loaded RoutePredicateFactory [Cookie]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167247Z","@version":"1","message":"Loaded RoutePredicateFactory [Header]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.1673Z","@version":"1","message":"Loaded RoutePredicateFactory [Host]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167348Z","@version":"1","message":"Loaded RoutePredicateFactory [Method]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167394Z","@version":"1","message":"Loaded RoutePredicateFactory [Path]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167439Z","@version":"1","message":"Loaded RoutePredicateFactory [Query]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167489Z","@version":"1","message":"Loaded RoutePredicateFactory [ReadBody]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167535Z","@version":"1","message":"Loaded RoutePredicateFactory [RemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.16758Z","@version":"1","message":"Loaded RoutePredicateFactory [XForwardedRemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167623Z","@version":"1","message":"Loaded RoutePredicateFactory [Weight]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.167665Z","@version":"1","message":"Loaded RoutePredicateFactory [CloudFoundryRouteService]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.365296Z","@version":"1","message":"Eureka HTTP Client uses RestTemplate.","logger_name":"org.springframework.cloud.netflix.eureka.config.DiscoveryClientOptionalArgsConfiguration","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.399893Z","@version":"1","message":"Netty started on port 50564 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.44307Z","@version":"1","message":"Exposing 3 endpoints beneath base path '/actuator'","logger_name":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.470906Z","@version":"1","message":"Netty started on port 50565 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.71049Z","@version":"1","message":"Started ApiGatewayApplicationStartupTest in 1.538 seconds (process running for 11.797)","logger_name":"com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.579 s -- in com.fooddelivery.apigateway.ApiGatewayApplicationStartupTest
+[INFO] Running com.fooddelivery.apigateway.PrometheusScrapeTest
+{"@timestamp":"2026-11-26T12:48:46.725413Z","@version":"1","message":"Could not detect default configuration classes for test class [com.fooddelivery.apigateway.PrometheusScrapeTest]: PrometheusScrapeTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.","logger_name":"org.springframework.test.context.support.AnnotationConfigContextLoaderUtils","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.731331Z","@version":"1","message":"Found @SpringBootConfiguration com.fooddelivery.apigateway.ApiGatewayApplication for test class com.fooddelivery.apigateway.PrometheusScrapeTest","logger_name":"org.springframework.boot.test.context.SpringBootTestContextBootstrapper","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+{"@timestamp":"2026-11-26T12:48:46.835221Z","@version":"1","message":"Starting PrometheusScrapeTest using Java 21.0.12.1 with PID 19184 (started by parthureddy in /Users/parthureddy/Documents/MapsDependenciesClones.nosync/nine-resilience-java/ApiGateway)","logger_name":"com.fooddelivery.apigateway.PrometheusScrapeTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:46.835833Z","@version":"1","message":"No active profile set, falling back to 1 default profile: \"default\"","logger_name":"com.fooddelivery.apigateway.PrometheusScrapeTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.141243Z","@version":"1","message":"Multiple Spring Data modules found, entering strict repository configuration mode","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.141451Z","@version":"1","message":"Bootstrapping Spring Data Redis repositories in DEFAULT mode.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.147594Z","@version":"1","message":"Finished Spring Data repository scanning in 5 ms. Found 0 Redis repository interfaces.","logger_name":"org.springframework.data.repository.config.RepositoryConfigurationDelegate","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.182489Z","@version":"1","message":"BeanFactory id=5d1cbdb6-fbc8-3e97-838d-35cc70078cc3","logger_name":"org.springframework.cloud.context.scope.GenericScope","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.204833Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.206043Z","@version":"1","message":"Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.20761Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.208998Z","@version":"1","message":"Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.209346Z","@version":"1","message":"Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.","logger_name":"org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498449Z","@version":"1","message":"Loaded RoutePredicateFactory [After]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498679Z","@version":"1","message":"Loaded RoutePredicateFactory [Before]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498743Z","@version":"1","message":"Loaded RoutePredicateFactory [Between]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498792Z","@version":"1","message":"Loaded RoutePredicateFactory [Cookie]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498837Z","@version":"1","message":"Loaded RoutePredicateFactory [Header]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498883Z","@version":"1","message":"Loaded RoutePredicateFactory [Host]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498941Z","@version":"1","message":"Loaded RoutePredicateFactory [Method]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.498985Z","@version":"1","message":"Loaded RoutePredicateFactory [Path]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499027Z","@version":"1","message":"Loaded RoutePredicateFactory [Query]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499076Z","@version":"1","message":"Loaded RoutePredicateFactory [ReadBody]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499122Z","@version":"1","message":"Loaded RoutePredicateFactory [RemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499167Z","@version":"1","message":"Loaded RoutePredicateFactory [XForwardedRemoteAddr]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499212Z","@version":"1","message":"Loaded RoutePredicateFactory [Weight]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.499257Z","@version":"1","message":"Loaded RoutePredicateFactory [CloudFoundryRouteService]","logger_name":"org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.686375Z","@version":"1","message":"Eureka HTTP Client uses RestTemplate.","logger_name":"org.springframework.cloud.netflix.eureka.config.DiscoveryClientOptionalArgsConfiguration","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.715604Z","@version":"1","message":"Netty started on port 50566 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.749113Z","@version":"1","message":"Exposing 4 endpoints beneath base path '/actuator'","logger_name":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.769924Z","@version":"1","message":"Netty started on port 50567 (http)","logger_name":"org.springframework.boot.web.embedded.netty.NettyWebServer","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:47.895723Z","@version":"1","message":"Started PrometheusScrapeTest in 1.161 seconds (process running for 12.982)","logger_name":"com.fooddelivery.apigateway.PrometheusScrapeTest","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.320 s -- in com.fooddelivery.apigateway.PrometheusScrapeTest
+[INFO] Running com.fooddelivery.apigateway.filter.MapsCorsFilterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.fooddelivery.apigateway.filter.MapsCorsFilterTest
+[INFO] Running com.fooddelivery.apigateway.filter.MapsGatewayFilterTest
+{"@timestamp":"2026-11-26T12:48:59.602375Z","@version":"1","message":"maps upstream unavailable","logger_name":"com.fooddelivery.apigateway.filter.MapsGatewayFilter","thread_name":"parallel-1","level":"WARN","level_value":30000,"springAppName":"api-gateway","operation":"maps_upstream","stage":"exchange","route":"maps-v1-edge","maps_operation":"area-collection","cause":"IOException","elapsed_ms":17,"app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:59.61887Z","@version":"1","message":"maps upstream unavailable","logger_name":"com.fooddelivery.apigateway.filter.MapsGatewayFilter","thread_name":"parallel-7","level":"WARN","level_value":30000,"springAppName":"api-gateway","operation":"maps_upstream","stage":"exchange","route":"maps-v1-edge","maps_operation":"area-collection","cause":"ConnectException","elapsed_ms":15,"app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:59.634862Z","@version":"1","message":"maps upstream unavailable","logger_name":"com.fooddelivery.apigateway.filter.MapsGatewayFilter","thread_name":"parallel-10","level":"WARN","level_value":30000,"springAppName":"api-gateway","operation":"maps_upstream","stage":"exchange","route":"maps-v1-edge","maps_operation":"area-collection","cause":"AbortedException","elapsed_ms":15,"app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:48:59.650682Z","@version":"1","message":"maps upstream unavailable","logger_name":"com.fooddelivery.apigateway.filter.MapsGatewayFilter","thread_name":"parallel-4","level":"WARN","level_value":30000,"springAppName":"api-gateway","operation":"maps_upstream","stage":"exchange","route":"maps-v1-edge","maps_operation":"area-collection","cause":"RuntimeException","elapsed_ms":15,"app_name":"api-gateway"}
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.22 s -- in com.fooddelivery.apigateway.filter.MapsGatewayFilterTest
+[INFO] Running com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterRevocationTest
+{"@timestamp":"2026-11-26T12:49:04.550292Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/auth/admin/otp","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.394729Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/restaurant-onboarding/organisations/x/application method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.40486Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/restaurant-onboarding/organisations/x/application roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.405261Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/delivery-onboarding/application method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.409704Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/delivery-onboarding/application roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.409989Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/verification/upload-url method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.414345Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/verification/upload-url roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.430907Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/delivery-applications/x/context","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:05.43462Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/brands/x/verification-request","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:08.255133Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:08.862354Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=entitlements-changed","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:09.034538Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/orders/quote method=POST reason=session-revoked","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:09.565748Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/organisations/22222222-2222-2222-2222-222222222222/members","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:09.988552Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/organisations/22222222-2222-2222-2222-222222222222/members/11111111-1111-1111-1111-111111111111","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:10.61416Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/users/11111111-1111-1111-1111-111111111111/organisations","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:10.854083Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/restaurants/users/11111111-1111-1111-1111-111111111111/outlets","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:11.214957Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/restaurants/outlets/22222222-2222-2222-2222-222222222222/organisation","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:11.446893Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/restaurants/outlets/22222222-2222-2222-2222-222222222222/catalog-context","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:11.852175Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/customers/addresses/33333333-3333-3333-3333-333333333333","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:12.183989Z","@version":"1","message":"GlobalJwtAuthFilter 403 FORBIDDEN: External access to internal path=/api/v1/internal/auth/register/admin","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:12.381248Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:12.385627Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-revoked","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:12.855477Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:12.85596Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=invalid-token:MalformedJwtException","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.578 s -- in com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterRevocationTest
+[INFO] Running com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterEntitlementsTest
+{"@timestamp":"2026-11-26T12:49:13.338814Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.345683Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/session/refresh method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.35206Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/logout method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.369368Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=invalid-token:ExpiredJwtException","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.374702Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.380965Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/restaurant-private/orders method=GET reason=entitlements-changed","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.387471Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=bad-entitlements-version","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.393126Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=bad-entitlements-version","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.398764Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=bad-entitlements-version","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.404187Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.410923Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/session/refresh method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.417465Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/auth/session/refresh roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.422378Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/session/refresh method=GET reason=session-revoked","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.429662Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/auth/logout roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.435241Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/logout method=GET reason=session-revoked","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.442187Z","@version":"1","message":"Unable to verify session state; denying request failure=IllegalStateException","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"WARN","level_value":30000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.442299Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-state-unavailable","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.447252Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.45577Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.462634Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.468973Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/ws/chat method=GET reason=entitlements-changed","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.471943Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/otp method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.473846Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/auth/session method=GET reason=no-token","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.479349Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS: path=/api/v1/users/profile roles=[CUSTOMER]","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.483502Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=entitlements-changed","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.489133Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=session-not-active","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.49495Z","@version":"1","message":"GlobalJwtAuthFilter SUCCESS (WebSocket Upgrade): path=/ws/chat roles=[CUSTOMER] userId=11111111-1111-1111-1111-111111111111","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.501759Z","@version":"1","message":"GlobalJwtAuthFilter REJECTED: path=/api/v1/users/profile method=GET reason=malformed-claims","logger_name":"com.fooddelivery.apigateway.filter.GlobalJwtAuthFilter","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.645 s -- in com.fooddelivery.apigateway.filter.GlobalJwtAuthFilterEntitlementsTest
+[INFO] Running com.fooddelivery.apigateway.RbacRulesTest
+{"@timestamp":"2026-11-26T12:49:13.505202Z","@version":"1","message":"Could not detect default configuration classes for test class [com.fooddelivery.apigateway.RbacRulesTest]: RbacRulesTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.","logger_name":"org.springframework.test.context.support.AnnotationConfigContextLoaderUtils","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+{"@timestamp":"2026-11-26T12:49:13.506911Z","@version":"1","message":"Found @SpringBootConfiguration com.fooddelivery.apigateway.ApiGatewayApplication for test class com.fooddelivery.apigateway.RbacRulesTest","logger_name":"org.springframework.boot.test.context.SpringBootTestContextBootstrapper","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.fooddelivery.apigateway.RbacRulesTest
+[INFO] Running com.fooddelivery.architecture.ArchitectureEnforcementTest
+{"@timestamp":"2026-11-26T12:49:13.547334Z","@version":"1","message":"Detected Java version 21.0.12.1","logger_name":"com.tngtech.archunit.core.PluginLoader","thread_name":"main","level":"INFO","level_value":20000,"springAppName":"api-gateway","app_name":"api-gateway"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.384 s -- in com.fooddelivery.architecture.ArchitectureEnforcementTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MapsStandaloneProfileTest.anythingTheMapsContractDoesNotDeclareIsRefused:222 Multiple Failures (7 failures)
+	org.opentest4j.AssertionFailedError: /api/v1/auth/session ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: / ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /index.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /v3/api-docs ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /swagger-ui.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: /webjars/swagger-ui/index.html ==> expected: <404> but was: <400>
+	org.opentest4j.AssertionFailedError: expected: <404> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.edgeIsReachedOverMutualTlsWithTheSessionCookie:197 WebSockets request was expected
+ ==> expected: <200> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.filteredTilesUseThePublicBackendWithoutCredentials:187 WebSockets request was expected
+ ==> expected: <200> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.frontendLogControllerIsUnavailableOnMaps:212 expected: <404> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.healthIsServedOnlyOnTheManagementPortAndNeedsNoRedis:173 expected: <404> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.plainBackendIsReachedAndReceivesNoCredentials:178 WebSockets request was expected
+ ==> expected: <200> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.privateExportJobListUsesTheMtlsEdgeAtBothBases:317 WebSockets request was expected
+ ==> expected: <200> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.privateSavedAreaPutUsesTheDeclaredOriginAndCanonicalEdgeHop:229 expected: <200> but was: <400>
+[ERROR]   MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody:301 expected: <edge> but was: <null>
+[ERROR]   MapsStandaloneProfileTest.theBrowserOriginPassesThoughTlsEndedAtTheProxyAndNoOtherOriginDoes:205 WebSockets request was expected
+ ==> expected: <200> but was: <400>
+[INFO] 
+[ERROR] Tests run: 153, Failures: 10, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  48.752 s
+[INFO] Finished at: 2026-11-26T18:19:17+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project api-gateway: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/parthureddy/Documents/MapsDependenciesClones.nosync/nine-resilience-java/ApiGateway/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

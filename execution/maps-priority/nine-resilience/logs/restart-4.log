@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 229, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 166, in main
+    honest(during, tier)
+    ~~~~~~^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 146, in honest
+    assert s == 200 and row["bytes"] > 0, (tier, name, "a request during the outage got a substitute answer", row)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('engine', 'A:replace', 'a request during the outage got a substitute answer', {'status': 400, 'hop': 'edge', 'code': 'MALFORMED_REQUEST', 'bytes': 146})
+exit 1

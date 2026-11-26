@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 295, in <module>
+    p08_t041()
+    ~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 225, in p08_t041
+    state = rows(area_id)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 166, in rows
+    return json.loads(base.sql(q))
+                      ~~~~~~~~^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 48, in sql
+    return command(["exec", "-i", PROJECT + "-database-1", "psql", "-X", "-At", "-v", "ON_ERROR_STOP=1", "-U", "maps_bootstrap", "-d", "maps"], input=query)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/next-java-combined-runtime/harness/runtime.py", line 43, in command
+    raise RuntimeError("owned fixture command refused")
+RuntimeError: owned fixture command refused
+exit=1

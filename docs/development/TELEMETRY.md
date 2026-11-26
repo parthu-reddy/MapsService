@@ -430,7 +430,10 @@ During the upload, a request holds an upload slot instead of an identity slot. A
 `domain/request` summary of 408 or 429 without a matching `upload` event did not
 come from these limits. A gateway 408 or 504 never reaches the edge, and a gateway
 504 `UPSTREAM_TIMEOUT` means the route's `maps.processing-timeout` ran out after the
-body ended (see CP-060). Domain handlers that read a body time their own work with
+body ended (see CP-060). A gateway 502 `UPSTREAM_UNAVAILABLE` means the edge was lost before the
+response was committed: it refused on every resolved address, reset, or closed early. The gateway logs
+`maps upstream unavailable` with `operation=maps_upstream`, the route, the Maps operation, the cause class and
+`elapsed_ms`. Find the edge side in that replica's logs, if it lived long enough to write any. Domain handlers that read a body time their own work with
 `httpapi.ProcessingBudget`, which starts at the end of the body, so a domain 504 such as
 `AREA_TIMEOUT` is processing time, never upload time. An `upload body/aborted` event
 followed by `request_body_read deadline_exceeded` is the signature of a fixed timeout

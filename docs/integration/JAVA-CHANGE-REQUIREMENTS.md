@@ -10,6 +10,27 @@ owning procedure checkpoint. Work on branch implementations and tests can
 proceed while the Java agent reviews earlier changes. Default-branch merge
 and production activation remain separate decisions.
 
+## Shared heavy budget and lost-edge answers on the review branch — 26 November 2026
+
+[ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4) carries two more commits on
+`codex/maps-production-integration`, awaiting Java review.
+
+- `fd96fe6ae923ecfbeedf932f250bad27332c3876`: `/api/v1/routes/*` now targets the edge (public, credentials stripped).
+  The new private `/api/v1/editor-routes/*` family keeps the session and CSRF proof. Every edge-bound request carries
+  `X-Maps-Client`, the hex HMAC-SHA256 of the client bucket key under `MAPS_GATEWAY_CLIENT_KEY_SECRET`, and any inbound
+  copy is removed. `MAPS_ROUTING_URI` and the routing backend are deleted. The edge reaches routing through
+  `MAPS_ROUTING_UPSTREAM`. Gateway and edge deploy together.
+- `338ab266fb422085fafda4318763b91c216e2bde`: an edge lost before the response is committed gets
+  502 `UPSTREAM_UNAVAILABLE`. That covers a premature close, a reset, a refusal on every resolved address and a connect
+  timeout. Before this change Spring answered 500, which the P15-T015 SIGKILL drill observed. After commit the error
+  propagates and the connection aborts. Non-transport errors keep their existing handling.
+- Observed, not changed: reactor-netty pools connections to the first resolved edge address, so a second replica
+  carries traffic only after the first one refuses connections. It works as failover, not as load balancing.
+
+Tested with IdentityService `60793156e9688972ea5815dd346cda313b8f36d0`, ApiGateway `338ab26` (153/153 `mvn -o test`)
+and Deployment `b066ead809f7b0246b40f99654c56099142a5d13`, with clean trees, on the owned two-edge stack of the
+[nine-resilience batch](../../execution/maps-priority/nine-resilience/).
+
 ## Streamed body overflow guard — 25 November 2026
 
 [ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4) at

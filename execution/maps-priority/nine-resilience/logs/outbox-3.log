@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 295, in <module>
+    p08_t041()
+    ~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 262, in p08_t041
+    overlay_before, cache = overlay_features(actors["A"], area_id)
+                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 154, in overlay_features
+    found = [f for layer in decode_tile(raw) for f in layer["features"] if area_id in json.dumps(f["properties"], default=str)]
+                            ~~~~~~~~~~~^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 113, in decode_tile
+    for number, _, layer in _fields(raw):
+                            ~~~~~~~^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 99, in _fields
+    raise ValueError("unsupported wire type")
+ValueError: unsupported wire type
+exit=1

@@ -1,0 +1,2 @@
+{"scenario": "P12-T030", "passed": true, "tiers": ["api", "db", "cache", "engine"], "elapsed_s": 79.9}
+exit 0

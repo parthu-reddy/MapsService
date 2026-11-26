@@ -1,0 +1,203 @@
+{
+  "scenario": "P08-T041",
+  "production_ready": false,
+  "tag": "P08T041-e4bb1b6b",
+  "actors": [
+    "A",
+    "B",
+    "publisher",
+    "viewer"
+  ],
+  "steps": [
+    {
+      "step": "A double-clicks create",
+      "responses": [
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "f3f729de864a0948117417e587ea2b41",
+          "bytes": 1357,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "9997449dacf50db90c213711146b3930",
+          "bytes": 1357,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "a0295562c6eac9be66201c306b3b014f",
+          "bytes": 1357,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        }
+      ],
+      "revisions": [
+        1
+      ],
+      "geometry_oracle": {
+        "product": {
+          "area_m2": 1296366.7771254182,
+          "perimeter_m": 7224.918742149437,
+          "parts": 2,
+          "holes": 1
+        },
+        "independent": {
+          "area_m2": 1296366.7771257162,
+          "perimeter_m": 7224.918742152167,
+          "parts": 2,
+          "holes": 1
+        },
+        "relative_difference": {
+          "area_m2": 2.2989113045439613e-13,
+          "perimeter_m": 3.7790087226766854e-13
+        }
+      }
+    },
+    {
+      "step": "B double-clicks the revision-2 save",
+      "responses": [
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "634e780c44ddd7aa29361cda06c20839",
+          "bytes": 1353,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "4a0cd579ea728c77fffc05947d01b474",
+          "bytes": 1353,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "5eb5f325c84aaf5ceefc64dc5b139453",
+          "bytes": 1353,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        }
+      ],
+      "revisions": [
+        1,
+        2
+      ],
+      "geometry_oracle": {
+        "product": {
+          "area_m2": 1164330.3565337658,
+          "perimeter_m": 7880.175049421336,
+          "parts": 2,
+          "holes": 1
+        },
+        "independent": {
+          "area_m2": 1164330.3565340638,
+          "perimeter_m": 7880.175049424066,
+          "parts": 2,
+          "holes": 1
+        },
+        "relative_difference": {
+          "area_m2": 2.5596105280987246e-13,
+          "perimeter_m": 3.4647746751791746e-13
+        }
+      }
+    },
+    {
+      "step": "publisher double-clicks publish",
+      "responses": [
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "7e428171569a9abdcc67d5fb06a001f3",
+          "bytes": 128,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "ecb3ba55cf9163755ee51bd305fa5b42",
+          "bytes": 128,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        },
+        {
+          "status": 200,
+          "code": null,
+          "request_id": "fd0c05f1d19c411a61335c71421d8b37",
+          "bytes": 128,
+          "cache_control": "private, no-store",
+          "vary": "Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin"
+        }
+      ],
+      "events": 2
+    }
+  ],
+  "area_events": 3,
+  "note_events": 2,
+  "delivered_within_s": 0.08,
+  "redelivered_within_s": 0.43,
+  "redelivery_telemetry": [
+    {
+      "edge": "1",
+      "event": "outbox_delivered",
+      "queue": "spatial",
+      "stage": "delivered",
+      "delivered": 5,
+      "failed": 0,
+      "dead_lettered": 0,
+      "error_kind": null
+    }
+  ],
+  "persisted_state_sha256": "7fb1683a2137027cd75b7fa347194c590b3efec8e0854ca22dd18698fc960961",
+  "persisted_unchanged_by_redelivery": true,
+  "watermark": {
+    "epoch": 3,
+    "revision": 2
+  },
+  "overlay": {
+    "A": {
+      "features": 1,
+      "revisions": [
+        "2"
+      ],
+      "ids": [
+        "c1011b1d-2b3d-8958-837a-b60bada66ef1"
+      ],
+      "cache_control": "private, no-store"
+    },
+    "B": {
+      "features": 1,
+      "revisions": [
+        "2"
+      ],
+      "ids": [
+        "c1011b1d-2b3d-8958-837a-b60bada66ef1"
+      ],
+      "cache_control": "private, no-store"
+    },
+    "viewer": {
+      "features": 0,
+      "revisions": [],
+      "ids": [],
+      "cache_control": "private, no-store"
+    },
+    "publisher": {
+      "features": 0,
+      "revisions": [],
+      "ids": [],
+      "cache_control": "private, no-store"
+    }
+  },
+  "overlay_cache_control": "private, no-store",
+  "elapsed_s": 7.0,
+  "passed": true
+}

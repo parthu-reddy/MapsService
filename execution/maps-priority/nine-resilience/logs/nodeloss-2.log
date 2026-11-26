@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/nodeloss.py", line 293, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/nodeloss.py", line 253, in main
+    assert o["status"] is None or (o["status"] in (502, 503, 504) and o["hop"] in ("edge", "gateway")), ("failure must be an attributed bounded dependency status or a lost connection", o)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('failure must be an attributed bounded dependency status or a lost connection', {'loop': 'burst', 'status': 429, 'hop': 'edge', 'code': 'ROUTING_BUSY', 't': 30.52, 'empty_success': False})
+exit 1

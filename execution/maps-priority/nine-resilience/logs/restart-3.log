@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 212, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restart.py", line 196, in main
+    assert after[key]["status"] == 200 and after[key]["sha256"] == baseline[key]["sha256"], (tier, key, after[key], baseline[key])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('cache', 'A:area', {'status': 404, 'sha256': '97c346043e933547af269f9734f8ac0e1c65bd0c6f2eb3734ef5b4ef28bb0168', 'etag': None}, {'status': 200, 'sha256': 'a6b0dafcc23625b14bf289b1061ce3ac8376083bed8efea5ecc1e431317e9f83', 'etag': '"area:53bb9acd-f9c6-817a-abf9-e916c4dc074d:2"'})
+exit 1

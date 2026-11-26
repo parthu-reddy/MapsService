@@ -80,11 +80,12 @@ def raw(method, path, body=None, headers=None, conn=None):
 
 
 def hop(response):
-    """Which hop answered (CP-058): edge answers carry a 32-hex X-Request-ID and {"error":{"code"}}."""
+    """Which hop answered (CP-058): every edge answer carries its 32-hex X-Request-ID, whatever the body shape (domain
+    {"error":{"code"}}, or the identity relay's frozen flat {"code"}); gateway-originated answers carry none."""
     status, body, headers, data = response
     rid = headers.get("x-request-id", "")
     if re.fullmatch(r"[0-9a-f]{32}", rid):
-        return "edge" if isinstance(body.get("error"), dict) or status < 400 else "edge?"
+        return "edge"
     if isinstance(body, dict) and ("code" in body or {"timestamp", "status", "path"} <= set(body)):
         return "gateway"  # MapsGatewayFilter {"code"} or Spring's own error JSON
     return "proxy"

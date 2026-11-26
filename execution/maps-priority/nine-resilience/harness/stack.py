@@ -3,7 +3,7 @@
 
 Derived from execution/maps-priority/p15-t005-derivatives/harness/stack.py, which is imported unchanged for its
 helpers (its receipts pin it). Differences, each needed by a target procedure:
-- ApiGateway fd96fe6 (routes and analyses reach the edge's shared heavy budget; editor family; X-Maps-Client).
+- ApiGateway 338ab26 (fd96fe6: routes and analyses reach the edge's shared heavy budget; editor family; X-Maps-Client).
 - Two edge replicas (`scale: 2`) behind the one gateway URI `https://edge:8780`. Docker's embedded DNS lists both;
   reactor-netty 1.1.19 resolves every address and tries the next one on a refused connect
   (TransportConnector.doConnect), so a replica whose listener is closed receives no traffic.
@@ -27,7 +27,7 @@ PROJECT = prior.PROJECT
 JAVA_WORKSPACE = Path("/Users/parthureddy/Documents/MapsDependenciesClones.nosync/nine-resilience-java")
 EXPECTED_HEADS = {
     "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
-    "ApiGateway": "fd96fe6ae923ecfbeedf932f250bad27332c3876",
+    "ApiGateway": "338ab266fb422085fafda4318763b91c216e2bde",
     "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13",
 }
 MAPS_BASE = "d80ddfb68"

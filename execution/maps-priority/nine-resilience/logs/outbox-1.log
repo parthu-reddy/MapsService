@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 295, in <module>
+    p08_t041()
+    ~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/outbox.py", line 221, in p08_t041
+    assert all(r[0] == 409 for r in others), ("a concurrent duplicate may only wait or be told it is in progress", [p15.summary(r) for r in others])
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('a concurrent duplicate may only wait or be told it is in progress', [{'status': 504, 'code': 'UPSTREAM_TIMEOUT', 'request_id': None, 'bytes': 27, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin'}, {'status': 408, 'code': 'UPLOAD_TIMEOUT', 'request_id': None, 'bytes': 25, 'cache_control': 'private, no-store', 'vary': 'Access-Control-Request-Headers, Access-Control-Request-Method, Authorization, Cookie, Origin'}])
+exit=1
