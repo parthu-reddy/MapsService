@@ -1,0 +1,44 @@
+[
+  {
+    "mutation": "edge-listens-before-ready",
+    "file": "internal/platform/server/server.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestMutualTLSListenerOpensOnlyAfterReadiness (0.00s)",
+      "admission_test.go:246: listener opened before readiness"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-listens-before-ready.log",
+    "restored_sha256": "c612e33e313d7637bded1db168c0614e0f3b08bc001699eed7fcec3a9ac811ac"
+  },
+  {
+    "mutation": "identity-only-edge-checks-areas",
+    "file": "cmd/maps-edge/readiness.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestReadinessCoversExactlyTheConfiguredDependencies (0.00s)",
+      "readiness_test.go:14: an identity-only edge must be ready on its identity checks alone: [{Name:java_identity Run:0x10304dde0} {Name:areas_database Run:0x10304dd00}]"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-identity-only-edge-checks-areas.log",
+    "restored_sha256": "ff5e2ece60cb6e72ea01e2081348c416c9c72d6437de43b50e631540be5dc03e"
+  },
+  {
+    "mutation": "edge-copies-upstream-request-id",
+    "file": "internal/edge/heavy.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials (0.31s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/calculate (0.02s)",
+      "edge_heavy_test.go:113: response request ids [\"cf36ba8b45d2fe392fca380724f5b54d\" \"0123456789abcdef0123456789abcdef\"]; want exactly the edge's",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/directions (0.01s)",
+      "edge_heavy_test.go:113: response request ids [\"96b929350de207427dc1a88b272300f0\" \"0123456789abcdef0123456789abcdef\"]; want exactly the edge's",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/matrix (0.03s)",
+      "edge_heavy_test.go:113: response request ids [\"5c40c256d48c8e80fcbe451066facaf3\" \"0123456789abcdef0123456789abcdef\"]; want exactly the edge's",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/match (0.03s)"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-copies-upstream-request-id.log",
+    "restored_sha256": "164ffbf2568483360ddaf08eb95096a901638c726b048b85002507f0d1b74d7d"
+  }
+]

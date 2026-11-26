@@ -34,6 +34,7 @@ func heavyFixture(t *testing.T) (identity.EdgeFixture, http.Handler, *upstreamSe
 		seen.mu.Unlock()
 		http.SetCookie(w, &http.Cookie{Name: "leak", Value: "x"})
 		w.Header().Set("Cache-Control", "public, max-age=60")
+		w.Header().Set("X-Request-ID", upstreamRequestID)
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"ok":true}`))
 	}))
@@ -63,6 +64,8 @@ func heavyRequest(fx identity.EdgeFixture, method, path, cookie, client string, 
 }
 
 var clientA, clientB = strings.Repeat("a", 64), strings.Repeat("b", 64)
+
+const upstreamRequestID = "0123456789abcdef0123456789abcdef"
 
 // Each heavy route refuses a declared oversize body before the identity slot,
 // the shared limiter or any authority lookup; at exactly its limit it reaches
@@ -105,7 +108,11 @@ func TestEdgeHeavyRoutesBoundBodiesAndStripCredentials(t *testing.T) {
 					t.Fatalf("upstream received %s", name)
 				}
 			}
-			if w.Header().Get("Set-Cookie") != "" || w.Header().Get("Cache-Control") != "private, no-store" || w.Header().Get("X-Request-ID") == "" {
+			// One request id per response (CP-057/CP-058): the edge's, never the upstream's copied beside it.
+			if ids := w.Header().Values("X-Request-ID"); len(ids) != 1 || ids[0] == upstreamRequestID {
+				t.Fatalf("response request ids %q; want exactly the edge's", ids)
+			}
+			if w.Header().Get("Set-Cookie") != "" || w.Header().Get("Cache-Control") != "private, no-store" {
 				t.Fatalf("response headers leaked or lost: %v", w.Header())
 			}
 		})

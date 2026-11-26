@@ -189,6 +189,9 @@ func reverseProxy(upstream *url.URL) *httputil.ReverseProxy {
 		},
 		ModifyResponse: func(res *http.Response) error {
 			res.Header.Del("Set-Cookie")
+			// The edge's telemetry already set its own X-Request-ID; copying the routing
+			// service's beside it would give the client two ids and break attribution.
+			res.Header.Del("X-Request-ID")
 			if strings.HasPrefix(res.Request.URL.Path, mapadmission.RoutePrefix) && res.Request.Method == http.MethodPost {
 				res.Header.Set("Cache-Control", "private, no-store")
 			}

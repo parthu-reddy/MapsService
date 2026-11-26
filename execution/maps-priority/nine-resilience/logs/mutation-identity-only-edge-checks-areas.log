@@ -1,0 +1,5 @@
+--- FAIL: TestReadinessCoversExactlyTheConfiguredDependencies (0.00s)
+    readiness_test.go:14: an identity-only edge must be ready on its identity checks alone: [{Name:java_identity Run:0x10304dde0} {Name:areas_database Run:0x10304dd00}]
+FAIL
+FAIL	mapsservice.local/maps/cmd/maps-edge	0.432s
+FAIL

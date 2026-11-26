@@ -71,6 +71,24 @@ MUTATIONS = {
         "if false && err == nil && principal == nil && editor {",
         [GO, "test", "-race", "-count=1", "./internal/mapadmission/"],
     ),
+    "edge-listens-before-ready": (
+        "internal/platform/server/server.go",
+        "	if !ready.Ready() {\n		slog.Info(\"service waiting for readiness\"",
+        "	if false {\n		slog.Info(\"service waiting for readiness\"",
+        [GO, "test", "-race", "-count=1", "-run", "TestMutualTLSListenerOpensOnlyAfterReadiness", "./internal/platform/server/"],
+    ),
+    "identity-only-edge-checks-areas": (
+        "cmd/maps-edge/readiness.go",
+        "	if repo != nil {",
+        "	if true {",
+        [GO, "test", "-race", "-count=1", "./cmd/maps-edge/"],
+    ),
+    "edge-copies-upstream-request-id": (
+        "internal/edge/heavy.go",
+        '			res.Header.Del("X-Request-ID")\n',
+        "",
+        EDGE_HEAVY,
+    ),
     # Gateway mutations run in the ApiGateway integration checkout (absolute path, own cwd).
     "gateway-omits-client-pseudonym": (GW_FILTER, "if(pseudonym!=null)headers.set(CLIENT_HEADER,pseudonym);", "", GW_TESTS, GATEWAY),
     "gateway-forwards-raw-client": (GW_FILTER, "return HexFormat.of().formatHex(mac.doFinal(client.getBytes(StandardCharsets.UTF_8)));",

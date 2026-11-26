@@ -1,0 +1,6 @@
+2026/11/26 13:03:14 INFO service listening service=edge operation=service_startup stage=listen run_id=Z2ELEQZIT4P5ZSNSUIZFUUYOYS duration_seconds=4.5958e-05
+--- FAIL: TestMutualTLSListenerOpensOnlyAfterReadiness (0.00s)
+    admission_test.go:246: listener opened before readiness
+FAIL
+FAIL	mapsservice.local/maps/internal/platform/server	0.561s
+FAIL

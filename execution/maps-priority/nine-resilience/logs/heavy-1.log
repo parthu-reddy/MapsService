@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 430, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 420, in main
+    p14 = p14_t019(actors, caps, evidence)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 205, in p14_t019
+    assert response[0] == 200 and hop(response) == "edge", ("admitted anonymous route", i, p15.summary(response))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('admitted anonymous route', 0, {'status': 400, 'code': 'MALFORMED_REQUEST', 'request_id': '31a877efdc3268eb065cbca1b0f03331', 'bytes': 138, 'cache_control': 'private, no-store', 'vary': 'Cookie, Authorization'})
+exit=1

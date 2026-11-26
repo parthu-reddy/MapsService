@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 446, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 436, in main
+    p14 = p14_t019(actors, caps, evidence)
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/heavy.py", line 259, in p14_t019
+    assert all(count > 0 for count in per_edge.values()) and sum(per_edge.values()) == ANON, ("both replicas served one shared budget", per_edge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('both replicas served one shared budget', {'maps-review-javacombined-edge-1': 0, 'maps-review-javacombined-edge-2': 0})
+exit=1
