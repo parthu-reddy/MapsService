@@ -1,0 +1,352 @@
+[
+  {
+    "container": "maps-review-javacombined-identity-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 58590,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:20.572847628Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-26T07:21:50.206182919Z",
+            "End": "2026-11-26T07:21:50.317934086Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:21:55.334693172Z",
+            "End": "2026-11-26T07:21:55.890623089Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:00.891789966Z",
+            "End": "2026-11-26T07:22:00.960431299Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:05.961999927Z",
+            "End": "2026-11-26T07:22:06.029036468Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:11.030605721Z",
+            "End": "2026-11-26T07:22:11.080649096Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-identity-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-gateway-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 62814,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:58.770140215Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-26T07:21:55.57558463Z",
+            "End": "2026-11-26T07:21:55.802732838Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:00.808436091Z",
+            "End": "2026-11-26T07:22:00.877522883Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:05.879511968Z",
+            "End": "2026-11-26T07:22:05.93623126Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:10.937851304Z",
+            "End": "2026-11-26T07:22:10.982328179Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:15.989181167Z",
+            "End": "2026-11-26T07:22:16.657890792Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-gateway-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-public-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 61369,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:46.565622417Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-public-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-assets-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 57529,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:13.962041625Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-assets-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-martin-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 58057,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:15.787474917Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-26T07:20:16.283685501Z",
+            "End": "2026-11-26T07:20:16.364410667Z",
+            "ExitCode": 0,
+            "Output": "Spider mode enabled. Check if remote file exists.\n--2026-11-26 07:20:16--  http://127.0.0.1:3000/health\nConnecting to 127.0.0.1:3000... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 2\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          },
+          {
+            "Start": "2026-11-26T07:20:46.365164417Z",
+            "End": "2026-11-26T07:20:46.414208292Z",
+            "ExitCode": 0,
+            "Output": "Spider mode enabled. Check if remote file exists.\n--2026-11-26 07:20:46--  http://127.0.0.1:3000/health\nConnecting to 127.0.0.1:3000... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 2\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          },
+          {
+            "Start": "2026-11-26T07:21:16.420689917Z",
+            "End": "2026-11-26T07:21:16.458540959Z",
+            "ExitCode": 0,
+            "Output": "Spider mode enabled. Check if remote file exists.\n--2026-11-26 07:21:16--  http://127.0.0.1:3000/health\nConnecting to 127.0.0.1:3000... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 2\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          },
+          {
+            "Start": "2026-11-26T07:21:46.458061251Z",
+            "End": "2026-11-26T07:21:46.496563709Z",
+            "ExitCode": 0,
+            "Output": "Spider mode enabled. Check if remote file exists.\n--2026-11-26 07:21:46--  http://127.0.0.1:3000/health\nConnecting to 127.0.0.1:3000... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 2\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          },
+          {
+            "Start": "2026-11-26T07:22:16.505736126Z",
+            "End": "2026-11-26T07:22:17.628925668Z",
+            "ExitCode": 0,
+            "Output": "Spider mode enabled. Check if remote file exists.\n--2026-11-26 07:22:17--  http://127.0.0.1:3000/health\nConnecting to 127.0.0.1:3000... connected.\nHTTP request sent, awaiting response... 200 OK\nLength: 2\nRemote file exists and could contain further links,\nbut recursion is disabled -- not retrieving.\n\n"
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-martin-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-routing-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 57903,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:15.086824625Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-26T07:22:04.350221009Z",
+            "End": "2026-11-26T07:22:04.377711759Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:07.379426219Z",
+            "End": "2026-11-26T07:22:07.402926802Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:10.40367297Z",
+            "End": "2026-11-26T07:22:10.430512054Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:13.43213818Z",
+            "End": "2026-11-26T07:22:13.456523847Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:16.496338376Z",
+            "End": "2026-11-26T07:22:17.52194871Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-routing-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-spatial-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 57589,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:14.205439208Z",
+      "FinishedAt": "0001-01-01T00:00:00Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-26T07:22:04.188829259Z",
+            "End": "2026-11-26T07:22:04.217471051Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:07.219308802Z",
+            "End": "2026-11-26T07:22:07.252977594Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:10.254441887Z",
+            "End": "2026-11-26T07:22:10.281487304Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:13.282214347Z",
+            "End": "2026-11-26T07:22:13.31712743Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-26T07:22:16.368061167Z",
+            "End": "2026-11-26T07:22:17.522765543Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-spatial-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-edge-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 62732,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:58.009092715Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-edge-1.log"
+  },
+  {
+    "container": "maps-review-javacombined-edge-2",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 62631,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:19:57.750584256Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-edge-2.log"
+  },
+  {
+    "container": "maps-review-javacombined-proxy-1",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 64511,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-26T07:20:14.510230041Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "log_receipt": "execution/maps-priority/nine-resilience/logs/startup-proxy-1.log"
+  }
+]

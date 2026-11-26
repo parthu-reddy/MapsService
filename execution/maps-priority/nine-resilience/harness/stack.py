@@ -40,6 +40,23 @@ def containers(service):
     return sorted(docker("ps", "-a", "--format", "{{.Names}}", "--filter", "label=com.docker.compose.project=" + PROJECT, "--filter", "label=com.docker.compose.service=" + service).stdout.split())
 
 
+def enable_road_publication():
+    """XC-T002 needs published road metadata on public route inspection, which the edge mounts only
+    with reviewed_road_publication (internal/edge/routing.go); earlier batches set it the same way."""
+    path = lis.PRIVATE / "routing-config.json"
+    value = json.loads(path.read_text())
+    if value.get("reviewed_road_publication") is not True:
+        value["reviewed_road_publication"] = True
+        path.write_text(json.dumps(value, indent=2) + "\n")
+        path.chmod(0o600)
+    compose = lis.compose_command()
+    for args in (("up", "--no-deps", "--force-recreate", "--exit-code-from", "secrets-init", "secrets-init"),
+                 ("up", "--no-deps", "--force-recreate", "--detach", "--wait", "--wait-timeout", "90", "edge")):
+        result = subprocess.run([*compose, *args], capture_output=True, text=True, timeout=150)
+        assert result.returncode == 0, result.stderr[-2000:]
+    assert len(containers("edge")) == EDGES
+
+
 def up(port):
     assert ROOT.name == "MapsService-nine-resilience"
     assert not prior.owned_containers(), "owned project already has containers"
@@ -98,6 +115,7 @@ def up(port):
         shutil.copyfile(prior.RETAINED / "routing-fixture/profile-corpus.json", work / "profile-corpus.json")
         sys.argv = ["local_routing_fixture.py", "--analyses"]
         routing.main()
+        enable_road_publication()
         result = docker("cp", PROJECT + "-proxy-1:/data/caddy/pki/authorities/local/root.crt", ROOT / ".tools/next-java-combined-runtime/caddy-root.pem")
         assert result.returncode == 0
         edges = containers("edge")
@@ -158,8 +176,11 @@ def down(label="cleanup"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["up", "down"])
+    parser.add_argument("action", choices=["up", "down", "roads"])
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--label", default="cleanup")
     args = parser.parse_args()
-    up(args.port or lis.free_port()) if args.action == "up" else down(args.label)
+    if args.action == "roads":
+        enable_road_publication()
+    else:
+        up(args.port or lis.free_port()) if args.action == "up" else down(args.label)

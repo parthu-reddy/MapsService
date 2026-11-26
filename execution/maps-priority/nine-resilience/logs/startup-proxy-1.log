@@ -1,0 +1,26 @@
+{"level":"info","ts":1795677615.0013177,"msg":"maxprocs: Updating GOMAXPROCS=1: using minimum allowed GOMAXPROCS"}
+{"level":"info","ts":1795677615.0013576,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":150994944,"previous":9223372036854775807}
+{"level":"info","ts":1795677615.001365,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1795677615.0013673,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1795677615.0013685,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/Caddyfile","line":6}
+{"level":"info","ts":1795677615.0225663,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//localhost:2019","//[::1]:2019","//127.0.0.1:2019"]}
+{"level":"info","ts":1795677615.0232866,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1795677615.0233266,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"info","ts":1795677615.0505333,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x652fc420480"}
+{"level":"info","ts":1795677615.0696828,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+{"level":"info","ts":1795677615.0711358,"logger":"tls","msg":"finished cleaning storage units"}
+{"level":"warn","ts":1795677615.0898612,"logger":"pki.ca.local","msg":"installing root certificate (you might be prompted for password)","path":"storage:pki/authorities/local/root.crt"}
+{"level":"error","ts":1795677615.0903504,"logger":"pki.ca.local","msg":"failed to install root certificate","error":"open /tmp/truststore.1753347314.pem: read-only file system","certificate_file":"storage:pki/authorities/local/root.crt"}
+{"level":"info","ts":1795677615.0904903,"logger":"http","msg":"enabling HTTP/3 listener","addr":":443"}
+{"level":"info","ts":1795677615.0910063,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+{"level":"warn","ts":1795677615.0910606,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"warn","ts":1795677615.0910704,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+{"level":"info","ts":1795677615.0910723,"logger":"http.log","msg":"server running","name":"remaining_auto_https_redirects","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1795677615.0910752,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["localhost"]}
+{"level":"info","ts":1795677615.091142,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+{"level":"info","ts":1795677615.091153,"msg":"serving initial configuration"}
+{"level":"info","ts":1795677615.092376,"logger":"tls.obtain","msg":"acquiring lock","identifier":"localhost"}
+{"level":"info","ts":1795677615.092938,"logger":"tls.obtain","msg":"lock acquired","identifier":"localhost"}
+{"level":"info","ts":1795677615.092983,"logger":"tls.obtain","msg":"obtaining certificate","identifier":"localhost"}
+{"level":"info","ts":1795677615.0989673,"logger":"tls.obtain","msg":"certificate obtained successfully","identifier":"localhost","issuer":"local"}
+{"level":"info","ts":1795677615.0990071,"logger":"tls.obtain","msg":"releasing lock","identifier":"localhost"}

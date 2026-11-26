@@ -74,7 +74,7 @@ func main() {
 			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
 			os.Exit(1)
 		}
-		checks := append(auth.ReadinessChecks(), areasReadiness(repo))
+		checks := readinessChecks(auth.ReadinessChecks(), repo)
 		queues := []outbox.Queue{}
 		if repo != nil {
 			queues = append(queues, outbox.Queue{Name: "spatial", Store: repo.Authority})
