@@ -34,7 +34,12 @@ OUT = ROOT / "execution/maps-priority/nine-resilience"
 sys.path.insert(0, str(ROOT / "execution/maps-priority/nine-resilience/harness"))
 sys.argv = sys.argv[:1]
 import heavy  # noqa: E402
-import stack  # noqa: E402  (this batch: compose and container helpers)
+import importlib.util  # noqa: E402
+
+# heavy's imports already hold another harness's module under the name "stack"; load this batch's explicitly.
+_spec = importlib.util.spec_from_file_location("nine_resilience_stack", Path(__file__).resolve().parent / "stack.py")
+stack = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(stack)
 base = heavy.base
 PROJECT = base.PROJECT
 E1, E2 = heavy.EDGES
@@ -82,6 +87,14 @@ def recreate_edges(mode):
 def logs(name, since):
     result = docker("logs", "--since", since, name, check=False)
     return result.stdout + result.stderr
+
+
+def retained(by_edge, label):
+    """Keep every recovery/journal log line in this run's output before any oracle reads it."""
+    for name, text in by_edge.items():
+        for line in text.splitlines():
+            if "recovery_" in line or "journal" in line:
+                print(f"[{label}] {name}: {line}", file=sys.stderr)
 
 
 def utc():
@@ -253,6 +266,7 @@ def main():
     b = fenced_matrix()
     assert_fenced(b)
     b_logs = {n: logs(n, since_b) for n in (E1, E2)}
+    retained(b_logs, "variant B")
     for n, text in b_logs.items():
         assert "recovery_scope_opened" not in text, (n, "a scope opened without history")
         assert re.search(r'recovery_reconcile_failed.*error_kind=journal_coverage|"error_kind":"journal_coverage"', text), (n, "the missing history is not the logged cause")
@@ -272,6 +286,7 @@ def main():
     wait(lambda: all(logs(n, since_a).count("recovery_scope_opened") == 4 for n in (E1, E2)), limit=90, what="every scope reconciled on both edges")
     reconcile_s = round(time.monotonic() - a_started, 1)
     a_logs = {n: logs(n, since_a) for n in (E1, E2)}
+    retained(a_logs, "variant A")
 
     def reconciled_checks():
         m = matrix()

@@ -99,8 +99,10 @@ func main() {
 					}
 				}()
 			}
-			auth.RunReconciler(ctx)
+			// recovery.run starts its scope goroutines and returns; RunReconciler
+			// blocks for the process lifetime, so it must come last.
 			recovery.run(ctx)
+			auth.RunReconciler(ctx)
 		}
 		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, background, checks)
 		return

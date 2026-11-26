@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 338, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 263, in main
+    assert re.search(r'recovery_reconcile_failed.*error_kind=journal_coverage|"error_kind":"journal_coverage"', text), (n, "the missing history is not the logged cause")
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('maps-review-javacombined-edge-1', 'the missing history is not the logged cause')

@@ -1,0 +1,21 @@
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=ca315cec3f1ec7292af16287914cd0fc elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=4436e878f90b62fbf1206903d242547a elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=dddc0fbc1748798c509037dc6a4c9499 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=598740a714be493d63b90fb75f509c21 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=c2df07e62f254df36ad93235ec1baffc elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=7409fa700a17ea544b9a500ab3685cc2 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=e8f98f6f0577865baf637d2969b2e7c5 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=c509594fcc91af0394ae0b91731d632c elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=438d712c40314441d42ebe947cc725fa elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=a980659347681289ddbab7c23479d800 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=6e53b7b623094a11c4a51fabe6575285 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:15 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=df7a34ff8efa167a73a0532624a9fa88 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:51:16 WARN recovery_fence operation=recovery_fence stage=protected_response scope=controls run_id=027db894541ab2c6f08fc9b8aece5fda elapsed_ms=0 error_kind=closed
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 348, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 272, in main
+    assert re.search(r'recovery_reconcile_failed.*error_kind=journal_coverage|"error_kind":"journal_coverage"', text), (n, "the missing history is not the logged cause")
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('maps-review-javacombined-edge-1', 'the missing history is not the logged cause')

@@ -1,0 +1,15 @@
+edge normal-mode recreate failed: AttributeError
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 333, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 251, in main
+    recreate_edges("fenced")
+    ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 76, in recreate_edges
+    compose("up", "--no-deps", "--force-recreate", "--detach", "--wait", "--wait-timeout", "120", "edge", env={"MAPS_RECOVERY_MODE": mode})
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 71, in compose
+    result = subprocess.run([*stack.lis.compose_command(), *args], capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+                              ^^^^^^^^^
+AttributeError: module 'stack' has no attribute 'lis'
