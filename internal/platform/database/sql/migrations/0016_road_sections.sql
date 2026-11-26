@@ -69,9 +69,25 @@ CREATE TABLE routing.mutation_outbox (
  epoch bigint NOT NULL,
  recorded_at timestamptz NOT NULL,
  attempts integer NOT NULL DEFAULT 0 CHECK(attempts>=0),
- delivered_at timestamptz
+ delivered_at timestamptz,
+ -- A failed delivery is retried no earlier than next_attempt_at (bounded, jittered
+ -- backoff). After the attempt ceiling it is dead-lettered: retained and visible,
+ -- never retried automatically and never counted as delivered.
+ next_attempt_at timestamptz NOT NULL DEFAULT '-infinity',
+ dead_lettered_at timestamptz,
+ CHECK(delivered_at IS NULL OR dead_lettered_at IS NULL)
 );
-CREATE INDEX mutation_outbox_pending ON routing.mutation_outbox(recorded_at,event_id) WHERE delivered_at IS NULL;
+CREATE INDEX mutation_outbox_pending ON routing.mutation_outbox(next_attempt_at,recorded_at,event_id) WHERE delivered_at IS NULL AND dead_lettered_at IS NULL;
+-- The delivered invalidation watermark: the newest authorisation epoch whose
+-- event has been applied for each resource. Epoch increases on every mutation of
+-- a resource, so a duplicate or older (reordered/replayed) event never moves it.
+CREATE TABLE routing.resource_invalidations (
+ resource_id uuid PRIMARY KEY,
+ epoch bigint NOT NULL CHECK(epoch>0),
+ revision bigint NOT NULL CHECK(revision>=0),
+ event_id uuid NOT NULL REFERENCES routing.permission_events(id),
+ applied_at timestamptz NOT NULL
+);
 CREATE FUNCTION routing.enqueue_permission_event() RETURNS trigger
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
  BEGIN
@@ -84,7 +100,8 @@ CREATE TRIGGER permission_event_outbox AFTER INSERT ON routing.permission_events
  FOR EACH ROW EXECUTE FUNCTION routing.enqueue_permission_event();
 GRANT SELECT,INSERT ON routing.mutation_receipts TO maps_routing;
 GRANT SELECT ON routing.mutation_outbox TO maps_routing;
-GRANT UPDATE(attempts,delivered_at) ON routing.mutation_outbox TO maps_routing;
+GRANT UPDATE(attempts,delivered_at,next_attempt_at,dead_lettered_at) ON routing.mutation_outbox TO maps_routing;
+GRANT SELECT,INSERT,UPDATE(epoch,revision,event_id,applied_at) ON routing.resource_invalidations TO maps_routing;
 
 ALTER TABLE routing.resource_authorities ADD CONSTRAINT routing_resource_id_kind UNIQUE(id,kind);
 -- Immutable operator-configured graph evidence. A service cannot admit/import a

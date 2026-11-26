@@ -63,12 +63,26 @@ class ComposeTest(unittest.TestCase):
 
     def test_the_session_hop_is_tls_and_every_plain_hop_is_a_service_on_the_app_network(self):
         self.assertTrue(gateway['MAPS_EDGE_URI'].startswith('https://edge:'))
-        for key in ('MAPS_PUBLIC_URI', 'MAPS_ASSETS_URI', 'MAPS_POSTAL_URI', 'MAPS_ROUTING_URI'):
+        for key in ('MAPS_PUBLIC_URI', 'MAPS_ASSETS_URI', 'MAPS_POSTAL_URI'):
             match = re.fullmatch(r'http://([a-z-]+):(\d+)', gateway[key])
             self.assertIsNotNone(match, key)
             target = services[match.group(1)]
             self.assertIn('app', target['networks'], key)
             self.assertEqual(target['environment']['MAPS_LISTEN_ADDR'], f'0.0.0.0:{match.group(2)}', key)
+
+    def test_route_operations_reach_routing_only_through_the_edge(self):
+        # The edge applies the shared heavy-operation budget, so the gateway has no routing hop of its own.
+        self.assertNotIn('MAPS_ROUTING_URI', gateway)
+        self.assertNotIn('routing', compose['services']['gateway']['depends_on'])
+        edge = services['edge']
+        match = re.fullmatch(r'http://([a-z-]+):(\d+)', edge['environment']['MAPS_ROUTING_UPSTREAM'])
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(1), 'routing')
+        self.assertTrue(set(edge['networks']) & set(services['routing']['networks']) >= {'app'})
+        self.assertEqual(services['routing']['environment']['MAPS_LISTEN_ADDR'], f'0.0.0.0:{match.group(2)}')
+        self.assertEqual(edge['depends_on']['routing'], {'condition': 'service_healthy'})
+        # Every gateway replica must share one pseudonym key, supplied by the operator.
+        self.assertRegex(gateway['MAPS_GATEWAY_CLIENT_KEY_SECRET'], r'^\$\{MAPS_GATEWAY_CLIENT_KEY_SECRET:\?[^}]+\}$')
 
     def test_only_the_proxy_network_is_a_trusted_proxy(self):
         subnet = compose['networks']['ingress']['ipam']['config'][0]['subnet']

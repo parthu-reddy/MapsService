@@ -1,0 +1,11 @@
+[
+  {
+    "mutation": "heavy-budget-unbounded",
+    "file": "internal/identity/java_store.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-heavy-budget-unbounded.log",
+    "restored_sha256": "47706a123e39b48972fd599dc54986a0941a998e8f5becaea57dc7bdc17e4bdd"
+  }
+]

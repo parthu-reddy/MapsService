@@ -1,0 +1,29 @@
+[
+  {
+    "mutation": "watermark-not-monotonic",
+    "file": "internal/access/mutation.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-watermark-not-monotonic.log",
+    "restored_sha256": "2f192c8b374864c60eded3d0bd4f90b37fbb0086a48200f3b4cb63b527a8c8eb"
+  },
+  {
+    "mutation": "failed-event-not-deferred",
+    "file": "internal/access/mutation.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-failed-event-not-deferred.log",
+    "restored_sha256": "2f192c8b374864c60eded3d0bd4f90b37fbb0086a48200f3b4cb63b527a8c8eb"
+  },
+  {
+    "mutation": "no-dead-letter",
+    "file": "internal/access/mutation.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-no-dead-letter.log",
+    "restored_sha256": "2f192c8b374864c60eded3d0bd4f90b37fbb0086a48200f3b4cb63b527a8c8eb"
+  }
+]

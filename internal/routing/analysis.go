@@ -24,7 +24,6 @@ type analysisService struct {
 	profiles *routinggraph.ProfileGate
 	dem      *routinganalysis.Grid
 	gates    map[string]chan struct{}
-	quotas   map[string]*httpapi.Controls
 	compile  *ControlCompiler
 }
 
@@ -57,12 +56,10 @@ func analysisConfigured(workers AnalysisWorkers, coverage *Coverage, profiles *r
 	}
 	s := &analysisService{workers: map[string]*routinggraph.Pool{"matrix": workers.Matrix, "isochrones": workers.Isochrone, "match": workers.Match, "optimise": workers.Optimise}, coverage: coverage, profiles: profiles, dem: dem, gates: map[string]chan struct{}{}}
 	s.compile = compile
-	s.quotas = map[string]*httpapi.Controls{}
+	// Per-client and per-actor budgets are enforced once, across replicas, by
+	// the edge's shared heavy admission; this process bounds only its capacity.
 	for name := range analysisDeadlines {
 		s.gates[name] = make(chan struct{}, 1)
-		policy := httpapi.DefaultControlPolicy("")
-		policy.Network = 60
-		s.quotas[name] = httpapi.NewControls(policy)
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/routes/analyses/capabilities", s.capabilities)
@@ -199,9 +196,6 @@ type analysisEnvelope struct {
 func (s *analysisService) handle(w http.ResponseWriter, r *http.Request, name string) {
 	w.Header().Set("Cache-Control", "no-store")
 	if !httpapi.Method(w, r, "POST") || httpapi.RejectQuery(w, r) {
-		return
-	}
-	if !s.quotas[name].AdmitNetwork(w, r) {
 		return
 	}
 	var q analysisRequest

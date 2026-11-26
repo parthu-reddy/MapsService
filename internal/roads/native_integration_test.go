@@ -400,8 +400,9 @@ func TestNativeRoads(t *testing.T) {
 		if _, e = s.CreateSection(ctx, a, "road-cancelled-insert-01", sel); e != nil {
 			t.Fatal("recovery", e)
 		}
-		if _, e = s.authority.Dispatch(ctx, 1, func(context.Context, access.Receipt) error { return errors.New("owned unavailable sink") }); !errors.Is(e, access.ErrUnavailable) {
-			t.Fatal(e)
+		policy := access.DispatchPolicy{MaxAttempts: 2, BaseDelay: time.Hour, MaxDelay: time.Hour}
+		if out, e := s.authority.Dispatch(ctx, policy, 1, func(context.Context, pgx.Tx, access.Receipt) error { return errors.New("owned unavailable sink") }); e != nil || out != (access.Dispatched{Failed: 1}) {
+			t.Fatal(out, e)
 		}
 		if _, e = s.ReadSection(ctx, a, first.ResourceID, 1); e != nil {
 			t.Fatal("outbox erased record")

@@ -1,0 +1,59 @@
+python3 scripts/implementation/probe_permissions.py
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "unit-race", "time": "2026-11-26T03:05:42.708967+00:00"}
+{"elapsed_seconds": 39.77222966600675, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "unit-race", "stderr_path": "unit-race.stderr", "stdout_path": "unit-race.stdout", "time": "2026-11-26T03:06:22.481136+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "vet", "time": "2026-11-26T03:06:22.481511+00:00"}
+{"elapsed_seconds": 14.821161458035931, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "vet", "stderr_path": "vet.stderr", "stdout_path": "vet.stdout", "time": "2026-11-26T03:06:37.302649+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "local-docker", "time": "2026-11-26T03:06:37.302905+00:00"}
+{"elapsed_seconds": 0.026742625050246716, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "local-docker", "stderr_path": "local-docker.stderr", "stdout_path": "local-docker.stdout", "time": "2026-11-26T03:06:37.329655+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "resources-before", "time": "2026-11-26T03:06:37.329891+00:00"}
+{"elapsed_seconds": 0.06781220901757479, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "resources-before", "stderr_path": "resources-before.stderr", "stdout_path": "resources-before.stdout", "time": "2026-11-26T03:06:37.397709+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "provider-image", "time": "2026-11-26T03:06:37.398439+00:00"}
+{"elapsed_seconds": 0.03561658295802772, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "provider-image", "stderr_path": "provider-image.stderr", "stdout_path": "provider-image.stdout", "time": "2026-11-26T03:06:37.434061+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "start-provider", "time": "2026-11-26T03:06:37.434279+00:00"}
+{"elapsed_seconds": 0.6043994999490678, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "start-provider", "stderr_path": "start-provider.stderr", "stdout_path": "start-provider.stdout", "time": "2026-11-26T03:06:38.038686+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "database-image", "time": "2026-11-26T03:06:38.038939+00:00"}
+{"elapsed_seconds": 0.044543791096657515, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "database-image", "stderr_path": "database-image.stderr", "stdout_path": "database-image.stdout", "time": "2026-11-26T03:06:38.083489+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "start-database", "time": "2026-11-26T03:06:38.083702+00:00"}
+{"elapsed_seconds": 0.5172075420850888, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "start-database", "stderr_path": "start-database.stderr", "stdout_path": "start-database.stdout", "time": "2026-11-26T03:06:38.600918+00:00"}
+{"attempts": 0, "budget_seconds": 75, "event": "started", "last_error_kind": "not_attempted", "last_http_status": null, "run_id": "20261126T030542.691379Z", "stage": "provider_discovery", "time": "2026-11-26T03:06:38.601335+00:00"}
+{"attempts": 100, "budget_seconds": 75, "elapsed_seconds": 30.578133875038475, "event": "ready", "last_error_kind": "none", "last_http_status": 200, "run_id": "20261126T030542.691379Z", "stage": "provider_discovery", "time": "2026-11-26T03:07:09.179684+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "database-ready", "time": "2026-11-26T03:07:09.185696+00:00"}
+{"elapsed_seconds": 0.0924491659970954, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "database-ready", "stderr_path": "database-ready.stderr", "stdout_path": "database-ready.stdout", "time": "2026-11-26T03:07:09.278149+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "native", "time": "2026-11-26T03:07:09.278411+00:00"}
+{"elapsed_seconds": 8.834899749956094, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "native", "stderr_path": "native.stderr", "stdout_path": "native.stdout", "time": "2026-11-26T03:07:18.113370+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "provider-stats", "time": "2026-11-26T03:07:18.113710+00:00"}
+{"elapsed_seconds": 1.0427982918918133, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "provider-stats", "stderr_path": "provider-stats.stderr", "stdout_path": "provider-stats.stdout", "time": "2026-11-26T03:07:19.156523+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "database-stats", "time": "2026-11-26T03:07:19.156949+00:00"}
+{"elapsed_seconds": 2.0021069169742987, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "database-stats", "stderr_path": "database-stats.stderr", "stdout_path": "database-stats.stdout", "time": "2026-11-26T03:07:21.159070+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "resources-after", "time": "2026-11-26T03:07:21.159333+00:00"}
+{"elapsed_seconds": 0.0866064999718219, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "resources-after", "stderr_path": "resources-after.stderr", "stdout_path": "resources-after.stdout", "time": "2026-11-26T03:07:21.245945+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "provider-log", "time": "2026-11-26T03:07:21.246160+00:00"}
+{"elapsed_seconds": 0.031608749995939434, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "provider-log", "stderr_path": "provider-log.stderr", "stdout_path": "provider-log.stdout", "time": "2026-11-26T03:07:21.277776+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "provider-owner", "time": "2026-11-26T03:07:21.277946+00:00"}
+{"elapsed_seconds": 0.027450749999843538, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "provider-owner", "stderr_path": "provider-owner.stderr", "stdout_path": "provider-owner.stdout", "time": "2026-11-26T03:07:21.305403+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "cleanup-provider", "time": "2026-11-26T03:07:21.305572+00:00"}
+{"elapsed_seconds": 0.3417410420952365, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "cleanup-provider", "stderr_path": "cleanup-provider.stderr", "stdout_path": "cleanup-provider.stdout", "time": "2026-11-26T03:07:21.647321+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "database-log", "time": "2026-11-26T03:07:21.647617+00:00"}
+{"elapsed_seconds": 0.036472750012762845, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "database-log", "stderr_path": "database-log.stderr", "stdout_path": "database-log.stdout", "time": "2026-11-26T03:07:21.684095+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "database-owner", "time": "2026-11-26T03:07:21.684297+00:00"}
+{"elapsed_seconds": 0.026170541997998953, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "database-owner", "stderr_path": "database-owner.stderr", "stdout_path": "database-owner.stdout", "time": "2026-11-26T03:07:21.710474+00:00"}
+{"event": "started", "run_id": "20261126T030542.691379Z", "stage": "cleanup-database", "time": "2026-11-26T03:07:21.710636+00:00"}
+{"elapsed_seconds": 0.24918112508021295, "event": "completed", "exit_code": 0, "run_id": "20261126T030542.691379Z", "stage": "cleanup-database", "stderr_path": "cleanup-database.stderr", "stdout_path": "cleanup-database.stdout", "time": "2026-11-26T03:07:21.959826+00:00"}
+{
+  "evidence": "evidence/P05/permission-runs/20261126T030542.691379Z",
+  "status": "passed",
+  "cases_passed": [
+    "P05T001AnonymousPublicAndNoMutation",
+    "P05T002ViewerForgeryAndNoSelfApproval",
+    "P05T003OwnerIsolationAndRevision",
+    "P05T004SeparatePublisherAndRedactedJournal",
+    "ExplicitGrantsDoNotApproveOrDelegate",
+    "CallbackFailureRollsBackAllEffects",
+    "P05T023RevokeFirstDeniesWaitingEdit",
+    "P05T023EditFirstRetainsAcknowledgedRevision",
+    "ServiceCredentialsAndActorIssuerIsolation",
+    "CurrentApprovalMFAAndSessionExpiry"
+  ],
+  "errors": []
+}
+make permissions-test  157.68s user 31.50s system 190% cpu 1:39.48 total

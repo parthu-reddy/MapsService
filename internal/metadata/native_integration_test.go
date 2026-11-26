@@ -27,6 +27,9 @@ type fixtureIdentity struct {
 	expires time.Time
 }
 
+// retryNow retries a failed event on the next Dispatch call (zero backoff).
+var retryNow = access.DispatchPolicy{MaxAttempts: 100}
+
 func (p fixtureIdentity) Authority() (string, string, bool, time.Time) {
 	return "urn:owned-metadata-fixture", p.subject, true, p.expires
 }
@@ -447,9 +450,9 @@ func TestNativeMetadata(t *testing.T) {
 	})
 	t.Run("OutboxFailureDoesNotEraseAcknowledgedRecord", func(t *testing.T) {
 		before := counts()
-		_, e = authority.Dispatch(ctx, 1, func(context.Context, access.Receipt) error { return fmt.Errorf("owned failed sink") })
-		if !errors.Is(e, access.ErrUnavailable) {
-			t.Fatal(e)
+		out, e := authority.Dispatch(ctx, retryNow, 1, func(context.Context, pgx.Tx, access.Receipt) error { return fmt.Errorf("owned failed sink") })
+		if e != nil || out != (access.Dispatched{Failed: 1}) {
+			t.Fatal(out, e)
 		}
 		if counts() != before {
 			t.Fatal("failed delivery erased effects")
@@ -466,7 +469,7 @@ func TestNativeMetadata(t *testing.T) {
 		seen := map[string]bool{}
 		var lost access.Receipt
 		effects, deliveries := 0, 0
-		sink := func(c context.Context, event access.Receipt) error {
+		sink := func(c context.Context, _ pgx.Tx, event access.Receipt) error {
 			deliveries++
 			if seen[event.EventID] {
 				return nil
@@ -485,19 +488,19 @@ func TestNativeMetadata(t *testing.T) {
 			}
 			return nil
 		}
-		if _, e = authority.Dispatch(ctx, 100, sink); !errors.Is(e, access.ErrUnavailable) || lost.ResourceID != first.ResourceID || effects != 1 {
+		if out, e = authority.Dispatch(ctx, retryNow, 100, sink); e != nil || out.Failed != 1 || lost.ResourceID != first.ResourceID || effects != 1 {
 			t.Fatal("lost subscriber acknowledgement not observed", e)
 		}
 		if current, err := s.ReadRecord(ctx, a, first.ResourceID); err != nil || !bytes.Equal(current.Document.JSON(), free.JSON()) {
 			t.Fatal("read-your-write lost during delivery lag", err)
 		}
-		if _, e = authority.Dispatch(ctx, 100, sink); e != nil {
-			t.Fatal("outbox retry", e)
+		if out, e = authority.Dispatch(ctx, retryNow, 100, sink); e != nil || out.Failed != 0 || out.Delivered < 1 {
+			t.Fatal("outbox retry", out, e)
 		}
-		if n, err := authority.Dispatch(ctx, 100, sink); err != nil || n != 0 {
-			t.Fatal("duplicate worker retry", n, err)
+		if out, err := authority.Dispatch(ctx, retryNow, 100, sink); err != nil || out != (access.Dispatched{}) {
+			t.Fatal("duplicate worker retry", out, err)
 		}
-		if e = sink(ctx, lost); e != nil || effects != 1 || counts() != before {
+		if e = sink(ctx, nil, lost); e != nil || effects != 1 || counts() != before {
 			t.Fatal("duplicate event repeated domain effect", e)
 		}
 		if scalar(`SELECT attempts::text||'/'||(delivered_at IS NOT NULL)::text FROM spatial.mutation_outbox WHERE event_id=$1`, lost.EventID) != "2/true" {

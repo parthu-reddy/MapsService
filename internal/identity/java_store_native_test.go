@@ -147,6 +147,32 @@ func TestJavaRelayPostgres(t *testing.T) {
 	if retry, err := one.AdmitActor(ctx, actor, "read", 17); err != nil || retry < 1 || retry > 60 || float64(retry) < remaining-1 || float64(retry) > remaining+1 {
 		t.Fatalf("refused actor retry %d does not match the %.1fs window reset", retry, remaining)
 	}
+	// Heavy-operation budgets are shared across replicas the same way.
+	var heavy atomic.Int32
+	for i := 0; i < 40; i++ {
+		group.Add(1)
+		store := one
+		if i%2 == 1 {
+			store = two
+		}
+		go func() {
+			defer group.Done()
+			retry, err := store.AdmitHeavy(ctx, "scoped:matrix:"+strings.Repeat("e", 64), 9)
+			if err != nil {
+				t.Error("shared heavy admission failure")
+				return
+			}
+			if retry == 0 {
+				heavy.Add(1)
+			} else if retry > 60 {
+				t.Error("heavy retry hint beyond the one-minute window")
+			}
+		}()
+	}
+	group.Wait()
+	if heavy.Load() != 9 {
+		t.Fatal("replica heavy admission exceeded", heavy.Load())
+	}
 	if one.Create(ctx, strings.Repeat("b", 64), state) != nil {
 		t.Fatal("second relay")
 	}

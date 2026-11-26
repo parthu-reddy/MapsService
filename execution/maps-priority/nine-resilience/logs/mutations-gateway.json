@@ -1,0 +1,47 @@
+[
+  {
+    "mutation": "gateway-omits-client-pseudonym",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-gateway-omits-client-pseudonym.log",
+    "restored_sha256": "49fe1f072041f87d4e8d89ef19de3b57e9dcd38f0e1bd4e6b2e0de64abe08e0a"
+  },
+  {
+    "mutation": "gateway-forwards-raw-client",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-gateway-forwards-raw-client.log",
+    "restored_sha256": "49fe1f072041f87d4e8d89ef19de3b57e9dcd38f0e1bd4e6b2e0de64abe08e0a"
+  },
+  {
+    "mutation": "gateway-keeps-inbound-pseudonym",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-gateway-keeps-inbound-pseudonym.log",
+    "restored_sha256": "49fe1f072041f87d4e8d89ef19de3b57e9dcd38f0e1bd4e6b2e0de64abe08e0a"
+  },
+  {
+    "mutation": "gateway-editor-envelope-default",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-gateway-editor-envelope-default.log",
+    "restored_sha256": "49fe1f072041f87d4e8d89ef19de3b57e9dcd38f0e1bd4e6b2e0de64abe08e0a"
+  },
+  {
+    "mutation": "gateway-routes-bypass-edge",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-gateway-routes-bypass-edge.log",
+    "restored_sha256": "8ec19d39fc9139c89821e5b4e2d47522af261e421a1652c9aa1d321cb32f4a9d"
+  }
+]

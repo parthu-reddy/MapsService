@@ -103,10 +103,10 @@
         "MAPS_PUBLIC_URI": "http://public:8792",
         "MAPS_ASSETS_URI": "http://assets:8793",
         "MAPS_POSTAL_URI": "http://spatial:8781",
-        "MAPS_ROUTING_URI": "http://routing:8782",
         "MAPS_GATEWAY_TLS_KEY_STORE": "file:/run/maps/gateway-client.p12",
         "MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD": "${MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD:?gateway key store password required}",
-        "MAPS_GATEWAY_TLS_TRUST_CERTIFICATES": "file:/run/maps/edge-ca.pem"
+        "MAPS_GATEWAY_TLS_TRUST_CERTIFICATES": "file:/run/maps/edge-ca.pem",
+        "MAPS_GATEWAY_CLIENT_KEY_SECRET": "${MAPS_GATEWAY_CLIENT_KEY_SECRET:?gateway client key secret required}"
       },
       "healthcheck": {
         "test": [
@@ -123,9 +123,6 @@
           "condition": "service_started"
         },
         "spatial": {
-          "condition": "service_healthy"
-        },
-        "routing": {
           "condition": "service_healthy"
         }
       }
@@ -167,13 +164,17 @@
         "MAPS_JAVA_IDENTITY_CONFIG": "/run/maps/java-adapter.json",
         "MAPS_PRIVATE_AREAS_CONFIG": "${MAPS_PRIVATE_AREAS_CONFIG:-}",
         "MAPS_PRIVATE_ROUTING_CONFIG": "${MAPS_PRIVATE_ROUTING_CONFIG:-}",
-        "MAPS_TERRAIN_CONFIG": "${MAPS_TERRAIN_CONFIG:-}"
+        "MAPS_TERRAIN_CONFIG": "${MAPS_TERRAIN_CONFIG:-}",
+        "MAPS_ROUTING_UPSTREAM": "http://routing:8782"
       },
       "depends_on": {
         "secrets-init": {
           "condition": "service_completed_successfully"
         },
         "database": {
+          "condition": "service_healthy"
+        },
+        "routing": {
           "condition": "service_healthy"
         }
       }

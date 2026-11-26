@@ -227,3 +227,49 @@ func TestServerWaitsForActiveRequestDuringDrain(t *testing.T) {
 		t.Fatal("server did not exit after the active request completed")
 	}
 }
+
+type flagReady struct{ ready atomic.Bool }
+
+func (f *flagReady) Ready() bool { return f.ready.Load() }
+
+// P15-T015: a replica DNS already lists must refuse connections until its first passing
+// readiness check, and a signal before then must never open the listener.
+func TestMutualTLSListenerOpensOnlyAfterReadiness(t *testing.T) {
+	ready := &flagReady{}
+	listened := make(chan struct{})
+	result := make(chan error, 1)
+	go func() {
+		result <- listenWhenReady(t.Context(), "edge", ready, 5*time.Millisecond, func() error { close(listened); return nil })
+	}()
+	select {
+	case <-listened:
+		t.Fatal("listener opened before readiness")
+	case <-time.After(100 * time.Millisecond):
+	}
+	ready.ready.Store(true)
+	select {
+	case <-listened:
+	case <-time.After(2 * time.Second):
+		t.Fatal("listener never opened after readiness")
+	}
+	if err := <-result; err != nil {
+		t.Fatalf("listen result not returned: %v", err)
+	}
+
+	stopped, cancel := context.WithCancel(t.Context())
+	never := &flagReady{}
+	done := make(chan error, 1)
+	go func() {
+		done <- listenWhenReady(stopped, "edge", never, 5*time.Millisecond, func() error { t.Error("listener opened after a signal before readiness"); return nil })
+	}()
+	time.Sleep(20 * time.Millisecond)
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, http.ErrServerClosed) {
+			t.Fatalf("signal before readiness returned %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("signal before readiness did not stop the wait")
+	}
+}

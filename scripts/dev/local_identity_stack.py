@@ -238,6 +238,7 @@ def write_environment(state, images, repo, origin, port, http_port):
         MAPS_POSTGIS_IMAGE=pins['postgis'], MAPS_PROXY_IMAGE=pins['gateway'], MAPS_APP_IMAGE=images['maps'],
         MAPS_GATEWAY_IMAGE=images['gateway'], MAPS_LOCAL_IDENTITY_IMAGE=images['identity'], MAPS_LOCAL_IDENTITY_CACHE_IMAGE=REDIS,
         MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=state['store_password'], MAPS_LOCAL_STORE_PASSWORD=state['store_password'],
+        MAPS_GATEWAY_CLIENT_KEY_SECRET=state['client_key_secret'],
         MAPS_LOCAL_IDENTITY_PORT=state['identity_port'],
         MAPS_LOCAL_IDENTITY_SETTINGS=repo/'Deployment/identity-service.yml', MAPS_LOCAL_IDENTITY_AUTHORITY=AUTHORITY, MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE,
         MAPS_LOCAL_IDENTITY_DB_PASSWORD=state['identity_db_password'],
@@ -278,7 +279,7 @@ def up(args):
     PRIVATE.mkdir(mode=0o700, parents=True)
     RUNTIME.chmod(0o700)
     state = {name: secrets.token_hex(32) for name in ('store_password', 'database_password', 'relay_password', 'identity_db_password',
-                                                      'hmac_secret', 'auction_secret')}
+                                                      'hmac_secret', 'auction_secret', 'client_key_secret')}
     state.update(identity_port=free_port(), port=args.port)
     STATE.write_text(json.dumps(state))
     STATE.chmod(0o600)

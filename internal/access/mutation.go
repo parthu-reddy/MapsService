@@ -6,7 +6,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"math/rand/v2"
 	"regexp"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -109,48 +111,144 @@ func (m *mutation) load(ctx context.Context, tx pgx.Tx, s Store) (bool, error) {
 	return true, nil
 }
 
-// Dispatch delivers a bounded batch under row locks. A sink must deduplicate
-// EventID: a process/commit failure after delivery can redeliver that same ID.
-// No network destination is derived from a request. Failed sinks retain rows.
-func (s Store) Dispatch(ctx context.Context, limit int, sink func(context.Context, Receipt) error) (int, error) {
-	if limit < 1 || limit > 100 || sink == nil {
-		return 0, ErrDenied
+// Sink applies one outbox event inside the dispatch transaction, behind a
+// savepoint: its writes commit atomically with the delivered mark, or are rolled
+// back with the failed attempt. Delivery is at least once (an operator reset or
+// a lost acknowledgement can redeliver an EventID), so a sink must be idempotent.
+type Sink func(context.Context, pgx.Tx, Receipt) error
+
+// DispatchPolicy bounds retries. A failed attempt n waits a jittered delay in
+// [d/2, d] with d = min(BaseDelay*2^(n-1), MaxDelay); attempt MaxAttempts that
+// fails dead-letters the row, which is retained and never retried automatically.
+type DispatchPolicy struct {
+	MaxAttempts         int
+	BaseDelay, MaxDelay time.Duration
+	// Jitter returns a value in [0,1); nil uses math/rand/v2.
+	Jitter func() float64
+}
+
+// Dispatched counts one Dispatch call's outcomes.
+type Dispatched struct{ Delivered, Failed, DeadLettered int }
+
+func (p DispatchPolicy) valid() bool {
+	return p.MaxAttempts >= 1 && p.MaxAttempts <= 100 && p.BaseDelay >= 0 && p.MaxDelay >= p.BaseDelay && p.MaxDelay <= time.Hour
+}
+
+// Backoff is the delay before attempt failed+1, after `failed` failed attempts.
+func (p DispatchPolicy) Backoff(failed int) time.Duration {
+	if failed < 1 || p.BaseDelay == 0 {
+		return 0
 	}
-	sent := 0
-	for ; sent < limit; sent++ {
-		err := s.dispatchOne(ctx, sink)
+	d := p.MaxDelay
+	if failed <= 31 {
+		if scaled := p.BaseDelay << (failed - 1); scaled > 0 && scaled < d {
+			d = scaled
+		}
+	}
+	jitter := p.Jitter
+	if jitter == nil {
+		jitter = rand.Float64
+	}
+	return d/2 + time.Duration(float64(d/2)*min(max(jitter(), 0), 1))
+}
+
+// Dispatch delivers up to limit ready events under row locks (SKIP LOCKED, so
+// concurrent dispatchers on several replicas never hold the same row). A failed
+// event is deferred, not left at the head of the queue, so it cannot block
+// later events. No network destination is derived from a request.
+func (s Store) Dispatch(ctx context.Context, policy DispatchPolicy, limit int, sink Sink) (Dispatched, error) {
+	var out Dispatched
+	if limit < 1 || limit > 100 || sink == nil || !policy.valid() {
+		return out, ErrDenied
+	}
+	// One call attempts each event at most once, even with zero backoff.
+	attempted := make([]string, 0, limit)
+	for range limit {
+		outcome, id, err := s.dispatchOne(ctx, policy, sink, attempted)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return sent, nil
+			return out, nil
 		}
 		if err != nil {
-			return sent, err
+			return out, err
+		}
+		attempted = append(attempted, id)
+		switch outcome {
+		case delivered:
+			out.Delivered++
+		case failed:
+			out.Failed++
+		case deadLettered:
+			out.DeadLettered++
 		}
 	}
-	return sent, nil
+	return out, nil
 }
-func (s Store) dispatchOne(ctx context.Context, sink func(context.Context, Receipt) error) error {
+
+type dispatchOutcome uint8
+
+const (
+	delivered dispatchOutcome = iota + 1
+	failed
+	deadLettered
+)
+
+func (s Store) dispatchOne(ctx context.Context, policy DispatchPolicy, sink Sink, attempted []string) (dispatchOutcome, string, error) {
 	tx, _, err := s.begin(ctx, nil)
 	if err != nil {
-		return err
+		return 0, "", err
 	}
 	defer rollback(tx)
 	r := Receipt{}
-	err = tx.QueryRow(ctx, s.sql(`SELECT event_id::text,resource_id::text,revision,epoch FROM spatial.mutation_outbox WHERE delivered_at IS NULL ORDER BY recorded_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED`)).Scan(&r.EventID, &r.ResourceID, &r.Revision, &r.Epoch)
+	var attempts int
+	err = tx.QueryRow(ctx, s.sql(`SELECT event_id::text,resource_id::text,revision,epoch,attempts FROM spatial.mutation_outbox WHERE delivered_at IS NULL AND dead_lettered_at IS NULL AND next_attempt_at<=clock_timestamp() AND NOT event_id=ANY($1::uuid[]) ORDER BY next_attempt_at,recorded_at,event_id LIMIT 1 FOR UPDATE SKIP LOCKED`), attempted).Scan(&r.EventID, &r.ResourceID, &r.Revision, &r.Epoch, &attempts)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return err
+		return 0, "", err
 	}
 	if err != nil {
-		return ErrUnavailable
+		return 0, "", ErrUnavailable
 	}
-	delivered := sink(ctx, r) == nil
-	if _, err = tx.Exec(ctx, s.sql(`UPDATE spatial.mutation_outbox SET attempts=attempts+1,delivered_at=CASE WHEN $2 THEN clock_timestamp() ELSE NULL END WHERE event_id=$1`), r.EventID, delivered); err != nil {
-		return ErrUnavailable
+	savepoint, err := tx.Begin(ctx)
+	if err != nil {
+		return 0, "", ErrUnavailable
+	}
+	outcome := delivered
+	if err = sink(ctx, savepoint, r); err == nil {
+		err = savepoint.Commit(ctx)
+	}
+	if err != nil {
+		if savepoint.Rollback(ctx) != nil || ctx.Err() != nil {
+			return 0, "", ErrUnavailable
+		}
+		outcome = failed
+		if attempts+1 >= policy.MaxAttempts {
+			outcome = deadLettered
+		}
+	}
+	update := `UPDATE spatial.mutation_outbox SET attempts=attempts+1,delivered_at=clock_timestamp() WHERE event_id=$1`
+	args := []any{r.EventID}
+	switch outcome {
+	case failed:
+		update = `UPDATE spatial.mutation_outbox SET attempts=attempts+1,next_attempt_at=clock_timestamp()+$2::bigint*interval '1 microsecond' WHERE event_id=$1`
+		args = append(args, policy.Backoff(attempts+1).Microseconds())
+	case deadLettered:
+		update = `UPDATE spatial.mutation_outbox SET attempts=attempts+1,dead_lettered_at=clock_timestamp() WHERE event_id=$1`
+	}
+	if _, err = tx.Exec(ctx, s.sql(update), args...); err != nil {
+		return 0, "", ErrUnavailable
 	}
 	if err = commit(ctx, tx, actor{}); err != nil {
+		return 0, "", err
+	}
+	return outcome, r.EventID, nil
+}
+
+// InvalidationSink advances the per-resource delivered-invalidation watermark.
+// Epoch increases on every mutation of a resource, so the conditional upsert
+// makes a duplicate a no-op and an older (reordered or replayed) event unable to
+// move the watermark back: a stale publication event cannot resurrect anything.
+func (s Store) InvalidationSink() Sink {
+	return func(ctx context.Context, tx pgx.Tx, r Receipt) error {
+		_, err := tx.Exec(ctx, s.sql(`INSERT INTO spatial.resource_invalidations(resource_id,epoch,revision,event_id,applied_at) VALUES($1,$2,$3,$4,clock_timestamp()) ON CONFLICT(resource_id) DO UPDATE SET epoch=EXCLUDED.epoch,revision=EXCLUDED.revision,event_id=EXCLUDED.event_id,applied_at=EXCLUDED.applied_at WHERE spatial.resource_invalidations.epoch<EXCLUDED.epoch`), r.ResourceID, r.Epoch, r.Revision, r.EventID)
 		return err
 	}
-	if !delivered {
-		return ErrUnavailable
-	}
-	return nil
 }

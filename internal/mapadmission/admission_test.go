@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -26,13 +27,24 @@ type principal struct {
 func (p principal) Authority() (string, string, bool, time.Time) {
 	return p.issuer, p.subject, false, p.expires
 }
-func policy() Policy {
-	p := Policy{Window: time.Minute, MaxBuckets: 64, ResolveConcurrency: 2, ResolveTimeout: time.Second, Budgets: map[Operation]Budget{}}
+
+// socketClient stands in for the gateway's trusted client key in unit tests.
+func socketClient(r *http.Request) (string, error) {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	return host, err
+}
+func policyWith(buckets int) Policy {
+	limiter, err := NewMemoryLimiter(time.Minute, buckets)
+	if err != nil {
+		panic(err)
+	}
+	p := Policy{ResolveConcurrency: 2, ResolveTimeout: time.Second, Budgets: map[Operation]Budget{}, Limiter: limiter, Client: socketClient}
 	for _, op := range operations {
 		p.Budgets[op] = Budget{Network: 100, Anonymous: 2, Scoped: 2}
 	}
 	return p
 }
+func policy() Policy { return policyWith(64) }
 func ready() access.Identity {
 	return principal{"urn:owned-maps", "private-actor-A", time.Now().Add(time.Hour)}
 }
@@ -287,8 +299,7 @@ func TestResolverSlotIsReleasedBeforeEngineWork(t *testing.T) {
 }
 
 func TestNetworkAndClientCardinalityBoundsPrecedeWork(t *testing.T) {
-	p := policy()
-	p.MaxBuckets = 2
+	p := policyWith(2)
 	p.Budgets[Matrix] = Budget{Network: 1, Anonymous: 1, Scoped: 1}
 	var resolved atomic.Int64
 	h, e := New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }), p, func(context.Context, *http.Request, Operation) (access.Identity, error) {
@@ -302,8 +313,7 @@ func TestNetworkAndClientCardinalityBoundsPrecedeWork(t *testing.T) {
 		t.Fatal("network quota reached identity lookup")
 	}
 	var actor access.Identity = ready()
-	p = policy()
-	p.MaxBuckets = 2
+	p = policyWith(2)
 	h, e = New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }), p, func(context.Context, *http.Request, Operation) (access.Identity, error) { return actor, nil })
 	if e != nil {
 		t.Fatal(e)
@@ -322,7 +332,7 @@ func TestNetworkAndClientCardinalityBoundsPrecedeWork(t *testing.T) {
 	}
 }
 func TestInvalidConfigurationAndPublicIndependence(t *testing.T) {
-	for _, mutate := range []func(*Policy){func(p *Policy) { delete(p.Budgets, Route) }, func(p *Policy) { p.ResolveConcurrency = 0 }, func(p *Policy) { p.ResolveTimeout = 4 * time.Second }, func(p *Policy) { p.MaxBuckets = 4097 }, func(p *Policy) { p.Budgets[Matrix] = Budget{Network: 1, Anonymous: 2, Scoped: 1} }} {
+	for _, mutate := range []func(*Policy){func(p *Policy) { delete(p.Budgets, Route) }, func(p *Policy) { p.ResolveConcurrency = 0 }, func(p *Policy) { p.ResolveTimeout = 4 * time.Second }, func(p *Policy) { p.Limiter = nil }, func(p *Policy) { p.Client = nil }, func(p *Policy) { p.Budgets[Matrix] = Budget{Network: 1, Anonymous: 2, Scoped: 1} }} {
 		p := policy()
 		mutate(&p)
 		if _, e := New(http.NotFoundHandler(), p, func(context.Context, *http.Request, Operation) (access.Identity, error) { return nil, nil }); e == nil {
@@ -343,6 +353,104 @@ func TestInvalidConfigurationAndPublicIndependence(t *testing.T) {
 		w := serve(t, h, target, "192.0.2.1:1")
 		if w.Code != 204 {
 			t.Fatal("public availability coupled to heavy admission")
+		}
+	}
+}
+
+func TestEditorFamilyRequiresVerifiedActorAndSharesScopedBudget(t *testing.T) {
+	var identity access.Identity
+	var entered atomic.Int64
+	h, e := New(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { entered.Add(1); w.WriteHeader(204) }), policy(), func(context.Context, *http.Request, Operation) (access.Identity, error) { return identity, nil })
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, name := range []string{"calculate", "directions", "matrix", "match", "isochrones", "optimise", "elevation"} {
+		if w := serve(t, h, EditorPrefix+name, "192.0.2.1:1"); w.Code != 401 {
+			t.Fatal("anonymous editor operation admitted", name, w.Code)
+		}
+	}
+	for _, target := range []string{EditorPrefix + "unknown", EditorPrefix + "../routes/matrix", "/api/v1/editor-routes", EditorPrefix} {
+		if w := serve(t, h, target, "192.0.2.1:1"); w.Code != 204 && w.Code != 400 {
+			t.Fatal("unexpected editor classification", target, w.Code)
+		}
+	}
+	// Unknown operation, the bare prefix and the bare family pass through to the
+	// mux (which 404s them); the dot-segment path is refused as noncanonical.
+	if entered.Load() != 3 {
+		t.Fatal("refused editor operations reached work", entered.Load())
+	}
+	identity = ready()
+	entered.Store(0)
+	for i, target := range []string{EditorPrefix + "matrix", "/api/v1/routes/matrix", EditorPrefix + "matrix"} {
+		want := 204
+		if i == 2 {
+			want = 429
+		}
+		if w := serve(t, h, target, "192.0.2.2:1"); w.Code != want {
+			t.Fatal("editor and route families must share one scoped budget", target, w.Code)
+		}
+	}
+}
+
+type failingLimiter struct{ calls atomic.Int64 }
+
+func (f *failingLimiter) Admit(context.Context, string, int) (int, error) {
+	f.calls.Add(1)
+	return 0, errors.New("owned limiter unavailable")
+}
+
+type recordingLimiter struct {
+	mu    sync.Mutex
+	names []string
+}
+
+func (r *recordingLimiter) Admit(_ context.Context, name string, _ int) (int, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.names = append(r.names, name)
+	return 0, nil
+}
+
+func TestClientAndLimiterFailuresRefuseWithoutWorkOrDisclosure(t *testing.T) {
+	var entered atomic.Int64
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { entered.Add(1); w.WriteHeader(204) })
+	resolve := func(context.Context, *http.Request, Operation) (access.Identity, error) { return ready(), nil }
+	p := policy()
+	p.Client = func(*http.Request) (string, error) { return "", errors.New("no trusted client key") }
+	h, e := New(next, p, resolve)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if w := serve(t, h, "/api/v1/routes/matrix", "192.0.2.1:1"); w.Code != 503 {
+		t.Fatal("missing client key admitted", w.Code)
+	}
+	failing := &failingLimiter{}
+	p = policy()
+	p.Limiter = failing
+	h, e = New(next, p, resolve)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if w := serve(t, h, "/api/v1/routes/matrix", "192.0.2.1:1"); w.Code != 503 || failing.calls.Load() != 1 {
+		t.Fatal("limiter failure admitted or retried", w.Code)
+	}
+	if entered.Load() != 0 {
+		t.Fatal("refused request reached work")
+	}
+	recording := &recordingLimiter{}
+	p = policy()
+	p.Limiter = recording
+	h, e = New(next, p, resolve)
+	if e != nil {
+		t.Fatal(e)
+	}
+	serve(t, h, "/api/v1/routes/matrix", "192.0.2.77:1")
+	if len(recording.names) != 2 || !strings.HasPrefix(recording.names[0], "network:matrix:") || !strings.HasPrefix(recording.names[1], "scoped:matrix:") {
+		t.Fatal("unexpected admission buckets", recording.names)
+	}
+	for _, name := range recording.names {
+		if strings.Contains(name, "192.0.2.77") || strings.Contains(name, "private-actor-A") || strings.Contains(name, "urn:owned-maps") {
+			t.Fatal("bucket name carries a raw client or actor value")
 		}
 	}
 }

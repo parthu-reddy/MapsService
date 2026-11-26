@@ -1,0 +1,38 @@
+{
+  "status": "unfinished",
+  "batch_id": "maps-nine-resilience",
+  "counts": {
+    "current_passed": 467,
+    "new_passed": 128,
+    "remaining": 40
+  },
+  "original_passes_added": 0,
+  "closed_targets": [],
+  "remaining_targets": [
+    "P08-T041",
+    "XC-T002",
+    "P09-T029",
+    "P14-T019",
+    "P10-T043",
+    "P12-T030",
+    "P15-T015",
+    "P15-T021",
+    "P15-T012"
+  ],
+  "preflight": "execution/maps-priority/nine-resilience/preflight.json",
+  "handoff": "execution/maps-priority/nine-resilience/HANDOFF.md",
+  "next_step": "Step 3: build the owned two-edge stack harness on ApiGateway fd96fe6 (local, unpushed) and run P14-T019/P09-T029 shared-budget and editor-family assertions, then restart/partition (P15-T015, P12-T030, P15-T021, XC-T002). See HANDOFF.md 'Step 2 engineering complete'.",
+  "user_decision_open": "Adopted RPO/RTO for P15-T031 and XC-T020",
+  "production_ready": false,
+  "engineering_done": [
+    "Outbox worker: access.Dispatch rewrite, InvalidationSink, internal/outbox, maps-edge wiring, migrations 0007/0016; native controls/metadata/roads/permissions green; 3 mutations killed (DECISIONS.md)",
+    "Shared heavy admission: edge HandlerWithHeavyAdmission + Postgres AdmitHeavy + routing per-peer quota removed + ApiGateway fd96fe6 (routes->edge, editor family, X-Maps-Client HMAC); Go 81 pkgs race green, native relay and analyses probes green, gateway 152/0; 9 mutations killed (logs/mutations-*.json)"
+  ],
+  "user_decisions": {
+    "outbox": "Build worker, scope as live (26 Nov)",
+    "rpo_rto": "Not now (26 Nov)"
+  },
+  "pending_external": {
+    "ApiGateway": "fd96fe6 committed locally on codex/maps-production-integration, not pushed; push + PR #4 comment after the owned-stack run"
+  }
+}

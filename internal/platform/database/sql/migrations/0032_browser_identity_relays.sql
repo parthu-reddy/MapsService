@@ -25,6 +25,17 @@ CREATE TABLE platform.browser_identity_admission (
 CREATE INDEX browser_identity_admission_retention ON platform.browser_identity_admission(window_start);
 REVOKE ALL ON platform.browser_identity_admission FROM PUBLIC;
 GRANT SELECT,INSERT,UPDATE,DELETE ON platform.browser_identity_admission TO maps_relay;
+-- Heavy-operation (route/matrix/trace/isochrone/optimise/elevation/export)
+-- budgets shared by every edge replica. bucket_hash is SHA-256 of a bucket name
+-- that itself carries only hashed client/actor keys; no raw value is stored.
+CREATE TABLE platform.heavy_operation_admission (
+ bucket_hash text PRIMARY KEY CHECK(bucket_hash ~ '^[0-9a-f]{64}$'),
+ window_start timestamptz NOT NULL,
+ used integer NOT NULL CHECK(used>0)
+);
+CREATE INDEX heavy_operation_admission_retention ON platform.heavy_operation_admission(window_start);
+REVOKE ALL ON platform.heavy_operation_admission FROM PUBLIC;
+GRANT SELECT,INSERT,UPDATE,DELETE ON platform.heavy_operation_admission TO maps_relay;
 -- No data, plaintext credential, actor approval or grant is inserted by migration.
 
 GRANT USAGE ON SCHEMA platform TO maps_relay;

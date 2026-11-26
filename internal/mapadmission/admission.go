@@ -4,10 +4,13 @@ package mapadmission
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,12 +33,34 @@ const (
 var operations = [...]Operation{Route, Matrix, Trace, Isochrone, Optimise, Elevation, Export}
 var resourceID = regexp.MustCompile(`^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$`)
 
+// EditorPrefix serves the same route operations to a verified actor only, on
+// that actor's scoped budget. The public /api/v1/routes/ family stays anonymous.
+const EditorPrefix = "/api/v1/editor-routes/"
+
+// RoutePrefix is the public anonymous route-operation family.
+const RoutePrefix = "/api/v1/routes/"
+
 type Budget struct{ Network, Anonymous, Scoped int }
+
+// Limiter takes one unit from bucket within the current window. It returns
+// (0,nil) when admitted, (seconds until the window resets, nil) when refused,
+// and an error when the decision cannot be made. Every instance serving the
+// same clients must share one Limiter, or each instance grants a full budget.
+type Limiter interface {
+	Admit(ctx context.Context, bucket string, limit int) (int, error)
+}
+
+// Client returns the trusted, already-pseudonymous client key for r. It must
+// come from an authenticated hop (the gateway over mutual TLS), never from a
+// header an untrusted peer can set. An error refuses the request.
+type Client func(*http.Request) (string, error)
+
 type Policy struct {
-	Window                         time.Duration
-	MaxBuckets, ResolveConcurrency int
-	ResolveTimeout                 time.Duration
-	Budgets                        map[Operation]Budget
+	ResolveConcurrency int
+	ResolveTimeout     time.Duration
+	Budgets            map[Operation]Budget
+	Limiter            Limiter
+	Client             Client
 }
 
 // Resolve must consult the actual trusted current authority and operation scope.
@@ -43,66 +68,93 @@ type Policy struct {
 // The callback must honor its deadline; its in-flight count remains occupied
 // until it returns. This interface specifies no Java wire protocol or token.
 type Resolve func(context.Context, *http.Request, Operation) (access.Identity, error)
-type limits struct{ network, anonymous, scoped *httpapi.Controls }
+
 type handler struct {
 	next      http.Handler
 	resolve   Resolve
 	timeout   time.Duration
 	resolving chan struct{}
-	limits    map[Operation]limits
+	budgets   map[Operation]Budget
+	limiter   Limiter
+	client    Client
 }
 
-// New is opt-in composition. Existing public handlers and their body/work/worker
-// and authorization checks stay intact. Policy values must be supplied explicitly;
-// this adapter does not adopt a rated workload or distributed quota service.
+var ErrPolicy = errors.New("invalid Maps admission policy")
+
+// New wraps next. Policy values must be supplied explicitly; existing handler
+// body/work/worker and authorization checks stay intact behind it.
 func New(next http.Handler, policy Policy, resolve Resolve) (http.Handler, error) {
-	if next == nil || resolve == nil || policy.Window <= 0 || policy.Window > 24*time.Hour || policy.MaxBuckets < 1 || policy.MaxBuckets > 4096 || policy.ResolveConcurrency < 1 || policy.ResolveConcurrency > 256 || policy.ResolveTimeout <= 0 || policy.ResolveTimeout > 3*time.Second || len(policy.Budgets) != len(operations) {
-		return nil, errors.New("invalid Maps admission policy")
+	if next == nil || resolve == nil || policy.Limiter == nil || policy.Client == nil || policy.ResolveConcurrency < 1 || policy.ResolveConcurrency > 256 || policy.ResolveTimeout <= 0 || policy.ResolveTimeout > 3*time.Second || len(policy.Budgets) != len(operations) {
+		return nil, ErrPolicy
 	}
-	h := &handler{next: next, resolve: resolve, timeout: policy.ResolveTimeout, resolving: make(chan struct{}, policy.ResolveConcurrency), limits: map[Operation]limits{}}
 	for _, operation := range operations {
 		budget, ok := policy.Budgets[operation]
 		if !ok || budget.Network < 1 || budget.Anonymous < 1 || budget.Scoped < 1 || budget.Network > 1000000 || budget.Anonymous > budget.Network || budget.Scoped > budget.Network {
-			return nil, errors.New("invalid Maps operation budget")
+			return nil, ErrPolicy
 		}
-		makeControls := func(network, actor int) *httpapi.Controls {
-			p := httpapi.DefaultControlPolicy("")
-			p.Network = network
-			p.Actor = actor
-			p.Expensive = actor
-			p.Window = policy.Window
-			p.MaxBuckets = policy.MaxBuckets
-			return httpapi.NewControls(p)
-		}
-		h.limits[operation] = limits{makeControls(budget.Network, budget.Scoped), makeControls(budget.Anonymous, budget.Scoped), makeControls(budget.Network, budget.Scoped)}
 	}
-	return h, nil
+	budgets := make(map[Operation]Budget, len(operations))
+	for _, operation := range operations {
+		budgets[operation] = policy.Budgets[operation] // a later caller mutation cannot change admission
+	}
+	return &handler{next: next, resolve: resolve, timeout: policy.ResolveTimeout, resolving: make(chan struct{}, policy.ResolveConcurrency), budgets: budgets, limiter: policy.Limiter, client: policy.Client}, nil
 }
 
-func classify(name string) (Operation, bool) {
-	switch name {
+// Classify reports the operation for a canonical path and whether it is the
+// editor (scoped-only) family. Unmatched paths pass through untouched.
+func Classify(name string) (Operation, bool, bool) {
+	editor := strings.HasPrefix(name, EditorPrefix)
+	route := name
+	if editor {
+		route = RoutePrefix + strings.TrimPrefix(name, EditorPrefix)
+	}
+	switch route {
 	case "/api/v1/routes/calculate", "/api/v1/routes/directions":
-		return Route, true
+		return Route, editor, true
 	case "/api/v1/routes/matrix":
-		return Matrix, true
+		return Matrix, editor, true
 	case "/api/v1/routes/match":
-		return Trace, true
+		return Trace, editor, true
 	case "/api/v1/routes/isochrones":
-		return Isochrone, true
+		return Isochrone, editor, true
 	case "/api/v1/routes/optimise":
-		return Optimise, true
+		return Optimise, editor, true
 	case "/api/v1/routes/elevation":
-		return Elevation, true
+		return Elevation, editor, true
+	}
+	if editor {
+		return "", false, false
 	}
 	parts := strings.Split(name, "/")
 	if len(parts) == 6 && parts[1] == "api" && parts[2] == "v1" && (parts[3] == "resources" || parts[3] == "areas") && resourceID.MatchString(parts[4]) && (parts[5] == "export" || parts[3] == "resources" && parts[5] == "export-jobs") {
-		return Export, true
+		return Export, false, true
 	}
-	return "", false
+	return "", false, false
+}
+
+// bucket names never contain an actor or client value: both are hashed.
+func bucket(kind string, operation Operation, key string) string {
+	h := sha256.Sum256([]byte(key))
+	return kind + ":" + string(operation) + ":" + hex.EncodeToString(h[:])
+}
+
+func (h *handler) take(w http.ResponseWriter, r *http.Request, name string, limit int) bool {
+	retry, err := h.limiter.Admit(r.Context(), name, limit)
+	if err != nil {
+		httpapi.DependencyFailure(r.Context(), httpapi.HeavyOperationResolve, time.Now(), err)
+		httpapi.Fail(w, r, 503, "ADMISSION_UNAVAILABLE", "Operation admission is unavailable.")
+		return false
+	}
+	if retry > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(retry))
+		httpapi.Fail(w, r, 429, "RATE_LIMITED", "The request budget is exhausted.")
+		return false
+	}
+	return true
 }
 
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	operation, matched := classify(path.Clean(r.URL.Path))
+	operation, editor, matched := Classify(path.Clean(r.URL.Path))
 	if !matched {
 		h.next.ServeHTTP(w, r)
 		return
@@ -121,8 +173,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !httpapi.Method(w, r, method) || httpapi.RejectQuery(w, r) {
 		return
 	}
-	l := h.limits[operation]
-	if !l.network.AdmitNetwork(w, r) {
+	client, err := h.client(r)
+	if err != nil || client == "" {
+		httpapi.Fail(w, r, 503, "ADMISSION_UNAVAILABLE", "Operation admission is unavailable.")
+		return
+	}
+	budget := h.budgets[operation]
+	// The coarse per-client budget precedes authority lookup.
+	if !h.take(w, r, bucket("network", operation, client), budget.Network) {
 		return
 	}
 	select {
@@ -145,6 +203,9 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if ctx.Err() != nil {
 		err = ctx.Err()
 	}
+	if err == nil && principal == nil && editor {
+		err = access.ErrUnauthenticated
+	}
 	if err != nil {
 		httpapi.DependencyFailure(ctx, httpapi.HeavyOperationResolve, started, err)
 		status, code := 503, "AUTHORITY_UNAVAILABLE"
@@ -157,7 +218,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if principal == nil {
-		if !l.anonymous.AdmitNetwork(w, r) {
+		if !h.take(w, r, bucket("anonymous", operation, client), budget.Anonymous) {
 			return
 		}
 	} else {
@@ -167,7 +228,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			httpapi.Fail(w, r, 401, "AUTHENTICATION_REQUIRED", "Current operation authority is unavailable.")
 			return
 		}
-		if !l.scoped.AdmitActor(w, r, issuer, subject) {
+		if !h.take(w, r, bucket("scoped", operation, issuer+"\x00"+subject), budget.Scoped) {
 			return
 		}
 	}

@@ -493,48 +493,96 @@ func TestNativeMutationControls(t *testing.T) {
 			t.Fatal("oversize effect")
 		}
 	})
-	t.Run("OutboxFailureRetryAndConsumerDeduplication", func(t *testing.T) {
-		var failedID string
-		n, e := s.Dispatch(ctx, 1, func(ctx context.Context, r access.Receipt) error {
-			failedID = r.EventID
+	t.Run("OutboxBackoffDeadLetterAndMonotonicWatermark", func(t *testing.T) {
+		policy := access.DispatchPolicy{MaxAttempts: 3, BaseDelay: time.Hour, MaxDelay: time.Hour, Jitter: func() float64 { return 0 }}
+		scalar := func(sql string, args ...any) string {
+			t.Helper()
+			var v string
+			if e := admin.QueryRow(ctx, sql, args...).Scan(&v); e != nil {
+				t.Fatal(e)
+			}
+			return v
+		}
+		state := func(id string) string {
+			return scalar(`SELECT attempts||'|'||(delivered_at IS NOT NULL)||'|'||(dead_lettered_at IS NOT NULL)||'|'||(next_attempt_at>clock_timestamp()+interval '25 minutes') FROM spatial.mutation_outbox WHERE event_id=$1`, id)
+		}
+		var failedID, failedResource string
+		failing := func(ctx context.Context, tx pgx.Tx, r access.Receipt) error {
+			failedID, failedResource = r.EventID, r.ResourceID
+			// A write made by a sink that then fails must roll back with the attempt.
+			if _, err := tx.Exec(ctx, `INSERT INTO spatial.resource_invalidations(resource_id,epoch,revision,event_id,applied_at) VALUES($1,$2,$3,$4,clock_timestamp()) ON CONFLICT DO NOTHING`, r.ResourceID, r.Epoch, r.Revision, r.EventID); err != nil {
+				return err
+			}
 			return errors.New("fixture sink failed")
-		})
-		if e == nil || n != 0 || failedID == "" {
-			t.Fatal("sink failure lost")
 		}
-		seen := map[string]bool{}
+		out, e := s.Dispatch(ctx, policy, 1, failing)
+		if e != nil || out != (access.Dispatched{Failed: 1}) || failedID == "" {
+			t.Fatal("sink failure lost", out, e)
+		}
+		if got := state(failedID); got != "1|false|false|true" {
+			t.Fatal("failed attempt not deferred:", got)
+		}
+		if scalar(`SELECT count(*)::text FROM spatial.resource_invalidations WHERE event_id=$1`, failedID) != "0" {
+			t.Fatal("failed sink write committed")
+		}
+		// The deferred row is not at the head of the queue: every other event delivers.
 		deliveries := map[string]int{}
-		n, e = s.Dispatch(ctx, 100, func(ctx context.Context, r access.Receipt) error {
+		sink := s.InvalidationSink()
+		recording := func(ctx context.Context, tx pgx.Tx, r access.Receipt) error {
 			deliveries[r.EventID]++
-			seen[r.EventID] = true
-			return nil
-		})
-		if e != nil || n < 1 || !seen[failedID] {
-			t.Fatal("pending retry missing")
+			return sink(ctx, tx, r)
 		}
-		n, e = s.Dispatch(ctx, 100, func(ctx context.Context, r access.Receipt) error { t.Fatal("delivered row retried"); return nil })
-		if e != nil || n != 0 {
-			t.Fatal("empty queue")
+		out, e = s.Dispatch(ctx, policy, 100, recording)
+		if e != nil || out.Delivered < 1 || out.Failed != 0 || deliveries[failedID] != 0 {
+			t.Fatal("deferred row blocked or was retried early", out, e)
 		}
-		var attempts int
-		if e = admin.QueryRow(ctx, `SELECT attempts FROM spatial.mutation_outbox WHERE event_id=$1`, failedID).Scan(&attempts); e != nil || attempts != 2 {
-			t.Fatal("failed attempt not retained")
+		if scalar(`SELECT count(*)::text FROM spatial.mutation_outbox WHERE delivered_at IS NULL AND dead_lettered_at IS NULL`) != "1" {
+			t.Fatal("ready events left undelivered")
 		}
-		// Simulate a commit acknowledgement loss: same durable event may be delivered
-		// again, consumer identity must remain stable. This is at-least-once delivery.
-		exec(t, `UPDATE spatial.mutation_outbox SET delivered_at=NULL WHERE event_id=$1`, failedID)
-		logical := len(seen)
-		_, e = s.Dispatch(ctx, 1, func(ctx context.Context, r access.Receipt) error {
-			deliveries[r.EventID]++
-			seen[r.EventID] = true
-			return nil
-		})
-		if e != nil || len(seen) != logical || deliveries[failedID] != 2 {
-			t.Fatal("consumer deduplication oracle")
+		// Each resource's watermark is its newest delivered epoch.
+		if scalar(`SELECT count(*)::text FROM spatial.resource_invalidations w WHERE w.epoch<>(SELECT max(o.epoch) FROM spatial.mutation_outbox o WHERE o.resource_id=w.resource_id AND o.delivered_at IS NOT NULL)`) != "0" {
+			t.Fatal("watermark is not the newest delivered epoch")
+		}
+		for attempt := 2; attempt <= 3; attempt++ {
+			exec(t, `UPDATE spatial.mutation_outbox SET next_attempt_at='-infinity' WHERE event_id=$1`, failedID)
+			out, e = s.Dispatch(ctx, policy, 1, failing)
+			want := access.Dispatched{Failed: 1}
+			if attempt == 3 {
+				want = access.Dispatched{DeadLettered: 1}
+			}
+			if e != nil || out != want {
+				t.Fatal("attempt", attempt, out, e)
+			}
+		}
+		if got := scalar(`SELECT attempts||'|'||(delivered_at IS NOT NULL)||'|'||(dead_lettered_at IS NOT NULL) FROM spatial.mutation_outbox WHERE event_id=$1`, failedID); got != "3|false|true" {
+			t.Fatal("dead letter not visible:", got)
+		}
+		exec(t, `UPDATE spatial.mutation_outbox SET next_attempt_at='-infinity' WHERE event_id=$1`, failedID)
+		if out, e = s.Dispatch(ctx, policy, 100, recording); e != nil || out != (access.Dispatched{}) {
+			t.Fatal("dead letter retried automatically", out, e)
+		}
+		// Duplicate and stale replays (an operator reset, a lost acknowledgement or a
+		// delayed older event) never move a watermark.
+		var resource, newest, oldest string
+		if e = admin.QueryRow(ctx, `SELECT resource_id::text,(array_agg(event_id::text ORDER BY epoch DESC))[1],(array_agg(event_id::text ORDER BY epoch))[1] FROM spatial.mutation_outbox WHERE delivered_at IS NOT NULL AND resource_id<>$1 GROUP BY resource_id HAVING count(*)>=3 ORDER BY resource_id LIMIT 1`, failedResource).Scan(&resource, &newest, &oldest); e != nil {
+			t.Fatal("no multi-event resource", e)
+		}
+		before := scalar(`SELECT epoch||'|'||revision||'|'||event_id||'|'||applied_at FROM spatial.resource_invalidations WHERE resource_id=$1`, resource)
+		for _, replay := range []string{newest, oldest} {
+			exec(t, `UPDATE spatial.mutation_outbox SET delivered_at=NULL WHERE event_id=$1`, replay)
+			if out, e = s.Dispatch(ctx, policy, 100, recording); e != nil || out != (access.Dispatched{Delivered: 1}) || deliveries[replay] != 2 {
+				t.Fatal("redelivery", replay, out, e)
+			}
+			if after := scalar(`SELECT epoch||'|'||revision||'|'||event_id||'|'||applied_at FROM spatial.resource_invalidations WHERE resource_id=$1`, resource); after != before {
+				t.Fatal("replay moved the watermark", before, after)
+			}
+		}
+		if scalar(`SELECT count(*)::text FROM spatial.resource_invalidations`) != scalar(`SELECT count(DISTINCT resource_id)::text FROM spatial.mutation_outbox WHERE delivered_at IS NOT NULL`) {
+			t.Fatal("one watermark per delivered resource")
 		}
 	})
 	t.Run("AuditAndReceiptImmutabilityAndServiceIsolation", func(t *testing.T) {
-		for _, sql := range []string{`DELETE FROM spatial.permission_events`, `UPDATE spatial.permission_events SET operation='edit'`, `DELETE FROM spatial.mutation_receipts`, `UPDATE spatial.mutation_outbox SET operation='withdraw'`, `INSERT INTO spatial.mutation_outbox(event_id) VALUES(gen_random_uuid())`} {
+		for _, sql := range []string{`DELETE FROM spatial.permission_events`, `UPDATE spatial.permission_events SET operation='edit'`, `DELETE FROM spatial.mutation_receipts`, `UPDATE spatial.mutation_outbox SET operation='withdraw'`, `INSERT INTO spatial.mutation_outbox(event_id) VALUES(gen_random_uuid())`, `DELETE FROM spatial.resource_invalidations`, `UPDATE spatial.resource_invalidations SET resource_id=gen_random_uuid()`, `DELETE FROM spatial.mutation_outbox`} {
 			if _, e := pool.Exec(ctx, sql); e == nil {
 				t.Fatal("service changed immutable event/receipt")
 			}
@@ -544,7 +592,7 @@ func TestNativeMutationControls(t *testing.T) {
 			if e != nil {
 				t.Fatal("role connection")
 			}
-			for _, table := range []string{"permission_events", "mutation_receipts", "mutation_outbox"} {
+			for _, table := range []string{"permission_events", "mutation_receipts", "mutation_outbox", "resource_invalidations"} {
 				if _, e = db.Exec(ctx, `SELECT * FROM spatial.`+table); e == nil {
 					t.Fatal("unrelated service accessed audit")
 				}
@@ -552,5 +600,5 @@ func TestNativeMutationControls(t *testing.T) {
 			db.Close(ctx)
 		}
 	})
-	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_consumer_deduplication")
+	t.Log("real_https_response_lost_after_commit=true atomic_domain_audit_outbox_receipt=true current_grant_checked_before_retry=true redacted_canaries_absent=true outbox_delivery=at_least_once_bounded_backoff_dead_letter_monotonic_watermark")
 }

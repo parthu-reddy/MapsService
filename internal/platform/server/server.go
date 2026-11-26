@@ -177,11 +177,40 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 	if transport != nil {
 		serve = func() error { return srv.ListenAndServeTLS("", "") }
 	}
+	if checks != nil {
+		// A replica behind DNS discovery is listed as soon as its container runs. Keeping the
+		// listener closed until the first passing check makes the gateway's connect fail and move
+		// to the next address, so an unready replacement receives no traffic.
+		listen := serve
+		serve = func() error { return listenWhenReady(ctx, kind, monitor, 100*time.Millisecond, listen) }
+	}
 	slog.Info("service starting", "service", kind, "address", addr)
 	if err := serveWithDrain(ctx, kind, srv, &draining, drainWait, serve); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		slog.Error("service stopped unexpectedly", "service", kind)
 		os.Exit(1)
 	}
+}
+
+// listenWhenReady calls listen only once ready reports true. A signal before then returns
+// http.ErrServerClosed without ever opening the listener.
+func listenWhenReady(ctx context.Context, kind string, ready Readiness, poll time.Duration, listen func() error) error {
+	started := time.Now()
+	runID := rand.Text()
+	if !ready.Ready() {
+		slog.Info("service waiting for readiness", "service", kind, "operation", "service_startup", "stage", "readiness_wait", "run_id", runID, "duration_seconds", 0)
+		ticker := time.NewTicker(poll)
+		defer ticker.Stop()
+		for !ready.Ready() {
+			select {
+			case <-ctx.Done():
+				slog.Info("service stopped before readiness", "service", kind, "operation", "service_startup", "stage", "readiness_wait", "run_id", runID, "duration_seconds", time.Since(started).Seconds(), "error_kind", "signalled_before_ready")
+				return http.ErrServerClosed
+			case <-ticker.C:
+			}
+		}
+	}
+	slog.Info("service listening", "service", kind, "operation", "service_startup", "stage", "listen", "run_id", runID, "duration_seconds", time.Since(started).Seconds())
+	return listen()
 }
 
 func serveWithDrain(ctx context.Context, kind string, srv *http.Server, draining *atomic.Bool, wait time.Duration, serve func() error) error {

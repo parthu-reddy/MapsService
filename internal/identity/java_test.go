@@ -217,6 +217,9 @@ func (s *memoryRelays) Pending(_ context.Context, _ int) (map[string]RelayState,
 	}
 	return out, nil
 }
+func (s *memoryRelays) AdmitHeavy(ctx context.Context, bucket string, limit int) (int, error) {
+	return s.AdmitActor(ctx, bucket, "heavy", limit)
+}
 func (s *memoryRelays) AdmitActor(_ context.Context, actor, op string, limit int) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

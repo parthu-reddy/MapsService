@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/java_relay.py", line 42, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/java_relay.py", line 35, in main
+    call('postgres',[args.go,'test','-race','-count=1','-run','^TestJavaRelayPostgres$','-v','./internal/identity'],{'MAPS_JAVA_RELAY_TEST_DSN':str(private/'spatial'),'MAPS_RELAY_KEY_CLI':str(private/'maps-relay-keys'),'MAPS_JAVA_RELAY_TEST_OPERATOR_DSN':str(private/'operator')})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/java_relay.py", line 14, in call
+    if required and result.returncode:raise RuntimeError(tag+' failed; evidence retained')
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: postgres failed; evidence retained

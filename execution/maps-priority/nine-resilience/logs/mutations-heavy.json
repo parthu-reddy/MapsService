@@ -1,0 +1,71 @@
+[
+  {
+    "mutation": "edge-size-after-authority",
+    "file": "internal/edge/heavy.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials (0.23s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/calculate (0.02s)",
+      "edge_heavy_test.go:83: overflow consulted authority 1, read 0, upstream 0",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/directions (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/matrix (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/match (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/isochrones (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/optimise (0.02s)"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-size-after-authority.log",
+    "restored_sha256": "d8c79b489d982b4be5b7b696dd129946aca1f05afb6ba17692075cdefdefe548"
+  },
+  {
+    "mutation": "edge-forwards-client-pseudonym",
+    "file": "internal/edge/heavy.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials (0.26s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/calculate (0.01s)",
+      "edge_heavy_test.go:105: upstream received X-Maps-Client",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/directions (0.01s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/matrix (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/match (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/isochrones (0.02s)",
+      "--- FAIL: TestEdgeHeavyRoutesBoundBodiesAndStripCredentials/POST_/api/v1/routes/optimise (0.02s)"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-forwards-client-pseudonym.log",
+    "restored_sha256": "d8c79b489d982b4be5b7b696dd129946aca1f05afb6ba17692075cdefdefe548"
+  },
+  {
+    "mutation": "edge-one-budget-for-all-clients",
+    "file": "internal/edge/heavy.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestEdgeHeavyAdmissionIsPerTrustedClient (0.05s)",
+      "edge_heavy_test.go:152: second client refused by first client's budget: 429"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-one-budget-for-all-clients.log",
+    "restored_sha256": "d8c79b489d982b4be5b7b696dd129946aca1f05afb6ba17692075cdefdefe548"
+  },
+  {
+    "mutation": "editor-admits-anonymous",
+    "file": "internal/mapadmission/admission.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [
+      "--- FAIL: TestEditorFamilyRequiresVerifiedActorAndSharesScopedBudget (0.00s)",
+      "admission_test.go:369: anonymous editor operation admitted calculate 204"
+    ],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-editor-admits-anonymous.log",
+    "restored_sha256": "64b75b9f4bf6ff65b3bb7ae79a270f6208cc2a013daef4e1a302f0611a157532"
+  },
+  {
+    "mutation": "heavy-budget-unbounded",
+    "file": "internal/identity/java_store.go",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-heavy-budget-unbounded.log",
+    "restored_sha256": "47706a123e39b48972fd599dc54986a0941a998e8f5becaea57dc7bdc17e4bdd"
+  }
+]

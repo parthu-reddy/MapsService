@@ -70,7 +70,7 @@ func TestNativeOutboxCrashWorker(t *testing.T) {
 	defer target.Close(ctx)
 	s := SpatialStore{Authority: access.Store{DB: pool}}
 	id := os.Getenv("MAPS_OUTBOX_RESOURCE")
-	_, err = s.Authority.Dispatch(ctx, 1, func(c context.Context, event access.Receipt) error {
+	_, err = s.Authority.Dispatch(ctx, retryNow, 1, func(c context.Context, _ pgx.Tx, event access.Receipt) error {
 		if err := applyFixtureProjection(c, s, target, fixtureIdentity{"A", time.Now().Add(time.Hour)}, event, id); err != nil {
 			return err
 		}
@@ -87,7 +87,7 @@ func TestNativeOutboxCrashWorker(t *testing.T) {
 
 func runOutboxCrash(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.Conn, a fixtureIdentity, free Document) {
 	t.Helper()
-	if _, err := s.Authority.Dispatch(ctx, 100, func(context.Context, access.Receipt) error { return nil }); err != nil {
+	if _, err := s.Authority.Dispatch(ctx, retryNow, 100, func(context.Context, pgx.Tx, access.Receipt) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := admin.Exec(ctx, `CREATE SCHEMA fixture_outbox; CREATE TABLE fixture_outbox.projections(resource_id uuid PRIMARY KEY,revision bigint NOT NULL,epoch bigint NOT NULL,visible boolean NOT NULL,document_sha256 text NOT NULL,effects int NOT NULL)`); err != nil {
@@ -127,7 +127,7 @@ func runOutboxCrash(t *testing.T, ctx context.Context, s SpatialStore, admin *pg
 		if next == id {
 			break
 		}
-		if _, err := s.Authority.Dispatch(ctx, 1, func(context.Context, access.Receipt) error { return nil }); err != nil {
+		if _, err := s.Authority.Dispatch(ctx, retryNow, 1, func(context.Context, pgx.Tx, access.Receipt) error { return nil }); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -220,14 +220,14 @@ func runOutboxCrash(t *testing.T, ctx context.Context, s SpatialStore, admin *pg
 			}
 		}
 	}
-	if _, err = s.Authority.Dispatch(ctx, 1, func(context.Context, access.Receipt) error { return access.ErrUnavailable }); !errors.Is(err, access.ErrUnavailable) {
-		t.Fatal("failed delivery not retained", err)
+	if out, err := s.Authority.Dispatch(ctx, retryNow, 1, func(context.Context, pgx.Tx, access.Receipt) error { return access.ErrUnavailable }); err != nil || out != (access.Dispatched{Failed: 1}) {
+		t.Fatal("failed delivery not retained", out, err)
 	}
 	var failedAttempts int
 	if err = admin.QueryRow(ctx, `SELECT max(attempts) FROM spatial.mutation_outbox WHERE resource_id=$1 AND delivered_at IS NULL`, id).Scan(&failedAttempts); err != nil || failedAttempts != 1 {
 		t.Fatal("retry state not visible", failedAttempts, err)
 	}
-	if _, err = s.Authority.Dispatch(ctx, 100, func(c context.Context, event access.Receipt) error {
+	if _, err = s.Authority.Dispatch(ctx, retryNow, 100, func(c context.Context, _ pgx.Tx, event access.Receipt) error {
 		return applyFixtureProjection(c, s, admin, a, event, id)
 	}); err != nil {
 		t.Fatal(err)
@@ -238,7 +238,10 @@ func runOutboxCrash(t *testing.T, ctx context.Context, s SpatialStore, admin *pg
 	if err = admin.QueryRow(ctx, `SELECT count(*) FROM spatial.mutation_outbox WHERE delivered_at IS NULL`).Scan(&pending); err != nil || pending != 0 {
 		t.Fatal("backlog not drained", pending, err)
 	}
-	if n, err := s.Authority.Dispatch(ctx, 100, func(context.Context, access.Receipt) error { t.Error("unexpected duplicate callback"); return nil }); err != nil || n != 0 {
+	if out, err := s.Authority.Dispatch(ctx, retryNow, 100, func(context.Context, pgx.Tx, access.Receipt) error {
+		t.Error("unexpected duplicate callback")
+		return nil
+	}); err != nil || out != (access.Dispatched{}) {
 		t.Fatal("retry not inert", err)
 	}
 	for _, event := range events {
@@ -250,7 +253,9 @@ func runOutboxCrash(t *testing.T, ctx context.Context, s SpatialStore, admin *pg
 		t.Fatal("withdrawn source visible", err)
 	}
 	afterReplay := userState()
-	if beforeReplay != afterReplay { t.Fatal("delivery duplicated domain revision, authority, audit or receipt") }
+	if beforeReplay != afterReplay {
+		t.Fatal("delivery duplicated domain revision, authority, audit or receipt")
+	}
 	payload, _ := json.Marshal(map[string]any{"worker_killed_after_effect_before_ack": true, "source_events": events, "user_state_before_replay": beforeReplay, "user_state_after_replay": afterReplay, "reverse_deliveries": len(events) * 3, "durable_effects": effects, "final_revision": revision, "expected_withdrawn_revision": withdrawn.Revision, "public_visible": visible, "backlog": pending, "failed_attempts_visible": failedAttempts, "dead_letter_policy": "No automatic dead letter or retry loop; failed rows remain durable pending work with attempts. Explicit bounded Dispatch retries are operator-controlled.", "scope": "Native metadata actual create/update/publish/withdraw, real Dispatch worker process, independently durable fixture subscriber; no Java or mounted private search claim."})
 	t.Log("OUTBOX_CRASH_JSON=" + string(payload))
 }

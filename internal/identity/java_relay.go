@@ -261,6 +261,9 @@ func (a *JavaAdapter) trustedPeer(r *http.Request, machine bool) bool {
 }
 
 type javaRequestKey struct{}
+
+// javaWrappedKey marks a request already admitted by a non-machine wrap.
+type javaWrappedKey struct{}
 type javaRequestState struct {
 	once      sync.Once
 	principal Principal
@@ -286,6 +289,13 @@ func (a *JavaAdapter) WrapMachineExports(next http.Handler) http.Handler {
 
 func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Nested composition (heavy admission around a guarded domain) shares the
+		// outer request's peer check, identity slot, deadline and single identity
+		// decision. A machine wrap never nests: it requires its own peer rules.
+		if !machine && r.Context().Value(javaWrappedKey{}) != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
 		started := time.Now()
 		parent := r.Context()
 		ctx := javaContext(parent)
@@ -355,7 +365,11 @@ func (a *JavaAdapter) wrap(next http.Handler, machine bool) http.Handler {
 		deadline, cancel := httpapi.NewMovingDeadline(r.Context(), first)
 		defer cancel()
 		state := &javaRequestState{}
-		r = r.WithContext(context.WithValue(deadline, javaRequestKey{}, state))
+		var marked context.Context = deadline
+		if !machine {
+			marked = context.WithValue(deadline, javaWrappedKey{}, true)
+		}
+		r = r.WithContext(context.WithValue(marked, javaRequestKey{}, state))
 		if upload {
 			body := &progressBody{ReadCloser: r.Body, adapter: a, response: observed, control: http.NewResponseController(w),
 				deadline: deadline, slot: slot, ctx: r.Context()}
@@ -1180,6 +1194,16 @@ func (a *JavaAdapter) activity(w http.ResponseWriter, r *http.Request) {
 
 // RunReconciler retries only session-specific pending logout, never domain writes.
 // Database leases bound replica amplification; a restart cannot make a pending relay active.
+// HeavyLimiter is the heavy-operation admission budget shared by every edge
+// replica through the relay database. It satisfies mapadmission.Limiter.
+func (a *JavaAdapter) HeavyLimiter() HeavyLimiter { return HeavyLimiter{a.store} }
+
+type HeavyLimiter struct{ store RelayStore }
+
+func (l HeavyLimiter) Admit(ctx context.Context, bucket string, limit int) (int, error) {
+	return l.store.AdmitHeavy(ctx, bucket, limit)
+}
+
 func (a *JavaAdapter) RunReconciler(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()

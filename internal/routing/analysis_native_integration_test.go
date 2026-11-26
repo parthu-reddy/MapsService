@@ -866,12 +866,13 @@ func TestNativeBoundedAnalyses(t *testing.T) {
 		control(t, "match-up")
 		request(t, s, "/api/v1/routes/match", map[string]any{"profile": "car", "trace": trace}, 200, "")
 	})
-	run("FeatureQuotaBodyBudgetAndConstructorIsolation", func(t *testing.T) {
+	run("NoPeerQuotaBodyBudgetAndConstructorIsolation", func(t *testing.T) {
+		// Behind the edge every caller shares one socket peer; per-client and
+		// per-actor budgets are the edge's shared admission, not this process's.
 		qs := start(coverage, nil)
-		for i := 0; i < 60; i++ {
+		for i := 0; i < 61; i++ {
 			request(t, qs, "/api/v1/routes/matrix", `{}`, 400, "MALFORMED_REQUEST")
 		}
-		request(t, qs, "/api/v1/routes/matrix", `{}`, 429, "RATE_LIMITED")
 		request(t, qs, "/api/v1/routes/optimise", map[string]any{"profile": "car", "stops": []routinggraph.Point{a, b}, "endpoint_policy": "fixed_start_fixed_end"}, 200, "")
 		request(t, s, "/api/v1/routes/matrix", strings.Repeat(" ", 1<<20)+"{}", 413, "PAYLOAD_TOO_LARGE")
 		bad := workers

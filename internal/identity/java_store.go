@@ -3,6 +3,8 @@ package identity
 import (
 	"context"
 	"crypto/cipher"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -42,6 +44,9 @@ type RelayStore interface {
 	// AdmitActor returns zero when admitted, otherwise the whole seconds until
 	// the actor's current fixed one-minute window resets (always at least one).
 	AdmitActor(context.Context, string, string, int) (int, error)
+	// AdmitHeavy is the same fixed one-minute window for a heavy-operation
+	// bucket name, shared across replicas. It returns 0 when admitted.
+	AdmitHeavy(context.Context, string, int) (int, error)
 }
 
 type PostgresRelayStore struct {
@@ -171,6 +176,9 @@ func (s *PostgresRelayStore) Create(ctx context.Context, id string, state RelayS
 	if _, err = tx.Exec(ctx, `DELETE FROM platform.browser_identity_admission WHERE window_start < clock_timestamp()-interval '1 hour'`); err != nil {
 		return access.ErrUnavailable
 	}
+	if _, err = tx.Exec(ctx, `DELETE FROM platform.heavy_operation_admission WHERE window_start < clock_timestamp()-interval '1 hour'`); err != nil {
+		return access.ErrUnavailable
+	}
 	var count int
 	if tx.QueryRow(ctx, `SELECT count(*) FROM platform.browser_identity_relays`).Scan(&count) != nil {
 		return access.ErrUnavailable
@@ -296,6 +304,49 @@ RETURNING used) SELECT (SELECT count(*) FROM attempt)=1`, actor, operation, limi
 		err = tx.QueryRow(ctx, `SELECT ceil(extract(epoch FROM window_start+interval '1 minute'-clock_timestamp()))::int
 FROM platform.browser_identity_admission WHERE actor_hash=$1 AND operation=$2`, actor, operation).Scan(&retry)
 		if err != nil {
+			return 0, access.ErrUnavailable
+		}
+	}
+	if tx.Commit(ctx) != nil {
+		return 0, access.ErrUnavailable
+	}
+	if admitted {
+		return 0, nil
+	}
+	return min(max(retry, 1), 60), nil
+}
+
+func (s *PostgresRelayStore) AdmitHeavy(ctx context.Context, bucket string, limit int) (int, error) {
+	if limit < 1 || limit > 1000000 || bucket == "" || len(bucket) > 512 {
+		return 0, access.ErrUnavailable
+	}
+	sum := sha256.Sum256([]byte(bucket))
+	key := hex.EncodeToString(sum[:])
+	// Same locked-conflict reasoning as AdmitActor: the refusal reads the reset
+	// in a second statement of the transaction that holds the row.
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, access.ErrUnavailable
+	}
+	defer tx.Rollback(context.Background())
+	if _, err = tx.Exec(ctx, `SET LOCAL lock_timeout='250ms'; SET LOCAL statement_timeout='500ms'`); err != nil {
+		return 0, access.ErrUnavailable
+	}
+	var admitted bool
+	err = tx.QueryRow(ctx, `WITH attempt AS (
+INSERT INTO platform.heavy_operation_admission(bucket_hash,window_start,used)
+VALUES($1,date_trunc('minute',clock_timestamp()),1)
+ON CONFLICT(bucket_hash) DO UPDATE SET
+window_start=greatest(heavy_operation_admission.window_start,excluded.window_start),
+used=CASE WHEN heavy_operation_admission.window_start<excluded.window_start THEN 1 ELSE heavy_operation_admission.used+1 END
+WHERE heavy_operation_admission.window_start<excluded.window_start OR heavy_operation_admission.used<$2
+RETURNING used) SELECT (SELECT count(*) FROM attempt)=1`, key, limit).Scan(&admitted)
+	if err != nil {
+		return 0, access.ErrUnavailable
+	}
+	retry := 0
+	if !admitted {
+		if err = tx.QueryRow(ctx, `SELECT ceil(extract(epoch FROM window_start+interval '1 minute'-clock_timestamp()))::int FROM platform.heavy_operation_admission WHERE bucket_hash=$1`, key).Scan(&retry); err != nil {
 			return 0, access.ErrUnavailable
 		}
 	}

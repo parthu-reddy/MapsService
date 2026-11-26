@@ -1,0 +1,58 @@
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "unit-race", "time": "2026-11-26T03:07:33.774968+00:00"}
+{"elapsed_seconds": 21.03252654208336, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "unit-race", "stderr_path": "unit-race.stderr", "stdout_path": "unit-race.stdout", "time": "2026-11-26T03:07:54.807485+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "vet", "time": "2026-11-26T03:07:54.807876+00:00"}
+{"elapsed_seconds": 2.2292124170344323, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "vet", "stderr_path": "vet.stderr", "stdout_path": "vet.stdout", "time": "2026-11-26T03:07:57.037090+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "local-docker", "time": "2026-11-26T03:07:57.037282+00:00"}
+{"elapsed_seconds": 0.025163625017739832, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "local-docker", "stderr_path": "local-docker.stderr", "stdout_path": "local-docker.stdout", "time": "2026-11-26T03:07:57.062452+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "resources-before", "time": "2026-11-26T03:07:57.062638+00:00"}
+{"elapsed_seconds": 0.06302250002045184, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "resources-before", "stderr_path": "resources-before.stderr", "stdout_path": "resources-before.stdout", "time": "2026-11-26T03:07:57.125667+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "provider-image", "time": "2026-11-26T03:07:57.126247+00:00"}
+{"elapsed_seconds": 0.03421204199548811, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "provider-image", "stderr_path": "provider-image.stderr", "stdout_path": "provider-image.stdout", "time": "2026-11-26T03:07:57.160465+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "start-provider", "time": "2026-11-26T03:07:57.160673+00:00"}
+{"elapsed_seconds": 0.23137900000438094, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "start-provider", "stderr_path": "start-provider.stderr", "stdout_path": "start-provider.stdout", "time": "2026-11-26T03:07:57.392061+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "database-image", "time": "2026-11-26T03:07:57.392491+00:00"}
+{"elapsed_seconds": 0.1463613749947399, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "database-image", "stderr_path": "database-image.stderr", "stdout_path": "database-image.stdout", "time": "2026-11-26T03:07:57.538863+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "start-database", "time": "2026-11-26T03:07:57.539477+00:00"}
+{"elapsed_seconds": 0.3903114579152316, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "start-database", "stderr_path": "start-database.stderr", "stdout_path": "start-database.stdout", "time": "2026-11-26T03:07:57.929795+00:00"}
+{"attempts": 0, "budget_seconds": 75, "event": "started", "last_error_kind": "not_attempted", "last_http_status": null, "run_id": "20261126T030733.747545Z", "stage": "provider_discovery", "time": "2026-11-26T03:07:57.930225+00:00"}
+{"attempts": 86, "budget_seconds": 75, "elapsed_seconds": 26.393847416969948, "event": "ready", "last_error_kind": "none", "last_http_status": 200, "run_id": "20261126T030733.747545Z", "stage": "provider_discovery", "time": "2026-11-26T03:08:24.324092+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "database-ready", "time": "2026-11-26T03:08:24.325111+00:00"}
+{"elapsed_seconds": 0.0994627500185743, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "database-ready", "stderr_path": "database-ready.stderr", "stdout_path": "database-ready.stdout", "time": "2026-11-26T03:08:24.424576+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "native", "time": "2026-11-26T03:08:24.424798+00:00"}
+{"elapsed_seconds": 4.722076958976686, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "native", "stderr_path": "native.stderr", "stdout_path": "native.stdout", "time": "2026-11-26T03:08:29.146876+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "provider-stats", "time": "2026-11-26T03:08:29.147253+00:00"}
+{"elapsed_seconds": 1.0412655828986317, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "provider-stats", "stderr_path": "provider-stats.stderr", "stdout_path": "provider-stats.stdout", "time": "2026-11-26T03:08:30.188523+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "database-stats", "time": "2026-11-26T03:08:30.188772+00:00"}
+{"elapsed_seconds": 2.016512000001967, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "database-stats", "stderr_path": "database-stats.stderr", "stdout_path": "database-stats.stdout", "time": "2026-11-26T03:08:32.205292+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "resources-after", "time": "2026-11-26T03:08:32.205712+00:00"}
+{"elapsed_seconds": 0.0991072499891743, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "resources-after", "stderr_path": "resources-after.stderr", "stdout_path": "resources-after.stdout", "time": "2026-11-26T03:08:32.304832+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "provider-log", "time": "2026-11-26T03:08:32.305232+00:00"}
+{"elapsed_seconds": 0.03348341700620949, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "provider-log", "stderr_path": "provider-log.stderr", "stdout_path": "provider-log.stdout", "time": "2026-11-26T03:08:32.338720+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "provider-owner", "time": "2026-11-26T03:08:32.338887+00:00"}
+{"elapsed_seconds": 0.026582124992273748, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "provider-owner", "stderr_path": "provider-owner.stderr", "stdout_path": "provider-owner.stdout", "time": "2026-11-26T03:08:32.365475+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "cleanup-provider", "time": "2026-11-26T03:08:32.365657+00:00"}
+{"elapsed_seconds": 0.3794376660371199, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "cleanup-provider", "stderr_path": "cleanup-provider.stderr", "stdout_path": "cleanup-provider.stdout", "time": "2026-11-26T03:08:32.745102+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "database-log", "time": "2026-11-26T03:08:32.745417+00:00"}
+{"elapsed_seconds": 0.03632137493696064, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "database-log", "stderr_path": "database-log.stderr", "stdout_path": "database-log.stdout", "time": "2026-11-26T03:08:32.781745+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "database-owner", "time": "2026-11-26T03:08:32.781929+00:00"}
+{"elapsed_seconds": 0.03569687495473772, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "database-owner", "stderr_path": "database-owner.stderr", "stdout_path": "database-owner.stdout", "time": "2026-11-26T03:08:32.817635+00:00"}
+{"event": "started", "run_id": "20261126T030733.747545Z", "stage": "cleanup-database", "time": "2026-11-26T03:08:32.817923+00:00"}
+{"elapsed_seconds": 0.2627568750176579, "event": "completed", "exit_code": 0, "run_id": "20261126T030733.747545Z", "stage": "cleanup-database", "stderr_path": "cleanup-database.stderr", "stdout_path": "cleanup-database.stdout", "time": "2026-11-26T03:08:33.080686+00:00"}
+{
+  "evidence": "evidence/P05/controls-runs/20261126T030733.747545Z",
+  "status": "passed",
+  "cases_passed": [
+    "AtomicAuditOutboxAndRedaction",
+    "LostResponseRetryAndFingerprintConflict",
+    "ConcurrentDuplicateSerializesAndReauthorizes",
+    "RevokedReplayDeniesWithoutNewEffects",
+    "ReplayAuthorizationSerializesBothRevokeOrders",
+    "RollbackIncludesReceiptAuditAndOutbox",
+    "SessionBoundCsrfAndHostileCorsHaveNoEffects",
+    "OversizeRejectedBeforeIdentityOrParser",
+    "OutboxBackoffDeadLetterAndMonotonicWatermark",
+    "AuditAndReceiptImmutabilityAndServiceIsolation"
+  ],
+  "errors": []
+}
+python3 scripts/implementation/probe_controls.py  33.29s user 7.06s system 67% cpu 59.516 total

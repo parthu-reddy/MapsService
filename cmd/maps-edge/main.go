@@ -7,11 +7,13 @@ import (
 	"log/slog"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
+	"mapsservice.local/maps/internal/outbox"
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/privateareas"
 	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/terrain"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 )
@@ -60,9 +62,37 @@ func main() {
 			os.Exit(1)
 		}
 		defer closeTerrain()
-		handler := edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing)))
+		var upstream *url.URL
+		if raw := os.Getenv("MAPS_ROUTING_UPSTREAM"); raw != "" {
+			if upstream, err = url.Parse(raw); err != nil {
+				slog.Error("invalid Maps routing upstream", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_routing_upstream")
+				os.Exit(1)
+			}
+		}
+		handler, err := edge.HandlerWithHeavyAdmission(auth, upstream, edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing))))
+		if err != nil {
+			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
+			os.Exit(1)
+		}
 		checks := append(auth.ReadinessChecks(), areasReadiness(repo))
-		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, auth.RunReconciler, checks)
+		queues := []outbox.Queue{}
+		if repo != nil {
+			queues = append(queues, outbox.Queue{Name: "spatial", Store: repo.Authority})
+		}
+		if routing != nil {
+			queues = append(queues, outbox.Queue{Name: "routing", Store: routing.Authority})
+		}
+		background := func(ctx context.Context) {
+			if len(queues) > 0 {
+				go func() {
+					if err := outbox.Run(ctx, outbox.DefaultConfig(), queues...); err != nil {
+						slog.Error("outbox_worker_refused", "operation", "outbox_dispatch", "stage", "configuration", "error_kind", "invalid_configuration")
+					}
+				}()
+			}
+			auth.RunReconciler(ctx)
+		}
+		server.RunMutualTLS("edge", handler, "127.0.0.1:8780", transport, background, checks)
 		return
 	}
 	var auth http.Handler

@@ -1,0 +1,6 @@
+{
+  "evidence": "evidence/P10/contract-runs/20261126T030839.519642Z",
+  "outcome": "passed_metadata_contracts",
+  "errors": []
+}
+python3 scripts/implementation/probe_$p.py  111.84s user 23.86s system 296% cpu 45.703 total

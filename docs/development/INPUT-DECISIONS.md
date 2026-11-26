@@ -1,5 +1,22 @@
 # Existing Maps input and decision records
 
+## Outbox worker and live projections — 26 November 2026
+
+Overlays, area/metadata publication and export job results are read live under
+the current authority transaction (`internal/areas/overlay.go`,
+`internal/areas/publication.go`, `internal/delivery/jobs.go`); no outbox had a
+consumer. The user chose to build the worker the architecture contract requires
+(`internal/outbox`, run in every edge process): at-least-once delivery, bounded
+jittered backoff, a visible dead-letter state, and a per-resource
+delivered-invalidation watermark that a duplicate or older event cannot move.
+P08-T041 and XC-T002 are assessed against that live-read design. Each passes
+only where its original wording fits that design; otherwise it stays open with
+the reason recorded. See
+[the batch decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md).
+
+The same day the user declined to adopt an RPO/RTO for now, so P15-T031 and
+XC-T020 stay open waiting on that decision.
+
 ## Compressed request bodies — 25 November 2026
 
 The user decided that Maps public ingress keeps refusing compressed request

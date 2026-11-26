@@ -1,0 +1,30 @@
+[ERROR] Tests run: 28, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 19.56 s <<< FAILURE! -- in com.fooddelivery.apigateway.filter.MapsGatewayFilterTest
+[ERROR] com.fooddelivery.apigateway.filter.MapsGatewayFilterTest.edgeRequestsCarryOnlyTheKeyedClientPseudonymAndOtherBackendsNone -- Time elapsed: 0.209 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.fooddelivery.apigateway.filter.MapsGatewayFilterTest.lambda$edgeRequestsCarryOnlyTheKeyedClientPseudonymAndOtherBackendsNone$31(MapsGatewayFilterTest.java:281)
+	at com.fooddelivery.apigateway.filter.MapsGatewayFilter.filter(MapsGatewayFilter.java:214)
+	at com.fooddelivery.apigateway.filter.MapsGatewayFilterTest.edgeRequestsCarryOnlyTheKeyedClientPseudonymAndOtherBackendsNone(MapsGatewayFilterTest.java:280)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] Failures: 
+[ERROR]   MapsGatewayFilterTest.edgeRequestsCarryOnlyTheKeyedClientPseudonymAndOtherBackendsNone:280->lambda$edgeRequestsCarryOnlyTheKeyedClientPseudonymAndOtherBackendsNone$31:281 expected: <1> but was: <0>
+[ERROR] Tests run: 43, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project api-gateway: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/parthureddy/Documents/MapsDependenciesClones.nosync/ApiGateway-body-overflow/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

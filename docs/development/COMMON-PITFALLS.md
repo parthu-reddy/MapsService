@@ -4647,3 +4647,21 @@ Prevention rules:
   differ between identical calls, and name each one (cursor, read instant, request id).
 - A blanked cursor can hide paged data. Follow every cursor and compare the items on each page.
 - A comparison oracle needs a planted defect that turns it red (here a stray read grant), seen after the blanking.
+
+## CP-066: A killed mutation must fail on the assertion it targets
+
+**Nine-resilience shared heavy admission, 26 November 2026** ([handoff](../../execution/maps-priority/nine-resilience/HANDOFF.md)):
+the `heavy-budget-unbounded` mutation replaced `used<$2` with `used>=0` and was reported "killed". The kill came from
+the wrong place. Dropping `$2` made PostgreSQL refuse to infer the parameter's type, so every call errored. The race
+test counted an errored call as admitted (`retry` is 0 on error), which hid that weakness too. Separately, a
+JavaAdapter nesting marker based on "request state present" broke two identity contract tests: their `peerRequest`
+fixture seeds an empty request state.
+
+Prevention rules:
+
+- Read the first failing assertion of every killed mutation. Errors, compilation failures and setup failures are not
+  kills. A mutation must leave the code valid, so keep every bound parameter in SQL mutants (for example
+  `used<$2+1000`).
+- In concurrency tests, `return` after recording an error, so a failed call is never counted as a success.
+- Mark a composition boundary with a context key that only that wrapper sets. Never infer it from state that fixtures
+  or other layers also create.

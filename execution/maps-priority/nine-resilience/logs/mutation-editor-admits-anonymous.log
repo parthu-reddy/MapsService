@@ -1,0 +1,7 @@
+{"time":"2026-11-26T12:04:28.106481+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"heavy_admission","stage":"principal_resolve","error_kind":"deadline_exceeded","sqlstate":"","context_state":"deadline_exceeded","request_id":"2b18faf5d1316480c270c24020989ab8","trace_id":"2b18faf5d1316480c270c24020989ab8","duration_seconds":0.041243041}
+--- FAIL: TestEditorFamilyRequiresVerifiedActorAndSharesScopedBudget (0.00s)
+    admission_test.go:369: anonymous editor operation admitted calculate 204
+{"time":"2026-11-26T12:04:28.110138+05:30","level":"ERROR","msg":"dependency_failed","event":"dependency_failure","service":"native","operation":"heavy_admission","stage":"principal_resolve","error_kind":"dependency_error","sqlstate":"","context_state":"active","request_id":"7c282837fe9c61002adbb079147c2eda","trace_id":"7c282837fe9c61002adbb079147c2eda","duration_seconds":0.000004083}
+FAIL
+FAIL	mapsservice.local/maps/internal/mapadmission	0.491s
+FAIL

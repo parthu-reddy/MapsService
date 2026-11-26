@@ -125,6 +125,32 @@ var otherMountedRoutes = map[string]string{
 	"/api/v1/machine/resource-jobs/": "HandlerWithResources caller-supplied adapter; production passes nil",
 }
 
+// Heavy route operations proxied by edge.HandlerWithHeavyAdmission. Limits are
+// ApiGateway MapsGatewayFilter's per-operation envelope (route-calculate and
+// route-directions 4096; analysis-* 1048576); editor routes need a verified actor.
+var heavyRouteOracle = []struct {
+	pattern string
+	limit   int64
+	editor  bool
+}{
+	{"POST /api/v1/routes/calculate", 4096, false},
+	{"POST /api/v1/routes/directions", 4096, false},
+	{"POST /api/v1/routes/matrix", 1048576, false},
+	{"POST /api/v1/routes/match", 1048576, false},
+	{"POST /api/v1/routes/isochrones", 1048576, false},
+	{"POST /api/v1/routes/optimise", 1048576, false},
+	{"POST /api/v1/routes/elevation", 1048576, false},
+	{"POST /api/v1/editor-routes/calculate", 4096, true},
+	{"POST /api/v1/editor-routes/directions", 4096, true},
+	{"POST /api/v1/editor-routes/matrix", 1048576, true},
+	{"POST /api/v1/editor-routes/match", 1048576, true},
+	{"POST /api/v1/editor-routes/isochrones", 1048576, true},
+	{"POST /api/v1/editor-routes/optimise", 1048576, true},
+	{"POST /api/v1/editor-routes/elevation", 1048576, true},
+}
+
+var heavyReadOracle = []string{"GET /api/v1/routes/capabilities", "GET /api/v1/routes/analyses/capabilities"}
+
 const anID = "11111111-1111-4111-8111-111111111111"
 
 func concrete(pattern string) (method, path string) {
@@ -310,6 +336,12 @@ func TestEdgeRouteTablesCoverEveryMountedRoute(t *testing.T) {
 		classified[r] = true
 	}
 	for r := range otherMountedRoutes {
+		classified[r] = true
+	}
+	for _, r := range heavyRouteOracle {
+		classified[r.pattern] = true
+	}
+	for _, r := range heavyReadOracle {
 		classified[r] = true
 	}
 	var missing, stale []string
