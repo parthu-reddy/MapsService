@@ -27,6 +27,7 @@ and production activation remain separate decisions.
 - Observed, not changed: reactor-netty pools connections to the first resolved edge address, so a second replica
   carries traffic only after the first one refuses connections. It works as failover, not as load balancing.
 
+The deploy configuration records the required gateway commit in `deploy/java-integration.json`; the deploy foundation test reads `application-maps.yml` at that commit.
 Tested with IdentityService `60793156e9688972ea5815dd346cda313b8f36d0`, ApiGateway `338ab26` (153/153 `mvn -o test`)
 and Deployment `b066ead809f7b0246b40f99654c56099142a5d13`, with clean trees, on the owned two-edge stack of the
 [nine-resilience batch](../../execution/maps-priority/nine-resilience/).

@@ -1,0 +1,196 @@
+..................................................{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: evidence/X/obs.json"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T222152.284410Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "529a17980a7ccdb122aaba43cef97f84a35c5d8f"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "0108feef6733aad500a611b61f7383bdd9bf68ab"
+        }
+      ],
+      "sha256": "de0ba6367ce77a6b70cc9c13ae2e4b5d04b0c53a7ca7b71c36e4df6f15a4ebd9"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/M/manifest.json",
+      "previous": "evidence/M/manifest.20261126T222152.919283Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/c.go",
+          "snapshot": "evidence/M/inputs/src/c.go.snapshot",
+          "commit": "3c1eff7bc41d222663936ee64ea918ec4ee181e7"
+        }
+      ],
+      "sha256": "1a3d1de1d340e08ee0248506f0cf3f40bce22263e94c0dcb8b00981ff15201e3"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: src/a.go"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T222153.304257Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "331c401a184bc2310039469238c80aa4a43d1a20"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "eab34cce23440dc80861e63745250a1b3873895a"
+        }
+      ],
+      "sha256": "74aab8cc1385074f05312a876ffd8e129509d8acf292cae2f2700b01f3ac7167"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261126T222153.635036Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "commit": "331c401a184bc2310039469238c80aa4a43d1a20"
+        },
+        {
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "commit": "eab34cce23440dc80861e63745250a1b3873895a"
+        }
+      ],
+      "sha256": "74aab8cc1385074f05312a876ffd8e129509d8acf292cae2f2700b01f3ac7167"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [
+    "evidence/X/manifest.json"
+  ],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/S/A.json",
+      "previous": "evidence/S/A.20261126T222153.997086Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/S/A.inputs/src/a.go.snapshot",
+          "commit": "331c401a184bc2310039469238c80aa4a43d1a20"
+        }
+      ],
+      "sha256": "e4e674f0dd0afa266fc3d45bef1e64531dd1405cee4257f7ed203560debd3e3d"
+    },
+    {
+      "receipt": "evidence/S/B.json",
+      "previous": "evidence/S/B.20261126T222153.997086Z.previous.json",
+      "rebound": [
+        {
+          "path": "src/a.go",
+          "snapshot": "evidence/S/B.inputs/src/a.go.snapshot",
+          "commit": "eab34cce23440dc80861e63745250a1b3873895a"
+        }
+      ],
+      "sha256": "84dfb076595cbedcd915c852bc558b50796eb825b89e186d3b7cde14a679517e"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+[03:51:55] building the web app
+[03:51:55] building the web app
+............F..F.................
+======================================================================
+FAIL: test_secrets_reach_the_paths_the_services_read (test_production_deploy.ComposeTest.test_secrets_reach_the_paths_the_services_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_production_deploy.py", line 114, in test_secrets_reach_the_paths_the_services_read
+    self.assertEqual(configured, set(placed('edge')), 'Default edge configuration lost an installed dependency')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'security-journal-key' : Default edge configuration lost an installed dependency
+
+======================================================================
+FAIL: test_the_gateway_supplies_every_setting_its_profile_requires (test_production_deploy.ComposeTest.test_the_gateway_supplies_every_setting_its_profile_requires)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_production_deploy.py", line 99, in test_the_gateway_supplies_every_setting_its_profile_requires
+    self.assertEqual(required-set(gateway), set())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'MAPS_ROUTING_URI'
+
+----------------------------------------------------------------------
+Ran 83 tests in 5.794s
+
+FAILED (failures=2)
+exit 1

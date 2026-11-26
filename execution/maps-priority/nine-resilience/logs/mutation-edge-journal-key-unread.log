@@ -1,0 +1,15 @@
+.......F............
+======================================================================
+FAIL: test_secrets_reach_the_paths_the_services_read (test_production_deploy.ComposeTest.test_secrets_reach_the_paths_the_services_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_production_deploy.py", line 123, in test_secrets_reach_the_paths_the_services_read
+    self.assertEqual(configured, set(placed('edge')), 'Default edge configuration lost an installed dependency')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'security-journal-key' : Default edge configuration lost an installed dependency
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.861s
+
+FAILED (failures=1)

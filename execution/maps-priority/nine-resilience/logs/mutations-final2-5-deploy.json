@@ -1,0 +1,20 @@
+[
+  {
+    "mutation": "compose-drops-gateway-setting",
+    "file": "deploy/compose.production.json",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-compose-drops-gateway-setting.log",
+    "restored_sha256": "a662bc921da42a95ccfa8931a4ceec376272a09593e2f60535bdfdf923f9270c"
+  },
+  {
+    "mutation": "edge-journal-key-unread",
+    "file": "deploy/compose.production.json",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-edge-journal-key-unread.log",
+    "restored_sha256": "a662bc921da42a95ccfa8931a4ceec376272a09593e2f60535bdfdf923f9270c"
+  }
+]

@@ -105,6 +105,7 @@ from prevention that still depends on following the instructions.
 | [CP-072](#cp-072-a-replay-must-not-record-itself-again) | Security journal | Replaying a journaled revoke appended it again, so every reconciliation grew the journal. |
 | [CP-073](#cp-073-read-the-real-shape-before-writing-a-drill-oracle) | Acceptance oracles | Drill oracles counted an expected 404 and busy 429s as failures and asserted a guessed binding field and state. |
 | [CP-074](#cp-074-search-a-files-full-history-merges-included) | Receipt rebinding | Recorded bytes written by merge commits looked "never committed" because `git log --raw` hides merge diffs. |
+| [CP-075](#cp-075-check-a-cross-repository-contract-at-the-pinned-commit) | Deploy contracts | A gateway-settings test read the sibling checkout's `main`, not the gateway the deploy requires; the pre-change check skipped it. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4796,3 +4797,22 @@ Prevention rules:
   reporting bytes as never committed, cross-check with an independent index (every ref and the kept snapshots).
 - Name per-receipt side files after the receipt's own file stem, never after a fixed name. Test two receipts in one
   folder.
+
+## CP-075: Check a cross-repository contract at the pinned commit
+
+**Nine-resilience foundation regression, 27 November 2026**
+(`execution/maps-priority/nine-resilience/logs/foundation-final2-2-deploy-contract-regressions.log`): after the batch,
+two deploy tests failed. The batch had placed `security-journal-key` for the edge, which reads it through its compose
+environment, but the test counted only files named in the local stack's `write_config`. The gateway test compared the
+compose settings with `Food Delivery.nosync/ApiGateway` at `main`, which still needs `MAPS_ROUTING_URI`. The integration
+gateway this deploy requires (338ab26) removed it. To check whether the failures predated the batch, the suite was run
+in a worktree under the scratchpad. There the gateway test skipped (no sibling checkout), and that skip was nearly
+read as a pass. The required gateway commit is now recorded in `deploy/java-integration.json`, and the test reads
+the profile at that commit. The edge's environment counts as configuration. The mutations `compose-drops-gateway-setting`
+and `edge-journal-key-unread` fail the two tests on their assertions.
+
+Prevention rules:
+
+- Pin the other repository's commit that a contract test checks against, and read the file at that commit, never a
+  working tree's current branch.
+- When comparing before and after, compare test-by-test outcomes (ran, skipped, passed). A skip is not evidence.

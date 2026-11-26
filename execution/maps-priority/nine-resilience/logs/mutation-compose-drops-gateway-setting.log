@@ -1,0 +1,24 @@
+..........F..E......
+======================================================================
+ERROR: test_the_session_hop_is_tls_and_every_plain_hop_is_a_service_on_the_app_network (test_production_deploy.ComposeTest.test_the_session_hop_is_tls_and_every_plain_hop_is_a_service_on_the_app_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_production_deploy.py", line 68, in test_the_session_hop_is_tls_and_every_plain_hop_is_a_service_on_the_app_network
+    match = re.fullmatch(r'http://([a-z-]+):(\d+)', gateway[key])
+                                                    ~~~~~~~^^^^^
+KeyError: 'MAPS_POSTAL_URI'
+
+======================================================================
+FAIL: test_the_gateway_supplies_every_setting_its_profile_requires (test_production_deploy.ComposeTest.test_the_gateway_supplies_every_setting_its_profile_requires)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_production_deploy.py", line 106, in test_the_gateway_supplies_every_setting_its_profile_requires
+    self.assertEqual(required-set(gateway), set())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'MAPS_POSTAL_URI'
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.084s
+
+FAILED (failures=1, errors=1)

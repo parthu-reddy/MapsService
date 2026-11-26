@@ -3,6 +3,7 @@ import ast
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,7 +94,13 @@ class ComposeTest(unittest.TestCase):
         workspace = next((p for p in [*ROOT.parents, ROOT.parent/'Food Delivery.nosync'] if (p/'ApiGateway').is_dir()), None)
         if workspace is None:
             self.skipTest('ApiGateway is not checked out beside this repository')
-        profile = (workspace/'ApiGateway/src/main/resources/application-maps.yml').read_text()
+        # Read the profile at the commit this deploy is written against, not whatever the checkout holds.
+        pin = json.loads((ROOT/'deploy/java-integration.json').read_text())['ApiGateway']
+        shown = subprocess.run(['git', '-C', str(workspace/'ApiGateway'), 'show', f'{pin}:src/main/resources/application-maps.yml'],
+                               capture_output=True, text=True)
+        if shown.returncode != 0:
+            self.skipTest(f'ApiGateway checkout does not contain the pinned commit {pin[:7]}')
+        profile = shown.stdout
         required = set(re.findall(r'\$\{([A-Z_]+)\}', profile))
         self.assertTrue(required)
         self.assertEqual(required-set(gateway), set())
@@ -111,6 +118,8 @@ class ComposeTest(unittest.TestCase):
         stack = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
         config = next(node for node in ast.parse(stack).body if isinstance(node, ast.FunctionDef) and node.name=='write_config')
         configured = set(re.findall(r'/run/maps/([a-z0-9./-]+)', ast.get_source_segment(stack,config)))|{'java-adapter.json'}
+        # ...and every file the edge's own environment names (the security journal key).
+        configured |= {m for value in services['edge']['environment'].values() for m in re.findall(r'^/run/maps/([a-z0-9./-]+)$', value)}
         self.assertEqual(configured, set(placed('edge')), 'Default edge configuration lost an installed dependency')
         installed = {name for line in re.findall(r'place \d+ /edge (.*)', secrets.replace('\\\n',' ')) for name in line.split()}
         references = set(re.findall(r'/run/maps/([a-z0-9./-]+)', stack))

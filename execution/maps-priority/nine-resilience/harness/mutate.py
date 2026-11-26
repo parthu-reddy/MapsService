@@ -221,6 +221,19 @@ MUTATIONS = {
         "    if True:\n        return manifest_path.parent / 'inputs'",
         ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
     ),
+    # The deploy contract: the gateway profile at the pinned commit, and every installed edge secret read.
+    "compose-drops-gateway-setting": (
+        "deploy/compose.production.json",
+        '        "MAPS_POSTAL_URI": "http://spatial:8781",\n',
+        "",
+        ["python3", "-m", "unittest", "discover", "-s", "tests/foundation", "-p", "test_production_deploy.py"],
+    ),
+    "edge-journal-key-unread": (
+        "deploy/compose.production.json",
+        '        "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",\n',
+        "",
+        ["python3", "-m", "unittest", "discover", "-s", "tests/foundation", "-p", "test_production_deploy.py"],
+    ),
     "bind-skips-audit": (
         "scripts/testing/bind_receipt_inputs.py",
         "        if errors:\n            raise BindError",
