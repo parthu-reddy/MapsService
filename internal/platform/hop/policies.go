@@ -12,9 +12,12 @@ import (
 // pool) with no in-request retry, because a retried transaction could repeat an
 // ambiguous commit; clients retry writes with their Idempotency-Key.
 var (
-	// RoutingEngine is edge -> routing service (route and analysis proxy).
+	// RoutingEngine is edge -> routing service (route and analysis proxy). The
+	// 250 ms reserve ends an unanswered attempt before the edge's operation
+	// deadline and the gateway's equal response timeout, so a silent partition
+	// counts toward the breaker instead of ending as the caller's cancellation.
 	RoutingEngine = Policy{Name: "routing_engine", Attempts: 2, RetryMin: 25 * time.Millisecond, RetryMax: 75 * time.Millisecond,
-		FailureThreshold: 5, OpenMin: time.Second, OpenMax: 2 * time.Second}
+		FailureThreshold: 5, OpenMin: time.Second, OpenMax: 2 * time.Second, Reserve: 250 * time.Millisecond}
 	// JavaIdentity is edge -> Java IdentityService (session/validate/refresh). No
 	// retry: every call is bounded by the 2 s client deadline and the browser or
 	// gateway decides whether to try again.

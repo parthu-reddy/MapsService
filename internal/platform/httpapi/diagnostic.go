@@ -116,6 +116,8 @@ func DependencyFailure(ctx context.Context, stage DiagnosticStage, started time.
 		case "42501", "42P01", "42883":
 			sqlstate = pg.Code
 		}
+	case errors.Is(err, hop.ErrDeadline):
+		kind = "upstream_deadline" // checked first: it wraps the attempt's cancellation
 	case errors.Is(err, context.DeadlineExceeded):
 		kind = "deadline_exceeded"
 	case errors.Is(err, context.Canceled):

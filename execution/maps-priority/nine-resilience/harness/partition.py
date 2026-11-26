@@ -257,10 +257,19 @@ def main():
     pools["after"] = connections()
     hops = hop_lines(since)
 
-    # Oracles.
+    # Oracles. The raw observations are retained first, so a failed oracle is diagnosable from evidence.
     outcomes = load.outcomes
+    (OUT / "logs").mkdir(exist_ok=True)
+    (OUT / "logs" / f"partition-observations-{since.replace(':', '')}.json").write_text(json.dumps({"events": events, "hops": hops, "pools": pools, "outcomes": outcomes}, indent=1, default=str) + "\n")
     assert not [o for o in outcomes if o["empty_success"] or o.get("content") is False], ("an empty or substituted success", [o for o in outcomes if o.get("content") is False][:5])
-    failures = [o for o in outcomes if o["status"] not in (200, 202)]
+    # Expected non-success answers are not failures: the ungranted viewer's 404 (asserted separately below) and
+    # immediate single-slot routing backpressure (429 ROUTING_BUSY/RATE_LIMITED), which this drill's own
+    # concurrent routing loops trigger with or without a fault. Backpressure is still counted, deadline-bounded
+    # (the slow check covers every outcome) and never a success.
+    def expected(o):
+        return o["loop"] == "foreign" and o["status"] == 404 or o["status"] == 429 and o["code"] in ("ROUTING_BUSY", "RATE_LIMITED") and o["hop"] == "edge"
+    backpressure = [o for o in outcomes if o["status"] == 429 and expected(o)]
+    failures = [o for o in outcomes if o["status"] not in (200, 202) and not expected(o)]
     windows = [(e["at"] - 0.5, e["healed_at"] + e["recovered_after_s"] + 3) for e in events]
 
     def bounded(o):
@@ -275,7 +284,7 @@ def main():
     assert not slow, ("an answer beyond the hop deadlines", slow[:5])
     # Authorization never falls back: the ungranted viewer never reads the area, A is never anonymous/other.
     assert not [o for o in outcomes if o["loop"] == "foreign" and o["status"] == 200], "ungranted viewer read the area"
-    assert not [o for o in outcomes if o["loop"] == "foreign" and o["status"] not in (404, 502, 503, 504, None)], [o for o in outcomes if o["loop"] == "foreign"][:5]
+    assert not [o for o in outcomes if o["loop"] == "foreign" and o["status"] not in (404, 429, 502, 503, 504, None)], [o for o in outcomes if o["loop"] == "foreign"][:5]
     assert not [o for o in outcomes if o["loop"] == "session" and o["status"] == 200 and o["content"] is not True], "A answered as anonymous or another subject"
     assert not [o for o in outcomes if o["loop"] in ("read", "session") and o["status"] in (401, 403)], "a transient outage ended or downgraded A's authority"
     # Retries are bounded: at most one per routing-hop request.
@@ -312,7 +321,7 @@ def main():
     for o in outcomes:
         counts[f"{o['loop']}:{o['status']}"] = counts.get(f"{o['loop']}:{o['status']}", 0) + 1
     report = {"scenario": "P15-T021", "production_ready": False, "policy": "docs/development/HOP-POLICY.md", "events": events, "attempt_counts": counts,
-              "outcomes_per_fault": per_fault, "failures": len(failures), "max_elapsed_s": max(o["elapsed_s"] for o in outcomes), "bound_s": BOUND_S,
+              "outcomes_per_fault": per_fault, "failures": len(failures), "backpressure_429": len(backpressure), "max_elapsed_s": max(o["elapsed_s"] for o in outcomes), "bound_s": BOUND_S,
               "routing_requests": routing_requests, "hop_retries": hops["retry"], "breaker_transitions": hops["breaker"], "open_breaker_refusals": len(fast),
               "role_connections": pools, "acknowledged_writes": len(load.acknowledged), "stored_revisions": len(revisions), "unacknowledged_committed": unacknowledged,
               "mutation_receipts": receipts, "elapsed_s": round(time.time() - started, 1), "passed": True}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 331, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 279, in main
+    assert all(bounded(o) for o in failures), ("an unbounded or unattributed failure", [o for o in failures if not bounded(o)][:5])
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('an unbounded or unattributed failure', [{'loop': 'read', 'status': 429, 'hop': 'edge', 'code': 'AREA_BUSY', 'retry_after': '1', 't': 28.02, 'elapsed_s': 0.017, 'empty_success': False}, {'loop': 'read', 'status': 429, 'hop': 'edge', 'code': 'AREA_BUSY', 'retry_after': '1', 't': 28.44, 'elapsed_s': 0.021, 'empty_success': False}, {'loop': 'foreign', 'status': 429, 'hop': 'edge', 'code': 'AREA_BUSY', 'retry_after': '1', 't': 28.67, 'elapsed_s': 0.016, 'empty_success': False}, {'loop': 'read', 'status': 429, 'hop': 'edge', 'code': 'AREA_BUSY', 'retry_after': '1', 't': 28.87, 'elapsed_s': 0.012, 'empty_success': False}, {'loop': 'read', 'status': 429, 'hop': 'edge', 'code': 'AREA_BUSY', 'retry_after': '1', 't': 30.15, 'elapsed_s': 0.027, 'empty_success': False}])

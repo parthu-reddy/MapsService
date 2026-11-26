@@ -12,11 +12,20 @@
 // Only transport failures count (no connection, a timeout, a reset). An HTTP
 // answer of any status is the upstream speaking, never a breaker failure: a
 // 503 ROUTING_BUSY is backpressure that the client sees as such.
+//
+// With a Reserve, every attempt ends that long before the caller's deadline.
+// A silently partitioned upstream holding pooled connections answers nothing;
+// without the reserve each call would end with the caller's own cancellation,
+// which is neutral, so the breaker would never open while every request waited
+// out its whole deadline. An attempt cut off by the reserve fails with
+// ErrDeadline and counts.
 package hop
 
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"math/rand/v2"
 	"net"
 	"net/http"
@@ -27,6 +36,10 @@ import (
 // ErrOpen is returned without calling the upstream while the breaker is open.
 var ErrOpen = errors.New("hop circuit open")
 
+// ErrDeadline is returned when the upstream did not answer before the attempt
+// deadline (Policy.Reserve before the caller's). It is a breaker failure.
+var ErrDeadline = errors.New("hop attempt deadline exceeded")
+
 // ErrPolicy is returned by New for an unbounded or inconsistent policy.
 var ErrPolicy = errors.New("invalid hop policy")
 
@@ -36,11 +49,15 @@ type Policy struct {
 	RetryMin, RetryMax time.Duration // jittered pause before the retry
 	FailureThreshold   int           // consecutive transport failures that open the breaker
 	OpenMin, OpenMax   time.Duration // jittered open interval before one probe
+	// Reserve ends each attempt this long before the caller's deadline; 0 leaves
+	// the attempt on the caller's own deadline.
+	Reserve time.Duration
 }
 
 func (p Policy) valid() bool {
 	return p.Name != "" && (p.Attempts == 1 || p.Attempts == 2) && p.RetryMin >= 0 && p.RetryMax >= p.RetryMin && p.RetryMax <= time.Second &&
-		p.FailureThreshold >= 1 && p.FailureThreshold <= 100 && p.OpenMin > 0 && p.OpenMax >= p.OpenMin && p.OpenMax <= time.Minute
+		p.FailureThreshold >= 1 && p.FailureThreshold <= 100 && p.OpenMin > 0 && p.OpenMax >= p.OpenMin && p.OpenMax <= time.Minute &&
+		p.Reserve >= 0 && p.Reserve <= time.Second
 }
 
 // State is the breaker's observable state, for telemetry and tests.
@@ -208,17 +225,76 @@ func replayable(r *http.Request) bool {
 	return r.Body == nil || r.Body == http.NoBody || r.GetBody != nil
 }
 
+// attempt derives the attempt's context: the caller's, ending Reserve before
+// the caller's deadline. The deadline is re-read every check interval because a
+// moving deadline (httpapi.MovingDeadline) is brought forward when an upload
+// ends. release stops the watch; call it when the response body is closed.
+func (t *Transport) attempt(r *http.Request) (*http.Request, context.Context, func()) {
+	if t.policy.Reserve <= 0 {
+		return r, r.Context(), func() {}
+	}
+	parent := r.Context()
+	ctx, cancel := context.WithCancelCause(parent)
+	var mu sync.Mutex
+	var timer *time.Timer
+	stopped := false
+	var check func()
+	check = func() {
+		mu.Lock()
+		defer mu.Unlock()
+		if stopped {
+			return
+		}
+		wait := checkInterval
+		if d, ok := parent.Deadline(); ok {
+			left := time.Until(d) - t.policy.Reserve
+			if left <= 0 {
+				cancel(ErrDeadline)
+				return
+			}
+			wait = min(wait, left)
+		}
+		timer = time.AfterFunc(wait, check)
+	}
+	check()
+	return r.WithContext(ctx), ctx, func() {
+		mu.Lock()
+		stopped = true
+		if timer != nil {
+			timer.Stop()
+		}
+		mu.Unlock()
+		cancel(nil)
+	}
+}
+
+const checkInterval = 250 * time.Millisecond
+
+type releasing struct {
+	io.ReadCloser
+	once    sync.Once
+	release func()
+}
+
+func (b *releasing) Close() error {
+	err := b.ReadCloser.Close()
+	b.once.Do(b.release)
+	return err
+}
+
 func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	done, err := t.breaker.Allow()
 	if err != nil {
 		return nil, err
 	}
-	res, err := t.Base.RoundTrip(r)
-	if err != nil && t.policy.Attempts > 1 && NeverSent(err) && replayable(r) && r.Context().Err() == nil {
-		if pause := t.sleep(r.Context(), t.breaker.jitter(t.policy.RetryMin, t.policy.RetryMax)); pause == nil {
-			retry := r.Clone(r.Context())
+	out, ctx, release := t.attempt(r)
+	res, err := t.Base.RoundTrip(out)
+	if err != nil && t.policy.Attempts > 1 && NeverSent(err) && replayable(r) && ctx.Err() == nil {
+		if pause := t.sleep(ctx, t.breaker.jitter(t.policy.RetryMin, t.policy.RetryMax)); pause == nil {
+			retry := out.Clone(ctx)
 			if r.GetBody != nil {
 				if retry.Body, err = r.GetBody(); err != nil {
+					release()
 					done(Failed)
 					return nil, err
 				}
@@ -229,6 +305,9 @@ func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 			res, err = t.Base.RoundTrip(retry)
 		}
 	}
+	if err != nil && errors.Is(context.Cause(ctx), ErrDeadline) && r.Context().Err() == nil {
+		err = fmt.Errorf("%w: %w", ErrDeadline, err)
+	}
 	switch {
 	case err == nil:
 		done(Succeeded)
@@ -237,5 +316,13 @@ func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	default:
 		done(Failed)
 	}
-	return res, err
+	if err != nil {
+		release()
+		return nil, err
+	}
+	if res.Body == nil {
+		res.Body = http.NoBody
+	}
+	res.Body = &releasing{ReadCloser: res.Body, release: release}
+	return res, nil
 }

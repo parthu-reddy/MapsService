@@ -91,6 +91,8 @@ func TestPolicyRefusesUnboundedValues(t *testing.T) {
 		{Name: "x", Attempts: 1, FailureThreshold: 0, OpenMin: time.Second, OpenMax: time.Second},
 		{Name: "x", Attempts: 1, FailureThreshold: 1, OpenMin: 2 * time.Second, OpenMax: time.Second},
 		{Name: "x", Attempts: 1, FailureThreshold: 1, OpenMin: time.Second, OpenMax: 2 * time.Minute},
+		{Name: "x", Attempts: 1, FailureThreshold: 1, OpenMin: time.Second, OpenMax: time.Second, Reserve: -time.Millisecond},
+		{Name: "x", Attempts: 1, FailureThreshold: 1, OpenMin: time.Second, OpenMax: time.Second, Reserve: 2 * time.Second},
 	} {
 		if _, err := New(http.DefaultTransport, p, Options{}); !errors.Is(err, ErrPolicy) {
 			t.Fatalf("accepted %+v", p)
@@ -260,4 +262,66 @@ func statesText(s []State) []string {
 		out = append(out, string(v))
 	}
 	return out
+}
+
+// hang answers only when its context ends, like a pooled connection to a
+// silently partitioned peer.
+type hang struct{}
+
+func (hang) RoundTrip(r *http.Request) (*http.Response, error) {
+	<-r.Context().Done()
+	return nil, r.Context().Err()
+}
+
+// moving is a caller context whose deadline is brought forward, as
+// httpapi.MovingDeadline does when an upload ends.
+type moving struct {
+	context.Context
+	mu sync.Mutex
+	at time.Time
+}
+
+func (m *moving) Deadline() (time.Time, bool) { m.mu.Lock(); defer m.mu.Unlock(); return m.at, true }
+
+func TestReserveTurnsASilentUpstreamIntoACountedFailure(t *testing.T) {
+	p := policy()
+	p.FailureThreshold, p.Reserve = 1, 100*time.Millisecond
+	c := &clock{t: time.Unix(0, 0)}
+	var pauses []time.Duration
+	tr := transport(t, hang{}, p, c, &pauses, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
+	defer cancel()
+	r, _ := http.NewRequestWithContext(ctx, "GET", "http://upstream/x", nil)
+	started := time.Now()
+	_, err := tr.RoundTrip(r)
+	if !errors.Is(err, ErrDeadline) || ctx.Err() != nil || time.Since(started) > 350*time.Millisecond {
+		t.Fatal("the attempt did not end before the caller's deadline", err, time.Since(started))
+	}
+	if tr.Breaker().State() != Open || len(pauses) != 0 {
+		t.Fatal("an unanswered attempt was not a counted, unretried failure", tr.Breaker().State(), pauses)
+	}
+
+	// A deadline brought forward after the call started still bounds it.
+	tr = transport(t, hang{}, p, c, &pauses, nil)
+	m := &moving{Context: context.Background(), at: time.Now().Add(time.Hour)}
+	r, _ = http.NewRequestWithContext(m, "GET", "http://upstream/x", nil)
+	go func() {
+		time.Sleep(100 * time.Millisecond)
+		m.mu.Lock()
+		m.at = time.Now().Add(200 * time.Millisecond)
+		m.mu.Unlock()
+	}()
+	started = time.Now()
+	if _, err = tr.RoundTrip(r); !errors.Is(err, ErrDeadline) || time.Since(started) > 700*time.Millisecond {
+		t.Fatal("a moved deadline was not followed", err, time.Since(started))
+	}
+
+	// The caller's own cancellation stays neutral.
+	tr = transport(t, hang{}, p, c, &pauses, nil)
+	ctx, cancel = context.WithCancel(context.Background())
+	r, _ = http.NewRequestWithContext(ctx, "GET", "http://upstream/x", nil)
+	time.AfterFunc(50*time.Millisecond, cancel)
+	if _, err = tr.RoundTrip(r); errors.Is(err, ErrDeadline) || tr.Breaker().State() != Closed {
+		t.Fatal("a caller cancellation counted against the upstream", err, tr.Breaker().State())
+	}
 }

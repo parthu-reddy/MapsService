@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 324, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/partition.py", line 272, in main
+    assert all(bounded(o) for o in failures), ("an unbounded or unattributed failure", [o for o in failures if not bounded(o)][:5])
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('an unbounded or unattributed failure', [{'loop': 'directions', 'status': 429, 'hop': 'edge', 'code': 'ROUTING_BUSY', 'retry_after': None, 't': 0.0, 'elapsed_s': 0.036, 'empty_success': False}, {'loop': 'foreign', 'status': 404, 'hop': 'edge', 'code': 'NOT_FOUND', 'retry_after': None, 't': 0.0, 'elapsed_s': 0.284, 'empty_success': False}, {'loop': 'foreign', 'status': 404, 'hop': 'edge', 'code': 'NOT_FOUND', 'retry_after': None, 't': 1.29, 'elapsed_s': 0.03, 'empty_success': False}, {'loop': 'capabilities', 'status': 429, 'hop': 'edge', 'code': 'ROUTING_BUSY', 'retry_after': None, 't': 1.74, 'elapsed_s': 0.013, 'empty_success': False}, {'loop': 'foreign', 'status': 404, 'hop': 'edge', 'code': 'NOT_FOUND', 'retry_after': None, 't': 2.33, 'elapsed_s': 0.07, 'empty_success': False}])

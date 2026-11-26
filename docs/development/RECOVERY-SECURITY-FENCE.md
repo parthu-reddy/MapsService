@@ -132,8 +132,7 @@ documents and terrain stay unfenced.
    the original key and actor. A surviving change replays its stored receipt,
    which must equal the journaled one. A lost change is applied again.
    - Revokes replay through the authority ledger, with a kind guard.
-   - Withdrawals replay through spatial metadata, road metadata or routing
-     controls (`ReplayWithdraw`).
+   - Withdrawals replay through their owning domain's `ReplayWithdraw`.
    - Replays run under `access.Replaying(ctx)`, so they are not journaled
      again on every restart.
 2. **Invalidate** dispatches the outbox until each reconciled resource's
@@ -143,6 +142,15 @@ documents and terrain stay unfenced.
    still the resource's newest, it also requires that the grant is absent or
    the resource is unpublished. In the jobs scope, no completed export of a
    revoked grantee may still match the current epoch.
+
+**Adapter coverage.** The deployed edge mounts exactly two withdraw producers:
+spatial metadata and road metadata. Both have replay adapters. Area
+publication (`internal/areapublication`) and routing-control decisions
+(`routingcontrols.CandidateHandler`) are not mounted in any product binary.
+Their `ReplayWithdraw` entry points exist, but the edge registers no adapter.
+A journaled entry of an unregistered kind keeps its scope fenced
+(`replay_unsupported`), so mounting either one requires registering its adapter
+in `cmd/maps-edge/recovery.go`.
 
 Every failure is logged as `recovery_reconcile_failed`, with its stage,
 scope, elapsed time and a payload-free `error_kind`. Opening a scope logs

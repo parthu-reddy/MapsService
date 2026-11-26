@@ -16,7 +16,10 @@ The rules that apply to every hop:
   Clients retry writes with their `Idempotency-Key`. The server stores the first
   answer and replays it, so a retried write never commits twice.
 - **Breakers count only transport failures.** These are a refused connection, a
-  timeout or a reset. Any HTTP answer is the upstream speaking: `503 ROUTING_BUSY`,
+  timeout or a reset. A routing attempt also ends 250 ms before the caller's
+  deadline (`Policy.Reserve`, re-read every 250 ms because an upload's moving
+  deadline is brought forward). An attempt the upstream never answered fails
+  with `hop.ErrDeadline` and counts. Any HTTP answer is the upstream speaking: `503 ROUTING_BUSY`,
   for example, is backpressure and passes through to the client.
 - **Overload fails fast.** Every hop has a bulkhead. When it is full the request
   is answered at once: a bounded 503, or 429 with `Retry-After`. It never waits in
@@ -42,11 +45,29 @@ The edge logs three structured events:
 - `hop_breaker` on each breaker transition. Its stage is `open`, `half_open` or
   `closed`, and `error_kind` is `circuit_open`, `circuit_probe` or `none`.
 - `hop_retry` for each retry it sends.
+- `upstream_deadline` as the `error_kind` of an attempt cut off by the reserve.
 - `circuit_open` as the `error_kind` of every dependency failure the breaker
   refused. The routing hop reports this through `httpapi.DependencyFailure`, and
   the identity hop through `javaCause`.
 
 No event carries a payload, a credential or a raw upstream error text.
+
+## Why the routing hop has a reserve
+
+The P15-T021 drill found this on 26 November 2026; the first failure is kept in
+`execution/maps-priority/nine-resilience/logs/partition-4-routing-breaker-not-opened.log`.
+
+1. A silent partition (`docker network disconnect`) leaves the edge's pooled
+   keep-alive connections to the routing service open but unanswered.
+2. The gateway's 3 s response timeout raced the edge's equal operation
+   deadline. Each hung call therefore ended as the caller's own cancellation,
+   which the breaker treats as neutral.
+3. Only calls that had to dial a new connection failed and counted. So in one
+   run neither edge's breaker opened, and in the next run only one edge's did,
+   while every hung request waited out its whole deadline.
+
+The reserve makes the hop's own deadline fire first. A caller's own
+cancellation stays neutral.
 
 ## The gateway's 500 ms handshake bound
 
