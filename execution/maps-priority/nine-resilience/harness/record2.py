@@ -139,8 +139,9 @@ def write_receipt(sid, spec, started, finished, final, runtime):
     if spec["stack"]:
         kept.append(final / "runtime.json")
     if spec.get("observations_glob"):
-        kept.extend(sorted(final.glob(spec["observations_glob"])))
-        assert len(kept) > 4, "partition observations missing"
+        observed = sorted(final.glob(spec["observations_glob"]))
+        assert len(observed) == 1, ("partition observations", observed)
+        kept.extend(observed)
     if spec["stack"]:
         scope = (f"Original procedure passed on the owned synthetic Caddy, Java IdentityService {runtime['java_heads']['IdentityService'][:7]}, Java ApiGateway "
                  f"{runtime['java_heads']['ApiGateway'][:7]}, two Go edge replicas, PostGIS and routing/analysis composition built from Maps {runtime['maps_head'][:8]}.")

@@ -125,7 +125,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t012"></a>
 ### P15-T012 — Restore rechecks ACL and graph metadata binding
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R14, R18, R19, R20, R24, U30, U37, U38, U50.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T012/nine-resilience/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P15-W02. **Coverage:** R14, R18, R19, R20, R24, U30, U37, U38, U50.
 
 **Preconditions**
 
@@ -334,7 +334,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t021"></a>
 ### P15-T021 — Network partition deadlines circuit breaker and bounded retries
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R23, R24, U45, U46.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T021/nine-resilience/manifest.json). **Category:** recovery. **Stable milestone:** P15. **Work:** P15-W03. **Coverage:** R23, R24, U45, U46.
 
 **Preconditions**
 
@@ -416,7 +416,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="xc-t002"></a>
 ### XC-T002 — Metadata withdrawal across route search and export
 
-**Status:** planned / not run. **Category:** concurrency. **Stable milestone:** P15. **Work:** P10-W06, P13-W06, P15-W03. **Coverage:** R19, R20, R32, U28, U38.
+**Status:** original acceptance passed on the owned two-edge Java/Go composition. [Evidence](../../../evidence/XC/scenarios/XC-T002/nine-resilience/manifest.json). **Category:** concurrency. **Stable milestone:** P15. **Work:** P10-W06, P13-W06, P15-W03. **Coverage:** R19, R20, R32, U28, U38.
 
 **Preconditions**
 

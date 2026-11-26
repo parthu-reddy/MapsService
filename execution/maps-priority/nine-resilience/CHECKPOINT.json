@@ -2,44 +2,29 @@
   "status": "unfinished",
   "batch_id": "nine-resilience",
   "counts": {
-    "current_passed": 472,
-    "new_passed": 133,
-    "remaining": 35
+    "current_passed": 476,
+    "new_passed": 137,
+    "remaining": 31
   },
-  "original_passes_added": 5,
+  "original_passes_added": 9,
   "closed_targets": [
-    "P14-T019",
-    "P09-T029",
     "P08-T041",
+    "XC-T002",
+    "P09-T029",
+    "P14-T019",
+    "P10-T043",
+    "P12-T030",
     "P15-T015",
-    "P12-T030"
+    "P15-T021",
+    "P15-T012"
   ],
-  "remaining_targets": [
-    {
-      "scenario_id": "XC-T002",
-      "remaining_work": [
-        "Reusing the P08-T041 consumer: publish a metadata record, prime route enrichment/search/export projections, delay outbox delivery, withdraw while reads run across two edge replicas, replay the delayed publication event, and assert no stale event resurrects published data, with persisted state, version context and worker/cache/engine telemetry captured."
-      ]
-    },
-    {
-      "scenario_id": "P10-T043",
-      "remaining_work": [
-        "Build and activate a second routing graph G2 that changes controlled edge IDs/geometry while a compatible G1 control exists; retry controlled routes and assert the compatibility gate recompiles/reviews against G2 or blocks publication, that bare G1 edge IDs are not reused and that required policy is not dropped."
-      ]
-    },
-    {
-      "scenario_id": "P15-T021",
-      "remaining_work": [
-        "Record the per-hop deadline/retry/circuit-breaker policy for edge->PostGIS, edge->routing engine and edge->Java Identity, then partition and delay each link with Docker network controls while reads and idempotent writes run; assert bounded jittered retries, bounded queues/resources, and no successful empty answer, duplicate write or authorisation fallback."
-      ]
-    },
-    {
-      "scenario_id": "P15-T012",
-      "remaining_work": [
-        "Implement the recovery security fence and lost-revocation/withdrawal reconciliation it references, take a backup spanning a grant revocation, a published withdrawal and a graph-binding update, restore a point that predates a lost security update into an isolated owned stack, keep protected serving fenced until reconciled, then run public/editor map/route/history/export checks and inspect release context."
-      ]
-    }
+  "closed_in_final2": [
+    "XC-T002",
+    "P15-T021",
+    "P15-T012",
+    "P10-T043"
   ],
-  "finish": "execution/maps-priority/nine-resilience/finish-1.json",
+  "remaining_targets": [],
+  "finish": "execution/maps-priority/nine-resilience/finish-2.json",
   "production_ready": false
 }

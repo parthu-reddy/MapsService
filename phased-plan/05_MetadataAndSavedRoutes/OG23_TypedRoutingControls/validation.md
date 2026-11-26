@@ -199,7 +199,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p10-t043"></a>
 ### P10-T043 — Graph change invalidates incompatible controls
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R18, R32, R37, U37, U39, U48.
+**Status:** original acceptance passed on the native engine-built two-graph fixture. [Evidence](../../../evidence/P10/scenarios/P10-T043/nine-resilience/manifest.json). **Category:** recovery. **Stable milestone:** P10. **Work:** P10-W07. **Coverage:** R18, R32, R37, U37, U39, U48.
 
 **Preconditions**
 

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "P10-T043",
+  "status": "passed",
+  "scope": "Original procedure passed in the native engine-built two-graph fixture (scripts/graphupgrade/probe.py --native-graphs) at Maps 98e0d721.",
+  "command": [
+    "python3",
+    "scripts/graphupgrade/probe.py",
+    "--native-graphs"
+  ],
+  "started_at_utc": "2026-11-26T19:13:32+00:00",
+  "finished_at_utc": "2026-11-26T19:17:59+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/nine-resilience/harness/final2.py": "29e36b1208f1a09a9c60e1fcf55a38df49b8f31d2c7c35d106e85f7e58382f51",
+    "internal/graphupgrade/engine_controls_native_integration_test.go": "56789e464500120ff03df96383ed6e25ed4b7ae7431ff160ded4e32df5ba4316",
+    "internal/graphupgrade/engine_native_integration_test.go": "d81b4545d40e84585b411f2128af207b41fb4bfdb19e55aba1ec6e136bd22d40",
+    "internal/graphupgrade/native.go": "deb7f0e27b047e646db5445446468e0058f4e0e94646503472df2150e78e6e54",
+    "internal/graphupgrade/worker.go": "7f7abba98c14725c6b266e598d44c4f41953d87a1bcc023318b85da6b461980c",
+    "internal/routingcontrols/compiler.go": "3ade31a739045c70d91e09756ef1e90dfd816b9ca2e61fbfa41d7a0cd6453be4",
+    "internal/routingcontrols/store.go": "84ea41a91be20cb5bf3b80ccd16b0ebf2d8f339f9710834f91cac57d2b916c17",
+    "scripts/graphupgrade/probe.py": "d20700d032fa05eaa33b3a04c4f68cb4b25143254a5552d6de67741ade3efc87"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P10/scenarios/P10-T043/nine-resilience/observations.json",
+      "sha256": "168123937b6fcfa5e305ae22b95a364f39c6f48044be4e42d055f76e30a085b7"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/P10-T043-graph-upgrade-report.json",
+      "sha256": "168123937b6fcfa5e305ae22b95a364f39c6f48044be4e42d055f76e30a085b7"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/P10-T043-policy-graph-compatibility.json",
+      "sha256": "ef9e98a32a56978955c29e893a0f88e659bdc672d3d9172a8b1d568c89c7cfbf"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/graphupgrade.log",
+      "sha256": "61619a48543b9c4ca1c8a2abc38499e63ccdfc42ac8f7f3c4732580992548309"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/steps.json",
+      "sha256": "c94acd53757722c8e3bb2b766b7709485451ca74ffff0ee19133f40d23f48daf"
+    }
+  ],
+  "limitations": [
+    "Two engine-built synthetic graphs G1/G2 in the probe's own owned native fixture, not the two-edge stack; not a production graph release.",
+    "Retains the probe report and its policy-graph compatibility artifact; the probe's evidence directory is listed in steps.json."
+  ]
+}

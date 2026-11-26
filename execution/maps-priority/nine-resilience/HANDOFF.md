@@ -175,3 +175,15 @@ Next, in dependency order (all unfinished, none blocked):
 3. P10-T043 — build G2 from the routing fixture with changed controlled edges; drill the compatibility gate.
 4. P15-T012 — recovery fence and isolated restore drill; P15-T031 stays open per the user.
 Follow-up outside these targets: 55 earlier receipts already fail `audit_manifest` (multi-revision pins).
+
+## Second evidence run — 27 November 2026 (batch complete)
+
+All nine targets are closed. `final2-20261126T191332Z/` closed XC-T002, P15-T021, P15-T012 and P10-T043 (ledger 476
+passed, 31 remaining). See [DECISIONS](DECISIONS.md#second-evidence-run--27-november-2026) for the defects fixed, the
+first failures kept and the mutations. `harness/record2.py` wrote the receipts. Then, in the main checkout: the branch
+was fast-forwarded, the receipts broken by later commits were rebound (`logs/rebind-2.json`), `make contracts-test` and
+`make contracts-check` ran, and `acceptance_batch.py --finish` ran last (`finish-2.json`).
+
+Still open outside this batch:
+- P15-T031 and XC-T020 (RPO/RTO targets): the user said "Not now".
+- Receipts archived on `/Volumes/Parthu` cannot be audited until the drive is mounted.

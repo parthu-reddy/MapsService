@@ -1,3 +1,20 @@
+## Nine-resilience second evidence run — 27 November 2026
+
+Four more original procedures passed, so all nine batch targets are closed (ledger 476 passed, 31 remaining):
+- XC-T002 (metadata withdrawal with delayed replay across replicas), P15-T021 (per-hop policy and partition/delay
+  drill) and P15-T012 (restore with the recovery fence and journal reconciliation) on the owned two-edge stack;
+- P10-T043 (G2 invalidates incompatible controls) in the native two-graph fixture.
+
+The drills found and fixed four product defects:
+- journal replays re-journaled;
+- a silent routing partition never opened the breaker, fixed with a hop reserve;
+- the recovery reconciler started after a blocking loop;
+- degraded capabilities were reported as `PROFILE_NOT_VALIDATED`.
+
+`scripts/testing/bind_receipt_inputs.py` now rebinds receipts that pin inputs at several revisions.
+[Decisions](execution/maps-priority/nine-resilience/DECISIONS.md#second-evidence-run--27-november-2026).
+P15-T031 and XC-T020 stay open (RPO/RTO, the user said "Not now"). `production_ready=false`.
+
 ## Nine-resilience owned-stack acceptance — 26 November 2026
 
 Five original procedures passed on the owned two-edge Caddy/Java IdentityService/Java ApiGateway `338ab26`/Go edge/

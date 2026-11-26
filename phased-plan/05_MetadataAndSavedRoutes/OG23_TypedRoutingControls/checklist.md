@@ -26,7 +26,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P10-T040` — Control withdrawal invalidates policy cache; execute all variants.
 - [x] `P10-T041` — Control authorisation and approval race; execute all variants.
 - [x] `P10-T042` — Conflicting or impossible controls have explicit outcome; execute all variants.
-- [ ] `P10-T043` — Graph change invalidates incompatible controls; execute all variants.
+- [x] `P10-T043` — Graph change invalidates incompatible controls; execute all variants. **Passed 27 November 2026** on the native engine-built two-graph fixture; [receipt](../../../evidence/P10/scenarios/P10-T043/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [x] `P10-T044` — Control body and compilation resource limits; execute all variants.
 - [x] `P10-T050` — Soft preference cannot bypass hard legal restrictions; execute all variants.
 - [x] `P10-T051` — Future departure determines applicable control revision; execute all variants.

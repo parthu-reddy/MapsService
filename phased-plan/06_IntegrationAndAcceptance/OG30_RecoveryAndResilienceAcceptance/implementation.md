@@ -174,3 +174,16 @@ runner frame identifiers. Both errors were fixture failures.
 The scenario retains its original actual integrated actor, admitted release,
 public/editor map/route/history/export, P15-T031 current identity and deployed
 acceptance gates. No original procedure or whole unit closed.
+
+## 27 November 2026 — XC-T002, P15-T021 and P15-T012 on the owned two-edge stack
+
+Applicable pitfalls: CP-048, CP-058, CP-066, CP-067, CP-069, CP-070, CP-071, CP-072, CP-073. Batch
+`execution/maps-priority/nine-resilience/` ([decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md)).
+Implemented: the edge security journal (`internal/access/journal.go`, `internal/securityjournal`), the restore
+reconciler and the recovery fence wiring (`internal/securityrecovery`, `cmd/maps-edge/recovery.go`), and the per-hop
+policy (`internal/platform/hop`, `docs/development/HOP-POLICY.md`). The evidence run `final2-20261126T191332Z/` passed
+all three original procedures. Receipts:
+[XC-T002](../../../evidence/XC/scenarios/XC-T002/nine-resilience/manifest.json),
+[P15-T021](../../../evidence/P15/scenarios/P15-T021/nine-resilience/manifest.json),
+[P15-T012](../../../evidence/P15/scenarios/P15-T012/nine-resilience/manifest.json). P15-T031 (RPO/RTO) stays open per
+the user. The restore point is a cold volume copy, not PITR. The unit has other open items, so no unit lessons file yet.

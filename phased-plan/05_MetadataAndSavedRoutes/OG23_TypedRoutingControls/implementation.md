@@ -241,3 +241,14 @@ Coverage/runtime preflight: `evidence/acceptance/session/20261027T205003.194144Z
 ## 28 October 2026 strongest preference/legal restriction procedure verified
 
 P10-T050 passed:27 independently authored prohibited edge/profile cases and a legal factor0.1 positive execute through current PostGIS approvals, SDK/source eligibility, composed covered directions and pinned Valhalla. All90 existing legality cases and138 profile HTTPS observations/schema assertions also pass. Current proof: `evidence/P09/profile-runs/20261027T222114.734830Z/report.json`; canonical scenario: `evidence/P10/scenarios/P10-T050/manifest.json`. First attempt exposed the old JSON-only capture proxy incorrectly labeling protobuf; preserve `20261027T221905.209505Z`. Second retained attempt `20261027T222015.768799Z` showed native access=no source ways are wholly excluded, so no invented catalogue edge may be used. Final tests assert actual missing-section refusal, exact legal directed walks or explicit source-guard422, refusal atomicity and positive preference support. No native restriction, range, path or source policy was relaxed. Full Java/source/operator/whole-unit acceptance stays open.
+
+## 27 November 2026 — P10-T043 graph change invalidates incompatible controls
+
+Applicable pitfalls: CP-048, CP-066. The native engine-built two-graph probe
+(`scripts/graphupgrade/probe.py --native-graphs`,
+`internal/graphupgrade/engine_controls_native_integration_test.go`) passed in the nine-resilience evidence run.
+The G2 upgrade quarantines a G1-approved control. With that approval still present, the G2 compile fails
+`CONTROL_GRAPH_INCOMPATIBLE`, so the policy is blocked, not dropped. Only a separately approved target revision,
+resolved against G2, compiles there, and no bare G1 edge id is reused.
+`TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease` proves the compiler's own graph check, which the store's
+graph and catalogue-hash pins otherwise mask. [Receipt](../../../evidence/P10/scenarios/P10-T043/nine-resilience/manifest.json).

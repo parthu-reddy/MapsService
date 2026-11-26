@@ -97,13 +97,75 @@ already failed the audit before this batch: their pins match older, differing re
 specs, release pools), which the single-revision rebind tool cannot repair. That is recorded as a follow-up, not
 changed here; 67 receipts are archived outside this checkout.
 
-### Open targets (unfinished, not blocked)
+### Open targets
 
-- **XC-T002**: the outbox consumer now exists; the procedure still needs metadata publication primed into route
-  enrichment, search and export projections, delivery held back, withdrawal under cross-replica reads, and replay of
-  the delayed publication event, with every projection checked.
-- **P15-T021**: no per-hop deadline/retry/circuit policy exists for edge→PostGIS, edge→routing and edge→Identity; it
-  must be written and implemented before the partition/delay drill (include the gateway's 500 ms edge handshake bound).
-- **P10-T043**: needs a second routing graph G2 that changes controlled edge IDs and its compatibility-gate drill.
-- **P15-T012**: needs the recovery fence and an isolated restore drill across a lost revocation/withdrawal; it
-  references P15-T031, which the user left open (RPO/RTO "not now").
+All four were closed by the second evidence run below.
+
+## Second evidence run — 27 November 2026
+
+`harness/final2.py` ran once on one fresh owned stack built from Maps `8849e3d9` on a clean committed tree
+(`final2-20261126T191332Z/`, `logs/stack-up-final2.log`, `logs/final2-run.log`): withdrawal.py (XC-T002), partition.py
+(P15-T021), restore.py (P15-T012), then `scripts/graphupgrade/probe.py --native-graphs` (P10-T043). `harness/record2.py`
+wrote the four receipts under `evidence/<phase>/scenarios/<SID>/nine-resilience/`. The first run's receipts are
+unchanged.
+
+### Product defects found by the drills, fixed, and re-verified
+
+- **Replays re-journaled** (CP-072, `logs/controls-3-replays-rejournaled.log`): a reconciliation replay went through
+  `Mutate`, which journaled it again. `access.Replaying(ctx)` marks replays; the journal hook skips them.
+- **Silent routing partition never opened the breaker** (CP-070, `logs/partition-4-routing-breaker-not-opened.log`):
+  every attempt ended as the caller's cancellation. `hop.Policy.Reserve` (routing 250 ms) ends the attempt first as
+  `hop.ErrDeadline` (`upstream_deadline`), which counts.
+- **Recovery reconciler never started** (CP-071, `logs/restore-3-reconciler-never-started.log`): it was called after
+  the blocking identity reconciler loop. It now starts first.
+- **Degraded capabilities misreported** (`logs/partition-1-old-image-capabilities-reason.log`, the drill's empty or
+  substituted success oracle): while the routing graph could not be checked, route capabilities reported a validated
+  profile as `PROFILE_NOT_VALIDATED`. `internal/routing/directions.go` and `profile_candidate.go` now report
+  `GRAPH_UNAVAILABLE`.
+
+### First failures kept (harness, not product)
+
+`logs/final2-attempt-1-graphupgrade-output-parse-20261126T190530Z/`: the first final2 run passed withdrawal, partition
+and restore, and the probe exited 0, but final2 parsed the probe log from its first JSON event line and failed. It was
+kept unchanged, the parser was fixed, and final2 was rerun in full on a fresh stack. Those reports are not receipt
+evidence.
+
+`logs/controls-1-hop-transport-cast.log`, `controls-2-revoke-expected-revision.log`, `controls-4-partial-patch.log`,
+`partition-2-oracle-counted-expected-404-and-busy.log`,
+`partition-3-oracle-dropped-retry-after-429.log`, `restore-1-wrong-stack-module.log`,
+`restore-2-variant-b-cause-unread.log`, `restore-4-oracle-read-binding-wrong-field.log`,
+`restore-5-oracle-guessed-state-name.log` (CP-073). Exploratory passes on earlier builds are kept as
+`logs/*-exploratory-*-runtime.json` and are not receipt evidence.
+
+### What each receipt proves, and how it is bounded
+
+- **XC-T002**: delayed publication events (watermark row locks, then `next_attempt_at` an hour ahead) cannot resurrect
+  withdrawn road and area notes. Of the primed projections, route enrichment and the public note read carried the
+  published notes. Search and area export carried neither note even while published: search returns road notes only as
+  private drafts (`internal/roads/search.go`) and area notes never (`internal/areas/delivery.go`). They stay without them
+  after the replay. A note export job is refused. Reads after the acknowledgement came from both replicas. History keeps
+  every revision and reason, and no public response leaks them.
+- **P15-T021**: partition (network disconnect) and delay (pause) of gateway→edge, edge→PostGIS, edge→routing and
+  edge→Identity under load. Bounded attributed failures, no empty 200, bounded retries, breakers open and close,
+  pools stay bounded, exactly-once writes, no broader authorisation. No hop retry fired on the stack (0 over 231 routing
+  requests): retry selection, the bound and jitter are proved by the hop unit tests and their mutations. The policy is
+  in `docs/development/HOP-POLICY.md`.
+- **P15-T012**: a cold T0 volume copy predates an acknowledged revoke, two withdrawals, a draft binding edit and a new
+  graph binding (S2 + N2). Edges without the journal stay fenced; with it, each scope opens only after replay. It is
+  not PITR. RPO/RTO targets and their measurement belong to P15-T031, which stays open per the user ("Not now").
+- **P10-T043**: in the native engine-built two-graph fixture, a G1-approved control is quarantined by the G2 upgrade,
+  blocks the G2 compile rather than being dropped, and compiles on G2 only from a separately approved target revision
+  resolved against G2.
+
+### Guards proved red
+
+17 named mutations killed (`bind-accepts-uncommitted-bytes`, `bind-skips-audit`, `control-compiles-across-graphs`, `degraded-profile-reported-unvalidated`, `fence-opens-on-any-scope`, `hop-caller-cancel-trips-breaker`, `hop-reserve-dropped`, `hop-retries-sent-request`, `invalidation-not-awaited`, `journal-coverage-unchecked`, `keyless-revoke-acknowledged`, `lost-revoke-trusted-not-replayed`, `recovery-serves-areas-unfenced`, `replays-rejournaled`, `revoke-not-journaled`, `unexportable-resource-queued`, `verify-ignores-effective-grant`). Run 1 (`logs/mutations-final2-1-reserve-and-graph-survived.json`) had two survivors: `hop-reserve-dropped` ran a test filter that missed the adopted policy, and `control-compiles-across-graphs` was masked on the probe's path by the store's own graph and catalogue-hash pins. A unit test was added for each (`TestAdoptedRoutingPolicyEndsASilentAttemptBeforeTheCaller`, `TestCompilerRefusesARuleFromAnotherGraphOrProfileRelease`), and both were killed in run 2 (`logs/mutations-final2-2.json`). Run 2 overwrote run 1's per-mutation logs for the rerun names. Each kill was read on its first failing assertion (CP-066). The reconciler
+start order in `main.go` has no unit-level guard: its red observation is `logs/restore-3-reconciler-never-started.log`
+on the owned stack.
+
+### Receipt rebinding (multi-revision)
+
+`scripts/testing/bind_receipt_inputs.py` now finds each changed input's recorded digest in that path's own git history,
+so receipts pinned across several batches can be rebound without rerunning them. It refuses bytes that were never
+committed. The rebinding of the earlier receipts is recorded in `logs/rebind-2.json`, run in the main checkout, where
+those receipts' untracked artifacts live.

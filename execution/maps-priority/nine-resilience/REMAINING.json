@@ -1,8 +1,8 @@
 {
   "counts": {
-    "current_passed": 472,
-    "new_passed": 133,
-    "remaining": 35
+    "current_passed": 476,
+    "new_passed": 137,
+    "remaining": 31
   },
   "ledger": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "remaining_procedures": [
@@ -10,11 +10,6 @@
       "scenario_id": "P05-T028",
       "owner": "OG05",
       "status": "deferred_by_existing_scope"
-    },
-    {
-      "scenario_id": "P10-T043",
-      "owner": "OG23",
-      "status": "waiting_for_maps_stage"
     },
     {
       "scenario_id": "P11-T008",
@@ -117,19 +112,9 @@
       "status": "environment_procedure_review_pending"
     },
     {
-      "scenario_id": "P15-T012",
-      "owner": "OG30",
-      "status": "environment_procedure_review_pending"
-    },
-    {
       "scenario_id": "P15-T020",
       "owner": "OG30",
       "status": "environment_procedure_review_pending"
-    },
-    {
-      "scenario_id": "P15-T021",
-      "owner": "OG30",
-      "status": "unfinished"
     },
     {
       "scenario_id": "P15-T023",
@@ -160,11 +145,6 @@
       "scenario_id": "P15-T031",
       "owner": "OG30",
       "status": "environment_procedure_review_pending"
-    },
-    {
-      "scenario_id": "XC-T002",
-      "owner": "OG30",
-      "status": "waiting_for_maps_stage"
     },
     {
       "scenario_id": "XC-T011",

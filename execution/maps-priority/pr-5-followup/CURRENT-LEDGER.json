@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 472,
-  "new_passed": 133,
-  "remaining": 35,
+  "current_passed": 476,
+  "new_passed": 137,
+  "remaining": 31,
   "production_ready": false,
   "rows": [
     {
@@ -4612,7 +4612,7 @@
       "title": "Graph change invalidates incompatible controls",
       "owner": "OG23",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P10-T043",
         "phase_id": "P10",
@@ -4680,8 +4680,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/05_MetadataAndSavedRoutes/OG23_TypedRoutingControls/checklist.md",
       "validation_path": "phased-plan/05_MetadataAndSavedRoutes/OG23_TypedRoutingControls/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed in the native engine-built two-graph fixture: an approved G1 road_preference control compiled and routed on G1, and G2 changes every controlled edge ID or geometry. The graph upgrade quarantined the control (accept refused, availability target_reapproval_required); with the G1 approval still present the whole G2 compile failed CONTROL_GRAPH_INCOMPATIBLE (blocked, not dropped), the G1 policy was stale on the G2 engine and a G2 rule on the G1 section revision was refused. The author could not approve the target revision; after a publisher approved it, the G2 policy was recompiled from the G2 section resolution (no bare G1 ids reused) and the controlled route ran on G2.",
+      "verified_receipt": "evidence/P10/scenarios/P10-T043/nine-resilience/manifest.json"
     },
     {
       "scenario_id": "P10-T050",
@@ -9928,7 +9928,7 @@
       "title": "Restore rechecks ACL and graph metadata binding",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T012",
         "phase_id": "P15",
@@ -9991,8 +9991,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: a T0 cold backup predated an acknowledged grant revocation, two published withdrawals with reasons, a draft binding edit and a new graph binding (section S2 with note N2). After restoring T0, edges without the journal stayed fenced (503 RECOVERY_SECURITY_FENCED on every protected path, public assets served); with the journal each scope opened only after replay. Then the pre-loss viewer session lost the area and export, both notes were withdrawn on every projection with the reason in history, D was back at its T0 revision, S was matched to the served graph, S2/N2 were absent, a second reconciliation added no event, and the same checks passed in normal mode.",
+      "verified_receipt": "evidence/P15/scenarios/P15-T012/nine-resilience/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -10611,7 +10611,7 @@
       "title": "Network partition deadlines circuit breaker and bounded retries",
       "owner": "OG30",
       "group": "deployment_workload_recovery",
-      "status": "unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T021",
         "phase_id": "P15",
@@ -10671,8 +10671,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Go engine/DB cancellation, safe unavailable responses and bounded native resource gates are implemented. The original explicitly partitions the API from DB/engine/identity while writes run. The current Java identity transport and its approved per-hop failure/retry contract have not been supplied; a fabricated identity server or request-only stub would not execute that original boundary.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack: gateway->edge, edge->PostGIS, edge->routing and edge->Identity were each partitioned and delayed and recovered while directions, capabilities, private reads, idempotent writes, sessions and an ungranted viewer ran. No 200 was empty; every one of 183 failures was a bounded attributed 5xx (or 429 with Retry-After) within the 5 s bound (max 3.1 s); no hop retry exceeded the bound (none fired); the routing and identity breakers opened, refused with Retry-After (9 open-breaker refusals) and closed after recovery; PostGIS connections stayed within the pools; writes carried Idempotency-Keys and every acknowledged write is one stored revision with none committed unacknowledged; the ungranted viewer never got the area and no broader authorisation was served.",
+      "verified_receipt": "evidence/P15/scenarios/P15-T021/nine-resilience/manifest.json",
       "current_review": "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -11723,7 +11723,7 @@
       "title": "Metadata withdrawal across route search and export",
       "owner": "OG30",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T002",
         "phase_id": "P15",
@@ -11798,8 +11798,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG30_RecoveryAndResilienceAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned two-edge Java/Go stack. With their publication events delayed, published road and area notes were primed: anonymous and viewer route enrichment and the public area-note read carried them; owner/viewer resource and metadata search and owner/viewer area export were primed and showed neither note (search returns road notes only as private drafts and area notes not at all); a note export job is refused (NOT_FOUND, no job row). Both notes were withdrawn while 391 post-acknowledgement reads were served by both replicas (attributed by request id); the older publication events were then replayed and delivered. No public or viewer projection showed a withdrawn note after the acknowledgement or the replay, search and export stayed without them, owner lists show them withdrawn, the watermark stayed at the withdrawal epoch, and every revision, event and reason stays in the owner's history (viewer 404, anonymous 401) without leaking through public responses.",
+      "verified_receipt": "evidence/XC/scenarios/XC-T002/nine-resilience/manifest.json"
     },
     {
       "scenario_id": "XC-T004",
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-26T13:27:13.312062+00:00",
+  "updated_at_utc": "2026-11-26T19:32:29.764949+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

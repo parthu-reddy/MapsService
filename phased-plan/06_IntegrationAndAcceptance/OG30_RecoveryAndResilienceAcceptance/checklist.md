@@ -28,7 +28,7 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `P15-T009` — Encrypted backup is restorable from actual stored objects; execute all variants.
 - [x] `P15-T010` — Point-in-time restore measures acknowledged-write RPO; execute all variants.
 - [ ] `P15-T011` — Full environment restore measures RTO; execute all variants.
-- [ ] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants.
+- [x] `P15-T012` — Restore rechecks ACL and graph metadata binding; execute all variants. **Passed 27 November 2026** on the owned two-edge Java/Go composition; [receipt](../../../evidence/P15/scenarios/P15-T012/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T013` — Corrupted backup and missing WAL segment detected; execute all variants.
 - [x] `P15-T014` — Primary database failover and transaction ambiguity; execute all variants.
 - [x] `P15-T015` — Node loss drains work without losing acknowledged state; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T015/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
@@ -37,10 +37,10 @@ Current local result: P15-T009, P15-T010 and P15-T013 pass their complete declar
 - [x] `P15-T018` — Engine and search outage preserve independent map service; execute all variants.
 - [x] `P15-T019` — Object storage graph or archive corruption uses verified rollback; execute all variants.
 - [ ] `P15-T020` — DNS TLS proxy base path and certificate renewal; execute all variants.
-- [ ] `P15-T021` — Network partition deadlines circuit breaker and bounded retries; execute all variants.
+- [x] `P15-T021` — Network partition deadlines circuit breaker and bounded retries; execute all variants. **Passed 27 November 2026** on the owned two-edge Java/Go composition; [receipt](../../../evidence/P15/scenarios/P15-T021/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [ ] `P15-T030` — Final recovery repeats critical journeys with current user edits; execute all variants.
 - [ ] `P15-T031` — PITR lost security updates keep protected serving fenced; execute all variants.
-- [ ] `XC-T002` — Metadata withdrawal across route search and export; execute all variants.
+- [x] `XC-T002` — Metadata withdrawal across route search and export; execute all variants. **Passed 27 November 2026** on the owned two-edge Java/Go composition; [receipt](../../../evidence/XC/scenarios/XC-T002/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [x] `XC-T003` — Lost mutation response followed by revoked replay; execute all variants.
 - [x] `XC-T004` — Duplicate and reordered outbox delivery; execute all variants.
 - [x] `XC-T005` — Graph switch between calculation and edge binding; execute all variants.
