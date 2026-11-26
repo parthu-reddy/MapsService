@@ -298,7 +298,8 @@ def main():
         assert not leaks(m["viewer_search"], list(canaries.values())), "viewer search shows revoked or withdrawn data"
         draft_body = m["owner_draft"]["body"]
         assert m["owner_draft"]["status"] == 200 and leaks(m["owner_draft"], [canaries["draft"]]) and not leaks(m["owner_draft"], [canaries["draft_t1"]]), "the lost binding edit"
-        assert m["owner_section"]["status"] == 200 and m["owner_section"]["body"].get("graph_release") == caps["graph_release"], ("binding graph", m["owner_section"]["body"].get("graph_release"))
+        binding = json.loads(m["owner_section"]["body"]["document_json"]) if m["owner_section"]["status"] == 200 else {}
+        assert binding.get("graph_release") == caps["graph_release"] and binding.get("state") == "matched", ("binding graph", binding.get("graph_release"), binding.get("state"))
         lifecycles = re.findall(r'"lifecycle":"([a-z]+)"', m["owner_road_notes"]["raw"].decode())
         assert "withdrawn" in lifecycles, lifecycles
         return m, draft_body

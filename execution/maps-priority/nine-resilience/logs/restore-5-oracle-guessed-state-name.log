@@ -1,0 +1,104 @@
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=2 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=48e094b3ff4e6e57d0414033f8f12f88 elapsed_ms=2 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=3 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=e2acaede066ae19b646028b9c08fa8c9 elapsed_ms=3 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=3 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=1de38886d9a43ec8c7a37c2659e4bcb2 elapsed_ms=3 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=4 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=75afbfd15061c872429d825368d0624a elapsed_ms=4 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=43acd63458b839021a5ed54cef4d9df3 elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=773dec5005615aa016d097f8622f05c0 elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=a3ab337ac9e4e44cf9ee55f17828ad87 elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=60540037d0871ec2307626f1ae52b9ef elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=6c1e704bbc4f8d0a273e41e4fe311de1 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=9db677449461302843b3b758b0974bea elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=1abfe8dd3191a47749cb549a3a0f34ba elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=15a6c8ef7937b7ed04170eb3a51e7057 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=e39477215e93e161e899db04d897eec7 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=1f2a4845b1a2c4140409c334f89f4e5e elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=ced55dd789a880b36aa4a91a33acb187 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=6eec84475aa8c346e0adafbed10fbfe6 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=9d2eee7f3bd0fa0ba12ed3c611aea5fd elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=a59c06aa24628ca55a3d33ab0172c9b5 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=d7855d8339b6396e056be2d486102793 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=adbee03a9a8ec8546337820e62433bf9 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=9d1807c07aebecd42ddf01e4a41acbef elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=b4ccc3bb9554fc64d0e63b086b5c8b8e elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=d6f71cdc9fd8e1eb42c39279fb3854b9 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=b80c036408c3233a1a92bfed306ee318 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=3d7174966fe82163ae0175823bbc8b12 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=f36179f6ca91104285fc25b5e27959d1 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=areas run_id=9d5cc8009d8d99169de9f677df0f04bb elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=roads run_id=407e8c2ee305c19f8512e66431540c14 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-1: 2026/11/26 18:57:27 WARN recovery_fence operation=recovery_fence stage=protected_response scope=controls run_id=140e9e4619c214382ec072b9b40c7334 elapsed_ms=0 error_kind=closed
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=15b025d386e347ad794d68f8df283b17 elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=6a551b965e62ae68dd62df5f9d163aed elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=6 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=c7155905c5117fddf927e3e513e958d9 elapsed_ms=6 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=17 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:11 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=ddc66c360f8627a98c4bd938e7194663 elapsed_ms=18 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=1 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=bc8e3b410dc9b4c4f2ac0ac31bd34aaa elapsed_ms=1 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=561fb821dda0e12ece499a063e8ca840 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=44016dd9b7075601dbd7edd9001963ea elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:16 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=9318742a252f3e57a057ec9137577124 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=3e804a86033105624ba180aafbd798d3 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=b9d9f499dffc0281ae49e2ac75ff556d elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=bea754c9a2e33bb23ef1b1017be6a54e elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:21 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=9da08b860276f0483c011359df120147 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=areas elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=areas run_id=345efb75d12ec3df86afde86606e38e7 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=jobs elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=jobs run_id=ad44f456cb53c59e00d0d2df49887bb2 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=controls elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=controls run_id=ec833c9d5ccd18c6675a2daa63372176 elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_reconcile_failed operation=recovery_reconcile stage=history scope=roads elapsed_ms=0 error_kind=journal_coverage
+[variant B] maps-review-javacombined-edge-2: 2026/11/26 18:57:26 WARN recovery_fence operation=recovery_fence stage=history scope=roads run_id=03384b18aa743ada09f36b76d5ecda6b elapsed_ms=0 error_kind=reconciliation_unavailable
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=16 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=controls attempt=1 elapsed_ms=16 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=0 already_applied=2 resource_absent_after_restore=0 journal_files=16 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=roads attempt=1 elapsed_ms=33 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=0 already_applied=4 resource_absent_after_restore=0 journal_files=16 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=areas attempt=1 elapsed_ms=43 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=0 already_applied=6 resource_absent_after_restore=0 journal_files=16 error_kind=none
+[variant A] maps-review-javacombined-edge-1: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=jobs attempt=1 elapsed_ms=48 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=15 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=controls attempt=1 elapsed_ms=23 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=1 already_applied=1 resource_absent_after_restore=0 journal_files=15 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=roads attempt=1 elapsed_ms=144 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=2 already_applied=2 resource_absent_after_restore=0 journal_files=15 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=areas attempt=1 elapsed_ms=196 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=2 already_applied=4 resource_absent_after_restore=0 journal_files=15 error_kind=none
+[variant A] maps-review-javacombined-edge-2: 2026/11/26 18:57:33 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=jobs attempt=1 elapsed_ms=205 error_kind=none
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 349, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 306, in main
+    a, draft_body = reconciled_checks()
+                    ~~~~~~~~~~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-nine-resilience/execution/maps-priority/nine-resilience/harness/restore.py", line 302, in reconciled_checks
+    assert binding.get("graph_release") == caps["graph_release"] and binding.get("state") == "bound", ("binding graph", binding.get("graph_release"), binding.get("state"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('binding graph', 'sha256:ed2485ac9366e811bbc60c0c028491a02d1d3357bcd1f1d431c298e54dcf488a', 'matched')

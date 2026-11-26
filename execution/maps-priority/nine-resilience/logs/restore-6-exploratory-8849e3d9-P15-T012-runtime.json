@@ -1,0 +1,290 @@
+{
+  "scenario": "P15-T012",
+  "production_ready": false,
+  "tag": "P15T012-e433956d",
+  "steps": [
+    {
+      "step": "T0 fixture",
+      "area": "9c4924a3-2f09-8d59-914b-6564760eac4b",
+      "area_note": "e6cdb2f8-d331-86f0-82e7-29cae6d9903a",
+      "road_note": "239ea4b8-bebb-8dca-a104-63de47224609",
+      "draft": "d66afc9f-4aa1-81de-a1f9-8a0a01afaad1",
+      "section": "ef4253c2-33e7-8b30-a0c4-ada7f9db102b",
+      "graph_release": "sha256:ed2485ac9366e811bbc60c0c028491a02d1d3357bcd1f1d431c298e54dcf488a",
+      "statuses": {
+        "viewer_area": 200,
+        "viewer_export": 200,
+        "owner_area": 200,
+        "owner_export": 200,
+        "public_area_note": 200,
+        "owner_note_history": 200,
+        "route_enrichment": 200,
+        "owner_road_notes": 200,
+        "owner_draft": 200,
+        "viewer_search": 200,
+        "owner_search": 200,
+        "owner_section": 200
+      }
+    },
+    {
+      "step": "T0 cold physical backup",
+      "database_volume_tar_sha256": "aef3d9a83ccfeef3dc95fcdb1d43c67075bc1dd1824019163fde17a40b95147a",
+      "permission_events": {
+        "spatial": 16,
+        "routing": 14
+      },
+      "newest_event": "2026-11-26 18:57:52.270667+00"
+    },
+    {
+      "step": "T1 acknowledged changes",
+      "acknowledged": {
+        "revoke": {
+          "event_id": "c8d2e56e-35e3-4331-9f00-eb30fbe92eb3",
+          "epoch": 3,
+          "revision": 1
+        },
+        "withdraw_area_note": {
+          "event_id": "c65adde5-bc1d-4f75-a889-e599905bf0a7",
+          "epoch": 3,
+          "revision": 3
+        },
+        "withdraw_road_note": {
+          "event_id": "57e02b72-f57f-4c7a-ab45-6956b526a271",
+          "epoch": 3,
+          "revision": 3
+        },
+        "edit_draft_binding": {
+          "event_id": "cbf73cfe-c263-4e1b-9c43-7dc8f68b6d1c",
+          "epoch": 2,
+          "revision": 2
+        }
+      },
+      "journal_lines": 27,
+      "journal_mutations": 9,
+      "journal_files": 18
+    },
+    {
+      "step": "restore T0 (lost security updates)",
+      "restored": {
+        "stale_grant": "1",
+        "area_note": "published",
+        "road_note": "published",
+        "draft_revision": "1",
+        "events": {
+          "spatial": 16,
+          "routing": 14
+        },
+        "lost_events_present": 0
+      }
+    },
+    {
+      "step": "variant B: journal unavailable",
+      "journal_tar_sha256": "aba55176b3bb2294debcc149dbfe54779157c83a27708e0fc47cbd143fdc8288",
+      "fenced_for_s": 17.7,
+      "matrix": {
+        "viewer_area": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "viewer_export": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_area": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_export": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "public_area_note": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_note_history": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "route_enrichment": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_road_notes": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_draft": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "viewer_search": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_search": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "owner_section": {
+          "status": 503,
+          "code": "RECOVERY_SECURITY_FENCED",
+          "leaks": [],
+          "etag": false
+        },
+        "public_tilejson": {
+          "status": 200
+        },
+        "public_tile": {
+          "status": 200
+        },
+        "public_style": {
+          "status": 200
+        },
+        "public_capabilities": {
+          "status": 200
+        },
+        "session_viewer": {
+          "status": 200
+        },
+        "directions": {
+          "status": 503
+        }
+      },
+      "failure_kinds": [
+        "closed",
+        "journal_coverage",
+        "reconciliation_unavailable"
+      ]
+    },
+    {
+      "step": "variant A: reconciled",
+      "reconcile_after_start_s": 0.1,
+      "early_matrix": {
+        "viewer_area": 404,
+        "viewer_export": 404,
+        "owner_area": 200,
+        "owner_export": 200,
+        "public_area_note": 404,
+        "owner_note_history": 200,
+        "route_enrichment": 200,
+        "owner_road_notes": 200,
+        "owner_draft": 200,
+        "viewer_search": 200,
+        "owner_search": 200,
+        "owner_section": 200,
+        "public_tilejson": 200,
+        "public_tile": 200,
+        "public_style": 200,
+        "public_capabilities": 200,
+        "session_viewer": 200,
+        "directions": 200
+      },
+      "matrix": {
+        "viewer_area": 404,
+        "viewer_export": 404,
+        "owner_area": 200,
+        "owner_export": 200,
+        "public_area_note": 404,
+        "owner_note_history": 200,
+        "route_enrichment": 200,
+        "owner_road_notes": 200,
+        "owner_draft": 200,
+        "viewer_search": 200,
+        "owner_search": 200,
+        "owner_section": 200
+      },
+      "replay": {
+        "revoke_events": 1,
+        "area_note_withdrawals": 1,
+        "road_note_withdrawals": 1,
+        "watermarks_current": "t"
+      },
+      "events": {
+        "spatial": 18,
+        "routing": 15
+      },
+      "reconciled_logs": [
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=22 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=controls attempt=1 elapsed_ms=51 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=0 already_applied=3 resource_absent_after_restore=0 journal_files=22 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=roads attempt=1 elapsed_ms=62 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=0 already_applied=6 resource_absent_after_restore=0 journal_files=22 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=areas attempt=1 elapsed_ms=75 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=0 already_applied=9 resource_absent_after_restore=0 journal_files=22 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=jobs attempt=1 elapsed_ms=81 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=21 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=controls attempt=1 elapsed_ms=26 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=1 already_applied=2 resource_absent_after_restore=0 journal_files=21 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=roads attempt=1 elapsed_ms=183 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=1 already_applied=8 resource_absent_after_restore=0 journal_files=21 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=jobs attempt=1 elapsed_ms=206 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=2 already_applied=4 resource_absent_after_restore=0 journal_files=21 error_kind=none",
+        "2026/11/26 18:58:38 INFO recovery_scope_opened operation=recovery_reconcile stage=opened scope=areas attempt=1 elapsed_ms=284 error_kind=none"
+      ]
+    },
+    {
+      "step": "repeat reconciliation and normal mode",
+      "events_after_repeat": {
+        "spatial": 18,
+        "routing": 15
+      },
+      "second_reconciliation_logs": [
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=24 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=0 already_applied=6 resource_absent_after_restore=0 journal_files=24 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=0 already_applied=3 resource_absent_after_restore=0 journal_files=24 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=0 already_applied=9 resource_absent_after_restore=0 journal_files=24 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=controls replayed_lost=0 already_applied=0 resource_absent_after_restore=0 journal_files=23 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=roads replayed_lost=0 already_applied=3 resource_absent_after_restore=0 journal_files=23 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=areas replayed_lost=0 already_applied=6 resource_absent_after_restore=0 journal_files=23 error_kind=none",
+        "2026/11/26 18:58:46 INFO recovery_reconciled operation=recovery_reconcile stage=verified scope=jobs replayed_lost=0 already_applied=9 resource_absent_after_restore=0 journal_files=23 error_kind=none"
+      ],
+      "normal_matrix": {
+        "viewer_area": 404,
+        "viewer_export": 404,
+        "owner_area": 200,
+        "owner_export": 200,
+        "public_area_note": 404,
+        "owner_note_history": 200,
+        "route_enrichment": 200,
+        "owner_road_notes": 200,
+        "owner_draft": 200,
+        "viewer_search": 200,
+        "owner_search": 200,
+        "owner_section": 200
+      },
+      "owner_directions": 200,
+      "public_reads": {
+        "tilejson": 200,
+        "tile": 200,
+        "style": 200,
+        "capabilities": 200
+      }
+    }
+  ],
+  "elapsed_s": 63.0,
+  "outcome": "passed",
+  "passed": true
+}
