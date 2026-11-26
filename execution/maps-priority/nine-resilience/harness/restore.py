@@ -6,7 +6,9 @@ T0: the owner creates an area X with a viewer grant (read, export), a published 
 on a reviewed road section S and a draft road note D bound to S. A cold physical backup of the database volume is
 taken (the database container is stopped, so the copy is consistent).
 T1 (acknowledged, then lost): the owner revokes the viewer's grant, the publisher withdraws N and R with a reason, and
-the owner edits D (a new revision of its section binding). Every revoke and withdrawal acknowledgement is preceded by
+the owner edits D (a new revision of its section binding), and the owner creates a graph-binding update: a new
+section S2 on the served graph with a note N2 bound to it (record subject bindings are immutable, so the mounted
+surface changes bindings by creating them). Every revoke and withdrawal acknowledgement is preceded by
 an edge security-journal append (internal/access/journal.go) on the separate security_journal volume.
 Loss: both edges stop, the database volume is replaced with the T0 copy.
 Variant B: the journal files are moved off the volume and the edges start with MAPS_RECOVERY_MODE=fenced. No scope
@@ -15,7 +17,8 @@ still answer.
 Variant A: the journal is put back and the edges are recreated fenced. Each scope opens only after the reconciler
 replays the journal through the owning domains (cmd/maps-edge/recovery.go). Then: the stale grant is gone for the
 pre-loss viewer session, N and R are withdrawn on every projection, the history keeps the replayed reason, D is back at
-its T0 revision and bound to the graph the active release serves, a second reconciliation adds no event, and the
+its T0 revision and bound to the graph the active release serves, S2 and N2 are absent (404, and S's note listing
+does not name them: a non-reducing loss is not resurrected), a second reconciliation adds no event, and the
 same checks pass after the edges return to normal mode.
 """
 import hashlib
@@ -142,10 +145,11 @@ def main():
                                "spans": [{"edge_id": edge["edge_id"], "from_ppm": 200000, "to_ppm": 800000}], "anchors": [[77.651, 12.95], [77.654, 12.95]]}}
     status, section, _, _ = owner.mutation("POST", "/api/v1/roads/sections", selection)
     assert status == 200, (status, section)
-    canaries = {"area": TAG + "-AREA", "area_note": TAG + "-ANOTE", "road_note": TAG + "-RNOTE", "draft": TAG + "-DRAFT", "draft_t1": TAG + "-DRAFT-T1"}
+    canaries = {"area": TAG + "-AREA", "area_note": TAG + "-ANOTE", "road_note": TAG + "-RNOTE", "draft": TAG + "-DRAFT", "draft_t1": TAG + "-DRAFT-T1", "lost_binding": TAG + "-LOST-BINDING"}
 
-    def road_note(text):
-        value = {"schema_version": 1, "subject_kind": "road_section", "subject_id": section["resource_id"], "subject_revision": str(section["revision"]), "attributes": {"title": "P15-T012 road note", "note": text}}
+    def road_note(text, bound=None):
+        bound = bound or section
+        value = {"schema_version": 1, "subject_kind": "road_section", "subject_id": bound["resource_id"], "subject_revision": str(bound["revision"]), "attributes": {"title": "P15-T012 road note", "note": text}}
         status, body, headers, _ = owner.mutation("POST", "/api/v1/road-metadata/records", value)
         assert status == 200, (status, body)
         return {"id": body["resource_id"], "etag": headers["etag"], "value": value}
@@ -203,6 +207,13 @@ def main():
     status, body, _, _ = owner.mutation("PUT", f"/api/v1/road-metadata/records/{draft['id']}", edited, headers={"If-Match": draft["etag"], "X-Change-Reason": REASON + "-edit"})
     assert status == 200, (status, body)
     acks["edit_draft_binding"] = body
+    # A graph-binding update in the lost window: a new section bound to the served graph and a note bound to it.
+    # (The mounted surface creates bindings; a record's subject binding is immutable after creation.)
+    status, lost_section, _, _ = owner.mutation("POST", "/api/v1/roads/sections", selection)
+    assert status == 200, (status, lost_section)
+    lost_note = road_note(canaries["lost_binding"], lost_section)
+    lost_paths = {"lost_section": f"/api/v1/roads/sections/{lost_section['resource_id']}", "lost_note": f"/api/v1/road-metadata/records/{lost_note['id']}"}
+    assert all(q(path, owner)["status"] == 200 for path in lost_paths.values()), "T1 binding update not readable"
     t1 = matrix()
     assert t1["viewer_area"]["status"] == 404 and t1["viewer_export"]["status"] == 404, "T1 revocation not effective"
     wait(lambda: not leaks(q(protected["public_area_note"][1], anonymous), [canaries["area_note"]]) and not leaks(q(inspection, anonymous), [canaries["road_note"]]), what="T1 withdrawals delivered")
@@ -213,6 +224,7 @@ def main():
     for name in ("revoke", "withdraw_area_note", "withdraw_road_note"):
         assert acks[name]["event_id"] in journaled_events, ("acknowledged change missing from the journal", name)
     assert acks["edit_draft_binding"]["event_id"] not in journaled_events, "a non-reducing edit was journaled"
+    report["steps"].append({"step": "T1 lost graph-binding update", "section": lost_section["resource_id"], "graph_release": json.loads(q(lost_paths["lost_section"], owner)["body"]["document_json"])["graph_release"], "note": lost_note["id"]})
     report["steps"].append({"step": "T1 acknowledged changes", "acknowledged": {k: {"event_id": v["event_id"], "epoch": v["epoch"], "revision": v["revision"]} for k, v in acks.items()},
                             "journal_lines": len(journaled), "journal_mutations": len(mutations), "journal_files": len({line["instance"] for line in journaled})})
 
@@ -300,6 +312,10 @@ def main():
         assert m["owner_draft"]["status"] == 200 and leaks(m["owner_draft"], [canaries["draft"]]) and not leaks(m["owner_draft"], [canaries["draft_t1"]]), "the lost binding edit"
         binding = json.loads(m["owner_section"]["body"]["document_json"]) if m["owner_section"]["status"] == 200 else {}
         assert binding.get("graph_release") == caps["graph_release"] and binding.get("state") == "matched", ("binding graph", binding.get("graph_release"), binding.get("state"))
+        # The lost binding update is not resurrected, and no surviving binding names it.
+        for name, path in lost_paths.items():
+            assert q(path, owner)["status"] == 404, (name, "a lost binding update came back")
+        assert not leaks(m["owner_road_notes"], [canaries["lost_binding"], lost_section["resource_id"]]), "the section lists a lost binding"
         lifecycles = re.findall(r'"lifecycle":"([a-z]+)"', m["owner_road_notes"]["raw"].decode())
         assert "withdrawn" in lifecycles, lifecycles
         return m, draft_body
