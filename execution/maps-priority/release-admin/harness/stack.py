@@ -3,7 +3,8 @@
 
 Derived from execution/maps-priority/p15-t005-derivatives/harness/stack.py, imported unchanged for its helpers
 (its receipts pin it). Differences, each needed by a target procedure:
-- ApiGateway b0bd345 on codex/maps-production-integration (release and layer-catalogue administration routes).
+- ApiGateway fa19d80 on codex/maps-production-integration (b0bd345: release and layer-catalogue administration routes;
+  fa19d80: public map data shared with any origin, needed by the P15-T024 independent client).
 - The edge is configured with MAPS_RELEASE_ADMIN_CONFIG (internal/releaseadmin): the maps_spatial login of the
   areas fixture and synthetic_artifacts=true, because this stack registers only synthetic artifacts.
 - One edge replica; reviewed road publication stays off (no target needs it).
@@ -26,7 +27,7 @@ PROJECT = prior.PROJECT
 JAVA_WORKSPACE = Path("/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java")
 EXPECTED_HEADS = {
     "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
-    "ApiGateway": "b0bd345",
+    "ApiGateway": "fa19d80",
     "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13",
 }
 MAPS_BASE = "4b5dff5ef"

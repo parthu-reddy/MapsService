@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 318, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 299, in main
+    report["hosting"] = hosting(owner)
+                        ~~~~~~~^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 80, in hosting
+    expect(f"hosting/{name}/200", status == 200, status)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 46, in expect
+    assert condition, (name, observed)
+           ^^^^^^^^^
+AssertionError: ('hosting/style/200', 403)

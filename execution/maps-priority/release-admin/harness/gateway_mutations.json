@@ -88,5 +88,41 @@
     ],
     "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
     "expect": "variantPathsStayClosed"
+  },
+  {
+    "name": "public-map-data-first-party-only",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsCorsFilter.java",
+    "old": "return policy.publicRoute()&&(policy.backend().equals(\"public\")||policy.backend().equals(\"assets\"));",
+    "new": "return false;",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsCorsFilterTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "publicMapDataIsSharedWithAnyOriginWithoutCredentials"
+  },
+  {
+    "name": "public-map-data-origin-forwarded",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsCorsFilter.java",
+    "old": "var request=exchange.getRequest().mutate().headers(h->h.remove(HttpHeaders.ORIGIN)).build();",
+    "new": "var request=exchange.getRequest();",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsCorsFilterTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "publicMapDataIsSharedWithAnyOriginWithoutCredentials"
   }
 ]

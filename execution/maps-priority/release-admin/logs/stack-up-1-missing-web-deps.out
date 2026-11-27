@@ -1,0 +1,3 @@
+{"project": "maps-review-javacombined", "remaining": {"containers": [], "volumes": [], "networks": []}}
+apps/web dependencies are missing; run `npm --prefix apps/web ci --ignore-scripts`
+exit=1

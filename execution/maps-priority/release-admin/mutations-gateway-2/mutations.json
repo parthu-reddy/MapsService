@@ -1,0 +1,45 @@
+{
+  "operation": "mutate",
+  "spec": "execution/maps-priority/release-admin/harness/gateway_mutations.json",
+  "spec_sha256": "cbad806f91396b84f3a9a8912e488d2d193cdadb4388d929b8e3b7e3447888fe",
+  "baseline": [
+    {
+      "command": [
+        "env",
+        "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+        "mvn",
+        "-q",
+        "-o",
+        "test",
+        "-Dtest=MapsCorsFilterTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "public-map-data-first-party-only",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsCorsFilter.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "publicMapDataIsSharedWithAnyOriginWithoutCredentials",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-2/public-map-data-first-party-only.log",
+      "restored_sha256": "46f63431caa54cdbc7f0b2809e756c981f494a17466a03996138e78a0321c9a4",
+      "elapsed_seconds": 9.054
+    },
+    {
+      "mutation": "public-map-data-origin-forwarded",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsCorsFilter.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "publicMapDataIsSharedWithAnyOriginWithoutCredentials",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-2/public-map-data-origin-forwarded.log",
+      "restored_sha256": "46f63431caa54cdbc7f0b2809e756c981f494a17466a03996138e78a0321c9a4",
+      "elapsed_seconds": 8.37
+    }
+  ]
+}

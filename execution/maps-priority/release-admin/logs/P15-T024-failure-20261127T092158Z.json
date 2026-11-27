@@ -1,0 +1,35 @@
+{
+  "scenario": "P15-T024",
+  "origin": "https://localhost:60579",
+  "second_origin": "https://independent-client.test",
+  "runtime": {
+    "project": "maps-review-javacombined",
+    "origin": "https://localhost:60579",
+    "subnet": "172.30.244.0/24",
+    "maps_head": "fa9c0124eb9b327e487907b545d85de4354efc38",
+    "java_heads": {
+      "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
+      "ApiGateway": "b0bd345bcd7cdb52e814cbf4aa62a7eecb6d5675",
+      "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
+    },
+    "images": {
+      "identity": "sha256:fe9fe10082f187446e63ad6e3567a461d462bfab75ddf15411d29b6c64cbf9b7",
+      "gateway": "sha256:69fdaf556f5d2ec894a9fca4a834088d0c57083561a70b56f4be9191a6cd78ac",
+      "edge": "sha256:df69a9c8e8180272570646e387415dfd72fd68d0b41121442a60eb151d4bf73b",
+      "public": "sha256:6ff6399ece06d7c9c21870ba6fa4552dd765b42628b02b620b2b12e0cf370b08",
+      "assets": "sha256:a96023550e4553020ef98e3794fe8f8b9561fc2572eddaa3af750f5a29e98467",
+      "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
+      "routing": "sha256:9796d85f4cd379911d5996cc384ba90a0baebe3498a8713cd9d04fb2604d3ac3",
+      "spatial": "sha256:df69a9c8e8180272570646e387415dfd72fd68d0b41121442a60eb151d4bf73b"
+    }
+  },
+  "passed": false,
+  "failure": "AssertionError(('hosting/style/200', 403))",
+  "checks": [
+    {
+      "check": "hosting/style/200",
+      "passed": false,
+      "observed": 403
+    }
+  ]
+}
