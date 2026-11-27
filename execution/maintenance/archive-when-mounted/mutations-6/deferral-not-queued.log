@@ -1,0 +1,56 @@
+..E...EEE.
+======================================================================
+ERROR: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 130, in test_failed_or_unverified_move_keeps_the_run_owed
+    self.assertEqual(self.read_state()['pending']['last_cause'], 'mover_failed')
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'pending'
+
+======================================================================
+ERROR: test_planner_probe_failure_stays_queued (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_planner_probe_failure_stays_queued)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 114, in test_planner_probe_failure_stays_queued
+    self.assertEqual(self.read_state()['pending']['last_cause'], 'planner_failed')
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'pending'
+
+======================================================================
+ERROR: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 80, in test_reconnect_runs_the_queued_archive_and_clears_the_queue
+    self.once('volume_not_mounted')
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 62, in once
+    return awm.archive_once(self.root, self.state, force=force, volume=lambda: cause,
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            runner_for=FakeRunner, now_epoch=now)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/maintenance/archive_when_mounted.py", line 144, in archive_once
+    return {'status': 'deferred', 'cause': cause, 'pending': state['pending']}
+                                                             ~~~~~^^^^^^^^^^^
+KeyError: 'pending'
+
+======================================================================
+ERROR: test_unmounted_drive_queues_the_run_and_moves_nothing (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_unmounted_drive_queues_the_run_and_moves_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 69, in test_unmounted_drive_queues_the_run_and_moves_nothing
+    first = self.once('volume_not_mounted')
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 62, in once
+    return awm.archive_once(self.root, self.state, force=force, volume=lambda: cause,
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            runner_for=FakeRunner, now_epoch=now)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/maintenance/archive_when_mounted.py", line 144, in archive_once
+    return {'status': 'deferred', 'cause': cause, 'pending': state['pending']}
+                                                             ~~~~~^^^^^^^^^^^
+KeyError: 'pending'
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.029s
+
+FAILED (errors=4)

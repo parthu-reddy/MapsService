@@ -252,14 +252,21 @@ def main(argv=None, root=ROOT):
                           'state': load_state(state_path)}, indent=2))
         return 0
     install_cancellation()
-    lock = (runtime / 'run.lock').open('a')
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        log('skipped', status='already_running')
-        return 0
-    started = time.monotonic()
-    result = archive_once(root, state_path, force=args.force)
+    with (runtime / 'run.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log('skipped', status='already_running')
+            return 0
+        started = time.monotonic()
+        try:
+            result = archive_once(root, state_path, force=args.force)
+        except RuntimeError as exc:
+            if not str(exc).startswith('Owned fixture cancelled by signal'):
+                raise
+            # Cancelled (logout, launchctl bootout): the queue is unchanged and the next trigger runs again.
+            log('cancelled', status='cancelled', cause='signal', elapsed_seconds=round(time.monotonic() - started, 3))
+            return 1
     log('finished', **result, elapsed_seconds=round(time.monotonic() - started, 3))
     return 1 if result['status'] == 'failed' else 0
 

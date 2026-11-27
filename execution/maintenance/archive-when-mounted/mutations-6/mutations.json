@@ -1,0 +1,275 @@
+{
+  "operation": "mutate",
+  "spec": "tests/maintenance/mutations/archive_when_mounted.json",
+  "spec_sha256": "cb61b2aa4d340fa3445a8eba05476cb500ad1e33a35908fbebe14f3e1142e296",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.maintenance.test_archive_when_mounted"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "unmounted-still-runs",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_unmounted_drive_queues_the_run_and_moves_nothing",
+      "first_failures": [
+        "FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'not_due' != 'passed'",
+        "FAIL: test_unmounted_drive_queues_the_run_and_moves_nothing (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_unmounted_drive_queues_the_run_and_moves_nothing)",
+        "AssertionError: Tuples differ: ('passed', 'not_due') != ('deferred', 'deferred')"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/unmounted-still-runs.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.166
+    },
+    {
+      "mutation": "deferral-not-queued",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_unmounted_drive_queues_the_run_and_moves_nothing",
+      "first_failures": [
+        "ERROR: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)",
+        "Traceback (most recent call last):",
+        "ERROR: test_planner_probe_failure_stays_queued (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_planner_probe_failure_stays_queued)",
+        "ERROR: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)",
+        "ERROR: test_unmounted_drive_queues_the_run_and_moves_nothing (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_unmounted_drive_queues_the_run_and_moves_nothing)"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/deferral-not-queued.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.16
+    },
+    {
+      "mutation": "queue-ignored-on-reconnect",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_reconnect_runs_the_queued_archive_and_clears_the_queue",
+      "first_failures": [
+        "FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'not_due' != 'passed'"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/queue-ignored-on-reconnect.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.16
+    },
+    {
+      "mutation": "passed-run-keeps-queue",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_reconnect_runs_the_queued_archive_and_clears_the_queue",
+      "first_failures": [
+        "FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'pending' unexpectedly found in {'pending': {'first_deferred_at_utc': '20261127T033454.697044Z', 'deferrals': 1, 'last_deferred_at_utc': '20261127T033454.697044Z', 'last_cause': 'volume_not_mounted'}, 'last_passed_at_utc': '20261127T033454.697527Z', 'last_passed_epoch': 2000000000.0, 'last_report': 'evidence/maintenance/archive-when-mounted/20261127T033454.697527Z/report.json'}"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/passed-run-keeps-queue.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.168
+    },
+    {
+      "mutation": "planner-reruns-every-trigger",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_nothing_owed_does_not_rerun_the_planner",
+      "first_failures": [
+        "FAIL: test_nothing_owed_does_not_rerun_the_planner (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_nothing_owed_does_not_rerun_the_planner)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'passed' != 'not_due'"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/planner-reruns-every-trigger.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.169
+    },
+    {
+      "mutation": "planner-failure-clears-queue",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_planner_probe_failure_stays_queued",
+      "first_failures": [
+        "FAIL: test_planner_probe_failure_stays_queued (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_planner_probe_failure_stays_queued)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: ('passed', 'planner_failed') != ('deferred', 'planner_failed')"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/planner-failure-clears-queue.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.155
+    },
+    {
+      "mutation": "empty-plan-moved",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_empty_plan_is_not_moved",
+      "first_failures": [
+        "FAIL: test_empty_plan_is_not_moved (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_empty_plan_is_not_moved)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['plan', 'move'] != ['plan']"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/empty-plan-moved.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.159
+    },
+    {
+      "mutation": "mover-exit-trusted",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_failed_or_unverified_move_keeps_the_run_owed",
+      "first_failures": [
+        "FAIL: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: ('passed', None) != ('failed', 'mover_failed')"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/mover-exit-trusted.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.175
+    },
+    {
+      "mutation": "mover-status-ignored",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_failed_or_unverified_move_keeps_the_run_owed",
+      "first_failures": [
+        "ERROR: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/mover-status-ignored.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.185
+    },
+    {
+      "mutation": "plan-digest-unchecked",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_plan_changed_after_planning_is_never_moved",
+      "first_failures": [
+        "FAIL: test_plan_changed_after_planning_is_never_moved (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_plan_changed_after_planning_is_never_moved)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: ('passed', None) != ('failed', 'plan_digest_mismatch')"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/plan-digest-unchecked.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.164
+    },
+    {
+      "mutation": "volume-uuid-unchecked",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_volume_identity_is_checked_beyond_the_mount_point",
+      "first_failures": [
+        "FAIL: test_volume_identity_is_checked_beyond_the_mount_point (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_volume_identity_is_checked_beyond_the_mount_point)",
+        "Traceback (most recent call last):",
+        "AssertionError: None != 'volume_not_registered'"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/volume-uuid-unchecked.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.159
+    },
+    {
+      "mutation": "read-only-volume-accepted",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_volume_identity_is_checked_beyond_the_mount_point",
+      "first_failures": [
+        "FAIL: test_volume_identity_is_checked_beyond_the_mount_point (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_volume_identity_is_checked_beyond_the_mount_point)",
+        "Traceback (most recent call last):",
+        "AssertionError: None != 'volume_read_only'"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/read-only-volume-accepted.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.165
+    },
+    {
+      "mutation": "agent-not-on-mount",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_launch_agent_fires_on_mount_and_retries_hourly",
+      "first_failures": [
+        "FAIL: test_launch_agent_fires_on_mount_and_retries_hourly (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_launch_agent_fires_on_mount_and_retries_hourly)",
+        "Traceback (most recent call last):",
+        "AssertionError: False is not true"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/agent-not-on-mount.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.166
+    },
+    {
+      "mutation": "agent-no-retry",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_launch_agent_fires_on_mount_and_retries_hourly",
+      "first_failures": [
+        "ERROR: test_launch_agent_fires_on_mount_and_retries_hourly (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_launch_agent_fires_on_mount_and_retries_hourly)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/agent-no-retry.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.169
+    },
+    {
+      "mutation": "agent-pins-versioned-python",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_launch_agent_fires_on_mount_and_retries_hourly",
+      "first_failures": [
+        "FAIL: test_launch_agent_fires_on_mount_and_retries_hourly (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_launch_agent_fires_on_mount_and_retries_hourly)",
+        "Traceback (most recent call last):",
+        "AssertionError: '/Cellar/' unexpectedly found in '/opt/homebrew/Cellar/python@3.15/3.15.2/bin/python3.15'"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/agent-pins-versioned-python.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.166
+    },
+    {
+      "mutation": "cancellation-unlogged",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_cancelled_run_logs_a_structured_line",
+      "first_failures": [
+        "ERROR: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/cancellation-unlogged.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.162
+    },
+    {
+      "mutation": "cancellation-swallows-other-errors",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_cancelled_run_logs_a_structured_line",
+      "first_failures": [
+        "FAIL: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)",
+        "Traceback (most recent call last):",
+        "AssertionError: RuntimeError not raised"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-6/cancellation-swallows-other-errors.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.164
+    }
+  ]
+}

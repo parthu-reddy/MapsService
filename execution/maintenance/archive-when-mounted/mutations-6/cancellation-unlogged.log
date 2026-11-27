@@ -1,0 +1,24 @@
+E.........
+======================================================================
+ERROR: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 158, in test_cancelled_run_logs_a_structured_line
+    self.assertEqual(awm.main(['run'], root=self.root), 1)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/maintenance/archive_when_mounted.py", line 263, in main
+    result = archive_once(root, state_path, force=args.force)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: Owned fixture cancelled by signal 15
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.033s
+
+FAILED (errors=1)

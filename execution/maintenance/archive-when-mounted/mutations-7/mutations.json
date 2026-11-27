@@ -1,0 +1,34 @@
+{
+  "operation": "mutate",
+  "spec": "tests/maintenance/mutations/archive_when_mounted.json",
+  "spec_sha256": "f2b95b4e484dbb4fb7849be231613f35e026c0ff32df3056d94dfd81c37d2edc",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.maintenance.test_archive_when_mounted"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "run-lock-never-released",
+      "file": "scripts/maintenance/archive_when_mounted.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_cancelled_run_logs_a_structured_line",
+      "first_failures": [
+        "FAIL: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)",
+        "Traceback (most recent call last):",
+        "AssertionError: RuntimeError not raised"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-7/run-lock-never-released.log",
+      "restored_sha256": "30dd251b1b5b7d0b0377442236674e64f2a5347dbbefa2a11b2d0febadb524e0",
+      "elapsed_seconds": 0.162
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{"operation": "archive_when_mounted", "stage": "skipped", "status": "already_running"}
+/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py:163: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpo8ev40_k/.tools/maintenance/archive-when-mounted/run.lock' mode='a' encoding='utf-8'>
+  awm.main(['run'], root=self.root)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+F.........
+======================================================================
+FAIL: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 162, in test_cancelled_run_logs_a_structured_line
+    mock.patch.object(awm, 'install_cancellation'), self.assertRaises(RuntimeError):
+                                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.041s
+
+FAILED (failures=1)

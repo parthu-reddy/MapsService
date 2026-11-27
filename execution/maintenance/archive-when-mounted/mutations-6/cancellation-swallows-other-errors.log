@@ -1,0 +1,15 @@
+{"operation": "archive_when_mounted", "stage": "cancelled", "status": "cancelled", "cause": "signal", "elapsed_seconds": 0.0}
+F.........
+======================================================================
+FAIL: test_cancelled_run_logs_a_structured_line (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_cancelled_run_logs_a_structured_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 162, in test_cancelled_run_logs_a_structured_line
+    mock.patch.object(awm, 'install_cancellation'), self.assertRaises(RuntimeError):
+                                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.033s
+
+FAILED (failures=1)

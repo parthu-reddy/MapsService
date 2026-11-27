@@ -1,0 +1,33 @@
+.......FF.
+======================================================================
+FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 82, in test_reconnect_runs_the_queued_archive_and_clears_the_queue
+    self.assertEqual(result['status'], 'passed')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not_due' != 'passed'
+- not_due
++ passed
+
+
+======================================================================
+FAIL: test_unmounted_drive_queues_the_run_and_moves_nothing (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_unmounted_drive_queues_the_run_and_moves_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 71, in test_unmounted_drive_queues_the_run_and_moves_nothing
+    self.assertEqual((first['status'], second['status']), ('deferred', 'deferred'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('passed', 'not_due') != ('deferred', 'deferred')
+
+First differing element 0:
+'passed'
+'deferred'
+
+- ('passed', 'not_due')
++ ('deferred', 'deferred')
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.035s
+
+FAILED (failures=2)

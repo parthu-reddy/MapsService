@@ -1,0 +1,14 @@
+...F......
+======================================================================
+FAIL: test_launch_agent_fires_on_mount_and_retries_hourly (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_launch_agent_fires_on_mount_and_retries_hourly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 167, in test_launch_agent_fires_on_mount_and_retries_hourly
+    self.assertTrue(plist['StartOnMount'])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.034s
+
+FAILED (failures=1)

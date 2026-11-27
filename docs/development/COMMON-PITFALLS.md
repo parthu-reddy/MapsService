@@ -4833,3 +4833,8 @@ Prevention rules:
   run writes nothing, sample the process before guessing.
 - Privacy approvals belong to the user. Name the exact interpreter and folders. Never click Allow for them.
 - Point agents at a stable interpreter path, never a versioned Cellar binary.
+- A one-off `launchctl submit` job is KeepAlive: it restarts after finishing, and `launchctl remove` then SIGTERMs
+  the restart. Wait for the first instance's receipt and remove the job, and read a late traceback as that restart,
+  not the checked run. The forced check on 27 November 2026 (`execution/maintenance/archive-when-mounted/launchd-forced-1.*`)
+  passed, then showed exactly this. Because it did, cancellation now logs a structured `cancelled` line. Releasing
+  `run.lock` on every exit is guarded by `run-lock-never-released`.

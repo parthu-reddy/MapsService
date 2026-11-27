@@ -150,6 +150,18 @@ class ArchiveWhenMountedTests(unittest.TestCase):
         with mock.patch.object(awm.os.path, 'ismount', return_value=False):
             self.assertEqual(awm.volume_state(), 'volume_not_mounted')
 
+    def test_cancelled_run_logs_a_structured_line(self):
+        cancelled = RuntimeError('Owned fixture cancelled by signal 15')
+        with mock.patch.object(awm, 'archive_once', side_effect=cancelled), \
+                mock.patch.object(awm, 'install_cancellation'), \
+                mock.patch('builtins.print') as printed:
+            self.assertEqual(awm.main(['run'], root=self.root), 1)
+        line = json.loads(printed.call_args.args[0])
+        self.assertEqual((line['stage'], line['cause']), ('cancelled', 'signal'))
+        with mock.patch.object(awm, 'archive_once', side_effect=RuntimeError('other')), \
+                mock.patch.object(awm, 'install_cancellation'), self.assertRaises(RuntimeError):
+            awm.main(['run'], root=self.root)
+
     def test_launch_agent_fires_on_mount_and_retries_hourly(self):
         plist = awm.agent_plist(self.root, self.root / 'rt')
         self.assertTrue(plist['StartOnMount'])

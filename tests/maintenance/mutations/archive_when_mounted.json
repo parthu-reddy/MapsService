@@ -193,5 +193,44 @@
       "tests.maintenance.test_archive_when_mounted"
     ],
     "expect": "test_launch_agent_fires_on_mount_and_retries_hourly"
+  },
+  {
+    "name": "cancellation-unlogged",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        except RuntimeError as exc:\n",
+    "new": "        except ZeroDivisionError as exc:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_cancelled_run_logs_a_structured_line"
+  },
+  {
+    "name": "cancellation-swallows-other-errors",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "            if not str(exc).startswith('Owned fixture cancelled by signal'):\n                raise\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_cancelled_run_logs_a_structured_line"
+  },
+  {
+    "name": "run-lock-never-released",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    with (runtime / 'run.lock').open('a') as lock:\n",
+    "new": "    lock = (runtime / 'run.lock').open('a'); globals().setdefault('_held', []).append(lock)\n    if True:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_cancelled_run_logs_a_structured_line"
   }
 ]

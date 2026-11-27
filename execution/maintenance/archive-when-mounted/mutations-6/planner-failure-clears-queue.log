@@ -1,0 +1,25 @@
+......F...
+======================================================================
+FAIL: test_planner_probe_failure_stays_queued (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_planner_probe_failure_stays_queued)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 110, in test_planner_probe_failure_stays_queued
+    self.assertEqual((result['status'], result['cause']), ('deferred', 'planner_failed'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('passed', 'planner_failed') != ('deferred', 'planner_failed')
+
+First differing element 0:
+'passed'
+'deferred'
+
+- ('passed', 'planner_failed')
+?   ^^^^
+
++ ('deferred', 'planner_failed')
+?   ^^^^^^
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.032s
+
+FAILED (failures=1)

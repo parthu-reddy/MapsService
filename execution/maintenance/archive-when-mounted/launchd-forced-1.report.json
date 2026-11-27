@@ -1,0 +1,27 @@
+{
+  "run_id": "20261127T033059.741370Z",
+  "pending_before": null,
+  "commands": [
+    {
+      "stage": "plan",
+      "argv": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/parthureddy/Documents/MapsService.nosync/scripts/maintenance/archive_plan.py",
+        "--root",
+        "/Users/parthureddy/Documents/MapsService.nosync",
+        "--consumer",
+        "/Users/parthureddy/Documents/MapsDependenciesClones.nosync"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 187.443
+    }
+  ],
+  "plan": "/Users/parthureddy/Documents/MapsService.nosync/evidence/maintenance/external-archive/20261127T033100.089332Z/plan.json",
+  "plan_sha256": "a176d304be1e964d14c1b24df8a3e2a72a78dcff0c2d84d1fd75168554a0e7e7",
+  "planned_files": 0,
+  "planned_bytes": 0,
+  "status": "passed",
+  "files_moved": 0,
+  "elapsed_seconds": 187.703,
+  "ssd_free_bytes": 47324028928
+}
