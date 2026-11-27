@@ -291,6 +291,13 @@ func TestEdgePrivateReadRoutesRequireIdentity(t *testing.T) {
 			if w.Header().Get("Cache-Control") != "private, no-store" {
 				t.Fatalf("refusal is cacheable: %q", w.Header().Get("Cache-Control"))
 			}
+			// A signed-in read from a foreign browser origin is refused before identity.
+			foreign := fx.Request(method, path, fx.Cookie)
+			foreign.Header.Set("Origin", "https://attacker.test")
+			w = serve(t, handlers, func() *http.Request { return foreign })
+			if w.Code != http.StatusForbidden || fx.AuthorityCalls() != before {
+				t.Fatalf("foreign origin %s %s: status %d; want 403 without a decision", method, path, w.Code)
+			}
 			// Without the verified gateway peer the request never reaches identity.
 			r := fx.Request(method, path, fx.Cookie)
 			r.TLS = nil

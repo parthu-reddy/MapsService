@@ -1,0 +1,4 @@
+FAIL	mapsservice.local/maps/internal/identity [build failed]
+FAIL
+# mapsservice.local/maps/internal/edge [mapsservice.local/maps/internal/identity.test]
+internal/edge/releases.go:99:2: declared and not used: media

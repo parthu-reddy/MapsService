@@ -1,0 +1,92 @@
+[
+  {
+    "name": "manifest-envelope-default-limit",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+    "old": ": envelope.equals(\"release-manifest\") ? 32_768",
+    "new": ": envelope.equals(\"release-manifest-retired\") ? 32_768",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsReleaseAdminRoutesTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "manifestAndBundleBodiesUseTheEdgeDecoderLimitOthersTheDefault"
+  },
+  {
+    "name": "release-review-route-public",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+    "old": "|| p.equals(\"/api/v1/releases/active\"))\n            return new Policy(\"edge\", \"release-admin\", false, POST);",
+    "new": "|| p.equals(\"/api/v1/releases/active\"))\n            return new Policy(\"edge\", \"release-admin\", true, POST);",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsReleaseAdminRoutesTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods"
+  },
+  {
+    "name": "release-hash-pattern-loosened",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+    "old": "p.matches(\"/api/v1/releases/candidates/\"+HASH+\"/review\")",
+    "new": "p.matches(\"/api/v1/releases/candidates/[^/]+/review\")",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsReleaseAdminRoutesTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "variantPathsStayClosed"
+  },
+  {
+    "name": "catalogue-command-methods-widened",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+    "old": ": POST);\n        if (p.equals(\"/api/v1/catalogue/reviews\")",
+    "new": ": Set.of(HttpMethod.POST, HttpMethod.PUT));\n        if (p.equals(\"/api/v1/catalogue/reviews\")",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsReleaseAdminRoutesTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods"
+  },
+  {
+    "name": "catalogue-worker-steps-path-opened",
+    "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+    "old": "(?:steps|reviews)",
+    "new": "(?:steps|reviews|complete)",
+    "command": [
+      "env",
+      "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+      "mvn",
+      "-q",
+      "-o",
+      "test",
+      "-Dtest=MapsReleaseAdminRoutesTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+    "expect": "variantPathsStayClosed"
+  }
+]

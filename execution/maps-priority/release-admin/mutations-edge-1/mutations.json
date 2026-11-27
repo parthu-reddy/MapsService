@@ -1,0 +1,204 @@
+{
+  "operation": "mutate",
+  "spec": "internal/identity/edge_release_admin_mutations.json",
+  "spec_sha256": "d5f72984fcc659f6ebb7d9b079b29bc477b136f6cfc27d5c396911ddcaa7d553",
+  "baseline": [
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/identity",
+        "-run",
+        "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "worker-steps-opened",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "worker-start",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.01s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-start (0.00s)",
+        "edge_release_admin_test.go:90: worker-start: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-checkpoint (0.00s)",
+        "edge_release_admin_test.go:90: worker-checkpoint: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-complete (0.00s)",
+        "edge_release_admin_test.go:96: worker-complete reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-complete-with-result (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/worker-steps-opened.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.453
+    },
+    {
+      "mutation": "review-decision-whitelist-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "review-unknown-decision",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.01s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/review-unknown-decision (0.00s)",
+        "edge_release_admin_test.go:90: review-unknown-decision: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/review-actor-field (0.00s)",
+        "edge_release_admin_test.go:96: review-actor-field reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/switch-unknown-operation (0.00s)",
+        "edge_release_admin_test.go:96: switch-unknown-operation reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/catalogue-switch-unknown-operation (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/review-decision-whitelist-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.384
+    },
+    {
+      "mutation": "release-switch-operation-whitelist-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "switch-unknown-operation",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.01s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/switch-unknown-operation (0.00s)",
+        "edge_release_admin_test.go:90: switch-unknown-operation: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/catalogue-switch-unknown-operation (0.00s)",
+        "edge_release_admin_test.go:96: catalogue-switch-unknown-operation reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-start (0.00s)",
+        "edge_release_admin_test.go:96: worker-start reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-checkpoint (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/release-switch-operation-whitelist-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.805
+    },
+    {
+      "mutation": "catalogue-switch-operation-whitelist-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "catalogue-switch-unknown-operation",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.02s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/catalogue-switch-unknown-operation (0.00s)",
+        "edge_release_admin_test.go:90: catalogue-switch-unknown-operation: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-start (0.00s)",
+        "edge_release_admin_test.go:96: worker-start reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-checkpoint (0.00s)",
+        "edge_release_admin_test.go:96: worker-checkpoint reached a store transaction",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/worker-complete (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/catalogue-switch-operation-whitelist-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.398
+    },
+    {
+      "mutation": "command-identity-guard-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "untrusted peer",
+      "first_failures": [
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity (0.02s)",
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity/POST_/api/v1/releases/candidates/exact-limit (0.00s)",
+        "edge_composition_test.go:264: POST /api/v1/releases/candidates with 32768 declared bytes: status 400, want 401 (limit 32768)",
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity/POST_/api/v1/releases/candidates/declared-overflow (0.00s)",
+        "edge_composition_test.go:267: refusal consulted Java authority 1 times",
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity/POST_/api/v1/releases/candidates/{sha}/review/exact-limit (0.00s)",
+        "edge_composition_test.go:264: POST /api/v1/releases/candidates/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/review with 4096 declared bytes: status 400, want 401 (limit 4096)",
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity/POST_/api/v1/releases/candidates/{sha}/review/declared-overflow (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/command-identity-guard-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.413
+    },
+    {
+      "mutation": "command-query-refusal-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "query-names-actor",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.01s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/query-names-actor (0.00s)",
+        "edge_release_admin_test.go:90: query-names-actor: status 400 body {\"error\":{\"code\":\"INVALID_REQUEST\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/command-query-refusal-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.43
+    },
+    {
+      "mutation": "command-media-type-check-dropped",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed_elsewhere",
+      "expect": "manifest-not-json-media",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/command-media-type-check-dropped.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 0.25
+    },
+    {
+      "mutation": "manifest-limit-widened",
+      "file": "internal/edge/releases.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity",
+      "first_failures": [
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity (0.01s)",
+        "--- FAIL: TestEdgeBodyRoutesApplyDomainLimitBeforeIdentity/POST_/api/v1/releases/candidates/declared-overflow (0.00s)",
+        "edge_composition_test.go:267: refusal consulted Java authority 1 times"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/manifest-limit-widened.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.448
+    },
+    {
+      "mutation": "candidate-read-unguarded",
+      "file": "internal/edge/releases.go",
+      "exit_code": 0,
+      "outcome": "survived",
+      "expect": "TestEdgePrivateReadRoutesRequireIdentity",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/candidate-read-unguarded.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.542
+    },
+    {
+      "mutation": "manifest-unknown-fields-accepted",
+      "file": "internal/releases/manifest.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "manifest-path-field",
+      "first_failures": [
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores (0.01s)",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/manifest-path-field (0.00s)",
+        "edge_release_admin_test.go:90: manifest-path-field: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/manifest-component-url (0.00s)",
+        "edge_release_admin_test.go:90: manifest-component-url: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/manifest-source-field (0.00s)",
+        "edge_release_admin_test.go:90: manifest-source-field: status 503 body {\"error\":{\"code\":\"RELEASE_ADMIN_UNAVAILABLE\",\"message\":\"The release operation was refused.\",\"request_id\":\"\"}}",
+        "--- FAIL: TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores/manifest-not-json-media (0.00s)"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/manifest-unknown-fields-accepted.log",
+      "restored_sha256": "15b4be583f2d9e315611000df5fb8990fe000b83f05aa02a4209bdbce9efbd1a",
+      "elapsed_seconds": 1.683
+    },
+    {
+      "mutation": "bundle-unknown-fields-accepted",
+      "file": "internal/catalogue/bundle.go",
+      "exit_code": 0,
+      "outcome": "survived",
+      "expect": "bundle-unknown-field",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-edge-1/bundle-unknown-fields-accepted.log",
+      "restored_sha256": "f6b87394d974bd48712f662c266122f6e95af39f0c4c0e69f6eebb91c9017593",
+      "elapsed_seconds": 1.644
+    }
+  ]
+}

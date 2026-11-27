@@ -1,14 +1,17 @@
 package identity_test
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/catalogue"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
@@ -35,18 +38,35 @@ func validManifest(t *testing.T) map[string]any {
 	return m
 }
 
+// validBundle is a layer bundle the catalogue's own decoder accepts.
+func validBundle(t *testing.T) map[string]any {
+	t.Helper()
+	b := map[string]any{"version": 1,
+		"sources": []any{map[string]any{"id": "basemap", "release": "release-a", "data_date": "2026-10-21", "licence": "Synthetic owned fixture", "attribution": "MapsService synthetic", "visibility": "public", "synthetic": true}},
+		"layers":  []any{map[string]any{"id": "roads", "source": "basemap", "source_layer": "roads", "kind": "vector", "min_zoom": 0, "max_zoom": 14, "bounds": []float64{77.5, 12.9, 77.7, 13.1}, "schema_sha256": strings.Repeat("a", 64)}},
+		"style":   map[string]any{"sha256": strings.Repeat("b", 64), "sources": []string{"basemap"}, "glyphs_sha256": strings.Repeat("c", 64), "sprite_json_sha256": strings.Repeat("d", 64), "sprite_png_sha256": strings.Repeat("e", 64)}}
+	raw, _ := json.Marshal(b)
+	if _, err := catalogue.Decode(raw); err != nil {
+		t.Fatalf("positive control bundle refused: %v", err)
+	}
+	return b
+}
+
 // A signed-in caller's malformed administration command is refused by the edge
-// before any store transaction: the zero pools here would panic if reached.
+// before any store transaction; the counting database fails any that is begun.
 // Manifests cannot name a file or URL, and the worker-only job steps are closed.
 func TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores(t *testing.T) {
 	fx := identity.NewEdgeFixture(t)
-	h := edge.HandlerWithReleaseAdmin(fx.Adapter, &releaseadmin.Runtime{Releases: releases.Store{DB: &pgxpool.Pool{}}, Catalogue: catalogue.Store{DB: &pgxpool.Pool{}}}, http.NotFoundHandler())
+	db := &countingDB{}
+	h := edge.HandlerWithReleaseAdmin(fx.Adapter, &releaseadmin.Runtime{Releases: releases.Store{DB: db}, Catalogue: catalogue.Store{DB: db}}, http.NotFoundHandler())
 	withPath := validManifest(t)
 	withPath["path"] = "/etc/passwd"
 	withURL := validManifest(t)
 	withURL["components"].(map[string]any)["tiles"].(map[string]any)["url"] = "https://attacker.test/tiles.pmtiles"
 	withSource := validManifest(t)
 	withSource["source"] = "file:///var/lib/maps"
+	bundleWithPath := validBundle(t)
+	bundleWithPath["path"] = "/srv/tiles"
 	encode := func(v any) string { raw, _ := json.Marshal(v); return string(raw) }
 	job := "/api/v1/catalogue/candidates/" + anID + "/jobs/" + anID + "/steps"
 	for _, tc := range []struct {
@@ -65,7 +85,7 @@ func TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores(t *testing.T) {
 		{"worker-checkpoint", job, `{"action":"checkpoint","generation":1}`, "application/json", "INVALID_REQUEST", 400},
 		{"worker-complete", job, `{"action":"complete","generation":1}`, "application/json", "INVALID_REQUEST", 400},
 		{"worker-complete-with-result", job, `{"action":"complete","generation":1,"progress":100,"result_sha256":"` + strings.Repeat("e", 64) + `"}`, "application/json", "MALFORMED_REQUEST", 400},
-		{"bundle-unknown-field", "/api/v1/catalogue/candidates", `{"version":1,"sources":[],"layers":[],"style":{},"path":"/srv"}`, "application/json", "INVALID_REQUEST", 400},
+		{"bundle-unknown-field", "/api/v1/catalogue/candidates", encode(bundleWithPath), "application/json", "INVALID_REQUEST", 400},
 		{"query-names-actor", "/api/v1/releases/active?actor=publisher", `{}`, "application/json", "MALFORMED_REQUEST", 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -88,8 +108,35 @@ func TestEdgeReleaseAdminRefusesUntrustedInputBeforeTheStores(t *testing.T) {
 			if w.Header().Get("Cache-Control") != "private, no-store" {
 				t.Fatalf("refusal is cacheable: %q", w.Header().Get("Cache-Control"))
 			}
+			if db.begins.Load() != 0 {
+				t.Fatalf("%s reached a store transaction", tc.name)
+			}
 		})
 	}
+	// Every administration command needs the verified gateway peer before identity or a store.
+	for _, route := range []string{"/api/v1/releases/candidates", "/api/v1/releases/candidates/" + strings.Repeat("a", 64) + "/review", "/api/v1/releases/active",
+		"/api/v1/catalogue/candidates", "/api/v1/catalogue/candidates/" + anID + "/jobs", job, "/api/v1/catalogue/candidates/" + anID + "/jobs/" + anID + "/reviews",
+		"/api/v1/catalogue/candidates/" + anID + "/review", "/api/v1/catalogue/active"} {
+		before := fx.AuthorityCalls()
+		r := fx.Request(http.MethodPost, route, fx.Cookie)
+		r.TLS = nil
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Origin", "https://maps.test")
+		r.Header.Set("X-CSRF-Token", fx.CSRF)
+		w := recorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusForbidden || fx.AuthorityCalls() != before || db.begins.Load() != 0 {
+			t.Fatalf("untrusted peer %s: status %d, authority %d, store %d; want 403 without a decision", route, w.Code, fx.AuthorityCalls()-before, db.begins.Load())
+		}
+	}
+}
+
+// countingDB stands in for the stores' database: every Begin is counted and fails.
+type countingDB struct{ begins atomic.Int64 }
+
+func (d *countingDB) Begin(context.Context) (pgx.Tx, error) {
+	d.begins.Add(1)
+	return nil, errors.New("store reached")
 }
 
 func nopBody(s string) io.ReadCloser       { return io.NopCloser(strings.NewReader(s)) }

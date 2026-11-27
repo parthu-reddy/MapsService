@@ -1,0 +1,32 @@
+{
+  "operation": "mutate",
+  "spec": "internal/identity/edge_release_admin_mutations.json",
+  "spec_sha256": "18f343a7419ebeedb01160e9fc63bd82554506fa94651c1ceb0753162c6fda53",
+  "baseline": [
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/identity",
+        "-run",
+        "TestEdgeReleaseAdmin|TestEdgeBodyRoutes|TestEdgePrivateReadRoutes|TestEdgeRouteTables"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "bundle-strict-decoder-bypassed",
+      "file": "internal/edge/releases.go",
+      "exit_code": 0,
+      "outcome": "survived",
+      "expect": "bundle-unknown-field",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-edge-3/bundle-strict-decoder-bypassed.log",
+      "restored_sha256": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+      "elapsed_seconds": 1.436
+    }
+  ]
+}

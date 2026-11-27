@@ -1,0 +1,39 @@
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.526 s <<< FAILURE! -- in com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest
+[ERROR] com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest.aBearerCredentialOrAWrongMethodNeverReachesTheEdge -- Time elapsed: 0.416 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: refused administration request was forwarded
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:38)
+	at org.junit.jupiter.api.Assertions.fail(Assertions.java:138)
+	at com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest.lambda$aBearerCredentialOrAWrongMethodNeverReachesTheEdge$4(MapsReleaseAdminRoutesTest.java:115)
+	at com.fooddelivery.apigateway.filter.MapsGatewayFilter.filter(MapsGatewayFilter.java:219)
+	at com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest.aBearerCredentialOrAWrongMethodNeverReachesTheEdge(MapsReleaseAdminRoutesTest.java:115)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest.everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: /api/v1/catalogue/active ==> expected: <[POST]> but was: <[POST, PUT]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.fooddelivery.apigateway.filter.MapsReleaseAdminRoutesTest.everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods(MapsReleaseAdminRoutesTest.java:65)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] Failures: 
+[ERROR]   MapsReleaseAdminRoutesTest.aBearerCredentialOrAWrongMethodNeverReachesTheEdge:115->lambda$aBearerCredentialOrAWrongMethodNeverReachesTheEdge$4:115 refused administration request was forwarded
+[ERROR]   MapsReleaseAdminRoutesTest.everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods:65 /api/v1/catalogue/active ==> expected: <[POST]> but was: <[POST, PUT]>
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project api-gateway: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

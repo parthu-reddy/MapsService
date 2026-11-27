@@ -1,0 +1,78 @@
+{
+  "operation": "mutate",
+  "spec": "execution/maps-priority/release-admin/harness/gateway_mutations.json",
+  "spec_sha256": "5c62bbd18af53a3a5cae20b36255d3146680aea86473aa3155d7bc15cd0d0423",
+  "baseline": [
+    {
+      "command": [
+        "env",
+        "JAVA_HOME=/opt/homebrew/opt/openjdk@21",
+        "mvn",
+        "-q",
+        "-o",
+        "test",
+        "-Dtest=MapsReleaseAdminRoutesTest",
+        "-Dsurefire.failIfNoSpecifiedTests=false"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "manifest-envelope-default-limit",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "manifestAndBundleBodiesUseTheEdgeDecoderLimitOthersTheDefault",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-1/manifest-envelope-default-limit.log",
+      "restored_sha256": "f593837da80a25c75324a63e6f715fbfbc14fa39b6439b9d4361589cdad310f3",
+      "elapsed_seconds": 9.301
+    },
+    {
+      "mutation": "release-review-route-public",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-1/release-review-route-public.log",
+      "restored_sha256": "54c58e0ecac2320c715d3b247e3229179b23953ba015a48df2bedc73364620fb",
+      "elapsed_seconds": 8.635
+    },
+    {
+      "mutation": "release-hash-pattern-loosened",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "variantPathsStayClosed",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-1/release-hash-pattern-loosened.log",
+      "restored_sha256": "54c58e0ecac2320c715d3b247e3229179b23953ba015a48df2bedc73364620fb",
+      "elapsed_seconds": 8.484
+    },
+    {
+      "mutation": "catalogue-command-methods-widened",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "everyAdministrationRouteIsPrivateOnTheEdgeWithExactMethods",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-1/catalogue-command-methods-widened.log",
+      "restored_sha256": "54c58e0ecac2320c715d3b247e3229179b23953ba015a48df2bedc73364620fb",
+      "elapsed_seconds": 9.011
+    },
+    {
+      "mutation": "catalogue-worker-steps-path-opened",
+      "file": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java/ApiGateway/src/main/java/com/fooddelivery/apigateway/security/MapsRoutes.java",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "variantPathsStayClosed",
+      "first_failures": [],
+      "log": "execution/maps-priority/release-admin/mutations-gateway-1/catalogue-worker-steps-path-opened.log",
+      "restored_sha256": "54c58e0ecac2320c715d3b247e3229179b23953ba015a48df2bedc73364620fb",
+      "elapsed_seconds": 9.274
+    }
+  ]
+}
