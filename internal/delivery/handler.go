@@ -221,23 +221,45 @@ func (h *Handler) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	if !httpapi.Method(w, r, "GET") || httpapi.RejectQuery(w, r) {
 		return
 	}
+	var issuer, subject string
+	if p != nil {
+		issuer, subject, _, _ = p.Authority()
+	}
 	var out Payload
+	var key string
+	unchanged := false
 	err = h.Store.Apply(ctx, p, action, id, 0, func(ctx context.Context, tx pgx.Tx, res access.Resource) error {
-		var e error
+		// Apply has rechecked current grants; nothing is projected or matched before.
+		rel, e := activeRelease(ctx, tx)
+		if e != nil {
+			return e
+		}
+		key = cacheKey(rel, issuer, subject, res, view)
+		if unchanged = notModified(r.Header.Get("If-None-Match"), key); unchanged {
+			return nil
+		}
 		out, e = h.Domain.Project(ctx, tx, res, view)
 		if e == nil && !safe(out) {
 			return access.ErrUnavailable
 		}
 		return e
 	})
+	if err == nil {
+		w.Header().Set("ETag", `"`+key+`"`)
+		w.Header().Set("X-Maps-Cache-Key", key)
+		if unchanged {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+	}
 	send(w, r, out, err)
 }
 
 type cursor struct {
-	After, Issuer, Subject, Query, Path, Kind string
-	Routing                                   bool
-	Limit                                     int
-	Until                                     int64
+	After, Issuer, Subject, Query, Path, Kind, Release string
+	Routing                                            bool
+	Limit                                              int
+	Until, ReleaseRevision                             int64
 }
 
 func (h *Handler) seal(c cursor) string {
@@ -275,7 +297,14 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 	if p != nil {
 		issuer, subject, _, _ = p.Authority()
 	}
-	c := cursor{Issuer: issuer, Subject: subject, Query: query, Path: r.URL.Path, Kind: kind, Limit: limit, Until: time.Now().Add(5 * time.Minute).Unix()}
+	// A cursor continues only under the release it was issued for; a switch or
+	// rollback (a new pointer revision) starts the caller's listing again.
+	rel, err := h.release(r.Context())
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	c := cursor{Issuer: issuer, Subject: subject, Query: query, Path: r.URL.Path, Kind: kind, Limit: limit, Release: rel.SHA256, ReleaseRevision: rel.Revision, Until: time.Now().Add(5 * time.Minute).Unix()}
 	c.Routing = kind == "saved_route" || kind == "metadata"
 	canSearchRouting := search && kind != "area" && h.RoutingSearch != nil && (kind != "metadata" || h.RoutingSearch.RoadNote != nil)
 	after := ""
@@ -288,7 +317,7 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 		}
 		raw, e = h.cursor.Open(nil, raw[:n], raw[n:], []byte("resource-page-v1"))
 		var old cursor
-		if e != nil || json.Unmarshal(raw, &old) != nil || old.Issuer != issuer || old.Subject != subject || old.Query != query || old.Kind != kind || old.Limit != limit || old.Path != r.URL.Path || old.Until <= time.Now().Unix() || !uuid.MatchString(old.After) {
+		if e != nil || json.Unmarshal(raw, &old) != nil || !c.continues(old, time.Now().Unix()) {
 			malformed(w, r)
 			return
 		}
@@ -371,6 +400,24 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 		Next  string            `json:"next_cursor,omitempty"`
 	}{items, next})
 	send(w, r, Payload{"application/json", raw}, nil)
+}
+
+// release reads the active pointer in its own short transaction on the spatial
+// authority store, which alone holds the platform.release_active grant.
+func (h *Handler) release(ctx context.Context) (Release, error) {
+	tx, err := h.Store.DB.Begin(ctx)
+	if err != nil {
+		return Release{}, access.ErrUnavailable
+	}
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+	rel, err := activeRelease(ctx, tx)
+	if err != nil {
+		return Release{}, err
+	}
+	if tx.Commit(ctx) != nil {
+		return Release{}, access.ErrUnavailable
+	}
+	return rel, nil
 }
 func randomID() (string, error) {
 	raw := make([]byte, 16)

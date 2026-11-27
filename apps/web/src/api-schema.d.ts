@@ -40,7 +40,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current released capabilities; scaffold has no active dataset */
+        /** Current released capabilities; the map follows the active release pointer */
         get: operations["capabilities"];
         put?: never;
         post?: never;
@@ -400,16 +400,33 @@ export interface components {
         };
         Capability: {
             /** @constant */
-            available: false;
+            available: true;
             /** @constant */
-            reason: "DATA_RELEASE_UNAVAILABLE";
+            reason: "RELEASE_ACTIVE";
+        } | {
+            /** @constant */
+            available: false;
+            /** @enum {string} */
+            reason: "DATA_RELEASE_UNAVAILABLE" | "PUBLIC_MAP_UNBOUND";
+        };
+        /** @description Immutable public URLs of the active release's map */
+        MapURLs: {
+            /** Format: uri */
+            tilejson: string;
+            styles: {
+                /** Format: uri */
+                streets: string;
+                /** Format: uri */
+                dark: string;
+            };
         };
         Capabilities: {
             /** @constant */
             api_version: "v1";
             /** @constant */
             country_iso: "IN";
-            release: null;
+            release: null | string;
+            release_revision: number;
             features: {
                 map: components["schemas"]["Capability"];
                 postal: components["schemas"]["Capability"];
@@ -418,6 +435,7 @@ export interface components {
                 search: components["schemas"]["Capability"];
                 terrain: components["schemas"]["Capability"];
             };
+            map: null | components["schemas"]["MapURLs"];
         };
         Coordinate: {
             lon: number;
@@ -794,7 +812,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Explicit unavailable capabilities */
+            /** @description Capabilities of the active release (no-store); release is null when none is active */
             200: {
                 headers: {
                     "X-Request-ID"?: string;

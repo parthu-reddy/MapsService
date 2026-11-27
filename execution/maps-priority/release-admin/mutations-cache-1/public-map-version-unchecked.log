@@ -1,0 +1,5 @@
+--- FAIL: TestPublicMapBindingIsExactPayloads (0.00s)
+    public_test.go:27: public-map-version: accepted
+FAIL
+FAIL	mapsservice.local/maps/internal/releases	0.445s
+FAIL

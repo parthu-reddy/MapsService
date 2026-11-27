@@ -340,10 +340,10 @@
     "/api/v1/capabilities": {
       "get": {
         "operationId": "capabilities",
-        "summary": "Current released capabilities; scaffold has no active dataset",
+        "summary": "Current released capabilities; the map follows the active release pointer",
         "responses": {
           "200": {
-            "description": "Explicit unavailable capabilities",
+            "description": "Capabilities of the active release (no-store); release is null when none is active",
             "headers": {
               "X-Request-ID": {
                 "schema": {
@@ -2445,21 +2445,82 @@
         ]
       },
       "Capability": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "available": {
+                "type": "boolean",
+                "const": true
+              },
+              "reason": {
+                "type": "string",
+                "const": "RELEASE_ACTIVE"
+              }
+            },
+            "required": [
+              "available",
+              "reason"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "available": {
+                "type": "boolean",
+                "const": false
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "DATA_RELEASE_UNAVAILABLE",
+                  "PUBLIC_MAP_UNBOUND"
+                ]
+              }
+            },
+            "required": [
+              "available",
+              "reason"
+            ]
+          }
+        ]
+      },
+      "MapURLs": {
         "type": "object",
         "additionalProperties": false,
+        "description": "Immutable public URLs of the active release's map",
         "properties": {
-          "available": {
-            "type": "boolean",
-            "const": false
-          },
-          "reason": {
+          "tilejson": {
             "type": "string",
-            "const": "DATA_RELEASE_UNAVAILABLE"
+            "format": "uri",
+            "pattern": "^https?://[^?#]+/public/[0-9a-f]{64}/basemap\\.json$"
+          },
+          "styles": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "streets": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://[^?#]+/assets/[0-9a-f]{64}/styles/streets\\.json$"
+              },
+              "dark": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://[^?#]+/assets/[0-9a-f]{64}/styles/dark\\.json$"
+              }
+            },
+            "required": [
+              "streets",
+              "dark"
+            ]
           }
         },
         "required": [
-          "available",
-          "reason"
+          "tilejson",
+          "styles"
         ]
       },
       "Capabilities": {
@@ -2475,7 +2536,19 @@
             "type": "string"
           },
           "release": {
-            "type": "null"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "release_revision": {
+            "type": "integer",
+            "minimum": 0
           },
           "features": {
             "type": "object",
@@ -2508,13 +2581,25 @@
               "search",
               "terrain"
             ]
+          },
+          "map": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapURLs"
+              }
+            ]
           }
         },
         "required": [
           "api_version",
           "country_iso",
           "release",
-          "features"
+          "release_revision",
+          "features",
+          "map"
         ]
       },
       "Coordinate": {

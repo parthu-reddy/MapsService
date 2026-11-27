@@ -1,0 +1,5 @@
+--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)
+    cache_test.go:78: release-revision-in-key: an old cache key equals the new one
+FAIL
+FAIL	mapsservice.local/maps/internal/delivery	0.350s
+FAIL

@@ -1,0 +1,5 @@
+--- FAIL: TestReleaseAdminConfigurationNamesTheArtifactModeExplicitly (0.00s)
+    config_test.go:46: invalid release administration configuration admitted: {"version":1,"database_file":"/private/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/TestReleaseAdminConfigurationNamesTheArtifactModeExplicitly2506027619/001/dsn","synthetic_artifacts":true}
+FAIL
+FAIL	mapsservice.local/maps/internal/releaseadmin	0.378s
+FAIL

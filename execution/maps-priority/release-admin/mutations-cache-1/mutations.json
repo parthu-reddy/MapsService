@@ -1,0 +1,404 @@
+{
+  "operation": "mutate",
+  "spec": "internal/delivery/release_cache_mutations.json",
+  "spec_sha256": "9d3e6c3df0c3f6cdc0d3691a15bacdd70860a5b0ba845cf108fee08850d51c4e",
+  "baseline": [
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/delivery",
+        "-run",
+        "TestPrivateCacheIdentity|TestPrivatePageCursor"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/edge",
+        "-run",
+        "TestCapabilitiesFollowTheActiveRelease"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/releases",
+        "-run",
+        "TestPublicMapBindingIsExactPayloads"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/publicmaps",
+        "-run",
+        "TestRetainedReleaseSnapshots"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/mapassets",
+        "-run",
+        "TestRetainedReleaseBundles"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+        "test",
+        "-count=1",
+        "./internal/releaseadmin",
+        "-run",
+        "TestReleaseAdminConfiguration"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/map/capabilities.test.mjs"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "release-sha-dropped-from-key",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "release-sha-in-key",
+      "first_failures": [
+        "--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)",
+        "cache_test.go:78: release-sha-in-key: an old cache key equals the new one",
+        "cache_test.go:87: conditional-old-key: \"\\\"50cddbbc3c0b2023564de78717d40f2f8a8666922a4a6209099ce31cf2880b11\\\"\" matched"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/release-sha-dropped-from-key.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 1.089
+    },
+    {
+      "mutation": "release-revision-dropped-from-key",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "release-revision-in-key",
+      "first_failures": [
+        "--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)",
+        "cache_test.go:78: release-revision-in-key: an old cache key equals the new one"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/release-revision-dropped-from-key.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 1.042
+    },
+    {
+      "mutation": "authorisation-epoch-dropped-from-key",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "authorisation-epoch-in-key",
+      "first_failures": [
+        "--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)",
+        "cache_test.go:78: authorisation-epoch-in-key: an old cache key equals the new one"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/authorisation-epoch-dropped-from-key.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 1.012
+    },
+    {
+      "mutation": "actor-dropped-from-key",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "actor-subject-in-key",
+      "first_failures": [
+        "--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)",
+        "cache_test.go:78: actor-subject-in-key: an old cache key equals the new one"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/actor-dropped-from-key.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 0.846
+    },
+    {
+      "mutation": "conditional-loose-match",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "conditional-old-key",
+      "first_failures": [
+        "--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)",
+        "cache_test.go:87: conditional-old-key: \"W/\\\"22b214a4e31bb6580046bd03529a8af06c9c2cd2421c7866b200e7f0e5e1bc47\\\"\" matched",
+        "cache_test.go:87: conditional-old-key: \"22b214a4e31bb6580046bd03529a8af06c9c2cd2421c7866b200e7f0e5e1bc47\" matched"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/conditional-loose-match.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 0.763
+    },
+    {
+      "mutation": "cursor-release-sha-ignored",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "cursor-release-sha",
+      "first_failures": [
+        "--- FAIL: TestPrivatePageCursorBindsActorPathAndReleaseContext (0.00s)",
+        "cache_test.go:115: cursor-release-sha: a cursor from another context continued"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/cursor-release-sha-ignored.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 0.767
+    },
+    {
+      "mutation": "cursor-release-revision-ignored",
+      "file": "internal/delivery/cache.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "cursor-release-revision",
+      "first_failures": [
+        "--- FAIL: TestPrivatePageCursorBindsActorPathAndReleaseContext (0.00s)",
+        "cache_test.go:115: cursor-release-revision: a cursor from another context continued"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/cursor-release-revision-ignored.log",
+      "restored_sha256": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+      "elapsed_seconds": 0.864
+    },
+    {
+      "mutation": "capabilities-cacheable",
+      "file": "internal/edge/handler.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities-no-release",
+      "first_failures": [
+        "--- FAIL: TestCapabilitiesFollowTheActiveRelease (0.00s)",
+        "capabilities_test.go:38: capabilities-no-release: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:false reason:DATA_RELEASE_UNAVAILABLE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:<nil> release:<nil> release_revision:0] \"public, max-age=60\"",
+        "capabilities_test.go:54: capabilities-s1: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/dark.json streets:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/streets.json] tilejson:https://maps.example/base/public/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/basemap.json] release:1111111111111111111111111111111111111111111111111111111111111111 release_revision:1] \"public, max-age=60\"",
+        "capabilities_test.go:54: capabilities-s2: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/dark.json streets:https://maps.example/base/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/streets.json] tilejson:https://maps.example/base/public/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/basemap.json] release:2222222222222222222222222222222222222222222222222222222222222222 release_revision:2] \"public, max-age=60\"",
+        "capabilities_test.go:54: capabilities-rollback: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/dark.json streets:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/streets.json] tilejson:https://maps.example/base/public/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/basemap.json] release:1111111111111111111111111111111111111111111111111111111111111111 release_revision:3] \"public, max-age=60\"",
+        "capabilities_test.go:71: capabilities-release-unavailable: 503 map[error:map[code:RELEASE_UNAVAILABLE message:The current release could not be read. request_id:]] \"public, max-age=60\""
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/capabilities-cacheable.log",
+      "restored_sha256": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+      "elapsed_seconds": 1.225
+    },
+    {
+      "mutation": "capabilities-revision-omitted",
+      "file": "internal/edge/handler.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities-rollback",
+      "first_failures": [
+        "--- FAIL: TestCapabilitiesFollowTheActiveRelease (0.00s)",
+        "capabilities_test.go:54: capabilities-s1: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/dark.json streets:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/streets.json] tilejson:https://maps.example/base/public/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/basemap.json] release:1111111111111111111111111111111111111111111111111111111111111111 release_revision:0] \"no-store\"",
+        "capabilities_test.go:54: capabilities-s2: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/dark.json streets:https://maps.example/base/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/streets.json] tilejson:https://maps.example/base/public/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/basemap.json] release:2222222222222222222222222222222222222222222222222222222222222222 release_revision:0] \"no-store\"",
+        "capabilities_test.go:54: capabilities-rollback: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:map[styles:map[dark:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/dark.json streets:https://maps.example/base/assets/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/styles/streets.json] tilejson:https://maps.example/base/public/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/basemap.json] release:1111111111111111111111111111111111111111111111111111111111111111 release_revision:0] \"no-store\""
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/capabilities-revision-omitted.log",
+      "restored_sha256": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+      "elapsed_seconds": 1.155
+    },
+    {
+      "mutation": "capabilities-unbound-advertised",
+      "file": "internal/edge/handler.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities-unbound-release",
+      "first_failures": [
+        "--- FAIL: TestCapabilitiesFollowTheActiveRelease (0.00s)",
+        "capabilities_test.go:66: capabilities-unbound-release: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:true reason:RELEASE_ACTIVE] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:<nil> release:2222222222222222222222222222222222222222222222222222222222222222 release_revision:4]"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/capabilities-unbound-advertised.log",
+      "restored_sha256": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+      "elapsed_seconds": 1.144
+    },
+    {
+      "mutation": "capabilities-error-swallowed",
+      "file": "internal/edge/handler.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities-release-unavailable",
+      "first_failures": [
+        "--- FAIL: TestCapabilitiesFollowTheActiveRelease (0.00s)",
+        "capabilities_test.go:71: capabilities-release-unavailable: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:false reason:PUBLIC_MAP_UNBOUND] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:<nil> release:2222222222222222222222222222222222222222222222222222222222222222 release_revision:4] \"no-store\""
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/capabilities-error-swallowed.log",
+      "restored_sha256": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+      "elapsed_seconds": 1.139
+    },
+    {
+      "mutation": "public-map-hash-unchecked",
+      "file": "internal/releases/public.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "public-map-path-hash",
+      "first_failures": [
+        "--- FAIL: TestPublicMapBindingIsExactPayloads (0.00s)",
+        "public_test.go:27: public-map-path-hash: accepted"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/public-map-hash-unchecked.log",
+      "restored_sha256": "7b62a2b34699a7b889ab9fabe23963df23c38a52133a332f3434c2f6c54d1616",
+      "elapsed_seconds": 1.044
+    },
+    {
+      "mutation": "public-map-version-unchecked",
+      "file": "internal/releases/public.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "public-map-version",
+      "first_failures": [
+        "--- FAIL: TestPublicMapBindingIsExactPayloads (0.00s)",
+        "public_test.go:27: public-map-version: accepted"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/public-map-version-unchecked.log",
+      "restored_sha256": "7b62a2b34699a7b889ab9fabe23963df23c38a52133a332f3434c2f6c54d1616",
+      "elapsed_seconds": 1.025
+    },
+    {
+      "mutation": "retained-snapshots-not-loaded",
+      "file": "internal/publicmaps/hosting.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-revisions",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseSnapshotsServeTheirOwnImmutableURLs (0.01s)",
+        "retained_test.go:53: retained-revisions: [8212f4ee4b2235ef382f429ca66b5ca245aa9bf2ce543c6c3685b257982ff464] 8212f4ee4b2235ef382f429ca66b5ca245aa9bf2ce543c6c3685b257982ff464"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-snapshots-not-loaded.log",
+      "restored_sha256": "f5688d3720bae13ac3dab034f46317ab8ff58723c8802176a9095a237def7ee8",
+      "elapsed_seconds": 0.907
+    },
+    {
+      "mutation": "retained-snapshot-bound-dropped",
+      "file": "internal/publicmaps/hosting.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-bound-refused",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseSnapshotsServeTheirOwnImmutableURLs (0.02s)",
+        "retained_test.go:84: retained-bound-refused: started"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-snapshot-bound-dropped.log",
+      "restored_sha256": "f5688d3720bae13ac3dab034f46317ab8ff58723c8802176a9095a237def7ee8",
+      "elapsed_seconds": 0.93
+    },
+    {
+      "mutation": "retained-snapshot-duplicate-allowed",
+      "file": "internal/publicmaps/hosting.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-duplicate-refused",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseSnapshotsServeTheirOwnImmutableURLs (0.01s)",
+        "retained_test.go:84: retained-duplicate-refused: started"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-snapshot-duplicate-allowed.log",
+      "restored_sha256": "f5688d3720bae13ac3dab034f46317ab8ff58723c8802176a9095a237def7ee8",
+      "elapsed_seconds": 0.925
+    },
+    {
+      "mutation": "retained-bundles-not-loaded",
+      "file": "internal/mapassets/assets.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-bundles",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseBundlesServeTheirOwnTileJSON (0.01s)",
+        "retained_test.go:21: retained-bundles: 75729b293d3faa7d632ce42e9de6b37a1c9f73a7e1041042b024fcb9408577d9 1"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-bundles-not-loaded.log",
+      "restored_sha256": "0e7da7f2910fb1679b82a8e31fe813751690c69f9581a4049b0c4a0327923e15",
+      "elapsed_seconds": 0.774
+    },
+    {
+      "mutation": "retained-bundle-bound-dropped",
+      "file": "internal/mapassets/assets.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-bound-refused",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseBundlesServeTheirOwnTileJSON (0.02s)",
+        "retained_test.go:54: retained-bound-refused: started"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-bundle-bound-dropped.log",
+      "restored_sha256": "0e7da7f2910fb1679b82a8e31fe813751690c69f9581a4049b0c4a0327923e15",
+      "elapsed_seconds": 0.835
+    },
+    {
+      "mutation": "retained-bundle-duplicate-allowed",
+      "file": "internal/mapassets/assets.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "retained-duplicate-refused",
+      "first_failures": [
+        "--- FAIL: TestRetainedReleaseBundlesServeTheirOwnTileJSON (0.01s)",
+        "retained_test.go:54: retained-duplicate-refused: started"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/retained-bundle-duplicate-allowed.log",
+      "restored_sha256": "0e7da7f2910fb1679b82a8e31fe813751690c69f9581a4049b0c4a0327923e15",
+      "elapsed_seconds": 0.806
+    },
+    {
+      "mutation": "release-admin-public-url-optional",
+      "file": "internal/releaseadmin/config.go",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "invalid release administration configuration admitted",
+      "first_failures": [
+        "--- FAIL: TestReleaseAdminConfigurationNamesTheArtifactModeExplicitly (0.00s)",
+        "config_test.go:46: invalid release administration configuration admitted: {\"version\":1,\"database_file\":\"/private/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/TestReleaseAdminConfigurationNamesTheArtifactModeExplicitly2506027619/001/dsn\",\"synthetic_artifacts\":true}"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/release-admin-public-url-optional.log",
+      "restored_sha256": "4e5236617651ca4c1fa126bca0ed2be6b2a089bcdae6cc2ecaf1ec15477d4414",
+      "elapsed_seconds": 0.845
+    },
+    {
+      "mutation": "client-map-without-release-accepted",
+      "file": "apps/web/src/api.ts",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities refuse a map",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: {\"api_version\":\"v1\",\"country_iso\":\"IN\",\"release\":null,\"release_revision\":3,\"features\":{\"map\":{\"available\":true,\"reason\":\"RELEASE_ACTIVE\"},\"postal\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"routing\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"editing\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"search\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"terrain\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"}},\"map\":{\"tilejson\":\"https://maps.example/public/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc/basemap.json\",\"styles\":{\"streets\":\"https://maps.example/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/streets.json\",\"dark\":\"https://maps.example/assets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/styles/dark.json\"}}}"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/client-map-without-release-accepted.log",
+      "restored_sha256": "5beb046373b1d7f2f27e42499d0d831b2402d8314f7d9c0d86147ed52d19eaf1",
+      "elapsed_seconds": 0.287
+    },
+    {
+      "mutation": "client-release-pattern-dropped",
+      "file": "apps/web/src/api.ts",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "capabilities refuse a map",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: {\"api_version\":\"v1\",\"country_iso\":\"IN\",\"release\":\"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\",\"release_revision\":0,\"features\":{\"map\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"postal\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"routing\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"editing\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"search\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"},\"terrain\":{\"available\":false,\"reason\":\"DATA_RELEASE_UNAVAILABLE\"}},\"map\":null}"
+      ],
+      "log": "execution/maps-priority/release-admin/mutations-cache-1/client-release-pattern-dropped.log",
+      "restored_sha256": "5beb046373b1d7f2f27e42499d0d831b2402d8314f7d9c0d86147ed52d19eaf1",
+      "elapsed_seconds": 0.167
+    }
+  ]
+}

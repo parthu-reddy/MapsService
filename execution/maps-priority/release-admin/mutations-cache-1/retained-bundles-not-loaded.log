@@ -1,0 +1,5 @@
+--- FAIL: TestRetainedReleaseBundlesServeTheirOwnTileJSON (0.01s)
+    retained_test.go:21: retained-bundles: 75729b293d3faa7d632ce42e9de6b37a1c9f73a7e1041042b024fcb9408577d9 1
+FAIL
+FAIL	mapsservice.local/maps/internal/mapassets	0.413s
+FAIL

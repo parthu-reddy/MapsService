@@ -9,7 +9,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"log/slog"
+	"net/url"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -25,20 +27,31 @@ var ErrUnavailable = errors.New("RELEASE_ADMIN_UNAVAILABLE")
 // Config names the artifact mode explicitly. SyntheticArtifacts is required:
 // true admits only operator-registered synthetic artifacts (engineering), false
 // only non-synthetic ones. Neither value is inferred from the database.
+// PublicURL is the base under which maps-public (/public/) and maps-assets
+// (/assets/) serve the immutable URLs the active release names.
 type Config struct {
 	Version            int    `json:"version"`
 	DatabaseFile       string `json:"database_file"`
 	SyntheticArtifacts *bool  `json:"synthetic_artifacts"`
+	PublicURL          string `json:"public_url"`
 }
 
 // Runtime is the trusted composition the edge mounts.
 type Runtime struct {
 	Releases  releases.Store
 	Catalogue catalogue.Store
+	PublicURL string
+}
+
+var publicBase = regexp.MustCompile(`^/(?:[A-Za-z0-9_-]+/)*$`)
+
+func validPublicURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" && u.User == nil && u.RawQuery == "" && u.Fragment == "" && !u.ForceQuery && u.RawPath == "" && publicBase.MatchString(u.Path)
 }
 
 func valid(c Config) bool {
-	return c.Version == 1 && filepath.IsAbs(c.DatabaseFile) && filepath.Clean(c.DatabaseFile) == c.DatabaseFile && c.SyntheticArtifacts != nil
+	return c.Version == 1 && filepath.IsAbs(c.DatabaseFile) && filepath.Clean(c.DatabaseFile) == c.DatabaseFile && c.SyntheticArtifacts != nil && validPublicURL(c.PublicURL)
 }
 
 func Load(path string) (Config, error) {
@@ -93,7 +106,7 @@ func Open(parent context.Context, c Config) (*Runtime, func(), error) {
 	}
 	// VerifyRebinding stays nil: no road-review verifier is composed here, so a
 	// rebinding review resolution fails closed with the catalogue admission gate.
-	return &Runtime{Releases: releases.Store{DB: pool, Engineering: *c.SyntheticArtifacts}, Catalogue: catalogue.Store{DB: pool}}, pool.Close, nil
+	return &Runtime{Releases: releases.Store{DB: pool, Engineering: *c.SyntheticArtifacts}, Catalogue: catalogue.Store{DB: pool}, PublicURL: c.PublicURL}, pool.Close, nil
 }
 
 // Configured leaves release administration unmounted without operator configuration.

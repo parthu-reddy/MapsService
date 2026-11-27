@@ -1,0 +1,5 @@
+--- FAIL: TestCapabilitiesFollowTheActiveRelease (0.00s)
+    capabilities_test.go:71: capabilities-release-unavailable: 200 map[api_version:v1 country_iso:IN features:map[editing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] map:map[available:false reason:PUBLIC_MAP_UNBOUND] postal:map[available:false reason:DATA_RELEASE_UNAVAILABLE] routing:map[available:false reason:DATA_RELEASE_UNAVAILABLE] search:map[available:false reason:DATA_RELEASE_UNAVAILABLE] terrain:map[available:false reason:DATA_RELEASE_UNAVAILABLE]] map:<nil> release:2222222222222222222222222222222222222222222222222222222222222222 release_revision:4] "no-store"
+FAIL
+FAIL	mapsservice.local/maps/internal/edge	0.414s
+FAIL

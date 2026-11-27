@@ -26,10 +26,11 @@ type Receipt struct {
 	ActiveRevision    int64  `json:"active_revision"`
 }
 type Snapshot struct {
-	Revision  int64     `json:"revision"`
-	SHA256    string    `json:"sha256,omitempty"`
-	Manifest  *Manifest `json:"manifest,omitempty"`
-	Synthetic bool      `json:"synthetic"`
+	Revision  int64      `json:"revision"`
+	SHA256    string     `json:"sha256,omitempty"`
+	Manifest  *Manifest  `json:"manifest,omitempty"`
+	Synthetic bool       `json:"synthetic"`
+	Public    *PublicMap `json:"public,omitempty"`
 }
 type candidate struct {
 	Manifest                         Manifest
@@ -378,6 +379,12 @@ func (s Store) Current(ctx context.Context) (Snapshot, error) {
 		if e = s.resolve(ctx, tx, v.Manifest); e != nil {
 			return Snapshot{}, e
 		}
+		// resolve verified and share-locked both rows in this transaction.
+		var tiles, style []byte
+		if e = tx.QueryRow(ctx, `SELECT (SELECT payload FROM platform.release_artifacts WHERE sha256=$1),(SELECT payload FROM platform.release_artifacts WHERE sha256=$2)`, v.Manifest.Components["tiles"].SHA256, v.Manifest.Components["style"].SHA256).Scan(&tiles, &style); e != nil {
+			return Snapshot{}, access.ErrUnavailable
+		}
+		out.Public = DecodePublicMap(tiles, style)
 		out.SHA256 = *h
 		out.Manifest = &v.Manifest
 		out.Synthetic = s.Engineering

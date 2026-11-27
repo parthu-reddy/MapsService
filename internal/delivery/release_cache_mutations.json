@@ -1,0 +1,326 @@
+[
+  {
+    "name": "release-sha-dropped-from-key",
+    "file": "internal/delivery/cache.go",
+    "old": "rel.SHA256, rel.Revision, issuer, subject,",
+    "new": "\"\", rel.Revision, issuer, subject,",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "release-sha-in-key"
+  },
+  {
+    "name": "release-revision-dropped-from-key",
+    "file": "internal/delivery/cache.go",
+    "old": "rel.SHA256, rel.Revision, issuer, subject,",
+    "new": "rel.SHA256, int64(0), issuer, subject,",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "release-revision-in-key"
+  },
+  {
+    "name": "authorisation-epoch-dropped-from-key",
+    "file": "internal/delivery/cache.go",
+    "old": "res.Revision, res.Epoch,",
+    "new": "res.Revision, int64(0),",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "authorisation-epoch-in-key"
+  },
+  {
+    "name": "actor-dropped-from-key",
+    "file": "internal/delivery/cache.go",
+    "old": "rel.Revision, issuer, subject, res.ID",
+    "new": "rel.Revision, issuer, \"\", res.ID",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "actor-subject-in-key"
+  },
+  {
+    "name": "conditional-loose-match",
+    "file": "internal/delivery/cache.go",
+    "old": "if strings.TrimSpace(v) == `\"`+key+`\"` {",
+    "new": "if strings.Contains(v, key) {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "conditional-old-key"
+  },
+  {
+    "name": "cursor-release-sha-ignored",
+    "file": "internal/delivery/cache.go",
+    "old": "old.Release == c.Release && ",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "cursor-release-sha"
+  },
+  {
+    "name": "cursor-release-revision-ignored",
+    "file": "internal/delivery/cache.go",
+    "old": "old.ReleaseRevision == c.ReleaseRevision && ",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/delivery",
+      "-run",
+      "TestPrivateCacheIdentity|TestPrivatePageCursor"
+    ],
+    "expect": "cursor-release-revision"
+  },
+  {
+    "name": "capabilities-cacheable",
+    "file": "internal/edge/handler.go",
+    "old": "w.Header().Set(\"Cache-Control\", \"no-store\")\n\t\tif !httpapi.Method",
+    "new": "w.Header().Set(\"Cache-Control\", \"public, max-age=60\")\n\t\tif !httpapi.Method",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/edge",
+      "-run",
+      "TestCapabilitiesFollowTheActiveRelease"
+    ],
+    "expect": "capabilities-no-release"
+  },
+  {
+    "name": "capabilities-revision-omitted",
+    "file": "internal/edge/handler.go",
+    "old": "out.ReleaseRevision = s.Revision",
+    "new": "out.ReleaseRevision = 0",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/edge",
+      "-run",
+      "TestCapabilitiesFollowTheActiveRelease"
+    ],
+    "expect": "capabilities-rollback"
+  },
+  {
+    "name": "capabilities-unbound-advertised",
+    "file": "internal/edge/handler.go",
+    "old": "out.Features[\"map\"] = Feature{false, ReasonPublicUnbound}",
+    "new": "out.Features[\"map\"] = Feature{true, ReasonActive}",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/edge",
+      "-run",
+      "TestCapabilitiesFollowTheActiveRelease"
+    ],
+    "expect": "capabilities-unbound-release"
+  },
+  {
+    "name": "capabilities-error-swallowed",
+    "file": "internal/edge/handler.go",
+    "old": "s, err := current(r.Context())\n\t\t\tif err != nil {",
+    "new": "s, err := current(r.Context())\n\t\t\tif err != nil && false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/edge",
+      "-run",
+      "TestCapabilitiesFollowTheActiveRelease"
+    ],
+    "expect": "capabilities-release-unavailable"
+  },
+  {
+    "name": "public-map-hash-unchecked",
+    "file": "internal/releases/public.go",
+    "old": " || !hashPattern.MatchString(t.PublicRevision)",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/releases",
+      "-run",
+      "TestPublicMapBindingIsExactPayloads"
+    ],
+    "expect": "public-map-path-hash"
+  },
+  {
+    "name": "public-map-version-unchecked",
+    "file": "internal/releases/public.go",
+    "old": "t.Version != 1 || s.Version != 1",
+    "new": "s.Version != 1",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/releases",
+      "-run",
+      "TestPublicMapBindingIsExactPayloads"
+    ],
+    "expect": "public-map-version"
+  },
+  {
+    "name": "retained-snapshots-not-loaded",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "range append([]string{c.Directory}, c.RetainedDirectories...) {",
+    "new": "range []string{c.Directory} {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/publicmaps",
+      "-run",
+      "TestRetainedReleaseSnapshots"
+    ],
+    "expect": "retained-revisions"
+  },
+  {
+    "name": "retained-snapshot-bound-dropped",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "if len(c.RetainedDirectories) > MaxRetained {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/publicmaps",
+      "-run",
+      "TestRetainedReleaseSnapshots"
+    ],
+    "expect": "retained-bound-refused"
+  },
+  {
+    "name": "retained-snapshot-duplicate-allowed",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "if _, exists := h.snapshots[revision]; exists {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/publicmaps",
+      "-run",
+      "TestRetainedReleaseSnapshots"
+    ],
+    "expect": "retained-duplicate-refused"
+  },
+  {
+    "name": "retained-bundles-not-loaded",
+    "file": "internal/mapassets/assets.go",
+    "old": "range append([]Binding{{c.Directory, c.TileJSON}}, c.Retained...) {",
+    "new": "range []Binding{{c.Directory, c.TileJSON}} {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/mapassets",
+      "-run",
+      "TestRetainedReleaseBundles"
+    ],
+    "expect": "retained-bundles"
+  },
+  {
+    "name": "retained-bundle-bound-dropped",
+    "file": "internal/mapassets/assets.go",
+    "old": "if len(c.Retained) > MaxRetained {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/mapassets",
+      "-run",
+      "TestRetainedReleaseBundles"
+    ],
+    "expect": "retained-bound-refused"
+  },
+  {
+    "name": "retained-bundle-duplicate-allowed",
+    "file": "internal/mapassets/assets.go",
+    "old": "if _, exists := h.bundles[revision]; exists {",
+    "new": "if false {",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/mapassets",
+      "-run",
+      "TestRetainedReleaseBundles"
+    ],
+    "expect": "retained-duplicate-refused"
+  },
+  {
+    "name": "release-admin-public-url-optional",
+    "file": "internal/releaseadmin/config.go",
+    "old": " && validPublicURL(c.PublicURL)",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "./internal/releaseadmin",
+      "-run",
+      "TestReleaseAdminConfiguration"
+    ],
+    "expect": "invalid release administration configuration admitted"
+  },
+  {
+    "name": "client-map-without-release-accepted",
+    "file": "apps/web/src/api.ts",
+    "old": "if(map!==(v.map!==null)||map&&(v.release===null||!mapURLs(v.map)))return false;",
+    "new": "if(map&&!mapURLs(v.map))return false;",
+    "command": [
+      "node",
+      "--test",
+      "tests/map/capabilities.test.mjs"
+    ],
+    "expect": "capabilities refuse a map"
+  },
+  {
+    "name": "client-release-pattern-dropped",
+    "file": "apps/web/src/api.ts",
+    "old": "typeof v.release==='string'&&release.test(v.release)",
+    "new": "typeof v.release==='string'",
+    "command": [
+      "node",
+      "--test",
+      "tests/map/capabilities.test.mjs"
+    ],
+    "expect": "capabilities refuse a map"
+  }
+]

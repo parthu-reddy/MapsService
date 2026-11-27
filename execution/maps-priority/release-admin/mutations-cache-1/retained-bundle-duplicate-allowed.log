@@ -1,0 +1,5 @@
+--- FAIL: TestRetainedReleaseBundlesServeTheirOwnTileJSON (0.01s)
+    retained_test.go:54: retained-duplicate-refused: started
+FAIL
+FAIL	mapsservice.local/maps/internal/mapassets	0.452s
+FAIL

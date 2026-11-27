@@ -1,0 +1,5 @@
+--- FAIL: TestRetainedReleaseSnapshotsServeTheirOwnImmutableURLs (0.01s)
+    retained_test.go:53: retained-revisions: [8212f4ee4b2235ef382f429ca66b5ca245aa9bf2ce543c6c3685b257982ff464] 8212f4ee4b2235ef382f429ca66b5ca245aa9bf2ce543c6c3685b257982ff464
+FAIL
+FAIL	mapsservice.local/maps/internal/publicmaps	0.411s
+FAIL

@@ -1,0 +1,6 @@
+--- FAIL: TestPrivateCacheIdentityBindsReleaseAuthorisationActorAndView (0.00s)
+    cache_test.go:78: release-sha-in-key: an old cache key equals the new one
+    cache_test.go:87: conditional-old-key: "\"50cddbbc3c0b2023564de78717d40f2f8a8666922a4a6209099ce31cf2880b11\"" matched
+FAIL
+FAIL	mapsservice.local/maps/internal/delivery	0.372s
+FAIL

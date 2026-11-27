@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -52,22 +53,33 @@ type Manifest struct {
 	Tiles              []Tile          `json:"tiles"`
 }
 
+// Config names the snapshot directories. Directory and every retained
+// directory are verified and served under their own immutable revision URLs;
+// which revision a client should use is advertised by the edge from the active
+// release (internal/releases PublicMap), never chosen here.
 type Config struct {
-	Directory    string `json:"directory"`
-	PublicURL    string `json:"public_url"`
-	MartinURL    string `json:"martin_url"`
-	LiveFixtures bool   `json:"live_fixtures"`
+	Directory           string   `json:"directory"`
+	RetainedDirectories []string `json:"retained_directories,omitempty"`
+	PublicURL           string   `json:"public_url"`
+	MartinURL           string   `json:"martin_url"`
+	LiveFixtures        bool     `json:"live_fixtures"`
 }
+
+// MaxRetained bounds the retained release snapshots one process verifies and holds.
+const MaxRetained = 3
 
 type blob struct {
 	data              []byte
 	contentType, etag string
 }
 type tileData struct{ identity, gzip blob }
+type snapshot struct {
+	static map[string]blob
+	tiles  map[string]tileData
+}
 type Hosting struct {
 	base, revision, martin string
-	static                 map[string]blob
-	tiles                  map[string]tileData
+	snapshots              map[string]*snapshot
 	client                 *http.Client
 	live                   bool
 }
@@ -114,29 +126,53 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 	if err != nil || upstream.Host == "" || (upstream.Scheme != "http" && upstream.Scheme != "https") || upstream.User != nil || upstream.Path != "" || upstream.RawQuery != "" || upstream.Fragment != "" {
 		return nil, errors.New("invalid Martin URL")
 	}
-	dir, err := filepath.EvalSymlinks(c.Directory)
-	if err != nil || dir != filepath.Clean(c.Directory) || !filepath.IsAbs(dir) {
-		return nil, errors.New("invalid snapshot directory")
+	if len(c.RetainedDirectories) > MaxRetained {
+		return nil, errors.New("too many retained snapshots")
+	}
+	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 4, MaxIdleConnsPerHost: 2, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	defer h.client.CloseIdleConnections()
+	for i, directory := range append([]string{c.Directory}, c.RetainedDirectories...) {
+		revision, s, err := h.load(ctx, c.PublicURL, directory)
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := h.snapshots[revision]; exists {
+			return nil, errors.New("duplicate snapshot revision")
+		}
+		h.snapshots[revision] = s
+		if i == 0 {
+			h.revision = revision
+		}
+	}
+	return h, nil
+}
+
+// load verifies one snapshot directory and returns its revision: the SHA-256 of
+// its exact manifest bytes. Every byte served is copied and checked here.
+func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string, *snapshot, error) {
+	dir, err := filepath.EvalSymlinks(directory)
+	if err != nil || dir != filepath.Clean(directory) || !filepath.IsAbs(dir) {
+		return "", nil, errors.New("invalid snapshot directory")
 	}
 	raw, err := readFile(dir, "manifest.json", 256<<10)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	var m Manifest
 	if strict(raw, &m) != nil || m.Version != 1 || !m.Synthetic || m.ProductionAdmitted || !digestPattern.MatchString(m.ArchiveSHA256) || !digestPattern.MatchString(m.MBTilesSHA256) || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Tiles) == 0 || len(m.Tiles) > 256 {
-		return nil, errors.New("invalid bounded synthetic manifest")
+		return "", nil, errors.New("invalid bounded synthetic manifest")
 	}
 	archive, err := readFile(dir, "basemap.pmtiles", maxArchive)
 	if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || hash(archive) != m.ArchiveSHA256 {
-		return nil, errors.New("archive integrity failed")
+		return "", nil, errors.New("archive integrity failed")
 	}
 	schema, err := readFile(dir, "schema.json", 64<<10)
 	if err != nil || hash(schema) != m.SchemaSHA256 || !json.Valid(schema) {
-		return nil, errors.New("schema integrity failed")
+		return "", nil, errors.New("schema integrity failed")
 	}
 	var tj map[string]any
 	if json.Unmarshal(m.TileJSON, &tj) != nil || tj["minzoom"] != float64(0) || tj["maxzoom"] != float64(14) {
-		return nil, errors.New("invalid TileJSON")
+		return "", nil, errors.New("invalid TileJSON")
 	}
 	// Reconstruct public metadata; upstream URLs, query parameters, catalogue
 	// fields and connection details never enter public responses.
@@ -158,7 +194,7 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 		} `json:"layers"`
 	}
 	if json.Unmarshal(m.TileJSON, &metadata) != nil || json.Unmarshal(schema, &contract) != nil || len(metadata.Bounds) != 4 || len(metadata.Layers) != len(contract.Layers) || len(contract.Layers) != 7 {
-		return nil, errors.New("schema/metadata agreement failed")
+		return "", nil, errors.New("schema/metadata agreement failed")
 	}
 	for i, n := range metadata.Bounds {
 		bound := 180.0
@@ -166,59 +202,57 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 			bound = 90
 		}
 		if math.IsNaN(n) || math.IsInf(n, 0) || math.Abs(n) > bound {
-			return nil, errors.New("invalid bounds")
+			return "", nil, errors.New("invalid bounds")
 		}
 	}
 	if metadata.Bounds[0] >= metadata.Bounds[2] || metadata.Bounds[1] >= metadata.Bounds[3] {
-		return nil, errors.New("invalid bounds order")
+		return "", nil, errors.New("invalid bounds order")
 	}
 	seen := map[string]bool{}
 	for _, l := range metadata.Layers {
 		definition, ok := contract.Layers[l.ID]
 		if !ok || seen[l.ID] || l.MinZoom < 0 || l.MaxZoom > 14 || l.MinZoom > l.MaxZoom {
-			return nil, errors.New("invalid source layer")
+			return "", nil, errors.New("invalid source layer")
 		}
 		seen[l.ID] = true
 		for name, kind := range l.Fields {
 			if kind != "String" || (contract.Required[name] != "string" && contract.Optional[name] != "string" && definition.Optional[name] != "string") {
-				return nil, errors.New("unknown public property")
+				return "", nil, errors.New("unknown public property")
 			}
 		}
 		for name := range contract.Required {
 			if l.Fields[name] != "String" {
-				return nil, errors.New("missing public identity")
+				return "", nil, errors.New("missing public identity")
 			}
 		}
 	}
 	tilejson["bounds"] = metadata.Bounds
 	tilejson["vector_layers"] = metadata.Layers
 	revision := hash(raw)
-	base := strings.TrimSuffix(public.Path, "/")
-	urls := strings.TrimSuffix(c.PublicURL, "/") + "/public/" + revision
+	urls := strings.TrimSuffix(publicURL, "/") + "/public/" + revision
 	tilejson["tiles"] = []string{urls + "/tiles/{z}/{x}/{y}.mvt"}
 	tjbytes, _ := json.Marshal(tilejson)
-	h := &Hosting{base: base, revision: revision, martin: c.MartinURL, live: c.LiveFixtures, static: map[string]blob{"basemap.pmtiles": makeBlob(archive, "application/vnd.pmtiles"), "basemap.json": makeBlob(tjbytes, "application/json"), "schema.json": makeBlob(schema, "application/json")}, tiles: map[string]tileData{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 4, MaxIdleConnsPerHost: 2, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
-	defer h.client.CloseIdleConnections()
+	s := &snapshot{static: map[string]blob{"basemap.pmtiles": makeBlob(archive, "application/vnd.pmtiles"), "basemap.json": makeBlob(tjbytes, "application/json"), "schema.json": makeBlob(schema, "application/json")}, tiles: map[string]tileData{}}
 	total := 0
 	for _, tile := range m.Tiles {
 		key, ok := address(strconv.Itoa(tile.Z), strconv.Itoa(tile.X), strconv.Itoa(tile.Y))
 		if !ok || !digestPattern.MatchString(tile.SHA256) {
-			return nil, errors.New("invalid tile address/hash")
+			return "", nil, errors.New("invalid tile address/hash")
 		}
-		if _, exists := h.tiles[key]; exists {
-			return nil, errors.New("duplicate tile")
+		if _, exists := s.tiles[key]; exists {
+			return "", nil, errors.New("duplicate tile")
 		}
 		body, err := h.fetch(ctx, "/basemap/"+key)
 		if err != nil || hash(body) != tile.SHA256 {
-			return nil, errors.New("Martin tile integrity failed")
+			return "", nil, errors.New("Martin tile integrity failed")
 		}
 		total += len(body)
 		if total > maxSnapshot {
-			return nil, errors.New("snapshot budget exceeded")
+			return "", nil, errors.New("snapshot budget exceeded")
 		}
-		h.tiles[key] = representations(body)
+		s.tiles[key] = representations(body)
 	}
-	return h, nil
+	return revision, s, nil
 }
 
 func representations(body []byte) tileData {
@@ -229,7 +263,16 @@ func representations(body []byte) tileData {
 	return tileData{makeBlob(body, "application/vnd.mapbox-vector-tile"), makeBlob(zipped.Bytes(), "application/vnd.mapbox-vector-tile")}
 }
 
+// Revision is the revision of Config.Directory; Revisions lists every served one.
 func (h *Hosting) Revision() string { return h.revision }
+func (h *Hosting) Revisions() []string {
+	out := make([]string, 0, len(h.snapshots))
+	for revision := range h.snapshots {
+		out = append(out, revision)
+	}
+	sort.Strings(out)
+	return out
+}
 
 func address(z, x, y string) (string, bool) {
 	values := []string{z, x, y}
@@ -283,7 +326,8 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	path := strings.TrimPrefix(r.URL.Path, prefix)
-	immutable := strings.HasPrefix(path, h.revision+"/")
+	revision, name, _ := strings.Cut(path, "/")
+	s, immutable := h.snapshots[revision]
 	live := h.live && strings.HasPrefix(path, "live/fixtures/")
 	if !immutable && !live {
 		fail(w, 404)
@@ -299,8 +343,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var gzipAllowed, archive bool
 	var cacheKey, layers string
 	if immutable {
-		name := strings.TrimPrefix(path, h.revision+"/")
-		if item, ok := h.static[name]; ok {
+		if item, ok := s.static[name]; ok {
 			if r.URL.RawQuery != "" {
 				fail(w, 404)
 				return
@@ -335,14 +378,14 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			tiles, ok = h.tiles[key]
+			tiles, ok = s.tiles[key]
 			if !ok {
 				fail(w, 404)
 				return
 			}
 			gzipAllowed = true
 			if layers != "" {
-				cacheKey = h.revision + ":" + key + ":" + layers
+				cacheKey = revision + ":" + key + ":" + layers
 			}
 		}
 	} else {

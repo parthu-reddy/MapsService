@@ -1,0 +1,5 @@
+--- FAIL: TestRetainedReleaseSnapshotsServeTheirOwnImmutableURLs (0.02s)
+    retained_test.go:84: retained-bound-refused: started
+FAIL
+FAIL	mapsservice.local/maps/internal/publicmaps	0.464s
+FAIL

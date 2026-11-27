@@ -151,6 +151,8 @@ func HandlerWithReleaseAdmin(auth *identity.JavaAdapter, admin *releaseadmin.Run
 	}
 	rs, cs := admin.Releases, admin.Catalogue
 	mux := http.NewServeMux()
+	// The advertised public map follows the active release pointer.
+	mux.HandleFunc("/api/v1/capabilities", capabilities(rs.Current, admin.PublicURL))
 	mux.Handle("POST /api/v1/releases/candidates", command(ReleaseManifestBytes, func(w http.ResponseWriter, r *http.Request, p access.Identity, key string) (any, string, error) {
 		raw, ok := readExact(w, r, ReleaseManifestBytes)
 		if !ok {

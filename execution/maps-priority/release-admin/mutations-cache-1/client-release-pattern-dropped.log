@@ -1,0 +1,33 @@
+✔ capabilities accept no release, an unbound release and an active release map (0.8245ms)
+✖ capabilities refuse a map without its release, mutable URLs and inconsistent states (0.765125ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.581709
+
+✖ failing tests:
+
+test at tests/map/capabilities.test.mjs:15:1
+✖ capabilities refuse a map without its release, mutable URLs and inconsistent states (0.765125ms)
+  AssertionError [ERR_ASSERTION]: {"api_version":"v1","country_iso":"IN","release":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","release_revision":0,"features":{"map":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"postal":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"routing":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"editing":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"search":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"terrain":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"}},"map":null}
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/parthureddy/Documents/MapsService.nosync/tests/map/capabilities.test.mjs:27:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

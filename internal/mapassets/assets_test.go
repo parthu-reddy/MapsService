@@ -58,7 +58,7 @@ func fixture(t *testing.T) (Config, *Server) {
 	if e := os.WriteFile(filepath.Join(dir, "manifest.json"), b, 0600); e != nil {
 		t.Fatal(e)
 	}
-	c := Config{dir, "https://assets.example/maps/", "https://tiles.example/maps/public/" + strings.Repeat("a", 64) + "/basemap.json"}
+	c := Config{Directory: dir, PublicURL: "https://assets.example/maps/", TileJSON: "https://tiles.example/maps/public/" + strings.Repeat("a", 64) + "/basemap.json"}
 	h, e := New(c)
 	if e != nil {
 		t.Fatal(e)
@@ -168,7 +168,7 @@ func TestAssetHTTPConditionalCORSAndDeniedPaths(t *testing.T) {
 }
 func TestAssetManifestAndURLGuards(t *testing.T) {
 	c, _ := fixture(t)
-	for _, bad := range []Config{{c.Directory, "https://u:secret@example/maps/", c.TileJSON}, {c.Directory, "https://example/maps/?query=1", c.TileJSON}, {c.Directory, c.PublicURL, "https://example/latest/basemap.json"}, {c.Directory, c.PublicURL, c.TileJSON + "?token=secret"}} {
+	for _, bad := range []Config{{c.Directory, "https://u:secret@example/maps/", c.TileJSON, nil}, {c.Directory, "https://example/maps/?query=1", c.TileJSON, nil}, {c.Directory, c.PublicURL, "https://example/latest/basemap.json", nil}, {c.Directory, c.PublicURL, c.TileJSON + "?token=secret", nil}} {
 		if _, e := New(bad); e == nil {
 			t.Fatal("invalid URL accepted")
 		}

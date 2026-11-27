@@ -18,11 +18,23 @@ import (
 	"strings"
 )
 
+// Config binds Directory to one exact TileJSON revision. Each Retained binding
+// is a further bundle of a retained release, verified and served under its own
+// immutable revision; the edge advertises which one the active release uses.
 type Config struct {
+	Directory string    `json:"directory"`
+	PublicURL string    `json:"public_url"`
+	TileJSON  string    `json:"tilejson"`
+	Retained  []Binding `json:"retained,omitempty"`
+}
+type Binding struct {
 	Directory string `json:"directory"`
-	PublicURL string `json:"public_url"`
 	TileJSON  string `json:"tilejson"`
 }
+
+// MaxRetained bounds the retained release bundles one process verifies and holds.
+const MaxRetained = 3
+
 type File struct {
 	SHA256      string `json:"sha256"`
 	ContentType string `json:"content_type"`
@@ -39,8 +51,8 @@ type item struct {
 	mime, etag string
 }
 type Server struct {
-	prefix, revision string
-	files            map[string]item
+	base, revision string
+	bundles        map[string]map[string]item
 }
 
 var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -85,75 +97,97 @@ func New(c Config) (*Server, error) {
 	if e != nil || public.Host == "" || (public.Scheme != "http" && public.Scheme != "https") || public.User != nil || public.RawQuery != "" || public.Fragment != "" || !base.MatchString(public.Path) {
 		return nil, errors.New("invalid public URL")
 	}
+	if len(c.Retained) > MaxRetained {
+		return nil, errors.New("too many retained bundles")
+	}
+	h := &Server{base: strings.TrimSuffix(public.Path, "/") + "/assets/", bundles: map[string]map[string]item{}}
+	for i, b := range append([]Binding{{c.Directory, c.TileJSON}}, c.Retained...) {
+		revision, files, e := load(c.PublicURL, b)
+		if e != nil {
+			return nil, e
+		}
+		if _, exists := h.bundles[revision]; exists {
+			return nil, errors.New("duplicate bundle revision")
+		}
+		h.bundles[revision] = files
+		if i == 0 {
+			h.revision = revision
+		}
+	}
+	return h, nil
+}
+
+// load verifies one bundle bound to one TileJSON URL. Its revision hashes the
+// manifest bytes, that TileJSON URL and the public URL.
+func load(publicURL string, c Binding) (string, map[string]item, error) {
 	tile, e := url.Parse(c.TileJSON)
 	if e != nil || tile.Host == "" || (tile.Scheme != "http" && tile.Scheme != "https") || tile.User != nil || tile.RawQuery != "" || tile.Fragment != "" {
-		return nil, errors.New("invalid TileJSON URL")
+		return "", nil, errors.New("invalid TileJSON URL")
 	}
 	parts := strings.Split(tile.Path, "/public/")
 	if len(parts) != 2 || !base.MatchString(parts[0]+"/") || len(strings.Split(parts[1], "/")) != 2 || !digest.MatchString(strings.Split(parts[1], "/")[0]) || !strings.HasSuffix(parts[1], "/basemap.json") {
-		return nil, errors.New("unversioned TileJSON")
+		return "", nil, errors.New("unversioned TileJSON")
 	}
 	dir, e := filepath.EvalSymlinks(c.Directory)
 	if e != nil || dir != filepath.Clean(c.Directory) || !filepath.IsAbs(dir) {
-		return nil, errors.New("invalid directory")
+		return "", nil, errors.New("invalid directory")
 	}
 	raw, e := read(dir, "manifest.json", 64<<10)
 	if e != nil {
-		return nil, e
+		return "", nil, e
 	}
 	var m Manifest
 	if decode(raw, &m) != nil || m.Version != 1 || !m.Synthetic || m.ProductionAdmitted || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != 17 {
-		return nil, errors.New("invalid bounded synthetic assets manifest")
+		return "", nil, errors.New("invalid bounded synthetic assets manifest")
 	}
-	revision := hash(append(append(append([]byte{}, raw...), []byte("\n"+c.TileJSON)...), []byte("\n"+c.PublicURL)...))
-	prefix := strings.TrimSuffix(public.Path, "/") + "/assets/" + revision + "/"
-	assetURL := strings.TrimSuffix(c.PublicURL, "/") + "/assets/" + revision
-	h := &Server{prefix: prefix, revision: revision, files: map[string]item{}}
+	revision := hash(append(append(append([]byte{}, raw...), []byte("\n"+c.TileJSON)...), []byte("\n"+publicURL)...))
+	assetURL := strings.TrimSuffix(publicURL, "/") + "/assets/" + revision
+	files := map[string]item{}
 	total := 0
 	for n, f := range m.Files {
 		if !name.MatchString(n) || !digest.MatchString(f.SHA256) {
-			return nil, errors.New("invalid asset name/hash")
+			return "", nil, errors.New("invalid asset name/hash")
 		}
 		b, e := read(dir, n, 1<<20)
 		if e != nil || hash(b) != f.SHA256 {
-			return nil, errors.New("asset integrity")
+			return "", nil, errors.New("asset integrity")
 		}
 		total += len(b)
 		if total > 4<<20 {
-			return nil, errors.New("bundle budget")
+			return "", nil, errors.New("bundle budget")
 		}
 		switch f.ContentType {
 		case "application/json", "font/ttf", "image/png", "application/x-protobuf", "text/plain; charset=utf-8":
 		default:
-			return nil, errors.New("invalid MIME")
+			return "", nil, errors.New("invalid MIME")
 		}
 		if strings.HasPrefix(n, "styles/") {
 			b = bytes.ReplaceAll(b, []byte("{{ASSETS}}"), []byte(assetURL))
 			b = bytes.ReplaceAll(b, []byte("{{TILEJSON}}"), []byte(c.TileJSON))
 			if !json.Valid(b) || bytes.Contains(b, []byte("{{")) {
-				return nil, errors.New("invalid style")
+				return "", nil, errors.New("invalid style")
 			}
 			if err := validateStyle(b, assetURL, c.TileJSON); err != nil {
-				return nil, err
+				return "", nil, err
 			}
 		}
-		h.files[n] = item{b, f.ContentType, `"` + hash(b) + `"`}
+		files[n] = item{b, f.ContentType, `"` + hash(b) + `"`}
 	}
-	if s, ok := h.files["schema.json"]; !ok || hash(s.data) != m.SchemaSHA256 {
-		return nil, errors.New("schema integrity")
+	if s, ok := files["schema.json"]; !ok || hash(s.data) != m.SchemaSHA256 {
+		return "", nil, errors.New("schema integrity")
 	}
 	for _, n := range []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "glyphs/0-255.pbf", "glyphs/2304-2559.pbf", "glyphs/3072-3327.pbf", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "capabilities.json", "ATTRIBUTION.txt"} {
-		if _, ok := h.files[n]; !ok {
-			return nil, errors.New("missing required asset")
+		if _, ok := files[n]; !ok {
+			return "", nil, errors.New("missing required asset")
 		}
 	}
 	index := map[string]File{}
-	for n, b := range h.files {
+	for n, b := range files {
 		index[n] = File{hash(b.data), b.mime}
 	}
 	release, _ := json.Marshal(map[string]any{"version": 1, "revision": revision, "asset_url": assetURL, "tilejson": c.TileJSON, "files": index, "synthetic": true, "production_admitted": false})
-	h.files["release.json"] = item{release, "application/json", `"` + hash(release) + `"`}
-	return h, nil
+	files["release.json"] = item{release, "application/json", `"` + hash(release) + `"`}
+	return revision, files, nil
 }
 
 // Pin the complete URL chain; style/font fallback must not introduce vendor
@@ -222,11 +256,16 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, http.StatusText(status), status)
 	}
-	if r.URL.RawQuery != "" || len(r.URL.Path) > 512 || !strings.HasPrefix(r.URL.Path, h.prefix) {
+	if r.URL.RawQuery != "" || len(r.URL.Path) > 512 || !strings.HasPrefix(r.URL.Path, h.base) {
 		fail(404)
 		return
 	}
-	n := strings.TrimPrefix(r.URL.Path, h.prefix)
+	revision, n, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, h.base), "/")
+	files, known := h.bundles[revision]
+	if !known {
+		fail(404)
+		return
+	}
 	// fontstack is informational; only the bundle's exact declared stack is public.
 	stackPath := false
 	if strings.HasPrefix(n, "glyphs/") {
@@ -240,7 +279,7 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail(404)
 		return
 	}
-	b, ok := h.files[n]
+	b, ok := files[n]
 	if !ok {
 		fail(404)
 		return
