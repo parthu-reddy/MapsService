@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import uuid
 from pathlib import Path
 
@@ -37,7 +38,7 @@ SECOND_ORIGIN = "https://independent-client.test"
 DB = base.PROJECT + "-database-1"
 LOCAL = base.RUNTIME / "local-identity"
 CHECKS = []
-GO = ROOT / ".tools/go/go1.27.3-darwin-arm64/go/bin/go"
+GO = Path("/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go")  # the stack harness GOROOT
 E2E = Path("/Users/parthureddy/Documents/MapsService.nosync/.tools/playwright-browsers")
 
 
@@ -62,7 +63,8 @@ def urls():
     style = json.loads(raw_request("GET", reads["style"])[2])
     asset_root = reads["style"].removesuffix("styles/streets.json")
     font = style["layers"] and next(l["layout"]["text-font"] for l in style["layers"] if "text-font" in l.get("layout", {}))
-    glyph = style["glyphs"].removeprefix(base.ORIGIN).replace("{fontstack}", ",".join(font)).replace("{range}", "0-255")
+    # Percent-encoded as a browser sends it; the gateway and maps-assets match the decoded path.
+    glyph = style["glyphs"].removeprefix(base.ORIGIN).replace("{fontstack}", urllib.parse.quote(",".join(font), safe=",")).replace("{range}", "0-255")
     sprite = style["sprite"].removeprefix(base.ORIGIN) if isinstance(style["sprite"], str) else style["sprite"][0]["url"].removeprefix(base.ORIGIN)
     archive = reads["tilejson"].removesuffix("basemap.json") + "basemap.pmtiles"
     return {"style": (reads["style"], "application/json"), "tilejson": (reads["tilejson"], "application/json"),
@@ -107,8 +109,11 @@ def hosting(signed_in):
     s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": "bytes=0-126"})
     expect("range/206", s == 206 and b == local[:127] and h.get("content-range") == f"bytes 0-126/{len(local)}" and a == ["*"], (s, h.get("content-range")))
     expect("range/pmtiles-magic", b[:7] == b"PMTiles", b[:7].hex())
+    # internal/publicmaps/hosting.go adopts one range only: multipart ranges answer 416.
     s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": f"bytes=100-199,{len(local) - 10}-"})
-    expect("range/multi-or-single", s in (206, 200) and a == ["*"], s)
+    expect("range/multipart-416", s == 416 and h.get("content-range") == f"bytes */{len(local)}" and a == ["*"], (s, h.get("content-range")))
+    s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": "bytes=-64"})
+    expect("range/suffix-206", s == 206 and b == local[-64:] and h.get("content-range") == f"bytes {len(local) - 64}-{len(local) - 1}/{len(local)}", (s, h.get("content-range")))
     s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": f"bytes={len(local) + 10}-"})
     expect("range/416", s == 416 and h.get("content-range") == f"bytes */{len(local)}", (s, h.get("content-range")))
     s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": "bytes=0-15", "If-Range": report["archive"]["etag"]})
@@ -116,9 +121,12 @@ def hosting(signed_in):
     s, h, b, a = raw_request("GET", archive, {"Origin": SECOND_ORIGIN, "Range": "bytes=0-15", "If-Range": '"stale"'})
     expect("range/if-range-stale-full", s == 200 and b == local, s)
     # Preflight: route-scoped methods and the three allowed request headers only.
-    for name in ("archive", "tile", "style"):
-        s, h, b, a = raw_request("OPTIONS", paths[name][0], {"Origin": SECOND_ORIGIN, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "range, if-none-match"})
+    # maps-public allows Range/If-None-Match/If-Range; maps-assets (styles, glyphs, sprites) only If-None-Match.
+    for name, requested in (("archive", "range, if-none-match, if-range"), ("tile", "if-none-match"), ("style", "if-none-match"), ("glyph", "if-none-match")):
+        s, h, b, a = raw_request("OPTIONS", paths[name][0], {"Origin": SECOND_ORIGIN, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": requested})
         expect(f"preflight/{name}", s == 204 and a == ["*"] and h.get("access-control-allow-methods") == "GET,HEAD", (s, a, h.get("access-control-allow-methods")))
+    s, h, b, a = raw_request("OPTIONS", paths["style"][0], {"Origin": SECOND_ORIGIN, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "range"})
+    expect("preflight/assets-range-refused", s == 403, s)
     s, h, b, a = raw_request("OPTIONS", archive, {"Origin": SECOND_ORIGIN, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"})
     expect("preflight/authorization-header-refused", s == 403, s)
     s, h, b, a = raw_request("OPTIONS", archive, {"Origin": SECOND_ORIGIN, "Access-Control-Request-Method": "POST"})
@@ -158,7 +166,7 @@ def render():
 def cli_binary():
     target = base.RUNTIME / "maps-machine-credential"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(base.RUNTIME), "GOTOOLCHAIN": "local", "GOTELEMETRY": "off", "CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": "arm64",
-           "GOCACHE": str(ROOT / ".tools/go-cache"), "GOPATH": str(ROOT / ".tools/go-path"), "GOFLAGS": "-mod=readonly"}
+           "GOCACHE": str(GO.parents[4] / "go-cache"), "GOPATH": str(GO.parents[4] / "go-path"), "GOFLAGS": "-mod=readonly"}
     subprocess.run([str(GO), "build", "-trimpath", "-o", str(target), "./cmd/maps-machine-credential"], cwd=ROOT, env=env, check=True, capture_output=True, timeout=300)
     base.command(["cp", str(target), DB + ":/tmp/maps-machine-credential"])
     dsn = LOCAL / "private/operator-dsn"
@@ -244,8 +252,14 @@ def credentials(owner):
     expect("cli/revoke", code == 0 and revoked == {"token_sha256": r2["token_sha256"], "revoked": True}, events)
     expect("machine/revoked-next-request-equals-unknown", machine(second) == baseline)
     expect("sql/revoked-row", base.sql(f"SELECT revoked FROM spatial.machine_credentials WHERE token_sha256='{r2['token_sha256']}'") == "t")
-    code, _, events = cli("revoke", "--token-sha256", r2["token_sha256"])
-    expect("cli/revoke-twice-refused", code == 1 and any(e.get("error_kind") == "credential_not_found" for e in events), events)
+    # Revoke is idempotent for a known credential; an unknown digest is refused without any change.
+    snapshot = base.sql("SELECT string_agg(token_sha256||':'||revoked||':'||expires_at,',' ORDER BY token_sha256) FROM spatial.machine_credentials")
+    code, again, events = cli("revoke", "--token-sha256", r2["token_sha256"])
+    expect("cli/revoke-again-idempotent", code == 0 and again == revoked and base.sql("SELECT string_agg(token_sha256||':'||revoked||':'||expires_at,',' ORDER BY token_sha256) FROM spatial.machine_credentials") == snapshot, events)
+    code, _, events = cli("revoke", "--token-sha256", hashlib.sha256(unknown.encode()).hexdigest())
+    expect("cli/revoke-unknown-refused", code == 1 and any(e.get("error_kind") == "credential_not_found" for e in events), events)
+    code, _, events = cli("revoke", "--token-sha256", "not-a-digest")
+    expect("cli/revoke-malformed-refused", code == 1 and base.sql("SELECT string_agg(token_sha256||':'||revoked||':'||expires_at,',' ORDER BY token_sha256) FROM spatial.machine_credentials") == snapshot, events)
     for token, label in ((first, "rotated-out"), (second, "revoked")):
         report["scoped"][label] = scoped(token, resource)
     third, r3 = rotate(client_id, "1h", "0s")
@@ -283,7 +297,8 @@ def public_quota():
     limited = [r for r in results if r[0] == 429]
     expect("quota/public-excess-refused", limited, {"elapsed_seconds": round(elapsed, 3), "counts": {s: statuses.count(s) for s in set(statuses)}})
     body = json.loads(limited[0][2])
-    expect("quota/public-code", (body.get("error") or {}).get("code") == "ADMISSION_EXCEEDED" and limited[0][1].get("retry-after"), body)
+    # The gateway's refusal envelope is {"code": ...} (MapsGatewayFilter.fail), not the edge's {"error": {...}}.
+    expect("quota/public-code", body == {"code": "ADMISSION_EXCEEDED"} and limited[0][1].get("retry-after", "").isdigit(), (body, limited[0][1].get("retry-after")))
     expect("quota/public-refusal-shareable", limited[0][3] == ["*"], limited[0][3])
     expect("quota/public-only-200-or-429", set(statuses) <= {200, 429}, sorted(set(statuses)))
     time.sleep(int(limited[0][1]["retry-after"]) + 0.2)
