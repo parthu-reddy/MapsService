@@ -27,6 +27,11 @@ if [ -e /source/routing-config.json ] || [ -e /source/routing-dsn ]; then
     place 65532 /edge routing-source-manifest.json
   fi
 fi
+# Release and layer-catalogue administration config/DSN are a pair (internal/releaseadmin).
+rm -f /edge/release-admin-config.json /edge/release-admin-dsn
+if [ -e /source/release-admin-config.json ] || [ -e /source/release-admin-dsn ]; then
+  place 65532 /edge release-admin-config.json release-admin-dsn
+fi
 # Optional immutable synthetic terrain grid, copied only to the edge reader.
 rm -rf /edge/terrain
 if [ -d /source/terrain ]; then
