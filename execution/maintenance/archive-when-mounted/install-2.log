@@ -1,0 +1,5 @@
+{
+  "status": "installed",
+  "launch_agent": "/Users/parthureddy/Library/LaunchAgents/com.mapsservice.archive-when-mounted.plist",
+  "label": "com.mapsservice.archive-when-mounted"
+}

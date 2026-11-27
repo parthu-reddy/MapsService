@@ -1,0 +1,14 @@
+......F..
+======================================================================
+FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 91, in test_reconnect_runs_the_queued_archive_and_clears_the_queue
+    self.assertNotIn('pending', state)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'pending' unexpectedly found in {'pending': {'first_deferred_at_utc': '20261127T031053.215630Z', 'deferrals': 1, 'last_deferred_at_utc': '20261127T031053.215630Z', 'last_cause': 'volume_not_mounted'}, 'last_passed_at_utc': '20261127T031053.216091Z', 'last_passed_epoch': 2000000000.0, 'last_report': 'evidence/maintenance/archive-when-mounted/20261127T031053.216091Z/report.json'}
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.031s
+
+FAILED (failures=1)

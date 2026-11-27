@@ -4816,3 +4816,20 @@ Prevention rules:
 - Pin the other repository's commit that a contract test checks against, and read the file at that commit, never a
   working tree's current branch.
 - When comparing before and after, compare test-by-test outcomes (ran, skipped, passed). A skip is not evidence.
+
+## CP-076: A LaunchAgent is not working until its first run is seen
+
+Observed 27 November 2026 (`scripts/maintenance/archive_when_mounted.py install`). `launchctl print` reported the
+agent `running` with `start on fs mount`, but the run wrote no lock, state or output. `sample <pid>` showed the
+interpreter blocked inside `open()` of the script under `~/Documents`. A process launchd starts does not inherit the
+terminal's privacy (TCC) grants, so macOS waits for the user to approve access to Documents (and to removable
+volumes) for that interpreter. The installed plist also pinned a versioned Homebrew Cellar interpreter, which a
+`brew upgrade` would break. The plist now names the stable `/opt/homebrew/bin/python3` (the mutation
+`agent-pins-versioned-python` fails the plist test).
+
+Prevention rules:
+
+- After installing an agent, wait for its own receipt (a state file or report it writes), not the loaded state. If a
+  run writes nothing, sample the process before guessing.
+- Privacy approvals belong to the user. Name the exact interpreter and folders. Never click Allow for them.
+- Point agents at a stable interpreter path, never a versioned Cellar binary.

@@ -1,0 +1,2 @@
+{"operation": "archive_when_mounted", "stage": "finished", "status": "passed", "cause": null, "report": "evidence/maintenance/archive-when-mounted/20261127T031349.556537Z/report.json", "elapsed_seconds": 172.299}
+exit 0

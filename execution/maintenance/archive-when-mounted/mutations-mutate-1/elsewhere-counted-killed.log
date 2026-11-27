@@ -1,0 +1,30 @@
+{
+  "operation": "mutate",
+  "killed": 1,
+  "not_killed": [],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmp0rxkyzoh/a/mutations.json"
+}
+{
+  "operation": "mutate",
+  "killed": 2,
+  "not_killed": [
+    "survived"
+  ],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmp0rxkyzoh/b/mutations.json"
+}
+F
+======================================================================
+FAIL: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_mutate.py", line 35, in test_outcomes_restore_and_exit
+    self.assertEqual(outcomes, {'killed': 'killed', 'elsewhere': 'killed_elsewhere', 'survived': 'survived'})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'killed': 'killed', 'elsewhere': 'killed', 'survived': 'survived'} != {'killed': 'killed', 'elsewhere': 'killed_elsewhere', 'survived': 'survived'}
+- {'elsewhere': 'killed', 'killed': 'killed', 'survived': 'survived'}
++ {'elsewhere': 'killed_elsewhere', 'killed': 'killed', 'survived': 'survived'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.115s
+
+FAILED (failures=1)

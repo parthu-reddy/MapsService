@@ -1,0 +1,14 @@
+........F
+======================================================================
+FAIL: test_volume_identity_is_checked_beyond_the_mount_point (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_volume_identity_is_checked_beyond_the_mount_point)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 148, in test_volume_identity_is_checked_beyond_the_mount_point
+    self.assertEqual(probe(dict(good, Writable=False)), 'volume_read_only')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'volume_read_only'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.030s
+
+FAILED (failures=1)

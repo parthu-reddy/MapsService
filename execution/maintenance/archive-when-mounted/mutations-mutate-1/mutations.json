@@ -1,0 +1,66 @@
+{
+  "operation": "mutate",
+  "spec": "tests/maintenance/mutations/mutate.json",
+  "spec_sha256": "8063d702573e81c0d8566e3f5f1f04512510ba76a1709951ff4ba9503f24c5ad",
+  "results": [
+    {
+      "mutation": "elsewhere-counted-killed",
+      "file": "scripts/testing/mutate.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_outcomes_restore_and_exit",
+      "first_failures": [
+        "FAIL: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)",
+        "Traceback (most recent call last):",
+        "AssertionError: {'killed': 'killed', 'elsewhere': 'killed', 'survived': 'survived'} != {'killed': 'killed', 'elsewhere': 'killed_elsewhere', 'survived': 'survived'}"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-mutate-1/elsewhere-counted-killed.log",
+      "restored_sha256": "3044865df698d5a324c3a8f8a0f1f88c400410dc83296e48078783c020e2b161",
+      "elapsed_seconds": 0.205
+    },
+    {
+      "mutation": "mutation-not-restored",
+      "file": "scripts/testing/mutate.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_outcomes_restore_and_exit",
+      "first_failures": [
+        "ERROR: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-mutate-1/mutation-not-restored.log",
+      "restored_sha256": "3044865df698d5a324c3a8f8a0f1f88c400410dc83296e48078783c020e2b161",
+      "elapsed_seconds": 0.131
+    },
+    {
+      "mutation": "ambiguous-snippet-accepted",
+      "file": "scripts/testing/mutate.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_outcomes_restore_and_exit",
+      "first_failures": [
+        "FAIL: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)",
+        "Traceback (most recent call last):",
+        "AssertionError: SystemExit not raised"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-mutate-1/ambiguous-snippet-accepted.log",
+      "restored_sha256": "3044865df698d5a324c3a8f8a0f1f88c400410dc83296e48078783c020e2b161",
+      "elapsed_seconds": 0.23
+    },
+    {
+      "mutation": "survivor-exits-zero",
+      "file": "scripts/testing/mutate.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_outcomes_restore_and_exit",
+      "first_failures": [
+        "FAIL: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)",
+        "Traceback (most recent call last):",
+        "AssertionError: 0 != 1"
+      ],
+      "log": "execution/maintenance/archive-when-mounted/mutations-mutate-1/survivor-exits-zero.log",
+      "restored_sha256": "3044865df698d5a324c3a8f8a0f1f88c400410dc83296e48078783c020e2b161",
+      "elapsed_seconds": 0.201
+    }
+  ]
+}

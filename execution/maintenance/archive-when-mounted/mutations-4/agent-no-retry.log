@@ -1,0 +1,14 @@
+..E......
+======================================================================
+ERROR: test_launch_agent_fires_on_mount_and_retries_hourly (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_launch_agent_fires_on_mount_and_retries_hourly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 157, in test_launch_agent_fires_on_mount_and_retries_hourly
+    self.assertEqual(plist['StartInterval'], 3600)
+                     ~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'StartInterval'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.040s
+
+FAILED (errors=1)

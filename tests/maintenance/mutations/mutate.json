@@ -1,0 +1,67 @@
+[
+  {
+    "name": "elsewhere-counted-killed",
+    "file": "scripts/testing/mutate.py",
+    "old": "outcome = 'killed' if entry['expect'] in output else 'killed_elsewhere'",
+    "new": "outcome = 'killed'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_restore_and_exit"
+  },
+  {
+    "name": "mutation-not-restored",
+    "file": "scripts/testing/mutate.py",
+    "old": "    finally:\n        path.write_bytes(original)\n",
+    "new": "    finally:\n        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_restore_and_exit"
+  },
+  {
+    "name": "ambiguous-snippet-accepted",
+    "file": "scripts/testing/mutate.py",
+    "old": "    if text.count(entry['old']) != 1:",
+    "new": "    if text.count(entry['old']) == 0:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_restore_and_exit"
+  },
+  {
+    "name": "survivor-exits-zero",
+    "file": "scripts/testing/mutate.py",
+    "old": "    return 0 if all(r['outcome'] == 'killed' for r in results) else 1",
+    "new": "    return 0",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_restore_and_exit"
+  },
+  {
+    "name": "baseline-skipped",
+    "file": "scripts/testing/mutate.py",
+    "old": "        if proc.returncode != 0:\n            # A suite",
+    "new": "        if False:\n            # A suite",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_restore_and_exit"
+  }
+]

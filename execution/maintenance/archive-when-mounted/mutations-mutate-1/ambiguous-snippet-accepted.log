@@ -1,0 +1,29 @@
+{
+  "operation": "mutate",
+  "killed": 1,
+  "not_killed": [],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpwe_y_zav/a/mutations.json"
+}
+{
+  "operation": "mutate",
+  "killed": 1,
+  "not_killed": [
+    "elsewhere",
+    "survived"
+  ],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpwe_y_zav/b/mutations.json"
+}
+F
+======================================================================
+FAIL: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_mutate.py", line 37, in test_outcomes_restore_and_exit
+    with self.assertRaises(SystemExit):  # an ambiguous snippet is refused before anything runs
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.131s
+
+FAILED (failures=1)

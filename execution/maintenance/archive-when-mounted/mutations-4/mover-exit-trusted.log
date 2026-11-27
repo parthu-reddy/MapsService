@@ -1,0 +1,21 @@
+.F.......
+======================================================================
+FAIL: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 129, in test_failed_or_unverified_move_keeps_the_run_owed
+    self.assertEqual((out['status'], out['cause']), ('failed', 'mover_failed'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('passed', None) != ('failed', 'mover_failed')
+
+First differing element 0:
+'passed'
+'failed'
+
+- ('passed', None)
++ ('failed', 'mover_failed')
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.031s
+
+FAILED (failures=1)

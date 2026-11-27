@@ -1,0 +1,17 @@
+......F..
+======================================================================
+FAIL: test_reconnect_runs_the_queued_archive_and_clears_the_queue (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_reconnect_runs_the_queued_archive_and_clears_the_queue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 96, in test_reconnect_runs_the_queued_archive_and_clears_the_queue
+    self.assertEqual(self.once(None, now=NOW + 120)['status'], 'passed')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not_due' != 'passed'
+- not_due
++ passed
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.031s
+
+FAILED (failures=1)

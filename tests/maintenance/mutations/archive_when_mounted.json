@@ -1,0 +1,197 @@
+[
+  {
+    "name": "unmounted-still-runs",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    if cause:\n        save_state(state_path, defer(state, cause, stamp))",
+    "new": "    if False:\n        save_state(state_path, defer(state, cause, stamp))",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_unmounted_drive_queues_the_run_and_moves_nothing"
+  },
+  {
+    "name": "deferral-not-queued",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    state['pending'] = pending\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_unmounted_drive_queues_the_run_and_moves_nothing"
+  },
+  {
+    "name": "queue-ignored-on-reconnect",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    if force or state.get('pending'):",
+    "new": "    if force:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_reconnect_runs_the_queued_archive_and_clears_the_queue"
+  },
+  {
+    "name": "passed-run-keeps-queue",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        state.pop('pending', None)\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_reconnect_runs_the_queued_archive_and_clears_the_queue"
+  },
+  {
+    "name": "planner-reruns-every-trigger",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    return now_epoch - state.get('last_passed_epoch', 0) >= RUN_EVERY_SECONDS",
+    "new": "    return True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_nothing_owed_does_not_rerun_the_planner"
+  },
+  {
+    "name": "planner-failure-clears-queue",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        report.update(status='deferred', cause='planner_failed',",
+    "new": "        report.update(status='passed', cause='planner_failed',",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_planner_probe_failure_stays_queued"
+  },
+  {
+    "name": "empty-plan-moved",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        elif planned['files'] == 0:",
+    "new": "        elif False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_empty_plan_is_not_moved"
+  },
+  {
+    "name": "mover-exit-trusted",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "            if code == 0 and moved and moved.get('status') == 'passed':",
+    "new": "            if moved and 'files_moved' in moved:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_failed_or_unverified_move_keeps_the_run_owed"
+  },
+  {
+    "name": "mover-status-ignored",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "            if code == 0 and moved and moved.get('status') == 'passed':",
+    "new": "            if code == 0 and moved:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_failed_or_unverified_move_keeps_the_run_owed"
+  },
+  {
+    "name": "plan-digest-unchecked",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        if hashlib.sha256(plan_path.read_bytes()).hexdigest() != planned['plan_sha256']:",
+    "new": "        if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_plan_changed_after_planning_is_never_moved"
+  },
+  {
+    "name": "volume-uuid-unchecked",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    if info.get('VolumeUUID') != uuid or info.get('MountPoint') != volume:",
+    "new": "    if info.get('MountPoint') != volume:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_volume_identity_is_checked_beyond_the_mount_point"
+  },
+  {
+    "name": "read-only-volume-accepted",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    if not info.get('Writable'):\n        return 'volume_read_only'",
+    "new": "    if False:\n        return 'volume_read_only'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_volume_identity_is_checked_beyond_the_mount_point"
+  },
+  {
+    "name": "agent-not-on-mount",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        'StartOnMount': True,",
+    "new": "        'StartOnMount': False,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_launch_agent_fires_on_mount_and_retries_hourly"
+  },
+  {
+    "name": "agent-no-retry",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "        'StartInterval': 3600,\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_launch_agent_fires_on_mount_and_retries_hourly"
+  },
+  {
+    "name": "agent-pins-versioned-python",
+    "file": "scripts/maintenance/archive_when_mounted.py",
+    "old": "    python = python or stable_python()\n",
+    "new": "    python = python or '/opt/homebrew/Cellar/python@3.15/3.15.2/bin/python3.15'\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.maintenance.test_archive_when_mounted"
+    ],
+    "expect": "test_launch_agent_fires_on_mount_and_retries_hourly"
+  }
+]

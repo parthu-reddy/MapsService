@@ -1,0 +1,34 @@
+{
+  "operation": "mutate",
+  "killed": 1,
+  "not_killed": [],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpls6rf6hz/a/mutations.json"
+}
+{
+  "operation": "mutate",
+  "killed": 1,
+  "not_killed": [
+    "elsewhere",
+    "survived"
+  ],
+  "report": "/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpls6rf6hz/b/mutations.json"
+}
+E
+======================================================================
+ERROR: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_mutate.py", line 38, in test_outcomes_restore_and_exit
+    self.assertEqual(mutate.main([str(spec_path), 'killed', '--out', str(root / 'c')]), 1)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/mutate.py", line 100, in main
+    results = [run_one(e, args.out) for e in selected]
+               ~~~~~~~^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/mutate.py", line 54, in run_one
+    raise SystemExit(f"{entry['name']}: snippet not found exactly once in {entry['file']}")
+SystemExit: killed: snippet not found exactly once in /var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmpls6rf6hz/guarded.py
+
+----------------------------------------------------------------------
+Ran 1 test in 0.229s
+
+FAILED (errors=1)

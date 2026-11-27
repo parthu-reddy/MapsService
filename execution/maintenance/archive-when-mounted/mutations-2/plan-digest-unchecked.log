@@ -1,0 +1,21 @@
+....F....
+======================================================================
+FAIL: test_plan_changed_after_planning_is_never_moved (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_plan_changed_after_planning_is_never_moved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 135, in test_plan_changed_after_planning_is_never_moved
+    self.assertEqual((result['status'], result['cause']), ('failed', 'plan_digest_mismatch'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('passed', None) != ('failed', 'plan_digest_mismatch')
+
+First differing element 0:
+'passed'
+'failed'
+
+- ('passed', None)
++ ('failed', 'plan_digest_mismatch')
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.034s
+
+FAILED (failures=1)

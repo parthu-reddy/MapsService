@@ -89,6 +89,38 @@ Current transfer plan, tests, exact source snapshots and receipts:
 
 ## Repeat at every idle boundary
 
+### One command, and automatic on reconnect (27 November 2026)
+
+```sh
+python3 scripts/maintenance/archive_when_mounted.py          # run (default)
+python3 scripts/maintenance/archive_when_mounted.py status   # agent, drive, queue
+python3 scripts/maintenance/archive_when_mounted.py install  # (re)load the LaunchAgent
+```
+
+It runs the planner and the mover below, and nothing else. If `/Volumes/Parthu`
+is not the registered archive volume (`721A2766-…`, mounted, writable), nothing
+moves. The cold data stays on the SSD, and
+`.tools/maintenance/archive-when-mounted/state.json` queues the owed run with its
+cause and the first and latest deferral. When the drive is back and a run is
+owed, it plans, checks the plan's SHA-256, and moves through `evidence_archive.py
+move`. A run is owed when there is a queued deferral, when no run has passed for
+24 hours, or when `--force` is given. An empty plan is not moved. A failed
+planner probe (Docker, git or lsof) or mover keeps the run queued. Each executed
+run writes `evidence/maintenance/archive-when-mounted/<run>/report.json` and the
+commands' output.
+
+The LaunchAgent `com.mapsservice.archive-when-mounted` runs it at login, on every
+volume mount (`StartOnMount`) and hourly. Its output goes to
+`.tools/maintenance/archive-when-mounted/launchd.{stdout,stderr}`, so a
+disconnected drive is caught up by script when it returns. Never redo a move by
+hand. Clone retirement and `cleanup.py` below stay reviewed steps, because they
+need per-item choices.
+
+Tests: `tests/maintenance/test_archive_when_mounted.py`. Guards proved red with
+`scripts/testing/mutate.py tests/maintenance/mutations/archive_when_mounted.json`.
+
+### The steps it runs
+
 The 3 November rules are now a tested planner instead of one-off snapshots. Run
 it from the active clone against the workspace, review summary.json, then move
 the plan with the workspace's own mover (its archive identity binds the

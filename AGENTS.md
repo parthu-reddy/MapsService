@@ -162,9 +162,11 @@ On 3 November 2026 the user decided cold evidence and cold `.tools` builds go to
 the registered external drive `/Volumes/Parthu`, reconfirmed on 25 November
 2026. At each idle boundary, when SSD free space is low, follow
 [Repeat at every idle boundary](docs/development/EVIDENCE-ARCHIVE.md#repeat-at-every-idle-boundary):
-plan with `scripts/maintenance/archive_plan.py`, move with
-`evidence_archive.py move`, retire finished clones with
-`scripts/maintenance/clone_retire.py`, then run `cleanup.py`.
+run `scripts/maintenance/archive_when_mounted.py` (it plans with
+`archive_plan.py` and moves with `evidence_archive.py move`; while the drive is
+absent it queues the run, and its LaunchAgent completes it on reconnect), then
+retire finished clones with `scripts/maintenance/clone_retire.py` and run
+`cleanup.py`.
 
 
 ## Fastest reliable execution — 27 October 2026

@@ -1,0 +1,21 @@
+.E.......
+======================================================================
+ERROR: test_failed_or_unverified_move_keeps_the_run_owed (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_failed_or_unverified_move_keeps_the_run_owed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 123, in test_failed_or_unverified_move_keeps_the_run_owed
+    out = self.once(None, force=True)
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 62, in once
+    return awm.archive_once(self.root, self.state, force=force, volume=lambda: cause,
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            runner_for=FakeRunner, now_epoch=now)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/maintenance/archive_when_mounted.py", line 178, in archive_once
+    report.update(status='passed', files_moved=moved['files_moved'],
+                                               ~~~~~^^^^^^^^^^^^^^^
+KeyError: 'files_moved'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.029s
+
+FAILED (errors=1)

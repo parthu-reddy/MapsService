@@ -192,6 +192,16 @@ identifies repeated prerequisites, whole-web fingerprints and overlapping journe
 steps. It is a source review, not proof that consolidation has been implemented
 or that runtime savings have been measured.
 
+## Proving guards red — 27 November 2026
+
+Use `python3 scripts/testing/mutate.py SPEC --out DIR [NAME ...]` instead of a new
+per-batch mutation harness. SPEC is a JSON list of `{name, file, old, new, command,
+expect}` entries kept beside the tests (for example
+`tests/maintenance/mutations/`). Each distinct command must first pass unmutated.
+A mutant counts as `killed` only when the command fails and its output contains
+`expect`, the target test (CP-066). Otherwise it is `killed_elsewhere` or
+`survived`, and the script exits 1. Keep each `--out` directory as evidence.
+
 ## Current reusable suites
 
 ### Boundary lookup and real-map cleanup before identity integration — 3 November 2026

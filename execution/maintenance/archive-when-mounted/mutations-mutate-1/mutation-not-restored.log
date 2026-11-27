@@ -1,0 +1,19 @@
+E
+======================================================================
+ERROR: test_outcomes_restore_and_exit (tests.foundation.test_mutate.MutateTests.test_outcomes_restore_and_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_mutate.py", line 32, in test_outcomes_restore_and_exit
+    self.assertEqual(mutate.main([str(spec_path), 'killed', '--out', str(root / 'a')]), 0)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/mutate.py", line 89, in main
+    results = [run_one(e, args.out) for e in selected]
+               ~~~~~~~^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsService.nosync/scripts/testing/mutate.py", line 61, in run_one
+    raise SystemExit(f"{entry['name']}: restore failed")
+SystemExit: killed: restore failed
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (errors=1)

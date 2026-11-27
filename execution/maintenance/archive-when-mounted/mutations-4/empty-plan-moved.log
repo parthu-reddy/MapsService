@@ -1,0 +1,21 @@
+F........
+======================================================================
+FAIL: test_empty_plan_is_not_moved (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_empty_plan_is_not_moved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 122, in test_empty_plan_is_not_moved
+    self.assertEqual([c[0] for c in FakeRunner.calls], ['plan'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['plan', 'move'] != ['plan']
+
+First list contains 1 additional elements.
+First extra element 1:
+'move'
+
+- ['plan', 'move']
++ ['plan']
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.033s
+
+FAILED (failures=1)

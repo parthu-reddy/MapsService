@@ -1,0 +1,17 @@
+...F.....
+======================================================================
+FAIL: test_nothing_owed_does_not_rerun_the_planner (tests.maintenance.test_archive_when_mounted.ArchiveWhenMountedTests.test_nothing_owed_does_not_rerun_the_planner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/maintenance/test_archive_when_mounted.py", line 102, in test_nothing_owed_does_not_rerun_the_planner
+    self.assertEqual(self.once(None, now=NOW + 3600)['status'], 'not_due')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'passed' != 'not_due'
+- passed
++ not_due
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.031s
+
+FAILED (failures=1)
