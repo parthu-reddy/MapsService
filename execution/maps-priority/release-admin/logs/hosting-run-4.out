@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 323, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 304, in main
+    report["hosting"] = hosting(owner)
+                        ~~~~~~~^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 126, in hosting
+    expect(f"preflight/{name}", s == 204 and a == ["*"] and h.get("access-control-allow-methods") == "GET,HEAD", (s, a, h.get("access-control-allow-methods")))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 47, in expect
+    assert condition, (name, observed)
+           ^^^^^^^^^
+AssertionError: ('preflight/style', (403, ['*'], None))

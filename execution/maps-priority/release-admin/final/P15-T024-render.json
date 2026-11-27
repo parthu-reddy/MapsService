@@ -1,0 +1,243 @@
+{
+  "client": "http://127.0.0.1:65202",
+  "stack": "https://localhost:62444",
+  "browser": "156.0.8078.4",
+  "requests": [
+    {
+      "url": "http://127.0.0.1:65202/maplibre-gl.css",
+      "method": "GET",
+      "status": 200,
+      "request_origin": null,
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": null,
+      "content_type": "text/css"
+    },
+    {
+      "url": "http://127.0.0.1:65202/",
+      "method": "GET",
+      "status": 200,
+      "request_origin": null,
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": null,
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "url": "http://127.0.0.1:65202/maplibre-gl.mjs",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": null,
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "http://127.0.0.1:65202/maplibre-gl-worker.mjs?v=6.15.0",
+      "method": "GET",
+      "status": 200,
+      "request_origin": null,
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": null,
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/styles/streets.json",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/json"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/json"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/sprites/poi.png",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "image/png"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/sprites/poi.json",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/json"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7595.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11724/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11723/7595.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11724/7596.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/tiles/14/11724/7595.mvt",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/fonts/NotoSansKannada-Regular.ttf",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "font/ttf"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/fonts/NotoSansDevanagari-Regular.ttf",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "font/ttf"
+    },
+    {
+      "url": "https://localhost:62444/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/glyphs/Noto%20Sans%20Regular,Noto%20Sans%20Devanagari%20Regular,Noto%20Sans%20Kannada%20Regular/0-255.pbf",
+      "method": "GET",
+      "status": 200,
+      "request_origin": "http://127.0.0.1:65202",
+      "cookie": null,
+      "authorization": null,
+      "allow_origin": "*",
+      "content_type": "application/x-protobuf"
+    }
+  ],
+  "console": [
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x10400439600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x10400439600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x10400439600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "type": "warning",
+      "text": "[.WebGL-0x10400439600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    }
+  ],
+  "page_errors": [],
+  "unexpected": [],
+  "result": {
+    "features": 26,
+    "layers": [
+      "buildings",
+      "land",
+      "place-labels",
+      "pois",
+      "road-labels",
+      "roads",
+      "water"
+    ],
+    "sources": [
+      "basemap"
+    ]
+  },
+  "cookies": []
+}

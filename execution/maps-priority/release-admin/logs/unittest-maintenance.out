@@ -1,0 +1,19 @@
+----------------------------------------------------------------------
+Ran 75 tests in 7.052s
+
+OK
+{
+  "operation": "clone_retire",
+  "stamp": "20261127T093523Z",
+  "clones": [
+    {
+      "clone": "Service",
+      "archived_files": 2,
+      "archived_bytes": 12,
+      "archive": "/private/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmp0uhup_d1/archive/Service/20261127T093523Z",
+      "freed_bytes": 159744
+    }
+  ],
+  "error": "Second: not retirable: ['uncommitted_changes']",
+  "elapsed_seconds": 0.345
+}

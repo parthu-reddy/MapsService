@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "batch_id": "maps-release-admin",
-  "status": "in_progress",
+  "status": "unfinished",
   "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
   "baseline_ledger": {
@@ -158,7 +158,7 @@
       },
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "Mount the release-set (prepare/review/publish/revert) and layer-catalogue (create/import, QA jobs, review, switch/revert) operations behind the Java decision on the Go edge, with private ApiGateway routes. On one fresh owned stack, call every endpoint directly and through Caddy as anonymous, viewer, owner editor, second editor, MFA publisher, publisher without MFA and operator; forge role/header/path variants and manifests with path/url/unknown fields or unregistered/ineligible artifact hashes; assert only authorised current-revision operations move the active set and the audit names the trusted actor."
       ],
@@ -168,7 +168,12 @@
         "internal/catalogue/*",
         "ApiGateway MapsRoutes.java"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P13/scenarios/P13-T028/release-admin/manifest.json",
+          "sha256": "aeb1f5addde026bbad849ecfaa609a7e0fdf974f557135fc5850be1a9268602c"
+        }
+      ]
     },
     {
       "scenario_id": "P13-T025",
@@ -509,7 +514,7 @@
       },
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "full_scenario_passed": false,
+      "full_scenario_passed": true,
       "remaining_work": [
         "User decision 27 Nov: no external scoped machine credentials. Add rotation/revocation for the internal export worker credential; from an independent second origin render style/TileJSON/XYZ/glyph/sprite/range assets (MIME/CORS/encoding/cache/206/304), exceed the public quota, and use revoked and rotated-out worker credentials against private/resource/machine routes with the unknown-credential answer (CP-049)."
       ],
@@ -518,7 +523,12 @@
         "spatial.machine_credentials migration",
         "independent client fixture"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/P15-T024/release-admin/manifest.json",
+          "sha256": "ec1429bff2148610500efc95fd2315a89eb73d5f5a06e972d8ad3706ea3f4cad"
+        }
+      ]
     },
     {
       "scenario_id": "P15-T002",

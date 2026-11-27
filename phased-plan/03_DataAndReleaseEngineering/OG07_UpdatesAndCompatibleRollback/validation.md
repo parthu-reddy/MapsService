@@ -825,7 +825,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t028"></a>
 ### P13-T028 — Unauthorised publish import or rollback cannot mutate active set
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R23, R25, R32, R36, U29, U46, U47, U48, U49.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P13/scenarios/P13-T028/release-admin/manifest.json). **Category:** security. **Stable milestone:** P13. **Work:** P13-W01, P13-W06. **Coverage:** R14, R23, R25, R32, R36, U29, U46, U47, U48, U49.
 
 **Preconditions**
 

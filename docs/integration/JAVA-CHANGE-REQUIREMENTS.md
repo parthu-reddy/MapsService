@@ -853,3 +853,13 @@ Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4
   [P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
   The Go edge now matches: it refuses any `Content-Encoding` with 415 `UNSUPPORTED_MEDIA_TYPE` and has no gzip
   request decoder. ApiGateway's refusal remains the first refusal on the public path.
+
+**Release administration and independent hosting, 27 November 2026** (batch `release-admin`, [ApiGateway PR 4](https://github.com/parthu-reddy/ApiGateway/pull/4)):
+- **ApiGateway b0bd345** admits the release-set and layer-catalogue administration routes the edge mounts
+  (`internal/edge/releases.go`), private and exact-method. The manifest and bundle imports get a 32768-byte envelope.
+  Used by P13-T028.
+- **ApiGateway fa19d80** shares public map data (backends `public`/`assets`) with any origin: it drops the request Origin
+  before Spring's first-party CORS and answers exactly `*` without credentials. Public API routes keep the first-party
+  decision. Used by P15-T024. Before it, every second-origin client got 403 (see CP-077).
+- Tested set: IdentityService 6079315, ApiGateway fa19d80, Deployment b066ead, MapsService `a6d6220b4`/`3de707007` on two fresh owned
+  stacks. Mutation proofs: `execution/maps-priority/release-admin/mutations-gateway-1` (5/5) and `-2` (2/2).

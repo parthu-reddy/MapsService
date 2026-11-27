@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 332, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 316, in main
+    report["public_quota"] = public_quota()
+                             ~~~~~~~~~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 300, in public_quota
+    expect("quota/public-code", (body.get("error") or {}).get("code") == "ADMISSION_EXCEEDED" and limited[0][1].get("retry-after"), body)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 47, in expect
+    assert condition, (name, observed)
+           ^^^^^^^^^
+AssertionError: ('quota/public-code', {'code': 'ADMISSION_EXCEEDED'})

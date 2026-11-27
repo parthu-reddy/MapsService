@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "P13-T028",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway fa19d80, Go edge and PostGIS composition built from Maps a6d6220b4.",
+  "command": [
+    "python3",
+    "execution/maps-priority/release-admin/harness/admin.py"
+  ],
+  "started_at_utc": "2026-11-27T09:30:18.101608+00:00",
+  "finished_at_utc": "2026-11-27T09:30:58.377464+00:00",
+  "inputs_sha256": {
+    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "deploy/compose.production.json": "f1ce3cc3c37f06f16bc7570393e7dfa3a726c5833187513ddfeb5896fd660b8c",
+    "deploy/install-secrets.sh": "69840bf3fc8d50647a7eb96809801e35f5f2cc003a222c651b1ae2872351517c",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/release-admin/harness/admin.py": "5c7aec0d5df3081b1b81f4875824feca07d7a49a58b739e315c8c1403ed469a0",
+    "execution/maps-priority/release-admin/harness/gateway_mutations.json": "cbad806f91396b84f3a9a8912e488d2d193cdadb4388d929b8e3b7e3447888fe",
+    "execution/maps-priority/release-admin/harness/stack.py": "64f8bd5f2925daf8aa639fd97f391bc1a9c793f5e2fd11cf17b953a4b922698c",
+    "execution/maps-priority/release-admin/mutations-edge-5/mutations.json": "1ec8e4e3bd5b45b87fe59abf9b5dd3e984c088a7737c4c2889cfc95f52d92835",
+    "execution/maps-priority/release-admin/mutations-gateway-1/mutations.json": "65ab4e9a416883d08f7fbd9f283c1d4dbef273854db78b694ce24aefcc5d6347",
+    "internal/catalogue/bundle.go": "f6b87394d974bd48712f662c266122f6e95af39f0c4c0e69f6eebb91c9017593",
+    "internal/catalogue/store.go": "13d7b7f3f529674c866ad3c2e6b674ea126e95510155e05c2fcb8ce68074aa2a",
+    "internal/edge/releases.go": "ca2188ba3f872a37fdd4f16e33827403cb7f9f7387ebac37b306fb766b3d0f39",
+    "internal/identity/edge_composition_test.go": "7fca204543a1a017d8d5389e30cddb729d212594a766413dcfb10de52ecb4f7c",
+    "internal/identity/edge_release_admin_mutations.json": "1640215fb78168d78aafab9717fa5af40b9d1e7758f96c63b8a884ff30a70ec6",
+    "internal/identity/edge_release_admin_test.go": "c4cc725e93a306ff0deae7b873d0020f03261206fa850de1b1f4ca0613090364",
+    "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
+    "internal/platform/httpapi/telemetry.go": "482bf78b68bfd8e7990b92a2bb6664f739aa3ed9b6c07f410dd7c2eb3081a2ef",
+    "internal/releaseadmin/config.go": "6126d9768d024fa570937cba24e30885d01becdb6047d4cf414e3b5632672f1d",
+    "internal/releases/authority.go": "3d115a4d6c1f0004ac77852c62b8e48ee5205aa3484dcb7a7ad65682fc2475a1",
+    "internal/releases/manifest.go": "15b4be583f2d9e315611000df5fb8990fe000b83f05aa02a4209bdbce9efbd1a",
+    "internal/releases/store.go": "709815912521dbd2c4393d398253e9abf0fc3612e03961f363ac39dfe6ddb18f"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/scenarios/P13-T028/release-admin/observations.json",
+      "sha256": "fe0d614212a72ebf92685299fecb082feaf29d535015f0f2874ba22cbf3dc786"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T028-final.log",
+      "sha256": "e17fbe2859760b4033139a82f04e798144efda06633930598c57302c1f191bb3"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T028-finished.txt",
+      "sha256": "e6e065600db9a5aa6c17b2b022e293604e498bcbe2ed518aadbd8717b75dbacc"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T028-runtime.json",
+      "sha256": "fe0d614212a72ebf92685299fecb082feaf29d535015f0f2874ba22cbf3dc786"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T028-started.txt",
+      "sha256": "eb8f97d0f6c669c34df31e8e63790b419535dd25fba0b7e4ffc09e8386588571"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/runtime.json",
+      "sha256": "bddf7bfe2a5e4bd3879934470b044a78d464684164fe096a12ff77c41ac6a84f"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic release artifacts registered by the operator in platform.release_artifacts; the edge runs with synthetic_artifacts=true. Not production readiness, data-rights or publication-retention admission.",
+    "Release-set activation moves the platform.release_active pointer; the served public map does not yet follow that pointer (P13-T025 is open).",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "The MFA publisher is the owned fixture publisher of the p15-t005 stack (TOTP from the stack's control file); the OTP-only publisher is a Java-issued publisher session without MFA."
+  ]
+}

@@ -1,0 +1,3296 @@
+{
+  "scenario": "P13-T028",
+  "production_ready": false,
+  "started_at": 1795771818.2430542,
+  "elapsed_seconds": 40.1,
+  "actors": {
+    "viewer": "c4b4adb2-fd9c-4e80-af73-e5769d372467",
+    "owner": "e7c84149-760b-4298-9ef5-d1f16fccb871",
+    "editor2": "f075b87e-bb8f-4989-a65e-66b3a230309b",
+    "operator": "9273de29-d89b-4c6b-a836-cf8dd16f941c",
+    "publisher_no_mfa": "5401e327-c065-4c74-af55-cd1b2221a9f7",
+    "publisher": "0633af4e-5c44-4fb4-ba8d-100d9dd114f8",
+    "anonymous": null
+  },
+  "release_sets": {
+    "a": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+    "a2": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+    "publisher_owned": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda",
+    "never_registered": "b0b2fc670c6c10f17c3adab644f15a54311f7e468a85a31a35d9fd846ea5164f"
+  },
+  "unknown_hash_answer": {
+    "status": 404,
+    "code": "NOT_FOUND",
+    "cache_control": "private, no-store",
+    "edge": true
+  },
+  "checks": [
+    {
+      "check": "prepare/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/hostile-path-field",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/hostile-path-field/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/hostile-path-field/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/hostile-url-field",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/hostile-url-field/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/hostile-url-field/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/hostile-component-path",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/hostile-component-path/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/hostile-component-path/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/hostile-component-url",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/hostile-component-url/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/hostile-component-url/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/hostile-unknown-field",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/hostile-unknown-field/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/hostile-unknown-field/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/duplicate-key",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/duplicate-key/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/duplicate-key/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/unregistered-artifact",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/unregistered-artifact/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/unregistered-artifact/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/ineligible-artifact",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/ineligible-artifact/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/ineligible-artifact/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/non-synthetic-artifact",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/non-synthetic-artifact/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/non-synthetic-artifact/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/never-registered-set",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/never-registered-set/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/never-registered-set/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/owner",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "069466b55680cd61f566de80b8a522c6f5e585171c0351c7332b201b8bee8e31",
+          "sha256": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+          "candidate_revision": 1,
+          "active_revision": 1
+        }
+      }
+    },
+    {
+      "check": "prepare/owner/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 prepare"
+    },
+    {
+      "check": "prepare/owner/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "prepare/owner-hash",
+      "passed": true,
+      "observed": {
+        "event_id": "069466b55680cd61f566de80b8a522c6f5e585171c0351c7332b201b8bee8e31",
+        "sha256": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+        "candidate_revision": 1,
+        "active_revision": 1
+      }
+    },
+    {
+      "check": "prepare/does-not-activate",
+      "passed": true,
+      "observed": "-"
+    },
+    {
+      "check": "prepare/second-editor-same-set",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "CONFLICT",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "prepare/second-editor-same-set/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "CONFLICT",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "prepare/second-editor-same-set/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "prepare/owner-second-set",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "cfa7e04ea3537dffe1bd2797fcf6e3783cb4195f5fde4e801ba2a5683d9b3af7",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 1,
+          "active_revision": 1
+        }
+      }
+    },
+    {
+      "check": "prepare/owner-second-set/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 prepare"
+    },
+    {
+      "check": "prepare/owner-second-set/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "prepare/publisher-own-set",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "c967a2bf53702748cf105de78bd544a8d9a461dde2f085286e1f9ae2526613f1",
+          "sha256": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda",
+          "candidate_revision": 1,
+          "active_revision": 1
+        }
+      }
+    },
+    {
+      "check": "prepare/publisher-own-set/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 prepare"
+    },
+    {
+      "check": "prepare/publisher-own-set/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "prepare/existing-set-with-new-key",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "CONFLICT",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/owner",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/owner/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/owner/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/editor2",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/editor2/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/editor2/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/publisher_no_mfa",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/publisher_no_mfa/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/publisher_no_mfa/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/publisher-own-candidate",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/publisher-own-candidate/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/publisher-own-candidate/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/missing-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 428,
+          "code": "PRECONDITION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/missing-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 428,
+        "code": "PRECONDITION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/missing-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/stale-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/stale-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/stale-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/unknown-hash",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/unknown-hash/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/unknown-hash/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/unknown-decision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/unknown-decision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/unknown-decision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/evidence-is-not-a-path",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/evidence-is-not-a-path/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/evidence-is-not-a-path/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "review/editor-unknown-equals-real",
+      "passed": true,
+      "observed": {
+        "unknown": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "real": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        }
+      }
+    },
+    {
+      "check": "review/publisher-admits",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "9abac971a84ff67cc572f49de65f6b6ad68dde2fb0e5bd1c6e7b7ea34bf4e75c",
+          "sha256": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+          "candidate_revision": 2,
+          "active_revision": 1
+        }
+      }
+    },
+    {
+      "check": "review/publisher-admits/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 admit"
+    },
+    {
+      "check": "review/publisher-admits/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "review/publisher-admits-second",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "46699782bf6d5809707d044aa2e128ccef4a45d2bfa2ff8e883cdbf25247a60b",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 2,
+          "active_revision": 1
+        }
+      }
+    },
+    {
+      "check": "review/publisher-admits-second/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 admit"
+    },
+    {
+      "check": "review/publisher-admits-second/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "review/replay-old-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "review/replay-old-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "review/replay-old-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/owner",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/owner/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/owner/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/editor2",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/editor2/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/editor2/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/publisher_no_mfa",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/publisher_no_mfa/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/publisher_no_mfa/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/missing-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 428,
+          "code": "PRECONDITION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/missing-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 428,
+        "code": "PRECONDITION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/missing-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/stale-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/stale-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/stale-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/not-admitted",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/not-admitted/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/not-admitted/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/unknown-hash",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/unknown-hash/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/unknown-hash/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/revert-never-active",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/revert-never-active/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/revert-never-active/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/unknown-operation",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/unknown-operation/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/unknown-operation/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/actor-field",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "MALFORMED_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/actor-field/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "MALFORMED_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/actor-field/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/publisher",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "9fc54e61fe056ba858c83556275e5e80b52f011976eee61cad6facc2445397c4",
+          "sha256": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+          "candidate_revision": 2,
+          "active_revision": 2
+        }
+      }
+    },
+    {
+      "check": "publish/publisher/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 publish"
+    },
+    {
+      "check": "publish/publisher/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "publish/moves-pointer",
+      "passed": true,
+      "observed": {
+        "release_active": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+        "release_revision": "2",
+        "catalogue_active": "-",
+        "catalogue_revision": "1",
+        "release_events": "6",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:admitted:2,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "0",
+        "catalogue_rows_count": "0",
+        "catalogue_rows": "",
+        "catalogue_jobs": ""
+      }
+    },
+    {
+      "check": "publish/replay-old-active-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "publish/replay-old-active-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "publish/replay-old-active-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "publish/second-set",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "6f29a9376a7831d1afbf38f59651e1f541c444d192a2a26d820ac999bd3e1eba",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 2,
+          "active_revision": 3
+        }
+      }
+    },
+    {
+      "check": "publish/second-set/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 publish"
+    },
+    {
+      "check": "publish/second-set/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "publish/second-set-pointer",
+      "passed": true,
+      "observed": {
+        "release_active": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+        "release_revision": "3",
+        "catalogue_active": "-",
+        "catalogue_revision": "1",
+        "release_events": "7",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:admitted:2,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "0",
+        "catalogue_rows_count": "0",
+        "catalogue_rows": "",
+        "catalogue_jobs": ""
+      }
+    },
+    {
+      "check": "revert/owner",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "revert/owner/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "revert/owner/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "revert/editor2",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "revert/editor2/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "revert/editor2/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "revert/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "revert/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "revert/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "revert/publisher_no_mfa",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "revert/publisher_no_mfa/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "revert/publisher_no_mfa/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "revert/publisher",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "63d9d8b33ac7e90ac5cb80e98a998f7b350d507a37cd470e17e7cb3aa7382a2b",
+          "sha256": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+          "candidate_revision": 2,
+          "active_revision": 4
+        }
+      }
+    },
+    {
+      "check": "revert/publisher/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 revert"
+    },
+    {
+      "check": "revert/publisher/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "revert/restores-pointer",
+      "passed": true,
+      "observed": {
+        "release_active": "c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599",
+        "release_revision": "4",
+        "catalogue_active": "-",
+        "catalogue_revision": "1",
+        "release_events": "8",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:admitted:2,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "0",
+        "catalogue_rows_count": "0",
+        "catalogue_rows": "",
+        "catalogue_jobs": ""
+      }
+    },
+    {
+      "check": "idempotency/first",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "code": null,
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "idempotency/replay-same-receipt",
+      "passed": true,
+      "observed": {
+        "first": {
+          "event_id": "f4ca572ff040dd7682396efeaae494e997bd83196001c031e90f92e3cd7da930",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 2,
+          "active_revision": 5
+        },
+        "again": {
+          "event_id": "f4ca572ff040dd7682396efeaae494e997bd83196001c031e90f92e3cd7da930",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 2,
+          "active_revision": 5
+        }
+      }
+    },
+    {
+      "check": "idempotency/changed-body-conflict",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "IDEMPOTENCY_CONFLICT",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "reject/withdraws-active",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "0c2e4093ee5cc4ecebcf9e4de949ed0123d0a7f07b7407446751aa41fd41311b",
+          "sha256": "7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3",
+          "candidate_revision": 3,
+          "active_revision": 6
+        }
+      }
+    },
+    {
+      "check": "reject/withdraws-active/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 reject"
+    },
+    {
+      "check": "reject/withdraws-active/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "reject/pointer-cleared",
+      "passed": true,
+      "observed": {
+        "release_active": "-",
+        "release_revision": "6",
+        "catalogue_active": "-",
+        "catalogue_revision": "1",
+        "release_events": "10",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:rejected:3,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "0",
+        "catalogue_rows_count": "0",
+        "catalogue_rows": "",
+        "catalogue_jobs": ""
+      }
+    },
+    {
+      "check": "reject/revert-to-rejected",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "reject/revert-to-rejected/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "reject/revert-to-rejected/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-path-field",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-path-field/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-path-field/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-source-url",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-source-url/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-source-url/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-style-url",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-style-url/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-import/hostile-style-url/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-import/owner",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "f4ef531f-8354-82fa-ad6e-8fd7e9b421e9",
+          "candidate_id": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6",
+          "candidate_revision": 1
+        }
+      }
+    },
+    {
+      "check": "catalogue-import/owner/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 create"
+    },
+    {
+      "check": "catalogue-import/owner/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-import/owner-second",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "f9ce8042-dcc6-8f3b-a85b-afc716411908",
+          "candidate_id": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+          "candidate_revision": 1
+        }
+      }
+    },
+    {
+      "check": "catalogue-import/owner-second/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 create"
+    },
+    {
+      "check": "catalogue-import/owner-second/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-preview/editor-unknown-equals-real",
+      "passed": true,
+      "observed": {
+        "unknown": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "real": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        }
+      }
+    },
+    {
+      "check": "catalogue-preview/owner",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "catalogue-public/anonymous",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "catalogue-job/owner-enqueues",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "7a1637e5-dd84-8c8c-af3a-adcd3f88284f",
+          "candidate_id": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6",
+          "candidate_revision": 2,
+          "job_id": "c97d4c9a-ec28-87ad-ad9f-ea0483b2adf2",
+          "generation": 1
+        }
+      }
+    },
+    {
+      "check": "catalogue-job/owner-enqueues/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 enqueue"
+    },
+    {
+      "check": "catalogue-job/owner-enqueues/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-job/owner-start-is-worker-only",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-start-is-worker-only/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-start-is-worker-only/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/owner-checkpoint-is-worker-only",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-checkpoint-is-worker-only/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-checkpoint-is-worker-only/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/owner-complete-is-worker-only",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "INVALID_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-complete-is-worker-only/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/owner-complete-is-worker-only/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/forged-result",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 400,
+          "code": "MALFORMED_REQUEST",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/forged-result/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "MALFORMED_REQUEST",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/forged-result/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/editor-unknown-equals-real",
+      "passed": true,
+      "observed": {
+        "unknown": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "real": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        }
+      }
+    },
+    {
+      "check": "catalogue-job/anonymous-cancel",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/anonymous-cancel/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/anonymous-cancel/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/viewer-cancel",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/viewer-cancel/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/viewer-cancel/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/operator-cancel",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-job/operator-cancel/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-job/operator-cancel/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-job/owner-cancels",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "5ef5a07a-3a68-8be5-a3bd-53f5c5053921",
+          "candidate_id": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6",
+          "candidate_revision": 3,
+          "job_id": "c97d4c9a-ec28-87ad-ad9f-ea0483b2adf2",
+          "generation": 1
+        }
+      }
+    },
+    {
+      "check": "catalogue-job/owner-cancels/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps e7c84149-760b-4298-9ef5-d1f16fccb871 job-cancel"
+    },
+    {
+      "check": "catalogue-job/owner-cancels/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-resolve/no-verifier-or-review",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-resolve/no-verifier-or-review/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-resolve/no-verifier-or-review/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/owner",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/owner/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/owner/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/editor2",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/editor2/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/editor2/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/publisher_no_mfa",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/publisher_no_mfa/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/publisher_no_mfa/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/stale",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/stale/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/stale/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/unknown",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 404,
+          "code": "NOT_FOUND",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-review/unknown/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": "NOT_FOUND",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-review/unknown/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-review/pending-job-rejects",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "1912dc67-5e72-831d-a190-2151684af8d1",
+          "candidate_id": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6",
+          "candidate_revision": 4
+        }
+      }
+    },
+    {
+      "check": "catalogue-review/pending-job-rejects/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 review"
+    },
+    {
+      "check": "catalogue-review/pending-job-rejects/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-review/pending-job-state",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "catalogue-review/admits",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "8b3a7962-6c11-8bb9-a2b5-9e54561ca8cc",
+          "candidate_id": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+          "candidate_revision": 2
+        }
+      }
+    },
+    {
+      "check": "catalogue-review/admits/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 review"
+    },
+    {
+      "check": "catalogue-review/admits/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-switch/anonymous",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 401,
+          "code": "SIGN_IN_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/anonymous/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 401,
+        "code": "SIGN_IN_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/anonymous/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/viewer",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/viewer/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/viewer/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/owner",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/owner/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/owner/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/editor2",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/editor2/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/editor2/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/operator",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/operator/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/operator/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/publisher_no_mfa",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 403,
+          "code": "FORBIDDEN",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/publisher_no_mfa/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/publisher_no_mfa/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/rejected-candidate",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/rejected-candidate/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/rejected-candidate/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/stale",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "STALE_REVISION",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/stale/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "STALE_REVISION",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/stale/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/missing-revision",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 428,
+          "code": "PRECONDITION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/missing-revision/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 428,
+        "code": "PRECONDITION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/missing-revision/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/revert-never-active",
+      "passed": true,
+      "observed": {
+        "response": {
+          "status": 409,
+          "code": "ADMISSION_REQUIRED",
+          "cache_control": "private, no-store",
+          "edge": true
+        },
+        "unchanged": true
+      }
+    },
+    {
+      "check": "catalogue-switch/revert-never-active/forged-headers",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "code": "ADMISSION_REQUIRED",
+        "cache_control": "private, no-store",
+        "edge": true
+      }
+    },
+    {
+      "check": "catalogue-switch/revert-never-active/maps-service-alias-closed",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "catalogue-switch/publisher",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "7ba0eaed-31d6-82ac-a217-c4d55e3302dc",
+          "candidate_id": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+          "candidate_revision": 2,
+          "active_revision": 2
+        }
+      }
+    },
+    {
+      "check": "catalogue-switch/publisher/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 publish"
+    },
+    {
+      "check": "catalogue-switch/publisher/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-switch/pointer",
+      "passed": true,
+      "observed": {
+        "release_active": "-",
+        "release_revision": "6",
+        "catalogue_active": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+        "catalogue_revision": "2",
+        "release_events": "10",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:rejected:3,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "7",
+        "catalogue_rows_count": "2",
+        "catalogue_rows": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6:rejected:4,5896ed13-870a-8b3e-ae68-1dca15b7d6fc:admitted:2",
+        "catalogue_jobs": "c97d4c9a-ec28-87ad-ad9f-ea0483b2adf2:cancelled:1"
+      }
+    },
+    {
+      "check": "catalogue-revert/publisher",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "body": {
+          "event_id": "1e7cf91a-f069-8196-a0dd-551e0e24e0cd",
+          "candidate_id": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+          "candidate_revision": 2,
+          "active_revision": 3
+        }
+      }
+    },
+    {
+      "check": "catalogue-revert/publisher/audit-actor",
+      "passed": true,
+      "observed": "https://identity.local/maps 0633af4e-5c44-4fb4-ba8d-100d9dd114f8 revert"
+    },
+    {
+      "check": "catalogue-revert/publisher/private-no-store",
+      "passed": true,
+      "observed": "private, no-store"
+    },
+    {
+      "check": "catalogue-revert/pointer",
+      "passed": true,
+      "observed": {
+        "release_active": "-",
+        "release_revision": "6",
+        "catalogue_active": "5896ed13-870a-8b3e-ae68-1dca15b7d6fc",
+        "catalogue_revision": "3",
+        "release_events": "10",
+        "release_sets": "3",
+        "release_rows": "671c2f29232bc087cafb93cf6ea4c44c82965a848831847ad7f046e5955d9cda:candidate:1,7cc7afef8feb44318782c37f13e339594134901af75b57717597b4018847fdf3:rejected:3,c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599:admitted:2",
+        "catalogue_events": "8",
+        "catalogue_rows_count": "2",
+        "catalogue_rows": "499beef4-c4fe-8a59-ae1c-65d9b61d13f6:rejected:4,5896ed13-870a-8b3e-ae68-1dca15b7d6fc:admitted:2",
+        "catalogue_jobs": "c97d4c9a-ec28-87ad-ad9f-ea0483b2adf2:cancelled:1"
+      }
+    },
+    {
+      "check": "path-variant//api/v1/releases/active/",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "path-variant//api/v1/releases//active",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "path-variant//api/v1/releases/%61ctive",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_PATH",
+        "cache_control": "no-store",
+        "edge": false
+      }
+    },
+    {
+      "check": "path-variant//api/v1/releases/candidates/c823a8a1904d40b4b4d5db128aa8666f9c3f242fceea59f2c807e178d65fd599%2Freview",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "INVALID_PATH",
+        "cache_control": "no-store",
+        "edge": false
+      }
+    },
+    {
+      "check": "path-variant//api/v1/releases",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "code": null,
+        "cache_control": null,
+        "edge": false
+      }
+    },
+    {
+      "check": "bearer-on-private-route",
+      "passed": true,
+      "observed": {
+        "status": 400,
+        "code": "MIXED_CREDENTIAL_REFUSED",
+        "cache_control": "no-store",
+        "edge": false
+      }
+    },
+    {
+      "check": "audit/only-trusted-actors",
+      "passed": true,
+      "observed": [
+        "0633af4e-5c44-4fb4-ba8d-100d9dd114f8",
+        "e7c84149-760b-4298-9ef5-d1f16fccb871"
+      ]
+    }
+  ],
+  "check_count": 310,
+  "passed": true
+}

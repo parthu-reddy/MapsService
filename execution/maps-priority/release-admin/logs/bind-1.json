@@ -1,0 +1,109 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+      "previous": "evidence/P06/scenarios/P06-T013/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "internal/platform/httpapi/telemetry.go",
+          "snapshot": "evidence/P06/scenarios/P06-T013/inputs/internal/platform/httpapi/telemetry.go.snapshot",
+          "origin": "git history at 3caf5905db13b7fb0b049a052851523a2da6cef9 (the newest commit on HEAD whose internal/platform/httpapi/telemetry.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "e6f7be605892296114d1f18b00eb699b6ef53e5b6c989170deaba3226f232343"
+    },
+    {
+      "receipt": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.json",
+      "previous": "evidence/P09/scenarios/P09-T029/nine-resilience/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "internal/platform/httpapi/telemetry.go",
+          "snapshot": "evidence/P09/scenarios/P09-T029/nine-resilience/inputs/internal/platform/httpapi/telemetry.go.snapshot",
+          "origin": "git history at 3caf5905db13b7fb0b049a052851523a2da6cef9 (the newest commit on HEAD whose internal/platform/httpapi/telemetry.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "768b1e2868b2d2d84a329b977a503deb8abef93e61f11d2445a749b33f77e23f"
+    },
+    {
+      "receipt": "evidence/P13/P13-T015/manifest.json",
+      "previous": "evidence/P13/P13-T015/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "docs/testing/AUTOMATION.md",
+          "snapshot": "evidence/P13/P13-T015/inputs/docs/testing/AUTOMATION.md.snapshot",
+          "origin": "git history at 82c4216ebc5fe8e6dfb75d5f02db9c61e9f4a23a (the newest commit on HEAD whose docs/testing/AUTOMATION.md has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "internal/platform/httpapi/telemetry.go",
+          "snapshot": "evidence/P13/P13-T015/inputs/internal/platform/httpapi/telemetry.go.snapshot",
+          "origin": "git history at 3caf5905db13b7fb0b049a052851523a2da6cef9 (the newest commit on HEAD whose internal/platform/httpapi/telemetry.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "91df04ba2b3de822618a45ae8f0dd9550f30cc46b8eca50bc32b757750841a8c"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T012/nine-resilience/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T012/nine-resilience/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P15/scenarios/P15-T012/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "origin": "git history at 8849e3d979b4c878f296226891dfb3d1250f5210 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P15/scenarios/P15-T012/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "origin": "git history at 68f973dc300f16fc89dca336db7cf6976ba8b6ee (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "8a4554b44b698e889eb83c674ace203bc43b574ba6ca586c7962dec1b11f91bb"
+    },
+    {
+      "receipt": "evidence/P15/scenarios/P15-T021/nine-resilience/manifest.json",
+      "previous": "evidence/P15/scenarios/P15-T021/nine-resilience/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/P15/scenarios/P15-T021/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "origin": "git history at 8849e3d979b4c878f296226891dfb3d1250f5210 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/P15/scenarios/P15-T021/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "origin": "git history at 68f973dc300f16fc89dca336db7cf6976ba8b6ee (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "9fe6eb2e2749fdfc404c84893d6f2ffd041ae37eea5ae6104a26f05a2f2185e0"
+    },
+    {
+      "receipt": "evidence/XC/scenarios/XC-T002/nine-resilience/manifest.json",
+      "previous": "evidence/XC/scenarios/XC-T002/nine-resilience/manifest.20261127T093711.498253Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "cmd/maps-edge/main.go",
+          "snapshot": "evidence/XC/scenarios/XC-T002/nine-resilience/inputs/cmd/maps-edge/main.go.snapshot",
+          "origin": "git history at 8849e3d979b4c878f296226891dfb3d1250f5210 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "deploy/compose.production.json",
+          "snapshot": "evidence/XC/scenarios/XC-T002/nine-resilience/inputs/deploy/compose.production.json.snapshot",
+          "origin": "git history at 68f973dc300f16fc89dca336db7cf6976ba8b6ee (the newest commit on HEAD whose deploy/compose.production.json has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "9d16095e51d9eefeb866962f09a1e3868e2dc035e2937834fefabb2eb1f6cba1"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}

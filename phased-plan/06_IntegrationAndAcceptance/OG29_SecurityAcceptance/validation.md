@@ -204,7 +204,7 @@ No acceptance-count increase is claimed.
 <a id="p15-t024"></a>
 ### P15-T024 — Independent client hosting and machine credential lifecycle
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P15. **Work:** P15-W01, P15-W05. **Coverage:** R01, R23, R33, U01, U05, U46.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/P15-T024/release-admin/manifest.json). **Category:** compatibility. **Stable milestone:** P15. **Work:** P15-W01, P15-W05. **Coverage:** R01, R23, R33, U01, U05, U46.
 
 **Preconditions**
 

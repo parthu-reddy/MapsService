@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "XC-T002",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway 338ab26, two Go edge replicas, PostGIS and routing/analysis composition built from Maps 98e0d721.",
+  "command": [
+    "python3",
+    "execution/maps-priority/nine-resilience/harness/withdrawal.py"
+  ],
+  "started_at_utc": "2026-11-26T19:13:32+00:00",
+  "finished_at_utc": "2026-11-26T19:17:59+00:00",
+  "inputs_sha256": {
+    "cmd/maps-edge/main.go": "83b3175e30bc79104d2ba5faede690d30168b678abcb1b9b4413949dfa5be9d8",
+    "cmd/maps-edge/readiness.go": "ff5e2ece60cb6e72ea01e2081348c416c9c72d6437de43b50e631540be5dc03e",
+    "cmd/maps-edge/recovery.go": "0c617edef6c027bec417a8a913a33ebd45214a88d2f7e2bfe8cbb8fd969d239c",
+    "deploy/compose.production.json": "a662bc921da42a95ccfa8931a4ceec376272a09593e2f60535bdfdf923f9270c",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/nine-resilience/harness/final2.py": "29e36b1208f1a09a9c60e1fcf55a38df49b8f31d2c7c35d106e85f7e58382f51",
+    "execution/maps-priority/nine-resilience/harness/outbox.py": "d21e1c707b07f91c5df8541f0640ea22f5456c99e790a88e86031e2eebe0f011",
+    "execution/maps-priority/nine-resilience/harness/stack.py": "6a3c77e5a83c6fd4b8b96e5c83a815cebbd338844758cb58e7b35719c2d6f016",
+    "execution/maps-priority/nine-resilience/harness/withdrawal.py": "3ed95729211c0660907066ae1a15a42494948ac68af5e41fe59e79373d29bd41",
+    "execution/maps-priority/p15-t005-derivatives/harness/stack.py": "74aea70b12658152eac8f791dfd83ae96ec426426b2bbbd36581aa31d85b56bd",
+    "internal/access/mutation.go": "2cc852e359234491bc7b009c29fe71442f774e10af97080a4eeb379510f0b0df",
+    "internal/delivery/jobs.go": "cc37054bed4348ef2dfbead0ba22250381a60626ce053e8da5f992687b66a2a5",
+    "internal/edge/heavy.go": "333d234d507192ac5f9e7c3d7a94ca2ab498cd1c6447763326c355c4700f4c4f",
+    "internal/metadata/lifecycle.go": "c43a3d2b798c8fac97ad472b26f6f024ee6ea4ef9d57f2c516a755d8f329dfdc",
+    "internal/outbox/worker.go": "fbf483b209154541a08539553001dcf58df5f8437b807087371ce03ea8ab4b85",
+    "internal/roads/metadata.go": "34c2ba8704893d5db11d588ade7dedc91200dc6c95fac14e811eb711ef5f8ab4",
+    "scripts/dev/local_identity_stack.py": "5900decf043c677cc7ff6e424f82613e67a2ac2ac54eeeb6ac12d822ef914e4d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/XC/scenarios/XC-T002/nine-resilience/observations.json",
+      "sha256": "ec5a2452d9fbacfbb62d6cf93ba4326fd9099625573082921bc78b9183e75286"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/XC-T002-runtime.json",
+      "sha256": "ec5a2452d9fbacfbb62d6cf93ba4326fd9099625573082921bc78b9183e75286"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/runtime.json",
+      "sha256": "16b80b1aafeb29cba05d72c9aa48bab584467150eaf24591036b6d3f80cf15c5"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/steps.json",
+      "sha256": "c94acd53757722c8e3bb2b766b7709485451ca74ffff0ee19133f40d23f48daf"
+    },
+    {
+      "path": "execution/maps-priority/nine-resilience/final2-20261126T191332Z/withdrawal.log",
+      "sha256": "e76d5281ba83ed60aa19702a7c75451d54f37a88d1b3c2c2ca202d4875970a93"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic inputs on one local Caddy, Java IdentityService, Java ApiGateway, two Go edge replicas, PostGIS, routing and four analysis engines on the synthetic routing fixture graph; not production readiness, data-rights or capacity admission.",
+    "The owned gateway raises MAPS_GATEWAY_SIGN_IN_CLIENT_RPH to 600 because every harness actor signs in from one proxy address; production keeps 30.",
+    "Reactor-netty pools gateway connections to the first resolved edge address, so the second replica takes traffic after the first refuses connections (failover, not load balancing); the drills stop or drain the replica that is serving to make both replicas carry load.",
+    "Exploratory passes of each drill on earlier builds are kept under logs/ (*-exploratory-*) with every first failure; they are not this receipt's evidence.",
+    "Delivery delay is produced by holding a row lock on each note's invalidation watermark (the sink waits out its lock_timeout and the dispatcher defers the event), then moving those publication events an hour ahead; they are delayed, not lost.",
+    "Search and area export are primed and asserted, but neither carried a published note before the withdrawal: search returns road notes only as private drafts (internal/roads/search.go) and never returns area notes (the spatial summary is areas-only, internal/areas/delivery.go), and the area export showed neither note. A resurrection there is asserted absent, but the published-then-withdrawn transition is exercised on route enrichment and the public note read.",
+    "Withdraw producers mounted in the product are spatial metadata and road metadata; other kinds are not mounted and fail closed (replay_unsupported in the recovery reconciler)."
+  ]
+}

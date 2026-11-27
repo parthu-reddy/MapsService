@@ -1,0 +1,44 @@
+{
+  "status": "unfinished",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P13-T028",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P13-T025",
+      "status": "unfinished",
+      "remaining_work": [
+        "Make the advertised public release follow platform.release_active, with release and authorisation revision in cache identity. Warm public and private (renderer) caches for S1, revoke a grant while S2 activates, switch, roll back, and request the same URLs/IDs with several actors and old cache keys; assert nothing stale, private or withdrawn is revived and current grants are rechecked before projection."
+      ]
+    },
+    {
+      "scenario_id": "P15-T024",
+      "status": "passed",
+      "remaining_work": []
+    },
+    {
+      "scenario_id": "P15-T002",
+      "status": "unfinished",
+      "remaining_work": [
+        "User decision 27 Nov: rebuild and rescan. Rebuild the five images with mandatory critical/high findings on newer or minimal bases, rescan with the existing fail-closed gate, produce an immutable AMD64 digest set with a functional architecture check, and review licence/support and trust boundaries. Closes only if the findings are actually resolved; no waiver."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 2,
+  "counts": {
+    "current_passed": 478,
+    "new_passed": 139,
+    "remaining": 29
+  },
+  "net_acceptance_count_change": 2,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "finish",
+  "run_id": "03ff341593f531be79494282234f9cfa",
+  "duration_seconds": 0.021946709020994604,
+  "error_kind": "original_acceptance_unfinished"
+}

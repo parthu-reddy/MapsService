@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 476,
-  "new_passed": 137,
-  "remaining": 31,
+  "current_passed": 478,
+  "new_passed": 139,
+  "remaining": 29,
   "production_ready": false,
   "rows": [
     {
@@ -7310,7 +7310,7 @@
       "title": "Unauthorised publish import or rollback cannot mutate active set",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T028",
         "phase_id": "P13",
@@ -7378,8 +7378,8 @@
       ],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition: anonymous, viewer, owner editor, a second editor, operator, an OTP-only publisher and the MFA publisher call every release-set and layer-catalogue import, review, activation and rollback endpoint, with forged identity headers, the closed /maps-service alias, path variants and hostile manifests and bundles. After every refusal the active pointers, revisions and event/set/candidate counts are unchanged in SQL; only the authorised current-revision operation moves a pointer and its audit row names the trusted Java subject; unknown and invisible candidates answer alike.",
+      "verified_receipt": "evidence/P13/scenarios/P13-T028/release-admin/manifest.json"
     },
     {
       "scenario_id": "P14-T002",
@@ -10867,7 +10867,7 @@
       "title": "Independent client hosting and machine credential lifecycle",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T024",
         "phase_id": "P15",
@@ -10941,8 +10941,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Caddy/Java Gateway/maps-public/maps-assets/Go edge/PostGIS composition: from a second origin with no cookies, style/TileJSON/XYZ/glyph/sprite/archive assets answer with exact MIME, one wildcard CORS origin, immutable cache, 304, gzip only when accepted, 206/416/If-Range and a route-scoped preflight, independent of a signed-in cookie; an independent MapLibre page renders the style. The operator CLI rotates with a bounded overlap and revokes: the rotated-out and revoked worker credentials answer exactly like an unknown one, no machine credential reaches a private or resource route, and both the machine and the public per-client quotas refuse the excess and recover.",
+      "verified_receipt": "evidence/P15/scenarios/P15-T024/release-admin/manifest.json"
     },
     {
       "scenario_id": "P15-T025",
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-26T19:32:29.764949+00:00",
+  "updated_at_utc": "2026-11-27T09:32:36.535682+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

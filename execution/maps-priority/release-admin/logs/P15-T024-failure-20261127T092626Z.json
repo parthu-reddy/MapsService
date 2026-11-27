@@ -1,0 +1,189 @@
+{
+  "scenario": "P15-T024",
+  "origin": "https://localhost:62444",
+  "second_origin": "https://independent-client.test",
+  "runtime": {
+    "project": "maps-review-javacombined",
+    "origin": "https://localhost:62444",
+    "subnet": "172.30.244.0/24",
+    "maps_head": "a6d6220b4039726599829ff8de3f298900df2094",
+    "java_heads": {
+      "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
+      "ApiGateway": "fa19d80a85acddb2f324f88ced2a9cab2a753b54",
+      "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
+    },
+    "images": {
+      "identity": "sha256:ae950f299fca10b60961817a859690ded74d37fed95877be235cf2ad37fa7c0d",
+      "gateway": "sha256:b3746b7c17744484dfd8f0f6aedd9c6bf1a203db9ba37b5cbfa4de6ab25fc1af",
+      "edge": "sha256:cdb2abab51d4a30c0f06f21ebb3d3d0941c2f333ab87d4de5e2c3142f52bff82",
+      "public": "sha256:da745c531b5c7f5f871b898231efac41b0fc5da840c7ca25dad5bbdc904d7368",
+      "assets": "sha256:796d0ad133e576875dfa0edfed5d7262d7bab3f75a9796c0396bb881dca9b6bd",
+      "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
+      "routing": "sha256:6aeec80babe84f687dcfba4005de47cb02e7e89343f41f1444a2e3315c92bd46",
+      "spatial": "sha256:cdb2abab51d4a30c0f06f21ebb3d3d0941c2f333ab87d4de5e2c3142f52bff82"
+    }
+  },
+  "passed": false,
+  "failure": "InvalidURL(\"URL can't contain control characters. '/assets/2c93883bc60bffa8289cdc2dac9f006b91df74ee2fb90c8a684b4aa63ee3624e/glyphs/Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular/0-255.pbf' (found at least ' ')\")",
+  "checks": [
+    {
+      "check": "hosting/style/200",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "hosting/style/mime",
+      "passed": true,
+      "observed": "application/json"
+    },
+    {
+      "check": "hosting/style/one-wildcard-origin",
+      "passed": true,
+      "observed": [
+        "*"
+      ]
+    },
+    {
+      "check": "hosting/style/no-credential-grant",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/style/immutable",
+      "passed": true,
+      "observed": "public, max-age=31536000, immutable, no-transform"
+    },
+    {
+      "check": "hosting/style/no-cookie-set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/style/etag",
+      "passed": true,
+      "observed": "\"a5ae5bf81a5b5eacc621855fff653f833815d0c4c94b140562db8dde9c93c3b3\""
+    },
+    {
+      "check": "hosting/style/304",
+      "passed": true,
+      "observed": [
+        304,
+        0,
+        [
+          "*"
+        ]
+      ]
+    },
+    {
+      "check": "hosting/style/cookie-independent",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "hosting/tilejson/200",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "hosting/tilejson/mime",
+      "passed": true,
+      "observed": "application/json"
+    },
+    {
+      "check": "hosting/tilejson/one-wildcard-origin",
+      "passed": true,
+      "observed": [
+        "*"
+      ]
+    },
+    {
+      "check": "hosting/tilejson/no-credential-grant",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/tilejson/immutable",
+      "passed": true,
+      "observed": "public, max-age=31536000, immutable, no-transform"
+    },
+    {
+      "check": "hosting/tilejson/no-cookie-set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/tilejson/etag",
+      "passed": true,
+      "observed": "\"e86f988ef6c3272d599a28abeafb3cb7033384ba9839e2b037d169b454796f07\""
+    },
+    {
+      "check": "hosting/tilejson/304",
+      "passed": true,
+      "observed": [
+        304,
+        0,
+        [
+          "*"
+        ]
+      ]
+    },
+    {
+      "check": "hosting/tilejson/cookie-independent",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "hosting/tile/200",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "hosting/tile/mime",
+      "passed": true,
+      "observed": "application/vnd.mapbox-vector-tile"
+    },
+    {
+      "check": "hosting/tile/one-wildcard-origin",
+      "passed": true,
+      "observed": [
+        "*"
+      ]
+    },
+    {
+      "check": "hosting/tile/no-credential-grant",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/tile/immutable",
+      "passed": true,
+      "observed": "public, max-age=31536000, immutable, no-transform"
+    },
+    {
+      "check": "hosting/tile/no-cookie-set",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "check": "hosting/tile/etag",
+      "passed": true,
+      "observed": "\"e2984030450f34a1019b4266890bddc19bde8f340f1cbe89b9df188c2d3faeca\""
+    },
+    {
+      "check": "hosting/tile/304",
+      "passed": true,
+      "observed": [
+        304,
+        0,
+        [
+          "*"
+        ]
+      ]
+    },
+    {
+      "check": "hosting/tile/cookie-independent",
+      "passed": true,
+      "observed": 200
+    }
+  ]
+}

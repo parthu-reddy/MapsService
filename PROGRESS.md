@@ -1,3 +1,17 @@
+## Release administration and independent hosting — 27 November 2026
+
+Two more original procedures passed on fresh owned Caddy/Java IdentityService/Java ApiGateway/Go edge/PostGIS stacks
+(ledger 478 passed, 29 remaining):
+- P13-T028: no unauthorised publish, import or rollback can move the active release set or layer catalogue (seven
+  actors, forged headers, path variants, hostile manifests; SQL state checked after every refusal).
+- P15-T024: an independent second-origin MapLibre client renders the public map with correct MIME/CORS/cache/encoding/
+  206/304, and the internal worker credential rotates with a bounded overlap and revokes; rotated-out and revoked
+  credentials answer like unknown ones and both quotas hold.
+The P15-T024 drill found one product defect: ApiGateway refused every second origin on public map data (fixed in
+`fa19d80`, CP-077). P13-T025 stays unfinished with exact steps in
+[the batch handoff](execution/maps-priority/release-admin/HANDOFF.md); P15-T002 is the separate supply-chain session.
+`production_ready=false`.
+
 ## Nine-resilience second evidence run — 27 November 2026
 
 Four more original procedures passed, so all nine batch targets are closed (ledger 476 passed, 31 remaining):

@@ -1,0 +1,19 @@
+{
+  "status": "unfinished",
+  "batch_id": "release-admin",
+  "counts": {
+    "current_passed": 478,
+    "new_passed": 139,
+    "remaining": 29
+  },
+  "closed_targets": [
+    "P13-T028",
+    "P15-T024"
+  ],
+  "remaining_targets": [
+    "P13-T025",
+    "P15-T002"
+  ],
+  "handoff": "execution/maps-priority/release-admin/HANDOFF.md",
+  "production_ready": false
+}

@@ -272,7 +272,7 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [ ] `P13-T025` — Cache namespace and revocation survive release switch; execute all variants.
 - [x] `P13-T026` — Release retention and garbage collection protect references; execute all variants.
 - [x] `P13-T027` — Bad release canary triggers measured rollback; execute all variants.
-- [ ] `P13-T028` — Unauthorised publish import or rollback cannot mutate active set; execute all variants.
+- [x] `P13-T028` — Unauthorised publish import or rollback cannot mutate active set; execute all variants. **Passed 27 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P13/scenarios/P13-T028/release-admin/manifest.json). `production_ready=false`.
 
 ## Participating scenarios
 

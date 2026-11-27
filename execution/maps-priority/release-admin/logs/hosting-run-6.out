@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 326, in <module>
+    main()
+    ~~~~^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 309, in main
+    report["credentials"] = credentials(owner)
+                            ~~~~~~~~~~~^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 256, in credentials
+    expect("cli/revoke-twice-refused", code == 1 and any(e.get("error_kind") == "credential_not_found" for e in events), events)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService-release-admin/execution/maps-priority/release-admin/harness/hosting.py", line 47, in expect
+    assert condition, (name, observed)
+           ^^^^^^^^^
+AssertionError: ('cli/revoke-twice-refused', [{'time': '2026-11-27T09:28:04.19862296Z', 'level': 'INFO', 'msg': 'machine_credential_changed', 'operation': 'machine_credential_revoke', 'stage': 'commit', 'run_id': 'cc3f972600f414d7d48028bf484dd5f7', 'duration_seconds': 0.004438125}])

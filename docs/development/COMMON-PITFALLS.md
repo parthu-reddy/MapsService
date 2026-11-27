@@ -106,6 +106,7 @@ from prevention that still depends on following the instructions.
 | [CP-073](#cp-073-read-the-real-shape-before-writing-a-drill-oracle) | Acceptance oracles | Drill oracles counted an expected 404 and busy 429s as failures and asserted a guessed binding field and state. |
 | [CP-074](#cp-074-search-a-files-full-history-merges-included) | Receipt rebinding | Recorded bytes written by merge commits looked "never committed" because `git log --raw` hides merge diffs. |
 | [CP-075](#cp-075-check-a-cross-repository-contract-at-the-pinned-commit) | Deploy contracts | A gateway-settings test read the sibling checkout's `main`, not the gateway the deploy requires; the pre-change check skipped it. |
+| [CP-077](#cp-077-prove-a-public-contract-through-the-production-chain) | Public hosting | Independent-client CORS passed behind a fixture proxy for weeks; the real gateway refused every second origin with 403. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4677,6 +4678,12 @@ Prevention rules:
 - Mark a composition boundary with a context key that only that wrapper sets. Never infer it from state that fixtures
   or other layers also create.
 
+**Recurrence, 27 November 2026 (release-admin edge mutations):** two mutants did not compile (`declared and not used`)
+and `mutate.py` reported them as not killed; a third (an empty bundle) was refused for an unrelated reason, so it could
+not distinguish the guard. Write each mutant so it still builds and leaves every other check passing, and give the
+target test a positive control (a valid manifest or bundle that the decoder accepts) so the one changed field is the
+only cause (`execution/maps-priority/release-admin/mutations-edge-1` to `-5`).
+
 ## CP-067: Aim a node-loss drill at the node that is serving
 
 **Nine-resilience P15-T015, 26 November 2026** ([decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md)):
@@ -4838,3 +4845,22 @@ Prevention rules:
   not the checked run. The forced check on 27 November 2026 (`execution/maintenance/archive-when-mounted/launchd-forced-1.*`)
   passed, then showed exactly this. Because it did, cancellation now logs a structured `cancelled` line. Releasing
   `run.lock` on every exit is guarded by `run-lock-never-released`.
+
+## CP-077: Prove a public contract through the production chain
+
+Observed 27 November 2026 (release-admin batch, P15-T024). The P06 independent-client runs passed MIME, CORS and range
+checks against `tests/e2e/serve-independent.mjs`, a fixture HTTPS proxy in front of maps-public and maps-assets. On the
+owned Caddy -> ApiGateway -> maps-public chain the same request got 200 without an Origin header and 403 with a second
+origin: Spring `globalcors` allows only the one first-party origin and runs at handler mapping, before `MapsCorsFilter`
+and the backends' own `*` are consulted (`execution/maps-priority/release-admin/logs/hosting-run-1.out`). ApiGateway
+`fa19d80` drops the Origin for public map data and answers exactly `*`; the mutants `public-map-data-first-party-only`
+and `public-map-data-origin-forwarded` fail `MapsCorsFilterTest`.
+
+Prevention rules:
+
+- A contract the public relies on (CORS, cache, ranges, encodings) is verified through the deployed chain with a real
+  foreign Origin, not only against the backend or a fixture proxy.
+- When a backend sets a header a front component also manages, read the front component's configuration before
+  trusting the backend's value.
+
+Linked: CP-073 (read the real shape before writing an oracle).
