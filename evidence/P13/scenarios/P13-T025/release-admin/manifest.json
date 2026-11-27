@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "P13-T025",
+  "status": "passed",
+  "scope": "Original procedure passed on the owned synthetic Caddy, Java IdentityService 6079315, Java ApiGateway fa19d80, Go edge and PostGIS composition built from Maps ecfb8ca7c.",
+  "command": [
+    "python3",
+    "execution/maps-priority/release-admin/harness/cache.py"
+  ],
+  "started_at_utc": "2026-11-27T13:31:50Z",
+  "finished_at_utc": "2026-11-27T13:32:19Z",
+  "inputs_sha256": {
+    "apps/web/package-lock.json": "c2b3bd6f817cbb102fb4172f9dd7b4122c2e1aa9d8a781c9dc6330a3b9f7f9f8",
+    "apps/web/src/api.ts": "5beb046373b1d7f2f27e42499d0d831b2402d8314f7d9c0d86147ed52d19eaf1",
+    "cmd/maps-edge/main.go": "ca5d5144ef61c5993cf611cbba9704544954b0b076ec41805ed6e60d546a911a",
+    "contracts/openapi/maps-v1.json": "9ea8c49b358a3f9f8a5e66edc934ddd08f5cba9a453e167fc454b4c953dfedf9",
+    "execution/maps-priority/next-java-combined-runtime/harness/runtime.py": "17b293107aec6b34d4ab0d5ffb406545bacc8b4ad3cd7e75353e595a55bc1ae5",
+    "execution/maps-priority/release-admin/harness/admin.py": "5c7aec0d5df3081b1b81f4875824feca07d7a49a58b739e315c8c1403ed469a0",
+    "execution/maps-priority/release-admin/harness/cache.py": "d04d030fff7db5955e4976cfb5c1e9e1bfa0a808072c755757f907c1adfe8698",
+    "execution/maps-priority/release-admin/harness/cache_render.mjs": "fa738808045c22fb14e627e3084aa2443c41ffa6154e7967a8bc4002657238be",
+    "execution/maps-priority/release-admin/harness/cache_stack.py": "b688fa34989fcc029e9f525109cc644ff969f45db3815efc96d4dac94f805e44",
+    "execution/maps-priority/release-admin/harness/stack.py": "64f8bd5f2925daf8aa639fd97f391bc1a9c793f5e2fd11cf17b953a4b922698c",
+    "execution/maps-priority/release-admin/mutations-cache-1/mutations.json": "cd9c004cb83e8af6b0e89c166e63cd48d868443a68dbc2072a1a05d096b404db",
+    "internal/access/access.go": "7fb895b62c8df4da051920af9923713059638a600d0e6cf1cdad6f3027883e8a",
+    "internal/delivery/cache.go": "e1fced5aeb9fd87e7ae8f47ea29c78e35152e5feb7dfd67e06ec2bdc29a5523c",
+    "internal/delivery/cache_test.go": "15ae46df8d4593c8c57970fe5a1c3d280a5cd3d253c3771e4e36715bd0289d3f",
+    "internal/delivery/handler.go": "537d093708edabd6f431840b73ce35346d7ed05a914d658efd275eb28d829034",
+    "internal/delivery/release_cache_mutations.json": "9d3e6c3df0c3f6cdc0d3691a15bacdd70860a5b0ba845cf108fee08850d51c4e",
+    "internal/edge/capabilities_test.go": "91e2aa39aa1149c69775cb9c2f05e2b75e1a12afa0f7d4d5bfd8d59d85ebe46f",
+    "internal/edge/handler.go": "2c5746a3de24ec695a3709ef17e5174a8ce655569937472e93197be1709ba969",
+    "internal/edge/releases.go": "32d2ee37eee96e2423a10cd79507045b3c27ba4277f489611788f1815aae32a8",
+    "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
+    "internal/mapassets/assets.go": "0e7da7f2910fb1679b82a8e31fe813751690c69f9581a4049b0c4a0327923e15",
+    "internal/mapassets/retained_test.go": "0937db703f0694096b96e8722dae07c0df8d142f690397077d1a792715804f1f",
+    "internal/publicmaps/hosting.go": "f5688d3720bae13ac3dab034f46317ab8ff58723c8802176a9095a237def7ee8",
+    "internal/publicmaps/retained_test.go": "51113358d50ed1cda2ba37ccdb6fa55862f9354c79a0c16659082c52b93f08f2",
+    "internal/releaseadmin/config.go": "4e5236617651ca4c1fa126bca0ed2be6b2a089bcdae6cc2ecaf1ec15477d4414",
+    "internal/releases/public.go": "7b62a2b34699a7b889ab9fabe23963df23c38a52133a332f3434c2f6c54d1616",
+    "internal/releases/public_test.go": "401af37d2d1acd1194fb86f720ae94829e3c5f5e0ab9dfb13aee3b1d0b7f6ca3",
+    "internal/releases/store.go": "c401c3a38ea77ab1c32a3d285839ffb02412880ef5090aa30aa5eacdf4feb20b",
+    "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9",
+    "tests/map/capabilities.test.mjs": "888023ce64e88f2d8fce0cbf0feb061605c0991c2c6493fba41f1075dbd3d0c2"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/scenarios/P13-T025/release-admin/observations.json",
+      "sha256": "0f0fb935dfbde7e8675431eac39f788c818f5503c033bac5ccc16696ea4dacfa"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T025-final.log",
+      "sha256": "df5864b78538a43e0aeb3f4add0318113d6beab5e26730d4020316472a3b027a"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T025-finished.txt",
+      "sha256": "584be0405742fcaa8a186d953dc5ac274fdc3268a03fd65759bfe67ef8eec202"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T025-runtime.json",
+      "sha256": "0f0fb935dfbde7e8675431eac39f788c818f5503c033bac5ccc16696ea4dacfa"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T025-stack.json",
+      "sha256": "a9246253aa9864c4997e3c5a19c4c7faf58756497e78ced625861d4a7446ee6b"
+    },
+    {
+      "path": "execution/maps-priority/release-admin/final/P13-T025-started.txt",
+      "sha256": "26fc903b6432612b6f599ecd86dfdd95bfd5ec5259f7f4ad1f6b11ae24047b64"
+    }
+  ],
+  "limitations": [
+    "Owned synthetic release artifacts registered by the operator; the edge runs with synthetic_artifacts=true. S2 is S1's verified snapshot with a narrower TileJSON bound (its own immutable revision); Martin serves one tile set, so S1 and S2 share tile bytes. Not production readiness, data-rights or publication-retention admission.",
+    "The public cache is the immutable URL namespace (release-named URLs, no-store capabilities); there is no shared private response cache. Private keys are ETag/X-Maps-Cache-Key on private, no-store responses and sealed page cursors.",
+    "Private resources are private areas through the shared delivery handler; the withdrawn response is a published metadata record's public projection. Area publication is not mounted on the edge.",
+    "One Chromium headless renderer (Playwright 1.64.1) with a context kept across steps; the local Caddy CA is a fixture TLS exception. Other engines and physical devices are not covered."
+  ]
+}
