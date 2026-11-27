@@ -17,12 +17,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/areas"
+	"mapsservice.local/maps/internal/catalogue"
 	"mapsservice.local/maps/internal/edge"
 	"mapsservice.local/maps/internal/identity"
 	"mapsservice.local/maps/internal/metadata"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/relations"
+	"mapsservice.local/maps/internal/releaseadmin"
+	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/roads"
 	"mapsservice.local/maps/internal/savedroutes"
 )
@@ -69,6 +72,15 @@ var bodyRoutes = []bodyRoute{
 	{"POST /api/v1/road-metadata/templates/{id}/retire", metadata.RecordBytes},
 	{"POST /api/v1/road-metadata/records/{id}/publish", metadata.RecordBytes},
 	{"POST /api/v1/road-metadata/records/{id}/withdraw", metadata.RecordBytes},
+	{"POST /api/v1/releases/candidates", releases.MaxManifestBytes},
+	{"POST /api/v1/releases/candidates/{sha}/review", httpapi.ObjectBytes},
+	{"POST /api/v1/releases/active", httpapi.ObjectBytes},
+	{"POST /api/v1/catalogue/candidates", catalogue.MaxBundleBytes},
+	{"POST /api/v1/catalogue/candidates/{id}/jobs", httpapi.ObjectBytes},
+	{"POST /api/v1/catalogue/candidates/{id}/jobs/{job}/steps", httpapi.ObjectBytes},
+	{"POST /api/v1/catalogue/candidates/{id}/jobs/{job}/reviews", httpapi.ObjectBytes},
+	{"POST /api/v1/catalogue/candidates/{id}/review", httpapi.ObjectBytes},
+	{"POST /api/v1/catalogue/active", httpapi.ObjectBytes},
 }
 
 // Private read-only representations and derivatives (P15-T005). Each must be
@@ -105,6 +117,10 @@ var privateReadRoutes = []string{
 	"GET /api/v1/inspection/road-sections/{id}/{revision}",
 	"GET /api/v1/inspection/routes/{selection}/{alternative}",
 	"GET /api/v1/inspection/saved-route-roads/{id}/{revision}",
+	"GET /api/v1/catalogue/candidates",
+	"GET /api/v1/catalogue/reviews",
+	"GET /api/v1/catalogue/candidates/{id}",
+	"GET /api/v1/catalogue/candidates/{id}/jobs",
 }
 
 // Routes mounted in internal/edge that are deliberately outside these two
@@ -118,6 +134,7 @@ var otherMountedRoutes = map[string]string{
 	"/api/v1/auth/session":           "GET-only unavailable session stub when no identity adapter is configured",
 	"/api/v1/maps-session/session":   "GET-only unavailable session stub when no identity adapter is configured",
 	"/api/v1/capabilities":           "public GET capability document",
+	"GET /api/v1/catalogue":          "anonymous active public layer catalogue (catalogue.Store.Public), no cookie access",
 	"/api/v1/resources":              "HandlerWithResources caller-supplied adapter; production passes nil",
 	"/api/v1/resources/":             "HandlerWithResources caller-supplied adapter; production passes nil",
 	"/api/v1/search/resources":       "HandlerWithResources caller-supplied adapter; production passes nil",
@@ -162,7 +179,7 @@ func concrete(pattern string) (method, path string) {
 		path += anID
 	}
 	return method, strings.NewReplacer("{id}", anID, "{note}", anID, "{kind}", "area", "{revision}", "1",
-		"{z}", "0", "{x}", "0", "{y}", "0", "{selection}", strings.Repeat("a", 64), "{alternative}", "0").Replace(path)
+		"{z}", "0", "{x}", "0", "{y}", "0", "{selection}", strings.Repeat("a", 64), "{alternative}", "0", "{sha}", strings.Repeat("a", 64), "{job}", anID).Replace(path)
 }
 
 // compositions are the two production handler chains; mount routes conditional
@@ -174,6 +191,7 @@ func compositions(t *testing.T, fx identity.EdgeFixture) []http.Handler {
 	return []http.Handler{
 		edge.HandlerWithAreasAndRoutingSearch(fx.Adapter, repo, "https://maps.test", nil),
 		edge.HandlerWithRouting(fx.Adapter, routing, http.NotFoundHandler()),
+		edge.HandlerWithReleaseAdmin(fx.Adapter, &releaseadmin.Runtime{Releases: releases.Store{DB: &pgxpool.Pool{}}, Catalogue: catalogue.Store{DB: &pgxpool.Pool{}}}, http.NotFoundHandler()),
 	}
 }
 

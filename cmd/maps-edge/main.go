@@ -11,6 +11,7 @@ import (
 	"mapsservice.local/maps/internal/platform/server"
 	"mapsservice.local/maps/internal/privateareas"
 	"mapsservice.local/maps/internal/privaterouting"
+	"mapsservice.local/maps/internal/releaseadmin"
 	"mapsservice.local/maps/internal/terrain"
 	"net/http"
 	"net/url"
@@ -19,7 +20,7 @@ import (
 )
 
 func main() {
-	if (os.Getenv("MAPS_PRIVATE_AREAS_CONFIG") != "" || os.Getenv("MAPS_PRIVATE_ROUTING_CONFIG") != "" || os.Getenv("MAPS_TERRAIN_CONFIG") != "") && os.Getenv("MAPS_JAVA_IDENTITY_CONFIG") == "" {
+	if (os.Getenv("MAPS_PRIVATE_AREAS_CONFIG") != "" || os.Getenv("MAPS_PRIVATE_ROUTING_CONFIG") != "" || os.Getenv("MAPS_TERRAIN_CONFIG") != "" || os.Getenv("MAPS_RELEASE_ADMIN_CONFIG") != "") && os.Getenv("MAPS_JAVA_IDENTITY_CONFIG") == "" {
 		started := time.Now()
 		var id [16]byte
 		_, _ = rand.Read(id[:])
@@ -62,6 +63,11 @@ func main() {
 			os.Exit(1)
 		}
 		defer closeTerrain()
+		admin, closeAdmin, err := releaseadmin.Configured(context.Background(), os.Getenv("MAPS_RELEASE_ADMIN_CONFIG"))
+		if err != nil {
+			os.Exit(1)
+		}
+		defer closeAdmin()
 		var upstream *url.URL
 		if raw := os.Getenv("MAPS_ROUTING_UPSTREAM"); raw != "" {
 			if upstream, err = url.Parse(raw); err != nil {
@@ -69,7 +75,7 @@ func main() {
 				os.Exit(1)
 			}
 		}
-		handler, err := edge.HandlerWithHeavyAdmission(auth, upstream, edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing))))
+		handler, err := edge.HandlerWithHeavyAdmission(auth, upstream, edge.HandlerWithReleaseAdmin(auth, admin, edge.HandlerWithTerrain(auth, elevation, edge.HandlerWithRouting(auth, routing, edge.HandlerWithAreasAndRoutingSearch(auth, repo, config.PublicOrigin, routing)))))
 		if err != nil {
 			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
 			os.Exit(1)

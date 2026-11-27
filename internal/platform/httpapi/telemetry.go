@@ -33,9 +33,10 @@ const (
 	AreaMutation
 	AreaRead
 	HeavyAdmission
+	ReleaseAdmin
 )
 
-var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors", "spatial_relations", "routing_control", "area_mutation", "area_read", "heavy_admission"}
+var operationNames = [...]string{"unmatched", "health", "ready", "capabilities", "postal_point", "calculate_route", "metrics", "postal_lookup", "postal_geometry", "postal_neighbors", "spatial_relations", "routing_control", "area_mutation", "area_read", "heavy_admission", "release_admin"}
 
 type requestTelemetryKey struct{}
 type requestTelemetry struct {
