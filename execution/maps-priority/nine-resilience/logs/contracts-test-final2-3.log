@@ -1,0 +1,9 @@
+python3 tools/run_phase0.py
+{
+  "passed": true,
+  "contract_cases": 16,
+  "failed_cases": [],
+  "run": "evidence/P00/runs/20261127T020751.353317Z",
+  "application_service_tests_executed": 0
+}
+exit 0
