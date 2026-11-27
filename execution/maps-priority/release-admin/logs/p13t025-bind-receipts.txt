@@ -1,0 +1,2018 @@
+{
+ "P01-T015": {
+  "receipt": "evidence/P01/scenarios/P01-T015/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P03-T008": {
+  "receipt": "evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P03-T010": {
+  "receipt": "evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T001": {
+  "receipt": "evidence/P05/scenarios/P05-T001/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T002": {
+  "receipt": "evidence/P05/scenarios/P05-T002/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T003": {
+  "receipt": "evidence/P05/scenarios/P05-T003/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T004": {
+  "receipt": "evidence/P05/scenarios/P05-T004/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T005": {
+  "receipt": "evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T006": {
+  "receipt": "evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T007": {
+  "receipt": "evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T008": {
+  "receipt": "evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T009": {
+  "receipt": "evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T010": {
+  "receipt": "evidence/P05/scenarios/P05-T010/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T011": {
+  "receipt": "evidence/P05/scenarios/P05-T011/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T012": {
+  "receipt": "evidence/P05/scenarios/P05-T012/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T013": {
+  "receipt": "evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T014": {
+  "receipt": "evidence/P05/scenarios/P05-T014/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T015": {
+  "receipt": "evidence/P05/scenarios/P05-T015/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T017": {
+  "receipt": "evidence/P05/scenarios/P05-T017/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T018": {
+  "receipt": "evidence/P05/scenarios/P05-T018/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T019": {
+  "receipt": "evidence/P05/scenarios/P05-T019/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T020": {
+  "receipt": "evidence/P05/scenarios/P05-T020/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T021": {
+  "receipt": "evidence/P05/scenarios/P05-T021/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T022": {
+  "receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+  "paths": [
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T023": {
+  "receipt": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T024": {
+  "receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T025": {
+  "receipt": "evidence/P05/scenarios/P05-T025/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T026": {
+  "receipt": "evidence/P05/scenarios/P05-T026/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T027": {
+  "receipt": "evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json",
+  "paths": [
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T029": {
+  "receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T030": {
+  "receipt": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P05-T031": {
+  "receipt": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T003": {
+  "receipt": "evidence/P06/scenarios/P06-T003/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P06-T013": {
+  "receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T017": {
+  "receipt": "evidence/P06/scenarios/P06-T017/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P06-T018": {
+  "receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T019": {
+  "receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P06-T020": {
+  "receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T021": {
+  "receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P06-T026": {
+  "receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P06-T027": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T027.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T028": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T028.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T029": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T029.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P06-T033": {
+  "receipt": "evidence/P06/scenarios/P06-T033/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P08-T014": {
+  "receipt": "evidence/P08/scenarios/P08-T014/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P08-T026": {
+  "receipt": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P08-T027": {
+  "receipt": "evidence/P08/scenarios/P08-T027/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P08-T029": {
+  "receipt": "evidence/P08/scenarios/P08-T029/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P08-T031": {
+  "receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P08-T032": {
+  "receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P08-T033": {
+  "receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P08-T036": {
+  "receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P09-T027": {
+  "receipt": "evidence/P09/P09-T027/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P10-T015": {
+  "receipt": "evidence/P10/scenarios/P10-T015/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P10-T023": {
+  "receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+  "paths": [
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P10-T025": {
+  "receipt": "evidence/P10/scenarios/P10-T025/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "P11-T001": {
+  "receipt": "evidence/P11/scenarios/P11-T001/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P11-T004": {
+  "receipt": "evidence/P11/scenarios/P11-T004/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P11-T005": {
+  "receipt": "evidence/P11/scenarios/P11-T005/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P11-T007": {
+  "receipt": "execution/maps-priority/pr-5-followup/P11-T007.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P11-T010": {
+  "receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P11-T023": {
+  "receipt": "evidence/P11/scenarios/P11-T023/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P11-T025": {
+  "receipt": "evidence/P11/P11-T025/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P12-T002": {
+  "receipt": "evidence/P12/P12-T002/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P12-T003": {
+  "receipt": "evidence/P12/P12-T003/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P12-T004": {
+  "receipt": "evidence/P12/P12-T004/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P12-T006": {
+  "receipt": "evidence/P12/scenarios/P12-T006/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P12-T007": {
+  "receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P12-T025": {
+  "receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P12-T032": {
+  "receipt": "evidence/P12/scenarios/P12-T032/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T008": {
+  "receipt": "evidence/P13/scenarios/P13-T008/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T014": {
+  "receipt": "evidence/P13/P13-T014/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T015": {
+  "receipt": "evidence/P13/P13-T015/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api-schema.d.ts",
+    1
+   ],
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ],
+   [
+    "internal/publicmaps/hosting.go",
+    1
+   ],
+   [
+    "internal/releases/store.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P13-T020": {
+  "receipt": "evidence/P13/P13-T020/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T021": {
+  "receipt": "evidence/P13/P13-T021/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T022": {
+  "receipt": "evidence/P13/P13-T022/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T023": {
+  "receipt": "evidence/P13/P13-T023/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P13-T026": {
+  "receipt": "evidence/P13/scenarios/P13-T026/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T002": {
+  "receipt": "evidence/P14/scenarios/P14-T002/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T003": {
+  "receipt": "evidence/P14/scenarios/P14-T003/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T008": {
+  "receipt": "evidence/P14/scenarios/P14-T008/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T009": {
+  "receipt": "evidence/P14/scenarios/P14-T009/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T010": {
+  "receipt": "evidence/P14/scenarios/P14-T010/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T011": {
+  "receipt": "evidence/P14/scenarios/P14-T011/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T012": {
+  "receipt": "evidence/P14/scenarios/P14-T012/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T013": {
+  "receipt": "evidence/P14/scenarios/P14-T013/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T014": {
+  "receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T016": {
+  "receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T022": {
+  "receipt": "evidence/P14/scenarios/P14-T022/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P14-T024": {
+  "receipt": "evidence/P14/scenarios/P14-T024/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T003": {
+  "receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+  "paths": [
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P15-T005": {
+  "receipt": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    1
+   ],
+   [
+    "internal/edge/handler.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "P15-T006": {
+  "receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T009": {
+  "receipt": "evidence/P15/scenarios/P15-T009/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T010": {
+  "receipt": "evidence/P15/scenarios/P15-T010/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T013": {
+  "receipt": "evidence/P15/scenarios/P15-T013/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T014": {
+  "receipt": "evidence/P15/scenarios/P15-T014/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T017": {
+  "receipt": "evidence/P15/scenarios/P15-T017/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T018": {
+  "receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T019": {
+  "receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T028": {
+  "receipt": "evidence/P15/scenarios/P15-T028/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "P15-T029": {
+  "receipt": "evidence/P15/scenarios/P15-T029/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T004": {
+  "receipt": "evidence/P15/scenarios/XC-T004/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T007": {
+  "receipt": "evidence/P15/scenarios/XC-T007/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T009": {
+  "receipt": "evidence/P15/scenarios/XC-T009/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T010": {
+  "receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+  "paths": [
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "XC-T013": {
+  "receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+  "paths": [
+   [
+    "internal/edge/handler.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ]
+  ],
+  "other_errors": []
+ },
+ "XC-T015": {
+  "receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T017": {
+  "receipt": "evidence/P15/scenarios/XC-T017/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ },
+ "XC-T021": {
+  "receipt": "evidence/P15/scenarios/XC-T021/pr-22-review/manifest.json",
+  "paths": [
+   [
+    "internal/delivery/handler.go",
+    0
+   ]
+  ],
+  "other_errors": []
+ },
+ "XC-T028": {
+  "receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+  "paths": [
+   [
+    "apps/web/src/api.ts",
+    1
+   ],
+   [
+    "internal/mapassets/assets.go",
+    1
+   ],
+   [
+    "internal/mapassets/assets_test.go",
+    1
+   ]
+  ],
+  "other_errors": [
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed",
+   "archive_disconnected_or_identity_changed"
+  ]
+ }
+}

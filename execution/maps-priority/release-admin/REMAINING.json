@@ -1,8 +1,8 @@
 {
   "counts": {
-    "current_passed": 478,
-    "new_passed": 139,
-    "remaining": 29
+    "current_passed": 479,
+    "new_passed": 140,
+    "remaining": 28
   },
   "ledger": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
   "remaining_procedures": [
@@ -30,11 +30,6 @@
       "scenario_id": "P13-T011",
       "owner": "OG07",
       "status": "procedure_unfinished"
-    },
-    {
-      "scenario_id": "P13-T025",
-      "owner": "OG07",
-      "status": "waiting_for_maps_stage"
     },
     {
       "scenario_id": "P14-T004",

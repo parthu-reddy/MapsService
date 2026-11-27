@@ -1,3 +1,18 @@
+## Release-switch cache identity — 27 November 2026
+
+P13-T025 passed on a fresh owned stack (ledger 479 passed, 28 remaining):
+- Cache namespaces and revocation survive a release switch.
+- Capabilities and the public TileJSON/style URLs now follow `platform.release_active`, and retained releases keep their
+  immutable URLs.
+- The private cache key binds release, caller and authorisation revision, and is rechecked after the grant check.
+- After a concurrent revoke, S2 activation, rollback and withdrawal, no stale, private or withdrawn response came back.
+  The revoked and anonymous replays answered like an unknown ID.
+
+65 earlier receipts wait to be rebound until the archive drive is mounted:
+`execution/maps-priority/release-admin/harness/rebind_ledger.py`, described in the
+[batch handoff](execution/maps-priority/release-admin/HANDOFF.md). P15-T002 is the separate supply-chain session.
+`production_ready=false`.
+
 ## Release administration and independent hosting — 27 November 2026
 
 Two more original procedures passed on fresh owned Caddy/Java IdentityService/Java ApiGateway/Go edge/PostGIS stacks
@@ -8,8 +23,7 @@ Two more original procedures passed on fresh owned Caddy/Java IdentityService/Ja
   206/304, and the internal worker credential rotates with a bounded overlap and revokes; rotated-out and revoked
   credentials answer like unknown ones and both quotas hold.
 The P15-T024 drill found one product defect: ApiGateway refused every second origin on public map data (fixed in
-`fa19d80`, CP-077). P13-T025 stays unfinished with exact steps in
-[the batch handoff](execution/maps-priority/release-admin/HANDOFF.md); P15-T002 is the separate supply-chain session.
+`fa19d80`, CP-077). P13-T025 passed later the same day (above); P15-T002 is the separate supply-chain session.
 `production_ready=false`.
 
 ## Nine-resilience second evidence run — 27 November 2026

@@ -1,0 +1,224 @@
+{
+ "P03-T008": {
+  "receipt": "evidence/P03/scenarios/P03-T008/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P03-T010": {
+  "receipt": "evidence/P03/scenarios/P03-T010/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T005": {
+  "receipt": "evidence/P05/scenarios/P05-T005/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T006": {
+  "receipt": "evidence/P05/scenarios/P05-T006/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T007": {
+  "receipt": "evidence/P05/scenarios/P05-T007/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T008": {
+  "receipt": "evidence/P05/scenarios/P05-T008/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T009": {
+  "receipt": "evidence/P05/scenarios/P05-T009/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T013": {
+  "receipt": "evidence/P05/scenarios/P05-T013/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T022": {
+  "receipt": "evidence/P05/scenarios/P05-T022/next-java-combined-runtime/manifest.json",
+  "plans": [
+   "execution/maps-priority/next-java-combined-runtime/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T023": {
+  "receipt": "evidence/P05/scenarios/P05-T023/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T024": {
+  "receipt": "evidence/P05/scenarios/P05-T024/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T027": {
+  "receipt": "evidence/P05/scenarios/P05-T027/p05-p03-nine/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T029": {
+  "receipt": "evidence/P05/scenarios/P05-T029/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T030": {
+  "receipt": "evidence/P05/scenarios/P05-T030/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P05-T031": {
+  "receipt": "evidence/P05/scenarios/P05-T031/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P06-T013": {
+  "receipt": "evidence/P06/scenarios/P06-T013/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P06-T018": {
+  "receipt": "evidence/P06/scenarios/P06-T018/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P06-T020": {
+  "receipt": "evidence/P06/scenarios/P06-T020/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P06-T027": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T027.json",
+  "plans": [],
+  "rc": 1,
+  "err": "{\n  \"operation\": \"bind_receipt_inputs\",\n  \"changed\": [],\n  \"unchanged\": [],\n  \"refused\": [\n    {\n      \"receipt\": \"execution/maps-priority/pr-5-followup/P06-T027.json\",\n      \"error\": \"still fails audit after rebinding: File changed while hashing: execution/maps-priority/pr-5-followup/P06-T027.inputs/apps/web/src/api-schema.d.ts.snapshot\"\n    }\n  ]\n}\n"
+ },
+ "P06-T028": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T028.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P06-T029": {
+  "receipt": "execution/maps-priority/pr-5-followup/P06-T029.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P08-T026": {
+  "receipt": "evidence/P08/scenarios/P08-T026/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P08-T032": {
+  "receipt": "evidence/P08/scenarios/P08-T032/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P08-T033": {
+  "receipt": "evidence/P08/scenarios/P08-T033/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P08-T036": {
+  "receipt": "evidence/P08/scenarios/P08-T036/pr-24-review/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P10-T023": {
+  "receipt": "evidence/P10/scenarios/P10-T023/next-java-combined-runtime/manifest.json",
+  "plans": [
+   "execution/maps-priority/next-java-combined-runtime/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ },
+ "P11-T007": {
+  "receipt": "execution/maps-priority/pr-5-followup/P11-T007.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P12-T002": {
+  "receipt": "evidence/P12/P12-T002/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P12-T003": {
+  "receipt": "evidence/P12/P12-T003/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P12-T004": {
+  "receipt": "evidence/P12/P12-T004/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P13-T015": {
+  "receipt": "evidence/P13/P13-T015/manifest.json",
+  "plans": [],
+  "rc": 0,
+  "err": ""
+ },
+ "P15-T003": {
+  "receipt": "evidence/P15/scenarios/P15-T003/next-java-combined-runtime/manifest.json",
+  "plans": [
+   "execution/maps-priority/next-java-combined-runtime/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ },
+ "P15-T005": {
+  "receipt": "evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json",
+  "plans": [
+   "execution/maps-priority/p15-t005-derivatives/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ },
+ "XC-T010": {
+  "receipt": "evidence/P15/scenarios/XC-T010/next-java-combined-runtime/manifest.json",
+  "plans": [
+   "execution/maps-priority/next-java-combined-runtime/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ },
+ "XC-T013": {
+  "receipt": "evidence/P15/scenarios/XC-T013/next-java-combined-runtime/manifest.json",
+  "plans": [
+   "execution/maps-priority/next-java-combined-runtime/PLAN.json"
+  ],
+  "rc": 0,
+  "err": ""
+ }
+}

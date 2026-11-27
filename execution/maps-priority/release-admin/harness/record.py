@@ -3,7 +3,7 @@
 
 Order (CP-048): run only after every supporting report is final, then run `acceptance_batch.py --finish`.
 
-  python3 record.py SID [SID ...]     (SIDs: P13-T028, P15-T024)
+  python3 record.py SID [SID ...]     (SIDs: P13-T028, P13-T025, P15-T024)
 
 For each SID:
 - It refuses unless that SID's final report passed. It copies the report and
@@ -63,6 +63,32 @@ SCENARIOS = {
                      "authorised current-revision operation moves a pointer and its audit row names the trusted Java subject; unknown and invisible "
                      "candidates answer alike."),
     },
+    "P13-T025": {
+        "phase": "P13", "harness": "cache.py",
+        "inputs": [f"execution/maps-priority/{BATCH}/harness/cache.py", f"execution/maps-priority/{BATCH}/harness/cache_stack.py",
+                   f"execution/maps-priority/{BATCH}/harness/cache_render.mjs", f"execution/maps-priority/{BATCH}/harness/admin.py",
+                   "internal/delivery/handler.go", "internal/delivery/cache.go", "internal/delivery/cache_test.go", "internal/delivery/release_cache_mutations.json",
+                   "internal/edge/handler.go", "internal/edge/releases.go", "internal/edge/capabilities_test.go", "internal/releases/store.go",
+                   "internal/releases/public.go", "internal/releases/public_test.go", "internal/releaseadmin/config.go", "internal/publicmaps/hosting.go",
+                   "internal/publicmaps/retained_test.go", "internal/mapassets/assets.go", "internal/mapassets/retained_test.go", "internal/access/access.go",
+                   "contracts/openapi/maps-v1.json", "apps/web/src/api.ts", "tests/map/capabilities.test.mjs",
+                   f"execution/maps-priority/{BATCH}/mutations-cache-1/mutations.json", "tests/e2e/package-lock.json", "apps/web/package-lock.json"],
+        "checklist": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
+        "line": "- [ ] `P13-T025` — Cache namespace and revocation survive release switch; execute all variants.",
+        "limitations": [
+            "Owned synthetic release artifacts registered by the operator; the edge runs with synthetic_artifacts=true. S2 is S1's verified snapshot with a narrower TileJSON bound (its own immutable revision); Martin serves one tile set, so S1 and S2 share tile bytes. Not production readiness, data-rights or publication-retention admission.",
+            "The public cache is the immutable URL namespace (release-named URLs, no-store capabilities); there is no shared private response cache. Private keys are ETag/X-Maps-Cache-Key on private, no-store responses and sealed page cursors.",
+            "Private resources are private areas through the shared delivery handler; the withdrawn response is a published metadata record's public projection. Area publication is not mounted on the edge.",
+            "One Chromium headless renderer (Playwright 1.64.1) with a context kept across steps; the local Caddy CA is a fixture TLS exception. Other engines and physical devices are not covered.",
+        ],
+        "decision": ("Original procedure passed on the owned Caddy/Java Identity/Java Gateway/Go edge/maps-public/maps-assets/PostGIS composition: "
+                     "with S1 warm in a Chromium context and in private reads by owner, grantee, an ungranted viewer and anonymous, the grantee's grant "
+                     "is revoked and a published record withdrawn while S2 activates. After the switch, a rollback, a release that reuses S1's public map "
+                     "under another SHA and the withdrawal of the active release, capabilities advertise only the active release's immutable URLs; no "
+                     "old private key gives 304, no old page cursor continues, the revoked grantee and the withdrawn record answer exactly like an unknown "
+                     "ID, and old public URLs keep their exact bytes. Release SHA, pointer revision and the resource authorisation epoch are in every "
+                     "private key; 22 mutants of these bindings were killed on their target assertions."),
+    },
     "P15-T024": {
         "phase": "P15", "harness": "hosting.py",
         "inputs": [f"execution/maps-priority/{BATCH}/harness/hosting.py", f"execution/maps-priority/{BATCH}/harness/render.mjs",
@@ -96,13 +122,16 @@ def write_receipt(sid):
     spec = SCENARIOS[sid]
     report = load(FINAL / f"{sid}-runtime.json")
     assert report["scenario"] == sid and report["passed"] is True, sid
-    runtime = load(FINAL / "runtime.json")
+    # A SID run on its own stack keeps that stack's record as <SID>-stack.json; final/runtime.json stays the
+    # earlier receipts' artifact.
+    own = FINAL / f"{sid}-stack.json"
+    runtime = load(own if own.exists() else FINAL / "runtime.json")
     started, finished = (FINAL / f"{sid}-started.txt").read_text().strip(), (FINAL / f"{sid}-finished.txt").read_text().strip()
     base = Path(f"evidence/{spec['phase']}/scenarios") / sid / BATCH
     (ROOT / base).mkdir(parents=True, exist_ok=True)
     observations = base / "observations.json"
     shutil.copyfile(FINAL / f"{sid}-runtime.json", ROOT / observations)
-    artifacts = [observations, *(p.relative_to(ROOT) for p in sorted(FINAL.iterdir()) if p.name.startswith((sid, "runtime")))]
+    artifacts = [observations, *(p.relative_to(ROOT) for p in sorted(FINAL.iterdir()) if p.name.startswith(sid if own.exists() else (sid, "runtime")))]
     manifest = {
         "schema_version": 1,
         "id": sid,

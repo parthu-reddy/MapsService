@@ -19,12 +19,12 @@
     "execution/maps-priority/release-admin/harness/render.mjs": "c6614648be803715fb24135c6b9ce7576475d8f8235abf671e8acf504646579d",
     "execution/maps-priority/release-admin/harness/stack.py": "64f8bd5f2925daf8aa639fd97f391bc1a9c793f5e2fd11cf17b953a4b922698c",
     "execution/maps-priority/release-admin/mutations-gateway-2/mutations.json": "5197be0da340218c7c1d4122ded04e70e6a07b65fad4163d0f425e21cf3339ed",
-    "internal/delivery/handler.go": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/delivery/handler.go.snapshot": "ab794ddf99483e47fab5a2d16b21a538c778772e99f9015c7e48d9ee6b118d6c",
     "internal/delivery/jobs.go": "cc37054bed4348ef2dfbead0ba22250381a60626ce053e8da5f992687b66a2a5",
     "internal/identity/java_relay.go": "6c410cb50101690ebf73490b3cd3c26f042f881cc04526098ea69dca09baf604",
     "internal/machinecredentials/lifecycle.go": "990926beb38adfa18e4658f0f2ea0208416debd0c4061109ac40d3db09ff12c5",
-    "internal/mapassets/assets.go": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
-    "internal/publicmaps/hosting.go": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot": "2e14776e77de9518623ea855811425f132b395ddb2ede3d354104a343b6b4582",
     "tests/e2e/package-lock.json": "8ba1f2fb683e58eb66b19d3234d774f39cd14fe0290047bce745c8f0e56938d9"
   },
   "artifacts": [
@@ -65,6 +65,9 @@
     "Owned synthetic public snapshot and asset bundle; the local Caddy CA is a fixture TLS exception (the browser ignores its certificate), not production TLS acceptance.",
     "Machine credentials are internal worker credentials only (INPUT-DECISIONS P15-T024: no external credential API). The CLI ran inside the owned database container with the operator DSN.",
     "The machine client and its per-minute quota were set in SQL by the harness (operator provisioning); the quota window was advanced in SQL instead of waiting a minute.",
-    "One Chromium headless renderer (Playwright 1.64.1); other engines and physical devices are not covered by this receipt."
+    "One Chromium headless renderer (Playwright 1.64.1); other engines and physical devices are not covered by this receipt.",
+    "Input internal/delivery/handler.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/delivery/handler.go.snapshot, found in git history at 0517e21f6339982199545015f9fc0d907b909d79 (the newest commit on HEAD whose internal/delivery/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/mapassets/assets.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/mapassets/assets.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/publicmaps/hosting.go changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P15/scenarios/P15-T024/release-admin/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at c8c6243ea41fc943690dc1144c2563d6d3fccf5a (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

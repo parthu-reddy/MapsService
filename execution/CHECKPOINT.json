@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch release-admin: P13-T028, P15-T024 passed. Open: P13-T025, P15-T002 — see execution/maps-priority/release-admin/HANDOFF.md for the exact next steps.",
+  "next_safe_action": "Batch release-admin: P13-T028, P13-T025, P15-T024 passed. Open: P15-T002 — see execution/maps-priority/release-admin/HANDOFF.md for the exact next steps.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-27T09:32:36.596404+00:00",
+  "updated_at_utc": "2026-11-27T13:33:48.246575+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -3091,12 +3091,11 @@
     "status": "unfinished",
     "checkpoint": "execution/maps-priority/release-admin/CHECKPOINT.json",
     "counts": {
-      "current_passed": 478,
-      "new_passed": 139,
-      "remaining": 29
+      "current_passed": 479,
+      "new_passed": 140,
+      "remaining": 28
     },
     "open": [
-      "P13-T025",
       "P15-T002"
     ]
   }

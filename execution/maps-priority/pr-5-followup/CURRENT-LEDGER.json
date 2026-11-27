@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 478,
-  "new_passed": 139,
-  "remaining": 29,
+  "current_passed": 479,
+  "new_passed": 140,
+  "remaining": 28,
   "production_ready": false,
   "rows": [
     {
@@ -7142,7 +7142,7 @@
       "title": "Cache namespace and revocation survive release switch",
       "owner": "OG07",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T025",
         "phase_id": "P13",
@@ -7218,8 +7218,8 @@
       ],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Original procedure passed on the owned Caddy/Java Identity/Java Gateway/Go edge/maps-public/maps-assets/PostGIS composition: with S1 warm in a Chromium context and in private reads by owner, grantee, an ungranted viewer and anonymous, the grantee's grant is revoked and a published record withdrawn while S2 activates. After the switch, a rollback, a release that reuses S1's public map under another SHA and the withdrawal of the active release, capabilities advertise only the active release's immutable URLs; no old private key gives 304, no old page cursor continues, the revoked grantee and the withdrawn record answer exactly like an unknown ID, and old public URLs keep their exact bytes. Release SHA, pointer revision and the resource authorisation epoch are in every private key; 22 mutants of these bindings were killed on their target assertions.",
+      "verified_receipt": "evidence/P13/scenarios/P13-T025/release-admin/manifest.json"
     },
     {
       "scenario_id": "P13-T026",
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-27T09:32:36.535682+00:00",
+  "updated_at_utc": "2026-11-27T13:33:48.209331+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

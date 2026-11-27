@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Audit every passed ledger receipt and rebind the inputs that a later source change left behind.
+
+P13-T025 (commit 6e4602308) changed shared source files that many earlier receipts pin. bind_receipt_inputs.py refuses
+a receipt that still fails audit_manifest after rebinding. That includes the archive check, which fails while the
+evidence archive drive (/Volumes/Parthu) is unmounted. So this script:
+
+- rebinds each passed receipt whose only audit errors are digest mismatches (with --plan for every plan whose
+  supporting_reports name it);
+- leaves receipts that also report archive_disconnected_or_identity_changed queued, and lists them;
+- writes the whole-ledger audit (clean / rebound / refused / archive-queued) to --out.
+
+Re-run it after the drive is mounted to finish the queued receipts. Receipts that are already clean are left untouched.
+"""
+import argparse
+import glob
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "scripts/implementation"))
+from review_maps_core import Files, audit_manifest  # noqa: E402
+
+LEDGER = ROOT / "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json"
+ARCHIVE = "archive_disconnected_or_identity_changed"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reason", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    files = Files(ROOT)
+    plans = {p: (ROOT / p).read_text() for p in (str(Path(x).relative_to(ROOT)) for x in glob.glob(str(ROOT / "execution/**/PLAN*.json"), recursive=True))}
+    out = {"clean": [], "rebound": {}, "refused": {}, "archive_queued": {}, "other": {}}
+    for row in json.loads(LEDGER.read_text())["rows"]:
+        receipt = row.get("verified_receipt")
+        if row["status"] != "passed" or not receipt:
+            continue
+        errors = audit_manifest(files, json.loads((ROOT / receipt).read_text()))
+        if not errors:
+            out["clean"].append(row["scenario_id"])
+            continue
+        rest = sorted({e for e in errors if not e.startswith("Digest mismatch: ")})
+        digests = sorted({e.split(": ", 1)[1] for e in errors if e.startswith("Digest mismatch: ")})
+        if ARCHIVE in rest:
+            out["archive_queued"][row["scenario_id"]] = {"receipt": receipt, "digest_mismatches": digests, "errors": rest}
+            continue
+        if rest:
+            out["other"][row["scenario_id"]] = {"receipt": receipt, "errors": rest}
+            continue
+        command = [sys.executable, "scripts/testing/bind_receipt_inputs.py", "--receipt", receipt, "--reason", args.reason]
+        for plan, text in plans.items():
+            if receipt in text:
+                command += ["--plan", plan]
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        entry = {"receipt": receipt, "paths": digests, "returncode": result.returncode, "output": json.loads(result.stdout) if result.stdout.strip().startswith("{") else result.stdout[-2000:]}
+        (out["rebound"] if result.returncode == 0 else out["refused"])[row["scenario_id"]] = entry
+    args.out.write_text(json.dumps(out, indent=2) + "\n")
+    summary = {k: len(v) for k, v in out.items()}
+    print(json.dumps(summary))
+    return 1 if out["refused"] or out["other"] else (2 if out["archive_queued"] else 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

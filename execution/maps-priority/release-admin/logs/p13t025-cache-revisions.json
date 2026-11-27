@@ -1,0 +1,12 @@
+{
+  "S1": {
+    "tiles": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    "tilejson": "https://localhost:51503/public/79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c/basemap.json",
+    "assets": "d9afe32d8c636ced543778abbc7f5ff54276be578ff3f5611a434c3c9510a4bc"
+  },
+  "S2": {
+    "tiles": "b04b55e41a32a231798de010c538c1f8f2c7b4ca08b75cf6adae4a34fd574cf7",
+    "tilejson": "https://localhost:51503/public/b04b55e41a32a231798de010c538c1f8f2c7b4ca08b75cf6adae4a34fd574cf7/basemap.json",
+    "assets": "79887771bba694f220fbd15d776f7ab3681b5383a36c5f3a573c0fb516877e30"
+  }
+}

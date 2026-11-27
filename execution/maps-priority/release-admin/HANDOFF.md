@@ -1,10 +1,10 @@
 # release-admin batch — handoff checkpoint (27 November 2026)
 
-**State (27 November 2026, after the evidence runs):** P13-T028 and P15-T024 **passed** on fresh owned stacks;
-receipts `evidence/P13/scenarios/P13-T028/release-admin/manifest.json` and
-`evidence/P15/scenarios/P15-T024/release-admin/manifest.json` pass `audit_manifest`. Ledger 478/507, 29 open (+2).
-`acceptance_batch.py --finish` exits 2 (`finish-2.json`): P13-T025 is unfinished (below) and P15-T002 belongs to the
-separate supply-chain session. `production_ready=false`.
+**State (27 November 2026, after the P13-T025 run):** P13-T028, P13-T025 and P15-T024 **passed** on fresh owned stacks;
+receipts `evidence/P13/scenarios/{P13-T028,P13-T025}/release-admin/manifest.json` and
+`evidence/P15/scenarios/P15-T024/release-admin/manifest.json` pass `audit_manifest`. Ledger 479/507, 28 open (+3).
+`acceptance_batch.py --finish` exits 2 (`finish-5.json`): only P15-T002 is open, and it belongs to the separate
+supply-chain session. `production_ready=false`.
 
 - Product changes: `internal/edge/releases.go`, `internal/releaseadmin`, `internal/machinecredentials`,
   `cmd/maps-machine-credential`, edge wiring/deploy env; ApiGateway `b0bd345` (admin routes) and `fa19d80` (public map
@@ -21,24 +21,52 @@ separate supply-chain session. `production_ready=false`.
 - Pitfalls applied: CP-037, CP-046, CP-048, CP-049, CP-050, CP-062, CP-066 (recurrence recorded), CP-073, CP-074;
   new CP-077.
 
-### P13-T025 — exact remaining work (not started in code)
+### P13-T025 — done (27 November 2026)
 
-Original: warm public/private caches for S1, revoke a grant while S2 activates, switch, roll back and replay the same
-URLs/IDs with several actors and old cache keys; release and authorisation revision must be in cache identity and no
-stale/private/withdrawn response may be revived. Code facts checked 27 November 2026:
-- `GET /api/v1/capabilities` (`internal/edge/handler.go:53`) always answers `release: null` and every feature
-  `DATA_RELEASE_UNAVAILABLE`; nothing reads `platform.release_active`.
-- `internal/publicmaps` serves exactly one snapshot whose revision is the SHA-256 of its `manifest.json`;
-  `internal/mapassets` derives its revision from its manifest plus the TileJSON URL. Neither follows a release pointer.
-- `releases.Store.Current` (`internal/releases/store.go:354`) returns the active snapshot; the release-admin edge mount
-  (P13-T028) moves it.
-Steps: (1) bind the advertised public release to `Store.Current` — capabilities and style/TileJSON URLs per active
-release, with the public snapshot/asset revision being an artifact payload of that release, and maps-public serving
-every retained release's immutable URLs; (2) put release SHA and the caller's authorisation revision into the private
-delivery cache identity (`internal/delivery/handler.go` page/serve), rechecking grants before projection; (3) unit tests
-plus mutation specs for both; (4) a drill on one fresh owned stack using `admin.py`'s release helpers: warm S1 in the
-`render.mjs` renderer and with private reads from several actors, revoke a grant during the S2 switch, roll back, and
-replay old URLs and cache keys. Then record with `harness/record.py` (add P13-T025 to `SCENARIOS`).
+Product (commit `6e4602308`):
+- `releases.Store.Current` now carries `Public` (`internal/releases/public.go`). These are the tiles and style revisions
+  named by the active release's pinned `tiles`/`style` artifact payloads.
+- `GET /api/v1/capabilities` follows the active release on the release-admin mount. It returns release, revision and
+  per-release TileJSON/style URLs; `PUBLIC_MAP_UNBOUND` when the payloads don't name a map; 503 when the pointer can't
+  be read. The OpenAPI `Capabilities`/`Capability` schemas, the generated web types and `isCapabilities` were updated
+  together.
+- `maps-public` and `maps-assets` serve up to three retained release snapshots/bundles at their own immutable URLs.
+- The private resource cache key binds release SHA and revision, issuer, subject, resource revision/epoch/visibility/
+  publication, view and tile. It is computed inside `Store.Apply`, after the grant recheck. `If-None-Match` answers 304
+  only for the current key, and page cursors carry the release context.
+
+Guard proofs:
+- `mutations-cache-1`: 22/22 killed on target (`internal/delivery/release_cache_mutations.json`).
+
+Drill (commits `ee18b6398`, `ecfb8ca7c`):
+- `harness/cache_stack.py`, `harness/cache.py`, `harness/cache_render.mjs`.
+- Stack run 1 failed on a module-name collision. The importlib fix is `ecfb8ca7c`; the first failure is kept at
+  `logs/p13t025-stack-up-1.out`.
+- Run 1 passed 335 checks in 28.3 s (`final/P13-T025-*`, `logs/P13-T025-render-*.png`). Pointer revisions 2→7 covered
+  S1, S2 (activated during a concurrent revoke and withdrawal), rollback, an S3 that reuses S1's map, and the
+  withdrawal. 33 distinct keys were issued, and each render fetched only its own release's revisions. The revoked
+  actor, anonymous and withdrawn replays answered like an unknown ID (CP-049). Old cursors were refused and old keys
+  never got 304.
+- Stack torn down: `logs/cleanup-p13t025.json`, nothing left.
+
+Receipts:
+- 35 earlier receipts pinned files this change touched and were rebound with `bind_receipt_inputs.py`
+  (`logs/p13t025-bind-receipts*.txt`). The 18 single-path calls that succeeded stand. The other single-path calls were
+  refused because each receipt still failed on its remaining paths; they were then rebound whole.
+- P06-T027's first whole-receipt call was refused with "File changed while hashing" on its own new snapshot. The cause
+  is not established. The retry passed (`logs/p13t025-bind-p06t027-retry.txt`).
+- `harness/rebind_ledger.py` audits the whole ledger: 75 passed receipts are clean. **65 are queued**, because they
+  also report `archive_disconnected_or_identity_changed` while `/Volumes/Parthu` is unmounted, and
+  `bind_receipt_inputs.py` refuses a receipt that still fails audit. 58 of the 65 also pin P13-T025 paths; the other 7
+  fail on the archive alone. When the drive is mounted, run
+  `python3 execution/maps-priority/release-admin/harness/rebind_ledger.py --reason "<why>" --out <log>` (exit 0 = all
+  clean). `logs/p13t025-ledger-audit-2.json` lists the queue.
+
+Gates:
+- `make contracts-test` and `make contracts-check` exit 0. `tests/foundation` 86 OK, `tests/maintenance` 75 OK.
+- `go test ./internal/... ./cmd/...`, `tsc --noEmit` and `tests/map/*.test.mjs` pass.
+
+Pitfalls applied: CP-037, CP-048, CP-049, CP-062, CP-066, CP-073, CP-074, CP-077.
 
 ## Next steps, in dependency order
 
@@ -70,7 +98,7 @@ replay old URLs and cache keys. Then record with `harness/record.py` (add P13-T0
    Caddy. Forge `X-Maps-*` and role headers, path variants (`/maps-service/`, encoded slashes), a manifest with
    `path`/`url`/unknown fields, and an unregistered or ineligible artifact hash. Assert the active pointer, release
    events and audit actor in SQL after each refusal.
-5. **P13-T025:** make the advertised public release follow `platform.release_active` (capabilities/style URL per
+5. **Done — P13-T025:** make the advertised public release follow `platform.release_active` (capabilities/style URL per
    release; architecture §"Cache and tile security": "activate a different release URL"). Then warm S1 in the
    browser renderer, revoke a grant during the S2 activation, switch, roll back, and replay old cache keys with
    several actors.

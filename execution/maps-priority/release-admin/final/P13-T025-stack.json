@@ -1,0 +1,21 @@
+{
+  "project": "maps-review-javacombined",
+  "origin": "https://localhost:51503",
+  "subnet": "172.30.244.0/24",
+  "maps_head": "ecfb8ca7c819ab4ba0c65bd7007f371fa5ea0f7d",
+  "java_heads": {
+    "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
+    "ApiGateway": "fa19d80a85acddb2f324f88ced2a9cab2a753b54",
+    "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
+  },
+  "images": {
+    "identity": "sha256:f00ae1a23b048c90ff1227e8daaa26b78a51e0f2efbd9f8c6a620b354fdd8f18",
+    "gateway": "sha256:858f75a72fa563dac5cf8476037fdf1b210b1da3215593c19d1f7845c574b41d",
+    "edge": "sha256:c03299d7eae0e9b7a1cc98c56d4a42c0f0249e651887760c2220b87a064864c1",
+    "public": "sha256:4124fd5effd45e94a8d393a3421a93e9d1a79145dcc2697ea31cee64f8ad606e",
+    "assets": "sha256:0c6aae65a123793d7bf53757232bd6ad76ab58f46652b61042a7203a91d04b97",
+    "martin": "sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d",
+    "routing": "sha256:bd0fed4fd4fde9f582f611bf79f2f4fd7b8213f407ef3e77adcc5632dfae187e",
+    "spatial": "sha256:c03299d7eae0e9b7a1cc98c56d4a42c0f0249e651887760c2220b87a064864c1"
+  }
+}
