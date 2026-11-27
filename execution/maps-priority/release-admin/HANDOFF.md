@@ -1,12 +1,12 @@
 # release-admin batch — handoff checkpoint (27 November 2026)
 
-**State:** selection reviewed (`PREFLIGHT.md`); batch **not frozen**, no preflight run, no code changed, no original
+**State:** selection reviewed (`PREFLIGHT.md`); batch frozen (`PLAN.json`, `execution/CURRENT-BATCH.json`), preflight `preflight_valid` (`preflight.json`), no code changed, no original
 procedure closed. Counts unchanged: 476/507, 31 open. The user answered all five questions the same day (see `PREFLIGHT.md`). Targets: P13-T028, P13-T025, P15-T024, and
 an attempt at P15-T002.
 
 ## Next steps, in dependency order
 
-1. **Freeze the batch** with the four targets. Copy `nine-resilience/prepare_plan.py` here with this batch's
+1. **Done:** batch frozen by `prepare_plan.py`; preflight valid. Copy `nine-resilience/prepare_plan.py` here with this batch's
    `TARGETS` and paths, write `PLAN.json` and `BASELINE-LEDGER.json`, point `execution/CURRENT-BATCH.json` at it, and
    run `python3 scripts/testing/acceptance_batch.py --plan execution/CURRENT-BATCH.json` (expect `preflight_valid`).
 2. **P13-T028 product mount (Go edge).** Add `internal/edge/releases.go`, composed like `HandlerWithRouting`:
