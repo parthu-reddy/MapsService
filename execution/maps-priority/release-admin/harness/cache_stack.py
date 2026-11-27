@@ -10,14 +10,18 @@ Additions, each needed by P13-T025:
   python3 cache_stack.py up | down
 """
 import hashlib
+import importlib.util
 import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import stack  # noqa: E402
+# Load this batch's stack.py under its own name: it imports its predecessor as `stack`.
+_spec = importlib.util.spec_from_file_location("release_admin_stack", Path(__file__).resolve().with_name("stack.py"))
+stack = importlib.util.module_from_spec(_spec)
+sys.modules["release_admin_stack"] = stack
+_spec.loader.exec_module(stack)
 
 prior, lis = stack.prior, stack.lis
 original_prepare = prior.prepare_public
