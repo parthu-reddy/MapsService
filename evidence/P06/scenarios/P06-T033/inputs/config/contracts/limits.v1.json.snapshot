@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "contract_revision": "1.0.0",
+  "status": "adopted_engineering_defaults_pending_P02_measurement",
+  "limits": {
+    "area_request_compressed_bytes": 10000000,
+    "area_request_uncompressed_bytes": 10000000,
+    "geometry_vertices": 25000,
+    "geometry_parts": 100,
+    "geometry_holes": 100,
+    "metadata_record_bytes": 65536,
+    "metadata_top_level_fields": 64,
+    "metadata_nesting_depth": 8,
+    "metadata_string_utf8_bytes": 16384,
+    "metadata_array_items": 1024
+  },
+  "depth_convention": "attributes object has depth 0; every nested object or array increments depth by 1; scalar values do not add container depth",
+  "comparison": "inclusive maximum; L-1 and L admitted when otherwise valid; L+1 rejected",
+  "errors": {
+    "byte_budget": {
+      "http_status": 413,
+      "code": "PAYLOAD_TOO_LARGE"
+    },
+    "computation_budget": {
+      "http_status": 422,
+      "code": "TOO_COMPLEX"
+    },
+    "malformed": {
+      "http_status": 400,
+      "code": "MALFORMED_REQUEST"
+    },
+    "unsafe_number": {
+      "http_status": 422,
+      "code": "UNSAFE_NUMBER"
+    }
+  },
+  "silent_truncation": false,
+  "streaming_rule": "Bound compressed bytes before decompression and uncompressed bytes during streaming; exceeding either stops work. No unbounded expansion.",
+  "cancellation_rule": "Cancel downstream SQL/engine work; no abandoned unbounded jobs. Endpoint timeouts/concurrency/pool values must be measured and frozen in P02/P03 before exposure."
+}

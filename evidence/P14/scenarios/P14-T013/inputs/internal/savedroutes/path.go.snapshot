@@ -1,0 +1,240 @@
+// Package savedroutes owns durable selected paths in the routing domain.
+// It is an in-process trusted adapter; no product HTTP routes are mounted.
+package savedroutes
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"math"
+	"regexp"
+	"strconv"
+	"time"
+
+	"mapsservice.local/maps/internal/routinggraph"
+)
+
+const MaxPathBytes = 524288
+const MaxAnnotations = 100
+const FractionScale = 1000000
+
+var ErrInput = errors.New("INVALID_SAVED_ROUTE")
+var ErrComplex = errors.New("SAVED_ROUTE_TOO_COMPLEX")
+var ErrArchived = errors.New("SAVED_ROUTE_ARCHIVED")
+var ErrPath = errors.New("PATH_REVISION_MISMATCH")
+var uuid = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+var identifier = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
+
+func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
+
+// Context pins the complete response and the user's explicit alternative.
+// Call Select with an accepted DirectionsCandidateHandler result, never with
+// browser-authored geometry. Content hashes establish integrity, not admission.
+type Context struct {
+	SetID          string `json:"set_id"`
+	Alternative    int    `json:"selected_alternative"`
+	ProfileGate    string `json:"profile_gate"`
+	Coverage       string `json:"coverage_snapshot"`
+	CoverageSource string `json:"coverage_source_release_id"`
+}
+type pathDocument struct {
+	Schema    int                         `json:"schema_version"`
+	Engine    string                      `json:"engine_image"`
+	Context   Context                     `json:"selection"`
+	Options   routinggraph.ProfileOptions `json:"options"`
+	Direction routinggraph.Direction      `json:"direction"`
+	Snapped   [][2]float64                `json:"snapped_locations"`
+}
+type Path struct {
+	raw []byte
+	doc pathDocument
+}
+
+func (p Path) JSON() []byte   { return bytes.Clone(p.raw) }
+func (p Path) SHA256() string { return digest(p.raw) }
+
+// Native returns an independent copy of the accepted calculation for trusted
+// post-calculation adapters. Mutating it cannot alter the durable/staged path.
+func (p Path) Native() (routinggraph.Direction, routinggraph.ProfileOptions) {
+	var doc pathDocument
+	_ = json.Unmarshal(p.raw, &doc)
+	return doc.Direction, doc.Options
+}
+
+func point(p [2]float64) bool {
+	return !math.IsNaN(p[0]) && !math.IsNaN(p[1]) && !math.IsInf(p[0], 0) && !math.IsInf(p[1], 0) && math.Abs(p[0]) <= 180 && math.Abs(p[1]) <= 90
+}
+func metric(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) && v >= 0 }
+func nativeID(s string) bool {
+	n, e := strconv.ParseUint(s, 10, 64)
+	return e == nil && n > 0 && strconv.FormatUint(n, 10) == s
+}
+
+func Select(d routinggraph.Direction, o routinggraph.ProfileOptions, c Context) (Path, error) {
+	if !identifier.MatchString(c.SetID) || c.Alternative < 0 || c.Alternative > 2 || !identifier.MatchString(c.ProfileGate) || !identifier.MatchString(c.Coverage) || !identifier.MatchString(c.CoverageSource) || !identifier.MatchString(d.GraphRelease) || !identifier.MatchString(d.ID) || !d.CoverageValidated || d.ProductionAdmitted || d.ETAModel != "static_model" {
+		return Path{}, ErrInput
+	}
+	release, e := o.Release(d.GraphRelease)
+	if e != nil || release != d.ProfileRelease || d.Profile != o.Profile || o.ExcludeFerries && d.UsesFerry {
+		return Path{}, ErrInput
+	}
+	at, e := time.Parse(time.RFC3339Nano, d.ComputedAt)
+	_, offset := at.Zone()
+	if e != nil || offset != 0 || len(d.Requested) < 2 || len(d.Requested) > routinggraph.RouteLocationLimit || len(d.Legs) != len(d.Requested)-1 || len(d.EdgeWalks) != len(d.Legs) || len(d.ManeuverModes) != len(d.Legs) || len(d.Requested) > 2 && c.Alternative != 0 {
+		return Path{}, ErrInput
+	}
+	for i, p := range d.Requested {
+		if !point([2]float64{p.Lon, p.Lat}) || i > 0 && p == d.Requested[i-1] {
+			return Path{}, ErrInput
+		}
+	}
+	// Verify the native directions identity using precisely its pre-ID shape.
+	original := d
+	original.ID = ""
+	original.ComputedAt = ""
+	original.CoverageValidated = false
+	identity, e := json.Marshal(original)
+	if e != nil || d.ID != "sha256:"+digest(identity) {
+		return Path{}, ErrInput
+	}
+	vertices := 0
+	distance, duration := 0.0, 0.0
+	snapped := make([][2]float64, 0, len(d.Requested))
+	for i, l := range d.Legs {
+		vertices += len(l.Geometry)
+		if vertices > routinggraph.RouteVertexLimit {
+			return Path{}, ErrComplex
+		}
+		if l.Index != i || len(l.Geometry) < 2 || !metric(l.Distance) || !metric(l.Duration) || len(l.Maneuvers) == 0 || len(l.Maneuvers) > routinggraph.RouteVertexLimit || len(d.ManeuverModes[i]) != len(l.Maneuvers) || len(d.EdgeWalks[i]) == 0 || len(d.EdgeWalks[i]) > routinggraph.RouteVertexLimit {
+			return Path{}, ErrInput
+		}
+		for _, p := range l.Geometry {
+			if !point(p) {
+				return Path{}, ErrInput
+			}
+		}
+		if i == 0 {
+			snapped = append(snapped, l.Geometry[0])
+		} else if l.Geometry[0] != snapped[len(snapped)-1] {
+			return Path{}, ErrInput
+		}
+		snapped = append(snapped, l.Geometry[len(l.Geometry)-1])
+		end := 0
+		for _, edge := range d.EdgeWalks[i] {
+			if !nativeID(edge.ID) || !nativeID(edge.Way) || edge.Begin != end || edge.End <= edge.Begin || edge.End >= len(l.Geometry) {
+				return Path{}, ErrInput
+			}
+			end = edge.End
+		}
+		if end != len(l.Geometry)-1 {
+			return Path{}, ErrInput
+		}
+		for _, m := range l.Maneuvers {
+			if m.Begin < 0 || m.End < m.Begin || m.End >= len(l.Geometry) || !metric(m.Distance) || !metric(m.Duration) || len(m.Instruction) > 16384 {
+				return Path{}, ErrInput
+			}
+		}
+		distance += l.Distance
+		duration += l.Duration
+	}
+	// Match the owning native route contract: each kilometre summary is
+	// independently rounded to three decimals. Preserve both returned values.
+	if !metric(d.Distance) || !metric(d.Duration) || math.Abs(distance-d.Distance) > float64(len(d.Legs)+1) || math.Abs(duration-d.Duration) > .01*float64(len(d.Legs)+1) {
+		return Path{}, ErrInput
+	}
+	doc := pathDocument{1, routinggraph.EngineImage, c, o, d, snapped}
+	raw, e := json.Marshal(doc)
+	if e != nil {
+		return Path{}, ErrInput
+	}
+	if len(raw) > MaxPathBytes {
+		return Path{}, ErrComplex
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return Path{}, ErrInput
+	}
+	return Path{raw, doc}, nil
+}
+
+func restore(raw []byte) (Path, error) {
+	if len(raw) > MaxPathBytes {
+		return Path{}, ErrComplex
+	}
+	var d pathDocument
+	if json.Unmarshal(raw, &d) != nil || d.Schema != 1 || d.Engine != routinggraph.EngineImage {
+		return Path{}, ErrInput
+	}
+	p, e := Select(d.Direction, d.Options, d.Context)
+	if e != nil || !bytes.Equal(p.raw, raw) {
+		return Path{}, ErrInput
+	}
+	return p, nil
+}
+
+// Position is on an exact segment of a saved leg's polyline, in integer ppm.
+// These are path geometry fractions, NOT native edge fractions or road facts.
+type Position struct {
+	Leg      int `json:"leg"`
+	Segment  int `json:"segment"`
+	Fraction int `json:"fraction_ppm"`
+}
+type Scope struct {
+	Kind  string    `json:"kind"`
+	Start *Position `json:"start,omitempty"`
+	End   *Position `json:"end,omitempty"`
+}
+
+func (p Path) anchor(x Position) ([2]float64, error) {
+	if x.Leg < 0 || x.Leg >= len(p.doc.Direction.Legs) {
+		return [2]float64{}, ErrInput
+	}
+	g := p.doc.Direction.Legs[x.Leg].Geometry
+	if x.Segment < 0 || x.Segment >= len(g)-1 || x.Fraction < 0 || x.Fraction > FractionScale || x.Fraction == FractionScale && x.Segment != len(g)-2 {
+		return [2]float64{}, ErrInput
+	}
+	a, b := g[x.Segment], g[x.Segment+1]
+	if a == b {
+		return [2]float64{}, ErrInput
+	}
+	f := float64(x.Fraction) / FractionScale
+	return [2]float64{a[0] + (b[0]-a[0])*f, a[1] + (b[1]-a[1])*f}, nil
+}
+func before(a, b Position) bool {
+	return a.Leg < b.Leg || a.Leg == b.Leg && (a.Segment < b.Segment || a.Segment == b.Segment && a.Fraction < b.Fraction)
+}
+
+func (p Path) offset(x Position) int64 {
+	n := 0
+	for i := 0; i < x.Leg; i++ {
+		n += len(p.doc.Direction.Legs[i].Geometry) - 1
+	}
+	return int64(n+x.Segment)*FractionScale + int64(x.Fraction)
+}
+func (p Path) anchors(s Scope) ([][2]float64, error) {
+	if s.Kind == "whole_route" && s.Start == nil && s.End == nil {
+		return [][2]float64{}, nil
+	}
+	if s.Start == nil || s.Kind != "point" && s.Kind != "segment" || s.Kind == "point" && s.End != nil {
+		return nil, ErrInput
+	}
+	a, e := p.anchor(*s.Start)
+	if e != nil {
+		return nil, e
+	}
+	if s.Kind == "point" {
+		return [][2]float64{a}, nil
+	}
+	if s.End == nil || !before(*s.Start, *s.End) {
+		return nil, ErrInput
+	}
+	b, e := p.anchor(*s.End)
+	if e != nil {
+		return nil, e
+	}
+	if p.offset(*s.End) <= p.offset(*s.Start) {
+		return nil, ErrInput
+	}
+	return [][2]float64{a, b}, nil
+}

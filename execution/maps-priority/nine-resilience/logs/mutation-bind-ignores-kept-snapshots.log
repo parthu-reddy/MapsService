@@ -1,0 +1,233 @@
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: evidence/X/obs.json"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/D/manifest.json",
+      "previous": "evidence/D/manifest.20261127T020400.077227Z.previous.json",
+      "rebound": [
+        {
+          "kind": "artifact",
+          "path": "src/a.go",
+          "snapshot": "evidence/D/inputs/src/a.go.snapshot",
+          "origin": "git history at 71bc976adb790713ffd03ced2f8cb07b3be80c7e (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "daf7036e498349e8f53edbfd4315cc21fbba4daec320dc8abd37a41a8a4c827e"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/R/manifest.json",
+      "error": "fails audit and nothing can be rebound: Digest mismatch: evidence/R/out.json"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/K/manifest.json",
+      "error": "no commit on HEAD holds .tools/cache/out-d with the recorded digest"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261127T020400.765746Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "origin": "git history at fee2f57394db4ca6291e3e0b211f5d29f07624ff (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "origin": "git history at bc4b2ec844b5619a04795efa3b1bb27ed1f0d6eb (the newest commit on HEAD whose src/b.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "98250d1b09a921b8df581f466ff50231f405bfdfcf9f10bca32f1655b9630243"
+    }
+  ],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/M/manifest.json",
+      "previous": "evidence/M/manifest.20261127T020401.424981Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/c.go",
+          "snapshot": "evidence/M/inputs/src/c.go.snapshot",
+          "origin": "git history at d8d17641cd3058829ff1e31cfe83920a30ac39db (the newest commit on HEAD whose src/c.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "f53887c3e0cb0341fe53adf7e5d0ae048408c4aa98d314dc72f845ad3e862a99"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "error": "still fails audit after rebinding: Digest mismatch: src/a.go"
+    }
+  ]
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261127T020401.781055Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "origin": "git history at 2fd603533a02f640853d68079cb4295f66182a8f (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "origin": "git history at 85c90e8069f154842fc232dd0425bb8b156ea00f (the newest commit on HEAD whose src/b.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "c593788f9c3c436492d004ed8594ec1e9cfb3b432129f4685d47835a8a2f6595"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/X/manifest.json",
+      "previous": "evidence/X/manifest.20261127T020402.122795Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/a.go",
+          "snapshot": "evidence/X/inputs/src/a.go.snapshot",
+          "origin": "git history at 2fd603533a02f640853d68079cb4295f66182a8f (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        },
+        {
+          "kind": "input",
+          "path": "src/b.go",
+          "snapshot": "evidence/X/inputs/src/b.go.snapshot",
+          "origin": "git history at c3633efe07406f5470ffebc01cb638b2fff5bef7 (the newest commit on HEAD whose src/b.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "54ecf56d797d47ff30058c74226e67854d62570297eea567b7098d7bcb5e08f5"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [
+    "evidence/X/manifest.json"
+  ],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [
+    {
+      "receipt": "evidence/S/A.json",
+      "previous": "evidence/S/A.20261127T020402.448059Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/a.go",
+          "snapshot": "evidence/S/A.inputs/src/a.go.snapshot",
+          "origin": "git history at d30855de6c7de6390afa4fbe6b379e38aca65446 (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "848d428a0445961680122643c11229eed97865a3e745e449263a7503f496eb2e"
+    },
+    {
+      "receipt": "evidence/S/B.json",
+      "previous": "evidence/S/B.20261127T020402.448059Z.previous.json",
+      "rebound": [
+        {
+          "kind": "input",
+          "path": "src/a.go",
+          "snapshot": "evidence/S/B.inputs/src/a.go.snapshot",
+          "origin": "git history at b1cd455637e609a623131991d0378180c0a6d86a (the newest commit on HEAD whose src/a.go has the recorded SHA-256)"
+        }
+      ],
+      "sha256": "f883d1191ed54c4de88433c62e2f7974b72fcc753bdd0c73f517033665e47fcc"
+    }
+  ],
+  "unchanged": [],
+  "refused": []
+}
+{
+  "operation": "bind_receipt_inputs",
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "receipt": "evidence/Y/manifest.json",
+      "error": "no commit on HEAD holds src/a.go with the recorded digest"
+    }
+  ]
+}
+..F......
+======================================================================
+FAIL: test_an_uncommitted_input_is_bound_from_the_receipts_own_kept_snapshot (tests.foundation.test_bind_receipt_inputs.BindReceiptInputs.test_an_uncommitted_input_is_bound_from_the_receipts_own_kept_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/parthureddy/Documents/MapsService.nosync/tests/foundation/test_bind_receipt_inputs.py", line 175, in test_an_uncommitted_input_is_bound_from_the_receipts_own_kept_snapshot
+    self.assertEqual(self.run_tool('K'), 0)  # the cache file itself is gone
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.370s
+
+FAILED (failures=1)

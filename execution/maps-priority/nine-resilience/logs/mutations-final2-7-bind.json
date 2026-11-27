@@ -1,0 +1,11 @@
+[
+  {
+    "mutation": "bind-trusts-kept-snapshot-unhashed",
+    "file": "scripts/testing/bind_receipt_inputs.py",
+    "exit_code": 1,
+    "outcome": "killed",
+    "first_failures": [],
+    "log": "execution/maps-priority/nine-resilience/logs/mutation-bind-trusts-kept-snapshot-unhashed.log",
+    "restored_sha256": "4ec3c92d26096470188c17ffc0fb15f7767b635f49be04cc6dbb4f46742e7783"
+  }
+]

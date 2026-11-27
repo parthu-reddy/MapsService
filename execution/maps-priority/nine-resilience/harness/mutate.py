@@ -234,10 +234,34 @@ MUTATIONS = {
         "",
         ["python3", "-m", "unittest", "discover", "-s", "tests/foundation", "-p", "test_production_deploy.py"],
     ),
+    "bind-ignores-kept-snapshots": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "            kept = kept_artifact(root, manifest, path, recorded)\n",
+        "            kept = None\n",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "bind-trusts-kept-snapshot-unhashed": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "        if hashlib.sha256(data).hexdigest() == digest:\n            return item['path'], data",
+        "        if True:\n            return item['path'], data",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "bind-rebinds-run-outputs": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "        if path.startswith(RUN_OUTPUTS):\n",
+        "        if False:\n",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
+    "bind-unauditable-reported-unchanged": (
+        "scripts/testing/bind_receipt_inputs.py",
+        "        if errors:\n            raise BindError('fails audit and nothing can be rebound: '",
+        "        if False:\n            raise BindError('fails audit and nothing can be rebound: '",
+        ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
+    ),
     "bind-skips-audit": (
         "scripts/testing/bind_receipt_inputs.py",
-        "        if errors:\n            raise BindError",
-        "        if False:\n            raise BindError",
+        "        if errors:\n            raise BindError('still fails audit",
+        "        if False:\n            raise BindError('still fails audit",
         ["python3", "-m", "unittest", "tests/foundation/test_bind_receipt_inputs.py"],
     ),
     "hop-reserve-dropped": (

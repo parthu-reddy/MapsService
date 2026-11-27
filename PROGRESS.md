@@ -11,7 +11,7 @@ The drills found and fixed four product defects:
 - the recovery reconciler started after a blocking loop;
 - degraded capabilities were reported as `PROFILE_NOT_VALIDATED`.
 
-`scripts/testing/bind_receipt_inputs.py` now rebinds receipts that pin inputs at several revisions.
+`scripts/testing/bind_receipt_inputs.py` now rebinds receipts that pin inputs at several revisions; with the archive drive mounted, all 137 passed receipts pass the audit.
 [Decisions](execution/maps-priority/nine-resilience/DECISIONS.md#second-evidence-run--27-november-2026).
 P15-T031 and XC-T020 stay open (RPO/RTO, the user said "Not now"). `production_ready=false`.
 

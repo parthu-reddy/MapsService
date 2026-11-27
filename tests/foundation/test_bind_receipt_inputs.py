@@ -1,7 +1,9 @@
 """bind_receipt_inputs keeps receipts auditable after pinned inputs change, finding each input's recorded bytes in
 git history, and refuses bytes that were never committed."""
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import subprocess
 import tempfile
@@ -162,6 +164,54 @@ class BindReceiptInputs(unittest.TestCase):
             self.assertEqual(len(previous), 1)
             self.assertEqual(json.loads(previous[0].read_text()), made[name])
             self.assertEqual(bind.audit_manifest(bind.Files(self.root), json.loads((shared / f'{name}.json').read_text())), [])
+
+    def test_an_uncommitted_input_is_bound_from_the_receipts_own_kept_snapshot(self):
+        # A build-cache file is never committed; the run kept a copy as an artifact with the same digest.
+        cache = b'compiled output\n'
+        (self.root / '.tools/cache').mkdir(parents=True)
+        (self.root / 'evidence/K/sources').mkdir(parents=True)
+        (self.root / 'evidence/K/sources/out-d.snapshot').write_bytes(cache)
+        manifest = dict(self.manifest, id='K-T001', inputs_sha256={'.tools/cache/out-d': sha(cache)},
+                        artifacts=[{'path': 'evidence/K/sources/out-d.snapshot', 'sha256': sha(cache)}])
+        (self.root / 'evidence/K/manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        self.assertEqual(self.run_tool('K'), 0)  # the cache file itself is gone
+        rebound = json.loads((self.root / 'evidence/K/manifest.json').read_text())
+        self.assertEqual(list(rebound['inputs_sha256']), ['evidence/K/inputs/.tools/cache/out-d.snapshot'])
+        self.assertEqual((self.root / 'evidence/K/inputs/.tools/cache/out-d.snapshot').read_bytes(), cache)
+        self.assertIn("this receipt's own artifact evidence/K/sources/out-d.snapshot", rebound['limitations'][-1])
+        self.assertEqual(bind.audit_manifest(bind.Files(self.root), rebound), [])
+        # A kept copy whose bytes changed is not used.
+        (self.root / 'evidence/L/sources').mkdir(parents=True)
+        (self.root / 'evidence/L/sources/out-d.snapshot').write_bytes(b'tampered\n')
+        manifest = dict(manifest, id='L-T001', artifacts=[{'path': 'evidence/L/sources/out-d.snapshot', 'sha256': sha(cache)}])
+        (self.root / 'evidence/L/manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.run_tool('L'), 1)
+        # Refused because no source holds the bytes, not only by the final audit.
+        self.assertEqual([r['error'] for r in json.loads(out.getvalue())['refused']],
+                         ['no commit on HEAD holds .tools/cache/out-d with the recorded digest'])
+        self.assertFalse((self.root / 'evidence/L/inputs').exists())
+
+    def test_a_source_artifact_is_rebound_and_a_run_output_never_is(self):
+        manifest = dict(self.manifest, id='D-T001', inputs_sha256={'src/c.go': sha(b'unchanged\n')},
+                        artifacts=[{'path': 'src/a.go', 'sha256': sha(self.a1)}])
+        (self.root / 'evidence/D').mkdir(parents=True)
+        (self.root / 'evidence/D/manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        self.assertEqual(self.run_tool('D'), 0)
+        rebound = json.loads((self.root / 'evidence/D/manifest.json').read_text())
+        self.assertEqual(rebound['artifacts'], [{'path': 'evidence/D/inputs/src/a.go.snapshot', 'sha256': sha(self.a1)}])
+        self.assertIn('Artifact src/a.go changed after this run', rebound['limitations'][-1])
+        self.assertIn(self.first, rebound['limitations'][-1])
+        self.assertEqual(bind.audit_manifest(bind.Files(self.root), rebound), [])
+        # A changed run output under evidence/ stays refused even when git holds the recorded bytes.
+        (self.root / 'evidence/R').mkdir(parents=True)
+        self.commit({'evidence/R/out.json': b'recorded\n'})
+        self.commit({'evidence/R/out.json': b'rewritten\n'})
+        manifest = dict(manifest, id='R-T001', artifacts=[{'path': 'evidence/R/out.json', 'sha256': sha(b'recorded\n')}])
+        (self.root / 'evidence/R/manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        self.assertEqual(self.run_tool('R'), 1)
+        self.assertEqual(json.loads((self.root / 'evidence/R/manifest.json').read_text()), manifest)
 
 
 if __name__ == '__main__':

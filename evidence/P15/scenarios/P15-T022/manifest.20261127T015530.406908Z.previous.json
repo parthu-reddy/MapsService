@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "P15-T022",
+  "status": "passed",
+  "scope": "Original P01-T013 approved political-reference/source-role review and P15-T022 exact operator source/rights/geography review, using its explicitly permitted blocked-launch result. Internal reference/local fixture scope only; no commercial, national service, redistribution, legal/accuracy certification or production admission.",
+  "command": [
+    "python3",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/review-acceptance.py.snapshot"
+  ],
+  "started_at_utc": "2026-11-03T00:09:00.927333+00:00",
+  "finished_at_utc": "2026-11-03T00:09:02.803863+00:00",
+  "inputs_sha256": {
+    "docs/implementation-plan/SCENARIOS-DOMAINS.json": "02a09fea42f1576e944c6c8d93f6592c71a8ca468db1addde6f85857e4f25da9",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/reviews/P15-T022.json": "1a2423974b1204db80b4a39ec7709d7179216b020aa7bfb3cd750d893442e59c",
+    "scripts/testing/record_scenario_acceptance.py": "305d0476de8c6789b17883520df3a51b0cc0c1d12137c69f5e6f75cf2b8f4995",
+    "evidence/acceptance/policy-snapshots/db3f6cb2ba502de06ef27c26807ca93b47c0736f007fdd53ae1dad6624093d8a/PLAN-TRACKER.json.snapshot": "db3f6cb2ba502de06ef27c26807ca93b47c0736f007fdd53ae1dad6624093d8a",
+    "phased-plan/OWNERSHIP.json": "19443475154089a55baa9c16203dedbf1b6d63609659e32cdaa925e330bf0757",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/review-acceptance.py.snapshot": "79f6404a1d90e61588ba4ff3f1832051f22017014f980e188d2f6a4d705ffd5f",
+    "tools/source_intake.py": "aabdac4df50fd30f010a1993aa5de6f5960df08c8257142b298d7419b3adb3b3",
+    "tools/phase0_contracts.py": "f45976d63def4752c9ef1bdcaf12be4f40f889788e873a1648c8384d6a9f7c06",
+    "contracts/schemas/source-manifest.schema.json": "46b812e2b71d765cee4709f0f68716f9112de3f73e625d323c14af3576ee32b1",
+    "tests/contract/test_source_intake.py": "8b873e86fdbb3ec31b41ed9eea0f4e2a4b241e2b31a1a9412350bad9d97078f2",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/review-originals.py.snapshot": "2affc3c09645e2263b5fdffeac7e0506ef66f72c6abc8aece2c23bdbef4d88cf",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/political-operator-proposal.json": "6f9e5d2212f4b236703f7e202553839a1dc041644dd87aee86241b0e8eccdbed",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/proposal-review-binding.json": "2dfb993ce43e61efcc4bdd70070e3ba297f182c0a3ba255c5069a9c6d0fba50b",
+    "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/political-operator-review-2026-11-03.md": "0c1a9e9ab3d76d1aa80c88a9271ed2f9318d419adb77e98c4eb50b0f0bf4f3b4",
+    "data/originals/sha256/bf/bf48477f01fe8addd6384490fc6f8decc9643110331ffef2c3f17e5cccd53b88/original": "bf48477f01fe8addd6384490fc6f8decc9643110331ffef2c3f17e5cccd53b88",
+    "data/originals/sha256/75/75f4c9f9b14b94c3d383487b6a1b4d599870455f364b3a560e2538fff1c5fe00/original": "75f4c9f9b14b94c3d383487b6a1b4d599870455f364b3a560e2538fff1c5fe00",
+    "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/source-review-report.json": "c222ae599dba5ef7b8a36bbabf8b8f645bd9b6a2b1bca286fcdf1835796900c0",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/receipt.json": "4e4f9d205b5dd4411c9f9152846e8fad1f2d52f8bd98a41c76e0fdaae366bf70",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/supplemental-receipt.json": "c1b4849826b6781275f1f162070937157983e6eeeb46756bdf49584e6ddb89b5",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/vector-inspection.json": "b108b936794e212afb158437d9c970f901e75a7f9ef105b5e3b5588e9f6e1b38",
+    "phased-plan/04_MapAndSpatialFeatures/OG15_LocationSearchAndPOIs/HumanResponsibility/resources/local-search-source-use-decision-2026-11-02.json": "eb75e407436d6f34e136867e8b1826a8ab25acffdfc975803bc0a191d4cbfd78",
+    "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/dem-source-use-decision-2026-11-02.json": "dca3bdc45fc6a0e954472ba52d32dedb214e2fc89f7ea605a9978e994822f247",
+    "data/originals/sha256/8e/8e2780977e1f16c312d7a2bdebb0ef84543efacce1f91f23d685f5b0455abbcc/original": "8e2780977e1f16c312d7a2bdebb0ef84543efacce1f91f23d685f5b0455abbcc",
+    "data/originals/sha256/66/66052686d79288ff275cdaa96145ac50f8306de3f7b4572424f6ff04cf4e102a/original": "66052686d79288ff275cdaa96145ac50f8306de3f7b4572424f6ff04cf4e102a",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/dst-2021-guidelines.html.snapshot": "63c7e0a04b2a0e789938e44933ef405e96c6633e6d736ad7074afb9b45f85627",
+    "data/originals/sha256/e7/e7dec45967a1cbe85d327bbaa266ed766855c35889a67709810429664f9173a5/original": "e7dec45967a1cbe85d327bbaa266ed766855c35889a67709810429664f9173a5",
+    "data/originals/sha256/5a/5ad72bec3d545047cf8377040022a0a476ce614f25dfcc6711ba878ea58ccd48/original": "5ad72bec3d545047cf8377040022a0a476ce614f25dfcc6711ba878ea58ccd48",
+    "data/originals/sha256/4f/4ff3b715caea86ad48a3812c2d555d7c8cd8b68e8c63b0118eab7b57f7fbb549/original": "4ff3b715caea86ad48a3812c2d555d7c8cd8b68e8c63b0118eab7b57f7fbb549",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/vector-notice.png": "5c2265b35d475606ab116c9c568df9970730f43c7e40a64dd8346d11afcc27a2",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/vector-notice-pdf-info.json": "af5cef2cad4adce1bd5c27dc42c2a90306b902cdd676e5a9dc4c15f2c6cd819d",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/political-2026.png": "d77e81350afc6886f16a5b0537eb66a0551442792132c66cdc736f568468457b",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/political-2026-pdf-info.json": "3040f4c84f9041c018cd9fd84cf3977e11fd6abd66ce78828107da808bb0b7cf",
+    "data/manifests/sources/user-postal-boundary-original-filename/20261019T085724.369803Z-1536973a.json": "2b5723f7142d70f188c0d273c1d01eeaedc2c3bbcc7a38f22271406c0fa8da7a",
+    "data/originals/sha256/fd/fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947/original": "fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947",
+    "data/manifests/sources/data-gov-in-postal-directory-5c2f62fe/20261019T144615.043139Z-88cd2b98.json": "7be33077d8f419a289adcfc3b2bc2e81ae9a04e6ba7d8101415614b1dcb27547",
+    "data/originals/sha256/70/701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5/original": "701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5",
+    "data/manifests/sources/geofabrik-india-261018-user-upload/20261019T094455.736951Z-3cd2094f.json": "f4bd2b41fbd7a1e909ce111b0d74977a075436b0de026174b452cb32bf57b77b",
+    "data/originals/sha256/ac/ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06/original": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+    "data/manifests/sources/osm-bengaluru-reference-complete-sample/20261019T085207.794630Z-15b10023.json": "e5cc527995fe09b97c6974cd2078b83a032ccad071afc2caa074dd93d3d64fa0",
+    "data/originals/sha256/0a/0a0ee991b1b4b53959d5b6fb16c50fbbfec706bdef3aa92b3e8ea6e31a4657a1/original": "0a0ee991b1b4b53959d5b6fb16c50fbbfec706bdef3aa92b3e8ea6e31a4657a1",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/outline-vector-intake.json": "4fd717877a486926a5843eee80b4029d5628ec214a5e206674d1dc768c07bdfb",
+    "data/manifests/sources/soi-outline-vector-review/20261102T233727.199036Z-ad9fc396.json": "f86eb41b60c8aaaa2646ecf2298f05bf1d33e874da650fd95a7dc5b9830b4de0",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/political-2026-intake.json": "ae65287f2e0ce5a32f87917c82aaefa437f6d2dcecd4d776b048cbca7aaabdc3",
+    "data/manifests/sources/soi-political-2026-review/20261102T233727.231218Z-46065129.json": "efee30354ee6e60cc6340a546aae2261d3afe11bfe886bc2e796aa8728bd5684",
+    "config/data-source-selection.json": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
+    "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
+    "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/political-reference-use-decision-2026-11-03.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
+    "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/HumanResponsibility/resources/operator-source-rights-geography-review.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
+    "evidence/acceptance/local-search-source/20261102T144042.512580Z/bounded-osm-proposal.json": "bb9ea3eedc77f97afb562e72748abf1b1c160dab903c8d05baf8f04dc76f2003",
+    ".tools/P02/bengaluru-city/20261025T121315.848576Z/build-pilot/20261025T122258.835109Z/city.osm.pbf": "301c12cfd54b2865143d9d1e2a1f60520706b654148d9ba21ae2cbe4ea8d6ac1",
+    ".tools/P04/actual-region/20261025T184845.955377Z/search/index.dump": "2c2862ed7ada6bd6f102d64979446e303a98ee19dfcc0c7460fb6536f1278b7c",
+    ".tools/regional/bengaluru/v1/source/features.ndjson": "27dc1ea1d0d8e5e09fc27ab81bb7aa0acd71484784410dd918760667a6dccda5",
+    "evidence/acceptance/local-search-source/20261102T144042.512580Z/primary/osm-copyright.html": "4c6736bcebe264e4950202e6796a41b72810f27ef5cafd707e71a42713c6ef0e",
+    "evidence/acceptance/local-search-source/20261102T144042.512580Z/primary/odbl-1.0.html": "85bc21fb2c00b2effb9202b2aa785934ce5a05df954e17cbd2a1f7c10c04c633",
+    "evidence/acceptance/local-search-source/20261102T144042.512580Z/primary/geofabrik-india.html": "2cb1d05f57a95f4551da2068c5ad5ef1c99494a142b3b7eb5230b51a01d568e1",
+    "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/dem-bounded-review-2026-11-02.json": "deed68154ad76b5aa34901b2ab5a7c30e887692e22a1d9cad7e2adf86e532d90",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/terrain-source-candidate/original.tif": "a58736cc901e3baca38721d0dd4b1048bf2a67328592e93420c7413d5012ae02",
+    "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/primary/licence.pdf": "9cd37d37ea654bbcaf0a2e059e6a3a5b5f76072824d8dd860ccf274ada8951bd",
+    "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/primary/godl-gazette.pdf": "b338e0cfacc9cdc83a40950feaaf5ac9d2396b43d3105f99f7d494921c7e3ebe"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/source-role-acceptance.json",
+      "sha256": "0fab0c66fc85d819441fe9a39fe811a26f2fddbdfe70ec416a59d41e008ecb33"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/report.json",
+      "sha256": "8bc0ed9b0926680f56bd57622b019b9b1d8c7164b7760c0447b99f707e45354b"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/selected-tests.log",
+      "sha256": "5bee2ebab0883872ed1a00fe6b1ad7763107830cfd76a1dd8146fb56367408de"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/contract-observations/P01-T006/old-terms.txt",
+      "sha256": "5879ec2c1a195804b8276426a244de437c6caface98baf611a29c179c3f10f13"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/contract-observations/P01-T006/new-terms.txt",
+      "sha256": "8bad7b2d955a4c5db8e31bbd05d80bfd3bb6be6c9ba06889fa0ea2190478795e"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/contract-observations/P01-T006/observations.json",
+      "sha256": "da6ceedeedfb3c62a10837770aa3f89676804984dfb91650ef1e782aa47ce7a3"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/source-review-corrected/contract-observations/P01-T002/observations.json",
+      "sha256": "641b712a477158c33e2dc758d213ae39ba53abbbaeed06a172ee84900aca7d6a"
+    },
+    {
+      "path": "evidence/acceptance/pending-maps/20261103T014753.566120Z/before-canonical/evidence/P11/scenarios/P11-T001/manifest.json.snapshot",
+      "sha256": "a71ad8e7f3b4f1b4b96b04f7eee26c02bc60cd9ed2c55db6159e073f4d739b62"
+    },
+    {
+      "path": "evidence/acceptance/local-search-source/20261102T144042.512580Z/local-search-acceptance.json",
+      "sha256": "9ee05854032392394f7d1639e6c153f24da950502243fc61faa599959515de4b"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/reviewed-source-products.json",
+      "sha256": "3fa6499795040cf9e3cff6e37aac9ddff3bf69bdee5dd654351314f69ea3e0f6"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/launch-gate-observation.json",
+      "sha256": "b52e2b5a942facb06a293a227313be8829828666ed9a69b306971b7b8930819e"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json",
+      "sha256": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf"
+    },
+    {
+      "path": "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/reviews/P15-T022.json",
+      "sha256": "1a2423974b1204db80b4a39ec7709d7179216b020aa7bfb3cd750d893442e59c"
+    }
+  ],
+  "limitations": [
+    "Exact user-approved inactive political-reference and bounded local source scope only; commercial/public redistribution and national coverage remain unadmitted.",
+    "P15-T022 completes its explicit blocked-launch review branch; all source/rights/quality/operator production blockers remain, and P15-W04/full-unit dependency acceptance remains unfinished.",
+    "P07-T030 official source/regional pair review and P09-T030 actual admitted200case India corpus/workload acceptance are not supplied or waived by this review.",
+    "Five existing completed contract checks and retained source/date/visual evidence reuse exact hashes; no fresh browser/native/capacity run or new map publication is claimed.",
+    "IdentityService/ApiGateway/shared authentication remain with their owner; long load/soak/capacity remains at the end.",
+    "Exact historical test bytes retained after cancellation-aware notification fixture fix. Historical results/status/commands are unchanged; this is not a rerun or claim about the new fixture."
+  ]
+}

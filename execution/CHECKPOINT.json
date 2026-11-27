@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch nine-resilience is complete (all nine targets passed; finish-2.json). Choose the next dependency-ready batch from execution/maps-priority/nine-resilience/REMAINING.json. P15-T031 and XC-T020 stay open until the user decides RPO/RTO targets; 65 receipts with archived artifacts need /Volumes/Parthu mounted before they can be audited.",
+  "next_safe_action": "Batch nine-resilience is complete (all nine targets passed; finish-2.json) and all 137 passed receipts pass the audit. Choose the next dependency-ready batch from execution/maps-priority/nine-resilience/REMAINING.json. P15-T031 and XC-T020 stay open until the user decides RPO/RTO targets.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-26T22:24:39.007598+00:00",
+  "updated_at_utc": "2026-11-27T02:07:31.830557+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",

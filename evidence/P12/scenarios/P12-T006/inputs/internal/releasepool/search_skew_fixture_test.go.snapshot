@@ -1,0 +1,339 @@
+//go:build integration
+
+package releasepool_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/ingestion"
+	"mapsservice.local/maps/internal/platform/database"
+	"mapsservice.local/maps/internal/postal"
+	"mapsservice.local/maps/internal/releasegraph"
+	"mapsservice.local/maps/internal/releasepool"
+	"mapsservice.local/maps/internal/releasepostal"
+	"mapsservice.local/maps/internal/releases"
+	"mapsservice.local/maps/internal/releasesearch"
+	"mapsservice.local/maps/internal/releasetiles"
+	"mapsservice.local/maps/internal/routinggraph"
+	"mapsservice.local/maps/internal/searchindex"
+)
+
+// Actual successor discovery/native namespace. The remote URL and configure
+// control exist only in this owned integration executable, never product code.
+func TestNativeSearchSkewPeer(t *testing.T) {
+	if os.Getenv("MAPS_SEARCH_SKEW") != "owned-disposable" {
+		t.Skip("owned skew fixture only")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	admin, e := pgx.Connect(ctx, "host=/var/run/postgresql user=nominatim dbname=maps sslmode=disable")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer admin.Close(context.Background())
+	if e = database.Bootstrap(ctx, admin); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = database.Migrate(ctx, admin); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = database.Fixtures(ctx, admin, true); e != nil {
+		t.Fatal(e)
+	}
+	must := func(q string, args ...any) {
+		if _, e := admin.Exec(ctx, q, args...); e != nil {
+			t.Fatal(e)
+		}
+	}
+	must(`GRANT maps_spatial TO "www-data"`)
+	must(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,$1,true,true)`, compositionReleaseID)
+	must(`INSERT INTO spatial.postal_coverage VALUES($1,'skew','product_supported',public.ST_GeomFromText('MULTIPOLYGON(((77.58 12.96,77.62 12.96,77.62 13,77.58 13,77.58 12.96)))',4326))`, compositionReleaseID)
+	root, e := os.OpenRoot("/candidate")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer root.Close()
+	index, e := searchindex.Verify(ctx, root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	acquired, e := os.OpenRoot("/acquired")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer acquired.Close()
+	source, _ := acquired.ReadFile("source-manifest.json")
+	config, _ := acquired.ReadFile("osm-config.json")
+	input, e := ingestion.ValidateOSM(ctx, acquired, source, config)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = discovery.BuildCandidate(ctx, admin, compositionReleaseID, compositionReleaseID, input, root); e != nil {
+		t.Fatal(e)
+	}
+	db, e := pgxpool.New(ctx, "host=/var/run/postgresql user=www-data dbname=maps sslmode=disable pool_max_conns=2")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	store, e := discovery.New(db, compositionReleaseID, index.Release, bytes.Repeat([]byte{47}, 32))
+	if e != nil {
+		t.Fatal(e)
+	}
+	binding, e := store.Binding(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var mu sync.RWMutex
+	var adapter *releasesearch.Adapter
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /binding", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"index": index, "binding": binding})
+	})
+	mux.HandleFunc("POST /configure", func(w http.ResponseWriter, r *http.Request) {
+		var config struct {
+			Manifest    releases.Manifest
+			Descriptors map[string][]byte
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&config) != nil {
+			w.WriteHeader(400)
+			return
+		}
+		a, e := releasesearch.New(r.Context(), releasesearch.Config{Manifest: config.Manifest, Descriptors: config.Descriptors, Store: store, Native: discovery.Native{Root: root, Expected: index.Release}})
+		if e != nil {
+			w.WriteHeader(503)
+			return
+		}
+		mu.Lock()
+		adapter = a
+		mu.Unlock()
+		w.WriteHeader(204)
+	})
+	mux.HandleFunc("GET /probe", func(w http.ResponseWriter, r *http.Request) {
+		mu.RLock()
+		a := adapter
+		mu.RUnlock()
+		if a == nil || a.Backend().Probe(r.Context()) != nil {
+			w.WriteHeader(503)
+			return
+		}
+		w.WriteHeader(204)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		mu.RLock()
+		a := adapter
+		mu.RUnlock()
+		if a == nil {
+			w.WriteHeader(503)
+			return
+		}
+		a.Backend().Handler.ServeHTTP(w, r)
+	})
+	listener, e := net.Listen("tcp", "0.0.0.0:8782")
+	if e != nil {
+		t.Fatal(e)
+	}
+	server := &http.Server{Handler: mux, ReadHeaderTimeout: 3 * time.Second}
+	defer server.Close()
+	mux.HandleFunc("POST /_fixture/stop", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(204)
+		go func() { time.Sleep(50 * time.Millisecond); _ = server.Close() }()
+	})
+	timer := time.AfterFunc(4*time.Minute, func() { _ = server.Close() })
+	defer timer.Stop()
+	if e = server.Serve(listener); e != http.ErrServerClosed {
+		t.Fatal(e)
+	}
+}
+
+func serveSearchSkew(t *testing.T, ctx context.Context, graphContext releasegraph.Context, graphPool *routinggraph.Pool, nativeHandler http.Handler, store *discovery.Store, binding discovery.Binding, postalStore *postal.Store, postalBinding postal.Binding, index searchindex.Manifest, searchRoot *os.Root) {
+	t.Helper()
+	client := &http.Client{Timeout: 20 * time.Second}
+	peer := os.Getenv("MAPS_SKEW_PEER")
+	response, e := client.Get(peer + "/binding")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var remote struct {
+		Index   searchindex.Manifest `json:"index"`
+		Binding discovery.Binding    `json:"binding"`
+	}
+	e = json.NewDecoder(response.Body).Decode(&remote)
+	response.Body.Close()
+	if e != nil || remote.Index.Release == index.Release {
+		t.Fatal("successor actual index identity", e)
+	}
+	review, _ := os.ReadFile("/skew-review.json")
+	var oracle struct {
+		S1 string `json:"s1_source_sha256"`
+		S2 string `json:"s2_source_sha256"`
+	}
+	if json.Unmarshal(review, &oracle) != nil || oracle.S1 != index.Files["source.osm"] || oracle.S2 != remote.Index.Files["source.osm"] {
+		t.Fatal("actual source skew lineage")
+	}
+	r := &compositionRegistry{all: map[string]releases.Snapshot{}, denied: map[string]bool{}}
+	manager, e := releasepool.New(r, 10*time.Minute, 20*time.Second)
+	if e != nil {
+		t.Fatal(e)
+	}
+	hashes := []string{}
+	manifests := []releases.Manifest{}
+	for number := 0; number < 2; number++ {
+		idx, b := index, binding
+		if number == 1 {
+			idx, b = remote.Index, remote.Binding
+		}
+		manifest, descriptors, _ := compositionManifest(t, graphContext, idx, b, postalBinding)
+		manifest.Name = []string{"search_s1_tiles_t2", "search_s2_tiles_t2"}[number]
+		manifest.MaxSourceSkewSeconds = 86400
+		manifest.SkewEvidenceSHA256 = compositionDigest(review)
+		// Bind actual source SHA payloads and explicit independent source clocks;
+		// update every dependency ref in topological order before adapter warming.
+		for _, kind := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_png", "sprite_json", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
+			var a releases.Artifact
+			if json.Unmarshal(descriptors[kind], &a) != nil {
+				t.Fatal("descriptor")
+			}
+			if kind == "map_source" {
+				a.PayloadSHA256 = oracle.S2
+				a.SourceTime = "2026-10-26T00:00:00Z"
+			}
+			if kind == "search_source" {
+				a.PayloadSHA256 = idx.Files["source.osm"]
+				a.SourceTime = "2026-10-25T00:00:00Z"
+				if number == 1 {
+					a.SourceTime = "2026-10-26T00:00:00Z"
+				}
+			}
+			for dependency := range a.Requires {
+				a.Requires[dependency] = manifest.Components[dependency]
+			}
+			raw, _ := json.Marshal(a)
+			descriptors[kind] = raw
+			ref := manifest.Components[kind]
+			ref.SHA256 = compositionDigest(raw)
+			manifest.Components[kind] = ref
+		}
+		if e := releases.Compatible(manifest, decodeCompositionDescriptors(t, descriptors)); e != nil {
+			t.Fatal(e)
+		}
+		narrow := func(kinds ...string) map[string][]byte {
+			out := map[string][]byte{}
+			for _, k := range kinds {
+				out[k] = descriptors[k]
+			}
+			return out
+		}
+		graph, e := releasegraph.New(ctx, releasegraph.Config{Manifest: manifest, Descriptors: narrow("graph", "profiles", "bindings", "controls"), Context: graphContext, Handler: nativeHandler, Probe: func(ctx context.Context) (routinggraph.Proof, error) {
+			lease, e := graphPool.Pin(graphContext.GraphRelease)
+			if e != nil {
+				return routinggraph.Proof{}, e
+			}
+			return lease.Check(ctx)
+		}})
+		if e != nil {
+			t.Fatal(e)
+		}
+		tiles, e := releasetiles.New(ctx, releasetiles.Config{Manifest: manifest, Descriptors: narrow("tiles", "tile_schema", "style", "glyphs", "sprite_json", "sprite_png"), MapDirectory: "/tiles/snapshot", AssetsDirectory: "/tiles/assets", MartinURL: os.Getenv("MAPS_RELEASE_COMPOSITION_MARTIN"), PublicURL: os.Getenv("MAPS_RELEASE_WORKSPACE_ORIGIN") + os.Getenv("MAPS_POOL_BASE")})
+		if e != nil {
+			t.Fatal(e)
+		}
+		postalAdapter, e := releasepostal.New(ctx, releasepostal.Config{Manifest: manifest, Descriptors: narrow("coverage", "postal", "adjacency"), Store: postalStore})
+		if e != nil {
+			t.Fatal(e)
+		}
+		raw, _ := json.Marshal(manifest)
+		hash := compositionDigest(raw)
+		var search releasepool.Backend
+		if number == 0 {
+			a, e := releasesearch.New(ctx, releasesearch.Config{Manifest: manifest, Descriptors: narrow("search", "poi"), Store: store, Native: discovery.Native{Root: searchRoot, Expected: index.Release}})
+			if e != nil {
+				t.Fatal(e)
+			}
+			search = a.Backend()
+		} else {
+			raw, _ := json.Marshal(map[string]any{"Manifest": manifest, "Descriptors": narrow("search", "poi")})
+			response, e := client.Post(peer+"/configure", "application/json", bytes.NewReader(raw))
+			if e != nil {
+				t.Fatal(e)
+			}
+			response.Body.Close()
+			if response.StatusCode != 204 {
+				t.Fatal("successor adapter configuration refused")
+			}
+			u, _ := url.Parse(peer)
+			proxy := httputil.NewSingleHostReverseProxy(u)
+			search = releasepool.Backend{Components: map[string]releases.Ref{"search": manifest.Components["search"], "poi": manifest.Components["poi"]}, Handler: proxy, Probe: func(ctx context.Context) error {
+				req, _ := http.NewRequestWithContext(ctx, "GET", peer+"/probe", nil)
+				res, e := client.Do(req)
+				if e != nil {
+					return e
+				}
+				res.Body.Close()
+				if res.StatusCode != 204 {
+					return releasepool.ErrUnavailable
+				}
+				return nil
+			}}
+		}
+		r.all[hash] = releases.Snapshot{Revision: 1, SHA256: hash, Manifest: &manifest, Synthetic: true}
+		if e := manager.Warm(ctx, hash, map[string]releasepool.Backend{"graph": graph.Backend(), "tiles": tiles.Backend(), "search": search, "postal": postalAdapter.Backend()}); e != nil {
+			t.Fatal(e)
+		}
+		hashes = append(hashes, hash)
+		manifests = append(manifests, manifest)
+	}
+	publish := func(hash string) {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		revision := r.current.Revision + 1
+		r.current = r.all[hash]
+		r.current.Revision = revision
+	}
+	publish(hashes[0])
+	handler, e := manager.Handler(os.Getenv("MAPS_POOL_BASE"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = os.WriteFile("/results/search-skew-manifests.json", mustSkewJSON(map[string]any{"manifests": manifests, "hashes": hashes, "review_sha256": compositionDigest(review), "old_binding": binding, "new_binding": remote.Binding}), 0600); e != nil {
+		t.Fatal(e)
+	}
+	wrapped := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path == "/_fixture/skew" && req.Method == "POST" {
+			n := 0
+			if req.URL.Query().Get("set") == "s2" {
+				n = 1
+			}
+			publish(hashes[n])
+			_ = json.NewEncoder(w).Encode(map[string]any{"release": hashes[n], "source_index": []string{index.Release, remote.Index.Release}[n]})
+			return
+		}
+		if req.URL.Path == "/_fixture/skew-review" {
+			_ = json.NewEncoder(w).Encode(map[string]any{"review": json.RawMessage(review), "hashes": hashes, "old_binding": binding, "new_binding": remote.Binding})
+			return
+		}
+		handler.ServeHTTP(w, req)
+	})
+	serveCompositionWorkspace(t, wrapped, r, hashes[0], os.Getenv("MAPS_POOL_BASE"), nil)
+}
+func mustSkewJSON(v any) []byte {
+	raw, e := json.MarshalIndent(v, "", "  ")
+	if e != nil {
+		panic(e)
+	}
+	return raw
+}

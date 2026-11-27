@@ -1,0 +1,303 @@
+{
+  "services": {
+    "edge": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "image": "${MAPS_APP_IMAGE:?prepare stack first}",
+      "platform": "linux/arm64",
+      "entrypoint": [
+        "/maps-edge"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8780",
+        "MAPS_LOCAL_INSECURE_DEPENDENCIES": "true",
+        "MAPS_SPATIAL_READINESS_URL": "http://spatial:8781/readyz",
+        "MAPS_ROUTING_READINESS_URL": "http://routing:8782/readyz"
+      },
+      "read_only": true,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/maps-probe",
+          "http://127.0.0.1:8780/healthz"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20,
+        "start_period": "3s"
+      }
+    },
+    "spatial": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "image": "${MAPS_APP_IMAGE:?prepare stack first}",
+      "platform": "linux/arm64",
+      "entrypoint": [
+        "/maps-spatial"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8781"
+      },
+      "read_only": true,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/maps-probe",
+          "http://127.0.0.1:8781/healthz"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20,
+        "start_period": "3s"
+      }
+    },
+    "routing": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "image": "${MAPS_APP_IMAGE:?prepare stack first}",
+      "platform": "linux/arm64",
+      "entrypoint": [
+        "/maps-routing"
+      ],
+      "environment": {
+        "MAPS_LISTEN_ADDR": "0.0.0.0:8782"
+      },
+      "read_only": true,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "networks": [
+        "app",
+        "data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/maps-probe",
+          "http://127.0.0.1:8782/healthz"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20,
+        "start_period": "3s"
+      }
+    },
+    "database": {
+      "image": "${MAPS_POSTGIS_IMAGE:?pinned database required}",
+      "platform": "linux/arm64",
+      "mem_limit": "768m",
+      "cpus": 1,
+      "pids_limit": 256,
+      "environment": {
+        "POSTGRES_DB": "maps",
+        "POSTGRES_USER": "maps_bootstrap",
+        "POSTGRES_PASSWORD_FILE": "/run/secrets/database_password"
+      },
+      "secrets": [
+        "database_password"
+      ],
+      "networks": [
+        "data"
+      ],
+      "volumes": [
+        "database:/var/lib/postgresql"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "maps_bootstrap",
+          "-d",
+          "maps"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 30,
+        "start_period": "10s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      }
+    },
+    "cache": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "image": "${MAPS_CACHE_IMAGE:?pinned cache required}",
+      "platform": "linux/arm64",
+      "mem_limit": "160m",
+      "cpus": 0.5,
+      "read_only": true,
+      "networks": [
+        "data"
+      ],
+      "secrets": [
+        "cache_password",
+        "cache_config"
+      ],
+      "command": [
+        "valkey-server",
+        "/run/secrets/cache_config"
+      ],
+      "volumes": [
+        "${MAPS_REPO_ROOT}/deploy/cache-health.sh:/cache-health.sh:ro"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=16m"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "sh",
+          "/cache-health.sh"
+        ],
+        "interval": "3s",
+        "timeout": "4s",
+        "retries": 20
+      },
+      "user": "valkey"
+    },
+    "gateway": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "image": "${MAPS_GATEWAY_IMAGE:?pinned gateway required}",
+      "platform": "linux/arm64",
+      "read_only": true,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "ports": [
+        "127.0.0.1:${MAPS_GATEWAY_PORT:-8785}:8080"
+      ],
+      "networks": [
+        "ingress",
+        "app"
+      ],
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro",
+        "${MAPS_RUNTIME_DIR}/web:/srv:ro"
+      ],
+      "tmpfs": [
+        "/config:rw,nosuid,size=16m",
+        "/data:rw,nosuid,size=16m"
+      ],
+      "depends_on": {
+        "edge": {
+          "condition": "service_healthy"
+        },
+        "spatial": {
+          "condition": "service_healthy"
+        },
+        "routing": {
+          "condition": "service_healthy"
+        }
+      },
+      "cap_add": [
+        "NET_BIND_SERVICE"
+      ]
+    }
+  },
+  "networks": {
+    "ingress": {},
+    "app": {
+      "internal": true
+    },
+    "data": {
+      "internal": true
+    }
+  },
+  "volumes": {
+    "database": {}
+  },
+  "secrets": {
+    "database_password": {
+      "file": "${MAPS_RUNTIME_DIR}/private/database_password"
+    },
+    "cache_password": {
+      "file": "${MAPS_RUNTIME_DIR}/private/cache_password"
+    },
+    "cache_config": {
+      "file": "${MAPS_RUNTIME_DIR}/private/cache.conf"
+    }
+  }
+}

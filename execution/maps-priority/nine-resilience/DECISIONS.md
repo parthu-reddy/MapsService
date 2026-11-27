@@ -185,6 +185,20 @@ in the main checkout, where the receipts' untracked artifacts live:
   `bind-shares-folder-snapshots` prove it.
 - `logs/rebind-4.json`: the four `pr-5-followup` receipts rebound.
 
-Result: every receipt the audit can reach passes. The 65 that need the archive drive stay unaudited; 14 of them also
-name `.tools/go-cache` entries that are no longer on this disk. All four bind-tool mutations are killed
-(`logs/mutations-final2-4-bind.json`).
+With `/Volumes/Parthu` mounted (27 November 2026), the archived artifacts audit again, and 64 receipts still failed:
+
+- `logs/rebind-5.json`: 46 rebound, 18 refused, for two reasons:
+  - 14 receipts pin `.tools/go-cache/...-d` build-cache files that no commit holds. The cache was cleaned, but each
+    run had kept a copy as its own artifact (`evidence/.../sources/.tools/go-cache/...snapshot`, same SHA-256).
+  - 4 receipts list live repository files (`docs/development/BACKUP-RECOVERY.md`, `cmd/maps-graph/main.go`) as
+    artifacts, and the tool rebound only inputs.
+- The tool now also binds an input from the receipt's own artifact with the same digest (re-hashed first), and binds
+  a changed source or document artifact from git history. Run outputs under `evidence/`, `execution/` and `.tools/`
+  are never rebound. A receipt that fails its audit with nothing to rebind is reported refused, not unchanged.
+  Two foundation tests cover this, and four mutations fail them (`logs/mutations-final2-6-bind.json`,
+  `mutations-final2-7-bind.json`). The first version of the kept-snapshot hash check was masked by the final audit;
+  the test now asserts the refusal reason.
+- `logs/rebind-6.json`: the 18 rebound (2,456 inputs and 70 artifacts across both runs' manifests; 15 bound from a
+  kept snapshot).
+
+Result: all 137 passed receipts in the ledger pass `audit_manifest`.

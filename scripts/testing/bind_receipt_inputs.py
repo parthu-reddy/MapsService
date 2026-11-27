@@ -9,25 +9,32 @@ revision holds every recorded input. This tool keeps each receipt truthful
 without re-running it. For every input whose current bytes differ from the
 recorded digest (or only the --path inputs, when given), it:
 
-1. searches the path's full history on HEAD, merges included
-   (`git log --raw --full-history -m HEAD -- <path>`), for the
-   newest commit whose blob hashes to the recorded SHA-256, and refuses the
-   receipt when no commit does: bytes that were never committed cannot be
-   recovered, and nothing is guessed;
+1. finds the recorded bytes:
+   - in the path's full history on HEAD, merges included
+     (`git log --raw --full-history -m HEAD -- <path>`): the newest commit whose
+     blob hashes to the recorded SHA-256;
+   - otherwise in one of this receipt's own artifacts with the same SHA-256 (a
+     snapshot the run kept, such as a build-cache file it copied), re-hashed
+     before use;
+   and refuses the receipt when neither holds them: nothing is guessed;
 2. writes those bytes beside the receipt as inputs/<path>.snapshot (for a receipt
    not named manifest.json, <stem>.inputs/<path>.snapshot, so receipts sharing a
    folder never share snapshots);
 3. repoints the receipt's input key at that snapshot, keeping the digest;
-4. appends a limitation that names the path, the reason, the snapshot and the
-   commit the bytes came from;
+4. appends a limitation that names the path, the reason, the snapshot and where
+   the bytes came from;
 5. keeps the previous receipt bytes as <stem>.<stamp>.previous.json.
+
+An artifact that is a repository source or document file (outside evidence/,
+execution/ and .tools/) is rebound the same way, from git history only. A changed
+run output is never rebound: the audit then refuses the receipt.
 
 The rebound manifest must then pass audit_manifest, or that receipt is refused
 and every snapshot this run created for it is removed. Each receipt is decided
 on its own; the exit status is 1 if any receipt was refused. Plans passed with
 --plan have their supporting_reports digests refreshed for rebound manifests.
-Status, scope, command, timing, artifacts and every other input stay as they
-were. Nothing is re-executed or promoted.
+Status, scope, command, timing and every other entry stay as they were. Nothing
+is re-executed or promoted.
 """
 import argparse
 import datetime as dt
@@ -105,6 +112,24 @@ class History:
         raise BindError(f'no commit on HEAD holds {path} with the recorded digest')
 
 
+# Paths a run produced or used as runtime state: never rebound from history.
+RUN_OUTPUTS = ('evidence/', 'execution/', '.tools/')
+
+
+def kept_artifact(root, manifest, path, digest):
+    """An artifact of this receipt that holds the input's recorded bytes (a snapshot the run kept), or None."""
+    for item in manifest['artifacts']:
+        if item['sha256'] != digest or item['path'] == path:
+            continue
+        try:
+            data = (root / item['path']).read_bytes()
+        except OSError:
+            continue  # archived or unreadable: the bytes are not here to copy
+        if hashlib.sha256(data).hexdigest() == digest:
+            return item['path'], data
+    return None
+
+
 def inputs_dir(manifest_path):
     """Snapshots sit beside the receipt; receipts that share a folder each get their own."""
     if manifest_path.name == 'manifest.json':
@@ -119,25 +144,48 @@ def bind(root, history, receipt, paths, reason, stamp):
     manifest = json.loads(original)
     inputs = manifest['inputs_sha256']
     current = Files(root)
-    planned = []
-    for path, recorded in inputs.items():
-        if paths and path not in paths:
-            continue
+    planned = []  # (kind, path, snapshot, origin, data)
+
+    def changed(path, recorded):
         try:
-            if current.sha(path) == recorded:
-                continue
+            return current.sha(path) != recorded
         except (OSError, ValueError, TypeError):
-            pass  # absent now: still recoverable from history
-        commit, data = history.find(path, recorded)
+            return True  # absent now: still recoverable
+
+    def plan(kind, path, data, origin):
         snapshot = inputs_dir(manifest_path) / (path + '.snapshot')
         if snapshot.exists() and snapshot.read_bytes() != data:
             raise BindError(f'{snapshot.relative_to(root)} already holds different bytes')
-        planned.append((path, snapshot, commit, data))
+        planned.append((kind, path, snapshot, origin, data))
+
+    for path, recorded in inputs.items():
+        if paths and path not in paths or not changed(path, recorded):
+            continue
+        try:
+            commit, data = history.find(path, recorded)
+            plan('input', path, data, f'git history at {commit} (the newest commit on HEAD whose {path} has the recorded SHA-256)')
+        except BindError:
+            kept = kept_artifact(root, manifest, path, recorded)
+            if kept is None:
+                raise
+            artifact, data = kept
+            plan('input', path, data, f'this receipt\'s own artifact {artifact}, which records the same SHA-256')
+    for item in manifest['artifacts']:
+        path, recorded = item['path'], item['sha256']
+        if paths and path not in paths or not changed(path, recorded):
+            continue
+        if path.startswith(RUN_OUTPUTS):
+            continue  # a changed run output is never rebound; the audit refuses the receipt
+        commit, data = history.find(path, recorded)
+        plan('artifact', path, data, f'git history at {commit} (the newest commit on HEAD whose {path} has the recorded SHA-256)')
     if not planned:
+        errors = audit_manifest(current, manifest)
+        if errors:
+            raise BindError('fails audit and nothing can be rebound: ' + '; '.join(sorted(set(errors))[:6]))
         return None
     created, made = [], []
     try:
-        for _, snapshot, _, data in planned:
+        for _, _, snapshot, _, data in planned:
             if not snapshot.exists():
                 missing = [d for d in reversed(snapshot.parents) if d.is_relative_to(manifest_path.parent) and not d.exists()]
                 for d in missing:
@@ -145,13 +193,13 @@ def bind(root, history, receipt, paths, reason, stamp):
                 made.extend(missing)
                 snapshot.write_bytes(data)
                 created.append(snapshot)
-        renamed = {path: str(snapshot.relative_to(root)) for path, snapshot, _, _ in planned}
-        manifest['inputs_sha256'] = {renamed.get(k, k): v for k, v in inputs.items()}
-        for path, snapshot, commit, _ in planned:
+        renamed = {(kind, path): str(snapshot.relative_to(root)) for kind, path, snapshot, _, _ in planned}
+        manifest['inputs_sha256'] = {renamed.get(('input', k), k): v for k, v in inputs.items()}
+        manifest['artifacts'] = [dict(a, path=renamed.get(('artifact', a['path']), a['path'])) for a in manifest['artifacts']]
+        for kind, path, snapshot, origin, _ in planned:
             manifest['limitations'].append(
-                f'Input {path} changed after this run ({reason}). It is bound to its exact recorded bytes at '
-                f'{snapshot.relative_to(root)}, found in git history at {commit} (the newest commit on HEAD whose '
-                f'{path} has the recorded SHA-256). The run was not re-executed and its result is unchanged.')
+                f'{kind.capitalize()} {path} changed after this run ({reason}). It is bound to its exact recorded bytes at '
+                f'{snapshot.relative_to(root)}, found in {origin}. The run was not re-executed and its result is unchanged.')
         errors = audit_manifest(Files(root), manifest)
         if errors:
             raise BindError('still fails audit after rebinding: ' + '; '.join(sorted(set(errors))[:6]))
@@ -167,7 +215,7 @@ def bind(root, history, receipt, paths, reason, stamp):
     previous.write_bytes(original)
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     return {'receipt': receipt, 'previous': str(previous.relative_to(root)),
-            'rebound': [{'path': p, 'snapshot': str(s.relative_to(root)), 'commit': c} for p, s, c, _ in planned],
+            'rebound': [{'kind': k, 'path': p, 'snapshot': str(s.relative_to(root)), 'origin': o} for k, p, s, o, _ in planned],
             'sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
 
 
