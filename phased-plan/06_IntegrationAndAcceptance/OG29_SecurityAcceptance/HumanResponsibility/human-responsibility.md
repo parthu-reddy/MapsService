@@ -32,3 +32,14 @@ missing; receipt, validation and admission remain separate. Existing source
 uploads/deferrals and delegated workload targets remain preserved.
 
 **1November selective inventory update:** all seven native-image inventories are now complete in `evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json`; no inventory upload is requested. Five images retain mandatory critical/high matches. Java runtime/JAR fixes and the actual IdentityService/ApiGateway SBOM/trust return belong to the assigned Java agent; agent-owned non-Java applicability/remediation/licence/support review remains open. Production launch remains blocked without waivers.
+
+
+## 27 November 2026 — telemetry retention and access policy for P15-T008
+
+The user chose "Draft telemetry policy". The agent has drafted
+[the telemetry retention and access policy](../../../../docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md).
+Required action: adopt it, edit it, or decline it, answering the three questions at its end
+(retention periods, access roles, and which log/metrics store P15-T008 is judged on).
+The agent records the direct reply and the adopted text's SHA-256 in
+`resources/telemetry-retention-policy-decision.json`. Until then this blocks only P15-T008.
+A draft is not adoption.

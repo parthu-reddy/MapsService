@@ -45,3 +45,16 @@ names), CP-063 (structural search of every mount and route table).
 5. P15-T002: keep it open (launch vetoed), or attempt rebuilding and rescanning the images?
 
 Without positive answers this batch is two targets, not nine. The count is not padded.
+
+## User answers — 27 November 2026 (recorded in `docs/development/INPUT-DECISIONS.md`)
+
+| Question | Answer | Effect on selection |
+|---|---|---|
+| 1. P15-T024 | "No, internal only" | **Ready.** Independent-origin public hosting/quota plus rotation and revocation of the internal export worker credential. Missing product work: no rotate/revoke path exists for `spatial.machine_credentials` (rows are seeded by SQL). Build no external credential API. |
+| 2. P15-T007, P12-T029 | "No, keep them open" | Stay blocked until a real staging deployment exists. |
+| 3. P15-T008 | "Draft telemetry policy" | Draft written (`docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md`). Blocked until the user adopts it. |
+| 4. P15-T023 | "Draft moderation policy" | Draft written (`docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md`). Blocked until the user adopts it. |
+| 5. P15-T002 | "Rebuild and rescan" | Agent work: newer or minimal base images, rescan, report what remains. Closes only if the findings are resolved, never by waiver. Also needs an immutable AMD64 set with tested architecture support. |
+
+Resulting targets: **P13-T028, P13-T025, P15-T024** ready, and **P15-T002** attempted (it may stay open on upstream
+findings). That is four, not nine. No other open procedure is ready.

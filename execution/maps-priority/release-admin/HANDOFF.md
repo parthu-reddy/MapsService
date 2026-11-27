@@ -1,12 +1,12 @@
 # release-admin batch — handoff checkpoint (27 November 2026)
 
 **State:** selection reviewed (`PREFLIGHT.md`); batch **not frozen**, no preflight run, no code changed, no original
-procedure closed. Counts unchanged: 476/507, 31 open. Five user decisions are pending; their answers decide whether the
-batch is two targets or more.
+procedure closed. Counts unchanged: 476/507, 31 open. The user answered all five questions the same day (see `PREFLIGHT.md`). Targets: P13-T028, P13-T025, P15-T024, and
+an attempt at P15-T002.
 
 ## Next steps, in dependency order
 
-1. **Freeze the batch** once the answers arrive. Copy `nine-resilience/prepare_plan.py` here with this batch's
+1. **Freeze the batch** with the four targets. Copy `nine-resilience/prepare_plan.py` here with this batch's
    `TARGETS` and paths, write `PLAN.json` and `BASELINE-LEDGER.json`, point `execution/CURRENT-BATCH.json` at it, and
    run `python3 scripts/testing/acceptance_batch.py --plan execution/CURRENT-BATCH.json` (expect `preflight_valid`).
 2. **P13-T028 product mount (Go edge).** Add `internal/edge/releases.go`, composed like `HandlerWithRouting`:
@@ -38,5 +38,15 @@ batch is two targets or more.
    release; architecture §"Cache and tile security": "activate a different release URL"). Then warm S1 in the
    browser renderer, revoke a grant during the S2 activation, switch, roll back, and replay old cache keys with
    several actors.
-6. Record receipts last (CP-048), run `--finish`, reconcile ledger/checkpoint/`PROGRESS.md`/checklists, and run
+6. **P15-T024** (after step 2, sharing the owned stack): add an operator rotation/revocation path for the internal
+   worker credential (`spatial.machine_credentials`, `internal/delivery/jobs.go:280`). A new credential overlaps the
+   old one for a bounded window; revocation takes effect on the next request. Then, from an independent second origin,
+   render style/TileJSON/XYZ/glyph/sprite/range assets and check MIME, CORS, encoding, cache, 206 and 304. Exceed
+   the public quota. Use the revoked and the rotated-out worker credential against private, resource and machine
+   routes (CP-049: same answer as an unknown credential).
+7. **P15-T002** (independent, can run in parallel): start from the five images with mandatory findings in
+   `evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json`. Try newer or minimal
+   bases, rebuild, rescan with the same scanner gate, and record per-image results plus an immutable AMD64 digest set
+   with a functional architecture check. Report the remaining findings; never waive them.
+8. **Last:** record receipts (CP-048), then run `--finish`, reconcile ledger/checkpoint/`PROGRESS.md`/checklists, and run
    `make contracts-test`, `make contracts-check`, `tests/foundation`, `tests/maintenance`.

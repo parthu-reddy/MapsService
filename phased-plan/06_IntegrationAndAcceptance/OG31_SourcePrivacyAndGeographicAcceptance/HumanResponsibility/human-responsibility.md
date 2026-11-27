@@ -31,3 +31,14 @@ OG02 decision: `resources/political-reference-use-decision-2026-11-03.json`.
 OG31 decision: `resources/operator-source-rights-geography-review.json`.
 Existing bounded DEM/search approvals stay unchanged. Other missing source and
 independent-review inputs remain in their owners' records; no duplicate upload.
+
+
+## 27 November 2026 — publication, moderation, correction and retention policy for P15-T023
+
+The user chose "Draft moderation policy". The agent has drafted
+[the publication and moderation policy](../../../../docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md)
+with separate editor and publisher roles. Required action: adopt it, edit it, or decline it,
+answering the four questions at its end (self-publication, provenance label, report/dispute flow,
+retention periods). The agent records the direct reply and the adopted text's SHA-256 in
+`resources/publication-moderation-policy-decision.json`. Until then this blocks P15-T023 and the
+`G-PUBLICATION-RETENTION` gate. A draft is not adoption.

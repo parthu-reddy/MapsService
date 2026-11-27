@@ -34,3 +34,8 @@ OG02 decision: `resources/political-reference-use-decision-2026-11-03.json`.
 OG31 decision: `resources/operator-source-rights-geography-review.json`.
 Existing bounded DEM/search approvals stay unchanged. Other missing source and
 independent-review inputs remain in their owners' records; no duplicate upload.
+
+## 27 November 2026 — P15-T023 policy
+
+- [x] Publication/moderation/correction/retention policy drafted by the agent (`docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md`).
+- [ ] User adoption recorded in `resources/publication-moderation-policy-decision.json` (missing; blocks P15-T023 and G-PUBLICATION-RETENTION).

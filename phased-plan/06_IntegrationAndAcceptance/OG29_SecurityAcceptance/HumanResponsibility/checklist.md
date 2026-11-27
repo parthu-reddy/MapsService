@@ -35,3 +35,8 @@ missing; receipt, validation and admission remain separate. Existing source
 uploads/deferrals and delegated workload targets remain preserved.
 
 **1November selective inventory update:** all seven native-image inventories are now complete in `evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json`; no inventory upload is requested. Five images retain mandatory critical/high matches. Java runtime/JAR fixes and the actual IdentityService/ApiGateway SBOM/trust return belong to the assigned Java agent; agent-owned non-Java applicability/remediation/licence/support review remains open. Production launch remains blocked without waivers.
+
+## 27 November 2026 — P15-T008 policy
+
+- [x] Telemetry retention/access policy drafted by the agent (`docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md`).
+- [ ] User adoption recorded in `resources/telemetry-retention-policy-decision.json` (missing; blocks P15-T008 only).

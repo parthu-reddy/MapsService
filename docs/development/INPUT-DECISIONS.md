@@ -1,5 +1,27 @@
 # Existing Maps input and decision records
 
+## Five batch-selection answers — 27 November 2026
+
+The user answered the five questions in the
+[release-admin selection review](../../execution/maps-priority/release-admin/PREFLIGHT.md),
+relayed from the session that started this batch:
+
+1. **P15-T024:** "No, internal only". Maps does not offer scoped machine credentials to
+   external clients. Test public hosting and quota from an independent origin, and rotate
+   and revoke the internal export worker credential. Build no external credential API.
+2. **P15-T007 and P12-T029:** "No, keep them open". The owned combined Compose stack does
+   not count as staging. Both stay blocked until a real staging deployment exists.
+3. **P15-T008:** "Draft telemetry policy". The agent drafts a log/trace/metric retention and
+   access policy for the user to review and adopt. P15-T008 runs only after adoption; a
+   draft is not adoption. Draft:
+   [TELEMETRY-RETENTION-POLICY-DRAFT.md](TELEMETRY-RETENTION-POLICY-DRAFT.md).
+4. **P15-T023:** "Draft moderation policy". The agent drafts a publication, moderation,
+   correction and retention policy with separate editor and publisher roles for the user to
+   adopt. P15-T023 runs only after adoption. Draft:
+   [PUBLICATION-MODERATION-POLICY-DRAFT.md](PUBLICATION-MODERATION-POLICY-DRAFT.md).
+5. **P15-T002:** "Rebuild and rescan". Try newer or minimal base images, rescan, and report
+   what remains. It closes only if the findings are actually resolved, never by waiver.
+
 ## Outbox worker and live projections — 26 November 2026
 
 Overlays, area/metadata publication and export job results are read live under
