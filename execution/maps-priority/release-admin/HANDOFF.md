@@ -3,7 +3,7 @@
 **State (27 November 2026, after the P13-T025 run):** P13-T028, P13-T025 and P15-T024 **passed** on fresh owned stacks;
 receipts `evidence/P13/scenarios/{P13-T028,P13-T025}/release-admin/manifest.json` and
 `evidence/P15/scenarios/P15-T024/release-admin/manifest.json` pass `audit_manifest`. Ledger 479/507, 28 open (+3).
-`acceptance_batch.py --finish` exits 2 (`finish-5.json`): only P15-T002 is open, and it belongs to the separate
+`acceptance_batch.py --finish` exits 2 (`finish-5.json`; again on 30 November, `finish-6.json`): only P15-T002 is open, and it belongs to the separate
 supply-chain session. `production_ready=false`.
 
 - Product changes: `internal/edge/releases.go`, `internal/releaseadmin`, `internal/machinecredentials`,
@@ -55,12 +55,18 @@ Receipts:
   refused because each receipt still failed on its remaining paths; they were then rebound whole.
 - P06-T027's first whole-receipt call was refused with "File changed while hashing" on its own new snapshot. The cause
   is not established. The retry passed (`logs/p13t025-bind-p06t027-retry.txt`).
-- `harness/rebind_ledger.py` audits the whole ledger: 75 passed receipts are clean. **65 are queued**, because they
-  also report `archive_disconnected_or_identity_changed` while `/Volumes/Parthu` is unmounted, and
-  `bind_receipt_inputs.py` refuses a receipt that still fails audit. 58 of the 65 also pin P13-T025 paths; the other 7
-  fail on the archive alone. When the drive is mounted, run
-  `python3 execution/maps-priority/release-admin/harness/rebind_ledger.py --reason "<why>" --out <log>` (exit 0 = all
-  clean). `logs/p13t025-ledger-audit-2.json` lists the queue.
+- `harness/rebind_ledger.py` audits the whole ledger. On 27 November 75 passed receipts were clean and 65 were queued:
+  they also reported `archive_disconnected_or_identity_changed` while `/Volumes/Parthu` was unmounted, and
+  `bind_receipt_inputs.py` refuses a receipt that still fails audit (`logs/p13t025-ledger-audit-2.json`).
+- 30 November, with the drive mounted, two mistakes were made and reverted. Two invocations meant only as checks
+  (reasons "dry" and "x") rebound the 58 receipts, because the script then had no audit-only mode. Each time, the
+  changed tracked receipts and plans were restored with `git checkout`, and the 234 untracked snapshot and `.previous`
+  files listed in that run's own output were removed. Nothing had been committed. `--check` (audit only) was then
+  added.
+- `--check` then found 82 clean; the 7 archive-only receipts were already clean once the drive was mounted. 58 receipts
+  would be rebound, every mismatch on a P13-T025 path (`logs/p13t025-ledger-audit-3-check.json`).
+- The real run rebound 58 with 0 refused (`logs/p13t025-ledger-audit-4-rebind.json`). The final `--check` found 140/140
+  clean (`logs/p13t025-ledger-audit-5-check.json`).
 
 Gates:
 - `make contracts-test` and `make contracts-check` exit 0. `tests/foundation` 86 OK, `tests/maintenance` 75 OK.

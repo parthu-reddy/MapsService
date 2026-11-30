@@ -1,0 +1,2815 @@
+{
+  "schema_version": 1,
+  "id": "XC-T028",
+  "status": "passed",
+  "scope": "Isolated accepted synthetic core map and actual native editor with arbitrary unadmitted file mounted read-only;10 rendered root/subpath desktop/mobile-profile journeys.",
+  "command": [
+    "python3",
+    "scripts/areaeditor/probe.py",
+    "--archive-report",
+    "evidence/P06/archive-runs/20261027T075945.870167Z/build-a/report.json",
+    "--unadmitted-extension",
+    "--grep",
+    "unadmitted extension"
+  ],
+  "started_at_utc": "2026-10-27T22:22:38.483535+00:00",
+  "finished_at_utc": "2026-10-27T22:30:52.749336+00:00",
+  "inputs_sha256": {
+    "docs/implementation-plan/SCENARIOS-CROSSCUTTING.json": "f15c26f5f945b05b185dcd50c1453649585f347de6d34f34029abc60cce68faa",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261027T222221.686233Z/reviews/XC-T028.json": "d96cb48e98df2fda272d1745d70390a098b5153b052a06655095ed4a3be40ce0",
+    "scripts/testing/record_scenario_acceptance.py": "305d0476de8c6789b17883520df3a51b0cc0c1d12137c69f5e6f75cf2b8f4995",
+    "evidence/acceptance/policy-snapshots/9bf4f4e797ce7ded837016493d7fc9e3fa40ce9f238eb757538a854a4649cbe8/PLAN-TRACKER.json.snapshot": "9bf4f4e797ce7ded837016493d7fc9e3fa40ce9f238eb757538a854a4649cbe8",
+    "phased-plan/OWNERSHIP.json": "19443475154089a55baa9c16203dedbf1b6d63609659e32cdaa925e330bf0757",
+    "evidence/P15/scenarios/XC-T028/inputs/deploy/compose.json.snapshot": "441e4409dbc8e3cc420a6ce11e09eb008682f84d6ddfad4a8df5303c4b9f3fde",
+    "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d",
+    "cmd/maps-db/main_test.go": "b239335394257e58550b0b81b0d8834326a4b97bfa592cf4f28b45a38fcd678f",
+    "internal/platform/database/rolling_native_integration_test.go": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+    "internal/platform/database/upgrade_fixture/contract.sql": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+    "internal/platform/database/upgrade_fixture/expand.sql": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+    "internal/platform/database/upgrade_fixture/prepare.sql": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+    "internal/platform/database/sql/fixtures.sql": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/bootstrap.sql.snapshot": "734ce93ae75d1c0554d47e88712e86bba0cd6a37c7fee3de5b94b062331ec808",
+    "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+    "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot": "057f960e96357c4ce0ba1179d80faf9ab8ddfc559ee69eeae1ea1f5a392029ea",
+    "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+    "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+    "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+    "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+    "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot": "dc40c463ff95368b54d74942770a5c9a81786a49bf2a5f539e8a9d7e6744d053",
+    "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+    "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+    "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+    "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+    "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+    "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+    "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+    "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+    "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+    "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+    "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+    "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot": "734afdf34d90647d07f53c4f1950ee05d534487747927898b08e8cb39abd2a62",
+    "internal/platform/database/sql/migrations/0028_area_repair_consents.sql": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+    "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+    "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+    "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+    "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+    "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71",
+    "internal/areas/native_integration_test.go": "1da6154a84a844c6fcc968bfe7c660a06c910ed5fa0fd0fca2d58b0d53bd6fff",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/document_test.go.snapshot": "0d42a19b019915bbeaa7127e3421a0d57d54771c133828e0eb7a5604f62331e6",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/abuse_test.go.snapshot": "ef8e1649498e2baae325546e71a6a70c37131bc6eef597222e5d545134441f6c",
+    "internal/areas/store.go": "2c18ed2cb891bb6cf6828c2c054e7f4f7554f7c1b8e4e4559f34c743dc676c7c",
+    "internal/areas/repair.go": "ec13b6ef5578f6a7412aada8df7b5781a72f0b4db8992ce8d792b984b66ec01a",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/editor_test.go.snapshot": "5817809a6628ac58cd110c16be00fdd9f68f13f8ac72c3c8789bb67a9c146f15",
+    "internal/areas/repair_http_test.go": "9ae62f9f66bcf1cbd6dce1005775611fe28d6dc11d8e2a7f67d3bfcd51cab681",
+    "internal/areas/geometry_test.go": "1c98b755beeaddf0c26c80c6c6601f07e749b179f0ba07b9db028e9346061554",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/read_http_test.go.snapshot": "4de6c740219e9fd012d095d5346cb6915e315cc16d53a24461d60fcdd79654af",
+    "internal/areas/revisions_test.go": "0c11db1ab8029258ed534b56dfe3f3e06d7085217e80eaea88713dbfee37ddec",
+    "internal/areas/geometry.go": "012e3dc49d939d659e4d5a0edd7d945d02bb48a4e4ff0cec63c372e93eaa2f66",
+    "internal/areas/replace_http_test.go": "d830b19836ee962ec8e92c592af8895fc3cd94d13dc86847fe972f01d3f430bf",
+    "internal/areas/document.go": "f64b17e4449486b2e7a76efa52931c6a0e88b241717c826af972f0eea797d1e7",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/repair_http.go.snapshot": "529ae3cc3a884ed53a5c1852dc7851e4fb3d9750654a6de9fa0e2145d0672751",
+    "internal/areas/geometry_native_integration_test.go": "b092a25469374498ef5046dc6b2f56aac7ae9eb119265fd6910f374b908ad64a",
+    "internal/areas/repair_native_integration_test.go": "7b5f8acec6473f4e81a6e6faed4b4bf41f82c5547ee15ca7adae3c52895e032a",
+    "internal/areas/validation.go": "a9f22cd1e096c4878f486bca545c0fcc0eb25cb5a7752d453683d2aed922ece6",
+    "internal/areas/editor_native_integration_test.go": "ca4007f9ab43fe78fe743c6f788582bfbe161a077990c6cf5c420a2e80630751",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/workflows_native_integration_test.go.snapshot": "a81f685ef869ab1d453931d4d182517cd51b6196a5ccb388caebc331633b50d3",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/read_http.go.snapshot": "83f80d182b5a41ec9eabe7e99b5a77e2fecfb5f76e675224891e781c8d68f9a2",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/replace_http.go.snapshot": "0976f3951b846145bb20f5bc87bdccb080ef15b5d8e7ab09e1b8bd04117d5117",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/areas/editor.go.snapshot": "739e465d1a027e4bb2c75f34248bdffde4c4a46e30e00a4c3282bb957382d6a4",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/access/access_test.go.snapshot": "51620ec35aad3b990d5b2e3bb7a40f0b9cbcac2f26624a7dbbecbe4628770daa",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/access/page.go.snapshot": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/access/access.go.snapshot": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/access/mutation.go.snapshot": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+    "internal/access/account.go": "d024ca911196883e62d46c17f1bf30df71edf36b82a8143a174e1012b2a9bb78",
+    "evidence/P15/scenarios/XC-T028/inputs/config/contracts/limits.v1.json.snapshot": "45401f1d8cb8c8396d7ad95c38104b1a62c946c2aec3daff27101860bb84a80a",
+    "config/contracts/metadata.v1.json": "f7c977d8be60e2d0fdd5d64dba1688e3988d9a524aa6a243c4ec4e0924bf97b4",
+    "tests/fixtures/areas/geometry.json": "981af34f8a2871f2d51af79fad1eeb0a345be1e2415a5957f22dc3b2eb79761a",
+    "scripts/areageometry/fixtures.py": "153c3dbf80ff2bbec64e7c478a46b5b4a0fdde13cf7ef487d378f0a8d2af4b4c",
+    "experiments/P02/topology/requirements-oracle.lock": "0a1e340c57fb2836ca086f1f15c0ce3fe74bea87d610dd1767b7b98fdcb776c8",
+    "apps/web/package.json": "d09da15c28ca7db0595171c53adfd1128f15e43cbdaf1bc681d70b09ae4bd6d2",
+    "tests/e2e/areas.config.ts": "ed0f62dedfec82d4834d7545f095c2805f038619a6d5793fe932857a6727b1ce",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/Account.tsx.snapshot": "b609beec925cb18447020734c8c554a8fcc8b4a29e06d6ecc475b93024b7bb71",
+    "apps/web/src/api.ts": "cbab066e0ece2179db046c264756e165b83d797930baee4f9c51dc439983f495",
+    "apps/web/src/vite-env.d.ts": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7",
+    "apps/web/src/style.css": "dbebd905bae953cba339e474db9e4791e74280ed6cdde3230b75757bc354ecb0",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/api-schema.d.ts.snapshot": "8a84f301970389c99deb40b36635ccbb50395cd7abac389de45184cc53a15136",
+    "apps/web/src/areas/vertices.ts": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2",
+    "apps/web/src/areas/studio.css": "9cf53a332bf63453a9f759314e872c95ba9b45d6ff9f3008d1503e312f6c466e",
+    "apps/web/src/areas/composition.ts": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1",
+    "apps/web/src/areas/resources.ts": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9",
+    "apps/web/src/areas/document.ts": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/areas/model.ts.snapshot": "840107dbd8d5e2a837ab95a34fe7448da5f556d139db7a603163d8f93bdd1e44",
+    "apps/web/src/areas/response.ts": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9",
+    "apps/web/src/areas/preview.ts": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/saved-route.ts.snapshot": "67a16533b9f0be9380e3e6c753f2a5c4c80c372a3e0d9b1fe2da9aff3272138f",
+    "apps/web/src/map/location.ts": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/postal.ts.snapshot": "95aea04161cc4c4263608667b7fb3692d270e3cdea580c27dab0874b05c9894b",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/SaveSelection.tsx.snapshot": "41e2d5c4db940d2b8d2d5aa07fe2116b324f74b316f6d3edce7966a0ccd59b24",
+    "apps/web/src/map/workspace.css": "8b9a585be161cdb855163dd18dc74e4693ae82aba19a5899f815d8f4deedcd57",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot": "0d33e54f7bee01d6bf7db27e6c636441d5a771333266056bb4ffdc2864d2657c",
+    "apps/web/src/roads/roads.css": "d659e500768d589de4a22d2844fd90f33fa47f263d7a2f1a780fb284a91940d8",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/Inspector.tsx.snapshot": "5b46d434ae73e5290e82aa3f3ff0735b3243ec72cba7287c9a10a01289feee0b",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot": "124218dcc04e631445b79b6a3e3f70aff0776f54f7a4817a3adf78a630563c1c",
+    "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/client.ts.snapshot": "b3ecefa3e2e76239a4b41cef58266401160cb8304ddf43a40019581a61c0c1fe",
+    "scripts/areaeditor/matrices.py": "2d0263f579e4b483474edbf94f8b0189fb6c70fdcdde61374a0e473e21eab475",
+    "scripts/areaeditor/cancellation_probe.py": "70d174459bb8e0ddda00e5ede26bfcaae01f7a9c4d89a1ba3cde3ad48a606aa8",
+    "scripts/areaeditor/finalize.py": "3c908e4567473154339cf3e7017364d2d7b1091f0c83a2f241d66d6db9b06ab9",
+    "scripts/areaeditor/regressions.py": "c131b42620b24a1f93024ce022ac96fda5aafb48e0fb92d162f522fb59cf372b",
+    "scripts/areaeditor/runtime_audit.py": "6c492702677696f9d911c380d63c0f66e84015e4614f05e6c7e01bd0b3ef6ff0",
+    "scripts/areaeditor/record.py": "0bc4df2c7bf54bc8ac3f4bc752a5dcc44eea9f25f4732d33a89bea89786647d6",
+    "scripts/areaeditor/check-schema.mjs": "f90544303a461bcace098bf7f85dd51279e25593aa5298eb6d1008962dbd77df",
+    "tests/e2e/areas/drawing.ts": "4e5ac89b6642dbad5669a557932549ef8ffdb179fcc44e91090cc561718dd634",
+    "tests/areas/processes_test.py": "533583b685f5bd1048808ba07a211f25bd15f97bfa2ab6cc0239ed38fc8916f8",
+    "tests/areas/document.test.mjs": "4fe5159bf037c4def5584f95ad64e08714dbac4ebf2db62f2e8ca1e93a61be9d",
+    "contracts/openapi/area-editor-candidate-v1.json": "a8669a949fa87bf4db65c38dd48eb65ce9bd26b94f90d5421638f83c9b33fd62",
+    "contracts/schemas/area-draft.schema.json": "3438d4376a1ead066c39e4b4fe7227674e7687d1d66319bdbd5cbcf352f63271",
+    "evidence/P15/scenarios/XC-T028/inputs/docs/development/AREA-EDITOR.md.snapshot": "174f5846d9126e610f39b910bf3717ac27c93ebe23c30add77f908cb68e799a8",
+    "evidence/P15/scenarios/XC-T028/inputs/scripts/dev/owned_process.py.snapshot": "53470a56785d786670c7f7919f1cf1acb9b6461ca9219c67b049e60064beb019",
+    "scripts/mapassets/build.py": "d43fe1cd3e204445ffb76acb2caae8d3a06c8be10162a7d5f1a90345e83abb01",
+    "scripts/publicmaps/pack.py": "44c4e555e4fa6f41be6409cd1a457ba1a9ea1bb630b7bec95906b49eabd9516a",
+    "internal/mapassets/assets.go": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8",
+    "internal/mapassets/assets_test.go": "c87e02ea8350bb672bbd0f88fcbcf6f75094c9a65fac74603382b9154d73bbd5",
+    "cmd/maps-assets/main.go": "62b2d7ef2282bf81d0ee2037f313194c0053777c87a9acb28831e3df12de7b22",
+    "tests/e2e/assets-app/index.html": "bb3dbe0edf46f0d1500848e0ea298b08f3ec23494d8d1b6b4557e5d13370f706",
+    "tests/e2e/assets-app/main.ts": "47522676157687c2793377610acd60bf50de2aa380c622c204d9bc8764f25aa1",
+    "tests/e2e/assets-app/style.css": "d8fa87f03ce67a7f46f0252a88a5f73bb2ad3220fe971fc6b0c8bc823f5f5edd",
+    "tests/e2e/assets/assets.spec.ts": "90fd598a2afaae79b91d39ff0af601e3870a17c531009a1a3071f2574a597793",
+    "tests/e2e/assets.config.ts": "8e939d6adead3da4b2a6ebf456c5ba13f2ceb9569c1152ed90ccc29c50112858",
+    "tests/e2e/assets-vite.config.ts": "7b7533d909b97070f0644210c737a5df99c015642f1ee56b744aa14af0dee20f",
+    "tests/e2e/serve-assets.mjs": "b7151b5a0ee13788e287e756a60f14eafcbe740c51dd75396cd1343a6afa7fb0",
+    "tests/e2e/playwright.config.ts": "d087d73f3c98b43f0d233ec889a01d4971cd4e2e6c98bb30ede8d60e794509ed",
+    "pipelines/basemap/schema.v1.json": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76",
+    "experiments/P02/cartographic/fonts/NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "experiments/P02/cartographic/fonts/font-lock.json": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30",
+    "experiments/P02/cartographic/fonts/OFL.txt": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+    "experiments/P02/cartographic/fonts/NotoSansKannada-Regular.ttf": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea",
+    "experiments/P02/cartographic/fonts/NotoSansDevanagari-Regular.ttf": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d",
+    "apps/web/node_modules/maplibre-gl/dist/maplibre-gl.mjs": "41198b23679a7d8892183408bbef2eabdc74745beb90261f6be0f660b7aeb2fd",
+    "apps/web/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa",
+    "apps/web/node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "apps/web/vite.config.ts": "20708bca2c7c87b22752008e625d4d47704448387fa7c7a171520b6b92178eec",
+    "apps/web/tsconfig.json": "613ce56288c72d36d006bdb6f2b805bb0e8519cc0b77e3b876c005dfea78a89d",
+    "tests/e2e/mapexperience.config.ts": "9a55238e7303571186998375b5bed7e4d5684bc981e7598d6d525e57b2875197",
+    "evidence/P15/scenarios/XC-T028/inputs/tests/map/workflows.test.mjs.snapshot": "fb5870703416ac4c711e9fcd09de2ded7b46a906deaab25babcc1e6423bfc999",
+    "tests/map/location.test.mjs": "32fde06f01e3eb25fbacbe760af83204df58c411dfab8d362fb7f44050f89c00",
+    "evidence/P15/scenarios/XC-T028/inputs/tests/map/postal.test.mjs.snapshot": "7590f8de8b768607e57f230df9555c43189042818d9ee18ab6717e53195e3d8f",
+    "cmd/maps-public/main.go": "a8b04682f72bce5055ed769020ff5be5610b0917745d8281058c115d612aba07",
+    "internal/publicmaps/native_integration_test.go": "319fefd85bd18473289434b6eaca89707bc17729827c007cf26768361066c6b5",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/publicmaps/hosting.go.snapshot": "02d39f6275dc384703a06589110dd3e821bf6ef6a8454eb3802ae73955296659",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/publicmaps/hosting_test.go.snapshot": "1e20246233646ab2181b1c4350edc12045437f6b2ffa908d52492cafd24942e7",
+    "evidence/P15/scenarios/XC-T028/inputs/cmd/maps-edge/main.go.snapshot": "46b7475f78733ae30b57f4c67dc076b7486684e83f86ed30abfc1c809aaa8ccd",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/edge/handler.go.snapshot": "c1851761ad6072e7dc9194b0ba2deb640f309e45eca63da632a098d55011cf9c",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/edge/resources_test.go.snapshot": "9a3219e65e4e2a6463a982a56d9ac8c9ea6781972dfcb656b25eb65289f30102",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/identity/bff.go.snapshot": "f6139b603990c42188b63024126a7dfa3a361b0e23ab77fd1a2ff4ac026da255",
+    "internal/identity/bff_test.go": "d100b99170f13c6e235051c9665502f94e81502ed2cfa5e7334afb9e276dfbc2",
+    "internal/identity/config.go": "2fbfdbae0f678e051d27e49878c83aba07dead92c9b45e70083d990d75f0f31f",
+    "internal/identity/configured.go": "9ddc9e7b490425b6aa2e7ac49657a8c11c85440af39e15df1096d116d2577640",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/identity/controls_integration_test.go.snapshot": "765d6b46ec00a3d83cca616efd21a546e2b808a28465cd28f2f8a35afc0200f0",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/identity/delivery_integration_test.go.snapshot": "488e2cc4c1cbf28f954626231b0eefd1ca4d5749774668d27c110fc213682e4f",
+    "internal/identity/mutation.go": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692",
+    "internal/identity/native_integration_test.go": "e90022e145298e4dd8bc53c5241ef9a8c33320e8ef0d5d78d2509142c770e4e3",
+    "internal/identity/permissions_integration_test.go": "aac075821ceabb74ee2a78570ea8038729d6fe4582786859e9fdb0d1cf34961d",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/identity/principal.go.snapshot": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c",
+    "internal/identity/session_integration_test.go": "7dbfb6fd1ec15f1cade6a6ef35d9297ec76286db32c57e6552e39fd227aacd24",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/analysis.go.snapshot": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/controls.go.snapshot": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/controls_test.go.snapshot": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836",
+    "internal/platform/httpapi/coordinate.go": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/http.go.snapshot": "1ee3ac187c405bc5620c117ae77d3156b1af76ce2e4730dd79faaf9fd75e3799",
+    "internal/platform/httpapi/http_integration_test.go": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb",
+    "internal/platform/httpapi/query.go": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/road.go.snapshot": "e73c41c9298adea7a983b9285ec276792b43d39f4a3772dde908837dcd20a1a0",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/telemetry.go.snapshot": "e4f7cbbf061c194b6a582be2692a2032d3a10b5f2ae9e09d6f542d20b91d1668",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/config.go.snapshot": "28366186318b75eecbd9a51e0b3b5aca19d700e6b5df74609343aa80efd84ee6",
+    "internal/platform/readiness/dependencies.go": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/dependencies_test.go.snapshot": "7afb7541f271f57b268af17518bd1d65e5733d5594bb03e1dcca95212d4f22c6",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/monitor.go.snapshot": "88e65072e7687f6d41091129992a99424013fa82002b435b0ba7cfe7c6a06526",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/monitor_test.go.snapshot": "f93cd33784aeb6cf4cb834b03fa426695fa4d381fdadc14e605f40febbe1aeaf",
+    "internal/platform/readiness/native_integration_test.go": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29",
+    "evidence/P15/scenarios/XC-T028/inputs/internal/platform/server/server.go.snapshot": "a66c811eac9d68af21780d0389ecfda404b6aacdcb8302ce4d0d9b30efd2a07e",
+    "scripts/testing/go_closure.py": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265",
+    "tests/e2e/node_modules/@playwright/test/package.json": "6b1c8bb530059f2555530e8dcc1b3803565237e17598683b3766c0fa313b3fd6",
+    "apps/web/node_modules/maplibre-gl/package.json": "aa2c307c0a3efd8da11ebace266ca2e39c433f9d19efa1b67b3ede9f7904e559",
+    "tests/fixtures/extensions/unvalidated-feed.json": "9220ad2575a65bf189d9a6bf6b55bd740034bd4c181fd5c17a0c5e0aa992ec9a",
+    "evidence/P06/archive-runs/20261027T075945.870167Z/build-a/report.json": "241eba3d0af3e03999782db107fe1c19f6eb4f0a503f8ef79cfa87703e437336",
+    "evidence/P06/archive-runs/20261027T075945.870167Z/build-a/archive/basemap.mbtiles": "025668308d4aedc22de08838c10a276f92fa3d510b276b3517d7e54a591b4ae2",
+    "evidence/acceptance/bytes/1e25fc9f15dcaf95-594179a83d840e7a.snapshot": "1e25fc9f15dcaf956ad9bea1f697fe2e62978eb65ce222d8edb1f992e282a746",
+    "evidence/acceptance/bytes/a743b8d574dffa16-9284c45647c5d924.snapshot": "a743b8d574dffa1649a185a848dac849aa7887bebedbc6df3b2d68fde5af9a37",
+    "evidence/acceptance/bytes/2995d9a6ffe38d78-9481ed643bc6e3ae.snapshot": "2995d9a6ffe38d787f4831b27c85f6b8c96152db99254401937a08e1f83887ec",
+    "evidence/acceptance/bytes/0d738a9cf8f5c99a-182e46afcc37c021.snapshot": "0d738a9cf8f5c99aed240d83e40cd1edd8f281e162998f01d03a5d559f47502a",
+    "evidence/acceptance/bytes/2186e8a82f585631-c88b9cf614304ba8.snapshot": "2186e8a82f5856310186511edafca38b16f541e4dc6d1940d5c2872eac8428f1",
+    "evidence/acceptance/bytes/448d0be1de9b3b71-3b58742454bac978.snapshot": "448d0be1de9b3b719ac1c6dff8841d59081bcdf23acebcd5cc6ff8f6544ced58",
+    "evidence/acceptance/bytes/0e206fb5bcaf980c-6d9cea853f6a7fba.snapshot": "0e206fb5bcaf980c8480e966279ea4645e30723a1da5591a8c8a5dd59de7b01c",
+    "evidence/acceptance/bytes/4664c5bf5a141359-ba2aad8e592cb33d.snapshot": "4664c5bf5a1413598aaf9af6684f361b20aa55d4bb54ef0efc41bd8682a1d179",
+    "evidence/acceptance/bytes/7815b8058ac9e93a-9238d8b71b630c5c.snapshot": "7815b8058ac9e93a492604b24ecfbf19cb24dc50a5b7eea1ace431dfc575f6dd",
+    "evidence/acceptance/bytes/70df95c9bdba4340-7d64cb05f8674ddf.snapshot": "70df95c9bdba43408183ce0fa980a36cbfbff63bedef7de05e268d36db830ca4",
+    "evidence/acceptance/bytes/1ab3111ee2cdbf03-0a4861c0614fb40a.snapshot": "1ab3111ee2cdbf03fe8fcdbf428399fbe35ea4df42a87a1a148bafeee0a9acac",
+    "evidence/acceptance/bytes/230b842714201ecd-00092d87ad2536bc.snapshot": "230b842714201ecd038ad43b8e894788c279f89ab6fe2c403cfe661b832023c1",
+    "evidence/acceptance/bytes/899ffbb104b43bc6-f562d92f99906abe.snapshot": "899ffbb104b43bc69019dd613a79706c7ea005f5edf686d496533e8fafd86199",
+    "evidence/acceptance/bytes/0b4c0fbd8a5f6dc1-af4d4d3f9929c622.snapshot": "0b4c0fbd8a5f6dc1dc980154849fb28bf27684a7c44e6753224481718bc3bae9",
+    "evidence/acceptance/bytes/d0e296578d00fee4-1d753918b8b57e55.snapshot": "d0e296578d00fee4c88efb7109e1a38b099a7323cdcb694ba0bc21e5b14a2f7c",
+    "evidence/acceptance/bytes/527e0a181236c65a-9cf70ae840dc8e2f.snapshot": "527e0a181236c65a35b6b903cb2eaa4d7949bb508c8939f44a55211d9d03d02c",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/Session.tsx.snapshot": "641d56c736544c6348cb0ed2107e03ab56f775dc1c5980cffe637b2dd9e30adf",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/CanonicalFeature.tsx.snapshot": "11aef970426dec36cbe6d739893baf2012972f9e72b9ea8b111783acbd999cec",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/model.ts.snapshot": "3cd3d5adcc1bddbda6c3564d825228f94ece38f85bd9cb7bb6d6d34a67a65fd0",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/discovery.ts.snapshot": "0b37245e9dc9b1e2dc3ef390725fe9ed74fd12b22fe3a3d29667caedb3b830d5",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/tests/e2e/mapexperience/workspace.spec.ts.snapshot": "79ef4755ff8d79b2100dbaee21f0fd9e56ebe8a7a9f8ceffa0ffe6d4cf7de28d",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/tests/map/discovery.test.mjs.snapshot": "7b42f6827b927d08fde2b1e7b8b4464222341d5955b90bd6954aa8db46e38926",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/tests/map/model.test.mjs.snapshot": "63c63017cc4365bd5f30029076bde30cb7cacef9e768f6982fa6d39a2d0d7a78",
+    "evidence/P13/country-workspace/20261028T160000.460869Z/sources/apps/web/src/map/ReleaseWorkspace.tsx.snapshot": "80981279ad4a642ea423abeb5ecaba724bb6e429eb9fc946c9dcefdf2b2aa5d0",
+    "evidence/P13/country-workspace/20261028T160000.460869Z/sources/apps/web/src/map/view-state.ts.snapshot": "8e12f0b7e1062dc62f045f83b2d3815c88b02e6e3141762267db216ae992137b",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/apps/web/src/map/RoutePanel.tsx.snapshot": "b0fdeaacb723778a197f03f2f6cb6cd8ede24c63d2ca572c3b38d4f9f8725950",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/apps/web/src/map/directions.ts.snapshot": "98298a14bc03a5a6c56383c5f40a7ce4ff94be6f816e8664991895437bbf56dd",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/tests/map/directions.test.mjs.snapshot": "baceeeaa7d5f0275c908a521cddfb29381227f432b00a3caa19ce9c9e2f04c42",
+    "evidence/P04/national-search/20261029T050741.556393Z/sources/apps/web/src/map/SearchPanel.tsx.snapshot": "7d31d39d1b4b8ec96bccdacbc8b20a3faa24fcc33d27e02b3dcbfb1e77fa5cb4",
+    "evidence/P13/regional-history/20261029T121151.665342Z/sources/apps/web/src/map/PostalExplorer.tsx.2713d22f2b5a.snapshot": "2713d22f2b5add9c9bbf20423d60cc026ba6b3a577a53899b2c8b52cbc29461b",
+    "evidence/P13/rolling-applications/20261030T031737.016596Z/before/sources/internal/platform/database/database.go.snapshot": "c90be981a5ac885cb8b3e2c0b578c1497a4027b6d2c4e826dd031e42f680a7a1",
+    "evidence/P13/rolling-applications/20261030T031737.016596Z/before/sources/apps/web/src/map/release.ts.snapshot": "c63dec6522a78659cd02bc8e59388514024b48565a5d2c59ec9f31948e76839e",
+    "evidence/P13/rolling-applications/20261030T031737.016596Z/before/sources/tests/map/release.test.mjs.snapshot": "590b001ccc4ff4ce48c898fa5272bf21e74fbd145c2dc34dcee7acc514075e6d",
+    "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/before/sources/apps/web/src/main.tsx.snapshot": "d7928f71f98589cdc6423429ad6f41be69238d4ca21e715758c0a2a73263cb1a",
+    "evidence/P14/accounting-typecheck/20261101T045122.139774Z/history-baseline/sources/tests/e2e/areas/resources.ts.snapshot": "26248cbccd7539b5557965425e8a46d0666b54fe81dde350412860191c5ba0b8",
+    "evidence/P14/accounting-typecheck/20261101T045122.139774Z/history-baseline/sources/tests/e2e/areas/studio.spec.ts.snapshot": "58f129e402243e5d8c8f99e10522d65c031667c4fab30164ac7e4f93b1c7e398",
+    "evidence/P14/accounting-typecheck/20261101T045122.139774Z/history-baseline/sources/tests/e2e/package-lock.json.snapshot": "b70a9cf337422c7fdcb13984fd76d6a8b80b84a791c78be751fc1e0647448e55",
+    "evidence/P14/accounting-typecheck/20261101T045122.139774Z/history-baseline/sources/tests/e2e/package.json.snapshot": "37cc0524230b9dd58e71b10dc288761b5d0a521a88f477f9d8a5a92ee4e29077",
+    "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/sources/internal/areas/revisions_native_integration_test.go.snapshot": "9750114b7a91a0e52e6ac8b8febe2c143f9d455939b200f4fbb17dd66c25e0a0",
+    "evidence/acceptance/non-java-cache-session/20261101T084429.018310Z/sources/scripts/dev/maplibre-assets.mjs.snapshot": "6d3d5734fa01bc2944aa53aa132c27ecbf59780cc96839436d7284ed4d6e2db2",
+    "evidence/acceptance/non-java-browser/20261101T094107.391428Z/before/sources/apps/web/src/map-assets/load.ts.snapshot": "f640c380bd227f3b9389391b3428ad9ec1959c1455d53f18bce0e71deed11782",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/sdk-before/scripts/areaeditor/probe.py": "6439a52e760e53e36ddc0a88f33b0cd7e8132563f7a0668c09ebe1f517b9ff11",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/go.mod": "d1e5d44874fd076743986608168d12f96bc23834c6a1ac1996bcc2169084ee44",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/go.sum": "696aa8c9d5f6459af318f34e339b865cc01e4d39d8cf26298b7a3e5ee0f55a0e",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/config/technology/P02-candidates.json": "ee4bda3a5591391fee218cb54442ab639f5fd45e1cd360a9bf15a31a2566f857",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/apps/web/package-lock.json": "db10d3c0e0f8792d8c6b9319893e0bb1e136d6a37ea419f6f6ea03435c877843"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261027T222221.686233Z/native-editor-review.json",
+      "sha256": "e18891e7a4b743b5a65587818f7b1df12ddc7adf73e80ddccac48422f5660364"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/report.json",
+      "sha256": "173335beca4fb140b5ea6490ee3668eea7521d50376dd0bd535f8cd21ac67b13"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/database-versions.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-http.json",
+      "sha256": "dfe1962de5d1f289340958c8b98dcba39593c6bfda2433ed4a680f1063fb216d"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-response-schema.stdout",
+      "sha256": "50e8b4e9afaa122bf74b7bdd1cb98be9f4da5ed5e62758fd149c54a58ac8f731"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-model.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/local-docker.stdout",
+      "sha256": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/owned-process-tests.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/native-integration.stderr",
+      "sha256": "9893ed1b5fe41f8753d3140ff74011a27a23075430764c2d1e660c2d4514b16e"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-browser.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/volume-owner.stdout",
+      "sha256": "f86c5bde46e867cb802436211d946e226b1fd2dc1d2cffcba4e78cc857da8ec6"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/cleanup-owned-stack.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/build-integration.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/cleanup-owned-client.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/cleanup-owned-stack.stderr",
+      "sha256": "979164fd2a417cb339d006c930c89f7f33cc00c75587170dc60f9f7d3943c424"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/volume-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-browser.stdout",
+      "sha256": "af9f6e9f2cb11c00816571409971f53c99b4823a2235f90da161e3e2b7d0d7a2"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/cleanup-owned-client.stdout",
+      "sha256": "a34fd3234ab6b475b8dc0e6f813c037d58718386c130cbd1428f3213d83edc31"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/build-integration.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/owned-process-tests.stderr",
+      "sha256": "241a508d4fdda69901f052db6235f14c57e4297f0acc5276b8f0159b001e9387"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/native-integration.stdout",
+      "sha256": "1967f3d288ae793d6078b8a31cca7166a88c78813524faf2973896eb504f3f3e"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-model.stdout",
+      "sha256": "b0ba30ca223c493483b587d35d6e8df4bdeff247da53c2ac9ba51ba0c3931264"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/local-docker.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/editor-response-schema.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/database-versions.stdout",
+      "sha256": "21a1d97d8afe3cf8209b91dd5b74d89ad39473952e4d4d6091eb9219e324c7fe"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/native.live.stdout",
+      "sha256": "1967f3d288ae793d6078b8a31cca7166a88c78813524faf2973896eb504f3f3e"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/database-logs.stdout",
+      "sha256": "70e92f8a2849ae8748c95e7e03ece75a49fffc33bd863ad2b3d9033aa2e1a28a"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/client-owner.stdout",
+      "sha256": "f86c5bde46e867cb802436211d946e226b1fd2dc1d2cffcba4e78cc857da8ec6"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/build-cli.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/compose.json",
+      "sha256": "fa7b8eee49502f248a0929af1e4c95bd71e173d06d23b13e95dcac6640b4e092"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/start-database.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/client-bounds-and-exit.stdout",
+      "sha256": "abfa9db182f503965793d3254766a1e345f62f93fdb0f1e15781ad9225aa9120"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/unit-contracts.stdout",
+      "sha256": "eed5165dc2dfd4a2876e15f52e4cbb354a3fbd0fb2bc49efa9a79d732fc4a540"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/client-bounds-and-exit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/unit-contracts.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/build-cli.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/database-logs.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/client-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/start-database.stderr",
+      "sha256": "a8daacd6ad7991561100150f209b9c5337720459f106cd7e3c3672ef63342fe3"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222611.359768Z/native.live.stderr",
+      "sha256": "9893ed1b5fe41f8753d3140ff74011a27a23075430764c2d1e660c2d4514b16e"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/report.json",
+      "sha256": "1e45566c88c3cd66f2ec5e00251278fd756ae0634ed673febb5cc560ea2b52a3"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/database-versions.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-http.json",
+      "sha256": "4ebfe0cda22cc14434cc1e0c3d1e5afa7f9aec98e00c988d465e6374e8737d3f"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-response-schema.stdout",
+      "sha256": "50e8b4e9afaa122bf74b7bdd1cb98be9f4da5ed5e62758fd149c54a58ac8f731"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-model.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/local-docker.stdout",
+      "sha256": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/owned-process-tests.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/native-integration.stderr",
+      "sha256": "ac592c176e726b4b72700ce8f6aaac504bfee19a87bbef42b7aee6fcc51ba36a"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-browser.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/volume-owner.stdout",
+      "sha256": "43c58486b921e881a63bc1875bf97f702a1bc322d1aa0d3e729bb965b1871042"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/cleanup-owned-stack.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/build-integration.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/cleanup-owned-client.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/cleanup-owned-stack.stderr",
+      "sha256": "62aea4d4480922673a64ed65fe3110ac376bc76dd799341cda9a1906d937d7ce"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/volume-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-browser.stdout",
+      "sha256": "85fbd7fa4c38111250a86329fd95107a7549e21868730b2d930e07014aabd83c"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/cleanup-owned-client.stdout",
+      "sha256": "52d693bc3a76ac2d89042548507951e8d2d8a1d8bef415c8bdf8fb7ada98a3ad"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/build-integration.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/owned-process-tests.stderr",
+      "sha256": "02142ab4509a6df6134daa70180bade48b93eb9e1fe44a7feeae35e4c4ab768b"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/native-integration.stdout",
+      "sha256": "6b9607c032de41efd30c5f2b7d65d10172e7628e96ca11ab17d3537178ef750a"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-model.stdout",
+      "sha256": "b3de18568406c35116dee1337198aad8cf4e3518e706a3b1dcf651891a0a8665"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/local-docker.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/editor-response-schema.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/database-versions.stdout",
+      "sha256": "21a1d97d8afe3cf8209b91dd5b74d89ad39473952e4d4d6091eb9219e324c7fe"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/native.live.stdout",
+      "sha256": "6b9607c032de41efd30c5f2b7d65d10172e7628e96ca11ab17d3537178ef750a"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/database-logs.stdout",
+      "sha256": "7b05ea97f3baeaebbb185631e68114fa6ea3499b34be07ad046a3f89692c34ec"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/client-owner.stdout",
+      "sha256": "43c58486b921e881a63bc1875bf97f702a1bc322d1aa0d3e729bb965b1871042"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/build-cli.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/compose.json",
+      "sha256": "73be9f32fb8473822e46e59e9016241b920f90cc1c90e3a4147a101a1f081f29"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/start-database.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/client-bounds-and-exit.stdout",
+      "sha256": "f34964834e7eea0eb36b8cb598ef7b6433e9f44462a688fd7326d797b2d56a36"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/unit-contracts.stdout",
+      "sha256": "ab3f0bfd0a1578d31d5dace32b34e52e5ae21f25cc63e248553cdd59afc58ee9"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/client-bounds-and-exit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/unit-contracts.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/build-cli.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/database-logs.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/client-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/start-database.stderr",
+      "sha256": "0de2382e5388a6a0d6dbac40ccbd610c3c5a14b5863860b9d7b5dc9c5a6bbacc"
+    },
+    {
+      "path": "evidence/P08/editor-runs/20261027T222800.305760Z/native.live.stderr",
+      "sha256": "ac592c176e726b4b72700ce8f6aaac504bfee19a87bbef42b7aee6fcc51ba36a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/report.json",
+      "sha256": "aa36a40cfba0f767f75be62ef73ff56a46ea3c99e4ec309bb69ede8d3615f507"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-styles-dark.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-filter-denied-43.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-schema.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSansDevanagari-Regular.ttf.bin",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/martin-logs.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/validate-streets.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/validate-dark.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/resources-before.stdout",
+      "sha256": "0866b7bc42e587f9bbcc579c59f3934ef3164b9c63685ab26cca9081914b42ca"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-public.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-3072-3327.pbf.bin",
+      "sha256": "123260c90b626caf471fdc91ca5e81cee53420bcc587757fad0386770e854674"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-ATTRIBUTION.txt-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/local-docker.stdout",
+      "sha256": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-assets.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/browser.stdout",
+      "sha256": "1ab390b213e570c75e0487f915f90542409d857d2d4eeb6ca28bdee8f432cfba"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/client-typecheck.stdout",
+      "sha256": "ee0d5c1c5c89acbead5c5faf6bc07c966ae36d8e83e128a888e73d3f73c02d49"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-filter-denied-45.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/local-certificate.stderr",
+      "sha256": "30563220370e4383874ffcc2f2c493c763c2ad090e00f4013b2e217d6c44526a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-capabilities.bin",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-filter-denied-44.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/client-build.stderr",
+      "sha256": "00842fc4eb1be03bd8b1bbc7ab27133d173d4629d79da235e0b5203f4cba0fc8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-filter-denied-46.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/ingress.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi.json.bin",
+      "sha256": "4762006190a804e7467a26eac89e8cbaa632642e473acb2587caa4356c7ca8f9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-0-255.pbf.bin",
+      "sha256": "3960f543032955037c662c196f2ba690837c98fda179905b87f69c8cb41bfe2a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/assets.log",
+      "sha256": "8599c9a258f3e7b5fee833a73bb065a72b59a2ddb58dfda6cd94f9aa889567b8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-capabilities.json.bin",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi@2x.png-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-transit.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/client-build.stdout",
+      "sha256": "f565f4e8c79bc1e78c122f95fcd017d1fa642c550739c4b188106878b33c0c1c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-2304-2559.pbf.bin",
+      "sha256": "4a1e6b72b5a61c07a7e28ceb960767df0385c5fcb87ca41c25a6874d09f07e94"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-0-255.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/write-denied.bin",
+      "sha256": "c40aa69f0b306cea296dd1193c334bc0781587ed51aab579c0433698ba9e0c4b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/local-certificate.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-3072-3327.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-ATTRIBUTION.txt.bin",
+      "sha256": "ceef6a760744ea9aa599484e6e318cb81d56a930ab37b9788f15bf223b44c32b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/client-typecheck.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-capabilities.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/resources-before.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/validate-dark.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-public.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-satellite.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-styles-dark.json.bin",
+      "sha256": "100a861cebc138e89a7567e61acd328ffb8ff635ed17295d8693b0341df3573b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/denied-35.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/browser.stderr",
+      "sha256": "503abc81f35aa2838f07558ba9485d315d4e49548422038b431d4641889c7009"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-release-after.bin",
+      "sha256": "5818925efebcd0a028da76b552040f775b4e169957a64474e98d086335e8af12"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-assets.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/local-docker.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-OFL.txt.bin",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/denied-36.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-schema.json.bin",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/validate-streets.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/denied-37.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSansKannada-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/martin-logs.stdout",
+      "sha256": "cc0baea2eacf81269ce73adb055797da1df0f73129c987fdf7ecf94e2e8850f7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi@2x.json.bin",
+      "sha256": "ade4f8894a305119387e153a4af32b819a63670daa947c5648f5cbb3884d67ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/resources-after.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-model.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi.png.bin",
+      "sha256": "21982e04dd137ecf77b3152f21fff5fb2885e137a3fe92412440722c69c8173c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSansDevanagari-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/playwright.json",
+      "sha256": "88497bddcca420ea54b4f306b890114c8394284a1441f7f43994139c71865eb7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unit-race.stdout",
+      "sha256": "577f9b64afe7bd251c408ed67fcdff032e6c8e6584de92aa294c10b45394b560"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/denied-39.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/denied-38.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/start-martin.stdout",
+      "sha256": "a00c5a588d11ca8fc8b2cae2303d5bfce1a15989c77c812f7ebc488fdd52fe69"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-glyphs-2304-2559.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/release.bin",
+      "sha256": "5818925efebcd0a028da76b552040f775b4e169957a64474e98d086335e8af12"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/fixture-certificate.crt",
+      "sha256": "eb53f60d6eb581c3e9ce0d5ce95ee67cffeab68075bc334d20bec3ff54986518"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/preflight.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-unvalidated-feed-json.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/cleanup-owned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-edge.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public.log",
+      "sha256": "3bdea98289c9fdb79702d688e5b9511c1830a84750dcd3d74481feb9b849bfd3"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSansKannada-Regular.ttf.bin",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi.png-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-styles-streets.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi@2x.png.bin",
+      "sha256": "a9dd2243499aa2517ee776831a1e82b45325fbdc8dae2c8e313c0ca6e130fd26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/owner.stdout",
+      "sha256": "8b2e9a64d2b516876ecdf1b8c38e36a0e3364515dade91bb36c3af5e09c31abe"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unadmitted-traffic.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSans-Regular.ttf.bin",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-styles-streets.json.bin",
+      "sha256": "9a6c78d606f056080afe06e0c82d1a1613033f2632911fef59217269ea411dd2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi@2x.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-NotoSans-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-OFL.txt-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/cleanup-owned.stdout",
+      "sha256": "bf3b854bfd0d6c4d7430cd4261119b0f83ac868a0631ae58df5d3a749eb89319"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/build-maps-edge.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-font-lock.json.bin",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-sprites-poi.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/junit.xml",
+      "sha256": "ae151d8095d428b3cb9bedb227c5754a120d7dad23102a4df04b0032471502a6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/asset-fonts-font-lock.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/credentials-denied.bin",
+      "sha256": "c029d1c560ecb35bbb632f9f7102907b41a289e258055d477f92e21884f9ab79"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/start-martin.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/edge.log",
+      "sha256": "905f61310df98421bb8a60e9ac896b337debc65d90f8152d2f4adc3e1fe0d78c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/public-model.stdout",
+      "sha256": "f0039f1fe654a19b98a2fc93b06c266c9bdc2903d8b875d70ed8253359f907ef"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/resources-after.stdout",
+      "sha256": "0866b7bc42e587f9bbcc579c59f3934ef3164b9c63685ab26cca9081914b42ca"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/unit-race.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/workspace-release.json",
+      "sha256": "17068adba584fb765b224328f6e52d2b9201174bba56d3f0a17699bb93e423e0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/.last-run.json",
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/capabilities.json",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/ATTRIBUTION.txt",
+      "sha256": "ceef6a760744ea9aa599484e6e318cb81d56a930ab37b9788f15bf223b44c32b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/manifest.json",
+      "sha256": "fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/schema.json",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/html/index.html",
+      "sha256": "44675bdf3ccfd0022c8c11c6d5a8c1f620dfed0a0b8aa7992b8e391e80bd6286"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/go.mod.snapshot",
+      "sha256": "d1e5d44874fd076743986608168d12f96bc23834c6a1ac1996bcc2169084ee44"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/go.sum.snapshot",
+      "sha256": "696aa8c9d5f6459af318f34e339b865cc01e4d39d8cf26298b7a3e5ee0f55a0e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/tsconfig.json.snapshot",
+      "sha256": "613ce56288c72d36d006bdb6f2b805bb0e8519cc0b77e3b876c005dfea78a89d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/vite.config.ts.snapshot",
+      "sha256": "20708bca2c7c87b22752008e625d4d47704448387fa7c7a171520b6b92178eec"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/package-lock.json.snapshot",
+      "sha256": "db10d3c0e0f8792d8c6b9319893e0bb1e136d6a37ea419f6f6ea03435c877843"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/package.json.snapshot",
+      "sha256": "d09da15c28ca7db0595171c53adfd1128f15e43cbdaf1bc681d70b09ae4bd6d2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/api.ts.snapshot",
+      "sha256": "cbab066e0ece2179db046c264756e165b83d797930baee4f9c51dc439983f495"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/Session.tsx.snapshot",
+      "sha256": "641d56c736544c6348cb0ed2107e03ab56f775dc1c5980cffe637b2dd9e30adf"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/main.tsx.snapshot",
+      "sha256": "d7928f71f98589cdc6423429ad6f41be69238d4ca21e715758c0a2a73263cb1a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/Account.tsx.snapshot",
+      "sha256": "b609beec925cb18447020734c8c554a8fcc8b4a29e06d6ecc475b93024b7bb71"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/api-schema.d.ts.snapshot",
+      "sha256": "8a84f301970389c99deb40b36635ccbb50395cd7abac389de45184cc53a15136"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/vite-env.d.ts.snapshot",
+      "sha256": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/style.css.snapshot",
+      "sha256": "dbebd905bae953cba339e474db9e4791e74280ed6cdde3230b75757bc354ecb0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/saved.ts.snapshot",
+      "sha256": "2186e8a82f5856310186511edafca38b16f541e4dc6d1940d5c2872eac8428f1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/studio.css.snapshot",
+      "sha256": "9cf53a332bf63453a9f759314e872c95ba9b45d6ff9f3008d1503e312f6c466e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/model.ts.snapshot",
+      "sha256": "840107dbd8d5e2a837ab95a34fe7448da5f556d139db7a603163d8f93bdd1e44"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+      "sha256": "448d0be1de9b3b719ac1c6dff8841d59081bcdf23acebcd5cc6ff8f6544ced58"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/vertices.ts.snapshot",
+      "sha256": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/preview.ts.snapshot",
+      "sha256": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/AreaStudio.tsx.snapshot",
+      "sha256": "527e0a181236c65a35b6b903cb2eaa4d7949bb508c8939f44a55211d9d03d02c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/document.ts.snapshot",
+      "sha256": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/response.ts.snapshot",
+      "sha256": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/resources.ts.snapshot",
+      "sha256": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/areas/composition.ts.snapshot",
+      "sha256": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/saved-route.ts.snapshot",
+      "sha256": "67a16533b9f0be9380e3e6c753f2a5c4c80c372a3e0d9b1fe2da9aff3272138f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/SearchPanel.tsx.snapshot",
+      "sha256": "7d31d39d1b4b8ec96bccdacbc8b20a3faa24fcc33d27e02b3dcbfb1e77fa5cb4"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/model.ts.snapshot",
+      "sha256": "3cd3d5adcc1bddbda6c3564d825228f94ece38f85bd9cb7bb6d6d34a67a65fd0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/CanonicalFeature.tsx.snapshot",
+      "sha256": "11aef970426dec36cbe6d739893baf2012972f9e72b9ea8b111783acbd999cec"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/PostalExplorer.tsx.snapshot",
+      "sha256": "2713d22f2b5add9c9bbf20423d60cc026ba6b3a577a53899b2c8b52cbc29461b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/Workspace.tsx.snapshot",
+      "sha256": "0e206fb5bcaf980c8480e966279ea4645e30723a1da5591a8c8a5dd59de7b01c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/view-state.ts.snapshot",
+      "sha256": "8e12f0b7e1062dc62f045f83b2d3815c88b02e6e3141762267db216ae992137b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+      "sha256": "0d33e54f7bee01d6bf7db27e6c636441d5a771333266056bb4ffdc2864d2657c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/location.ts.snapshot",
+      "sha256": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/discovery.ts.snapshot",
+      "sha256": "0b37245e9dc9b1e2dc3ef390725fe9ed74fd12b22fe3a3d29667caedb3b830d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/directions.ts.snapshot",
+      "sha256": "98298a14bc03a5a6c56383c5f40a7ce4ff94be6f816e8664991895437bbf56dd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/workspace.css.snapshot",
+      "sha256": "8b9a585be161cdb855163dd18dc74e4693ae82aba19a5899f815d8f4deedcd57"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/release.ts.snapshot",
+      "sha256": "c63dec6522a78659cd02bc8e59388514024b48565a5d2c59ec9f31948e76839e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/RoutePanel.tsx.snapshot",
+      "sha256": "b0fdeaacb723778a197f03f2f6cb6cd8ede24c63d2ca572c3b38d4f9f8725950"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/ReleaseWorkspace.tsx.snapshot",
+      "sha256": "80981279ad4a642ea423abeb5ecaba724bb6e429eb9fc946c9dcefdf2b2aa5d0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/SaveSelection.tsx.snapshot",
+      "sha256": "41e2d5c4db940d2b8d2d5aa07fe2116b324f74b316f6d3edce7966a0ccd59b24"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map/postal.ts.snapshot",
+      "sha256": "95aea04161cc4c4263608667b7fb3692d270e3cdea580c27dab0874b05c9894b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/map-assets/load.ts.snapshot",
+      "sha256": "f640c380bd227f3b9389391b3428ad9ec1959c1455d53f18bce0e71deed11782"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/roads/client.ts.snapshot",
+      "sha256": "4664c5bf5a1413598aaf9af6684f361b20aa55d4bb54ef0efc41bd8682a1d179"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/roads/RoadPanel.tsx.snapshot",
+      "sha256": "7815b8058ac9e93a492604b24ecfbf19cb24dc50a5b7eea1ace431dfc575f6dd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/roads/roads.css.snapshot",
+      "sha256": "d659e500768d589de4a22d2844fd90f33fa47f263d7a2f1a780fb284a91940d8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/metadata/client.ts.snapshot",
+      "sha256": "b3ecefa3e2e76239a4b41cef58266401160cb8304ddf43a40019581a61c0c1fe"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/metadata/useMetadata.tsx.snapshot",
+      "sha256": "124218dcc04e631445b79b6a3e3f70aff0776f54f7a4817a3adf78a630563c1c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/src/metadata/Inspector.tsx.snapshot",
+      "sha256": "5b46d434ae73e5290e82aa3f3ff0735b3243ec72cba7287c9a10a01289feee0b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs.snapshot",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl.mjs.snapshot",
+      "sha256": "41198b23679a7d8892183408bbef2eabdc74745beb90261f6be0f660b7aeb2fd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs.snapshot",
+      "sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/publicmaps/pack.py.snapshot",
+      "sha256": "44c4e555e4fa6f41be6409cd1a457ba1a9ea1bb630b7bec95906b49eabd9516a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/mapassets/build.py.snapshot",
+      "sha256": "d43fe1cd3e204445ffb76acb2caae8d3a06c8be10162a7d5f1a90345e83abb01"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/mapexperience/probe.py.snapshot",
+      "sha256": "0d738a9cf8f5c99aed240d83e40cd1edd8f281e162998f01d03a5d559f47502a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/testing/go_closure.py.snapshot",
+      "sha256": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/dev/maplibre-assets.mjs.snapshot",
+      "sha256": "6d3d5734fa01bc2944aa53aa132c27ecbf59780cc96839436d7284ed4d6e2db2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/scripts/dev/owned_process.py.snapshot",
+      "sha256": "53470a56785d786670c7f7919f1cf1acb9b6461ca9219c67b049e60064beb019"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/pipelines/basemap/schema.v1.json.snapshot",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/bff.go.snapshot",
+      "sha256": "f6139b603990c42188b63024126a7dfa3a361b0e23ab77fd1a2ff4ac026da255"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/bff_test.go.snapshot",
+      "sha256": "d100b99170f13c6e235051c9665502f94e81502ed2cfa5e7334afb9e276dfbc2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/controls_integration_test.go.snapshot",
+      "sha256": "765d6b46ec00a3d83cca616efd21a546e2b808a28465cd28f2f8a35afc0200f0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/config.go.snapshot",
+      "sha256": "2fbfdbae0f678e051d27e49878c83aba07dead92c9b45e70083d990d75f0f31f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/permissions_integration_test.go.snapshot",
+      "sha256": "aac075821ceabb74ee2a78570ea8038729d6fe4582786859e9fdb0d1cf34961d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/session_integration_test.go.snapshot",
+      "sha256": "7dbfb6fd1ec15f1cade6a6ef35d9297ec76286db32c57e6552e39fd227aacd24"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/mutation.go.snapshot",
+      "sha256": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/configured.go.snapshot",
+      "sha256": "9ddc9e7b490425b6aa2e7ac49657a8c11c85440af39e15df1096d116d2577640"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/native_integration_test.go.snapshot",
+      "sha256": "e90022e145298e4dd8bc53c5241ef9a8c33320e8ef0d5d78d2509142c770e4e3"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/principal.go.snapshot",
+      "sha256": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/identity/delivery_integration_test.go.snapshot",
+      "sha256": "488e2cc4c1cbf28f954626231b0eefd1ca4d5749774668d27c110fc213682e4f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/publicmaps/native_integration_test.go.snapshot",
+      "sha256": "319fefd85bd18473289434b6eaca89707bc17729827c007cf26768361066c6b5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/publicmaps/hosting_test.go.snapshot",
+      "sha256": "1e20246233646ab2181b1c4350edc12045437f6b2ffa908d52492cafd24942e7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/publicmaps/hosting.go.snapshot",
+      "sha256": "02d39f6275dc384703a06589110dd3e821bf6ef6a8454eb3802ae73955296659"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/mapassets/assets.go.snapshot",
+      "sha256": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/mapassets/assets_test.go.snapshot",
+      "sha256": "c87e02ea8350bb672bbd0f88fcbcf6f75094c9a65fac74603382b9154d73bbd5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/edge/handler.go.snapshot",
+      "sha256": "c1851761ad6072e7dc9194b0ba2deb640f309e45eca63da632a098d55011cf9c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/edge/resources_test.go.snapshot",
+      "sha256": "9a3219e65e4e2a6463a982a56d9ac8c9ea6781972dfcb656b25eb65289f30102"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/server/server.go.snapshot",
+      "sha256": "a66c811eac9d68af21780d0389ecfda404b6aacdcb8302ce4d0d9b30efd2a07e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/road.go.snapshot",
+      "sha256": "e73c41c9298adea7a983b9285ec276792b43d39f4a3772dde908837dcd20a1a0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/http.go.snapshot",
+      "sha256": "1ee3ac187c405bc5620c117ae77d3156b1af76ce2e4730dd79faaf9fd75e3799"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/query.go.snapshot",
+      "sha256": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/controls_test.go.snapshot",
+      "sha256": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/telemetry.go.snapshot",
+      "sha256": "e4f7cbbf061c194b6a582be2692a2032d3a10b5f2ae9e09d6f542d20b91d1668"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/analysis.go.snapshot",
+      "sha256": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/http_integration_test.go.snapshot",
+      "sha256": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/telemetry_test.go.snapshot",
+      "sha256": "230b842714201ecd038ad43b8e894788c279f89ab6fe2c403cfe661b832023c1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/controls.go.snapshot",
+      "sha256": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/diagnostic.go.snapshot",
+      "sha256": "1ab3111ee2cdbf03fe8fcdbf428399fbe35ea4df42a87a1a148bafeee0a9acac"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/httpapi/coordinate.go.snapshot",
+      "sha256": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/dependencies.go.snapshot",
+      "sha256": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/config.go.snapshot",
+      "sha256": "28366186318b75eecbd9a51e0b3b5aca19d700e6b5df74609343aa80efd84ee6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/native_integration_test.go.snapshot",
+      "sha256": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/monitor_test.go.snapshot",
+      "sha256": "f93cd33784aeb6cf4cb834b03fa426695fa4d381fdadc14e605f40febbe1aeaf"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/dependencies_test.go.snapshot",
+      "sha256": "7afb7541f271f57b268af17518bd1d65e5733d5594bb03e1dcca95212d4f22c6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/internal/platform/readiness/monitor.go.snapshot",
+      "sha256": "88e65072e7687f6d41091129992a99424013fa82002b435b0ba7cfe7c6a06526"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/release.test.mjs.snapshot",
+      "sha256": "590b001ccc4ff4ce48c898fa5272bf21e74fbd145c2dc34dcee7acc514075e6d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/workflows.test.mjs.snapshot",
+      "sha256": "fb5870703416ac4c711e9fcd09de2ded7b46a906deaab25babcc1e6423bfc999"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/postal.test.mjs.snapshot",
+      "sha256": "7590f8de8b768607e57f230df9555c43189042818d9ee18ab6717e53195e3d8f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/model.test.mjs.snapshot",
+      "sha256": "63c63017cc4365bd5f30029076bde30cb7cacef9e768f6982fa6d39a2d0d7a78"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/discovery.test.mjs.snapshot",
+      "sha256": "7b42f6827b927d08fde2b1e7b8b4464222341d5955b90bd6954aa8db46e38926"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/directions.test.mjs.snapshot",
+      "sha256": "baceeeaa7d5f0275c908a521cddfb29381227f432b00a3caa19ce9c9e2f04c42"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/map/location.test.mjs.snapshot",
+      "sha256": "32fde06f01e3eb25fbacbe760af83204df58c411dfab8d362fb7f44050f89c00"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/serve-workspace.mjs.snapshot",
+      "sha256": "d0e296578d00fee4c88efb7109e1a38b099a7323cdcb694ba0bc21e5b14a2f7c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets-vite.config.ts.snapshot",
+      "sha256": "7b7533d909b97070f0644210c737a5df99c015642f1ee56b744aa14af0dee20f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/serve-assets.mjs.snapshot",
+      "sha256": "b7151b5a0ee13788e287e756a60f14eafcbe740c51dd75396cd1343a6afa7fb0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets.config.ts.snapshot",
+      "sha256": "8e939d6adead3da4b2a6ebf456c5ba13f2ceb9569c1152ed90ccc29c50112858"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/areas.config.ts.snapshot",
+      "sha256": "ed0f62dedfec82d4834d7545f095c2805f038619a6d5793fe932857a6727b1ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/mapexperience.config.ts.snapshot",
+      "sha256": "9a55238e7303571186998375b5bed7e4d5684bc981e7598d6d525e57b2875197"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/playwright.config.ts.snapshot",
+      "sha256": "d087d73f3c98b43f0d233ec889a01d4971cd4e2e6c98bb30ede8d60e794509ed"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/package-lock.json.snapshot",
+      "sha256": "b70a9cf337422c7fdcb13984fd76d6a8b80b84a791c78be751fc1e0647448e55"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/package.json.snapshot",
+      "sha256": "37cc0524230b9dd58e71b10dc288761b5d0a521a88f477f9d8a5a92ee4e29077"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/areas/drawing.ts.snapshot",
+      "sha256": "4e5ac89b6642dbad5669a557932549ef8ffdb179fcc44e91090cc561718dd634"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/areas/studio.spec.ts.snapshot",
+      "sha256": "58f129e402243e5d8c8f99e10522d65c031667c4fab30164ac7e4f93b1c7e398"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/areas/resources.ts.snapshot",
+      "sha256": "26248cbccd7539b5557965425e8a46d0666b54fe81dde350412860191c5ba0b8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets-app/index.html.snapshot",
+      "sha256": "bb3dbe0edf46f0d1500848e0ea298b08f3ec23494d8d1b6b4557e5d13370f706"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets-app/main.ts.snapshot",
+      "sha256": "47522676157687c2793377610acd60bf50de2aa380c622c204d9bc8764f25aa1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets-app/style.css.snapshot",
+      "sha256": "d8fa87f03ce67a7f46f0252a88a5f73bb2ad3220fe971fc6b0c8bc823f5f5edd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/mapexperience/workspace.spec.ts.snapshot",
+      "sha256": "79ef4755ff8d79b2100dbaee21f0fd9e56ebe8a7a9f8ceffa0ffe6d4cf7de28d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/tests/e2e/assets/assets.spec.ts.snapshot",
+      "sha256": "90fd598a2afaae79b91d39ff0af601e3870a17c531009a1a3071f2574a597793"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/experiments/P02/cartographic/fonts/NotoSans-Regular.ttf.snapshot",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/experiments/P02/cartographic/fonts/NotoSansDevanagari-Regular.ttf.snapshot",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/experiments/P02/cartographic/fonts/OFL.txt.snapshot",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/experiments/P02/cartographic/fonts/font-lock.json.snapshot",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/experiments/P02/cartographic/fonts/NotoSansKannada-Regular.ttf.snapshot",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/cmd/maps-assets/main.go.snapshot",
+      "sha256": "62b2d7ef2282bf81d0ee2037f313194c0053777c87a9acb28831e3df12de7b22"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/cmd/maps-edge/main.go.snapshot",
+      "sha256": "46b7475f78733ae30b57f4c67dc076b7486684e83f86ed30abfc1c809aaa8ccd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/sources/cmd/maps-public/main.go.snapshot",
+      "sha256": "a8b04682f72bce5055ed769020ff5be5610b0917745d8281058c115d612aba07"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/glyphs/2304-2559.pbf",
+      "sha256": "4a1e6b72b5a61c07a7e28ceb960767df0385c5fcb87ca41c25a6874d09f07e94"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/glyphs/0-255.pbf",
+      "sha256": "3960f543032955037c662c196f2ba690837c98fda179905b87f69c8cb41bfe2a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/glyphs/3072-3327.pbf",
+      "sha256": "123260c90b626caf471fdc91ca5e81cee53420bcc587757fad0386770e854674"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/styles/streets.json",
+      "sha256": "58767eafeef13ac2abdf3d4a8de69665e1330585166aae468029098c104b651a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/styles/dark.json",
+      "sha256": "e9bce854aeb2859ef934b8754b750e6190cd88b7a434564558ead1690140650c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/sprites/poi@2x.png",
+      "sha256": "a9dd2243499aa2517ee776831a1e82b45325fbdc8dae2c8e313c0ca6e130fd26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/sprites/poi.png",
+      "sha256": "21982e04dd137ecf77b3152f21fff5fb2885e137a3fe92412440722c69c8173c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/sprites/poi@2x.json",
+      "sha256": "ade4f8894a305119387e153a4af32b819a63670daa947c5648f5cbb3884d67ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/sprites/poi.json",
+      "sha256": "4762006190a804e7467a26eac89e8cbaa632642e473acb2587caa4356c7ca8f9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/fonts/NotoSans-Regular.ttf",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/fonts/font-lock.json",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/fonts/OFL.txt",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/fonts/NotoSansKannada-Regular.ttf",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/bundle/fonts/NotoSansDevanagari-Regular.ttf",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/final.png",
+      "sha256": "7566f6be3b208540988a2124e0d86e41320d1b96aa216d86d8dd60353334cc84"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/unadmitted-extension.json",
+      "sha256": "d887fdeee452a01134852d52002e33486766d69708e708ee8bb35c27278cb682"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/diagnostics.json",
+      "sha256": "19e23e9cc0fb8016aeb99460bae12ede0f206fa49e8104d3d2f62b6a8f8674be"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/final.png",
+      "sha256": "4449758512fd4f678693abd4a280cf285ddc52d3001554cd3c4316ae9a57472a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/unadmitted-extension.json",
+      "sha256": "778feb7d883765861522211ede8e00f31298d087ae5c856b97dc5a5ce948c1f8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/diagnostics.json",
+      "sha256": "2f07199c97ed9f7967e3d84a1478948a93a0cd66fa585b9fd85d69dd1e3592be"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/final.png",
+      "sha256": "be274f20016500b243d72eba4e364f97419ab4a597e19fc732968c03a49e8c74"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/unadmitted-extension.json",
+      "sha256": "38b6c205cf31632a114b23c97a997429f57fecd0530eae76df1637831ca74a51"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/diagnostics.json",
+      "sha256": "6a2287b6db58dc23609255c5214740ec75de6a0a10202033f1214f1ed33a3fb1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/final.png",
+      "sha256": "cfe28521c314de9215358a57ecb97ed4790d21af300fedee9db83b00c9571d5f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/unadmitted-extension.json",
+      "sha256": "86e2f9d07615cc98593917cb8e3152fcc76f07cd1675b9161c512562d5013964"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/diagnostics.json",
+      "sha256": "ddc7d23139958591a206dd614deb4555ae1d84643d0a6761f74bad30da34e78a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/final.png",
+      "sha256": "46bc6ef6d46db90eee615d2db93bb9c521919faaf448eb92a2bbe245302095b2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/unadmitted-extension.json",
+      "sha256": "fe0fb1d86c3ba7c5871ed678066b3c0a0cbf509a05dd1bc2b984842486e572c8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222637.103663Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/diagnostics.json",
+      "sha256": "31f6b6e1afb336a065adf2ce493a38047f32fc5301e7a998fc9b0c6afa501f68"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/report.json",
+      "sha256": "22276d8b3b0c7fb7a6a1313af00629d3c7eaded52a02622419d97569eb2a25a9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-styles-dark.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-filter-denied-43.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-schema.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSansDevanagari-Regular.ttf.bin",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/martin-logs.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/validate-streets.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/validate-dark.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/resources-before.stdout",
+      "sha256": "54290b7af615de08fbc2cecdbd97bf8c62c145a4b22962fd58168157df57e4f5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-public.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-3072-3327.pbf.bin",
+      "sha256": "123260c90b626caf471fdc91ca5e81cee53420bcc587757fad0386770e854674"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-ATTRIBUTION.txt-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/local-docker.stdout",
+      "sha256": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-assets.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/browser.stdout",
+      "sha256": "5fa4ac5f364e96c616677d071c01605bd1281a2f6efe3fadb3cd4b8833b4b691"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/client-typecheck.stdout",
+      "sha256": "ee0d5c1c5c89acbead5c5faf6bc07c966ae36d8e83e128a888e73d3f73c02d49"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-filter-denied-45.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/local-certificate.stderr",
+      "sha256": "f2eb4c428d19db9e5a5464d8d0f4a36faa31aedd59f490519a84a7af85ae957b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-capabilities.bin",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-filter-denied-44.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/client-build.stderr",
+      "sha256": "229157893a37dc1a8860b69687a714951e5e81dec743abac73d80ce63914a53f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-filter-denied-46.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/ingress.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi.json.bin",
+      "sha256": "4762006190a804e7467a26eac89e8cbaa632642e473acb2587caa4356c7ca8f9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-0-255.pbf.bin",
+      "sha256": "3960f543032955037c662c196f2ba690837c98fda179905b87f69c8cb41bfe2a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/assets.log",
+      "sha256": "804abb352c1ac7b7e6df7b543e3f0e4ffcf41e4507513daf6737fe1511ea83d1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-capabilities.json.bin",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi@2x.png-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-transit.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/client-build.stdout",
+      "sha256": "9fbde619ae97ef1a1e230b98a6fa2150c6523c886e6f7d87598e07185e037900"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-2304-2559.pbf.bin",
+      "sha256": "4a1e6b72b5a61c07a7e28ceb960767df0385c5fcb87ca41c25a6874d09f07e94"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-0-255.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/write-denied.bin",
+      "sha256": "c40aa69f0b306cea296dd1193c334bc0781587ed51aab579c0433698ba9e0c4b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/local-certificate.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-3072-3327.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-ATTRIBUTION.txt.bin",
+      "sha256": "ceef6a760744ea9aa599484e6e318cb81d56a930ab37b9788f15bf223b44c32b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/client-typecheck.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-capabilities.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/resources-before.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/validate-dark.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-public.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-satellite.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-styles-dark.json.bin",
+      "sha256": "43786a8c855b5c490e0de4914d4a48a4bf397b2e471b2a71dd79c0d4474574d3"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/denied-35.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/browser.stderr",
+      "sha256": "5e47b6234417d79d165c30ea65c67e01b4d1581bbef155a5e64e90b022c80a32"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-release-after.bin",
+      "sha256": "88ab1cba3c5cba274b77e3d85c38233b27c83615f2e8dd7e073063ce3818597f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-assets.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/local-docker.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-OFL.txt.bin",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/denied-36.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-schema.json.bin",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/validate-streets.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/denied-37.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSansKannada-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/martin-logs.stdout",
+      "sha256": "6978817632d421eba777866301798f822fd62620da8de995e3b8d753009b4e93"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi@2x.json.bin",
+      "sha256": "ade4f8894a305119387e153a4af32b819a63670daa947c5648f5cbb3884d67ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/resources-after.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-model.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi.png.bin",
+      "sha256": "21982e04dd137ecf77b3152f21fff5fb2885e137a3fe92412440722c69c8173c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSansDevanagari-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/playwright.json",
+      "sha256": "5b36d68e57bc629cd12af72c781cd6c905c5002e8ab7497620f1b3285175b5f5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unit-race.stdout",
+      "sha256": "9b8728faf2c1eeb4bba0d08b2e0e4fb7cbab0a8d2063c174e04ae1a680394171"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/denied-39.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/denied-38.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/start-martin.stdout",
+      "sha256": "c5bb068c36ddcd4727f68a8c0c09cd0ec4a971365ad5927731dbd896507dfccd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-glyphs-2304-2559.pbf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/release.bin",
+      "sha256": "88ab1cba3c5cba274b77e3d85c38233b27c83615f2e8dd7e073063ce3818597f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/fixture-certificate.crt",
+      "sha256": "b527ef566cdf47877f71793a97e12f62ba5871b798536281f1adf93098bacde1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/preflight.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-unvalidated-feed-json.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/cleanup-owned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-edge.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public.log",
+      "sha256": "2c6da3b23c571c45209913418f9512b68a8ac2fa3cec2e32db8b3bf27d32338e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSansKannada-Regular.ttf.bin",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi.png-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-styles-streets.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi@2x.png.bin",
+      "sha256": "a9dd2243499aa2517ee776831a1e82b45325fbdc8dae2c8e313c0ca6e130fd26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/owner.stdout",
+      "sha256": "79e0f471c9ea749221fea9374a00e7cff940711a19527720f71fab4894c8a616"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unadmitted-traffic.bin",
+      "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSans-Regular.ttf.bin",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-styles-streets.json.bin",
+      "sha256": "94d4369e451966e13094d938dd52c4f0d25e9d752232600508356a580fbab261"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi@2x.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-NotoSans-Regular.ttf-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-OFL.txt-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/cleanup-owned.stdout",
+      "sha256": "ce0a035eefd39d0efe1d8a7aafe803f73e9f255a3f38001abf884307c8518cd1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/build-maps-edge.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-font-lock.json.bin",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-sprites-poi.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/junit.xml",
+      "sha256": "24a863cc46a154513388fd916872a92ceef7464a1d0bba0743b33d4a2861231c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/asset-fonts-font-lock.json-304.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/credentials-denied.bin",
+      "sha256": "c029d1c560ecb35bbb632f9f7102907b41a289e258055d477f92e21884f9ab79"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/start-martin.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/edge.log",
+      "sha256": "31c8ae364f09006a52d5d7dedfb831e7270674ea2425efb2daa47021669ad7a0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/public-model.stdout",
+      "sha256": "6483ccedcc00183c9fcf56bbf9ca20df1fecdc816612171e2ad319c014a8db41"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/resources-after.stdout",
+      "sha256": "54290b7af615de08fbc2cecdbd97bf8c62c145a4b22962fd58168157df57e4f5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/unit-race.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/workspace-release.json",
+      "sha256": "85f3acf2f2b1aa0a7c64cbdd7f7dba32b4109df56bc9ce11215df20fae13dde5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/.last-run.json",
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/capabilities.json",
+      "sha256": "41f9cfd0534bf466f5c30411ac23f819c7d43067bb2d0c55c9ef12a118b4645e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/ATTRIBUTION.txt",
+      "sha256": "ceef6a760744ea9aa599484e6e318cb81d56a930ab37b9788f15bf223b44c32b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/manifest.json",
+      "sha256": "fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/schema.json",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/html/index.html",
+      "sha256": "d2c881099f9c5e771472e92142b3031461c135fba23b7e44f499d0c545f38210"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/go.mod.snapshot",
+      "sha256": "d1e5d44874fd076743986608168d12f96bc23834c6a1ac1996bcc2169084ee44"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/go.sum.snapshot",
+      "sha256": "696aa8c9d5f6459af318f34e339b865cc01e4d39d8cf26298b7a3e5ee0f55a0e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/tsconfig.json.snapshot",
+      "sha256": "613ce56288c72d36d006bdb6f2b805bb0e8519cc0b77e3b876c005dfea78a89d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/vite.config.ts.snapshot",
+      "sha256": "20708bca2c7c87b22752008e625d4d47704448387fa7c7a171520b6b92178eec"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/package-lock.json.snapshot",
+      "sha256": "db10d3c0e0f8792d8c6b9319893e0bb1e136d6a37ea419f6f6ea03435c877843"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/package.json.snapshot",
+      "sha256": "d09da15c28ca7db0595171c53adfd1128f15e43cbdaf1bc681d70b09ae4bd6d2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/api.ts.snapshot",
+      "sha256": "cbab066e0ece2179db046c264756e165b83d797930baee4f9c51dc439983f495"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/Session.tsx.snapshot",
+      "sha256": "641d56c736544c6348cb0ed2107e03ab56f775dc1c5980cffe637b2dd9e30adf"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/main.tsx.snapshot",
+      "sha256": "d7928f71f98589cdc6423429ad6f41be69238d4ca21e715758c0a2a73263cb1a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/Account.tsx.snapshot",
+      "sha256": "b609beec925cb18447020734c8c554a8fcc8b4a29e06d6ecc475b93024b7bb71"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/api-schema.d.ts.snapshot",
+      "sha256": "8a84f301970389c99deb40b36635ccbb50395cd7abac389de45184cc53a15136"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/vite-env.d.ts.snapshot",
+      "sha256": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/style.css.snapshot",
+      "sha256": "dbebd905bae953cba339e474db9e4791e74280ed6cdde3230b75757bc354ecb0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/saved.ts.snapshot",
+      "sha256": "2186e8a82f5856310186511edafca38b16f541e4dc6d1940d5c2872eac8428f1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/studio.css.snapshot",
+      "sha256": "9cf53a332bf63453a9f759314e872c95ba9b45d6ff9f3008d1503e312f6c466e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/model.ts.snapshot",
+      "sha256": "840107dbd8d5e2a837ab95a34fe7448da5f556d139db7a603163d8f93bdd1e44"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/useSavedAreas.tsx.snapshot",
+      "sha256": "448d0be1de9b3b719ac1c6dff8841d59081bcdf23acebcd5cc6ff8f6544ced58"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/vertices.ts.snapshot",
+      "sha256": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/preview.ts.snapshot",
+      "sha256": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/AreaStudio.tsx.snapshot",
+      "sha256": "527e0a181236c65a35b6b903cb2eaa4d7949bb508c8939f44a55211d9d03d02c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/document.ts.snapshot",
+      "sha256": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/response.ts.snapshot",
+      "sha256": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/resources.ts.snapshot",
+      "sha256": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/areas/composition.ts.snapshot",
+      "sha256": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/saved-route.ts.snapshot",
+      "sha256": "67a16533b9f0be9380e3e6c753f2a5c4c80c372a3e0d9b1fe2da9aff3272138f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/SearchPanel.tsx.snapshot",
+      "sha256": "7d31d39d1b4b8ec96bccdacbc8b20a3faa24fcc33d27e02b3dcbfb1e77fa5cb4"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/model.ts.snapshot",
+      "sha256": "3cd3d5adcc1bddbda6c3564d825228f94ece38f85bd9cb7bb6d6d34a67a65fd0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/CanonicalFeature.tsx.snapshot",
+      "sha256": "11aef970426dec36cbe6d739893baf2012972f9e72b9ea8b111783acbd999cec"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/PostalExplorer.tsx.snapshot",
+      "sha256": "2713d22f2b5add9c9bbf20423d60cc026ba6b3a577a53899b2c8b52cbc29461b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/Workspace.tsx.snapshot",
+      "sha256": "0e206fb5bcaf980c8480e966279ea4645e30723a1da5591a8c8a5dd59de7b01c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/view-state.ts.snapshot",
+      "sha256": "8e12f0b7e1062dc62f045f83b2d3815c88b02e6e3141762267db216ae992137b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/SavedRoutePanel.tsx.snapshot",
+      "sha256": "0d33e54f7bee01d6bf7db27e6c636441d5a771333266056bb4ffdc2864d2657c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/location.ts.snapshot",
+      "sha256": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/discovery.ts.snapshot",
+      "sha256": "0b37245e9dc9b1e2dc3ef390725fe9ed74fd12b22fe3a3d29667caedb3b830d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/directions.ts.snapshot",
+      "sha256": "98298a14bc03a5a6c56383c5f40a7ce4ff94be6f816e8664991895437bbf56dd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/workspace.css.snapshot",
+      "sha256": "8b9a585be161cdb855163dd18dc74e4693ae82aba19a5899f815d8f4deedcd57"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/release.ts.snapshot",
+      "sha256": "c63dec6522a78659cd02bc8e59388514024b48565a5d2c59ec9f31948e76839e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/RoutePanel.tsx.snapshot",
+      "sha256": "b0fdeaacb723778a197f03f2f6cb6cd8ede24c63d2ca572c3b38d4f9f8725950"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/ReleaseWorkspace.tsx.snapshot",
+      "sha256": "80981279ad4a642ea423abeb5ecaba724bb6e429eb9fc946c9dcefdf2b2aa5d0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/SaveSelection.tsx.snapshot",
+      "sha256": "41e2d5c4db940d2b8d2d5aa07fe2116b324f74b316f6d3edce7966a0ccd59b24"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map/postal.ts.snapshot",
+      "sha256": "95aea04161cc4c4263608667b7fb3692d270e3cdea580c27dab0874b05c9894b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/map-assets/load.ts.snapshot",
+      "sha256": "f640c380bd227f3b9389391b3428ad9ec1959c1455d53f18bce0e71deed11782"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/roads/client.ts.snapshot",
+      "sha256": "4664c5bf5a1413598aaf9af6684f361b20aa55d4bb54ef0efc41bd8682a1d179"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/roads/RoadPanel.tsx.snapshot",
+      "sha256": "7815b8058ac9e93a492604b24ecfbf19cb24dc50a5b7eea1ace431dfc575f6dd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/roads/roads.css.snapshot",
+      "sha256": "d659e500768d589de4a22d2844fd90f33fa47f263d7a2f1a780fb284a91940d8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/metadata/client.ts.snapshot",
+      "sha256": "b3ecefa3e2e76239a4b41cef58266401160cb8304ddf43a40019581a61c0c1fe"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/metadata/useMetadata.tsx.snapshot",
+      "sha256": "124218dcc04e631445b79b6a3e3f70aff0776f54f7a4817a3adf78a630563c1c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/src/metadata/Inspector.tsx.snapshot",
+      "sha256": "5b46d434ae73e5290e82aa3f3ff0735b3243ec72cba7287c9a10a01289feee0b"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs.snapshot",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl.mjs.snapshot",
+      "sha256": "41198b23679a7d8892183408bbef2eabdc74745beb90261f6be0f660b7aeb2fd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/apps/web/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs.snapshot",
+      "sha256": "1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/publicmaps/pack.py.snapshot",
+      "sha256": "44c4e555e4fa6f41be6409cd1a457ba1a9ea1bb630b7bec95906b49eabd9516a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/mapassets/build.py.snapshot",
+      "sha256": "d43fe1cd3e204445ffb76acb2caae8d3a06c8be10162a7d5f1a90345e83abb01"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/mapexperience/probe.py.snapshot",
+      "sha256": "0d738a9cf8f5c99aed240d83e40cd1edd8f281e162998f01d03a5d559f47502a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/testing/go_closure.py.snapshot",
+      "sha256": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/dev/maplibre-assets.mjs.snapshot",
+      "sha256": "6d3d5734fa01bc2944aa53aa132c27ecbf59780cc96839436d7284ed4d6e2db2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/scripts/dev/owned_process.py.snapshot",
+      "sha256": "53470a56785d786670c7f7919f1cf1acb9b6461ca9219c67b049e60064beb019"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/pipelines/basemap/schema.v1.json.snapshot",
+      "sha256": "05340711c28464168ed7445ba6b9c42ac5be0ad7ee78cc4536047bb7dd828e76"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/bff.go.snapshot",
+      "sha256": "f6139b603990c42188b63024126a7dfa3a361b0e23ab77fd1a2ff4ac026da255"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/bff_test.go.snapshot",
+      "sha256": "d100b99170f13c6e235051c9665502f94e81502ed2cfa5e7334afb9e276dfbc2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/controls_integration_test.go.snapshot",
+      "sha256": "765d6b46ec00a3d83cca616efd21a546e2b808a28465cd28f2f8a35afc0200f0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/config.go.snapshot",
+      "sha256": "2fbfdbae0f678e051d27e49878c83aba07dead92c9b45e70083d990d75f0f31f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/permissions_integration_test.go.snapshot",
+      "sha256": "aac075821ceabb74ee2a78570ea8038729d6fe4582786859e9fdb0d1cf34961d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/session_integration_test.go.snapshot",
+      "sha256": "7dbfb6fd1ec15f1cade6a6ef35d9297ec76286db32c57e6552e39fd227aacd24"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/mutation.go.snapshot",
+      "sha256": "c21e784e6916e652a8d929b7f167121d02e80bc287749c54e19f101a5fd0c692"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/configured.go.snapshot",
+      "sha256": "9ddc9e7b490425b6aa2e7ac49657a8c11c85440af39e15df1096d116d2577640"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/native_integration_test.go.snapshot",
+      "sha256": "e90022e145298e4dd8bc53c5241ef9a8c33320e8ef0d5d78d2509142c770e4e3"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/principal.go.snapshot",
+      "sha256": "c06db90b29c97d535da712a38416ae721f662655b2b007fa8242b16eb296f67c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/identity/delivery_integration_test.go.snapshot",
+      "sha256": "488e2cc4c1cbf28f954626231b0eefd1ca4d5749774668d27c110fc213682e4f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/publicmaps/native_integration_test.go.snapshot",
+      "sha256": "319fefd85bd18473289434b6eaca89707bc17729827c007cf26768361066c6b5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/publicmaps/hosting_test.go.snapshot",
+      "sha256": "1e20246233646ab2181b1c4350edc12045437f6b2ffa908d52492cafd24942e7"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/publicmaps/hosting.go.snapshot",
+      "sha256": "02d39f6275dc384703a06589110dd3e821bf6ef6a8454eb3802ae73955296659"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/mapassets/assets.go.snapshot",
+      "sha256": "cb664e1ad02c5dff1bf7bb0bf7eb5e5ed99cca7271db43ee22f3af2e92881bf8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/mapassets/assets_test.go.snapshot",
+      "sha256": "c87e02ea8350bb672bbd0f88fcbcf6f75094c9a65fac74603382b9154d73bbd5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/edge/handler.go.snapshot",
+      "sha256": "c1851761ad6072e7dc9194b0ba2deb640f309e45eca63da632a098d55011cf9c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/edge/resources_test.go.snapshot",
+      "sha256": "9a3219e65e4e2a6463a982a56d9ac8c9ea6781972dfcb656b25eb65289f30102"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/server/server.go.snapshot",
+      "sha256": "a66c811eac9d68af21780d0389ecfda404b6aacdcb8302ce4d0d9b30efd2a07e"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/road.go.snapshot",
+      "sha256": "e73c41c9298adea7a983b9285ec276792b43d39f4a3772dde908837dcd20a1a0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/http.go.snapshot",
+      "sha256": "1ee3ac187c405bc5620c117ae77d3156b1af76ce2e4730dd79faaf9fd75e3799"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/query.go.snapshot",
+      "sha256": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/controls_test.go.snapshot",
+      "sha256": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/telemetry.go.snapshot",
+      "sha256": "e4f7cbbf061c194b6a582be2692a2032d3a10b5f2ae9e09d6f542d20b91d1668"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/analysis.go.snapshot",
+      "sha256": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/http_integration_test.go.snapshot",
+      "sha256": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/telemetry_test.go.snapshot",
+      "sha256": "230b842714201ecd038ad43b8e894788c279f89ab6fe2c403cfe661b832023c1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/controls.go.snapshot",
+      "sha256": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/diagnostic.go.snapshot",
+      "sha256": "1ab3111ee2cdbf03fe8fcdbf428399fbe35ea4df42a87a1a148bafeee0a9acac"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/httpapi/coordinate.go.snapshot",
+      "sha256": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/dependencies.go.snapshot",
+      "sha256": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/config.go.snapshot",
+      "sha256": "28366186318b75eecbd9a51e0b3b5aca19d700e6b5df74609343aa80efd84ee6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/native_integration_test.go.snapshot",
+      "sha256": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/monitor_test.go.snapshot",
+      "sha256": "f93cd33784aeb6cf4cb834b03fa426695fa4d381fdadc14e605f40febbe1aeaf"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/dependencies_test.go.snapshot",
+      "sha256": "7afb7541f271f57b268af17518bd1d65e5733d5594bb03e1dcca95212d4f22c6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/internal/platform/readiness/monitor.go.snapshot",
+      "sha256": "88e65072e7687f6d41091129992a99424013fa82002b435b0ba7cfe7c6a06526"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/release.test.mjs.snapshot",
+      "sha256": "590b001ccc4ff4ce48c898fa5272bf21e74fbd145c2dc34dcee7acc514075e6d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/workflows.test.mjs.snapshot",
+      "sha256": "fb5870703416ac4c711e9fcd09de2ded7b46a906deaab25babcc1e6423bfc999"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/postal.test.mjs.snapshot",
+      "sha256": "7590f8de8b768607e57f230df9555c43189042818d9ee18ab6717e53195e3d8f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/model.test.mjs.snapshot",
+      "sha256": "63c63017cc4365bd5f30029076bde30cb7cacef9e768f6982fa6d39a2d0d7a78"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/discovery.test.mjs.snapshot",
+      "sha256": "7b42f6827b927d08fde2b1e7b8b4464222341d5955b90bd6954aa8db46e38926"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/directions.test.mjs.snapshot",
+      "sha256": "baceeeaa7d5f0275c908a521cddfb29381227f432b00a3caa19ce9c9e2f04c42"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/map/location.test.mjs.snapshot",
+      "sha256": "32fde06f01e3eb25fbacbe760af83204df58c411dfab8d362fb7f44050f89c00"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/serve-workspace.mjs.snapshot",
+      "sha256": "d0e296578d00fee4c88efb7109e1a38b099a7323cdcb694ba0bc21e5b14a2f7c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets-vite.config.ts.snapshot",
+      "sha256": "7b7533d909b97070f0644210c737a5df99c015642f1ee56b744aa14af0dee20f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/serve-assets.mjs.snapshot",
+      "sha256": "b7151b5a0ee13788e287e756a60f14eafcbe740c51dd75396cd1343a6afa7fb0"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets.config.ts.snapshot",
+      "sha256": "8e939d6adead3da4b2a6ebf456c5ba13f2ceb9569c1152ed90ccc29c50112858"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/areas.config.ts.snapshot",
+      "sha256": "ed0f62dedfec82d4834d7545f095c2805f038619a6d5793fe932857a6727b1ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/mapexperience.config.ts.snapshot",
+      "sha256": "9a55238e7303571186998375b5bed7e4d5684bc981e7598d6d525e57b2875197"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/playwright.config.ts.snapshot",
+      "sha256": "d087d73f3c98b43f0d233ec889a01d4971cd4e2e6c98bb30ede8d60e794509ed"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/package-lock.json.snapshot",
+      "sha256": "b70a9cf337422c7fdcb13984fd76d6a8b80b84a791c78be751fc1e0647448e55"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/package.json.snapshot",
+      "sha256": "37cc0524230b9dd58e71b10dc288761b5d0a521a88f477f9d8a5a92ee4e29077"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/areas/drawing.ts.snapshot",
+      "sha256": "4e5ac89b6642dbad5669a557932549ef8ffdb179fcc44e91090cc561718dd634"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/areas/studio.spec.ts.snapshot",
+      "sha256": "58f129e402243e5d8c8f99e10522d65c031667c4fab30164ac7e4f93b1c7e398"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/areas/resources.ts.snapshot",
+      "sha256": "26248cbccd7539b5557965425e8a46d0666b54fe81dde350412860191c5ba0b8"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets-app/index.html.snapshot",
+      "sha256": "bb3dbe0edf46f0d1500848e0ea298b08f3ec23494d8d1b6b4557e5d13370f706"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets-app/main.ts.snapshot",
+      "sha256": "47522676157687c2793377610acd60bf50de2aa380c622c204d9bc8764f25aa1"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets-app/style.css.snapshot",
+      "sha256": "d8fa87f03ce67a7f46f0252a88a5f73bb2ad3220fe971fc6b0c8bc823f5f5edd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/mapexperience/workspace.spec.ts.snapshot",
+      "sha256": "79ef4755ff8d79b2100dbaee21f0fd9e56ebe8a7a9f8ceffa0ffe6d4cf7de28d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/tests/e2e/assets/assets.spec.ts.snapshot",
+      "sha256": "90fd598a2afaae79b91d39ff0af601e3870a17c531009a1a3071f2574a597793"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/experiments/P02/cartographic/fonts/NotoSans-Regular.ttf.snapshot",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/experiments/P02/cartographic/fonts/NotoSansDevanagari-Regular.ttf.snapshot",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/experiments/P02/cartographic/fonts/OFL.txt.snapshot",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/experiments/P02/cartographic/fonts/font-lock.json.snapshot",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/experiments/P02/cartographic/fonts/NotoSansKannada-Regular.ttf.snapshot",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/cmd/maps-assets/main.go.snapshot",
+      "sha256": "62b2d7ef2282bf81d0ee2037f313194c0053777c87a9acb28831e3df12de7b22"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/cmd/maps-edge/main.go.snapshot",
+      "sha256": "46b7475f78733ae30b57f4c67dc076b7486684e83f86ed30abfc1c809aaa8ccd"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/sources/cmd/maps-public/main.go.snapshot",
+      "sha256": "a8b04682f72bce5055ed769020ff5be5610b0917745d8281058c115d612aba07"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/glyphs/2304-2559.pbf",
+      "sha256": "4a1e6b72b5a61c07a7e28ceb960767df0385c5fcb87ca41c25a6874d09f07e94"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/glyphs/0-255.pbf",
+      "sha256": "3960f543032955037c662c196f2ba690837c98fda179905b87f69c8cb41bfe2a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/glyphs/3072-3327.pbf",
+      "sha256": "123260c90b626caf471fdc91ca5e81cee53420bcc587757fad0386770e854674"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/styles/streets.json",
+      "sha256": "58767eafeef13ac2abdf3d4a8de69665e1330585166aae468029098c104b651a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/styles/dark.json",
+      "sha256": "e9bce854aeb2859ef934b8754b750e6190cd88b7a434564558ead1690140650c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/sprites/poi@2x.png",
+      "sha256": "a9dd2243499aa2517ee776831a1e82b45325fbdc8dae2c8e313c0ca6e130fd26"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/sprites/poi.png",
+      "sha256": "21982e04dd137ecf77b3152f21fff5fb2885e137a3fe92412440722c69c8173c"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/sprites/poi@2x.json",
+      "sha256": "ade4f8894a305119387e153a4af32b819a63670daa947c5648f5cbb3884d67ce"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/sprites/poi.json",
+      "sha256": "4762006190a804e7467a26eac89e8cbaa632642e473acb2587caa4356c7ca8f9"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/fonts/NotoSans-Regular.ttf",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/fonts/font-lock.json",
+      "sha256": "0982430c962566eaf0e5dd3637c2894063a91325be175b61ee27a4af07957d30"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/fonts/OFL.txt",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/fonts/NotoSansKannada-Regular.ttf",
+      "sha256": "5c804033c57f2c2844b1cd425f45b9a78d81d2f71bf358351b24258ebe168aea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/bundle/fonts/NotoSansDevanagari-Regular.ttf",
+      "sha256": "385e78e6359a9d88a0f243d53b1209d7548361ba2194e2b9ec779bcaa7e8949d"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/final.png",
+      "sha256": "7566f6be3b208540988a2124e0d86e41320d1b96aa216d86d8dd60353334cc84"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/unadmitted-extension.json",
+      "sha256": "dfc1dfef1794afb2f57f481a8d36419530e3d798e9c55706e0ac28567363bfbb"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-desktop/diagnostics.json",
+      "sha256": "09b99e4ffdcee61e02d0765fda8c2bdd909667974b421f00a9d3ebf430921e07"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/final.png",
+      "sha256": "4449758512fd4f678693abd4a280cf285ddc52d3001554cd3c4316ae9a57472a"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/unadmitted-extension.json",
+      "sha256": "7dbc91bb4538746da404ed7e57f7894af0170770910692ffefff0b3cab91920f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-desktop/diagnostics.json",
+      "sha256": "c50694a1b711b89817dc9ddc9ed8d353da655283e5a3ab77cc7323e7e682e9af"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/final.png",
+      "sha256": "b162fdcd7f8fbeeb4301e06f0e7a58ce33ff79465ae590b96c67ccbdc936e659"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/unadmitted-extension.json",
+      "sha256": "609ef691e969644eda0ea2a8a4c67d1159f2ae450637bc920f43d0115c566992"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-chromium-android-emulated/diagnostics.json",
+      "sha256": "4c7e79778cdd847f45dd86f6f76684732a0290b842dee42b0b5f99580187d696"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/final.png",
+      "sha256": "cfe28521c314de9215358a57ecb97ed4790d21af300fedee9db83b00c9571d5f"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/unadmitted-extension.json",
+      "sha256": "060fe938121b0b7ccc654b9a314bb30aa96037d9b8fc39d66b8427e3409317ea"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-firefox-desktop/diagnostics.json",
+      "sha256": "d58a17121b4d2d201aee0f83d1b5d90bc97404f25aee93e58ab91a30fc0aa8f6"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/final.png",
+      "sha256": "46bc6ef6d46db90eee615d2db93bb9c521919faaf448eb92a2bbe245302095b2"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/unadmitted-extension.json",
+      "sha256": "d063bb50472ce7d8f83e092b09cccd0ae8f592a8bfcbc08b2b0d5164c63dba59"
+    },
+    {
+      "path": "evidence/P08/editor-browser-runs/20261027T222825.127772Z/artifacts/studio-unadmitted-extensio-420a2-le-core-map-and-editor-work-webkit-ios-emulated/diagnostics.json",
+      "sha256": "0fca9b866b6413ee96cf05b6b738758738290714e94d74f84d3075df87623a4f"
+    },
+    {
+      "path": "tests/fixtures/extensions/unvalidated-feed.json",
+      "sha256": "9220ad2575a65bf189d9a6bf6b55bd740034bd4c181fd5c17a0c5e0aa992ec9a"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261027T222221.686233Z/reviews/XC-T028.json",
+      "sha256": "d96cb48e98df2fda272d1745d70390a098b5153b052a06655095ed4a3be40ce0"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T024154.873476Z/manifests/XC-T028.json.snapshot",
+      "sha256": "8d23d9992fb3cbedb389d078825d584bbc114566fa8886dbb921247e22406a47"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T040123.678273Z/manifests/XC-T028.json.snapshot",
+      "sha256": "42aa7f7ce979c09d3021065c95dea7550ad96bb8aae36ba99c80be0b40e71128"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T061748.355972Z/manifests/XC-T028.json.snapshot",
+      "sha256": "bb091b1bdf5ff7f0ecbe43f860cc1b61667f798312372ad91ce34e5db21c2869"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T080056.057729Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "0e361c8eb6d5906080176aa6bd366d911b59a9d3a78af3e6c58c0d3656de5717"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T080056.057729Z/XC-T028.json",
+      "sha256": "db8ce31dd2b1ee2a7422ad5cf86654afcefd2d4aaab6e31f1325757be766373b"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T163339.791683Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "832262b08b20909028b046b22d1958889029034e34989946ca9fbee62d827bbf"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T163339.791683Z/XC-T028.json",
+      "sha256": "8105f6b299cae4c21854743fd3151c7996e1a33bb289d904ce1f3a16d455922c"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T044957.604961Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "43e6be9d82409f73db9d796462cd1e41f95ac323d8f2362c239383c369d37037"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T044957.604961Z/XC-T028.json",
+      "sha256": "e63f85dbd72958d32b8a58f6623e52fd7af17f2fb3778a60e2fa3af52e5bca2b"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T071338.828112Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "86d66d77955e1c25398fa661c541a7d64a6f0e9954a75e4cb9ade8a69921a94e"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T071338.828112Z/XC-T028.json",
+      "sha256": "5b6e29e93a227492f44539f09335598b2224fd098a6feb37ddbd743c51c120e6"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T121151.665342Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "73f1bd59de87f2e6b2c1cfe239b6a27b80bd51d81f8ee2502fc3f25f90fe2c95"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T121151.665342Z/XC-T028.json",
+      "sha256": "c78ada4427ec484d4a3882dd99ff1ca674d982823005f533a6fd430ebf0d8444"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T035149.526466Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "e1fee0e88cdac5aac7f010359f599147f88e62ac641db19f4ab1cd9aea26cf39"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T035149.526466Z/XC-T028.json",
+      "sha256": "ee20429865391ad95d0d0660a4758f64af17dc2ba539bc3418f264cd731b8133"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T115728.968725Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "977e7420bb0675cfb26eca464b7d193812082ba483694c71be3025bf153e5f04"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T115728.968725Z/XC-T028.json",
+      "sha256": "715fe2a93803d21284edf18a0a36b4d024eaafe0d8b227bac006572483f1da45"
+    },
+    {
+      "path": "evidence/P14/accounting-typecheck/20261101T045122.139774Z/history-baseline/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "6f5cccf55f7025648844e94da3ced0fc61e50138d6eb6f578ef0bf5d57d6ec8c"
+    },
+    {
+      "path": "evidence/P14/accounting-typecheck/20261101T045122.139774Z/historical-preservation/XC-T028.json",
+      "sha256": "272d7b12e74cb7daf4d97c0e08cdec203ce2760073f383f8bebdc7ff92678577"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T081605.739925Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "08e7584f6cf04bd70a9f95f71d8ddfc44436d1d686bf4859219af4d27e71d43c"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T081605.739925Z/XC-T028.json",
+      "sha256": "b84673d970998653950cc582660d49c30d351fc1d75e0a1a160c9d78efd12c9d"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T090613.628120Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "9d60f3bf47955a704986d0a0ab252ebd2ea282d44fdcf24688cc5b293936ac24"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T090613.628120Z/XC-T028.json",
+      "sha256": "d86a684ecbaf61f0b9e87634dca9833492237da06fe6cc0de69659139e8f5a03"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T103257.984004Z/proofs/evidence/P15/scenarios/XC-T028/manifest.json.snapshot",
+      "sha256": "310c425362059f6747666c6e27d2cbd09a6ca04c101a305c160adfa1c2d7e15a"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T103257.984004Z/XC-T028.json",
+      "sha256": "f8ffeb474c22da27b383fa542a9063d36a9fadb5a5182055071b109f04ca46d2"
+    }
+  ],
+  "limitations": [
+    "Engineering fixture acceptance; no source/India rights/geography, actual feed admission, physical-device, Java/private product, operator/whole-unit or production acceptance.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Exact historical bytes retained after E2E development type-config/annotation maintenance. Prior original command/results/status remain unchanged. Unaffected old artifacts use the unchanged canonical-identity audit chain; this is not a fresh full historical artifact walk.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Security dependency/Go1.27.3continuation preserves exact older source and canonical-child bytes. Historical commands, results, scope and acceptance remain unchanged and were not rerun or promoted by this path rebinding.",
+    "Input deploy/compose.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/deploy/compose.json.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose deploy/compose.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/bootstrap.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/bootstrap.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/bootstrap.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0016_road_sections.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0016_road_sections.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0018_saved_routes.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0018_saved_routes.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/document_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/document_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/document_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/abuse_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/abuse_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/abuse_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/editor_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/editor_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/editor_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/read_http_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/read_http_test.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/read_http_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/repair_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/repair_http.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areas/repair_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/workflows_native_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/workflows_native_integration_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/workflows_native_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/read_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/read_http.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/read_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/replace_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/replace_http.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/replace_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/editor.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/areas/editor.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areas/editor.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/access/access_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/access/access_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/page.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/access/page.go.snapshot, found in git history at e7919b21b54869cec0d78c1d65ad8f5e3250696e (the newest commit on HEAD whose internal/access/page.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/access/access.go.snapshot, found in git history at e7919b21b54869cec0d78c1d65ad8f5e3250696e (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/mutation.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/access/mutation.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/access/mutation.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/contracts/limits.v1.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/config/contracts/limits.v1.json.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose config/contracts/limits.v1.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/Account.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/Account.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/Account.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/api-schema.d.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/api-schema.d.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api-schema.d.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/areas/model.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/areas/model.ts.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose apps/web/src/areas/model.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/saved-route.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/saved-route.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/saved-route.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/postal.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/postal.ts.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose apps/web/src/map/postal.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/SaveSelection.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/SaveSelection.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/SaveSelection.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/SavedRoutePanel.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/SavedRoutePanel.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/Inspector.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/Inspector.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/metadata/Inspector.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/useMetadata.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose apps/web/src/metadata/useMetadata.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/client.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/apps/web/src/metadata/client.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/metadata/client.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input docs/development/AREA-EDITOR.md changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/docs/development/AREA-EDITOR.md.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose docs/development/AREA-EDITOR.md has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input scripts/dev/owned_process.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/scripts/dev/owned_process.py.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose scripts/dev/owned_process.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input tests/map/workflows.test.mjs changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/tests/map/workflows.test.mjs.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tests/map/workflows.test.mjs has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input tests/map/postal.test.mjs changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/tests/map/postal.test.mjs.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tests/map/postal.test.mjs has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/publicmaps/hosting.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/publicmaps/hosting.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/publicmaps/hosting.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/publicmaps/hosting_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/publicmaps/hosting_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/publicmaps/hosting_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input cmd/maps-edge/main.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/cmd/maps-edge/main.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose cmd/maps-edge/main.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/handler.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/edge/handler.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/edge/handler.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/edge/resources_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/edge/resources_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/edge/resources_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/bff.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/identity/bff.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/identity/bff.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/controls_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/identity/controls_integration_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/identity/controls_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/delivery_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/identity/delivery_integration_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/identity/delivery_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/identity/principal.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/identity/principal.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/identity/principal.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/analysis.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/analysis.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/analysis.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/controls.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/controls.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/controls.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/controls_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/controls_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/controls_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/http.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/road.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/road.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/road.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/telemetry.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/httpapi/telemetry.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/platform/httpapi/telemetry.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/config.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/config.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/config.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/dependencies_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/dependencies_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/dependencies_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/monitor.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/monitor.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/monitor.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/monitor_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/readiness/monitor_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/monitor_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/server/server.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P15/scenarios/XC-T028/inputs/internal/platform/server/server.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/server/server.go has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

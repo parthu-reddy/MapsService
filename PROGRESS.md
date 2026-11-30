@@ -8,9 +8,10 @@ P13-T025 passed on a fresh owned stack (ledger 479 passed, 28 remaining):
 - After a concurrent revoke, S2 activation, rollback and withdrawal, no stale, private or withdrawn response came back.
   The revoked and anonymous replays answered like an unknown ID.
 
-65 earlier receipts wait to be rebound until the archive drive is mounted:
-`execution/maps-priority/release-admin/harness/rebind_ledger.py`, described in the
-[batch handoff](execution/maps-priority/release-admin/HANDOFF.md). P15-T002 is the separate supply-chain session.
+Earlier receipts that pinned the changed files were rebound with
+`execution/maps-priority/release-admin/harness/rebind_ledger.py`: 35 on 27 November, and 58 on 30 November after the
+archive drive was mounted. All 140 passed receipts now pass the audit
+([batch handoff](execution/maps-priority/release-admin/HANDOFF.md)). P15-T002 is the separate supply-chain session.
 `production_ready=false`.
 
 ## Release administration and independent hosting — 27 November 2026

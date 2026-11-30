@@ -11,6 +11,8 @@ evidence archive drive (/Volumes/Parthu) is unmounted. So this script:
 - writes the whole-ledger audit (clean / rebound / refused / archive-queued) to --out.
 
 Re-run it after the drive is mounted to finish the queued receipts. Receipts that are already clean are left untouched.
+--check audits and classifies only: receipts that would be rebound are listed under "would_rebind" and nothing is written
+except --out.
 """
 import argparse
 import glob
@@ -29,12 +31,15 @@ ARCHIVE = "archive_disconnected_or_identity_changed"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reason", required=True)
+    parser.add_argument("--reason")
+    parser.add_argument("--check", action="store_true", help="audit only; change no receipt")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if not args.check and not args.reason:
+        parser.error("--reason is required unless --check")
     files = Files(ROOT)
     plans = {p: (ROOT / p).read_text() for p in (str(Path(x).relative_to(ROOT)) for x in glob.glob(str(ROOT / "execution/**/PLAN*.json"), recursive=True))}
-    out = {"clean": [], "rebound": {}, "refused": {}, "archive_queued": {}, "other": {}}
+    out = {"clean": [], "would_rebind": {}, "rebound": {}, "refused": {}, "archive_queued": {}, "other": {}}
     for row in json.loads(LEDGER.read_text())["rows"]:
         receipt = row.get("verified_receipt")
         if row["status"] != "passed" or not receipt:
@@ -51,6 +56,9 @@ def main():
         if rest:
             out["other"][row["scenario_id"]] = {"receipt": receipt, "errors": rest}
             continue
+        if args.check:
+            out["would_rebind"][row["scenario_id"]] = {"receipt": receipt, "paths": digests}
+            continue
         command = [sys.executable, "scripts/testing/bind_receipt_inputs.py", "--receipt", receipt, "--reason", args.reason]
         for plan, text in plans.items():
             if receipt in text:
@@ -61,7 +69,7 @@ def main():
     args.out.write_text(json.dumps(out, indent=2) + "\n")
     summary = {k: len(v) for k, v in out.items()}
     print(json.dumps(summary))
-    return 1 if out["refused"] or out["other"] else (2 if out["archive_queued"] else 0)
+    return 1 if out["refused"] or out["other"] else (2 if out["archive_queued"] or out["would_rebind"] else 0)
 
 
 if __name__ == "__main__":

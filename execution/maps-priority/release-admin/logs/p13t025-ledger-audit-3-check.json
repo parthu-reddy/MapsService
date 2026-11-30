@@ -1,0 +1,558 @@
+{
+  "clean": [
+    "P01-T013",
+    "P01-T017",
+    "P03-T008",
+    "P03-T010",
+    "P05-T001",
+    "P05-T002",
+    "P05-T003",
+    "P05-T004",
+    "P05-T005",
+    "P05-T006",
+    "P05-T007",
+    "P05-T008",
+    "P05-T009",
+    "P05-T010",
+    "P05-T011",
+    "P05-T012",
+    "P05-T013",
+    "P05-T014",
+    "P05-T015",
+    "P05-T016",
+    "P05-T017",
+    "P05-T018",
+    "P05-T019",
+    "P05-T020",
+    "P05-T021",
+    "P05-T022",
+    "P05-T023",
+    "P05-T024",
+    "P05-T025",
+    "P05-T026",
+    "P05-T027",
+    "P05-T029",
+    "P05-T030",
+    "P05-T031",
+    "P06-T013",
+    "P06-T018",
+    "P06-T020",
+    "P06-T027",
+    "P06-T028",
+    "P06-T029",
+    "P07-T030",
+    "P07-T034",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033",
+    "P08-T036",
+    "P08-T041",
+    "P09-T020",
+    "P09-T029",
+    "P09-T030",
+    "P10-T019",
+    "P10-T023",
+    "P10-T025",
+    "P10-T043",
+    "P10-T050",
+    "P11-T007",
+    "P11-T011",
+    "P12-T002",
+    "P12-T003",
+    "P12-T004",
+    "P12-T030",
+    "P13-T012",
+    "P13-T015",
+    "P13-T025",
+    "P13-T028",
+    "P14-T019",
+    "P15-T003",
+    "P15-T004",
+    "P15-T005",
+    "P15-T012",
+    "P15-T015",
+    "P15-T016",
+    "P15-T021",
+    "P15-T022",
+    "P15-T024",
+    "P15-T027",
+    "XC-T001",
+    "XC-T002",
+    "XC-T010",
+    "XC-T013",
+    "XC-T021",
+    "XC-T022"
+  ],
+  "would_rebind": {
+    "P01-T015": {
+      "receipt": "evidence/P01/scenarios/P01-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P06-T003": {
+      "receipt": "evidence/P06/scenarios/P06-T003/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P06-T017": {
+      "receipt": "evidence/P06/scenarios/P06-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P06-T019": {
+      "receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P06-T021": {
+      "receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P06-T026": {
+      "receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P06-T033": {
+      "receipt": "evidence/P06/scenarios/P06-T033/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P08-T014": {
+      "receipt": "evidence/P08/scenarios/P08-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P08-T027": {
+      "receipt": "evidence/P08/scenarios/P08-T027/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts"
+      ]
+    },
+    "P08-T029": {
+      "receipt": "evidence/P08/scenarios/P08-T029/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts"
+      ]
+    },
+    "P08-T031": {
+      "receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P09-T027": {
+      "receipt": "evidence/P09/P09-T027/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P10-T015": {
+      "receipt": "evidence/P10/scenarios/P10-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P11-T001": {
+      "receipt": "evidence/P11/scenarios/P11-T001/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P11-T004": {
+      "receipt": "evidence/P11/scenarios/P11-T004/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P11-T005": {
+      "receipt": "evidence/P11/scenarios/P11-T005/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P11-T010": {
+      "receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P11-T023": {
+      "receipt": "evidence/P11/scenarios/P11-T023/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P11-T025": {
+      "receipt": "evidence/P11/P11-T025/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P12-T006": {
+      "receipt": "evidence/P12/scenarios/P12-T006/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P12-T007": {
+      "receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P12-T025": {
+      "receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P12-T032": {
+      "receipt": "evidence/P12/scenarios/P12-T032/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ]
+    },
+    "P13-T008": {
+      "receipt": "evidence/P13/scenarios/P13-T008/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T014": {
+      "receipt": "evidence/P13/P13-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T020": {
+      "receipt": "evidence/P13/P13-T020/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T021": {
+      "receipt": "evidence/P13/P13-T021/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T022": {
+      "receipt": "evidence/P13/P13-T022/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T023": {
+      "receipt": "evidence/P13/P13-T023/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P13-T026": {
+      "receipt": "evidence/P13/scenarios/P13-T026/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T002": {
+      "receipt": "evidence/P14/scenarios/P14-T002/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T003": {
+      "receipt": "evidence/P14/scenarios/P14-T003/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T008": {
+      "receipt": "evidence/P14/scenarios/P14-T008/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T009": {
+      "receipt": "evidence/P14/scenarios/P14-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T010": {
+      "receipt": "evidence/P14/scenarios/P14-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T011": {
+      "receipt": "evidence/P14/scenarios/P14-T011/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T012": {
+      "receipt": "evidence/P14/scenarios/P14-T012/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T013": {
+      "receipt": "evidence/P14/scenarios/P14-T013/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T014": {
+      "receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T016": {
+      "receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T022": {
+      "receipt": "evidence/P14/scenarios/P14-T022/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P14-T024": {
+      "receipt": "evidence/P14/scenarios/P14-T024/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T006": {
+      "receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T009": {
+      "receipt": "evidence/P15/scenarios/P15-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T010": {
+      "receipt": "evidence/P15/scenarios/P15-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T013": {
+      "receipt": "evidence/P15/scenarios/P15-T013/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T014": {
+      "receipt": "evidence/P15/scenarios/P15-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T017": {
+      "receipt": "evidence/P15/scenarios/P15-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T018": {
+      "receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T019": {
+      "receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T028": {
+      "receipt": "evidence/P15/scenarios/P15-T028/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "P15-T029": {
+      "receipt": "evidence/P15/scenarios/P15-T029/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T004": {
+      "receipt": "evidence/P15/scenarios/XC-T004/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T007": {
+      "receipt": "evidence/P15/scenarios/XC-T007/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T009": {
+      "receipt": "evidence/P15/scenarios/XC-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T015": {
+      "receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T017": {
+      "receipt": "evidence/P15/scenarios/XC-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    },
+    "XC-T028": {
+      "receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ]
+    }
+  },
+  "rebound": {},
+  "refused": {},
+  "archive_queued": {},
+  "other": {}
+}

@@ -1,0 +1,2484 @@
+{
+  "clean": [
+    "P01-T013",
+    "P01-T017",
+    "P03-T008",
+    "P03-T010",
+    "P05-T001",
+    "P05-T002",
+    "P05-T003",
+    "P05-T004",
+    "P05-T005",
+    "P05-T006",
+    "P05-T007",
+    "P05-T008",
+    "P05-T009",
+    "P05-T010",
+    "P05-T011",
+    "P05-T012",
+    "P05-T013",
+    "P05-T014",
+    "P05-T015",
+    "P05-T016",
+    "P05-T017",
+    "P05-T018",
+    "P05-T019",
+    "P05-T020",
+    "P05-T021",
+    "P05-T022",
+    "P05-T023",
+    "P05-T024",
+    "P05-T025",
+    "P05-T026",
+    "P05-T027",
+    "P05-T029",
+    "P05-T030",
+    "P05-T031",
+    "P06-T013",
+    "P06-T018",
+    "P06-T020",
+    "P06-T027",
+    "P06-T028",
+    "P06-T029",
+    "P07-T030",
+    "P07-T034",
+    "P08-T026",
+    "P08-T032",
+    "P08-T033",
+    "P08-T036",
+    "P08-T041",
+    "P09-T020",
+    "P09-T029",
+    "P09-T030",
+    "P10-T019",
+    "P10-T023",
+    "P10-T025",
+    "P10-T043",
+    "P10-T050",
+    "P11-T007",
+    "P11-T011",
+    "P12-T002",
+    "P12-T003",
+    "P12-T004",
+    "P12-T030",
+    "P13-T012",
+    "P13-T015",
+    "P13-T025",
+    "P13-T028",
+    "P14-T019",
+    "P15-T003",
+    "P15-T004",
+    "P15-T005",
+    "P15-T012",
+    "P15-T015",
+    "P15-T016",
+    "P15-T021",
+    "P15-T022",
+    "P15-T024",
+    "P15-T027",
+    "XC-T001",
+    "XC-T002",
+    "XC-T010",
+    "XC-T013",
+    "XC-T021",
+    "XC-T022"
+  ],
+  "would_rebind": {},
+  "rebound": {
+    "P01-T015": {
+      "receipt": "evidence/P01/scenarios/P01-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P01/scenarios/P01-T015/manifest.json",
+            "previous": "evidence/P01/scenarios/P01-T015/manifest.20261130T041351.972515Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P01/scenarios/P01-T015/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P01/scenarios/P01-T015/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P01/scenarios/P01-T015/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "c3e51a4a4c16180a3e124244b5225fc34793fba3335c02c1cf0e16d15cd5b036"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T003": {
+      "receipt": "evidence/P06/scenarios/P06-T003/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T003/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T003/manifest.20261130T041354.310227Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T003/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T003/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T003/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "d3322929b0cc82e532f2e86d773b6da5682ffa2544fed6ad3ad3785483c61755"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T017": {
+      "receipt": "evidence/P06/scenarios/P06-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T017/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T017/manifest.20261130T041355.747448Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T017/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T017/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T017/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P06/scenarios/P06-T017/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "420b270db6839f038fdc4ded2cb679bd081a04c63da06e8039e89682fa76d3da"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T019": {
+      "receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T019/manifest.20261130T041357.887316Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T019/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T019/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T019/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "a1047f3592f9a8a6506a3dbf71bb82a899dfbf43fd913ca5eeccc5626717d53f"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T021": {
+      "receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T021/manifest.20261130T041400.660319Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T021/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T021/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T021/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "db9b31c92db94cf0041e00b2092fe0168cb0c82a7d20714d65529ebe6d7d3ce1"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T026": {
+      "receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T026/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T026/manifest.20261130T041402.492923Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T026/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T026/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T026/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "2044aa592b547e5f3283d3e5c62e07f60073339da69907d91bdeb1657bb5a03d"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P06-T033": {
+      "receipt": "evidence/P06/scenarios/P06-T033/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P06/scenarios/P06-T033/manifest.json",
+            "previous": "evidence/P06/scenarios/P06-T033/manifest.20261130T041404.011570Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P06/scenarios/P06-T033/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P06/scenarios/P06-T033/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P06/scenarios/P06-T033/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P06/scenarios/P06-T033/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "afa0079b472d48b6a127ca8e92d2a041b141a7d39d05cfec978ad26bd1e69801"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P08-T014": {
+      "receipt": "evidence/P08/scenarios/P08-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P08/scenarios/P08-T014/manifest.json",
+            "previous": "evidence/P08/scenarios/P08-T014/manifest.20261130T041405.168057Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P08/scenarios/P08-T014/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P08/scenarios/P08-T014/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P08/scenarios/P08-T014/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "3d5d619952d2e0fd8e5eeb922dcb15c0565ac76a201fd59945fc5e39ce1680f8"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P08-T027": {
+      "receipt": "evidence/P08/scenarios/P08-T027/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P08/scenarios/P08-T027/manifest.json",
+            "previous": "evidence/P08/scenarios/P08-T027/manifest.20261130T041405.764978Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "4913243619dee0e220b833bc07901f5d9b199ff2c4e704afccf4ec3db91e0b10"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P08-T029": {
+      "receipt": "evidence/P08/scenarios/P08-T029/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P08/scenarios/P08-T029/manifest.json",
+            "previous": "evidence/P08/scenarios/P08-T029/manifest.20261130T041406.047726Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P08/scenarios/P08-T029/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "7cdf1c70702df1f8ed10b5e2870615d0de3c3745c83ffa4078a1a3f87eca9725"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P08-T031": {
+      "receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P08/scenarios/P08-T031/manifest.json",
+            "previous": "evidence/P08/scenarios/P08-T031/manifest.20261130T041406.598024Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P08/scenarios/P08-T031/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P08/scenarios/P08-T031/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P08/scenarios/P08-T031/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "245d654e25fbcb0f5041223373e339fbb74f917d36922759f10b282efca7bb4a"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P09-T027": {
+      "receipt": "evidence/P09/P09-T027/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P09/P09-T027/manifest.json",
+            "previous": "evidence/P09/P09-T027/manifest.20261130T041409.065882Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P09/P09-T027/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P09/P09-T027/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P09/P09-T027/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "d76e404bc95b654d55d279c3b1b411272821c222b7a0073042f990b697bc5911"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P10-T015": {
+      "receipt": "evidence/P10/scenarios/P10-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P10/scenarios/P10-T015/manifest.json",
+            "previous": "evidence/P10/scenarios/P10-T015/manifest.20261130T041412.648914Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P10/scenarios/P10-T015/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P10/scenarios/P10-T015/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P10/scenarios/P10-T015/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "1558980b72898a702b2cc9003e68d3e9d2ceca9032b93141e1b8792422addc21"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T001": {
+      "receipt": "evidence/P11/scenarios/P11-T001/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/scenarios/P11-T001/manifest.json",
+            "previous": "evidence/P11/scenarios/P11-T001/manifest.20261130T041416.202494Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/scenarios/P11-T001/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/scenarios/P11-T001/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/scenarios/P11-T001/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P11/scenarios/P11-T001/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "7d62a62f146160dee0ee25859fea87db9c5ba96e1993db0c1b36e9e21cfe040e"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T004": {
+      "receipt": "evidence/P11/scenarios/P11-T004/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/scenarios/P11-T004/manifest.json",
+            "previous": "evidence/P11/scenarios/P11-T004/manifest.20261130T041419.344059Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/scenarios/P11-T004/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/scenarios/P11-T004/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/scenarios/P11-T004/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P11/scenarios/P11-T004/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "58cef0529e5cd7421f0dbc4cd03169eb286192d91666ccb2decab323e471663b"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T005": {
+      "receipt": "evidence/P11/scenarios/P11-T005/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/scenarios/P11-T005/manifest.json",
+            "previous": "evidence/P11/scenarios/P11-T005/manifest.20261130T041423.373125Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/scenarios/P11-T005/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/scenarios/P11-T005/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/scenarios/P11-T005/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "b79ff8646ee5fb9287404baf08a60008ddf56fb1978e1a2b62f01a1068e09006"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T010": {
+      "receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/scenarios/P11-T010/manifest.json",
+            "previous": "evidence/P11/scenarios/P11-T010/manifest.20261130T041425.525825Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/scenarios/P11-T010/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/scenarios/P11-T010/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/scenarios/P11-T010/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "c3a403b07eeda9c11e6295dd862526926fc5d2b1980bdcbd98ec2e7a8d5f8570"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T023": {
+      "receipt": "evidence/P11/scenarios/P11-T023/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/scenarios/P11-T023/manifest.json",
+            "previous": "evidence/P11/scenarios/P11-T023/manifest.20261130T041427.086190Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/scenarios/P11-T023/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/scenarios/P11-T023/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/scenarios/P11-T023/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "051f4992f3e89c942afda3884433259221cbb50df610b125b96465e263cac09f"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P11-T025": {
+      "receipt": "evidence/P11/P11-T025/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P11/P11-T025/manifest.json",
+            "previous": "evidence/P11/P11-T025/manifest.20261130T041429.087161Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P11/P11-T025/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P11/P11-T025/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P11/P11-T025/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "250b80eaeeb654a8d9010bb1f97735f65d7683ea481e8518afeb02dc1395c41f"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P12-T006": {
+      "receipt": "evidence/P12/scenarios/P12-T006/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P12/scenarios/P12-T006/manifest.json",
+            "previous": "evidence/P12/scenarios/P12-T006/manifest.20261130T041430.429207Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P12/scenarios/P12-T006/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P12/scenarios/P12-T006/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P12/scenarios/P12-T006/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P12/scenarios/P12-T006/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "5a3fa61a36261fb4ffcc97a98dd1d93ae09d6e9da0264891c31f30b6dd9801fa"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P12-T007": {
+      "receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
+            "previous": "evidence/P12/scenarios/P12-T007/manifest.20261130T041432.160628Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P12/scenarios/P12-T007/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P12/scenarios/P12-T007/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P12/scenarios/P12-T007/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "d10c6bf64805c992baac31e16154dfa5d416627ad059dd835acb2d0c4234da74"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P12-T025": {
+      "receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P12/scenarios/P12-T025/manifest.json",
+            "previous": "evidence/P12/scenarios/P12-T025/manifest.20261130T041433.118583Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P12/scenarios/P12-T025/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P12/scenarios/P12-T025/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P12/scenarios/P12-T025/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "8ab1fbfa88faa661fc00396899c23169ae64544efce8469166d57b6b489ce32c"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P12-T032": {
+      "receipt": "evidence/P12/scenarios/P12-T032/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go",
+        "internal/releases/store.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P12/scenarios/P12-T032/manifest.json",
+            "previous": "evidence/P12/scenarios/P12-T032/manifest.20261130T041434.034703Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P12/scenarios/P12-T032/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P12/scenarios/P12-T032/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P12/scenarios/P12-T032/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/releases/store.go",
+                "snapshot": "evidence/P12/scenarios/P12-T032/inputs/internal/releases/store.go.snapshot",
+                "origin": "git history at 803e6386bcd14c95f60c9a647c70d074b603c4b9 (the newest commit on HEAD whose internal/releases/store.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "25752c3760eb05bef9adbd754efc6c0fb33d5b3a5cb52f656683cd59c143aaec"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T008": {
+      "receipt": "evidence/P13/scenarios/P13-T008/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/scenarios/P13-T008/manifest.json",
+            "previous": "evidence/P13/scenarios/P13-T008/manifest.20261130T041435.326152Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/scenarios/P13-T008/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/scenarios/P13-T008/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/scenarios/P13-T008/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "7190704defc356bc5d3609b4dc7a64d63083e15aeec87364a429dbf5bdc1cbd8"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T014": {
+      "receipt": "evidence/P13/P13-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/P13-T014/manifest.json",
+            "previous": "evidence/P13/P13-T014/manifest.20261130T041437.719668Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/P13-T014/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/P13-T014/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/P13-T014/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "99e7d64a3e75e55c48a310e79078c7e6562379176b743a1d8ccb9ab9eb8a70ec"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T020": {
+      "receipt": "evidence/P13/P13-T020/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/P13-T020/manifest.json",
+            "previous": "evidence/P13/P13-T020/manifest.20261130T041439.671904Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/P13-T020/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/P13-T020/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/P13-T020/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "c994c6b61ef2ab408d240672f0a6a8aae4925eb9c7021229238bf240374bbfd1"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T021": {
+      "receipt": "evidence/P13/P13-T021/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/P13-T021/manifest.json",
+            "previous": "evidence/P13/P13-T021/manifest.20261130T041441.392382Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/P13-T021/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/P13-T021/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/P13-T021/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "7f1d093c92a0cf97f1a7c911a858aab7884e68f92bca55b9d5f05ad4727ca71e"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T022": {
+      "receipt": "evidence/P13/P13-T022/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/P13-T022/manifest.json",
+            "previous": "evidence/P13/P13-T022/manifest.20261130T041442.438855Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/P13-T022/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/P13-T022/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/P13-T022/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "eaf367d872cdf147dcdd9df92458afe259fce06cb12f66cfbc62c7701a36d843"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T023": {
+      "receipt": "evidence/P13/P13-T023/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/P13-T023/manifest.json",
+            "previous": "evidence/P13/P13-T023/manifest.20261130T041445.847265Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/P13-T023/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/P13-T023/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/P13-T023/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "fd5fa89ea4ebcdcc56487e3907d728691f9ae2d7b51f74633d95ed011f93ab4f"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P13-T026": {
+      "receipt": "evidence/P13/scenarios/P13-T026/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P13/scenarios/P13-T026/manifest.json",
+            "previous": "evidence/P13/scenarios/P13-T026/manifest.20261130T041448.450508Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P13/scenarios/P13-T026/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P13/scenarios/P13-T026/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P13/scenarios/P13-T026/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "10dc2daecdf8732497ac858d9daed64aa09431480e4601ea80ebc83e3fa7a701"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T002": {
+      "receipt": "evidence/P14/scenarios/P14-T002/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T002/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T002/manifest.20261130T041449.397114Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T002/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T002/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T002/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "a3377bc14a7d314de0e92371c897164ce545e2f80301d5ededb8eafb422dec73"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T003": {
+      "receipt": "evidence/P14/scenarios/P14-T003/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T003/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T003/manifest.20261130T041450.169989Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T003/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T003/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T003/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "78e9308b9036f8111240019aeece8bf22bf7291f68ac6b9796b08b371f9e896d"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T008": {
+      "receipt": "evidence/P14/scenarios/P14-T008/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T008/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T008/manifest.20261130T041450.756839Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T008/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T008/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T008/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "1de9609ba47fe49a82f8997cde095fbdb0771b5a5312030b351e61889e8eb0c1"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T009": {
+      "receipt": "evidence/P14/scenarios/P14-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T009/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T009/manifest.20261130T041451.345458Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T009/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T009/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T009/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "bd8715bff24089b5f76b347f92e054dd70cda27af84bfb6ceb52a33b3f1a977c"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T010": {
+      "receipt": "evidence/P14/scenarios/P14-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T010/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T010/manifest.20261130T041452.123094Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T010/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T010/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T010/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "0794a0b1580f9d5a29e326a651b81e94b28ab4df3b3f6a1adf6ae5c74ff7a83e"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T011": {
+      "receipt": "evidence/P14/scenarios/P14-T011/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T011/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T011/manifest.20261130T041452.735521Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T011/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T011/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T011/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "919780fba8833af24605a79917e470888ba39e8cda5f5308863d7cbe1a3060cd"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T012": {
+      "receipt": "evidence/P14/scenarios/P14-T012/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T012/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T012/manifest.20261130T041453.446317Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T012/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T012/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T012/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "23d09290164a093319d3a833d2142ef34b4166cb1c742a2aa2c8965e60afb1fa"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T013": {
+      "receipt": "evidence/P14/scenarios/P14-T013/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T013/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T013/manifest.20261130T041455.034744Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T013/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T013/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T013/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "17bf6ae02a8bbfadbf17ed603dd62f7fa515e4593e88b2385b40eba91d78235d"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T014": {
+      "receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T014/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T014/manifest.20261130T041456.963805Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T014/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T014/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T014/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "bf70349f5acddbf6b2eb103ac7abbb33c67d2f3d2b7a43f990c4ea2f0e25eec7"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T016": {
+      "receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T016/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T016/manifest.20261130T041458.911369Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T016/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T016/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T016/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "bacd20b9f6519395393a43779419a062f4d6b0b8af4798af4cd6ae4fdc6cf698"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T022": {
+      "receipt": "evidence/P14/scenarios/P14-T022/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T022/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T022/manifest.20261130T041500.258338Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T022/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T022/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T022/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "5ed706c7275d97da369e4e1839997a389c648b61614097d51112811f49070bc1"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P14-T024": {
+      "receipt": "evidence/P14/scenarios/P14-T024/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P14/scenarios/P14-T024/manifest.json",
+            "previous": "evidence/P14/scenarios/P14-T024/manifest.20261130T041500.760471Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P14/scenarios/P14-T024/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P14/scenarios/P14-T024/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P14/scenarios/P14-T024/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "ed70fc2957f4d7225191865d016c94e091081f48677e697a877f0ef94d680e64"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T006": {
+      "receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T006/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T006/manifest.20261130T041502.072625Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T006/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T006/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T006/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "d2ab2eff5f28fe7a98358c37306e9fce1cc7eefae9a18549eda4356f15866470"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T009": {
+      "receipt": "evidence/P15/scenarios/P15-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T009/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T009/manifest.20261130T041505.676595Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T009/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T009/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T009/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "92e9ade67c7d0e21826460d5f1e67f7a4b2de2a446ee160279d8cd3d9cd77d56"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T010": {
+      "receipt": "evidence/P15/scenarios/P15-T010/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T010/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T010/manifest.20261130T041507.116532Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T010/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T010/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T010/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "ee558897dda3cef5a4ea841b7483aa2001a88ee821a601f823300f90c1e8a4e8"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T013": {
+      "receipt": "evidence/P15/scenarios/P15-T013/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T013/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T013/manifest.20261130T041508.509660Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T013/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T013/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T013/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "f238452938456dd39496e4571d4cb96946533df332a6d372de179236d505c099"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T014": {
+      "receipt": "evidence/P15/scenarios/P15-T014/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T014/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T014/manifest.20261130T041509.813682Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T014/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T014/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T014/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "d703183eb2f1fe063e22cd6fb14b0f7cc7d6a1ba1d154dbff421a53a2116ec84"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T017": {
+      "receipt": "evidence/P15/scenarios/P15-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T017/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T017/manifest.20261130T041510.590698Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T017/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T017/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T017/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "b970816c98dce49f47e8253337d1e4ef94cb1c6b67f3fcf48e00f7f8a2b92230"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T018": {
+      "receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T018/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T018/manifest.20261130T041511.304357Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T018/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T018/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T018/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "2069d1adb5d77857849e7647e0396afc8ebd26915f100dbbcd28251d61438e29"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T019": {
+      "receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T019/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T019/manifest.20261130T041513.209808Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T019/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T019/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T019/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "832fafd7bcd5dd9b93bf8b0fd048a324f49c36349f8015d1e2b83f06c2a5325b"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T028": {
+      "receipt": "evidence/P15/scenarios/P15-T028/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T028/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T028/manifest.20261130T041514.851719Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T028/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T028/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T028/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "cdfbdae3c4c37ca59d7034c5bc4b9539c7b83b404e7dc799ea927823e8cd2df8"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "P15-T029": {
+      "receipt": "evidence/P15/scenarios/P15-T029/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/P15-T029/manifest.json",
+            "previous": "evidence/P15/scenarios/P15-T029/manifest.20261130T041516.272457Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/P15-T029/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/P15-T029/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/P15-T029/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "6bbd67a9aa1c2fc553065bbd7e6791f022273d0b52e0777966a5469e9f135bda"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T004": {
+      "receipt": "evidence/P15/scenarios/XC-T004/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T004/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T004/manifest.20261130T041518.296718Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T004/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T004/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T004/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "84cf193d441811a89fcf8c3dfe9ff08cb132dde02d887f7bac3b2605c481056d"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T007": {
+      "receipt": "evidence/P15/scenarios/XC-T007/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T007/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T007/manifest.20261130T041519.328979Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T007/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T007/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T007/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "eab294bfda251b06cdaf63fb74fa532fe14e28e10d99e2e902e9a5bc5d687bae"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T009": {
+      "receipt": "evidence/P15/scenarios/XC-T009/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T009/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T009/manifest.20261130T041520.866270Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T009/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T009/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T009/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "81102f7152303d116ecd9f5350b5ecbcbbd3a9e63ed5a0f89bccf2c868748e02"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T015": {
+      "receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T015/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T015/manifest.20261130T041523.096905Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T015/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T015/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T015/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "1e4c8e75103163fc3d34a6060b506953987b1d5c22b29da68f4d272d349c0c38"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T017": {
+      "receipt": "evidence/P15/scenarios/XC-T017/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T017/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T017/manifest.20261130T041525.550251Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T017/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T017/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T017/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "47ad72d82b723de92b2e643fce147736866b4a3d6a801c75ee93789af1907c72"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    },
+    "XC-T028": {
+      "receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+      "paths": [
+        "apps/web/src/api.ts",
+        "internal/mapassets/assets.go",
+        "internal/mapassets/assets_test.go"
+      ],
+      "returncode": 0,
+      "output": {
+        "operation": "bind_receipt_inputs",
+        "changed": [
+          {
+            "receipt": "evidence/P15/scenarios/XC-T028/manifest.json",
+            "previous": "evidence/P15/scenarios/XC-T028/manifest.20261130T041527.366321Z.previous.json",
+            "rebound": [
+              {
+                "kind": "input",
+                "path": "apps/web/src/api.ts",
+                "snapshot": "evidence/P15/scenarios/XC-T028/inputs/apps/web/src/api.ts.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets.go",
+                "snapshot": "evidence/P15/scenarios/XC-T028/inputs/internal/mapassets/assets.go.snapshot",
+                "origin": "git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/mapassets/assets.go has the recorded SHA-256)"
+              },
+              {
+                "kind": "input",
+                "path": "internal/mapassets/assets_test.go",
+                "snapshot": "evidence/P15/scenarios/XC-T028/inputs/internal/mapassets/assets_test.go.snapshot",
+                "origin": "git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/mapassets/assets_test.go has the recorded SHA-256)"
+              }
+            ],
+            "sha256": "61e5c66bad8c12424331d6a0b9524b7f3ee02a80f050e6bd091f82a10530c41f"
+          }
+        ],
+        "unchanged": [],
+        "refused": []
+      }
+    }
+  },
+  "refused": {},
+  "archive_queued": {},
+  "other": {}
+}
