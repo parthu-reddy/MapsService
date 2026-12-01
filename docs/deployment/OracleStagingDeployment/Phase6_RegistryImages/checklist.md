@@ -22,7 +22,16 @@
       pins guard (refuses `axekmbadoczl` and `food-delivery`), tests and docs. Guard watched failing with the labouffe
       registry planted in the workflow and in the config, then restored; `make deploy-test` 53/53.
 - [x] H6a GitHub secrets present (names verified with `gh secret list`, 1 Dec).
-- [ ] H6a pull-only token placed on the VM.
-- [ ] First dispatched publish; first pull on the VM; native architecture and digest check green.
-- [ ] After the first pinned rollout: delete `.tools/deploy/oracle-staging/outbox` and `images.json` on the Mac, and the
-      loaded-but-unpinned images on the server (`docker image prune` is not used; remove by ID).
+- [x] H6a pull-only token placed on the VM by the user (`registry_login.py`, 1 Dec). Pull of a published image worked
+      (linux/arm64); a push was refused "not authorized".
+- [x] Publish: run 46638055649 failed in both Java jobs and run 46641773611 failed in the gateway job (failures kept;
+      CP-085). Fixes: IdentityService pinned to main `4754998` (stale `openapi.json` at `60793156`); ApiGateway
+      `438e3df`, a test-only fixture fix, proven 3/3 on ubuntu-24.04-arm (run 46647834894). Run 46649497318 passed every
+      job and committed the pins (`e27e7a55f`); `pins.py --check` exit 0.
+- [x] First pinned rollout (1 Dec, 12:52 UTC): `configure` and `up` passed with 11/11 service checks, and
+      `images --check` exited 0 with all 10 containers on their pinned digest and linux/arm64
+      (`evidence/deploy/oracle-staging/images/20261201T125432Z-images.json`). `verify` passed 13/13 through the tunnel
+      (`.../stack/20261201T125319Z-verify.json`).
+- [x] After the rollout: removed `.tools/deploy/oracle-staging/outbox` (empty) and `images.json` on the Mac. On the server,
+      removed by ID the 8 images no container used: the 3 Phase 3 `maps-staging/*`, `mapsservice/postgis`, the
+      Docker Hub `redis` and `caddy`, and two pull-test tags. No prune. Status 11/11 and images 10/10 again afterwards.

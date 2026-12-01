@@ -44,7 +44,7 @@ deleted, not kept beside the new one.
 | [Phase3_ImagesAndTransfer](Phase3_ImagesAndTransfer/plan.md) | Mac-built images, resumable transfer | Phase 2 (**done** 1 Dec; replaced by Phase 6) |
 | [Phase4_ConfigSecretsAndCertificates](Phase4_ConfigSecretsAndCertificates/plan.md) | Mac-generated secrets and certificates, compose env, web build | Phase 3 (**done** 1 Dec; secrets replaced by Phase 7) |
 | [Phase5_StackRolloutAndAccess](Phase5_StackRolloutAndAccess/plan.md) | Stack up, tunnel access, verify, recreate on config change | Phase 4 (**done** 1 Dec, tunnel mode; HTTPS moved to Phase 8) |
-| [Phase6_RegistryImages](Phase6_RegistryImages/plan.md) | GitHub workflows → Maps-tenancy OCIR (`hyd.ocir.io/axboggo7hxqm/maps`), tag + digest pins, pull-only VM | Phase 5; H6a registry credentials |
+| [Phase6_RegistryImages](Phase6_RegistryImages/plan.md) | GitHub workflows → Maps-tenancy OCIR (`hyd.ocir.io/axboggo7hxqm/maps`), tag + digest pins, pull-only VM | Phase 5; H6a registry credentials (**done** 1 Dec; all 10 containers on pinned digests) |
 | [Phase7_VaultSecretsAndInternalCA](Phase7_VaultSecretsAndInternalCA/plan.md) | Secrets from OCI Vault (instance principals), internal CA on the VM | Phase 6; H7a Vault |
 | [Phase8_CloudflareIngress](Phase8_CloudflareIngress/plan.md) | Origin certificate, Cloudflare-only ingress, real client IP, verify via the hostname | Phase 7; H8a certificate, H8b OCI ingress |
 | [Phase9_MapDataProfile](Phase9_MapDataProfile/plan.md) | `map-data` profile with synthetic fixtures | Phase 8; real data needs H6 |
