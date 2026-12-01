@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build the Maps stack's images on this Mac and send to the deployment target only what it lacks.
+"""Run the Maps stack on the deployment target from the registry images pinned in deploy/pins/ (pins.py).
 
-  python3 scripts/deploy/stack.py build                # build or reuse every image; writes .tools/deploy/<t>/images.json
-  python3 scripts/deploy/stack.py push                 # send/pull only images missing on the target; writes a receipt
-  python3 scripts/deploy/stack.py push --check         # read-only: every image present, right ID and platform, pins hold
-  python3 scripts/deploy/stack.py push --expect-noop   # exit 1 if a push would send or pull anything
+  python3 scripts/deploy/stack.py configure [--check|--expect-noop]   # send config, certificates and the web build
+  python3 scripts/deploy/stack.py up        # pull the pinned images, copy maps-db out of the tools image, start
+  python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
+  python3 scripts/deploy/stack.py status | verify | down | otp | tunnel | rotate-certificates
 
-Image builders are imported from scripts/dev/local_identity_stack.py, which proves these deploy files locally (CP-045);
-nine receipts pin that file's bytes, so it is reused, not edited. Exit codes: 0 ok, 2 a check failed (named), 1 error.
+Images are built only by .github/workflows/publish-images.yml. The web build and certificate helpers are imported from
+scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
 """
 import argparse
 import datetime

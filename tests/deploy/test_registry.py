@@ -13,6 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import pins  # noqa: E402
+import registry_login  # noqa: E402
 import stack  # noqa: E402
 
 WORKFLOW = ROOT/'.github/workflows/publish-images.yml'
@@ -167,6 +168,20 @@ class PostgisInputs(unittest.TestCase):
         for _, url in fetched:
             self.assertIn(recorded['postgis_package_version'].replace('+', '+'), url)
         self.assertNotIn('postgresql-18-postgis-3=', text)
+
+
+class RegistryLogin(unittest.TestCase):
+    def test_login_is_interactive_root_and_pull_only_with_no_secret_in_argv(self):
+        target = dict(host='192.0.2.1', user='ubuntu', ssh_key_path='/k')
+        with mock.patch.object(registry_login.remote, 'load_target', return_value=target), \
+                mock.patch.object(registry_login.subprocess, 'run', return_value=mock.Mock(returncode=0)) as run:
+            self.assertEqual(registry_login.main(), 0)
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[:2], ['ssh', '-t'])
+        self.assertIn('BatchMode=no', argv)
+        self.assertNotIn('BatchMode=yes', argv)
+        self.assertEqual(argv[-1], 'sudo docker login hyd.ocir.io -u axboggo7hxqm/maps-vm-puller')
+        self.assertFalse(any(a.startswith(('-p', '--password')) or 'password' in a for a in argv))
 
 
 class RunningImages(unittest.TestCase):

@@ -4995,3 +4995,26 @@ Prevention rules:
   letting apt resolve it, and never relax the pin to whatever the suite serves today.
 
 Linked: CP-045.
+
+
+## CP-085: A pinned Java commit still resolves its library snapshots at build time
+
+Observed 1 December 2026 (Phase 6, publish-images run 46638055649). IdentityService at the pinned commit `60793156` failed
+`OpenApiGenerationTest`: its committed `openapi.json` lacked `TABLE_BILL_CREDIT_OVERRIDE`. The commit takes `common-*`
+as `1.0-SNAPSHOT` from GitHub Packages, and the snapshot published on 24 November added that audit action. The commit
+had passed locally on 27 November against an older `~/.m2` snapshot. IdentityService main `4754998` carried the updated
+spec and differed from the pin only in `openapi.json`. Confirmed with `git diff 60793156 origin/main`.
+
+The same run's ApiGateway `MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody` got
+"the edge received none" on trial 0. The gateway logged `BodyRefused`, so it refused the body as intended. It passed
+3/3 on macOS and 3/3 in `maven:3.9-eclipse-temurin-21` with `--cpus=2`. The cause is not established. The likeliest
+reading is that the refusal ran before the fixture edge dispatched its handler; that is a hypothesis.
+
+Prevention rules:
+
+- A Java pin names source, not a build. Before dispatching, compare the pin with the repository's current main and
+  library publish times. Pin the commit whose committed generated files match the libraries CI resolves today.
+- Keep the first failing run's log. Retry a test that cannot be reproduced as a separate, named retry. If it fails
+  again, fix the test on `codex/maps-production-integration` instead of retrying a third time.
+
+Linked: CP-083, CP-084.
