@@ -1,0 +1,200 @@
+"""Deploy-target tooling (scripts/deploy): target guards, inventory parsing and the host baseline's rendering and checks.
+Nothing here contacts a host; recorded host states are fed to the pure functions."""
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import host_setup  # noqa: E402
+import inventory  # noqa: E402
+import remote  # noqa: E402
+
+CONFIG = host_setup.load_config()
+
+
+def b(text):
+    return base64.b64encode(text.encode()).decode()
+
+
+def healthy_facts(config=CONFIG, cidrs=()):
+    """The state a converged tunnel-mode host reports, written the way STATE prints it."""
+    packages = ''.join(f'{n}={v}\n' for n, v in config['packages'].items())
+    forward = '-P FORWARD DROP\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n'
+    return {
+        'docker_version': config['docker_server_version'], 'compose_version': config['compose_version'],
+        'package_versions': b(packages), 'held': b('\n'.join(config['packages'])), 'daemon_json': b(host_setup.daemon_json(config)),
+        'swap_kib': str(config['swap_mib'] * 1024 - 4), 'swapfile_mode': '600', 'swap_fstab': '1', 'swappiness': str(config['swappiness']),
+        'forward': b(forward), 'docker_user': b('-N DOCKER-USER\n' + '\n'.join(host_setup.docker_user_rules(config, list(cidrs)))),
+        'input': b('-P INPUT ACCEPT\n' + '\n'.join(host_setup.INPUT_RULES)), 'rules_v4': b(host_setup.rules_v4(config, list(cidrs))),
+        'default_interface': config['external_interface'], 'ipv6_global': '0', 'private_mode': '700:root:root',
+        'layout_dirs': 'runtime,repo,backups,',
+        'journald_max': config['journald_system_max_use'],
+    }
+
+
+NETWORK_OK = {'inter_container': 'ok', 'egress': 'ok'}
+
+
+class HostChecks(unittest.TestCase):
+    def test_converged_host_passes_every_check(self):
+        results = host_setup.checks(CONFIG, [], healthy_facts(), NETWORK_OK)
+        self.assertEqual([name for name, ok in results.items() if not ok], [])
+        self.assertEqual(len(results), 16)
+
+    def test_each_defect_fails_its_named_check(self):
+        oracle_forward = b('-P FORWARD ACCEPT\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j REJECT --reject-with icmp-host-prohibited\n')
+        defects = {
+            'forward_reject_absent': {'forward': oracle_forward},
+            'docker_version': {'docker_version': '29.9.3'},
+            'packages_pinned': {'package_versions': b('docker-ce=5:29.9.3-1~ubuntu.22.04~jammy\n')},
+            'packages_held': {'held': b('docker-ce\n')},
+            'daemon_json': {'daemon_json': b('{"log-driver": "json-file"}')},
+            'swap': {'swapfile_mode': '644'},
+            'docker_user_policy': {'docker_user': b('-N DOCKER-USER\n')},
+            'input_ports': {'input': b('-A INPUT -j ACCEPT')},
+            'rules_persisted': {'rules_v4': b('*filter\nCOMMIT\n')},
+            'external_interface': {'default_interface': 'eth0'},
+            'no_global_ipv6': {'ipv6_global': '1'},
+            'layout': {'private_mode': '755:root:root'},
+            'layout ': {'layout_dirs': 'runtime,repo,backups,stray-private,'},
+            'journald': {'journald_max': ''},
+        }
+        for name, change in defects.items():
+            with self.subTest(name):
+                results = host_setup.checks(CONFIG, [], {**healthy_facts(), **change}, NETWORK_OK)
+                self.assertEqual([n for n, ok in results.items() if not ok], [name.strip()])
+        results = host_setup.checks(CONFIG, [], healthy_facts(), {'inter_container': 'ok'})
+        self.assertEqual([n for n, ok in results.items() if not ok], ['container_network'])
+
+    def test_interface_scoped_forward_reject_is_not_the_oracle_rule(self):
+        forward = b('-A FORWARD -i docker0 -o docker0 -j REJECT\n')
+        self.assertTrue(host_setup.checks(CONFIG, [], {**healthy_facts(), 'forward': forward}, NETWORK_OK)['forward_reject_absent'])
+
+
+class Firewall(unittest.TestCase):
+    def test_tunnel_mode_drops_all_new_inbound_container_traffic(self):
+        self.assertEqual(host_setup.docker_user_rules(CONFIG, []), [
+            '-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
+            '-A DOCKER-USER ! -i enp0s6 -j RETURN',
+            '-A DOCKER-USER -i enp0s6 -j DROP'])
+
+    def test_https_mode_admits_only_allowed_sources_on_https_ports(self):
+        config = {**CONFIG, 'access_mode': 'https'}
+        rules = host_setup.docker_user_rules(config, ['203.0.113.0/24'])
+        self.assertEqual(rules[2], '-A DOCKER-USER -s 203.0.113.0/24 -i enp0s6 -p tcp -m multiport --dports 80,443 -j RETURN')
+        self.assertEqual(rules[-1], '-A DOCKER-USER -i enp0s6 -j DROP')
+        with self.assertRaisesRegex(ValueError, 'allowed_cidrs'):
+            host_setup.docker_user_rules(config, [])
+        with self.assertRaisesRegex(ValueError, 'access_mode'):
+            host_setup.docker_user_rules({**CONFIG, 'access_mode': 'open'}, [])
+
+    def test_rules_keep_oracle_rules_and_drop_only_the_forward_reject(self):
+        rules = host_setup.rules_v4(CONFIG, [])
+        self.assertNotIn('-A FORWARD', rules)
+        self.assertEqual(rules.count('-A InstanceServices'), 15)
+        self.assertIn('-A OUTPUT -d 169.254.0.0/16 -j InstanceServices', rules)
+        for rule in host_setup.INPUT_RULES:
+            self.assertIn(rule + '\n', rules)
+        self.assertTrue(rules.rstrip().endswith('COMMIT'))
+        self.assertNotIn('--dport 443', rules)  # INPUT never opens https: published ports go through DOCKER-USER
+
+
+class Rendering(unittest.TestCase):
+    def test_converge_script_is_valid_bash_and_carries_every_pin(self):
+        script = host_setup.converge_script(CONFIG, [])
+        subprocess.run(['bash', '-n'], input=script.encode(), check=True)
+        for name, version in CONFIG['packages'].items():
+            self.assertIn(f'{name}={version}', script)
+        self.assertIn(CONFIG['docker_apt']['key_fingerprint'], script)
+        subprocess.run(['bash', '-n'], input=host_setup.STATE.encode(), check=True)
+        subprocess.run(['bash', '-n'], input=host_setup.network_check_script(CONFIG).encode(), check=True)
+
+    def test_server_version_matches_package_pin(self):
+        self.assertIn(':' + CONFIG['docker_server_version'] + '-', CONFIG['packages']['docker-ce'])
+        self.assertTrue(CONFIG['packages']['docker-compose-plugin'].startswith(CONFIG['compose_version'] + '-'))
+
+    def test_config_holds_no_target_address_or_key(self):
+        text = (ROOT/'config/deploy/oracle-staging.json').read_text()
+        self.assertNotIn('ssh_key_path', text)
+        self.assertNotIn('"host"', text)
+
+
+class TargetGuards(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.key = Path(self.dir.name)/'k'
+        self.key.write_text('x')
+        self.key.chmod(0o600)
+        self.target = Path(self.dir.name)/'t.json'
+        self.target.write_text(json.dumps(dict(schema_version=1, name='t', host='192.0.2.1', user='u', ssh_key_path=str(self.key))))
+        os.environ['MAPS_DEPLOY_TARGET'] = str(self.target)
+        self.addCleanup(os.environ.pop, 'MAPS_DEPLOY_TARGET')
+
+    def kind(self):
+        with self.assertRaises(remote.RemoteError) as caught:
+            remote.load_target()
+        return caught.exception.kind
+
+    def test_valid_target_loads(self):
+        self.assertEqual(remote.load_target()['host'], '192.0.2.1')
+
+    def test_open_key_is_refused(self):
+        self.key.chmod(0o644)
+        self.assertEqual(self.kind(), 'key_permissions_open')
+
+    def test_missing_key_and_fields_are_refused(self):
+        self.key.unlink()
+        self.assertEqual(self.kind(), 'key_missing')
+        self.target.write_text('{"schema_version": 1}')
+        self.assertEqual(self.kind(), 'target_invalid')
+
+
+class Inventory(unittest.TestCase):
+    def test_parse_and_needs(self):
+        facts = inventory.parse('arch=aarch64\ncpus=4\nmem_kib=24000000\nroot_avail_kib=45000000\n'
+                                'sudo_noninteractive=yes\nssh_password_auth=no\nnoise line\n')
+        self.assertEqual(inventory.check(facts), [])
+        self.assertEqual(inventory.check({**facts, 'arch': 'x86_64', 'cpus': 'x'}), ['arch', 'cpus>=4'])
+
+
+class RemoteScripts(unittest.TestCase):
+    SCRIPT = 'echo before\ncat > /dev/null\necho after\nexit 7\n'
+
+    def test_wrapper_keeps_inner_stdin_readers_from_swallowing_the_script(self):
+        """`cat` stands in for `docker compose exec`: under `bash -s` it eats the rest of the script."""
+        swallowed = subprocess.run(['bash', '-s'], input=self.SCRIPT.encode(), capture_output=True)
+        self.assertEqual((swallowed.stdout, swallowed.returncode), (b'before\n', 0))
+        wrapped = subprocess.run(['sh', '-c', remote.wrapper(root=False)], input=self.SCRIPT.encode(), capture_output=True)
+        self.assertEqual((wrapped.stdout, wrapped.returncode), (b'before\nafter\n', 7))
+
+    def test_root_wrapper_uses_non_interactive_sudo(self):
+        self.assertTrue(remote.wrapper(root=True).startswith('sudo -n bash -c '))
+
+
+class PlanStructure(unittest.TestCase):
+    def test_ten_or_more_phases_are_ordered_by_number(self):
+        # As text, Phase10 sorts before Phase2; the guard once rejected a valid 11-phase plan for that reason.
+        import validate_plan
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as plan:
+            Path(plan, 'README.md').write_text('x')
+            for number in range(1, 12):
+                phase = Path(plan, f'Phase{number}_X')
+                phase.mkdir()
+                for name in validate_plan.PHASE_FILES:
+                    (phase/name).write_text('x')
+            with mock.patch.object(validate_plan, 'PLAN', Path(plan)):
+                self.assertEqual(validate_plan.structure(), [])
+                Path(plan, 'Phase7_X').rename(Path(plan, 'Phase12_X'))
+                self.assertEqual(len(validate_plan.structure()), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

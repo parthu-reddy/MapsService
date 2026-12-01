@@ -107,6 +107,13 @@ from prevention that still depends on following the instructions.
 | [CP-074](#cp-074-search-a-files-full-history-merges-included) | Receipt rebinding | Recorded bytes written by merge commits looked "never committed" because `git log --raw` hides merge diffs. |
 | [CP-075](#cp-075-check-a-cross-repository-contract-at-the-pinned-commit) | Deploy contracts | A gateway-settings test read the sibling checkout's `main`, not the gateway the deploy requires; the pre-change check skipped it. |
 | [CP-077](#cp-077-prove-a-public-contract-through-the-production-chain) | Public hosting | Independent-client CORS passed behind a fixture proxy for weeks; the real gateway refused every second origin with 403. |
+| [CP-078](#cp-078-read-the-hosts-firewall-loader-before-reloading-it) | Host deployment | Oracle's `netfilter-persistent reload` appended rules (NOFLUSH), doubling INPUT and keeping the Docker-breaking FORWARD REJECT. |
+| [CP-079](#cp-079-make-a-long-upload-resumable-and-keep-its-transport-error) | Host deployment | A 15-minute single-stream image upload died on one dropped connection; the server kept waiting and the ssh error was discarded. |
+| [CP-080](#cp-080-recreate-containers-when-a-mounted-file-changes) | Host deployment | Reconfigured `java-adapter.json` was never loaded: Compose left the edge running, so every sign-in was refused with 403. |
+| [CP-081](#cp-081-never-feed-a-remote-script-through-bash--s) | Host deployment | A `bash -s` script stopped after its first `docker compose exec`, which read the rest of the script from stdin; exit was 0. |
+| [CP-082](#cp-082-never-reuse-an-existing-listener-for-a-check) | Host deployment | Verify talked to an old local stack already listening on 8443 instead of the tunnel it meant to test. |
+| [CP-083](#cp-083-read-a-publish-workflow-end-to-end-before-dispatching-it-for-another-project) | Host deployment | ApiGateway's publish workflow, dispatched for Maps, would have repinned labouffe's production gateway and pruned the image it runs. |
+| [CP-084](#cp-084-a-pinned-package-version-can-leave-its-repository) | Host deployment | PostGIS 3.6.4 had left the main pgdg suite; an `apt-get install pkg=version` build would fail, or drift if unpinned. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4864,3 +4871,127 @@ Prevention rules:
   trusting the backend's value.
 
 Linked: CP-073 (read the real shape before writing an oracle).
+
+
+## CP-078: Read the host's firewall loader before reloading it
+
+Observed 1 December 2026 (Oracle staging, Phase 2 host baseline). After `scripts/deploy/host_setup.py` rewrote
+`/etc/iptables/rules.v4` and ran `netfilter-persistent reload`, the live INPUT chain held every rule twice and Oracle's
+`-A FORWARD -j REJECT` was still live. The image's `/etc/default/netfilter-persistent` sets
+`IPTABLES_RESTORE_NOFLUSH=yes`, so the plugin runs `iptables-restore --noflush` and appends. The file itself was correct:
+at boot the tables start empty. First-failure receipt: `evidence/deploy/oracle-staging/host/20261201T064453Z-converge.json`.
+The same run's `rules_persisted` failure was the check's own defect: shell `$(cat file)` drops trailing newlines, so a
+byte comparison of a file read that way always fails.
+
+Prevention rules:
+
+- Before reloading a host's persisted firewall, read the loader and its defaults to learn whether it flushes. Apply live
+  rules with a flushing `iptables-restore` of only the tables you own, then restart Docker so it rebuilds its chains.
+- Converge on the live state as well as the file: a step that runs only when the file differs never repairs live drift.
+- Check the live chains for exact equality (duplicates included), and prove the result survives a reboot.
+- Transfer file bytes for comparison as `base64 -w0 FILE`, never through `$(…)`.
+
+Linked: CP-045 (boot a deployment as it really runs), CP-009 (separate a check's own defect from the product result).
+
+
+## CP-079: Make a long upload resumable and keep its transport error
+
+Observed 1 December 2026 (Oracle staging, Phase 3). `docker save | zstd | ssh 'zstd -d | docker load'` ran 14 min 45 s
+and failed locally with `BrokenPipeError`. On the server, sshd logged no disconnect and the `docker load` chain was
+still waiting 15 minutes later, which is consistent with a dropped network path. Neither side had keepalives, and the
+ssh stderr pipe was never read, so the cause is inferred, not proven. The resumable redesign then hit 6 more drops on
+the same link and recovered from all of them (`evidence/deploy/oracle-staging/images/20261201T074551Z-push.json`).
+
+Prevention rules:
+
+- Any transfer that takes longer than a minute or two over a user's uplink is chunked, content-addressed and resumable:
+  skip chunks the target already holds, retry each chunk with a bound, and verify the whole digest before use.
+- Read and classify every child process's stderr on failure, and route every failure through the structured log
+  before the exception can escape.
+- Set client keepalives (`ServerAliveInterval`) on long SSH sessions, and look for and stop orphaned remote processes
+  after a failure.
+
+Linked: CP-023 (safe actionable logs), CP-009 (an environment failure is not a product result).
+
+
+## CP-080: Recreate containers when a mounted file changes
+
+Observed 1 December 2026 (Oracle staging, Phase 5). `stack.py configure` rewrote the bind-mounted
+`private/java-adapter.json` with the new public origin (`https://localhost:9443`), then `up` ran. Compose recreated the
+gateway and proxy, whose environment changed, but left the edge running since 09:02:57 on the old origin. Every sign-in
+POST was refused by the edge's Origin check (`maps_identity operation=otp cause=refused elapsed_ms=0`); a direct mTLS
+call to the edge, bypassing the gateway, reproduced it. First-failure receipt:
+`evidence/deploy/oracle-staging/stack/20261201T090641Z-verify.json`.
+
+Prevention rules:
+
+- Compose compares only the compose definition. When a rollout places files that containers mount, hash them and
+  force-recreate on a change (`scripts/deploy/stack.py` `applied-generation`), and prove a second run restarts nothing.
+- When a request is refused, find the refusing hop by its own log line and reproduce it at that hop directly before
+  changing anything (CP-058).
+
+Linked: CP-058 (attribute a failure to its hop), CP-045 (boot a deployment as it really runs).
+
+
+## CP-081: Never feed a remote script through `bash -s`
+
+Observed 1 December 2026 (Oracle staging, Phase 5). The rollout script was piped to `ssh host 'sudo bash -s'`. Its first
+`docker compose exec -T` inherited stdin and consumed the rest of the script, so bash reached end of input and exited 0:
+bootstrap, migrations and the full `up` never ran, and nothing reported failure.
+
+Prevention rules:
+
+- Send the script to a private temporary file and run it with stdin from `/dev/null` (`scripts/deploy/remote.py`
+  `wrapper`); keep the regression test that reproduces the swallow.
+- A remote step that must have happened is checked by its effect, never by the exit code of the shell that ran it.
+
+Linked: CP-009 (separate a harness defect from the product result).
+
+
+## CP-082: Never reuse an existing listener for a check
+
+Observed 1 December 2026 (Oracle staging, Phase 5). The tunnel was planned on 8443, but an old local stack
+(`maps-local-identity-proxy-1`) already listened there on the Mac. The first verify connected to it instead of the
+tunnel; only its TLS check against the staging proxy's root certificate failed, which kept it from passing.
+
+Prevention rules:
+
+- A check that opens a tunnel or port refuses to start when the port is already taken (`tunnel_port_in_use`) and always
+  uses the connection it opened itself.
+- Pin the trust anchor of the system under test, so a wrong peer fails rather than passes.
+
+Linked: CP-045.
+
+
+## CP-083: Read a publish workflow end to end before dispatching it for another project
+
+Observed 1 December 2026 (Oracle deployment, Phase 6), before anything ran. Maps needs an ApiGateway image built from
+`codex/maps-production-integration`. ApiGateway's own `build-and-push.yml` pushes to `food-delivery/api-gateway`, then
+commits that digest as labouffe's pin in `Deployment/env_deployments/dev/api-gateway.env` on `main`, then runs
+`retention.py --keep 0`. Dispatching it on the Maps branch would have repinned labouffe's production gateway and deleted
+the image it runs.
+
+Prevention rules:
+
+- Before dispatching another project's workflow, read every step that writes: registry paths, commits to other
+  repositories, and retention or deletion.
+- Build a borrowed component in the consuming project's own workflow, into its own registry path
+  (`.github/workflows/publish-images.yml`, `maps/` only). Have a unit test refuse the other project's paths and pin files
+  (`tests/deploy/test_registry.py`).
+
+Linked: CP-013 (reuse tooling, but not its side effects).
+
+
+## CP-084: A pinned package version can leave its repository
+
+Observed 1 December 2026 (Phase 6). The admitted PostGIS image pins `postgresql-18-postgis-3=3.6.4+dfsg-2.pgdg13+1`. The
+main `trixie-pgdg` suite now serves only 3.7.0; 3.6.4 remains only in `apt-archive.postgresql.org` `trixie-pgdg-archive`.
+Found by reading the suite's `Packages` index before writing the build.
+
+Prevention rules:
+
+- When a build pins an OS package version, check the repository's current index before relying on it.
+- Fetch the exact `.deb` by URL with its index SHA-256 (`ADD --checksum=…`, `deploy/Dockerfile.postgis`) instead of
+  letting apt resolve it, and never relax the pin to whatever the suite serves today.
+
+Linked: CP-045.

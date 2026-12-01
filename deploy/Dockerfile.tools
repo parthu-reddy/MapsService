@@ -1,0 +1,6 @@
+# Operator tools the deploy copies out of this image instead of building them on a laptop: maps-db (bootstrap and
+# migrations). Built by .github/workflows/publish-images.yml; scripts/deploy/stack.py up extracts /maps-db.
+FROM scratch
+COPY maps-db /maps-db
+USER 65532:65532
+ENTRYPOINT ["/maps-db"]

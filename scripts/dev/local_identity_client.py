@@ -13,10 +13,16 @@ import uuid
 
 ROOT=Path(__file__).resolve().parents[2]
 ORIGIN='https://localhost:8443'
+def local_otp(phone):
+    result=subprocess.run(['python3','scripts/dev/local_identity_stack.py','otp','--phone',phone],cwd=ROOT,capture_output=True,text=True,timeout=15)
+    return result.stdout.strip() if result.returncode==0 else ''
 class LocalIdentityClient:
-    def __init__(self):
-        self.cookies={};self.csrf='';self.headers={}
-        self.transport=ssl.create_default_context(cafile=str(ROOT.parent/'private-area-live/caddy-root.pem'))
+    def __init__(self,cafile=None,otp=local_otp,origin=ORIGIN):
+        """cafile: the proxy's root certificate; otp: phone -> current sign-in code (the local stack's or a deployment's);
+        origin: the https://localhost:<port> origin the stack is served at."""
+        if not re.fullmatch(r'https://localhost:[0-9]{2,5}',origin):raise ValueError('Owned localhost origin required')
+        self.cookies={};self.csrf='';self.headers={};self.otp=otp;self.origin=origin;self.port=int(origin.rsplit(':',1)[1])
+        self.transport=ssl.create_default_context(cafile=str(cafile or ROOT.parent/'private-area-live/caddy-root.pem'))
     def req(self,method,path,body=None,headers=None):
         if not path.startswith('/api/v1/') or path.startswith('//') or '#' in path:raise ValueError('Owned API path required')
         supplied=dict(headers or {})
@@ -24,7 +30,7 @@ class LocalIdentityClient:
         if body is not None:
             supplied['Content-Type']='application/json'
             body=(body if isinstance(body,str) else json.dumps(body)).encode()
-        connection=http.client.HTTPSConnection('localhost',8443,context=self.transport,timeout=8)
+        connection=http.client.HTTPSConnection('localhost',self.port,context=self.transport,timeout=8)
         try:
             connection.request(method,path,body,supplied);response=connection.getresponse();raw=response.read(524289)
             if len(raw)>524288:raise ValueError('Bounded contract response required')
@@ -39,7 +45,7 @@ class LocalIdentityClient:
             return response.status,value
         finally:connection.close()
     def mutation(self,method,path,body=None,**headers):
-        return self.req(method,path,body,{'Origin':ORIGIN,'X-CSRF-Token':self.csrf,**headers})
+        return self.req(method,path,body,{'Origin':self.origin,'X-CSRF-Token':self.csrf,**headers})
     def session(self):
         status,value=self.req('GET','/api/v1/maps-session/session')
         if status!=200:raise RuntimeError('Owned current session unavailable')
@@ -50,9 +56,8 @@ class LocalIdentityClient:
         if not current.get('available') or current.get('authenticated'):raise RuntimeError('Owned anonymous fixture required')
         self.csrf=current['csrf'];status,value=self.mutation('POST','/api/v1/maps-session/otp',{'phone_number':phone})
         if status!=200 or not value.get('sent'):raise RuntimeError('Owned OTP request refused')
-        result=subprocess.run(['python3','scripts/dev/local_identity_stack.py','otp','--phone',phone],cwd=ROOT,capture_output=True,text=True,timeout=15)
-        secret=result.stdout.strip()
-        if result.returncode or not re.fullmatch('[0-9]{6}',secret):raise RuntimeError('Owned synthetic OTP unavailable')
+        secret=self.otp(phone)
+        if not re.fullmatch('[0-9]{6}',secret or ''):raise RuntimeError('Owned synthetic OTP unavailable')
         try:status,value=self.mutation('POST','/api/v1/maps-session/login',{'phone_number':phone,'otp':secret,'device_info':'Owned Maps contract','os':'local fixture','browser':'contract client'})
         finally:secret=''
         if status!=200 or not value.get('signed_in'):raise RuntimeError('Owned Java sign-in refused')

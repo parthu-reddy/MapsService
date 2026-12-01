@@ -1,5 +1,30 @@
 # Existing Maps input and decision records
 
+## Production deployment at maps.labouffe.in — 1 December 2026
+
+The user asked for a production-ready deployment and created `maps.labouffe.in` in Cloudflare: an A record to the
+Maps server, proxied, in zone `labouffe.in`, with SSL mode Full (strict). They asked that it follow the deployment
+standards of their Food Delivery projects. The gap analysis is in
+[PRODUCTION-STANDARDS-GAP.md](../deployment/OracleStagingDeployment/PRODUCTION-STANDARDS-GAP.md). The user's answers:
+
+1. **Identity: "Use labouffe identity".** Maps users sign in with their labouffe.in accounts. The Maps edge calls the
+   Food Delivery IdentityService on the labouffe server over mTLS on 8446, as `REVERSE-PROXY.md` specifies. Production
+   sign-in waits until IdentityService PR #4 and ApiGateway PR #3/#4 are merged and deployed there. The stand-in
+   identity on the Maps server is not used in production.
+2. **Registry: revised the same day to the Maps tenancy's own OCIR.** The first answer was "Existing labouffe OCIR"
+   (`hyd.ocir.io/axekmbadoczl`). Later on 1 December the user changed it: Maps uses its own OCI tenancy `ramky1107`
+   (region HYD, object-storage namespace `axboggo7hxqm`), so images go to **`hyd.ocir.io/axboggo7hxqm/maps`**. They
+   are built by GitHub workflows and pinned by tag and digest. The user created, in the `Default` domain, the
+   `image-publishers` group, the `github-actions-pusher` user and the root policy `maps-registry-publish` (`Allow group
+   'Default'/'image-publishers' to manage repos in tenancy`). The Maps VM gets a pull-only token from a user in the same
+   tenancy. The labouffe tenancy is never used, and `scripts/deploy/pins.py` refuses it.
+   On the same day the user made all 43 `parthu-reddy` repositories private, rotated `CHECKOUT_TOKEN` to a fine-grained
+   PAT covering them, and set `CHECKOUT_TOKEN`, `OCIR_USERNAME`, `OCIR_TOKEN` and `PACKAGES_TOKEN` on MapsService.
+3. **Origin certificate: "New maps-only cert".** The user creates a Cloudflare Origin CA certificate for
+   `maps.labouffe.in`. The `*.labouffe.in` key is not reused.
+4. **Map data: "Synthetic first, real later".** The infrastructure launches with synthetic fixtures. Real data still
+   needs H6 and the `G-DATA-RIGHTS`, `G-COVERAGE-SOURCE` and `G-POSTAL-SOURCE` gates; this answer admits no source.
+
 ## Five batch-selection answers — 27 November 2026
 
 The user answered the five questions in the

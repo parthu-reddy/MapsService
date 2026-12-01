@@ -1,0 +1,25 @@
+# Maps PostGIS for linux/arm64, built by .github/workflows/publish-images.yml. It reproduces the image recorded in
+# config/toolchain/postgis-native-arm64.json, which P02 made with `docker commit` (scripts/technology/probe_postgis_arm64.py):
+# the pinned PostgreSQL base, the exact PostGIS package version, and the upstream postgis/postgis init scripts whose
+# bytes P02 recorded (deploy/postgis/, hashes asserted by tests/deploy/test_registry.py).
+FROM docker.io/postgres:18.6-trixie@sha256:a8be76d23699a6c366437e9f80ead007975f24c35e01c9ee0533c6930ab57ac1
+ARG POSTGIS_VERSION=3.6.4+dfsg-2.pgdg13+1
+ENV POSTGIS_MAJOR=3 \
+    POSTGIS_VERSION=${POSTGIS_VERSION} \
+    TZ=UTC
+# On 1 December 2026 the main pgdg suite served only PostGIS 3.7.0; the pinned 3.6.4 build lives in trixie-pgdg-archive.
+# The two packages are fetched by URL and verified against the SHA-256 that suite's index lists, so the build is exact
+# rather than "whatever the repository serves today". Their dependencies come from the base image's own sources.
+ADD --checksum=sha256:a5fb4075b1693cde0349880a60aefb261fbfb899425ba98ee8e08ee39140d435 \
+    https://apt-archive.postgresql.org/pub/repos/apt/pool/main/p/postgis/postgresql-18-postgis-3_3.6.4+dfsg-2.pgdg13+1_arm64.deb \
+    /tmp/postgis/postgis.deb
+ADD --checksum=sha256:a48ad28d22e0bc2afbb31f0a5aad53617594862fe0c884e4996e9852b4cda31d \
+    https://apt-archive.postgresql.org/pub/repos/apt/pool/main/p/postgis/postgresql-18-postgis-3-scripts_3.6.4+dfsg-2.pgdg13+1_all.deb \
+    /tmp/postgis/postgis-scripts.deb
+RUN set -eu; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates /tmp/postgis/postgis.deb /tmp/postgis/postgis-scripts.deb; \
+    [ "$(dpkg-query -W -f '${Version}' postgresql-18-postgis-3)" = "${POSTGIS_VERSION}" ]; \
+    rm -rf /var/lib/apt/lists/* /tmp/postgis
+COPY --chmod=755 deploy/postgis/initdb-postgis.sh /docker-entrypoint-initdb.d/10_postgis.sh
+COPY --chmod=755 deploy/postgis/update-postgis.sh /usr/local/bin/update-postgis.sh

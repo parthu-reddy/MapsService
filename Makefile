@@ -28,6 +28,11 @@ source-tests:
 technology-tools-test:
 	$(PYTHON) -m unittest discover -s tests/technology -v
 
+# Deploy-target tooling (docs/deployment/OracleStagingDeployment); contacts no host.
+deploy-test:
+	$(PYTHON) -m unittest discover -s tests/deploy -v
+	$(PYTHON) scripts/deploy/validate_plan.py
+
 technology-go:
 	$(PYTHON) scripts/technology/bootstrap_go.py
 

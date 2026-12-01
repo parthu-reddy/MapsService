@@ -1,4 +1,6 @@
 {
-  "description": "The Java commits this deploy's configuration is written against (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). The gateway image named by MAPS_GATEWAY_IMAGE must be built from ApiGateway at this commit or a descendant that keeps its application-maps.yml settings.",
-  "ApiGateway": "338ab266fb422085fafda4318763b91c216e2bde"
+  "description": "The Java commits this deploy is written against (docs/integration/JAVA-CHANGE-REQUIREMENTS.md): the heads of codex/maps-production-integration (ApiGateway, IdentityService) and Deployment main that the release-admin stack passed on 27 November 2026. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit.",
+  "ApiGateway": "fa19d80a85acddb2f324f88ced2a9cab2a753b54",
+  "IdentityService": "60793156e9688972ea5815dd346cda313b8f36d0",
+  "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
 }
