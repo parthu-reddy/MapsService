@@ -35,3 +35,21 @@
 - [x] After the rollout: removed `.tools/deploy/oracle-staging/outbox` (empty) and `images.json` on the Mac. On the server,
       removed by ID the 8 images no container used: the 3 Phase 3 `maps-staging/*`, `mapsservice/postgis`, the
       Docker Hub `redis` and `caddy`, and two pull-test tags. No prune. Status 11/11 and images 10/10 again afterwards.
+- [x] Merged Java `main` rebuild (1 Dec): re-pinned ApiGateway to `7a127e66cc76fb6fe7c75e4e171d197996c73c1a`,
+      kept IdentityService at its unchanged current `main` `475499843ed90e827d714919bce6c383e320026f`, and left
+      Deployment unchanged. MapsService commit `cd7c7bbf2` passed `make deploy-test` (54 tests plus plan validation;
+      Homebrew OpenSSL 3 supplied the required `x509 -ext`) and foundation-checks run `46678550331`.
+- [x] Publish run `46680882266` (1 Dec): gate, app, postgis, gateway, identity, mirrors and pins all passed. Both Java
+      jobs ran their full test suites on `ubuntu-24.04-arm`. The pins job committed `3e86f9d3c`; `git pull` then
+      `python3 scripts/deploy/pins.py --check` exited 0 for all seven pins.
+- [x] Second pinned rollout (1 Dec, 16:07 UTC): the initial combined configure/up command hit the local tool timeout;
+      the retained image check `20261201T160457Z-images.json` failed 8/10 because the interrupted configure had left
+      the old image references on the server. A separate configure completed with all checks passing, then up passed
+      11/11 (`.../stack/20261201T160911Z-up.json`). Images passed 10/10 on the pinned digests and linux/arm64
+      (`.../images/20261201T160923Z-images.json`), and verify passed 13/13
+      (`.../stack/20261201T161020Z-verify.json`).
+- [x] Cleanup after the Java rebuild: resolved image IDs directly from every container, refused used IDs, and removed
+      six unused images by ID (old app/postgis/gateway/identity/tools plus the unused newly pulled tools image).
+      No prune. The retained first cleanup attempt made no deletion because tag-only references could not resolve;
+      resolving container `.Image` IDs fixed the safety check. Status 11/11 and images 10/10 again afterwards
+      (`.../images/20261201T161209Z-images.json`).
