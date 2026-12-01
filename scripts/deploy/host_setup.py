@@ -325,7 +325,7 @@ def main():
     config = load_config()
     try:
         target = remote.load_target()
-        allowed = target.get('allowed_cidrs', [])
+        allowed = config.get('cloudflare_ipv4', []) if config['access_mode'] == 'https' else target.get('allowed_cidrs', [])
         changed = []
         if args.reboot_check:
             before = facts_from(remote.run(target, STATE, 'host_setup', 'state', timeout=60, root=True))['boot_id']

@@ -1,0 +1,13 @@
+{
+  "services": {
+    "proxy": {
+      "environment": {
+        "MAPS_CLOUDFLARE_RANGES": "${MAPS_CLOUDFLARE_RANGES:?Cloudflare ranges required}"
+      },
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/private/origin.crt:/run/maps/origin.crt:ro",
+        "${MAPS_RUNTIME_DIR}/private/origin.key:/run/maps/origin.key:ro"
+      ]
+    }
+  }
+}

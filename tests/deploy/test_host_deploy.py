@@ -15,7 +15,7 @@ import host_setup  # noqa: E402
 import inventory  # noqa: E402
 import remote  # noqa: E402
 
-CONFIG = host_setup.load_config()
+CONFIG = {**host_setup.load_config(), 'access_mode': 'tunnel'}
 
 
 def b(text):

@@ -71,6 +71,8 @@ SERVER_REPO = f'{SERVER_ROOT}/repo'
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
                 'auction_secret', 'client_key_secret')
+SECRET_ENV = {'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_LOCAL_STORE_PASSWORD',
+              'MAPS_LOCAL_IDENTITY_DB_PASSWORD', 'MAPS_LOCAL_IDENTITY_HMAC_SECRET', 'MAPS_LOCAL_AUCTION_TOKEN_SECRET'}
 # Exactly the files deploy/install-secrets.sh places, plus the compose secret. Nothing else leaves this Mac.
 SENT_PRIVATE = ('java-adapter.json', 'identity-ca.pem', 'edge-client.pem', 'edge-client-key.pem', 'relay-dsn', 'relay-aes-key',
                 'edge-server.pem', 'edge-server-key.pem', 'gateway-ca.pem', 'database-ca.pem', 'security-journal-key',
@@ -87,64 +89,12 @@ def openssl(*args):
     subprocess.run(['openssl', *[str(a) for a in args]], check=True, capture_output=True)
 
 
-def certificates(config, password):
-    """The same CA, SANs and extensions as scripts/dev/local_identity_stack.certificates, with the configured validity
-    (that helper hard-codes 30 days for throwaway stacks and is byte-pinned by receipts)."""
-    days = str(config['certificate_days'])
-    ca, ca_key = PRIVATE/'ca.pem', PRIVATE/'ca-key.pem'
-    openssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', ca_key, '-subj', '/CN=maps-staging-ca', '-days', days,
-            '-sha256', '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign',
-            '-addext', 'subjectKeyIdentifier=hash', '-out', ca)
-    for name in ('identity-ca', 'gateway-ca', 'edge-ca', 'database-ca'):
-        (PRIVATE/f'{name}.pem').write_bytes(ca.read_bytes())
-
-    def leaf(name, san):
-        key, cert, ext = PRIVATE/f'{name}-key.pem', PRIVATE/f'{name}.pem', PRIVATE/f'{name}.ext'
-        ext.write_text('basicConstraints=critical,CA:FALSE\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n'
-                       f'subjectAltName={san}\nextendedKeyUsage=serverAuth,clientAuth\nkeyUsage=critical,digitalSignature\n')
-        openssl('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-subj', f'/CN={name}', '-out', PRIVATE/f'{name}.csr')
-        openssl('x509', '-req', '-in', PRIVATE/f'{name}.csr', '-CA', ca, '-CAkey', ca_key, '-CAcreateserial', '-days', days,
-                '-sha256', '-extfile', ext, '-out', cert)
-        return key, cert
-    for name, san in LEAVES.items():
-        leaf(name, san)
-    for name, san in STORES.items():
-        key, cert = leaf(name, san)
-        openssl('pkcs12', '-export', '-inkey', key, '-in', cert, '-certfile', ca, '-name', name, '-out', PRIVATE/f'{name}.p12',
-                '-passout', f'pass:{password}', '-keypbe', 'AES-256-CBC', '-certpbe', 'AES-256-CBC', '-macalg', 'sha256')
-    trust = PRIVATE/'identity-trust.p12'
-    trust.unlink(missing_ok=True)
-    subprocess.run([str(Path(config['build']['java_home'])/'bin/keytool'), '-importcert', '-noprompt', '-alias', 'maps-staging-ca',
-                    '-file', str(ca), '-storetype', 'PKCS12', '-keystore', str(trust), '-storepass', password],
-                   check=True, capture_output=True)
-    openssl('genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048', '-out', PRIVATE/'identity-signing-key.pem')
-    openssl('pkey', '-in', PRIVATE/'identity-signing-key.pem', '-pubout', '-out', PRIVATE/'identity-verify-key.pem')
-
-
 def origin(config):
+    if config['access_mode'] == 'https':
+        return f"https://{config['public_hostname']}"
     if config['access_mode'] == 'tunnel':
         return f"https://localhost:{config['tunnel_port']}"
-    raise CheckFailed('https_mode_needs_H5')  # Phase 5 adds the hostname origin after the user's decision
-
-
-def secrets_state(config):
-    """Generate every secret once; afterwards always reuse. Returns (state, generated: bool)."""
-    PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    PRIVATE.chmod(0o700)
-    if STATE.is_file():
-        return json.loads(STATE.read_text()), False
-    import secrets as random
-    state = {name: random.token_hex(32) for name in SECRET_NAMES}
-    for path, data in (('relay-aes-key', __import__('base64').urlsafe_b64encode(random.token_bytes(32)).decode().rstrip('=')),
-                       ('security-journal-key', random.token_bytes(32))):
-        target = PRIVATE/path
-        target.write_bytes(data if isinstance(data, bytes) else data.encode())
-    certificates(config, state['store_password'])
-    state['certificates_generated_utc'] = stamp()
-    STATE.write_text(json.dumps(state, indent=2) + '\n')
-    for file in PRIVATE.iterdir():
-        file.chmod(0o600)
-    return state, True
+    raise CheckFailed('access_mode_invalid')
 
 
 def adapter(state, config):
@@ -160,15 +110,17 @@ def adapter(state, config):
 def environment(state, config, images):
     """compose.env: every variable both compose files require. Map-data images stay 'unused' until Phase 6."""
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
+    public = config['access_mode'] == 'https'
     values = dict(
-        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_PUBLIC_HOST='localhost', MAPS_PUBLIC_ORIGIN=origin(config),
-        MAPS_PROXY_HTTPS_BIND=f"127.0.0.1:{config['tunnel_port']}", MAPS_PROXY_HTTP_BIND=f"127.0.0.1:{config['http_loopback_port']}",
+        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME,
+        MAPS_PUBLIC_HOST=config.get('public_hostname', 'localhost'), MAPS_PUBLIC_ORIGIN=origin(config),
+        MAPS_PROXY_HTTPS_BIND='0.0.0.0:443' if public else f"127.0.0.1:{config['tunnel_port']}",
+        MAPS_PROXY_HTTP_BIND='0.0.0.0:80' if public else f"127.0.0.1:{config['http_loopback_port']}",
+        MAPS_CLOUDFLARE_RANGES=' '.join(config.get('cloudflare_ipv4', [])),
         **refs,
-        MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=state['store_password'], MAPS_LOCAL_STORE_PASSWORD=state['store_password'],
-        MAPS_GATEWAY_CLIENT_KEY_SECRET=state['client_key_secret'], MAPS_LOCAL_IDENTITY_PORT=str(config['identity_loopback_port']),
+        MAPS_LOCAL_IDENTITY_PORT=str(config['identity_loopback_port']),
         MAPS_LOCAL_IDENTITY_SETTINGS=f'{SERVER_REPO}/Deployment/identity-service.yml', MAPS_LOCAL_IDENTITY_AUTHORITY=AUTHORITY,
-        MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE, MAPS_LOCAL_IDENTITY_DB_PASSWORD=state['identity_db_password'],
-        MAPS_LOCAL_IDENTITY_HMAC_SECRET=state['hmac_secret'], MAPS_LOCAL_AUCTION_TOKEN_SECRET=state['auction_secret'],
+        MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE,
         MAPS_PUBLIC_IMAGE='unused', MAPS_ASSETS_IMAGE='unused', MAPS_MARTIN_IMAGE='unused', MAPS_MARTIN_DSN='unused')
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 
@@ -188,8 +140,10 @@ def required_variables():
         elif isinstance(value, str):
             for name, rest in re.findall(r'\$\{([A-Z0-9_]+)(:?[?-][^}]*)?\}', value):
                 found[name] = found.get(name, False) or rest.startswith(':?')
-    for name in ('compose.production.json', 'compose.local-identity.json'):
+    for name in ('compose.production.json', 'compose.local-identity.json', 'compose.cloudflare.json'):
         walk(json.loads((ROOT/'deploy'/name).read_text()))
+    for name in re.findall(r'\{\$([A-Z0-9_]+)\}', (ROOT/'deploy/Caddyfile.cloudflare').read_text()):
+        found[name] = True
     return found
 
 
@@ -210,27 +164,22 @@ def build_web():
 
 
 def managed(config, state, images):
-    """Server path -> (bytes, owner uid, mode) for every file this phase owns on the server."""
+    """Server path -> non-secret bytes owned by configure. Vault and CA outputs are never included."""
     java = Path(config['build']['java_workspace'])
     files = {
         f'{SERVER_REPO}/deploy/install-secrets.sh': ((ROOT/'deploy/install-secrets.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.production.json': ((ROOT/'deploy/compose.production.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.local-identity.json': ((ROOT/'deploy/compose.local-identity.json').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/compose.cloudflare.json': ((ROOT/'deploy/compose.cloudflare.json').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
+        f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/Deployment/identity-service.yml': (subprocess.run(
             ['git', '-C', str(java/'Deployment'), 'show', json.loads(JAVA_PINS.read_text())['Deployment'] + ':identity-service.yml'],
             capture_output=True, check=True).stdout, 0, 0o644),
-        f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.production.example').read_bytes(), 0, 0o644),
+        f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.cloudflare').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
-        f'{SERVER_RUNTIME}/private/database_password': (state['database_password'].encode(), 999, 0o400),
-        f'{SERVER_RUNTIME}/private/relay-dsn': (
-            f"postgres://relay_runtime:{state['relay_password']}@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem".encode(), 0, 0o600),
     }
-    for name in SENT_PRIVATE:
-        path = f'{SERVER_RUNTIME}/private/{name}'
-        if path not in files:
-            owner, mode = PRIVATE_OWNER.get(name, (0, 0o600))
-            files[path] = ((PRIVATE/name).read_bytes(), owner, mode)
     web = RUNTIME/'web'
     for file in sorted(web.rglob('*')):
         if file.is_file():
@@ -239,8 +188,8 @@ def managed(config, state, images):
 
 
 # Trees this phase replaces wholesale (stale files removed); single files are written in place.
-MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/private', f'{SERVER_RUNTIME}/web')
-MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env')
+MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/web')
+MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json')
 
 LISTING = r"""set -u
 for t in "$@"; do
@@ -301,33 +250,21 @@ for f in {' '.join(MANAGED_FILES)}; do mv -f "$stage$f" "$f"; done
     return len(subprocess_input)
 
 
-def certificate_days_left(path):
-    out = subprocess.run(['openssl', 'x509', '-enddate', '-noout', '-in', str(path)], capture_output=True, text=True, check=True).stdout
-    end = datetime.datetime.strptime(out.strip().split('=', 1)[1], '%b %d %H:%M:%S %Y %Z').replace(tzinfo=datetime.timezone.utc)
-    return (end - datetime.datetime.now(datetime.timezone.utc)).days
-
-
 def configure_checks(config, target, images):
-    state = json.loads(STATE.read_text())
-    files = managed(config, state, images)
+    files = managed(config, None, images)
     actual = remote_listing(target)
     differ = differences(expected_listing(files), actual)
     env = dict(line.split('=', 1) for line in files[f'{SERVER_RUNTIME}/compose.env'][0].decode().splitlines())
     required = required_variables()
     results = {
         'server_matches': not differ,
-        # every required variable is non-empty, and compose.env names nothing compose does not read (catches typos)
-        'compose_variables': all(env.get(name) for name, needed in required.items() if needed) and not set(env) - set(required),
+        'compose_variables': all(env.get(name) for name, needed in required.items()
+                                 if needed and name not in SECRET_ENV) and not set(env) - set(required),
         'private_dir_mode': stat_mode(target, f'{SERVER_RUNTIME}/private') == '700:0',
-        'ca_key_not_sent': not any(p.endswith(('ca-key.pem', '.csr', '.ext', 'state.json')) for p in actual),
-        'local_ignored': all(subprocess.run(['git', 'check-ignore', '-q', str(f)], cwd=ROOT).returncode == 0
-                             for f in PRIVATE.iterdir()),
-        'caddyfile_identical': files[f'{SERVER_RUNTIME}/Caddyfile'][0] == (ROOT/'deploy/Caddyfile.production.example').read_bytes(),
+        'no_mac_private_keys': not any('PRIVATE KEY-----' in p.read_text(errors='ignore')
+                                       for p in RUNTIME.rglob('*') if p.is_file()),
+        'caddyfile_identical': files[f'{SERVER_RUNTIME}/Caddyfile'][0] == (ROOT/'deploy/Caddyfile.cloudflare').read_bytes(),
     }
-    ca = PRIVATE/'ca.pem'
-    for name in (*LEAVES, *STORES):
-        verified = subprocess.run(['openssl', 'verify', '-CAfile', str(ca), str(PRIVATE/f'{name}.pem')], capture_output=True).returncode == 0
-        results[f'certificate:{name}'] = verified and certificate_days_left(PRIVATE/f'{name}.pem') > config['certificate_renew_days']
     return results, differ
 
 
@@ -336,28 +273,19 @@ def stat_mode(target, path):
 
 
 def configure(config, target, images):
-    state, generated = secrets_state(config)
     rebuilt = build_web()
-    files = managed(config, state, images)
+    files = managed(config, None, images)
     differ = differences(expected_listing(files), remote_listing(target))
     sent = place(target, files) if differ else 0
-    return dict(secrets_generated=generated, web_rebuilt=rebuilt, paths_changed=len(differ), bytes_sent=sent)
-
-
-def rotate_certificates(config):
-    """Replace the CA and every certificate; secrets and passwords are kept. `configure` then sends them."""
-    state = json.loads(STATE.read_text())
-    certificates(config, state['store_password'])
-    state['certificates_generated_utc'] = stamp()
-    STATE.write_text(json.dumps(state, indent=2) + '\n')
-    for file in PRIVATE.iterdir():
-        file.chmod(0o600)
+    return dict(web_rebuilt=rebuilt, paths_changed=len(differ), bytes_sent=sent)
 
 
 # ---------------------------------------------------------------- Phase 5: rollout, access and verification
 PROJECT = 'maps-staging'
 COMPOSE = (f'docker compose --project-name {PROJECT} --env-file {SERVER_RUNTIME}/compose.env '
-           f'-f {SERVER_REPO}/deploy/compose.production.json -f {SERVER_REPO}/deploy/compose.local-identity.json')
+           f'--env-file {SERVER_RUNTIME}/private/secrets.env '
+           f'-f {SERVER_REPO}/deploy/compose.production.json -f {SERVER_REPO}/deploy/compose.local-identity.json '
+           f'-f {SERVER_REPO}/deploy/compose.cloudflare.json')
 TOOLS = f'{SERVER_RUNTIME}/tools'
 CADDY_ROOT = RUNTIME/'caddy-root.pem'
 SYNTHETIC_PHONE = re.compile(r'9000[0-9]{6}')
@@ -384,20 +312,24 @@ install -d -m 0700 __TOOLS__
 docker cp "$tool:/maps-db" __TOOLS__/maps-db.tmp && docker rm "$tool" >/dev/null
 chmod 0700 __TOOLS__/maps-db.tmp && mv __TOOLS__/maps-db.tmp __TOOLS__/maps-db
 $C up --detach --pull never --wait --wait-timeout 240 $R database
-printf '%s' '__OPERATOR__' | $C exec -T database sh -c 'umask 077; cat > /tmp/operator-dsn'
+operator="postgres://maps_bootstrap:$(cat __RUNTIME__/private/database_password)@127.0.0.1:5432/maps?sslmode=disable"
+printf '%s' "$operator" | $C exec -T database sh -c 'umask 077; cat > /tmp/operator-dsn'
+unset operator
 $C cp __TOOLS__/maps-db database:/tmp/maps-db >/dev/null
 trap '$C exec -T database rm -f /tmp/maps-db /tmp/operator-dsn >/dev/null 2>&1 || true' EXIT
 for action in bootstrap migrate; do $C exec -T database /tmp/maps-db --dsn-file /tmp/operator-dsn --local-insecure $action >/dev/null; done
-$C exec -T database psql -X -q -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps >/dev/null <<'SQL'
-DO $$ BEGIN
+relay=$(cat __RUNTIME__/private/relay_password)
+$C exec -T database psql -X -q -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps >/dev/null <<SQL
+DO \$\$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'relay_runtime') THEN
     CREATE ROLE relay_runtime LOGIN NOINHERIT;
   END IF;
-END $$;
-ALTER ROLE relay_runtime PASSWORD '__RELAY__';
+END \$\$;
+ALTER ROLE relay_runtime PASSWORD '$relay';
 GRANT maps_relay TO relay_runtime;
 GRANT CONNECT ON DATABASE maps TO relay_runtime;
 SQL
+unset relay
 $C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $($C config --services | grep -vx database)
 printf '%s\n' "$generation" > __RUNTIME__/applied-generation
 echo "recreated=${R:+1}"
@@ -406,11 +338,8 @@ echo "recreated=${R:+1}"
 
 def up_script(state, tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
-    created once with its password kept equal to state; then every service, waiting for health. Secrets travel on
-    stdin inside this script, never in argv. State values are hex, so they need no quoting."""
-    operator = f"postgres://maps_bootstrap:{state['database_password']}@127.0.0.1:5432/maps?sslmode=disable"
-    return (UP_SCRIPT.replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME).replace('__TOOLS_IMAGE__', tools_image)
-            .replace('__OPERATOR__', operator).replace('__RELAY__', state['relay_password']))
+    reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
+    return UP_SCRIPT.replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME).replace('__TOOLS_IMAGE__', tools_image)
 
 
 def diagnostics(target, label):
@@ -427,8 +356,28 @@ def diagnostics(target, label):
     return out.relative_to(ROOT)
 
 
+def maintain_secrets(config, target, check=False):
+    """Fetch Vault values and maintain VM-local certificates; checks return only names and safe metadata."""
+    script = f'''set -euo pipefail
+if [ {str(check).lower()} = false ]; then
+  {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private
+  {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']}
+fi
+for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret relay-aes-key security-journal-key relay-dsn secrets.env; do
+  [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || {{ echo "bad_secret:$file"; exit 2; }}
+done
+[ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:999 ] || {{ echo bad_secret:database_password; exit 2; }}
+[ "$(stat -c %a:%u {SERVER_RUNTIME}/private/ca/key.pem)" = 400:0 ] || {{ echo bad_secret:ca_key; exit 2; }}
+digest=$(sha256sum {SERVER_RUNTIME}/private/ca/key.pem | cut -d' ' -f1)
+count=$(find / -xdev -type f -size 2k -exec sha256sum {{}} + 2>/dev/null | awk -v d="$digest" '$1 == d {{n++}} END {{print n+0}}')
+[ "$count" = 1 ] || {{ echo ca_key_not_unique; exit 2; }}
+echo secrets_ok
+'''
+    return remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True)
+
+
 def up(config, target, images):
-    state = json.loads(STATE.read_text())
+    maintain_secrets(config, target)
     found, failures = pins.load()
     if failures:
         raise CheckFailed('; '.join(failures))
@@ -650,6 +599,67 @@ def verify_through_tunnel(config, target):
         tunnel.wait(timeout=10)
 
 
+def public_verify(config, target, origin_url):
+    """Verify through Cloudflare's public hostname, never through a raw address or an operator tunnel."""
+    import http.client
+    import ssl
+    import urllib.parse
+    parsed = urllib.parse.urlparse(origin_url)
+    if parsed.scheme != 'https' or parsed.netloc != config.get('public_hostname') or parsed.path:
+        raise CheckFailed('origin_must_be_the_configured_https_hostname')
+    host = parsed.netloc
+    context = ssl.create_default_context()
+    results = {}
+
+    def request(path, https=True):
+        connection = (http.client.HTTPSConnection(host, 443, context=context, timeout=20) if https
+                      else http.client.HTTPConnection(host, 80, timeout=20))
+        try:
+            connection.request('GET', path)
+            response = connection.getresponse()
+            return response.status, dict(response.getheaders()), response.read(1 << 20)
+        finally:
+            connection.close()
+
+    try:
+        status, headers, body = request('/api/v1/maps-session/session')
+        results['tls_edge'] = status == 200
+        session = json.loads(body) if status == 200 else {}
+        results['session'] = status == 200 and session.get('available') is True
+        cache = str(headers.get('cf-cache-status', '')).upper()
+        _, second_headers, _ = request('/api/v1/maps-session/session')
+        second_cache = str(second_headers.get('cf-cache-status', '')).upper()
+        results['private_not_cached'] = cache in ('BYPASS', 'DYNAMIC') and second_cache in ('BYPASS', 'DYNAMIC')
+        for path in CLOSED_PATHS:
+            code, kind, _ = request(path)
+            results[f'closed:{path}'] = code == 404 and 'text/html' not in str(kind.get('Content-Type', ''))
+        code, kind, _ = request('/api/does-not-exist')
+        results['unknown_api_not_html'] = 'text/html' not in str(kind.get('Content-Type', ''))
+        code, kind, page = request('/')
+        results['web_index'] = code == 200 and 'text/html' in str(kind.get('Content-Type', ''))
+        assets = sorted(set(re.findall(rb'(?:src|href)="(/assets/[^"]+)"', page)))
+        mime = {'.js': 'javascript', '.css': 'text/css'}
+        results['web_assets'] = bool(assets)
+        for asset in assets:
+            code, headers, _ = request(asset.decode())
+            expected = mime.get(Path(asset.decode()).suffix)
+            results['web_assets'] = results['web_assets'] and code == 200 and (
+                expected is None or expected in str(headers.get('Content-Type', '')))
+        code, headers, _ = request('/', https=False)
+        results['http_redirect'] = code in (301, 308) and headers.get('Location') == f'https://{host}/'
+    except (OSError, ValueError, http.client.HTTPException):
+        for name in ('tls_edge', 'session', 'private_not_cached', 'unknown_api_not_html', 'web_index', 'web_assets', 'http_redirect'):
+            results.setdefault(name, False)
+        for path in CLOSED_PATHS:
+            results.setdefault(f'closed:{path}', False)
+    certificate = remote.run(target, "printf '' | openssl s_client -connect 127.0.0.1:443 -servername maps.labouffe.in 2>/dev/null | "
+                                     "openssl x509 -noout -issuer -ext subjectAltName", 'stack_verify', 'origin_certificate', root=True)
+    results['origin_strict'] = 'Cloudflare' in certificate and 'DNS:maps.labouffe.in' in certificate
+    closed, _, _ = exposure(target, config)
+    results['origin_closed'] = closed
+    return results
+
+
 def pins_digest():
     """One hash over every pin file, so a receipt names the exact images it ran against."""
     return sha256_text(''.join(f'{p.name}\n{p.read_text()}' for p in sorted(pins.PINS.glob('*.env'))))
@@ -665,9 +675,9 @@ def receipt(kind, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['configure', 'rotate-certificates', 'up', 'down', 'status', 'images', 'otp', 'tunnel',
-                                           'verify'])
+    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'tunnel', 'verify', 'secrets'])
     parser.add_argument('--phone', help='otp: the synthetic number exactly as submitted (9000xxxxxx)')
+    parser.add_argument('--origin', help='verify through this exact configured public HTTPS origin')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--expect-noop', action='store_true')
@@ -676,16 +686,15 @@ def main():
     lis.RUNTIME = RUNTIME  # where the imported builders write their failure log
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
-        if args.action == 'rotate-certificates':
-            rotate_certificates(config)
-            print('certificates replaced locally; run `stack.py configure` to send them')
-            return 0
         try:
             images = pins.compose_images()
         except pins.PinError as failure:
             print(f'pins: {failure}', file=sys.stderr)
             return 1
         target = remote.load_target()
+        if args.action == 'secrets':
+            print(maintain_secrets(config, target, check=args.check).strip())
+            return 0
         if args.action == 'up':
             outcome = up(config, target, images)
             results = status_checks(services(target))
@@ -707,12 +716,15 @@ def main():
             print(f"open https://localhost:{config['tunnel_port']} — keep this running; Ctrl-C closes the tunnel", flush=True)
             return subprocess.run(tunnel_argv(target, config)).returncode
         elif args.action == 'verify':
-            results, detail = verify_through_tunnel(config, target)
-            print(receipt('verify', dict(checks=results, **detail)))
+            if args.origin:
+                results = public_verify(config, target, args.origin)
+                print(receipt('verify', dict(checks=results, public_origin=args.origin)))
+            else:
+                results, detail = verify_through_tunnel(config, target)
+                print(receipt('verify', dict(checks=results, **detail)))
         elif args.action == 'configure':
             if args.expect_noop:
-                state = json.loads(STATE.read_text())
-                differ = differences(expected_listing(managed(config, state, images)), remote_listing(target))
+                differ = differences(expected_listing(managed(config, None, images)), remote_listing(target))
                 print(json.dumps(dict(would_change=differ)))
                 return 1 if differ else 0
             if not args.check:

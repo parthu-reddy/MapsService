@@ -40,21 +40,22 @@ ports; the local scaffold's `prepare_stack.py --base` remains for that scaffold.
    an unreachable IPv6 host. Record DNS ownership and actual resolution evidence.
 2. Admit the source/release and approve deployment independently. Use immutable
    image digests and a native-target build/runtime check before rollout.
-3. Use `deploy/Caddyfile.production.example` with `MAPS_PUBLIC_HOST` set to that
-   hostname. `scripts/dev/local_identity_stack.py` runs this exact file and
-   `deploy/compose.production.json` locally, so use it to validate changes.
+3. Use `deploy/Caddyfile.cloudflare` with `MAPS_PUBLIC_HOST` set to the public
+   hostname and `MAPS_CLOUDFLARE_RANGES` set to the pinned ranges. The separate
+   `deploy/Caddyfile.production.example` remains the local fixture proxy used by
+   `scripts/dev/local_identity_stack.py`.
 4. Expose only ingress TCP 80/443 as needed by the selected HTTPS challenge and
    redirects. Database/cache stay on the internal data network. If another
    upstream proxy is used, explicitly configure its trusted source ranges and
    the canonical public origin; never trust all forwarded headers globally.
-5. Enable Caddy automatic HTTPS by using the hostname site address. The local
-   development generator intentionally uses HTTP and `auto_https off`; it is
-   not the production TLS configuration.
-6. Give Caddy persistent writable `/data` storage for managed certificates and
-   account state, restrict access and back up that state securely. Do not use
-   the development tmpfs for production certificate storage or copy private
-   keys into images, evidence, documentation or Git. `/srv` and app assets stay
-   read-only. Keep public and internal networks distinct.
+5. For `maps.labouffe.in`, use a Cloudflare Origin CA certificate at
+   `/opt/maps/runtime/private/origin.{crt,key}` and the explicit `tls` directive.
+   Automatic HTTPS and ACME are off; port 80 permanently redirects to the canonical
+   HTTPS hostname. Cloudflare remains configured for Full (strict).
+6. Keep the Origin private key root-only (0400) on the VM and never copy it into
+   images, evidence, documentation or Git. Cloudflare's pinned IPv4 ranges are the
+   only trusted proxies and the only public sources allowed by OCI and
+   `DOCKER-USER`. `/srv` and app assets stay read-only.
 7. Verify the actual certificate chain, SAN, expiry, HTTPS redirect, base path,
    API responses, assets and external client access. Confirm no internal URLs
    or credentials appear in responses. Record a denied/unconfigured origin
@@ -62,19 +63,12 @@ ports; the local scaffold's `prepare_stack.py --base` remains for that scaffold.
 
 ## Certificate renewal and recovery
 
-Caddy manages certificate renewal for the hostname configuration. Preserve its
-state and keep the DNS/challenge path reachable. Monitor expiry independently,
-alert well before expiration (at least 14 days), and retain renewal/error logs
-with secrets redacted. Rehearse with an ACME staging issuer and a permitted test
-hostname before using a production certificate; don't force repeated production
-issuance just to test renewal. Actual successful renewal is an operator/runtime
-acceptance gate, not established by parsing the Caddyfile.
-
-If renewal fails, diagnose DNS/AAAA/firewall/challenge routing, issuer limits,
-clock and persistent-storage permissions. Repair that cause and verify HTTPS
-again. Keep the last still-valid certificate/release where permitted; do not
-silently switch public production traffic to HTTP or disable verification.
-Restoring a backup of certificate state needs restricted operator access.
+The operator renews the Cloudflare Origin certificate before expiry and installs
+it with `scripts/deploy/origin_certificate.py`, which verifies the issuer, SAN,
+key match and remaining lifetime before deleting the local copy of the key.
+Monitor expiry independently and alert at least 30 days before expiration. Keep
+the last still-valid certificate during renewal; never silently switch public
+production traffic to HTTP or disable verification.
 
 ## Local evidence boundary
 
