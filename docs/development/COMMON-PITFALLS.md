@@ -5005,16 +5005,28 @@ as `1.0-SNAPSHOT` from GitHub Packages, and the snapshot published on 24 Novembe
 had passed locally on 27 November against an older `~/.m2` snapshot. IdentityService main `4754998` carried the updated
 spec and differed from the pin only in `openapi.json`. Confirmed with `git diff 60793156 origin/main`.
 
-The same run's ApiGateway `MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody` got
-"the edge received none" on trial 0. The gateway logged `BodyRefused`, so it refused the body as intended. It passed
-3/3 on macOS and 3/3 in `maven:3.9-eclipse-temurin-21` with `--cpus=2`. The cause is not established. The likeliest
-reading is that the refusal ran before the fixture edge dispatched its handler; that is a hypothesis.
+The same run's ApiGateway `MapsStandaloneProfileTest.streamedAreaOverflowNeverReachesTheEdgeAsATerminatedBody` reported
+"the edge received none". It failed on every GitHub `ubuntu-24.04-arm` run (8 of 8) and passed on macOS and in
+`maven:3.9-eclipse-temurin-21` with `--cpus=2`. Two of my explanations were wrong: a timing flake, and an edge that never
+received the request. That second one came from a thread dump read only to its first 60 lines.
+
+Diagnostic run 46647370892 caught the real cause:
+- the fixture edge read `IOException: end of stream reading chunk header`, the correct aborted-stream outcome;
+- try-with-resources then closed the body, and the JDK chunked stream rethrew the same exception instance;
+- `addSuppressed(self)` raised `IllegalArgumentException`, which escaped `catch (IOException)`, so nothing was recorded.
+
+The fix is ApiGateway `438e3df`: a separate close, with assertions unchanged. It was proven 3/3 with the full build on
+the arm runner (run 46647834894), and a gateway that terminated the body made it fail.
 
 Prevention rules:
 
 - A Java pin names source, not a build. Before dispatching, compare the pin with the repository's current main and
   library publish times. Pin the commit whose committed generated files match the libraries CI resolves today.
-- Keep the first failing run's log. Retry a test that cannot be reproduced as a separate, named retry. If it fails
-  again, fix the test on `codex/maps-production-integration` instead of retrying a third time.
+- A test that passes locally but fails on the CI runner is not a flake until a run on that runner shows why. Instrument
+  it on the runner: record every exception type the fixture can raise, not just the one it expects. Read the whole
+  dump before drawing a conclusion.
+- Never wrap a fixture's request-body read in try-with-resources when its catch decides the outcome. Read in
+  try/catch and close the stream separately.
+- Keep the first failing run's log. Prove the fix on the same runner the gate uses before re-pinning.
 
 Linked: CP-083, CP-084.
