@@ -863,3 +863,12 @@ Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4
   decision. Used by P15-T024. Before it, every second-origin client got 403 (see CP-077).
 - Tested set: IdentityService 6079315, ApiGateway fa19d80, Deployment b066ead, MapsService `a6d6220b4`/`3de707007` on two fresh owned
   stacks. Mutation proofs: `execution/maps-priority/release-admin/mutations-gateway-1` (5/5) and `-2` (2/2).
+
+
+## Restored gateway directions preflight — 1 December 2026
+
+ApiGateway `4a94bc4` (PR-25 review, P05-T013) never left its local review clone, so `main` refused the public
+directions JSON preflight with 403. It was restored as ApiGateway PR #5 and merged into main as `7a127e66`:
+`application-maps.yml` allows exactly `Content-Type`, and
+`MapsStandaloneProfileTest.approvedPublicDirectionsPreflightAllowsOnlyJsonPost` checks the approved and unapproved
+origins. MapsService must build the gateway from main `7a127e66` or later (CP-086).

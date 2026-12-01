@@ -5030,3 +5030,26 @@ Prevention rules:
 - Keep the first failing run's log. Prove the fix on the same runner the gate uses before re-pinning.
 
 Linked: CP-083, CP-084.
+
+
+## CP-086: A fix committed only in a review clone is lost
+
+Observed 1 December 2026. The PR-25 review (18 November) fixed the Maps gateway's public directions JSON preflight
+(ApiGateway `4a94bc4`, P05-T013: allow `Content-Type`). It was committed in `MapsDependenciesClones.nosync/
+ApiGateway-pr25-review` and never pushed. The final review then verified gateway `28d3a6eb`, which lacked it, and
+`main` refused that preflight with 403 for two weeks. Found by checking every clone for commits absent from every
+remote branch. Restored as ApiGateway PR #5: red 403 on main `268c666` without it, green with it, suite 159/159.
+Merged as `7a127e66`.
+
+The same scan found the IdentityService review commit `1958985` superseded: IdentityService `3e7c80a` and MapsService
+`8f1d14083` replaced it with the `/internal/maps/v1/ready` operation. The other clone edits were local experiments,
+including one that reverts a committed timeout fix, or untracked run files.
+
+Prevention rules:
+
+- Push a review clone's fix to its review branch and open the PR the same day, or record it as abandoned.
+- Before closing a review or deploying, list every clone commit that no remote branch contains
+  (`git branch -r --contains HEAD` is empty). Then prove each one either merged, superseded (name the replacing
+  commit) or abandoned.
+
+Linked: CP-085.
