@@ -25,7 +25,7 @@ def public_key_digest(data, certificate=False):
 
 def install(target, certificate, key):
     text = certificate.decode()
-    if 'Cloudflare' not in openssl('x509', '-noout', '-issuer', input=certificate).decode():
+    if 'cloudflare' not in openssl('x509', '-noout', '-issuer', input=certificate).decode().lower():
         raise ValueError('certificate is not issued by Cloudflare')
     san = openssl('x509', '-noout', '-ext', 'subjectAltName', input=certificate).decode()
     if 'DNS:maps.labouffe.in' not in san:

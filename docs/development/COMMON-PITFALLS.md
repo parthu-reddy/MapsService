@@ -114,6 +114,9 @@ from prevention that still depends on following the instructions.
 | [CP-082](#cp-082-never-reuse-an-existing-listener-for-a-check) | Host deployment | Verify talked to an old local stack already listening on 8443 instead of the tunnel it meant to test. |
 | [CP-083](#cp-083-read-a-publish-workflow-end-to-end-before-dispatching-it-for-another-project) | Host deployment | ApiGateway's publish workflow, dispatched for Maps, would have repinned labouffe's production gateway and pruned the image it runs. |
 | [CP-084](#cp-084-a-pinned-package-version-can-leave-its-repository) | Host deployment | PostGIS 3.6.4 had left the main pgdg suite; an `apt-get install pkg=version` build would fail, or drift if unpinned. |
+| [CP-085](#cp-085-a-pinned-java-commit-still-resolves-its-library-snapshots-at-build-time) | Host deployment | A pinned Java commit still resolves current library snapshots; CI-only behavior needs proof on the same runner. |
+| [CP-086](#cp-086-a-fix-committed-only-in-a-review-clone-is-lost) | Host deployment | A fix committed only in a review clone is lost. |
+| [CP-087](#cp-087-a-secret-backend-migration-is-also-a-data-and-runtime-migration) | Host deployment | Vault migration needs target CLI checks, explicit encodings, host prerequisites, and persistent-role reconciliation. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5053,3 +5056,29 @@ Prevention rules:
   commit) or abandoned.
 
 Linked: CP-085.
+
+## CP-087: A secret-backend migration is also a data and runtime migration
+
+Observed 2 December 2026 (Oracle deployment, Phases 7–8). The first VM-only Vault implementation used the wrong OCI
+bundle command for CLI 3.97.1, omitted required `--key-id`, and assumed a new secret ID was immediately visible. The VM
+also lacked `keytool`. After those fixes, the persistent identity database still had its old role password, and edge
+rejected a relay key encoded as padded standard Base64 instead of unpadded Base64URL even though relay TLS succeeded.
+
+Prevention rules:
+
+- Query the target VM's actual CLI help. Create secrets with the required encryption key, read bundles with
+  `oci secrets secret-bundle get`, and re-query new IDs by name with bounded attempts instead of trusting the create
+  response or an immediate listing.
+- State every runtime key's byte length and text encoding. Test the decoded bytes, preserve key material when changing
+  only its encoding, and prove atomic reruns. Never print the value while diagnosing it.
+- `POSTGRES_PASSWORD` initializes a role only on an empty volume. Reconcile existing role passwords over protected
+  stdin before starting the application, and reconcile host prerequisites such as `keytool` through `host_setup.py`
+  with a named check.
+- Keep first-failure evidence and use stage-specific, allowlisted diagnostics; successful file presence alone does not
+  prove the application can consume a secret.
+
+Verification: consecutive `secrets_ok` runs, relay TLS status 0, 11/11 service checks, 10/10 image checks, 15/15 public
+checks, the isolated Caddy contract, and 58 deployment tests. The owning Phase 7 and Phase 8 records retain run IDs and
+unit lessons.
+
+Linked: CP-081, CP-082.

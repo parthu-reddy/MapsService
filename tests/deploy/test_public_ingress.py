@@ -25,10 +25,14 @@ class Vault(unittest.TestCase):
         fake = self.bin/'oci'
         fake.write_text('''#!/bin/sh
 case "$1 $2 $3" in
-  "vault secret list") printf 'ocid1.secret.%s' "${8:-unknown}" ;;
-  "vault secret get-secret-bundle")
+  "vault secret list") printf 'ocid1.secret.%s' "${9:-unknown}" ;;
+  "secrets secret-bundle get")
     [ "${FAIL_SECRET:-}" = "" ] || exit 1
-    printf 'dmFsdWU=' ;;
+    if [ "${5:-}" = "ocid1.secret.maps-relay-aes-key" ]; then
+      printf 'QUFFQ0F3UUZCZ2NJQ1FvTERBME9EeEFSRWhNVUZSWVhHQmthR3h3ZEhoOD0='
+    else
+      printf 'dmFsdWU='
+    fi ;;
   *) exit 1 ;;
 esac
 ''')
@@ -36,7 +40,7 @@ esac
         (self.bin/'chown').write_text('#!/bin/sh\nexit 0\n')
         (self.bin/'chown').chmod(0o755)
         self.env = {**os.environ, 'PATH': f"{self.bin}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
-                    'MAPS_COMPARTMENT_OCID': 'compartment'}
+                    'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key'}
         self.private = self.root/'private'
 
     def tearDown(self):
@@ -52,6 +56,9 @@ esac
         self.assertEqual(self.private.stat().st_mode & 0o777, 0o700)
         self.assertEqual((self.private/'database_password').stat().st_mode & 0o777, 0o400)
         self.assertEqual((self.private/'secrets.env').stat().st_mode & 0o777, 0o600)
+        relay_key = (self.private/'relay-aes-key').read_text()
+        self.assertEqual(len(relay_key), 43)
+        self.assertEqual(base64.urlsafe_b64decode(relay_key + '='), bytes(range(32)))
         self.assertEqual(self.run_fetch().returncode, 0)
         self.assertEqual({p.name: p.read_bytes() for p in self.private.iterdir()}, before)
 
@@ -93,6 +100,30 @@ class Cloudflare(unittest.TestCase):
             self.assertIn(network, rendered)
         damaged = rendered.replace(config['cloudflare_ipv4'][0], '')
         self.assertNotIn(config['cloudflare_ipv4'][0], damaged)
+
+    def test_https_up_does_not_fetch_retired_caddy_ca(self):
+        with mock.patch.object(stack, 'maintain_secrets'), \
+                mock.patch.object(stack.pins, 'load', return_value=({'tools': 'pin'}, [])), \
+                mock.patch.object(stack.pins, 'reference', return_value='tools@digest'), \
+                mock.patch.object(stack.remote, 'run', return_value='recreated=1'), \
+                mock.patch.object(stack, 'fetch_caddy_root') as fetch_root:
+            outcome = stack.up(stack.load_config(), {}, {})
+        self.assertEqual(outcome, {'recreated': True})
+        fetch_root.assert_not_called()
+
+    def test_https_exposure_allows_only_cloudflare_ingress_bindings(self):
+        bindings = ('0.0.0.0:80->80/tcp, [::]:80->80/tcp '
+                    '0.0.0.0:443->443/tcp, [::]:443->443/tcp')
+        config = stack.load_config()
+        with mock.patch('socket.create_connection', side_effect=OSError), \
+                mock.patch.object(stack.remote, 'run', return_value=bindings):
+            closed, opened, _ = stack.exposure({'host': '192.0.2.1'}, config)
+            self.assertTrue(closed)
+            self.assertEqual(opened, [])
+            self.assertFalse(stack.exposure({'host': '192.0.2.1'}, {**config, 'access_mode': 'tunnel'})[0])
+        with mock.patch('socket.create_connection', side_effect=OSError), \
+                mock.patch.object(stack.remote, 'run', return_value=bindings + ' 0.0.0.0:5432->5432/tcp'):
+            self.assertFalse(stack.exposure({'host': '192.0.2.1'}, config)[0])
 
     def test_range_hash_is_canonical(self):
         ranges = ['203.0.113.0/24', '198.51.100.0/24']

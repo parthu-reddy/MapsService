@@ -4,13 +4,14 @@ set -eu
 umask 077
 : "${MAPS_VAULT_OCID:?set MAPS_VAULT_OCID}"
 : "${MAPS_COMPARTMENT_OCID:?set MAPS_COMPARTMENT_OCID}"
+: "${MAPS_KEY_OCID:?set MAPS_KEY_OCID}"
 ROOT=${1:-/opt/maps/runtime/private}
 mkdir -p "$ROOT"
 chmod 0700 "$ROOT"
 stage=$(mktemp -d "$ROOT/.vault.XXXXXX")
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 fetch() { # fetch <vault-name> <private-filename>
-  encoded=$(oci vault secret get-secret-bundle --secret-id "$1" --auth instance_principal --query 'data."secret-bundle-content".content' --raw-output)
+  encoded=$(oci secrets secret-bundle get --secret-id "$1" --auth instance_principal --query 'data."secret-bundle-content".content' --raw-output)
   printf '%s' "$encoded" | base64 -d > "$stage/$2"
   [ -s "$stage/$2" ] || { printf 'empty secret: %s\n' "$2" >&2; exit 1; }
   chmod 0600 "$stage/$2"
@@ -23,8 +24,14 @@ ensure() { # ensure <vault-name>: absent values are generated on the VM, never s
       maps-security-journal-key) value=$(openssl rand 32 | base64 -w0) ;;
       *) value=$(openssl rand -hex 32 | base64 -w0) ;;
     esac
-    id=$(oci vault secret create-base64 --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" \
-      --secret-name "$1" --secret-content-content "$value" --secret-content-stage CURRENT --auth instance_principal --query 'data.id' --raw-output)
+    oci vault secret create-base64 --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" --key-id "$MAPS_KEY_OCID" \
+      --secret-name "$1" --secret-content-content "$value" --secret-content-stage CURRENT --auth instance_principal --query 'data.id' --raw-output >/dev/null
+    id=None
+    for attempt in 1 2 3 4 5 6 7 8 9 10; do
+      id=$(oci vault secret list --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" --name "$1" --lifecycle-state ACTIVE --all --auth instance_principal --query 'data[0].id' --raw-output)
+      [ "$id" != None ] && [ -n "$id" ] && break
+      sleep 1
+    done
   fi
   printf '%s' "$id"
 }
@@ -48,6 +55,16 @@ ensure maps-relay-aes-key > "$stage/relay-id"
 ensure maps-security-journal-key > "$stage/journal-id"
 fetch "$(cat "$stage/relay-id")" relay-aes-key
 fetch "$(cat "$stage/journal-id")" security-journal-key
+# The relay contract uses unpadded Base64URL; the Vault text value uses conventional padded Base64.
+relay_key=$(cat "$stage/relay-aes-key")
+if [ "${#relay_key}" -ne 43 ]; then
+  relay_key=$(printf '%s' "$relay_key" | base64 -d 2>/dev/null | base64 -w0 | tr '+/' '-_' | tr -d '=')
+fi
+case "$relay_key" in
+  ''|*[!A-Za-z0-9_-]*) echo invalid_relay_key_encoding >&2; exit 1 ;;
+esac
+[ "${#relay_key}" -eq 43 ] || { echo invalid_relay_key_encoding >&2; exit 1; }
+printf '%s' "$relay_key" > "$stage/relay-aes-key"
 printf 'postgres://relay_runtime:%s@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' "$(cat "$stage/relay_password")" > "$stage/relay-dsn"
 chmod 0600 "$stage/relay-dsn"
 chmod 0400 "$stage/database_password"

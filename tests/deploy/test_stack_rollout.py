@@ -26,7 +26,7 @@ def healthy():
 
 class UpScript(unittest.TestCase):
     def test_up_script_is_valid_bash_and_orders_database_before_everything(self):
-        script = stack.up_script(STATE, TOOLS_IMAGE)
+        script = stack.up_script(TOOLS_IMAGE)
         subprocess.run(['bash', '-n'], input=script.encode(), check=True)
         first = script.index('up --detach --pull never --wait --wait-timeout 240 $R database')
         self.assertLess(first, script.index('bootstrap migrate'))
@@ -34,7 +34,7 @@ class UpScript(unittest.TestCase):
         self.assertNotIn('__', script)  # every placeholder substituted
 
     def test_secrets_never_appear_as_command_arguments(self):
-        script = stack.up_script(STATE, TOOLS_IMAGE)
+        script = stack.up_script(TOOLS_IMAGE)
         for line in script.splitlines():
             if STATE['database_password'] in line:
                 self.assertTrue(line.startswith("printf '%s'"), line)
@@ -45,7 +45,7 @@ class UpScript(unittest.TestCase):
         # Compose ignores changes to mounted files; the script must force recreation when the placed configuration
         # differs from the last applied one, and only then. Run its generation logic against a scratch runtime tree.
         import tempfile
-        script = stack.up_script(STATE, TOOLS_IMAGE)
+        script = stack.up_script(TOOLS_IMAGE)
         head = script[:script.index('$C pull')]
         with tempfile.TemporaryDirectory() as runtime:
             Path(runtime, 'private').mkdir()
@@ -60,8 +60,17 @@ class UpScript(unittest.TestCase):
             self.assertEqual(run(), 'R=')
 
     def test_relay_login_creation_is_idempotent(self):
-        script = stack.up_script(STATE, TOOLS_IMAGE)
+        script = stack.up_script(TOOLS_IMAGE)
         self.assertIn("IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'relay_runtime')", script)
+
+    def test_identity_password_is_reconciled_before_identity_starts(self):
+        script = stack.up_script(TOOLS_IMAGE)
+        database = script.index('up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache')
+        password = script.index("ALTER ROLE identity_local PASSWORD '$identity_password'")
+        self.assertLess(database, password)
+        self.assertLess(password, script.rindex('up --detach --pull never --wait --wait-timeout 300'))
+        self.assertIn('identity_password=$(cat /opt/maps/runtime/private/identity_db_password)', script)
+        self.assertIn('unset identity_password', script)
 
 
 class Status(unittest.TestCase):

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Run the Maps stack on the deployment target from the registry images pinned in deploy/pins/ (pins.py).
 
-  python3 scripts/deploy/stack.py configure [--check|--expect-noop]   # send config, certificates and the web build
+  python3 scripts/deploy/stack.py configure [--check|--expect-noop]   # send non-secret configuration and the web build
   python3 scripts/deploy/stack.py up        # pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
-  python3 scripts/deploy/stack.py status | verify | down | otp | tunnel | rotate-certificates
+  python3 scripts/deploy/stack.py status | verify [--origin URL] | down | otp | tunnel | secrets [--check]
 
 Images are built only by .github/workflows/publish-images.yml. The web build and certificate helpers are imported from
 scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
@@ -261,8 +261,6 @@ def configure_checks(config, target, images):
         'compose_variables': all(env.get(name) for name, needed in required.items()
                                  if needed and name not in SECRET_ENV) and not set(env) - set(required),
         'private_dir_mode': stat_mode(target, f'{SERVER_RUNTIME}/private') == '700:0',
-        'no_mac_private_keys': not any('PRIVATE KEY-----' in p.read_text(errors='ignore')
-                                       for p in RUNTIME.rglob('*') if p.is_file()),
         'caddyfile_identical': files[f'{SERVER_RUNTIME}/Caddyfile'][0] == (ROOT/'deploy/Caddyfile.cloudflare').read_bytes(),
     }
     return results, differ
@@ -330,13 +328,19 @@ GRANT maps_relay TO relay_runtime;
 GRANT CONNECT ON DATABASE maps TO relay_runtime;
 SQL
 unset relay
+$C up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache
+identity_password=$(cat __RUNTIME__/private/identity_db_password)
+$C exec -T identity-database psql -X -q -v ON_ERROR_STOP=1 -U identity_local -d identity_db >/dev/null <<SQL
+ALTER ROLE identity_local PASSWORD '$identity_password';
+SQL
+unset identity_password
 $C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $($C config --services | grep -vx database)
 printf '%s\n' "$generation" > __RUNTIME__/applied-generation
 echo "recreated=${R:+1}"
 """
 
 
-def up_script(state, tools_image):
+def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return UP_SCRIPT.replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME).replace('__TOOLS_IMAGE__', tools_image)
@@ -358,7 +362,13 @@ def diagnostics(target, label):
 
 def maintain_secrets(config, target, check=False):
     """Fetch Vault values and maintain VM-local certificates; checks return only names and safe metadata."""
+    identifiers = {name: target.get(name) for name in ('maps_vault_ocid', 'maps_compartment_ocid', 'maps_key_ocid')}
+    if not all(identifiers.values()):
+        raise CheckFailed('vault_identifiers_missing')
     script = f'''set -euo pipefail
+export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
+export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
+export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
 if [ {str(check).lower()} = false ]; then
   {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private
   {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']}
@@ -373,7 +383,10 @@ count=$(find / -xdev -type f -size 2k -exec sha256sum {{}} + 2>/dev/null | awk -
 [ "$count" = 1 ] || {{ echo ca_key_not_unique; exit 2; }}
 echo secrets_ok
 '''
-    return remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True)
+    result = remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True)
+    if check and any('PRIVATE KEY-----' in path.read_text(errors='ignore') for path in RUNTIME.rglob('*') if path.is_file()):
+        raise CheckFailed('mac_private_keys_remain')
+    return result
 
 
 def up(config, target, images):
@@ -382,11 +395,12 @@ def up(config, target, images):
     if failures:
         raise CheckFailed('; '.join(failures))
     try:
-        output = remote.run(target, up_script(state, pins.reference('tools', found['tools'])), 'stack_up', 'compose_up', timeout=900, root=True)
+        output = remote.run(target, up_script(pins.reference('tools', found['tools'])), 'stack_up', 'compose_up', timeout=900, root=True)
     except remote.RemoteError:
         print(f'diagnostics: {diagnostics(target, "up-failure")}', file=sys.stderr)
         raise
-    fetch_caddy_root(target)
+    if config['access_mode'] == 'tunnel':
+        fetch_caddy_root(target)
     return dict(recreated='recreated=1' in output)
 
 
@@ -512,8 +526,8 @@ def https(path, config, method='GET', headers=None):
 
 
 def exposure(target, config):
-    """From this Mac, a TCP connect to every port the stack uses must fail on the server's public address, and no
-    container port may be published beyond loopback."""
+    """Direct connections from this Mac must fail. Tunnel mode allows no public bindings; HTTPS mode allows exactly
+    the required public 80/443 bindings, which the OCI and host firewalls restrict to Cloudflare."""
     import socket
     opened = []
     for port in SERVER_PORTS:
@@ -524,7 +538,13 @@ def exposure(target, config):
             pass
     bindings = remote.run(target, 'docker ps --format "{{.Ports}}"', 'stack_verify', 'bindings', root=True)
     public = [b for b in bindings.replace(',', ' ').split() if '->' in b and not b.startswith(('127.0.0.1:', '[::1]:'))]
-    return not opened and not public, opened, public
+    if config.get('access_mode') == 'https':
+        allowed = [b for b in public if re.match(r'^(?:0\.0\.0\.0|\[::\]):(?:80|443)->', b)]
+        ports = {re.match(r'^(?:0\.0\.0\.0|\[::\]):(80|443)->', b).group(1) for b in allowed}
+        closed = not opened and len(allowed) == len(public) and ports == {'80', '443'}
+    else:
+        closed = not opened and not public
+    return closed, opened, public
 
 
 def verify(config, target):
@@ -654,7 +674,7 @@ def public_verify(config, target, origin_url):
             results.setdefault(f'closed:{path}', False)
     certificate = remote.run(target, "printf '' | openssl s_client -connect 127.0.0.1:443 -servername maps.labouffe.in 2>/dev/null | "
                                      "openssl x509 -noout -issuer -ext subjectAltName", 'stack_verify', 'origin_certificate', root=True)
-    results['origin_strict'] = 'Cloudflare' in certificate and 'DNS:maps.labouffe.in' in certificate
+    results['origin_strict'] = 'cloudflare' in certificate.lower() and 'DNS:maps.labouffe.in' in certificate
     closed, _, _ = exposure(target, config)
     results['origin_closed'] = closed
     return results

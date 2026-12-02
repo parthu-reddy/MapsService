@@ -160,10 +160,15 @@ if [ $differ = 1 ]; then
   echo changed=docker_packages
 fi
 for n in {names}; do apt-mark showhold | grep -qx "$n" || {{ apt-mark hold "$n" >/dev/null; echo changed=hold_$n; }}; done
-# 4. daemon configuration
+# 4. Java runtime: internal_ca.sh needs keytool for identity-trust.p12.
+if ! command -v keytool >/dev/null 2>&1; then
+  apt-get update -qq; apt-get install -y -qq default-jre-headless >/dev/null
+  echo changed=java_runtime
+fi
+# 5. daemon configuration
 if put /etc/docker/daemon.json 0644 {b64(daemon_json(config))}; then systemctl restart docker; echo changed=daemon_json; fi
 systemctl is-enabled --quiet docker || {{ systemctl enable --now docker >/dev/null 2>&1; echo changed=docker_enabled; }}
-# 5. swap
+# 6. swap
 want_kib=$(({config['swap_mib']}*1024))
 if [ ! -f {SWAPFILE} ] || [ "$(($(stat -c %s {SWAPFILE})/1024))" != "$want_kib" ]; then
   swapoff {SWAPFILE} 2>/dev/null || true; rm -f {SWAPFILE}
@@ -173,9 +178,9 @@ fi
 swapon --show=NAME --noheadings | grep -qx {SWAPFILE} || {{ swapon {SWAPFILE}; echo changed=swapon; }}
 grep -qE '^{SWAPFILE}\\s' /etc/fstab || {{ echo '{SWAPFILE} none swap sw 0 0' >> /etc/fstab; echo changed=fstab; }}
 if put {SWAP_SYSCTL} 0644 {b64(swap_sysctl(config))}; then sysctl -q -p {SWAP_SYSCTL}; echo changed=swappiness; fi
-# 6. journald
+# 7. journald
 if put {JOURNALD} 0644 {b64(journald_conf(config))}; then systemctl restart systemd-journald; echo changed=journald; fi
-# 7. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
+# 8. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
 for d in runtime repo backups; do [ -d {root}/$d ] || {{ install -d -o root -g root -m 0755 {root}/$d; echo changed=layout_$d; }}; done
 [ -d {root}/runtime/private ] || {{ install -d -o root -g root -m 0700 {root}/runtime/private; echo changed=layout_private; }}
 [ "$(stat -c %a:%U:%G {root}/runtime/private)" = 700:root:root ] || {{ chown root:root {root}/runtime/private; chmod 0700 {root}/runtime/private; echo changed=private_mode; }}
@@ -189,6 +194,7 @@ kv(){ printf '%s=%s\n' "$1" "$2"; }
 b(){ printf '%s=%s\n' "$1" "$(printf '%s' "$2" | base64 -w0)"; }
 kv docker_version "$(docker version --format '{{.Server.Version}}' 2>/dev/null || echo none)"
 kv compose_version "$(docker compose version --short 2>/dev/null || echo none)"
+kv keytool "$(command -v keytool >/dev/null 2>&1 && echo present || echo missing)"
 b package_versions "$(dpkg-query -W -f='${Package}=${Version}\n' docker-ce docker-ce-cli containerd.io docker-compose-plugin 2>/dev/null)"
 b held "$(apt-mark showhold)"
 kv daemon_json "$(base64 -w0 /etc/docker/daemon.json 2>/dev/null)"
@@ -253,6 +259,7 @@ def checks(config, allowed_cidrs, facts, network):
     return {
         'docker_version': facts.get('docker_version') == config['docker_server_version'],
         'compose_version': facts.get('compose_version') == config['compose_version'],
+        'keytool': facts.get('keytool') == 'present',
         'packages_pinned': packages == config['packages'],
         'packages_held': set(config['packages']) <= held,
         'daemon_json': daemon == config['daemon'],
