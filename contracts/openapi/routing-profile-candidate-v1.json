@@ -288,6 +288,7 @@
                   "CAPABILITY_UNAVAILABLE",
                   "IDENTICAL_LOCATIONS",
                   "NO_ROUTE",
+                  "NO_NEARBY_ROAD",
                   "ROUTING_BUSY",
                   "QUOTA_EXCEEDED",
                   "RATE_LIMITED",

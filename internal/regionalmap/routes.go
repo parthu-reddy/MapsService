@@ -80,7 +80,7 @@ func (s *server) route(w http.ResponseWriter, r *http.Request) {
 			err    error
 			code   string
 			status int
-		}{{routinggraph.ErrInput, "MALFORMED_REQUEST", 400}, {routinggraph.ErrNoRoute, "NO_ROUTE", 422}, {routinggraph.ErrRouteAccess, "ROUTE_ACCESS_REJECTED", 422}, {routinggraph.ErrLocationsTooClose, "LOCATIONS_TOO_CLOSE", 422}, {routinggraph.ErrDirectionPath, "PATH_VERIFICATION_UNAVAILABLE", 422}, {routinggraph.ErrBusy, "ROUTING_BUSY", 429}, {routinggraph.ErrTooComplex, "TOO_COMPLEX", 422}} {
+		}{{routinggraph.ErrInput, "MALFORMED_REQUEST", 400}, {routinggraph.ErrNoRoute, "NO_ROUTE", 422}, {routinggraph.ErrRouteAccess, "ROUTE_ACCESS_REJECTED", 422}, {routinggraph.ErrLocationsTooClose, "LOCATIONS_TOO_CLOSE", 422}, {routinggraph.ErrDirectionPath, "PATH_VERIFICATION_UNAVAILABLE", 422}, {routinggraph.ErrBusy, "ROUTING_BUSY", 429}, {routinggraph.ErrTooComplex, "TOO_COMPLEX", 422}, {routinggraph.ErrNoNearbyRoad, "NO_NEARBY_ROAD", 422}} {
 			if errors.Is(e, v.err) {
 				code, status = v.code, v.status
 			}

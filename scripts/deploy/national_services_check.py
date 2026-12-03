@@ -307,8 +307,13 @@ def public_checks(origin, config, results, details):
         far_code, far = route([{'lon': 77.5385, 'lat': 8.0883}, {'lon': 94.9120, 'lat': 27.4728}])
         far_ok = far_code == 200 and sum(len(leg['coordinates']) for leg in far['routes'][0]['legs']) <= 32000 \
             or far_code == 422 and (far or {}).get('error', {}).get('code') == 'TOO_COMPLEX'
-        results['limits'] = code == 400 and (refused or {}).get('error', {}).get('code') == 'MALFORMED_REQUEST' and far_ok
-        routes['limits'] = dict(stops17=code, far=far_code, far_code=(far or {}).get('error', {}).get('code'))
+        # A stop with no road within the 50 m cutoff (inside Mysuru Palace grounds, the settlement point search returns for
+        # "Mysuru") is the caller's input: 422 NO_NEARBY_ROAD. Until 3 Dec 2026 it answered 503 GRAPH_UNAVAILABLE.
+        off_code, off = route([{'lon': 76.6554, 'lat': 12.3052}, config['routing']['interstate']['to']])
+        off_ok = off_code == 422 and (off or {}).get('error', {}).get('code') == 'NO_NEARBY_ROAD'
+        results['limits'] = code == 400 and (refused or {}).get('error', {}).get('code') == 'MALFORMED_REQUEST' and far_ok and off_ok
+        routes['limits'] = dict(stops17=code, far=far_code, far_code=(far or {}).get('error', {}).get('code'), off_road=off_code,
+                                off_road_code=(off or {}).get('error', {}).get('code'))
     details['routes'] = routes
     results['release_headers'] = client.headers_ok and client.calls > 0
     details['calls'] = client.calls

@@ -204,13 +204,7 @@ func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, m
 		return nil, ErrUnavailable
 	}
 	if response.StatusCode != 200 {
-		var failure struct {
-			Code *int `json:"error_code"`
-		}
-		if response.StatusCode == 400 && json.Unmarshal(raw, &failure) == nil && failure.Code != nil && *failure.Code == 442 {
-			return nil, ErrNoRoute
-		}
-		return nil, ErrUnavailable
+		return nil, engineFailure(response.StatusCode, raw)
 	}
 	return raw, nil
 }

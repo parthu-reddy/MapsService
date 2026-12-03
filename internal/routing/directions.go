@@ -262,6 +262,8 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 				httpapi.Fail(w, r, 422, "ROUTE_ACCESS_REJECTED", "The native path cannot satisfy the declared source access policy.")
 			case errors.Is(e, routinggraph.ErrNoRoute):
 				httpapi.Fail(w, r, 422, "NO_ROUTE", "No connected route was found in the candidate graph.")
+			case errors.Is(e, routinggraph.ErrNoNearbyRoad):
+				httpapi.Fail(w, r, 422, "NO_NEARBY_ROAD", "A stop has no routable road within 50 metres.")
 			case errors.Is(e, ErrCoverageUnavailable):
 				httpapi.Fail(w, r, 503, "COVERAGE_UNAVAILABLE", "Coverage validation is unavailable.")
 			case errors.Is(e, routinggraph.ErrStale):

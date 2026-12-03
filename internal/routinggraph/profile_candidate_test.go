@@ -137,6 +137,10 @@ func TestProfileNativeFaultsCannotBecomeRoutes(t *testing.T) {
 		case 6:
 			_, _ = w.Write([]byte(strings.Replace(body, `"status":0`, `"warnings":[{"code":500}],"status":0`, 1)))
 			return
+		case 7:
+			w.WriteHeader(400)
+			_, _ = w.Write([]byte(`{"error_code":171}`))
+			return
 		}
 		_, _ = w.Write([]byte(body))
 	}))
@@ -151,7 +155,7 @@ func TestProfileNativeFaultsCannotBecomeRoutes(t *testing.T) {
 	}
 	defer pool.Close()
 	lease, _ := pool.Pin("")
-	for _, m := range []int32{0, 1, 2, 3, 4, 5, 6, 0} {
+	for _, m := range []int32{0, 1, 2, 3, 4, 5, 6, 7, 0} {
 		mode.Store(m)
 		_, e := lease.RouteProfileCandidate(context.Background(), routePoints, ProfileOptions{Profile: "car"})
 		if (e == nil) != (m == 0) {
@@ -162,6 +166,9 @@ func TestProfileNativeFaultsCannotBecomeRoutes(t *testing.T) {
 		}
 		if m == 2 && e != ErrUnavailable {
 			t.Fatal(m, e)
+		}
+		if m == 7 && e != ErrNoNearbyRoad {
+			t.Fatal("a stop with no edge in reach is the caller's input, not an outage", e)
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())

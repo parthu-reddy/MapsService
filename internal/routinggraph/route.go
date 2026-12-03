@@ -19,6 +19,29 @@ var ErrNoRoute = errors.New("NO_ROUTE")
 var ErrResponse = errors.New("INVALID_ENGINE_RESPONSE")
 var ErrInput = errors.New("INVALID_ROUTE_INPUT")
 
+// ErrNoNearbyRoad is Valhalla's error 171 ("No suitable edges near location"): a stop has no routable edge within the
+// 50 m search cutoff. It is the caller's input, not an outage; directions handlers answer 422 NO_NEARBY_ROAD (until
+// 3 Dec 2026 it fell through to 503 GRAPH_UNAVAILABLE, so a stop in a park or a settlement point read as an outage).
+var ErrNoNearbyRoad = errors.New("NO_NEARBY_ROAD")
+
+// engineFailure classifies a non-200 Valhalla answer. Only the pinned native codes are caller errors: 442 is a
+// disconnected path and 171 a stop with no edge in reach. Everything else stays ErrUnavailable.
+func engineFailure(status int, raw []byte) error {
+	var failure struct {
+		Code *int `json:"error_code"`
+	}
+	if status != 400 || json.Unmarshal(raw, &failure) != nil || failure.Code == nil {
+		return ErrUnavailable
+	}
+	switch *failure.Code {
+	case 442:
+		return ErrNoRoute
+	case 171:
+		return ErrNoNearbyRoad
+	}
+	return ErrUnavailable
+}
+
 // ErrTooComplex is a well-formed engine route whose geometry exceeds the vertex
 // budget. It is a kind of ErrResponse (the route cannot be served), so callers
 // that do not tell them apart still refuse; directions handlers answer it as a
@@ -102,14 +125,7 @@ func (l Lease) RouteAuto(parent context.Context, points []Point) (Route, error) 
 		if verifyErr != nil || m.Release != l.GraphRelease || ctx.Err() != nil {
 			return Route{}, ErrUnavailable
 		}
-		var failure struct {
-			Code *int `json:"error_code"`
-		}
-		// Only the pinned native disconnected-path code is genuine NO_ROUTE.
-		if response.StatusCode == 400 && json.Unmarshal(raw, &failure) == nil && failure.Code != nil && *failure.Code == 442 {
-			return Route{}, ErrNoRoute
-		}
-		return Route{}, ErrUnavailable
+		return Route{}, engineFailure(response.StatusCode, raw)
 	}
 	result, err := parseRoute(raw, points)
 	if err != nil {

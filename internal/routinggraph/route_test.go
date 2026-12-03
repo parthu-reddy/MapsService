@@ -90,6 +90,10 @@ func TestRouteNativeFaultsPinningCancellationAndRecovery(t *testing.T) {
 			case <-time.After(time.Second):
 			}
 			return
+		case 7:
+			w.WriteHeader(400)
+			_, _ = w.Write([]byte(`{"error_code":171}`))
+			return
 		}
 		_, _ = w.Write([]byte(routeJSON))
 	}))
@@ -104,7 +108,7 @@ func TestRouteNativeFaultsPinningCancellationAndRecovery(t *testing.T) {
 	}
 	defer p.Close()
 	l, _ := p.Pin("")
-	for _, m := range []int32{0, 1, 2, 3, 4, 5, 0} {
+	for _, m := range []int32{0, 1, 2, 3, 4, 5, 7, 0} {
 		mode.Store(m)
 		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 		v, e := l.RouteAuto(ctx, routePoints)
@@ -117,6 +121,9 @@ func TestRouteNativeFaultsPinningCancellationAndRecovery(t *testing.T) {
 		}
 		if m == 2 && e != ErrUnavailable {
 			t.Fatal("outage confused with no route", e)
+		}
+		if m == 7 && e != ErrNoNearbyRoad {
+			t.Fatal("a stop with no edge in reach is the caller's input, not an outage", e)
 		}
 		if m == 0 && (v.Distance != 1735 || v.GraphRelease != l.GraphRelease || v.ProfileRelease != l.ProfileRelease || v.ProductionAdmitted || v.CoverageValidated) {
 			t.Fatal(v)
