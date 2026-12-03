@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch release-admin: P13-T028, P13-T025, P15-T024 passed. Open: P15-T002 — see execution/maps-priority/release-admin/HANDOFF.md for the exact next steps.",
+  "next_safe_action": "Batch compressed-bodies: P05-T028, XC-T011 passed. Open: none — see execution/maps-priority/compressed-bodies/HANDOFF.md for the exact next steps.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
@@ -190,7 +190,7 @@
   },
   "foundation_readiness_recovery_evidence": "evidence/P03/readiness-recovery/20261019T163956.993791Z/report.json",
   "foundation_infrastructure_acceptance": "evidence/P03/P03-W03/manifest.json",
-  "updated_at_utc": "2026-11-27T13:33:48.246575+00:00",
+  "updated_at_utc": "2026-12-03T08:16:25.191673+00:00",
   "foundation_database_evidence": "evidence/P03/database-runs/20261020T050443.572077Z/report.json",
   "foundation_lifecycle_evidence": "evidence/P03/lifecycle-commands/20261020T040400.249481Z/report.json",
   "foundation_final_integrity_evidence": "evidence/P03/foundation-final/20261019T170334.931937Z/report.json",
@@ -2958,7 +2958,7 @@
   "current_P09_T030_acceptance": "evidence/P09/P09-T030/manifest.json",
   "current_P09_T030_final_checks": "evidence/P09/routing-acceptance/20261103T111836.249238Z/final-checks.json",
   "current_maps_preintegration": "evidence/acceptance/maps-preintegration/20261103T120349.931197Z/CURRENT-RUN.json",
-  "current_maps_remaining_projection": "execution/maps-priority/release-admin/REMAINING.json",
+  "current_maps_remaining_projection": "execution/maps-priority/compressed-bodies/REMAINING.json",
   "current_boundary_real_map_work": "evidence/acceptance/boundary-map-workflows/20261103T123840.865864Z/CURRENT-RUN.json",
   "current_maps_save_admission": "evidence/acceptance/save-admission/20261103T135708.239102Z/CURRENT-RUN.json",
   "current_maps_procedure_delivery": {
@@ -3088,15 +3088,13 @@
     "open": []
   },
   "current_maps_release_admin": {
-    "status": "unfinished",
-    "checkpoint": "execution/maps-priority/release-admin/CHECKPOINT.json",
+    "status": "complete",
+    "checkpoint": "execution/maps-priority/compressed-bodies/CHECKPOINT.json",
     "counts": {
-      "current_passed": 479,
-      "new_passed": 140,
-      "remaining": 28
+      "current_passed": 481,
+      "new_passed": 142,
+      "remaining": 26
     },
-    "open": [
-      "P15-T002"
-    ]
+    "open": []
   }
 }

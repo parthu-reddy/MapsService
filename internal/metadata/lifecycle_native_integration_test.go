@@ -261,14 +261,9 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 		}
 		for n, want := range map[int]int{65535: 200, 65536: 200, 65537: 413} {
 			raw := append(free.JSON(), bytes.Repeat([]byte(" "), n-len(free.JSON()))...)
-			// Compressed request bodies are unsupported and refused 415 at every size.
 			for _, gzip := range []bool{false, true} {
-				expect := want
-				if gzip {
-					expect = 415
-				}
 				code, body := send("POST", "records", raw, gzip, "", fmt.Sprintf("metadata-wire-bound-%d-%t", n, gzip))
-				if code != expect || gzip && !strings.Contains(body, "UNSUPPORTED_MEDIA_TYPE") {
+				if code != want {
 					t.Fatal(n, gzip, code, body)
 				}
 			}
@@ -321,17 +316,11 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 						} `json:"error"`
 					}
 					decodeErr := json.Unmarshal([]byte(body), &problem)
-					// Compressed request bodies are unsupported: every compressed
-					// attempt is refused 415 by the shared bounded reader.
-					expect, expectCode := want, wantCode
-					if compressed {
-						expect, expectCode = 415, "UNSUPPORTED_MEDIA_TYPE"
-					}
-					if expect == 413 || compressed {
+					if want == 413 {
 						problem.Code = problem.Error.Code
 					}
-					if decodeErr != nil || status != expect || problem.Code != expectCode {
-						t.Fatalf("invalid boundary %d: got %d %s, want %d %s", attempt, status, problem.Code, expect, expectCode)
+					if decodeErr != nil || status != want || problem.Code != wantCode {
+						t.Fatalf("invalid boundary %d: got %d %s, want %d %s", attempt, status, problem.Code, want, wantCode)
 					}
 					current, e := s.ReadRecord(ctx, a, id)
 					if e != nil || current.Revision != 7 || !bytes.Equal(current.Document.JSON(), free.JSON()) || durable() != before {
@@ -397,9 +386,8 @@ func runLifecycle(t *testing.T, ctx context.Context, s SpatialStore, admin *pgx.
 					for _, compressed := range []bool{false, true} {
 						attempt++
 						status, _ := send("POST", "records", withAttrs(attrs), compressed, "", fmt.Sprintf("metadata-exact-limit-%03d", attempt))
-						// Compressed request bodies are unsupported and refused 415.
-						if want := map[bool]int{false: 200, true: 415}[compressed]; status != want {
-							t.Fatal("at-limit input", kind, compressed, status)
+						if status != 200 {
+							t.Fatal("at-limit input refused", kind, status)
 						}
 					}
 				}

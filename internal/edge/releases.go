@@ -93,7 +93,7 @@ func releaseFailure(w http.ResponseWriter, r *http.Request, stage string, starte
 
 // readExact reads a bounded application/json body for a store's own strict decoder.
 func readExact(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, bool) {
-	if !httpapi.BoundBody(w, r, limit) {
+	if !httpapi.BoundBody(w, r, limit, limit) {
 		return nil, false
 	}
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))

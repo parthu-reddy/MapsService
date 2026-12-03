@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"mime"
 	"net/http"
 	"regexp"
@@ -114,11 +113,11 @@ func Handler(s Service, resolve func(*http.Request) access.Identity) http.Handle
 			return
 		}
 		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" || r.Header.Get("Content-Encoding") != "" {
+		if err != nil || media != "application/json" || !httpapi.ContentCodingSupported(r) {
 			httpapi.Fail(w, r, 415, "UNSUPPORTED_MEDIA_TYPE", "Use JSON.")
 			return
 		}
-		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256))
+		raw, err := httpapi.ReadBounded(w, r, 256)
 		if err != nil {
 			if ctx.Err() != nil {
 				stage = httpapi.AreaRequestBodyRead

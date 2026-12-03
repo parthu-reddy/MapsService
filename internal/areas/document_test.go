@@ -136,7 +136,7 @@ func TestAreaLimitsMatchAdoptedContract(t *testing.T) {
 	if json.Unmarshal(raw, &c) != nil {
 		t.Fatal("limits JSON")
 	}
-	for k, want := range map[string]int{"area_request_bytes": RequestBytes, "metadata_record_bytes": MetadataBytes, "metadata_top_level_fields": MetadataFields, "metadata_nesting_depth": MetadataDepth, "metadata_string_utf8_bytes": StringBytes, "metadata_array_items": ArrayItems} {
+	for k, want := range map[string]int{"area_request_uncompressed_bytes": RequestBytes, "metadata_record_bytes": MetadataBytes, "metadata_top_level_fields": MetadataFields, "metadata_nesting_depth": MetadataDepth, "metadata_string_utf8_bytes": StringBytes, "metadata_array_items": ArrayItems} {
 		if c.Limits[k] != want {
 			t.Fatalf("%s differs from adopted contract", k)
 		}

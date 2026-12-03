@@ -2,7 +2,7 @@
 
 `make controls-test` runs bounded actual Keycloak/HTTPS BFF/PostGIS integration
 with isolated owned SQL documents. It is not a rendered feature journey.
-Ordinary race tests include L−1/L/L+1 bodies, compressed-body refusal, exact CORS policies,
+Ordinary race tests include compressed/expanded L−1/L/L+1, exact CORS policies,
 pre-parser rejection, bounded limiter state and a real short-window reset.
 
 Forward migration 0007 leaves prior migrations and events intact. Every new
@@ -37,12 +37,10 @@ to their owning integrations.
 
 `httpapi.Controls` runs before identity lookup, JSON or workers at configured
 auth and shared resource boundaries, including provider discovery/retries.
-The default body maximum is an inclusive 4,096 bytes for current scaffold
-requests. Compressed request bodies are unsupported (product decision, 25
-November 2026, matching ApiGateway's refusal): any `Content-Encoding` header,
-including `identity` or an empty value, returns 415 `UNSUPPORTED_MEDIA_TYPE`
-before a body byte is read. Bodies are streamed with limit+1 and excess returns
-413 without truncation. The common
+Default wire and expanded maxima are independently inclusive 4,096 bytes for
+current scaffold requests. Identity/gzip bodies are streamed with limit+1,
+complete gzip integrity is checked, and excess returns 413 without truncation.
+Malformed compression returns 400; unsupported encoding returns 415 (compressed request bodies are accepted again since the 3 December 2026 decision; handlers that read their own body use `httpapi.ReadBounded`, which limits wire and decompressed bytes alike). The common
 JSON decoder uses the same bounds. Feature owners must explicitly adopt their
 larger frozen geometry/metadata budgets when those endpoints are implemented;
 the 10,000,000 area limit is not claimed by this tiny request adapter.

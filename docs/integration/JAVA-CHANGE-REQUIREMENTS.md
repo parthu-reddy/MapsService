@@ -849,12 +849,18 @@ Implemented and tested on `codex/maps-production-integration` ([ApiGateway PR #4
   the gateway refuses (prefix-only mounts and the `/api/v1/auth/` BFF are not browser routes).
 - Tested set: IdentityService 6079315, ApiGateway c2cbdb1, MapsService main 6e092d4 plus this batch.
   Receipts: [batch decisions](../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md).
-- Product decision, 25 November 2026: the user kept the refusal. `MapsGatewayFilter`'s 415 for any request
-  `Content-Encoding` is the Maps ingress contract. ApiGateway `33ef230` pins it with a test across four private body
-  routes and four encodings. The test failed when the refusal was removed. P05-T028 stays unfinished as user-scoped; see the
-  [P05-T028 decision](../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
-  The Go edge now matches: it refuses any `Content-Encoding` with 415 `UNSUPPORTED_MEDIA_TYPE` and has no gzip
-  request decoder. ApiGateway's refusal remains the first refusal on the public path.
+- Product decision, 25 November 2026 (kept the refusal) was reversed on 3 December 2026 ("Accept compressed", recorded in
+  [INPUT-DECISIONS](../development/INPUT-DECISIONS.md)). The 415 `REQUEST_ENCODING_REFUSED` pinned by ApiGateway `33ef230`
+  is replaced, not kept beside the new behaviour ([ApiGateway PR 6](https://github.com/parthu-reddy/ApiGateway/pull/6)):
+  - `MapsGatewayFilter` accepts a single `gzip` or `identity` `Content-Encoding`; any other coding is 415
+    `UNSUPPORTED_MEDIA_TYPE` from headers alone. The route limit applies to the wire bytes and separately to the
+    decompressed bytes (413 `PAYLOAD_TOO_LARGE`, nothing truncated or forwarded); a bad stream is 400. The edge receives the
+    bounded decompressed body without `Content-Encoding`.
+  - The gateway's per-route limits equal the edge's (4096 for session/grant/release-command/saved-route bodies, 0 for
+    export-job and job-execute), because an expansion is only known after inflating and the edge resolves identity first.
+  - The Go edge decodes gzip again for the direct path (`httpapi.BoundBody`, `httpapi.ReadBounded`): wire and decompressed
+    bytes are each limited to the route limit; every body handler, including saved-area, repair, replacement, publication
+    and relations, accepts the coding.
 
 **Release administration and independent hosting, 27 November 2026** (batch `release-admin`, [ApiGateway PR 4](https://github.com/parthu-reddy/ApiGateway/pull/4)):
 - **ApiGateway b0bd345** admits the release-set and layer-catalogue administration routes the edge mounts

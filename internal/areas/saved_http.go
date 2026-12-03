@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"mapsservice.local/maps/internal/access"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mime"
@@ -250,7 +249,7 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 		stage = httpapi.AreaRevisionWrite
 		httpapi.Observe(r, httpapi.AreaMutation)
 		media, parameters, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" || parameters["charset"] != "" && !strings.EqualFold(parameters["charset"], "utf-8") || r.Header.Get("Content-Encoding") != "" {
+		if err != nil || media != "application/json" || parameters["charset"] != "" && !strings.EqualFold(parameters["charset"], "utf-8") || !httpapi.ContentCodingSupported(r) {
 			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
 			return
 		}
@@ -290,7 +289,7 @@ func SavedHandler(repo SavedRepository, resolve func(*http.Request) access.Ident
 				return
 			}
 		}
-		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, RequestBytes))
+		raw, err := httpapi.ReadBounded(w, r, RequestBytes)
 		if err != nil {
 			stage = httpapi.AreaRequestBodyRead
 			var large *http.MaxBytesError

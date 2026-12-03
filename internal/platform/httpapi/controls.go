@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
@@ -24,14 +25,14 @@ import (
 type ControlPolicy struct {
 	Origin                              string
 	ReadOrigins                         []string
-	BodyBytes                           int64
+	WireBytes, ExpandedBytes            int64
 	Network, Identity, Actor, Expensive int
 	Window                              time.Duration
 	MaxBuckets                          int
 }
 
 func DefaultControlPolicy(origin string) ControlPolicy {
-	return ControlPolicy{Origin: origin, BodyBytes: 4096, Network: 600, Identity: 60, Actor: 240, Expensive: 60, Window: time.Minute, MaxBuckets: 4096}
+	return ControlPolicy{Origin: origin, WireBytes: 4096, ExpandedBytes: 4096, Network: 600, Identity: 60, Actor: 240, Expensive: 60, Window: time.Minute, MaxBuckets: 4096}
 }
 
 type bucket struct {
@@ -46,7 +47,7 @@ type Controls struct {
 }
 
 func NewControls(p ControlPolicy) *Controls {
-	if p.BodyBytes < 0 || p.BodyBytes > 10000000 || p.Network < 1 || p.Identity < 1 || p.Actor < 1 || p.Expensive < 1 || p.Window <= 0 || p.MaxBuckets < 1 {
+	if p.WireBytes < 0 || p.WireBytes > 10000000 || p.ExpandedBytes < 0 || p.ExpandedBytes > 10000000 || p.Network < 1 || p.Identity < 1 || p.Actor < 1 || p.Expensive < 1 || p.Window <= 0 || p.MaxBuckets < 1 {
 		panic("invalid request control policy")
 	}
 	for _, origin := range append([]string{p.Origin}, p.ReadOrigins...) {
@@ -179,7 +180,7 @@ func (c *Controls) Wrap(next http.Handler) http.Handler {
 			w.WriteHeader(204)
 			return
 		}
-		if !BoundBody(w, r, c.policy.BodyBytes) {
+		if !BoundBody(w, r, c.policy.WireBytes, c.policy.ExpandedBytes) {
 			return
 		}
 		r = r.WithContext(context.WithValue(r.Context(), controlledKey{}, c))
@@ -187,43 +188,92 @@ func (c *Controls) Wrap(next http.Handler) http.Handler {
 	})
 }
 
-// HasContentEncoding reports whether the request declares any content coding.
-// Maps ingress does not support compressed request bodies (product decision,
-// 25 November 2026), so any Content-Encoding header, including "identity" or
-// an empty value, is refused before a body byte is read.
-func HasContentEncoding(r *http.Request) bool {
-	return len(r.Header.Values("Content-Encoding")) != 0
-}
-
-// BoundBody refuses a declared content coding and a declared length above the
-// limit from headers alone, then reads at most limit+1 bytes so an undeclared
-// or streamed excess is refused without truncating the domain JSON.
-func BoundBody(w http.ResponseWriter, r *http.Request, limit int64) bool {
+// BoundBody bounds both representations at limit+1, validates the complete
+// gzip stream (including CRC/trailer), and never parses/truncates domain JSON.
+func BoundBody(w http.ResponseWriter, r *http.Request, wireLimit, expandedLimit int64) bool {
 	fail := func(status int, code string) bool {
 		Fail(w, r, status, code, "The request body is unavailable.")
 		return false
 	}
-	if r.ContentLength > limit {
+	if r.ContentLength > wireLimit {
 		return fail(413, "PAYLOAD_TOO_LARGE")
-	}
-	if HasContentEncoding(r) {
-		return fail(415, "UNSUPPORTED_MEDIA_TYPE")
 	}
 	if r.Body == nil {
 		r.Body = http.NoBody
 		return true
 	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, wireLimit+1))
 	_ = r.Body.Close()
-	if int64(len(raw)) > limit {
+	if int64(len(raw)) > wireLimit {
 		return fail(413, "PAYLOAD_TOO_LARGE")
 	}
 	if err != nil {
 		return fail(400, "MALFORMED_REQUEST")
 	}
+	switch r.Header.Get("Content-Encoding") {
+	case "", "identity":
+	case "gzip":
+		gz, e := gzip.NewReader(bytes.NewReader(raw))
+		if e != nil {
+			return fail(400, "MALFORMED_REQUEST")
+		}
+		raw, e = io.ReadAll(io.LimitReader(gz, expandedLimit+1))
+		_ = gz.Close()
+		if int64(len(raw)) > expandedLimit {
+			return fail(413, "PAYLOAD_TOO_LARGE")
+		}
+		if e != nil {
+			return fail(400, "MALFORMED_REQUEST")
+		}
+	default:
+		return fail(415, "UNSUPPORTED_MEDIA_TYPE")
+	}
+	if int64(len(raw)) > expandedLimit {
+		return fail(413, "PAYLOAD_TOO_LARGE")
+	}
 	r.Body = io.NopCloser(bytes.NewReader(raw))
 	r.ContentLength = int64(len(raw))
+	r.Header.Del("Content-Encoding")
 	return true
+}
+
+// ContentCodingSupported reports whether the declared request content coding is
+// one Maps decodes: none, "identity" or "gzip". Handlers check it from headers
+// alone, before a body byte is read.
+func ContentCodingSupported(r *http.Request) bool {
+	switch r.Header.Get("Content-Encoding") {
+	case "", "identity", "gzip":
+		return len(r.Header.Values("Content-Encoding")) <= 1
+	}
+	return false
+}
+
+// ReadBounded reads a request body for a handler that classifies read failures
+// itself. The wire bytes and, for gzip, the decompressed bytes are each limited
+// to limit; either overflow is an *http.MaxBytesError, so callers map one error
+// to 413 whatever the coding. The complete gzip stream (CRC and trailer) is
+// verified. Nothing is truncated: a body over the limit is never returned.
+func ReadBounded(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, error) {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
+	if err != nil {
+		return nil, err
+	}
+	if r.Header.Get("Content-Encoding") != "gzip" {
+		return raw, nil
+	}
+	gz, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	defer gz.Close()
+	expanded, err := io.ReadAll(io.LimitReader(gz, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(expanded)) > limit {
+		return nil, &http.MaxBytesError{Limit: limit}
+	}
+	return expanded, nil
 }
 
 // EmptyBodyBytes is the declared-length limit of routes that require EmptyBody.

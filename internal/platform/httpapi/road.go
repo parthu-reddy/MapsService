@@ -14,7 +14,7 @@ const RoadObjectBytes = 65536
 
 // DecodeRoadObject bounds explicit selections independently of trace/route bodies.
 func DecodeRoadObject(w http.ResponseWriter, r *http.Request, target any) bool {
-	if !BoundBody(w, r, RoadObjectBytes) {
+	if !BoundBody(w, r, RoadObjectBytes, RoadObjectBytes) {
 		return false
 	}
 	media, _, e := mime.ParseMediaType(r.Header.Get("Content-Type"))

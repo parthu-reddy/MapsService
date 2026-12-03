@@ -137,6 +137,49 @@ func TestSavedTransportMatchesBrowserProjectionAndReauthorizesAcknowledgement(t 
 		})
 	}
 }
+// A gzip body reaches the same domain call as the identical plain body, and its
+// decompressed size is bounded before any repository work.
+func TestSavedMutationsAcceptGzipBoundedByDecompressedSize(t *testing.T) {
+	for _, tc := range []struct{ method, path, body, operation string }{
+		{"POST", "/api/v1/areas", savedHTTPDocument, "create"},
+		{"POST", "/api/v1/areas/repair", savedHTTPDocument, "repair"},
+		{"PUT", "/api/v1/areas/" + savedHTTPID, savedHTTPDocument, "replace"},
+		{"POST", "/api/v1/areas/" + savedHTTPID + "/archive", `{}`, "archive"},
+	} {
+		t.Run(tc.method+tc.path, func(t *testing.T) {
+			send := func(body, encoding string) (int, *savedHTTPRepository) {
+				repo := &savedHTTPRepository{}
+				r := savedHTTPRequest(tc.method, tc.path, body)
+				if tc.operation == "repair" {
+					r.Header.Set("If-Repair-Match", `"area-repair:`+strings.Repeat("a", 64)+`"`)
+					r.Header.Del("If-Match")
+				}
+				if encoding != "" {
+					r.Header.Set("Content-Encoding", encoding)
+				}
+				w := httptest.NewRecorder()
+				SavedHandler(repo, func(*http.Request) access.Identity { return replacementPrincipal{} }).ServeHTTP(w, r)
+				return w.Code, repo
+			}
+			if code, repo := send(gzipString(t, tc.body), "gzip"); code != 200 || repo.operation != tc.operation {
+				t.Fatalf("gzip body: status %d operation %q", code, repo.operation)
+			}
+			for name, body := range map[string]string{
+				"expansion-past-limit": gzipString(t, strings.Repeat(" ", RequestBytes+1)),
+			} {
+				if code, repo := send(body, "gzip"); code != 413 || repo.calls != 0 {
+					t.Fatalf("%s: status %d, %d repository calls", name, code, repo.calls)
+				}
+			}
+			if code, repo := send(tc.body, "gzip"); code != 400 || repo.calls != 0 {
+				t.Fatalf("plain body under a gzip header: status %d, %d repository calls", code, repo.calls)
+			}
+			if code, repo := send(tc.body, "br"); code != 415 || repo.calls != 0 {
+				t.Fatalf("unknown coding: status %d, %d repository calls", code, repo.calls)
+			}
+		})
+	}
+}
 func TestSavedTransportExportBindsBytesAndRevisionToOneAuthorizedRead(t *testing.T) {
 	principal := replacementPrincipal{}
 	for _, tc := range []struct {

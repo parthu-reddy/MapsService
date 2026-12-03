@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"io"
 	"mime"
 	"net/http"
 	"strings"
@@ -85,7 +84,7 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 			return
 		}
 		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" || r.Header.Get("Content-Encoding") != "" {
+		if err != nil || media != "application/json" || !httpapi.ContentCodingSupported(r) {
 			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
 			return
 		}
@@ -93,7 +92,7 @@ func ReplacementHandler(repo Repository, resolve func(*http.Request) access.Iden
 			fail(issue(413, "PAYLOAD_TOO_LARGE"))
 			return
 		}
-		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, RequestBytes))
+		raw, err := httpapi.ReadBounded(w, r, RequestBytes)
 		if err != nil {
 			stage = httpapi.AreaRequestBodyRead
 			var limit *http.MaxBytesError

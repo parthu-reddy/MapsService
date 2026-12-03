@@ -29,8 +29,8 @@ The adopted inclusive limits are 25,000 positions including ring closure, 100
 polygon parts, and 100 holes in total across all parts. Linear preflight counts
 the complete structure before SQL/GEOS. Above-limit input returns 422
 `TOO_COMPLEX`; input is never truncated. W01 byte/nesting/duplicate-key/Unicode/
-metadata/safe-number limits apply first. An HTTP owner must additionally refuse
-any `Content-Encoding` and bound request admission before exposing this building block.
+metadata/safe-number limits apply first. An HTTP owner must additionally bound
+compressed streams and request admission before exposing this building block.
 
 PostGIS validates OGC topology using
 [ST_IsValidDetail](https://postgis.net/docs/ST_IsValidDetail.html). A

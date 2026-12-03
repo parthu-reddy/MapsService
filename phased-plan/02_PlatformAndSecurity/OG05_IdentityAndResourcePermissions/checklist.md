@@ -87,7 +87,7 @@ These checked rows record the old Go/Keycloak/shared-primitive scope. They are p
 - [x] `P05-T025` — Identity outage never downgrades protected reads to anonymous permission; execute all variants.
 - [x] `P05-T026` — Idempotent retry produces one redacted audit mutation; execute all variants.
 - [x] `P05-T027` — Rate limits cover identity network and expensive operations; execute all variants.
-- [ ] `P05-T028` — Oversized requests fail before authentication-adjacent expensive processing; execute all variants. **Still open, 25 November 2026:** the uncompressed L−1/L/L+1 matrix (126 cases) meets the procedure; every compressed case is refused 415 at ApiGateway before reaching the expanded limit. The user decided on 25 November 2026 to keep that refusal: compressed bodies are unsupported. The scenario stays unfinished as user-scoped, not passed; [decision](../../../execution/maps-priority/next-java-combined-runtime/P05-T028-BLOCKER.md).
+- [x] `P05-T028` — Oversized requests fail before authentication-adjacent expensive processing; execute all variants. **Passed 3 December 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition after the user's 3 December decision reinstated compressed request bodies; [receipt](../../../evidence/P05/scenarios/P05-T028/compressed-bodies/manifest.json). `production_ready=false`.
 - [x] `P05-T029` — Client clears private UI state after session expiry; execute all variants.
 - [x] `P05-T030` — External-service direct access cannot bypass trusted edge; execute all variants.
 - [x] `P05-T031` — Response authorisation has a defined revoke ordering; execute all variants.

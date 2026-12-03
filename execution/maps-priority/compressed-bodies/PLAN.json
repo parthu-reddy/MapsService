@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "batch_id": "maps-compressed-bodies",
+  "status": "unfinished",
+  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/maps-priority/compressed-bodies/BASELINE-LEDGER.json",
+    "sha256": "af2b919fb482bf9a0788d17047a12628528eac4441f6734afcb5cc4478f1b016"
+  },
+  "baseline_counts": {
+    "current_passed": 479,
+    "new_passed": 140,
+    "remaining": 28
+  },
+  "baseline_main": "04ddfce1ba23dee3f13a76684a934f0a0515005a",
+  "previous_batch": {
+    "plan": "execution/maps-priority/release-admin/PLAN.json",
+    "checkpoint": "execution/maps-priority/release-admin/CHECKPOINT.json",
+    "active_plan_before_this_batch": "execution/CURRENT-BATCH.json",
+    "active_batch_id": "maps-release-admin",
+    "active_plan_sha256": "6dca26d18ded62b7b844a54cf2b5ae0eebef887a15ba7dcfd04f05ad5428f4ec"
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes"
+  },
+  "review": "execution/maps-priority/compressed-bodies/DECISIONS.md",
+  "dependency_disposition": {
+    "local_original_procedures": "Both targets permit an owned test environment. The compressed-body product path was reinstated on the user's 3 December 2026 decision; that is implementation work, not a blocker. No source, data-rights, workload-budget or deployment admission is inferred.",
+    "not_selected": "XC-T026 stays parked (user, 3 Dec: Keep parked). P15-T007 runs on the Oracle staging VM in another session. P14-T023 still lacks a passed rated run A."
+  },
+  "targets": [
+    {
+      "scenario_id": "P05-T028",
+      "owner": "OG05",
+      "ledger_status": "deferred_by_existing_scope",
+      "original_procedure": {
+        "id": "P05-T028",
+        "phase_id": "P05",
+        "title": "Oversized requests fail before authentication-adjacent expensive processing",
+        "category": "boundary",
+        "requirement_ids": [
+          "R14",
+          "R22"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P05-W04"
+        ],
+        "preconditions": [
+          "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "Use compressed and uncompressed bodies at L−1, L and L+1 byte limits.",
+          "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+        ],
+        "steps": [
+          "Submit each with known parser/worker instrumentation."
+        ],
+        "expected": [
+          "Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs."
+        ],
+        "evidence": [
+          "evidence/P05/scenarios/P05-T028/manifest.json",
+          "evidence/P05/scenarios/P05-T028/request-size-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b35c0c6d99006b80d464a0060067dd3596fc6b958d340d76834df94b9d0a5439",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P05-W04": [
+          "P05-W02"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P05/P05-W04/manifest.json"
+      ],
+      "inherited_gap": "Compose Java ingress controls with Maps origin/CSRF/payload/operation limits and execute every exposed path; tests of the Go boundary alone do not prove combined enforcement.",
+      "transitive_external_gates": [],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records.",
+          "criterion_sha256": "b36f53bc6d2e7b3c1d7e4a48c5dcdcc0e8cd82e14b81762ef27675cc8be9f62c",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits; MapsService internal/platform/httpapi/controls.go: BoundBody/ReadBounded/ContentCodingSupported; internal/edge mounts",
+          "planned_test": "harness/bodies.py p05_t028 (make_actors: anonymous, viewer, editor A, editor B, MFA publisher, revoked, machine)",
+          "independent_expected_outcome": "Seven actors against public, A-private and granted resources; the machine client's bearer token on a cookie route is refused 400 MIXED_CREDENTIAL_REFUSED.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Use isolated anonymous, viewer, editor A, editor B, publisher, revoked-user and machine-client fixtures; resources include public, A-private and explicitly granted records."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Use compressed and uncompressed bodies at L−1, L and L+1 byte limits.",
+          "criterion_sha256": "d6228ee6a3e4de685da0017f7c4b2e1a213eb3b8db0c83ad4e6f7e6635291763",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits",
+          "planned_test": "harness/bodies.py p05_t028: every actor x resource x {plain, gzip} x decompressed {L-1, L, L+1}, L=4096",
+          "independent_expected_outcome": "126 cases; gzip bodies are small on the wire and exactly L-1/L/L+1 bytes decompressed.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Use compressed and uncompressed bodies at L−1, L and L+1 byte limits."
+          ]
+        },
+        "preconditions:2": {
+          "criterion": "The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed.",
+          "criterion_sha256": "58a90bc52dc1473c874a41129690b84034b84692dcdd6b219974724baeeb2dac",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "scripts/dev/local_identity_stack.py via execution/maps-priority/compressed-bodies/harness/stack.py",
+          "planned_test": "harness/stack.py up, then bodies.py",
+          "independent_expected_outcome": "A concrete recorded command exists and the stack is built from committed Maps source and exact Java heads; nothing is marked blocked.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: The phase implementation and a concrete recorded command or manual procedure must exist; missing tooling, credentials or required actual source is blocked, never passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Submit each with known parser/worker instrumentation.",
+          "criterion_sha256": "71d159d4ff728d615dbe50a25629da3d7e5b4cfa5a87b5fe218dc3b4a2d295d0",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "edge upload/body and identity events (docker logs), spatial table counts and digests",
+          "planned_test": "harness/bodies.py p05_t028 instrumentation",
+          "independent_expected_outcome": "Per request: answered by gateway or edge, whether the edge read a body, how many identity events, and SQL state deltas.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Submit each with known parser/worker instrumentation."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs.",
+          "criterion_sha256": "442c5cba3acf990a77b06fd38031ca22b48e546e9815a945ee5d4e2bc6c3150e",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits; MapsService internal/platform/httpapi/controls.go: BoundBody/ReadBounded/ContentCodingSupported; internal/edge mounts",
+          "planned_test": "harness/bodies.py p05_t028 assertions",
+          "independent_expected_outcome": "L-1/L proceed only for a signed-in owner (grant applied whole, trailing spaces kept, no truncation); L+1 plain and decompressed is 413 PAYLOAD_TOO_LARGE from the gateway with zero edge events and unchanged SQL; anonymous/revoked get 401 without a body read.",
+          "existing_coverage": [
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Within-limit requests proceed only with valid permission; excess bytes return 413 PAYLOAD_TOO_LARGE before costly parsing; no truncation occurs."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
+      "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "User decision 3 December 2026 (Accept compressed): reinstate compressed request bodies at the gateway and the Go edge, bounded on the decompressed size, then run the complete original procedure on the owned stack."
+      ],
+      "implementation_scope": [
+        "ApiGateway MapsGatewayFilter (PR 6)",
+        "internal/platform/httpapi/controls.go",
+        "internal/areas/*_http.go",
+        "internal/areapublication/http.go"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P05/scenarios/P05-T028/compressed-bodies/manifest.json",
+          "sha256": "a6619f11b48db436a3a0bb94aca9ab02288d5f5eab51da1a239adc53487a2768"
+        }
+      ]
+    },
+    {
+      "scenario_id": "XC-T011",
+      "owner": "OG29",
+      "ledger_status": "deferred_by_existing_scope",
+      "original_procedure": {
+        "id": "XC-T011",
+        "phase_id": "P15",
+        "title": "Compressed request crosses uncompressed limit",
+        "category": "security",
+        "requirement_ids": [
+          "R13",
+          "R14",
+          "R22"
+        ],
+        "requested_feature_ids": [
+          "U25",
+          "U28",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P05-W04",
+          "P08-W06",
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Prepare a small compressed body that expands beyond the configured uncompressed request budget.",
+          "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+        ],
+        "steps": [
+          "Submit it through ingress and directly through the permitted service path in an isolated test environment.",
+          "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+        ],
+        "expected": [
+          "The enforced limit returns 413 PAYLOAD_TOO_LARGE before unbounded parsing/geometry work on every exposed path.",
+          "No partial mutation, outbox effect or worker memory growth persists."
+        ],
+        "evidence": [
+          "evidence/P15/scenarios/XC-T011/manifest.json",
+          "evidence/P15/scenarios/XC-T011/cross-service-trace.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "a44e2faeed2fb7fd0ebc8b1c37e53a63fee9835aeb058cdb0a04abeb50d1febc",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P05-W04": [
+          "P05-W02"
+        ],
+        "P08-W06": [
+          "P08-W05"
+        ],
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P05/P05-W04/manifest.json",
+        "evidence/P08/P08-W06/manifest.json"
+      ],
+      "inherited_gap": "Parser/body/inert-content fixtures cover parts of the attack boundary; audit every enabled/disabled feature path and full stored/URL/archive/engine projection conditions in the integrated deployment.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Prepare a small compressed body that expands beyond the configured uncompressed request budget.",
+          "criterion_sha256": "d900a6ef2e7ef742473f844602fe29c6614aa3e4e793297ca31ac48b8f595c5f",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits",
+          "planned_test": "harness/bodies.py xc_t011 (gzip bombs of limit+1 and 100x limit decompressed bytes, wire a few KiB)",
+          "independent_expected_outcome": "Bodies whose wire size is far below, and decompressed size above, the route limit.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Prepare a small compressed body that expands beyond the configured uncompressed request budget."
+          ]
+        },
+        "preconditions:1": {
+          "criterion": "Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed.",
+          "criterion_sha256": "5524a7a82c20c0eefdad9cf78b120740d4eaf25626111b309efdb23f0a4b10da",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "scripts/dev/local_identity_stack.py via harness/stack.py; scripts/arearevisions/probe.py; scripts/implementation/probe_metadata_editor.py",
+          "planned_test": "harness/stack.py up; native probes",
+          "independent_expected_outcome": "Recorded commands for the ingress stack and the isolated direct service path; no mandatory prerequisite is unavailable.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Actual involved services/test commands and independent fixture oracles must exist; unavailable mandatory prerequisites are blocked, not passed."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Submit it through ingress and directly through the permitted service path in an isolated test environment.",
+          "criterion_sha256": "0a5409af3490413c5cf13972053c3cf9f7762c2bba350683722dc065a8d50c55",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits; MapsService internal/platform/httpapi/controls.go: BoundBody/ReadBounded/ContentCodingSupported; internal/edge mounts",
+          "planned_test": "harness/bodies.py xc_t011 (ingress, every body route in MapsRoutes) and the native suites (direct service path)",
+          "independent_expected_outcome": "Every POST/PUT route the gateway classifies, through Caddy and the gateway; the Go edge handlers directly behind Controls on owned PostGIS.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Submit it through ingress and directly through the permitted service path in an isolated test environment."
+          ]
+        },
+        "steps:1": {
+          "criterion": "Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry.",
+          "criterion_sha256": "0d61e71200e31670a8502300ecd0128c9a85c65122ed882f16978dfc0e343c09",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "edge/gateway logs, spatial table digests, container memory",
+          "planned_test": "harness/bodies.py xc_t011 and native compressed-ingress report",
+          "independent_expected_outcome": "Responses, per-table digests before/after, identity/SQL counters and retained heap/RSS are captured.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: Capture actual responses, persisted state, version context and relevant worker/cache/engine telemetry."
+          ]
+        },
+        "expected:0": {
+          "criterion": "The enforced limit returns 413 PAYLOAD_TOO_LARGE before unbounded parsing/geometry work on every exposed path.",
+          "criterion_sha256": "4f42f56b262381343eb0971cff09e01ea657e81fbfb8f07167c170493ac5f4bb",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "ApiGateway 8fb087b (PR 6): MapsGatewayFilter gzip acceptance bounded on the decompressed size, edge-parity limits; MapsService internal/platform/httpapi/controls.go: BoundBody/ReadBounded/ContentCodingSupported; internal/edge mounts",
+          "planned_test": "harness/bodies.py xc_t011 assertions; native TestNative* compressed subtests",
+          "independent_expected_outcome": "Every exposed path answers 413 PAYLOAD_TOO_LARGE once decompressed bytes cross the route limit, before parsing, identity or SQL work.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: The enforced limit returns 413 PAYLOAD_TOO_LARGE before unbounded parsing/geometry work on every exposed path."
+          ]
+        },
+        "expected:1": {
+          "criterion": "No partial mutation, outbox effect or worker memory growth persists.",
+          "criterion_sha256": "e1eaadbba49c67c069e68bfc5a753ecfaaa8757bec8eee851c3fb363f511b5e3",
+          "classification": "runtime_owned_stack",
+          "production_entry_point": "spatial/routing/platform table digests; gateway and edge memory",
+          "planned_test": "harness/bodies.py xc_t011 state and memory checks",
+          "independent_expected_outcome": "No row, outbox or receipt changes and bounded gateway/edge memory after repeated expansions.",
+          "existing_coverage": [
+            "internal/metadata/document_test.go::TestFreeFormPresenceUnicodeAndAuthorityEnvelope",
+            "internal/metadata/document_test.go::TestDuplicateMalformedUnicodeAndExactNumericTokens",
+            "internal/metadata/document_test.go::TestInclusiveContractBoundaries",
+            "internal/metadata/document_test.go::TestOptionalTypedTemplatesAndNoCoercion",
+            "internal/metadata/document_test.go::TestEffectiveIntervalsAndTemplateReferences",
+            "internal/metadata/document_test.go::TestAdoptedMetadataLimits",
+            "internal/metadata/document_test.go::TestMetadataSchemaObservations",
+            "internal/areas/abuse_test.go::TestAreaAbuseBeforeNativeWorkOverHTTP",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/identity/controls_integration_test.go::TestNativeMutationControls"
+          ],
+          "remaining_checks": [
+            "Run on the owned combined stack and record the observations: No partial mutation, outbox effect or worker memory growth persists."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": true,
+      "remaining_work": [
+        "User decision 3 December 2026 (Accept compressed): reinstate compressed request bodies at the gateway and the Go edge, bounded on the decompressed size, then run the complete original procedure on the owned stack."
+      ],
+      "implementation_scope": [
+        "ApiGateway MapsGatewayFilter (PR 6)",
+        "internal/platform/httpapi/controls.go",
+        "internal/areas/*_http.go",
+        "internal/areapublication/http.go"
+      ],
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/scenarios/XC-T011/compressed-bodies/manifest.json",
+          "sha256": "938e29c9d5fda9131ebaf2e901411fba6ae84541155efb4a99831c58ed19fa64"
+        }
+      ]
+    }
+  ]
+}

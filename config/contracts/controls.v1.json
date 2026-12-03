@@ -1,8 +1,8 @@
 {
  "schema_version": 1,
  "contract_revision": "1.0.0",
- "request_bytes_inclusive": {"body":4096},
- "request_content_coding":"unsupported_any_content_encoding_header_refused_415_before_body_read",
+ "request_bytes_inclusive": {"wire":4096,"expanded":4096},
+ "encodings":["identity","gzip"],
  "mutation_origin":"exact_public_origin",
  "csrf":"current_session_bound_proof",
  "cors":"exact_configured_origins_reads_only_cross_origin_no_wildcards",

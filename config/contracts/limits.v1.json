@@ -3,7 +3,8 @@
   "contract_revision": "1.0.0",
   "status": "adopted_engineering_defaults_pending_P02_measurement",
   "limits": {
-    "area_request_bytes": 10000000,
+    "area_request_compressed_bytes": 10000000,
+    "area_request_uncompressed_bytes": 10000000,
     "geometry_vertices": 25000,
     "geometry_parts": 100,
     "geometry_holes": 100,
@@ -34,6 +35,6 @@
     }
   },
   "silent_truncation": false,
-  "streaming_rule": "Request bodies are uncompressed: any Content-Encoding is refused 415 before a body byte is read. Bound declared and streamed bytes at limit+1; exceeding the limit stops work without truncation.",
+  "streaming_rule": "Bound compressed bytes before decompression and uncompressed bytes during streaming; exceeding either stops work. No unbounded expansion.",
   "cancellation_rule": "Cancel downstream SQL/engine work; no abandoned unbounded jobs. Endpoint timeouts/concurrency/pool values must be measured and frozen in P02/P03 before exposure."
 }

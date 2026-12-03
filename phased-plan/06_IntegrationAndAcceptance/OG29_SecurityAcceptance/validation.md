@@ -252,7 +252,7 @@ No acceptance-count increase is claimed.
 <a id="xc-t011"></a>
 ### XC-T011 — Compressed request crosses uncompressed limit
 
-**Status:** unfinished, user-scoped: compressed request bodies are unsupported (user decision, 25 November 2026), so the compressed variant has no product path. The earlier local pass is historical. [Decision](../../../execution/maps-priority/next-java-combined-runtime/DECISIONS.md). **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
+**Status:** original acceptance passed on the owned Java/Go composition. [Evidence](../../../evidence/P15/scenarios/XC-T011/compressed-bodies/manifest.json). **Category:** security. **Stable milestone:** P15. **Work:** P05-W04, P08-W06, P15-W01. **Coverage:** R13, R14, R22, U25, U28, U44.
 
 **Preconditions**
 

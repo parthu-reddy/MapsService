@@ -111,7 +111,7 @@ func HandlerWithHeavyAdmission(auth *identity.JavaAdapter, upstream *url.URL, ne
 		for _, route := range heavyRoutes {
 			limit := route.limit
 			var h http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if !httpapi.BoundBody(w, r, limit) {
+				if !httpapi.BoundBody(w, r, limit, limit) {
 					return
 				}
 				proxy.ServeHTTP(w, r)

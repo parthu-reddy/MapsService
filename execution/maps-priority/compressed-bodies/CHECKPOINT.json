@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "batch_id": "compressed-bodies",
+  "counts": {
+    "current_passed": 481,
+    "new_passed": 142,
+    "remaining": 26
+  },
+  "closed_targets": [
+    "P05-T028",
+    "XC-T011"
+  ],
+  "remaining_targets": [],
+  "handoff": "execution/maps-priority/compressed-bodies/HANDOFF.md",
+  "production_ready": false
+}

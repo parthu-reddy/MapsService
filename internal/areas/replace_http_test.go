@@ -1,6 +1,8 @@
 package areas
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -32,7 +34,9 @@ func TestReplacementTransportRejectsBeforeRepositoryWork(t *testing.T) {
 		{"wrong-method", "POST", base, "", `{}`, "", 405},
 		{"wrong-path", "PATCH", base + "/history", "", `{}`, "", 404},
 		{"incomplete-document", "PATCH", base, `"area:` + id + `:1"`, `{}`, "", 400},
-		{"compressed-document", "PATCH", base, `"area:` + id + `:1"`, `{}`, "gzip", 415},
+		{"malformed-gzip-document", "PATCH", base, `"area:` + id + `:1"`, `{}`, "gzip", 400},
+		{"compressed-expands-past-limit", "PATCH", base, `"area:` + id + `:1"`, gzipString(t, strings.Repeat(" ", RequestBytes+1)), "gzip", 413},
+		{"unknown-coding", "PATCH", base, `"area:` + id + `:1"`, `{}`, "br", 415},
 		{"oversized-document", "PATCH", base, `"area:` + id + `:1"`, strings.Repeat(" ", RequestBytes+1), "", 413},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -60,4 +64,14 @@ func TestReplacementTransportRejectsBeforeRepositoryWork(t *testing.T) {
 	if w.Code != 401 {
 		t.Fatal("untrusted headers created authority", w.Code)
 	}
+}
+
+func gzipString(t *testing.T, payload string) string {
+	t.Helper()
+	var out bytes.Buffer
+	z := gzip.NewWriter(&out)
+	if _, err := z.Write([]byte(payload)); err != nil || z.Close() != nil {
+		t.Fatal("gzip fixture", err)
+	}
+	return out.String()
 }

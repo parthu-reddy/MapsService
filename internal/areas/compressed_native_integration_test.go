@@ -28,9 +28,7 @@ import (
 )
 
 // This extends the owning native fixture, rather than replacing it with a nil
-// repository. Compressed request bodies are unsupported (product decision, 25
-// November 2026): a small body that would expand past the limit is refused 415
-// from its header, before decoding, identity or SQL work.
+// repository. A compressed request must be refused before identity or SQL work.
 func testCompressedNative(t *testing.T, ctx context.Context, admin *pgx.Conn, pool, validation *pgxpool.Pool, repo Repository) {
 	t.Helper()
 	state := func() map[string]string {
@@ -60,7 +58,7 @@ func testCompressedNative(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 		t.Fatal("fixture must expand at least one hundred fold", compressed.Len())
 	}
 	policy := httpapi.DefaultControlPolicy("")
-	policy.BodyBytes = RequestBytes
+	policy.WireBytes, policy.ExpandedBytes = RequestBytes, RequestBytes
 	logs, err := os.Create("/results/compressed-telemetry.jsonl")
 	if err != nil {
 		t.Fatal(err)
@@ -113,7 +111,7 @@ func testCompressedNative(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 					}
 					raw, err := io.ReadAll(io.LimitReader(response.Body, 4097))
 					response.Body.Close()
-					if err != nil || json.Unmarshal(raw, &envelope) != nil || response.StatusCode != 415 || envelope.Error.Code != "UNSUPPORTED_MEDIA_TYPE" {
+					if err != nil || json.Unmarshal(raw, &envelope) != nil || response.StatusCode != 413 || envelope.Error.Code != "PAYLOAD_TOO_LARGE" {
 						t.Fatalf("bounded refusal %d %s", response.StatusCode, raw)
 					}
 					var decoded struct {
@@ -145,7 +143,7 @@ func testCompressedNative(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 		}
 	}
 	if identityCalls.Load() != 0 || acquires != pool.Stat().AcquireCount()+validation.Stat().AcquireCount() {
-		t.Fatal("compressed input reached identity or native SQL")
+		t.Fatal("oversize input reached identity or native SQL")
 	}
 	ingress.Close()
 	direct.Close()
@@ -156,7 +154,7 @@ func testCompressedNative(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 	if bytes.Contains(logBytes, []byte("Content-Encoding")) || bytes.Contains(logBytes, []byte("00000000-0000")) {
 		t.Fatal("request metadata in ordinary logs")
 	}
-	payload := map[string]any{"observations": rows, "state_before": before, "state_after": after, "compressed_bytes": compressed.Len(), "expanded_bytes": RequestBytes + 1, "limit_bytes": RequestBytes, "refusal": "415 UNSUPPORTED_MEDIA_TYPE", "identity_calls": identityCalls.Load(), "sql_acquires_delta": 0, "warmed_heap_bytes": warm.HeapAlloc, "final_heap_bytes": final.HeapAlloc, "retained_heap_bound_bytes": 32 << 20, "scope": "Actual Go service admission and forwarding ingress; Java ingress remains separately unverified."}
+	payload := map[string]any{"observations": rows, "state_before": before, "state_after": after, "compressed_bytes": compressed.Len(), "expanded_bytes": RequestBytes + 1, "limit_bytes": RequestBytes, "identity_calls": identityCalls.Load(), "sql_acquires_delta": 0, "warmed_heap_bytes": warm.HeapAlloc, "final_heap_bytes": final.HeapAlloc, "retained_heap_bound_bytes": 32 << 20, "scope": "Actual Go service admission and forwarding ingress; Java ingress remains separately unverified."}
 	raw, err := json.MarshalIndent(payload, "", "  ")
 	if err != nil {
 		t.Fatal(err)

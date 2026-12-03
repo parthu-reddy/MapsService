@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "purpose": "Guards observed red before the acceptance run (never-assume rule): each defect was reintroduced, the named test failed, and the file was restored byte for byte.",
+  "mutations": [
+    {
+      "repository": "ApiGateway 047b833 (codex/maps-production-integration)",
+      "file": "src/main/java/com/fooddelivery/apigateway/filter/MapsGatewayFilter.java",
+      "defect": "decompressed-size check disabled: `if(bytes.length>maxBody)sink.error` replaced by `if(false)sink.error`",
+      "test": "MapsGatewayFilterTest.gzipRequestBodiesAreBoundedOnTheDecompressedSizeAndForwardedDecoded",
+      "red": "/api/v1/areas 1 ==> expected: <413 PAYLOAD_TOO_LARGE> but was: <null>",
+      "restored_green": "mvn -o test: 160 tests, 0 failures (also at 8673887)"
+    },
+    {
+      "repository": "MapsService main workspace (uncommitted)",
+      "file": "internal/platform/httpapi/controls.go",
+      "defect": "ReadBounded: `len(expanded) > limit` replaced by `len(expanded) > limit*1000`",
+      "tests": ["internal/platform/httpapi TestReadBoundedLimitsWireAndDecompressedBytes", "internal/areas TestSavedMutationsAcceptGzipBoundedByDecompressedSize"],
+      "red": "both tests FAIL; internal/metadata stayed ok (it reads through BoundBody, covered by the native metadata suite)",
+      "restored_green": "go test ./internal/platform/httpapi/ ./internal/areas/ ok"
+    }
+  ]
+}

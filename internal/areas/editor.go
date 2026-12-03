@@ -212,7 +212,7 @@ func EditorHandler(v *Validator) http.Handler {
 			return
 		}
 		media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || media != "application/json" || httpapi.HasContentEncoding(r) {
+		if err != nil || media != "application/json" {
 			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
 			return
 		}
@@ -227,8 +227,12 @@ func EditorHandler(v *Validator) http.Handler {
 			fail(issue(429, "VALIDATION_BUSY"))
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, RequestBytes)
-		raw, readErr := io.ReadAll(r.Body)
+		if !httpapi.ContentCodingSupported(r) {
+			fail(issue(415, "UNSUPPORTED_MEDIA_TYPE"))
+			return
+		}
+		// The wire bytes and the decompressed bytes are each limited before any parsing.
+		raw, readErr := httpapi.ReadBounded(w, r, RequestBytes)
 		if readErr != nil {
 			var overflow *http.MaxBytesError
 			if errors.As(readErr, &overflow) {
@@ -238,7 +242,7 @@ func EditorHandler(v *Validator) http.Handler {
 			}
 			return
 		}
-		body := bytes.NewReader(raw)
+		var body io.Reader = bytes.NewReader(raw)
 		var d Document
 		if r.URL.Path == "/api/v1/area-editor/import" {
 			d, err = DecodeImport(body)

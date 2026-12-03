@@ -76,7 +76,7 @@ func DecodeObject(w http.ResponseWriter, r *http.Request, target any) bool {
 // DecodeObjectLimit shares the strict object grammar with explicitly bounded
 // larger envelopes. Embedded record strings keep their owning numeric parser.
 func DecodeObjectLimit(w http.ResponseWriter, r *http.Request, target any, limit int64) bool {
-	if !BoundBody(w, r, limit) {
+	if !BoundBody(w, r, limit, limit) {
 		return false
 	}
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))

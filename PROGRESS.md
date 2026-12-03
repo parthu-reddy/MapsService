@@ -1,3 +1,23 @@
+## Compressed request bodies reinstated; P05-T028 and XC-T011 closed — 3 December 2026
+
+The user reversed the 25 November decision ("Accept compressed", [input decision](docs/development/INPUT-DECISIONS.md)).
+Gzip request bodies are accepted again, bounded on the decompressed size, with no toggle. Ledger **481/507 passed, 26 remaining**
+(+2): **P05-T028** and **XC-T011**, closed by the original procedures on a fresh owned stack.
+
+- **Gateway:** ApiGateway PR 6 (`047b833`, `8673887`, `8fb087b`). `MapsGatewayFilter` inflates gzip once, before the chain, with per-route
+  limits equal to the edge's; an over-limit expansion is 413 from the gateway with zero edge events.
+- **Edge:** `httpapi.BoundBody` and `ReadBounded` bound decompressed bytes (413, refused inside handler permits before parsing); contracts
+  and the tests that pinned 415 are updated.
+- **Runtime finding:** the first owned-stack run showed the gateway inflating lazily, so the edge had already resolved identity when the
+  413 came. Fixed in `8fb087b`; the new chain-never-invoked assertion was seen red on the earlier code.
+- **Checks:** P05-T028 (plain and gzip, L-1/L/L+1, seven actors) and XC-T011 (every body route) passed through Caddy and the gateway.
+  The direct service path passed in the area-revision and metadata-editor native PostGIS suites. First failures are retained in
+  `execution/maps-priority/compressed-bodies/logs/`.
+- **Still open:** XC-T026 (user: keep parked), P15-T007 (Oracle staging, separate session), P14-T023 (no passed rated run A).
+  The 25 November entries below are superseded. `production_ready=false`.
+
+[Batch record](execution/maps-priority/compressed-bodies/DECISIONS.md).
+
 ## Release-switch cache identity — 27 November 2026
 
 P13-T025 passed on a fresh owned stack (ledger 479 passed, 28 remaining):

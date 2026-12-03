@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 479,
-  "new_passed": 140,
-  "remaining": 28,
+  "current_passed": 481,
+  "new_passed": 142,
+  "remaining": 26,
   "production_ready": false,
   "rows": [
     {
@@ -1976,7 +1976,7 @@
       "title": "Oversized requests fail before authentication-adjacent expensive processing",
       "owner": "OG05",
       "group": "java_combined",
-      "status": "deferred_by_existing_scope",
+      "status": "passed",
       "original_procedure": {
         "id": "P05-T028",
         "phase_id": "P05",
@@ -2030,8 +2030,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/checklist.md",
       "validation_path": "phased-plan/02_PlatformAndSecurity/OG05_IdentityAndResourcePermissions/validation.md",
-      "decision": "Direct user decision 25 November 2026: Maps public ingress does not support compressed request bodies; ApiGateway's 415 REQUEST_ENCODING_REFUSED is the contract (pinned by ApiGateway 33ef230). The original procedure's compressed L-1/L/L+1 variant and its 413 expectation therefore have no supported product path. The uncompressed matrix meets the procedure. Keep the complete original scenario unfinished; it is not passed on a narrowed reading.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition after compressed request bodies were reinstated (user decision 3 December 2026): seven actors x public/A-private/granted resources x plain and gzip x decompressed L-1/L/L+1. L+1 plain or inflated is 413 PAYLOAD_TOO_LARGE from the gateway with zero edge events and unchanged SQL; L-1 and L proceed only for a signed-in owner and apply whole (trailing spaces kept); anonymous and revoked callers get 401 without a body read.",
+      "verified_receipt": "evidence/P05/scenarios/P05-T028/compressed-bodies/manifest.json",
       "parked_by_user": true
     },
     {
@@ -12154,7 +12154,7 @@
       "title": "Compressed request crosses uncompressed limit",
       "owner": "OG29",
       "group": "final_dossier_security_policy",
-      "status": "deferred_by_existing_scope",
+      "status": "passed",
       "original_procedure": {
         "id": "XC-T011",
         "phase_id": "P15",
@@ -12234,8 +12234,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Direct user decision 25 November 2026: Maps does not support compressed request bodies at any layer. ApiGateway refuses any Content-Encoding with 415 REQUEST_ENCODING_REFUSED (pinned by ApiGateway 33ef230), and the Go edge decoder was removed, so every Maps body handler now refuses any Content-Encoding with 415 UNSUPPORTED_MEDIA_TYPE before reading a byte. The original procedure prepares a compressed body that expands past the limit and expects 413 PAYLOAD_TOO_LARGE, which no longer has a product path. The 1 November local-scope pass (historical_receipt) described the removed decoder. Keep the complete original scenario unfinished; it is not passed on a narrowed reading. The safety property it guarded (no unbounded expansion, no identity/SQL work, no persisted change) is now enforced by refusal and covered by internal/areas/compressed_native_integration_test.go.",
-      "verified_receipt": null,
+      "decision": "Original procedure passed after compressed request bodies were reinstated (user decision 3 December 2026): through Caddy and the Java gateway every body route answers 413 PAYLOAD_TOO_LARGE for small gzip bodies that expand past the route limit, with no edge event, no table change and bounded gateway/edge memory; the Go edge handlers behind the shared controls do the same on owned PostGIS with zero identity calls and SQL acquires.",
+      "verified_receipt": "evidence/P15/scenarios/XC-T011/compressed-bodies/manifest.json",
       "parked_by_user": true,
       "historical_receipt": "evidence/P15/scenarios/XC-T011/manifest.json"
     },
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-11-27T13:33:48.209331+00:00",
+  "updated_at_utc": "2026-12-03T08:16:25.145113+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
