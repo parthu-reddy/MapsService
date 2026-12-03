@@ -13,8 +13,15 @@
       defect inside `stack.py`. The lock is kept because it guards against exactly that.
 - [x] Running-digest check, `reconcile` and the deploy log. Live: `image:*` all ok in the deploy receipts;
       `reconcile` reported `undeclared: []`; `DEPLOY_LOG.md` lists all 5 deploy receipts. `deploy --rollback IMAGE`
-      is unit-tested (`test_operate.Rollback`). It has not been run live, because there is no earlier pin to roll back to
-      without changing production.
+      is unit-tested (`test_operate.Rollback`). Live drill 3 Dec 2026 on `assets` (earlier pin from git history `51c6469c1`,
+      a different digest, no data): `deploy --rollback assets` `20261203T073013Z-deploy` passed all checks (`pull: reused`,
+      the older image was still on the VM); the pin file was restored with `git checkout`; `deploy` `20261203T073449Z`
+      rolled forward and passed; `deploy --expect-noop` `20261203T073706Z` reused every changing stage, 0 pulled, 0 recreated.
+      Observed: one image's pin changes `compose.env`, whose content is in the recreate generation, so both deploys
+      recreated 12 of 13 containers (all but `secrets-init`), the database included. A one-image rollback is a stack-wide
+      restart; a per-service generation is a possible improvement, not implemented. Also: `images --check` 13/13,
+      `reconcile` `undeclared: []`; `prune` dry run listed 7 unreferenced digests (the rolled-back assets image among
+      them), `prune --apply` removed exactly those 7, a second dry run listed none, and `verify` passed.
 - [x] Deploy-time gates: published ports (Food Delivery loopback rule), memory limit per service, TZ per service, plus
       a remote UTC check per running container and the host. Unit tests in `tests/deploy/test_operate.py`. The first gate
       run found `secrets-init` without a memory limit (now `32m`).
@@ -55,13 +62,25 @@
       `tests/deploy` at all. The lock behaviour rests on the VM probe of the rendered command.
 - [ ] Monitoring rules. Read Food Delivery `Deployment` `b066ead` `prometheus/`: Prometheus v3.13.4 with listed rule files,
       Alertmanager emailing over Brevo SMTP. Maps has no Prometheus or Alertmanager yet, and alert delivery needs a
-      destination and credentials. Not implemented in this pass.
+      destination and credentials. Not implemented (re-read 3 Dec 2026). From source: the Go services answer an internal
+      `GET /metrics` (`internal/platform/server/server.go`, request counts and elapsed sums only), but container restart
+      counts, origin-certificate days left and disk use have no exporter in the stack (no node_exporter, cAdvisor or
+      textfile collector; no promtool or PyYAML on the Mac to validate rules). A rule file over metrics nothing emits
+      would never fire, so none was written. User decisions needed: whether to run Prometheus and Alertmanager on the
+      VM, which exporters, and the alert destination and credentials (Brevo SMTP in Food Delivery). To port once decided:
+      `prometheus.yml` with explicit `rule_files`, and a validator that every alert carries a `runbook_url` and the set
+      cannot silently empty (`validate_prometheus_rules.py`).
 - [x] `prune` by pin reference. The first live dry run listed nothing, because Docker 29's containerd store prints no
       Digest column. The parser now reads the observed two-field shape and refuses unknown shapes (guard shown red).
       `prune --apply` removed exactly the 5 stale Maps images (`3691e26f`, `40b0b502`, `8365fb2e`, `965b66c5`,
       `d874e572`), and `verify` `20261203T044220Z` stayed green.
-- [ ] H7 recorded; if a block volume is attached, re-run Phase 2 with `data_root` and redeploy.
+- [ ] H7 recorded; if a block volume is attached, re-run Phase 2 with `data_root` and redeploy. Staging designation
+      provided 3 Dec 2026 (`docs/development/INPUT-DECISIONS.md`, item 1). Block volume: no answer yet, so `data_root`
+      stays default; this box stays open for that.
 - [x] Unit guards: 16/16 mutations killed (`tests/deploy/mutations/phase11.json`, receipt
       `evidence/deploy/oracle-staging/mutations/phase11/mutations.json`); `make deploy-test` (109) passes.
 - [ ] Write `mistakes_and_improvements.md` for each completed phase from observed events, and add reusable lessons to
       `docs/development/COMMON-PITFALLS.md`.
+      Status 3 Dec 2026: Phases 1-8 have theirs; Phases 9, 10 and 11 still have open items (user observation, H10a, H7,
+      H11a, monitoring), so by the rule they get theirs when each is finished. Lessons from Phases 9 and 11 are CP-089,
+      CP-090 and CP-091 in the index.

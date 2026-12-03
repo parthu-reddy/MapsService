@@ -10,7 +10,8 @@ in production. The stand-in stays only for local development, through `scripts/d
 
 ## Prerequisites outside this repository
 
-1. The Maps-required Java changes are merged and released through the Food Delivery pipeline:
+1. The Maps-required Java changes are merged (`gh pr view`, 3 Dec 2026: IdentityService #4 on 23 Nov, ApiGateway #3 on
+   23 Nov, ApiGateway #4 on 1 Dec); releasing them to labouffe through the Food Delivery pipeline is H10a:
    [IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4),
    [ApiGateway PR #3](https://github.com/parthu-reddy/ApiGateway/pull/3) and
    [ApiGateway PR #4](https://github.com/parthu-reddy/ApiGateway/pull/4). Merging to default branches follows its

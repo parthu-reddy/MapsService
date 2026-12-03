@@ -1,5 +1,7 @@
 # Java changes for Maps integration
 
+> **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
+
 ## Current implementation and review workflow — 14 November 2026
 
 Any implementing agent may make and verify necessary changes under the

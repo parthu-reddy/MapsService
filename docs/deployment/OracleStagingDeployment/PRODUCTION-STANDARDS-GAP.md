@@ -52,7 +52,7 @@ Phases 1–5 were planned before those standards were read. This table states, f
 1. **Identity (decision D1).** `REVERSE-PROXY.md` specifies that the Maps edge calls the Food Delivery IdentityService on
    the other server over mTLS on 8446, so Maps users are labouffe.in users with real SMS OTP. The Java changes that
    needs, [IdentityService PR #4](https://github.com/parthu-reddy/IdentityService/pull/4) and
-   [ApiGateway PR #3/#4](https://github.com/parthu-reddy/ApiGateway/pull/4), are open and awaiting Java review. Today's
+   [ApiGateway PR #3/#4](https://github.com/parthu-reddy/ApiGateway/pull/4), are merged (`gh pr view`, 3 Dec 2026), but not yet released to labouffe (H10a). Today's
    server runs its own stand-in IdentityService with synthetic OTP only.
 2. **Map data (H6).** Real data needs the recorded source, data-rights and coverage gates (`G-DATA-RIGHTS`,
    `G-COVERAGE-SOURCE`, `G-POSTAL-SOURCE`). Without them, a public site serves only synthetic fixtures.

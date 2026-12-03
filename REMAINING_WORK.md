@@ -3,16 +3,38 @@
 > **Target Audience**: Argon Planning & Execution Model  
 > **Workspace**: `/Users/parthureddy/Documents/MapsService.nosync`  
 > **Dependency Clones**: `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/` (`codex/maps-production-integration`)  
-> **Baseline Date**: 17 November 2026 | **Current Status**: 444 / 507 Scoped Scenarios Passed (87.6%) | **Remaining**: 63 Scenarios  
-> **Update 26 November 2026**: the delivery ledger (`execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json`) now records 472 current passes and 35 remaining delivery targets. The nine-resilience batch closed P14-T019, P09-T029, P08-T041, P15-T015 and P12-T030; XC-T002, P15-T021, P10-T043 and P15-T012 remain (see `execution/maps-priority/nine-resilience/HANDOFF.md`). The figures below are the 17 November baseline.  
+> **Status (ledger `updated_at_utc` 2026-11-27)**: 479 / 507 Scoped Scenarios Passed (94.5%) | **Remaining**: 28 Scenarios  
+> **Source of truth**: `execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json` (`current_passed` 479, `remaining` 28, `production_ready` false). The 17 November baseline of 444 passed / 63 remaining is kept below only as the original catalogue (sections 3-6). **Deployment** of the platform to the Oracle VM is tracked separately in `docs/deployment/OracleStagingDeployment/` (Phases 1-8 complete, Phase 9 synthetic map data deployed, Phases 10-11 partly open on human items); it is not part of these 507 scenarios.  
 
 ---
 
 ## 1. Executive Summary & Delivery Status
 
-This document is the authoritative, self-contained handoff specification detailing the **63 remaining original acceptance scenarios** required to bring the Self-Hosted Maps Platform to full production completion. It is specifically structured for the **Argon model** to generate a granular, executable 2-week implementation plan (Day 1 through Day 14), with **strict topological dependency ordering**.
+This document was written as the handoff specification for the **63 scenarios that remained on 17 November 2026**; 36 of them are no longer open and 28 remain (section 1.0). It describes the work required to bring the Self-Hosted Maps Platform to full production completion. It is specifically structured for the **Argon model** to generate a granular, executable 2-week implementation plan (Day 1 through Day 14), with **strict topological dependency ordering**.
 
-### 1.1 Project Accounting & Ledger Metrics
+
+### 1.0 Current status (from `CURRENT-LEDGER.json`)
+
+| Metric | Value |
+|---|---|
+| Total scoped scenarios | 507 |
+| Passed | 479 (339 at the delivery baseline + 140 closed in the delivery campaign) |
+| Remaining | 28 |
+| Delivery target / closed / unfinished | 168 / 140 / 28 |
+| `production_ready` | false |
+
+Remaining scenarios by ledger status:
+
+- `browser_product_review_pending` (2): P12-T029, P15-T025
+- `deferred_by_existing_scope` (5): P05-T028, P11-T008, P11-T009, XC-T011, XC-T026
+- `environment_procedure_review_pending` (14): P14-T004, P14-T005, P14-T006, P14-T007, P14-T017, P14-T018, P14-T020, P14-T021, P14-T023, P15-T011, P15-T020, P15-T030, P15-T031, XC-T020
+- `procedure_unfinished` (1): P13-T011
+- `waiting_for_integrated_acceptance` (5): P15-T001, P15-T002, P15-T008, P15-T023, P15-T026
+- `waiting_for_maps_stage` (1): P15-T007
+
+The section 5 table lists the 63 scenarios of 17 November; 36 of them are absent from the list above (not open in the ledger). `XC-T011` is open now but is not in that table.
+
+### 1.1 Project Accounting & Ledger Metrics (17 November 2026 baseline, historical)
 
 | Metric | Value | Context & Significance |
 |---|---|---|
