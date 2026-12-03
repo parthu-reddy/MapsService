@@ -80,7 +80,7 @@
       (`defaults,noatime,nofail,_netdev`), mounted at `/opt/maps/data`; Docker `data-root` `/opt/maps/data/docker`, containerd
       `root` `/opt/maps/data/containerd`. Receipts: `evidence/deploy/oracle-staging/host/20261203T102456Z-converge.json`,
       `20261203T102517Z-check.json` (19/19), deploy `evidence/deploy/oracle-staging/stack/20261203T103203Z-deploy.json` (67/67).
-      Not yet run: `host_setup.py --reboot-check` (fstab mount at boot is unproven). First failure kept: deploy
+      Mount at boot proven 3 Dec 2026: `stack.py reboot-check` `evidence/deploy/oracle-staging/host/20261203T112712Z-reboot-check.json` (42/42; boot id `a9a32d7c…` → `73d5723f…`, up 11:24:23 UTC); after it `/dev/sdb` ext4 was mounted on `/opt/maps/data`, DockerRootDir `/opt/maps/data/docker`, host check `20261203T112447Z-check.json` 19/19 including `data_volume` and `data_roots`, all 12 containers up and healthy, the site answering 200. First failure kept: deploy
       `20261203T102656Z-deploy.json` (database unhealthy: containers had kept running through the Docker stop under
       `live-restore`, so the copied volumes were not clean). Repaired by stopping all containers and re-copying
       `volumes/` from the untouched originals before the deploy that passed. The converge step now stops every container
