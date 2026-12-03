@@ -41,8 +41,6 @@ class Contracts(unittest.TestCase):
         self.assertEqual(stack.origin(CONFIG), 'https://maps.labouffe.in')
         adapter = json.loads(stack.adapter(None, CONFIG))
         self.assertEqual(adapter['public_origin'], stack.origin(CONFIG))
-        tunnel = {**CONFIG, 'access_mode': 'tunnel'}
-        self.assertEqual(stack.origin(tunnel), f"https://localhost:{CONFIG['tunnel_port']}")
 
     def test_database_password_is_readable_by_the_postgres_user_only(self):
         self.assertEqual(stack.PRIVATE_OWNER['database_password'], (999, 0o400))

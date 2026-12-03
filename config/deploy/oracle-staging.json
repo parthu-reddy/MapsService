@@ -30,7 +30,6 @@
   "swappiness": 10,
   "journald_system_max_use": "500M",
   "external_interface": "enp0s6",
-  "access_mode": "https",
   "public_hostname": "maps.labouffe.in",
   "https_ports": [
     80,
@@ -53,10 +52,9 @@
   },
   "certificate_days": 365,
   "certificate_renew_days": 30,
-  "tunnel_port": 9443,
-  "http_loopback_port": 8081,
+  "certificate_ca_days": 3650,
+  "certificate_ca_reason": "The VM CA must outlive every leaf: internal_ca.sh rotates it (and reissues all leaves) once it has fewer than certificate_days + certificate_renew_days left.",
   "identity_loopback_port": 8446,
-  "tunnel_port_reason": "9443, not 8443: the local stack (scripts/dev/local_identity_stack.py) uses 8443 on this Mac, and the two must never be confused",
   "registry": "hyd.ocir.io/axboggo7hxqm/maps",
   "registry_reason": "Decision 2, revised 1 Dec 2026: the Maps OCI tenancy ramky1107 (region HYD, namespace axboggo7hxqm), never the labouffe tenancy axekmbadoczl; pushed by the github-actions-pusher user, pulled on the VM with a pull-only token",
   "cloudflare_ipv4": [

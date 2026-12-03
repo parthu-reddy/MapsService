@@ -23,7 +23,18 @@ def fetch(url=URL):
 
 
 def pinned(config):
-    return list(config['cloudflare_ipv4'])
+    """The pinned ranges, refused unless they are valid IPv4 networks whose canonical document hashes to the pinned
+    SHA-256. Every consumer (host firewall, Caddy trusted proxies) reads the ranges through here."""
+    ranges = list(config.get('cloudflare_ipv4') or [])
+    try:
+        networks = [ipaddress.ip_network(r) for r in ranges]
+    except ValueError:
+        raise ValueError('cloudflare_ipv4_invalid') from None
+    if not ranges or any(n.version != 4 or str(n) != r for n, r in zip(networks, ranges)):
+        raise ValueError('cloudflare_ipv4_invalid')
+    if hashlib.sha256(document(ranges).encode()).hexdigest() != config.get('cloudflare_ipv4_sha256'):
+        raise ValueError('cloudflare_ipv4_sha256_mismatch')
+    return ranges
 
 
 def document(ranges):

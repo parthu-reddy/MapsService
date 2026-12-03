@@ -10,17 +10,24 @@ mkdir -p "$ROOT"
 chmod 0700 "$ROOT"
 stage=$(mktemp -d "$ROOT/.vault.XXXXXX")
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
-fetch() { # fetch <vault-name> <private-filename>
+fetch() { # fetch <secret-ocid> <private-filename>
+  case "$1" in ocid1.vaultsecret.*) ;; *) printf 'missing secret: %s\n' "$2" >&2; exit 1 ;; esac  # OCI Vault secret OCID form
   encoded=$(oci secrets secret-bundle get --secret-id "$1" --auth instance_principal --query 'data."secret-bundle-content".content' --raw-output)
-  printf '%s' "$encoded" | base64 -d > "$stage/$2"
+  case "$encoded" in ''|None|null) printf 'empty secret: %s\n' "$2" >&2; exit 1 ;; esac
+  printf '%s' "$encoded" | base64 -d > "$stage/$2" 2>/dev/null || { printf 'undecodable secret: %s\n' "$2" >&2; exit 1; }
   [ -s "$stage/$2" ] || { printf 'empty secret: %s\n' "$2" >&2; exit 1; }
   chmod 0600 "$stage/$2"
 }
+hex64() { # Passwords are interpolated into SQL literals, DSNs and env files: only the generated 64-hex form is accepted.
+  value=$(cat "$stage/$1")
+  case "$value" in *[!0-9a-f]*|'') printf 'bad secret format: %s\n' "$1" >&2; exit 1 ;; esac
+  [ "${#value}" -eq 64 ] || { printf 'bad secret format: %s\n' "$1" >&2; exit 1; }
+}
 ensure() { # ensure <vault-name>: absent values are generated on the VM, never sent from a laptop.
-  id=$(oci vault secret list --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" --name "$1" --lifecycle-state ACTIVE --auth instance_principal --query 'data[0].id' --raw-output)
+  id=$(oci vault secret list --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" --name "$1" --lifecycle-state ACTIVE --all --auth instance_principal --query 'data[0].id' --raw-output)
   if [ "$id" = None ] || [ -z "$id" ]; then
     case "$1" in
-      maps-relay-aes-key) value=$(openssl rand 32 | base64 -w0 | base64 -w0) ;;
+      maps-relay-aes-key) value=$(openssl rand 32 | base64 -w0 | tr '+/' '-_' | tr -d '=\n' | base64 -w0) ;;
       maps-security-journal-key) value=$(openssl rand 32 | base64 -w0) ;;
       *) value=$(openssl rand -hex 32 | base64 -w0) ;;
     esac
@@ -47,24 +54,23 @@ for pair in \
  do
   name=${pair%%:*}; file=${pair#*:}
   id=$(ensure "$name")
-  [ "$id" != None ] && [ -n "$id" ] || { printf 'missing secret: %s\n' "$name" >&2; exit 1; }
   fetch "$id" "$file"
+  hex64 "$file"
 done
 # Relay AES and journal keys are binary; the relay DSN is derived only on the VM.
-ensure maps-relay-aes-key > "$stage/relay-id"
-ensure maps-security-journal-key > "$stage/journal-id"
-fetch "$(cat "$stage/relay-id")" relay-aes-key
-fetch "$(cat "$stage/journal-id")" security-journal-key
-# The relay contract uses unpadded Base64URL; the Vault text value uses conventional padded Base64.
-relay_key=$(cat "$stage/relay-aes-key")
-if [ "${#relay_key}" -ne 43 ]; then
-  relay_key=$(printf '%s' "$relay_key" | base64 -d 2>/dev/null | base64 -w0 | tr '+/' '-_' | tr -d '=')
-fi
-case "$relay_key" in
-  ''|*[!A-Za-z0-9_-]*) echo invalid_relay_key_encoding >&2; exit 1 ;;
-esac
-[ "${#relay_key}" -eq 43 ] || { echo invalid_relay_key_encoding >&2; exit 1; }
-printf '%s' "$relay_key" > "$stage/relay-aes-key"
+id=$(ensure maps-relay-aes-key)
+fetch "$id" relay-aes-key
+id=$(ensure maps-security-journal-key)
+fetch "$id" security-journal-key
+# The relay contract is 32 key bytes as unpadded Base64URL. A Vault value in standard or URL alphabet, padded or not,
+# is decoded to its bytes and re-encoded; anything that is not exactly 32 bytes is refused.
+relay_key=$(tr '_-' '/+' < "$stage/relay-aes-key" | tr -d '=')
+case "$relay_key" in ''|*[!A-Za-z0-9+/]*) echo invalid_relay_key_encoding >&2; exit 1 ;; esac
+case $((${#relay_key} % 4)) in 2) relay_key="$relay_key==" ;; 3) relay_key="$relay_key=" ;; esac
+printf '%s' "$relay_key" | base64 -d > "$stage/relay-raw" 2>/dev/null || { echo invalid_relay_key_encoding >&2; exit 1; }
+[ "$(wc -c < "$stage/relay-raw" | tr -d ' ')" -eq 32 ] || { echo invalid_relay_key_length >&2; exit 1; }
+base64 -w0 < "$stage/relay-raw" | tr '+/' '-_' | tr -d '=\n' > "$stage/relay-aes-key"
+rm -f "$stage/relay-raw"
 printf 'postgres://relay_runtime:%s@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' "$(cat "$stage/relay_password")" > "$stage/relay-dsn"
 chmod 0600 "$stage/relay-dsn"
 chmod 0400 "$stage/database_password"

@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import remote  # noqa: E402
+import cloudflare_ranges  # noqa: E402
 
 CONFIG = remote.ROOT/'config/deploy/oracle-staging.json'
 DOCKER_LIST = '/etc/apt/sources.list.d/docker.list'
@@ -65,20 +66,15 @@ def load_config():
 
 def docker_user_rules(config, allowed_cidrs):
     """DOCKER-USER, in `iptables -S` form. Replies and anything not arriving on the external interface pass; new
-    inbound traffic reaches a published port only in https mode, from an allowed source, on an https port."""
+    inbound traffic reaches a published port only from an allowed source (Cloudflare's pinned ranges) on an https port."""
     interface = config['external_interface']
-    rules = ['-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
-             f'-A DOCKER-USER ! -i {interface} -j RETURN']
-    if config['access_mode'] == 'https':
-        if not allowed_cidrs:
-            raise ValueError('https mode needs allowed_cidrs in the target file (use ["0.0.0.0/0"] to allow anyone)')
-        ports = ','.join(str(p) for p in config['https_ports'])
-        for cidr in allowed_cidrs:
-            rules.append(f'-A DOCKER-USER -s {cidr} -i {interface} -p tcp -m multiport --dports {ports} -j RETURN')
-    elif config['access_mode'] != 'tunnel':
-        raise ValueError('access_mode must be tunnel or https')
-    rules.append(f'-A DOCKER-USER -i {interface} -j DROP')
-    return rules
+    if not allowed_cidrs:
+        raise ValueError('allowed_cidrs required: the pinned Cloudflare ranges')
+    ports = ','.join(str(p) for p in config['https_ports'])
+    return ['-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
+            f'-A DOCKER-USER ! -i {interface} -j RETURN',
+            *(f'-A DOCKER-USER -s {cidr} -i {interface} -p tcp -m multiport --dports {ports} -j RETURN' for cidr in allowed_cidrs),
+            f'-A DOCKER-USER -i {interface} -j DROP']
 
 
 def rules_v4(config, allowed_cidrs):
@@ -331,8 +327,12 @@ def main():
     args = parser.parse_args()
     config = load_config()
     try:
+        allowed = cloudflare_ranges.pinned(config)
+    except ValueError as failure:
+        print(f'host_setup refused: {failure}', file=sys.stderr)
+        return 1
+    try:
         target = remote.load_target()
-        allowed = config.get('cloudflare_ipv4', []) if config['access_mode'] == 'https' else target.get('allowed_cidrs', [])
         changed = []
         if args.reboot_check:
             before = facts_from(remote.run(target, STATE, 'host_setup', 'state', timeout=60, root=True))['boot_id']

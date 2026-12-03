@@ -5,8 +5,8 @@ Data survives reboots and can be restored from off the VM.
 
 ## Design
 
-1. **`stack.py deploy`** = `pins --check` → `configure` → `pull` → `up` → `images --check` → `verify --origin
-   https://maps.labouffe.in`. Each stage reuses its exact-current result by input hash. The receipt lists every stage as
+1. **`stack.py deploy`** = `pins --check` → `configure` → `pull` → `up` → `images --check` → `verify` (through
+   https://maps.labouffe.in). Each stage reuses its exact-current result by input hash. The receipt lists every stage as
    `done` or `reused`, and an unchanged rerun pulls nothing and recreates no container.
 2. **Healthy is not deployed** (Food Delivery `deploy.sh`): after `up`, every container must run its pinned digest.
 3. **Rollback:** `stack.py deploy --rollback <image>` returns to the previous pin from `deploy/pins/` git history

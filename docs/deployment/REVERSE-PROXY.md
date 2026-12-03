@@ -64,8 +64,14 @@ ports; the local scaffold's `prepare_stack.py --base` remains for that scaffold.
 ## Certificate renewal and recovery
 
 The operator renews the Cloudflare Origin certificate before expiry and installs
-it with `scripts/deploy/origin_certificate.py`, which verifies the issuer, SAN,
-key match and remaining lifetime before deleting the local copy of the key.
+it with `scripts/deploy/origin_certificate.py`, which verifies the Origin CA
+issuer, the exact SAN entry for the configured hostname, key match and more than
+30 days' lifetime before deleting the local copy of the key. The proxy
+bind-mounts the files by inode, so the running proxy keeps the old certificate
+until `python3 scripts/deploy/stack.py up` recreates it (the new files change
+its generation). Then run `python3 scripts/deploy/stack.py verify`: its
+`origin_strict` check fails until the served certificate's fingerprint equals
+the installed file.
 Monitor expiry independently and alert at least 30 days before expiration. Keep
 the last still-valid certificate during renewal; never silently switch public
 production traffic to HTTP or disable verification.

@@ -9,7 +9,7 @@ on an HTTPS hostname.
    -f compose.production.json -f compose.local-identity.json up --detach --wait`. The compose files are copied from the
    current commit, and their hashes are recorded. The relay database bootstrap (`relay_database` in the local stack) runs
    from the same shared module.
-2. **Tunnel mode.** The proxy binds to `127.0.0.1:9443` (9443, not 8443: an old local stack holds 8443 on the Mac; `tunnel_port` in `config/deploy/oracle-staging.json`). `stack.py tunnel` keeps `ssh -N -L 9443:127.0.0.1:9443` open
+2. **Tunnel mode** (historical: retired in Phase 8, where every check runs through the public hostname). The proxy binds to `127.0.0.1:9443` (9443, not 8443: an old local stack holds 8443 on the Mac; `tunnel_port` in `config/deploy/oracle-staging.json`). `stack.py tunnel` keeps `ssh -N -L 9443:127.0.0.1:9443` open
    (it fails fast if the local port is taken). The user opens `https://localhost:9443`; the proxy certificate comes from
    Caddy's internal CA, the same as the local stack.
 3. **Sign-in.** IdentityService sends no SMS. `stack.py otp --phone <number>` reads the current code from the

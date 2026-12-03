@@ -1,115 +1,310 @@
-"""Vault fail-closed behavior, VM CA idempotence and Cloudflare ingress rendering."""
+"""Vault fail-closed behavior, VM CA lifecycle, Cloudflare ingress rendering, origin certificate checks and the public
+verify. Nothing here contacts a host: OCI is a fake binary, the CA runs on scratch directories and network calls are
+replaced."""
 import base64
 import hashlib
+import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from email.message import Message
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import caddy_contract  # noqa: E402
 import cloudflare_ranges  # noqa: E402
+import host_setup  # noqa: E402
+import origin_certificate  # noqa: E402
 import stack  # noqa: E402
+
+HEX = 'ab' * 32
+RELAY_BYTES = bytes(range(32))
+OPENSSL = '/opt/homebrew/opt/openssl@3/bin'
+
+
+def b64(text):
+    return base64.b64encode(text.encode()).decode()
 
 
 class Vault(unittest.TestCase):
+    """vault_secrets.sh against a fake `oci`. Behaviour is selected through the fake's environment:
+    PASSWORD_VALUE / RELAY_VALUE: the decoded Vault content; FAIL_SECRET: bundle fetch fails;
+    ABSENT: names that `secret list` reports as None until `create-base64` records them in $STATE."""
+
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.root = Path(self.dir.name)
         self.bin = self.root/'bin'
         self.bin.mkdir()
         fake = self.bin/'oci'
-        fake.write_text('''#!/bin/sh
+        fake.write_text(r'''#!/bin/bash
+name=""; secret=""; content=""
+args=("$@")
+for ((i=0; i<${#args[@]}; i++)); do
+  case "${args[$i]}" in
+    --name|--secret-name) name="${args[$((i+1))]}" ;;
+    --secret-id) secret="${args[$((i+1))]}" ;;
+    --secret-content-content) content="${args[$((i+1))]}" ;;
+  esac
+done
 case "$1 $2 $3" in
-  "vault secret list") printf 'ocid1.secret.%s' "${9:-unknown}" ;;
+  "vault secret list")
+    if [[ " $ABSENT " == *" $name "* ]] && ! grep -qx "$name" "$STATE" 2>/dev/null; then echo None; else printf 'ocid1.vaultsecret.oc1.ap-hyderabad-1.%s' "$name"; fi ;;
+  "vault secret create-base64")
+    printf '%s\n' "$name" >> "$STATE"; printf '%s' "$content" > "$STATE.$name"; echo ocid1.vaultsecret.oc1.ap-hyderabad-1.new ;;
   "secrets secret-bundle get")
-    [ "${FAIL_SECRET:-}" = "" ] || exit 1
-    if [ "${5:-}" = "ocid1.secret.maps-relay-aes-key" ]; then
-      printf 'QUFFQ0F3UUZCZ2NJQ1FvTERBME9EeEFSRWhNVUZSWVhHQmthR3h3ZEhoOD0='
-    else
-      printf 'dmFsdWU='
-    fi ;;
+    [ -z "${FAIL_SECRET:-}" ] || exit 1
+    short=${secret#ocid1.vaultsecret.oc1.ap-hyderabad-1.}
+    if [ -f "$STATE.$short" ]; then cat "$STATE.$short"
+    elif [ "$short" = maps-relay-aes-key ]; then printf '%s' "$RELAY_VALUE" | base64
+    elif [ "$short" = maps-security-journal-key ]; then printf 'am91cm5hbA=='
+    else printf '%s' "$PASSWORD_VALUE" | base64; fi ;;
   *) exit 1 ;;
 esac
 ''')
         fake.chmod(0o755)
         (self.bin/'chown').write_text('#!/bin/sh\nexit 0\n')
         (self.bin/'chown').chmod(0o755)
-        self.env = {**os.environ, 'PATH': f"{self.bin}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
-                    'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key'}
+        self.env = {**os.environ, 'PATH': f"{self.bin}:{OPENSSL}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
+                    'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key', 'STATE': str(self.root/'created'),
+                    'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': ''}
         self.private = self.root/'private'
 
     def tearDown(self):
         self.dir.cleanup()
 
-    def run_fetch(self, env=None):
-        return subprocess.run([str(ROOT/'scripts/deploy/vault_secrets.sh'), str(self.private)], env=env or self.env,
-                              capture_output=True)
+    def run_fetch(self, **env):
+        return subprocess.run([str(ROOT/'scripts/deploy/vault_secrets.sh'), str(self.private)], env={**self.env, **env},
+                              capture_output=True, text=True)
+
+    def files(self):
+        return {p.name: p.read_bytes() for p in self.private.iterdir()}
+
+    def relay_key(self):
+        return (self.private/'relay-aes-key').read_text()
 
     def test_modes_and_rerun(self):
         self.assertEqual(self.run_fetch().returncode, 0)
-        before = {p.name: p.read_bytes() for p in self.private.iterdir()}
+        before = self.files()
         self.assertEqual(self.private.stat().st_mode & 0o777, 0o700)
         self.assertEqual((self.private/'database_password').stat().st_mode & 0o777, 0o400)
         self.assertEqual((self.private/'secrets.env').stat().st_mode & 0o777, 0o600)
-        relay_key = (self.private/'relay-aes-key').read_text()
-        self.assertEqual(len(relay_key), 43)
-        self.assertEqual(base64.urlsafe_b64decode(relay_key + '='), bytes(range(32)))
+        self.assertEqual(base64.urlsafe_b64decode(self.relay_key() + '='), RELAY_BYTES)
         self.assertEqual(self.run_fetch().returncode, 0)
-        self.assertEqual({p.name: p.read_bytes() for p in self.private.iterdir()}, before)
+        self.assertEqual(self.files(), before)
+
+    def test_every_relay_key_encoding_becomes_unpadded_base64url(self):
+        standard = base64.b64encode(RELAY_BYTES).decode()
+        url = base64.urlsafe_b64encode(RELAY_BYTES).decode()
+        for value in (standard, standard.rstrip('='), url, url.rstrip('=')):
+            with self.subTest(value=value):
+                self.assertEqual(self.run_fetch(RELAY_VALUE=value).returncode, 0)
+                self.assertEqual(self.relay_key(), url.rstrip('='))
+        # A key whose standard encoding uses + and / in its 43 significant characters.
+        awkward = bytes([0xfb, 0xff, 0xbf] * 10 + [0xfb, 0xff])
+        for value in (base64.b64encode(awkward).decode().rstrip('='), base64.b64encode(awkward).decode()):
+            with self.subTest(value=value):
+                self.assertEqual(self.run_fetch(RELAY_VALUE=value).returncode, 0)
+                self.assertEqual(self.relay_key(), base64.urlsafe_b64encode(awkward).decode().rstrip('='))
+
+    def test_bad_relay_key_and_password_formats_are_refused_without_touching_files(self):
+        self.assertEqual(self.run_fetch().returncode, 0)
+        before = self.files()
+        cases = {'invalid_relay_key_length': {'RELAY_VALUE': base64.b64encode(RELAY_BYTES[:31]).decode()},
+                 'invalid_relay_key_encoding': {'RELAY_VALUE': 'not base64 at all!'},
+                 'bad secret format: store_password': {'PASSWORD_VALUE': 'value'}}
+        cases['bad secret format: store_password ' + 'upper'] = {'PASSWORD_VALUE': HEX.upper()}
+        cases['bad secret format: store_password ' + 'quote'] = {'PASSWORD_VALUE': "ab'" + 'a' * 61}
+        for message, env in cases.items():
+            with self.subTest(message):
+                failed = self.run_fetch(**env)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn(message.rsplit(' ', 1)[0] if message.endswith(('upper', 'quote')) else message, failed.stderr)
+                self.assertEqual(self.files(), before)
+                self.assertFalse(list(self.private.glob('.vault.*')))
 
     def test_missing_secret_preserves_previous_files(self):
         self.assertEqual(self.run_fetch().returncode, 0)
-        before = {p.name: p.read_bytes() for p in self.private.iterdir()}
-        failed = self.run_fetch({**self.env, 'FAIL_SECRET': '1'})
+        before = self.files()
+        failed = self.run_fetch(FAIL_SECRET='1')
         self.assertNotEqual(failed.returncode, 0)
-        self.assertEqual({p.name: p.read_bytes() for p in self.private.iterdir()}, before)
+        self.assertEqual(self.files(), before)
         self.assertFalse(list(self.private.glob('.vault.*')))
+
+    def test_absent_secrets_are_created_on_the_vm_then_fetched(self):
+        absent = 'maps-hmac-secret maps-relay-aes-key'
+        result = self.run_fetch(ABSENT=absent)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root/'created').read_text().split(), absent.split())
+        self.assertRegex((self.private/'hmac_secret').read_text(), r'^[0-9a-f]{64}$')
+        self.assertNotEqual((self.private/'hmac_secret').read_text(), HEX)
+        # A new relay key is stored in Vault already in the contract form.
+        stored = base64.b64decode((self.root/'created.maps-relay-aes-key').read_text()).decode()
+        self.assertRegex(stored, r'^[A-Za-z0-9_-]{43}$')
+        self.assertEqual(self.relay_key(), stored)
+
+    def test_initial_lookup_lists_all_pages(self):
+        script = (ROOT/'scripts/deploy/vault_secrets.sh').read_text()
+        lists = [line for line in script.splitlines() if 'oci vault secret list' in line]
+        self.assertEqual(len(lists), 2)
+        self.assertTrue(all('--all' in line for line in lists))
 
 
 class InternalCA(unittest.TestCase):
+    ENV = {**os.environ, 'PATH': f"{OPENSSL}:{os.environ['PATH']}"}
+    LEAVES = ('edge-client', 'edge-server', 'database-server', 'gateway-client', 'identity-server')
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.private = Path(self.dir.name)
+        (self.private/'store_password').write_text('test-password')
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def run_ca(self, days=365, renew=30, ca_days=3650, check=True):
+        return subprocess.run([str(ROOT/'scripts/deploy/internal_ca.sh'), str(self.private), str(days), str(renew), str(ca_days)],
+                              env=self.ENV, check=check, capture_output=True, text=True)
+
+    def snapshot(self):
+        return {str(p.relative_to(self.private)): p.read_bytes() for p in self.private.rglob('*') if p.is_file()}
+
+    def end(self, name):
+        return subprocess.run([f'{OPENSSL}/openssl', 'x509', '-noout', '-enddate', '-in', str(self.private/name)],
+                              capture_output=True, text=True, check=True).stdout
+
+    def verified(self):
+        return all(subprocess.run([f'{OPENSSL}/openssl', 'verify', '-CAfile', str(self.private/'ca.pem'),
+                                   str(self.private/f'{leaf}.pem')], capture_output=True).returncode == 0 for leaf in self.LEAVES)
+
     def test_ca_key_stays_private_and_rerun_is_stable(self):
-        with tempfile.TemporaryDirectory() as directory:
-            private = Path(directory)
-            (private/'store_password').write_text('test-password')
-            env = {**os.environ, 'PATH': '/opt/homebrew/opt/openssl@3/bin:' + os.environ['PATH']}
-            command = [str(ROOT/'scripts/deploy/internal_ca.sh'), str(private), '365', '30']
-            subprocess.run(command, env=env, check=True, capture_output=True)
-            before = {str(p.relative_to(private)): p.read_bytes() for p in private.rglob('*') if p.is_file()}
-            subprocess.run(command, env=env, check=True, capture_output=True)
-            after = {str(p.relative_to(private)): p.read_bytes() for p in private.rglob('*') if p.is_file()}
-            self.assertEqual(before, after)
-            self.assertEqual((private/'ca/key.pem').stat().st_mode & 0o777, 0o400)
+        self.run_ca()
+        before = self.snapshot()
+        self.assertEqual(self.run_ca().stdout, '')
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual((self.private/'ca/key.pem').stat().st_mode & 0o777, 0o400)
+        self.assertTrue(self.verified())
+
+    def test_ca_outlives_its_leaves(self):
+        self.run_ca()
+        import datetime
+        parse = lambda text: datetime.datetime.strptime(text.strip().split('=', 1)[1], '%b %d %H:%M:%S %Y %Z')
+        self.assertGreater(parse(self.end('ca.pem')) - parse(self.end('edge-server.pem')), datetime.timedelta(days=3000))
+        self.assertNotEqual(self.run_ca(ca_days=380, check=False).returncode, 0)  # must exceed leaf days plus renew
+
+    def test_ca_near_expiry_is_rotated_and_every_leaf_reissued(self):
+        self.run_ca(days=10, renew=1, ca_days=20)
+        old_ca, old_key = (self.private/'ca.pem').read_bytes(), (self.private/'ca/key.pem').read_bytes()
+        old_trust = (self.private/'identity-trust.p12').read_bytes()
+        self.assertEqual(self.run_ca().stdout.strip(), 'renewed')  # 20-day CA cannot cover a 365+30 day leaf
+        self.assertNotEqual((self.private/'ca.pem').read_bytes(), old_ca)
+        self.assertNotEqual((self.private/'ca/key.pem').read_bytes(), old_key)
+        self.assertNotEqual((self.private/'identity-trust.p12').read_bytes(), old_trust)
+        self.assertTrue(self.verified())
+        for copy in ('identity-ca', 'gateway-ca', 'edge-ca', 'database-ca'):
+            self.assertEqual((self.private/f'{copy}.pem').read_bytes(), (self.private/'ca.pem').read_bytes())
+
+    def test_ca_certificate_without_its_key_pair_is_replaced(self):
+        self.run_ca()
+        (self.private/'ca.pem').unlink()
+        self.assertEqual(self.run_ca().stdout.strip(), 'renewed')
+        self.assertTrue(self.verified())
+
+    def test_rotated_store_password_rebuilds_the_stores(self):
+        self.run_ca()
+        (self.private/'store_password').write_text('rotated-password')
+        self.assertEqual(self.run_ca().stdout.strip(), 'renewed')
+        for store in ('gateway-client', 'identity-server', 'identity-trust'):
+            opened = subprocess.run([f'{OPENSSL}/openssl', 'pkcs12', '-in', str(self.private/f'{store}.p12'), '-noout',
+                                     '-passin', 'pass:rotated-password'], capture_output=True)
+            self.assertEqual(opened.returncode, 0, store)
+
+    def test_store_password_is_never_a_command_argument(self):
+        script = (ROOT/'scripts/deploy/internal_ca.sh').read_text()
+        self.assertNotRegex(script, r'-storepass "\$STORE_PASSWORD"|pass:\$STORE_PASSWORD')
+        self.assertIn('-storepass:env STORE_PASSWORD', script)
 
 
 class Cloudflare(unittest.TestCase):
-    def test_caddy_has_exact_ranges_and_client_ip_contract(self):
-        config = stack.load_config()
-        caddy = (ROOT/'deploy/Caddyfile.cloudflare').read_text()
-        self.assertIn('trusted_proxies static {$MAPS_CLOUDFLARE_RANGES}', caddy)
-        self.assertIn('client_ip_headers CF-Connecting-IP', caddy)
-        self.assertIn('header_up X-Forwarded-For {client_ip}', caddy)
-        self.assertIn('tls /run/maps/origin.crt /run/maps/origin.key', caddy)
-        env = stack.environment(None, config, {})
-        rendered = caddy.replace('{$MAPS_CLOUDFLARE_RANGES}', ' '.join(config['cloudflare_ipv4']))
-        for network in config['cloudflare_ipv4']:
-            self.assertIn(network, rendered)
-        damaged = rendered.replace(config['cloudflare_ipv4'][0], '')
-        self.assertNotIn(config['cloudflare_ipv4'][0], damaged)
+    CADDY = (ROOT/'deploy/Caddyfile.cloudflare').read_text()
 
-    def test_https_up_does_not_fetch_retired_caddy_ca(self):
-        with mock.patch.object(stack, 'maintain_secrets'), \
-                mock.patch.object(stack.pins, 'load', return_value=({'tools': 'pin'}, [])), \
-                mock.patch.object(stack.pins, 'reference', return_value='tools@digest'), \
-                mock.patch.object(stack.remote, 'run', return_value='recreated=1'), \
-                mock.patch.object(stack, 'fetch_caddy_root') as fetch_root:
-            outcome = stack.up(stack.load_config(), {}, {})
-        self.assertEqual(outcome, {'recreated': True})
-        fetch_root.assert_not_called()
+    def test_configured_ranges_match_their_pinned_hash(self):
+        config = stack.load_config()
+        self.assertEqual(len(cloudflare_ranges.pinned(config)), 15)
+        self.assertEqual(hashlib.sha256(''.join(f'{r}\n' for r in config['cloudflare_ipv4']).encode()).hexdigest(),
+                         config['cloudflare_ipv4_sha256'])
+
+    def test_edited_or_invalid_ranges_are_refused_by_every_consumer(self):
+        config = stack.load_config()
+        cases = {'cloudflare_ipv4_sha256_mismatch': [*config['cloudflare_ipv4'][:-1], '0.0.0.0/0'],
+                 'cloudflare_ipv4_invalid': [*config['cloudflare_ipv4'][:-1], '172.64.0.1/13']}
+        cases['cloudflare_ipv4_invalid '] = []
+        for message, ranges in cases.items():
+            with self.subTest(message):
+                broken = {**config, 'cloudflare_ipv4': ranges}
+                with self.assertRaisesRegex(ValueError, message.strip()):
+                    cloudflare_ranges.pinned(broken)
+                with self.assertRaisesRegex(ValueError, message.strip()):
+                    stack.environment(None, broken, {})
+        with mock.patch.object(host_setup, 'load_config', return_value={**config, 'cloudflare_ipv4_sha256': '0' * 64}), \
+                mock.patch.object(sys, 'argv', ['host_setup.py', '--check']), \
+                mock.patch.object(host_setup.remote, 'load_target') as target:
+            self.assertEqual(host_setup.main(), 1)
+            target.assert_not_called()
+
+    def test_host_firewall_admits_exactly_the_pinned_ranges_on_https_ports(self):
+        config = stack.load_config()
+        rules = host_setup.docker_user_rules(config, cloudflare_ranges.pinned(config))
+        admitted = [re.match(r'-A DOCKER-USER -s (\S+) -i enp0s6 -p tcp -m multiport --dports 80,443 -j RETURN$', r) for r in rules[2:-1]]
+        self.assertTrue(all(admitted))
+        self.assertEqual([m.group(1) for m in admitted], config['cloudflare_ipv4'])
+        self.assertEqual(rules[-1], '-A DOCKER-USER -i enp0s6 -j DROP')
+
+    def test_caddyfile_ingress_invariants(self):
+        caddy = self.CADDY
+        for directive in ('auto_https off', 'strict_sni_host on', 'trusted_proxies static {$MAPS_CLOUDFLARE_RANGES}',
+                          'client_ip_headers CF-Connecting-IP', 'trusted_proxies_strict',
+                          'tls /run/maps/origin.crt /run/maps/origin.key', 'header_up X-Forwarded-For {client_ip}',
+                          'redir https://{$MAPS_PUBLIC_HOST}{uri} permanent', 'header X-Content-Type-Options nosniff'):
+            self.assertIn(directive, caddy)
+        self.assertNotIn('acme', caddy.lower())
+        # API and map data are routed before the HTML fallback, and operator paths are closed before it too.
+        fallback = caddy.index(' handle {\n')
+        self.assertLess(caddy.index('handle @gateway'), fallback)
+        self.assertLess(caddy.index('handle @closed'), fallback)
+        closed = re.search(r'@closed \{\n\s+path (.+)\n', caddy).group(1).split()
+        for path in stack.CLOSED_PATHS:
+            self.assertTrue(any(path == p or (p.endswith('/*') and path.startswith(p[:-1])) for p in closed), path)
+        gateway = re.compile(re.search(r'path_regexp (\S+)', caddy).group(1))
+        for path, routed in (('/api/v1/x', True), ('/terrain/1/2/3', True), ('/assets/' + 'a' * 64 + '/x.pbf', True),
+                             ('/assets/index-abc.js', False), ('/public/x', False), ('/', False)):
+            self.assertEqual(bool(gateway.match(path)), routed, path)
+
+    def test_contract_fixture_runs_the_production_client_ip_directives(self):
+        fixture = caddy_contract.fixture_caddyfile('192.0.2.7/32')
+        options = re.search(r'^\{\n.*?^\}\n', self.CADDY, re.S | re.M).group(0)
+        self.assertTrue(fixture.startswith(options.replace('{$MAPS_CLOUDFLARE_RANGES}', '192.0.2.7/32')))
+        self.assertIn('reverse_proxy backend:8080 {\n   header_up X-Forwarded-For {client_ip}\n  }', fixture)
+        with self.assertRaisesRegex(ValueError, 'lacks'):
+            caddy_contract.fixture_caddyfile('x', self.CADDY.replace('reverse_proxy gateway:8080', 'reverse_proxy other:1'))
+        script = caddy_contract.script('caddy@sha256:' + 'a' * 64)
+        subprocess.run(['bash', '-n'], input=script.encode(), check=True)
+        self.assertIn('exit $rc', script)
+        # The cleanup trap keeps a failing status and turns an interrupt into a non-zero one.
+        trap = script[script.index('finish() {'):script.index("trap 'finish 143' TERM") + len("trap 'finish 143' TERM")]
+        trap = trap.replace('docker ', ': docker ').replace('rm -rf', ': rm -rf')
+        for body, code in (('true', 0), ('false', 1), ('kill -INT $$; sleep 1', 130), ('kill -TERM $$; sleep 1', 143)):
+            with self.subTest(body=body):
+                probe = f'n=x; work=/nonexistent; cleanup() {{ :; }}\n{trap}\n{body}\n'
+                self.assertEqual(subprocess.run(['bash', '-c', probe], capture_output=True).returncode, code)
+        for name in caddy_contract.CHECKS:
+            self.assertIn(f'check {name} ', script)
 
     def test_https_exposure_allows_only_cloudflare_ingress_bindings(self):
         bindings = ('0.0.0.0:80->80/tcp, [::]:80->80/tcp '
@@ -120,20 +315,159 @@ class Cloudflare(unittest.TestCase):
             closed, opened, _ = stack.exposure({'host': '192.0.2.1'}, config)
             self.assertTrue(closed)
             self.assertEqual(opened, [])
-            self.assertFalse(stack.exposure({'host': '192.0.2.1'}, {**config, 'access_mode': 'tunnel'})[0])
         with mock.patch('socket.create_connection', side_effect=OSError), \
                 mock.patch.object(stack.remote, 'run', return_value=bindings + ' 0.0.0.0:5432->5432/tcp'):
             self.assertFalse(stack.exposure({'host': '192.0.2.1'}, config)[0])
 
-    def test_range_hash_is_canonical(self):
-        ranges = ['203.0.113.0/24', '198.51.100.0/24']
-        digest = hashlib.sha256(cloudflare_ranges.document(ranges).encode()).hexdigest()
-        self.assertEqual(digest, cloudflare_ranges.hashlib.sha256(cloudflare_ranges.document(ranges).encode()).hexdigest())
-        self.assertEqual(cloudflare_ranges.pinned({'cloudflare_ipv4': ranges}), ranges)
 
-    def test_verify_refuses_raw_address(self):
-        with self.assertRaisesRegex(stack.CheckFailed, 'configured_https_hostname'):
-            stack.public_verify(stack.load_config(), {}, 'https://192.0.2.1')
+class OriginCertificate(unittest.TestCase):
+    """origin_certificate.check against locally generated certificates whose issuer imitates Cloudflare's Origin CA."""
+    ISSUER = '/O=CloudFlare, Inc./OU=CloudFlare Origin SSL Certificate Authority/L=San Francisco/ST=California/C=US'
+
+    def certificate(self, san, issuer=ISSUER, days=365):
+        with tempfile.TemporaryDirectory() as directory:
+            key, cert = Path(directory, 'k'), Path(directory, 'c')
+            subprocess.run([f'{OPENSSL}/openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', str(key),
+                            '-out', str(cert), '-subj', issuer, '-days', str(days), '-addext', f'subjectAltName={san}'],
+                           check=True, capture_output=True)
+            return cert.read_bytes(), key.read_bytes()
+
+    def setUp(self):
+        patcher = mock.patch.object(origin_certificate, 'openssl',
+                                    lambda *a, input=None: subprocess.run([f'{OPENSSL}/openssl', *a], input=input,
+                                                                          capture_output=True, check=True).stdout)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_accepts_the_exact_host(self):
+        origin_certificate.check(*self.certificate('DNS:maps.labouffe.in,DNS:*.maps.labouffe.in'), 'maps.labouffe.in')
+
+    def test_refusals(self):
+        good_cert, good_key = self.certificate('DNS:maps.labouffe.in')
+        cases = {
+            'does not name': self.certificate('DNS:maps.labouffe.in.attacker.example'),
+            'does not name ': self.certificate('DNS:xmaps.labouffe.in'),
+            'Cloudflare Origin CA': self.certificate('DNS:maps.labouffe.in', issuer='/O=Example/CN=cloudflare-ish'),
+            'within 30 days': self.certificate('DNS:maps.labouffe.in', days=10),
+            'does not match': (good_cert, self.certificate('DNS:maps.labouffe.in')[1]),
+        }
+        for message, (cert, key) in cases.items():
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message.strip()):
+                origin_certificate.check(cert, key, 'maps.labouffe.in')
+
+    def test_installed_files_are_written_under_a_private_umask(self):
+        cert, key = self.certificate('DNS:maps.labouffe.in')
+        with mock.patch.object(origin_certificate.remote, 'run') as run:
+            origin_certificate.install({}, cert, key, 'maps.labouffe.in')
+        script = run.call_args.args[1]
+        self.assertLess(script.index('umask 077'), script.index('origin.key.new'))
+
+    def test_subject_names_are_parsed_exactly(self):
+        text = 'issuer=x\nX509v3 Subject Alternative Name: \n    DNS:maps.labouffe.in.evil.example, DNS:a.example\n'
+        self.assertEqual(origin_certificate.subject_names(text), {'DNS:maps.labouffe.in.evil.example', 'DNS:a.example'})
+        served = ('issuer=O = "CloudFlare, Inc.", OU = CloudFlare Origin SSL Certificate Authority\n'
+                  'X509v3 Subject Alternative Name: \n    DNS:maps.labouffe.in\nlifetime=ok\ninstalled=served\n')
+        self.assertTrue(stack.origin_checks(served, 'maps.labouffe.in'))
+        for broken in (served.replace('installed=served', 'installed=stale'), served.replace('lifetime=ok', 'lifetime=short'),
+                       served.replace('DNS:maps.labouffe.in', 'DNS:maps.labouffe.in.evil.example'),
+                       served.replace('CloudFlare Origin', 'Example')):
+            self.assertFalse(stack.origin_checks(broken, 'maps.labouffe.in'))
+
+
+class FakeConnection:
+    """http.client connection stand-in: answers from ROUTES by (scheme, path)."""
+    ROUTES = {}
+
+    def __init__(self, host, port, context=None, timeout=None):
+        self.scheme = 'https' if port == 443 else 'http'
+
+    def request(self, method, path, body=None, headers=None):
+        self.path = path
+
+    def getresponse(self):
+        status, headers, body = self.ROUTES.get((self.scheme, self.path), (404, {'content-type': 'application/json'}, b'{}'))
+        message = Message()
+        for key, value in headers.items():
+            message[key] = value
+        response = mock.Mock(status=status, headers=message)
+        response.read.return_value = body
+        return response
+
+    def close(self):
+        pass
+
+
+class PublicVerify(unittest.TestCase):
+    HOST = 'maps.labouffe.in'
+    SESSION = json.dumps({'available': True, 'authenticated': False}).encode()
+
+    def routes(self, override=None):
+        routes = {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'DYNAMIC'}, self.SESSION),
+                  ('https', '/'): (200, {'content-type': 'text/html'}, b'<script src="/assets/app-1.js"></script>'),
+                  ('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b''),
+                  ('http', '/'): (301, {'location': f'https://{self.HOST}/'}, b'')}
+        routes.update(override or {})
+        return routes
+
+    def verify(self, routes, signed_in=True):
+        certificate = ('issuer=O = "CloudFlare, Inc.", OU = CloudFlare Origin SSL Certificate Authority\n'
+                       f'X509v3 Subject Alternative Name: \n    DNS:{self.HOST}\nlifetime=ok\ninstalled=served\n')
+        client = mock.MagicMock()
+        client.login.return_value = 'subject' if signed_in else ''
+        client.cookies = {'session': 'x'}
+        client.session.return_value = {'available': True, 'authenticated': False, 'csrf': 'c'}
+        with mock.patch.object(FakeConnection, 'ROUTES', routes), \
+                mock.patch.object(http.client, 'HTTPSConnection', FakeConnection), \
+                mock.patch.object(http.client, 'HTTPConnection', FakeConnection), \
+                mock.patch('local_identity_client.LocalIdentityClient', return_value=client), \
+                mock.patch.object(stack, 'exposure', return_value=(True, [], [])), \
+                mock.patch.object(stack.remote, 'run', return_value=certificate):
+            return stack.public_verify(stack.load_config(), {})[0]
+
+    def test_healthy_public_origin_passes_with_lowercase_headers(self):
+        results = self.verify(self.routes())
+        self.assertEqual([name for name, ok in results.items() if not ok], [])
+        self.assertEqual(set(results), {*stack.PUBLIC_CHECKS, 'origin_strict', 'origin_closed'})
+
+    def test_each_fault_names_its_check(self):
+        faults = {
+            'unknown_api_404': {('https', '/api/does-not-exist'): (200, {'content-type': 'application/json'}, b'{}')},
+            'private_not_cached': {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'HIT'}, self.SESSION)},
+            'http_redirect': {('http', '/'): (302, {'location': f'https://{self.HOST}/'}, b'')},
+            'closed:/healthz': {('https', '/healthz'): (200, {'content-type': 'text/plain'}, b'ok')},
+            'web_assets': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/html'}, b'')},
+        }
+        for name, override in faults.items():
+            with self.subTest(name):
+                results = self.verify(self.routes(override))
+                self.assertEqual([n for n, ok in results.items() if not ok], [name])
+
+    def test_unreachable_edge_and_origin_are_named_failures_not_a_crash(self):
+        # On 1 December a stopped gateway made verify die with a TLS-handshake traceback and no receipt.
+        with mock.patch.object(http.client, 'HTTPSConnection', side_effect=OSError('down')), \
+                mock.patch.object(stack.remote, 'run', side_effect=stack.remote.RemoteError('unreachable')), \
+                mock.patch('socket.create_connection', side_effect=OSError):
+            results, _ = stack.public_verify(stack.load_config(), {'host': '192.0.2.1'})
+        self.assertEqual(set(results), {*stack.PUBLIC_CHECKS, 'origin_strict', 'origin_closed'})
+        self.assertFalse(any(results.values()))
+
+    def test_refused_sign_in_fails_only_sign_in_checks(self):
+        results = self.verify(self.routes(), signed_in=False)
+        self.assertFalse(results['sign_in'])
+        self.assertEqual([n for n, ok in results.items() if not ok], ['sign_in'])
+
+
+class PublicIdentityClient(unittest.TestCase):
+    def test_public_origin_uses_its_host_and_system_trust(self):
+        sys.path.insert(0, str(ROOT/'scripts/dev'))
+        from local_identity_client import LocalIdentityClient
+        client = LocalIdentityClient(otp=None, origin='https://maps.labouffe.in')
+        self.assertEqual((client.host, client.port), ('maps.labouffe.in', 443))
+        for bad in ('http://maps.labouffe.in', 'https://maps.labouffe.in:8443', 'https://maps.labouffe.in/x', 'https://192.0.2.1'):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                LocalIdentityClient(otp=None, origin=bad)
+        with self.assertRaisesRegex(ValueError, 'system trust'):
+            LocalIdentityClient(cafile='/tmp/x.pem', otp=None, origin='https://maps.labouffe.in')
 
 
 if __name__ == '__main__':
