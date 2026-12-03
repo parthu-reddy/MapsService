@@ -116,6 +116,20 @@ class Rendering(unittest.TestCase):
         subprocess.run(['bash', '-n'], input=host_setup.STATE.encode(), check=True)
         subprocess.run(['bash', '-n'], input=host_setup.network_check_script(CONFIG).encode(), check=True)
 
+    def test_data_volume_move_stops_every_container_before_copying(self):
+        # live-restore keeps containers running through `systemctl stop docker`; copying then takes a running database.
+        # No host is contacted in this suite, so the guard is the order of the rendered steps.
+        script = host_setup.converge_script(CONFIG, CIDRS)
+        stop_containers = script.index('docker ps -q | xargs -r docker stop')
+        still_running = script.index('error=data_volume_containers_running')
+        stop_daemons = script.index('systemctl stop docker.socket docker containerd')
+        no_shims = script.index('error=data_volume_shims_running')
+        first_copy = script.index('cp -a $mnt/. $tmp/')
+        self.assertLess(stop_containers, still_running)
+        self.assertLess(still_running, stop_daemons)
+        self.assertLess(stop_daemons, no_shims)
+        self.assertLess(no_shims, first_copy)
+
     def test_server_version_matches_package_pin(self):
         self.assertIn(':' + CONFIG['docker_server_version'] + '-', CONFIG['packages']['docker-ce'])
         self.assertTrue(CONFIG['packages']['docker-compose-plugin'].startswith(CONFIG['compose_version'] + '-'))

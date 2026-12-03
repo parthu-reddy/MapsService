@@ -83,7 +83,10 @@
       Not yet run: `host_setup.py --reboot-check` (fstab mount at boot is unproven). First failure kept: deploy
       `20261203T102656Z-deploy.json` (database unhealthy: containers had kept running through the Docker stop under
       `live-restore`, so the copied volumes were not clean). Repaired by stopping all containers and re-copying
-      `volumes/` from the untouched originals before the deploy that passed.
+      `volumes/` from the untouched originals before the deploy that passed. The converge step now stops every container
+      and refuses to copy while any container or `containerd-shim` still runs (test
+      `test_data_volume_move_stops_every_container_before_copying`, seen red without the fix). Left on the boot disk
+      after the move: `/var/lib/docker.premove` (60 KB, read 3 Dec 2026); both databases healthy.
 - [x] Unit guards: 16/16 mutations killed (`tests/deploy/mutations/phase11.json`, receipt
       `evidence/deploy/oracle-staging/mutations/phase11/mutations.json`); `make deploy-test` (109) passes.
 - [ ] Write `mistakes_and_improvements.md` for each completed phase from observed events, and add reusable lessons to

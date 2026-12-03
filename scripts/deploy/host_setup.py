@@ -184,7 +184,14 @@ if ! findmnt -rn -S "$dev" -T "$mnt" >/dev/null 2>&1; then
   fi
   uuid="$(blkid -s UUID -o value "$dev")"
   tmp=/mnt/maps-data-new; install -d -m 0755 $tmp; mount "$dev" $tmp
+  # live-restore keeps containers running through a Docker stop, so stop them first: copying a running database's files
+  # gives an unclean copy (3 Dec 2026: the first deploy after the move found the database unhealthy).
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    docker ps -q | xargs -r docker stop -t 120 >/dev/null
+    [ -z "$(docker ps -q)" ] || {{ echo error=data_volume_containers_running >&2; exit 5; }}
+  fi
   systemctl stop docker.socket docker containerd 2>/dev/null || true
+  ! pgrep -x containerd-shim-runc-v2 >/dev/null || {{ echo error=data_volume_shims_running >&2; exit 5; }}
   [ -d $mnt ] && cp -a $mnt/. $tmp/
   for pair in /var/lib/docker:docker /var/lib/containerd:containerd; do src="${{pair%%:*}}"; name="${{pair##*:}}"
     install -d -m 0711 $tmp/$name; [ -d "$src" ] && cp -a "$src"/. $tmp/$name/; done
