@@ -65,6 +65,29 @@ class Gates(unittest.TestCase):
         run.assert_not_called()
         place.assert_not_called()
 
+    def test_deploy_reads_vault_before_any_compose_pull(self):
+        # Compose interpolates every service's variables, so a newly required secret (MAPS_MARTIN_DSN) must be written
+        # by the Vault refresh before `pull`. On 3 Dec 2026 the first Phase 9 deploy failed at `pull` this way.
+        order = []
+
+        class Stop(Exception):
+            pass
+
+        def compose(target, script, operation, stage, **kwargs):
+            order.append(stage)
+            if stage == 'pull':
+                raise Stop
+            return ''
+        with mock.patch.object(operate, 'gates', return_value=[]), \
+                mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+                mock.patch.object(stack.remote, 'run', return_value=''), \
+                mock.patch.object(stack, 'remote_compose', side_effect=compose), \
+                mock.patch.object(stack, 'configure', side_effect=lambda *a: order.append('configure') or {'paths_changed': 0}), \
+                mock.patch.object(stack, 'maintain_secrets', side_effect=lambda *a: order.append('secrets')):
+            with self.assertRaises(Stop):
+                stack.deploy(CONFIG, {}, IMAGES)
+        self.assertLess(order.index('secrets'), order.index('pull'))
+
     def test_utc_checks_name_each_container(self):
         results = operate.utc_checks('edge unset\ngateway UTC\nidentity Asia/Kolkata\nhost Etc/UTC\n')
         self.assertEqual(results, {'utc:edge': True, 'utc:gateway': True, 'utc:identity': False, 'utc:host': True})

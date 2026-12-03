@@ -764,10 +764,13 @@ def deploy(config, target, images, rollback=None):
     images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
     outcome = configure(config, target, images)
     stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
+    # Before any compose command: compose interpolates every service's variables, and a newly required secret (such as
+    # MAPS_MARTIN_DSN in Phase 9) exists only once Vault has been read. Idempotent; a rotated value changes the
+    # generation below. On 3 Dec 2026 the first Phase 9 deploy failed at `pull` for exactly this reason.
+    maintain_secrets(config, target)
     remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
     pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
     stages['pull'] = 'done' if pulled else 'reused'
-    maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
     pinned = image_checks(running_images(target), images)
     healthy = status_checks(services(target))
     if generation_current(target) and all(pinned.values()) and all(healthy.values()):
