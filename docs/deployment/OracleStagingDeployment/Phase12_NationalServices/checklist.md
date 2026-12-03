@@ -34,7 +34,23 @@
         (`20261203T143854Z-guard-artifacts.json`); release-discovery policy removed →
         `MapsGatewayConfigurationTest.nationalReleaseAdmitsOnlyTheSetsExactAnonymousPaths` fails ("bootstrap").
         The red baseline `20261203T124323Z` had `bootstrap` false while the gateway lacked the policy.
-- [ ] User observation: PIN 560016, a place search and a long route work in the browser.
-- [ ] National Nominatim (address/POI search): build host and budget decided (HumanResponsibility H12a — requested
-      3 Dec 2026 with measured numbers: import needs >34.4 GB before indexing).
+      - After the PR #7 merge (gateway `8fce0d0b`, pins `aed646f08`): deploy `20261203T160747Z` stopped at the secrets
+        fetch with a bare `remote_failed`. Vault and CA steps both exited 0 when rerun; the cause is unknown. The step
+        now reports its own name and exit code (`fdffc6766`). Redeploy `20261203T161541Z` and check
+        `20261203T161759Z` were green.
+- [x] Browser check on maps.labouffe.in (agent, 3 Dec 2026, in-app browser). PIN 560016 found and its boundary and
+      neighbours drawn in east Bengaluru. "Mysuru" search found the city and moved the map there. Two routing
+      failures that the 13/13 API check had missed were fixed and redeployed:
+      - A stop more than 50 m from a road (the Mysuru settlement point) answered 503 "temporarily unavailable"
+        (Valhalla 171). It is now 422 NO_NEARBY_ROAD with a "move it next to a road" message (`2303c7441`, deploy
+        `20261203T164730Z`).
+      - Every successful route was refused as "inconsistent": the coverage release id was not UUIDv4 (`a2c941b46`,
+        deploy `20261203T171634Z`).
+      - The check now runs the browser's own validator (`browser_accepts_route`) and an off-road stop (`limits`).
+        Each was seen red on the previous deploy. Check `20261203T171840Z`: 14/14 green.
+      - After the fix, Bengaluru (77.5946, 12.9716) → Mysuru (76.6528, 12.3110) drew via Ramanagara and Mandya in the
+        browser. Lesson: CP-095.
+- [ ] National Nominatim (address/POI search): build host decided 3 Dec 2026, the Oracle VM (H12a option 2,
+      `docs/development/INPUT-DECISIONS.md`); build, measurement and serving pending. VM at decision: 4 CPU, 20 GiB
+      RAM available, 80 GB free on `/opt/maps/data` (~72 GB above the 8 GiB reserve).
 - [ ] `mistakes_and_improvements.md` after the phase completes.
