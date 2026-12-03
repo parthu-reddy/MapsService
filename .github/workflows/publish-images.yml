@@ -460,3 +460,19 @@ jobs:
             git reset --hard HEAD~1
             sleep $((1 + RANDOM % 5))
           done
+
+  cleanup:
+    needs: pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 0  # pin history finds earlier builds whose tag was reused
+          persist-credentials: false
+      - name: Delete all old unpinned images from Maps OCIR
+        env:
+          OCIR_USERNAME: ${{ secrets.OCIR_USERNAME }}
+          OCIR_TOKEN: ${{ secrets.OCIR_TOKEN }}
+        run: python3 scripts/deploy/ocir_cleanup.py --apply
