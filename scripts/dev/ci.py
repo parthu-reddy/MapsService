@@ -11,7 +11,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 STAGES=('go-version','node-version','npm-version','repository-guard','foundation',
         'map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
         'go-race','http-contract','api-types','web-build','contracts-check',
-        'maintenance')
+        'maintenance','deploy')
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
  # that actually name a declared top-level test, never Output or subtest text.
@@ -29,6 +29,14 @@ def safe_go_failures(output):
   if test and test not in names:continue
   failures.add((package,test))
  return [{'package':package,'test':test} for package,test in sorted(failures)]
+def safe_unittest_outcomes(path):
+ # unittest_outcomes.py records outcomes keyed by test id (module.Class.method). Keep only ids that are plain dotted
+ # identifiers and known outcome words, so nothing but test-source symbols reaches the hosted log.
+ try:outcomes=json.loads(path.read_text())
+ except (OSError,ValueError):return {}
+ if not isinstance(outcomes,dict):return {}
+ known={'ok','skipped','failed','error','expected_failure','unexpected_success'}
+ return {test:outcome for test,outcome in sorted(outcomes.items()) if isinstance(test,str) and re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+',test) and outcome in known}
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
@@ -38,8 +46,8 @@ def public_summary(commands, errors, complete):
          'error_codes':sorted(set(errors))}
 def main():
  install_cancellation()
- run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'));commands=[];errors=[]
- sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','-m','unittest','discover','-s','tests/foundation','-v'],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','-m','unittest','discover','-s','tests/maintenance','-v']]
+ run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
+ sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','-m','unittest','discover','-s','tests/foundation','-v'],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','-m','unittest','discover','-s','tests/maintenance','-v'],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')]]
  generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
  public_errors=[]
  def publish(complete=False):
@@ -58,7 +66,11 @@ def main():
   except OSError:
    out,err,code='','CI executable unavailable',127
   (run/f'{i}.stdout').write_text(out);(run/f'{i}.stderr').write_text(err);commands.append({'argv':argv,'exit_code':code,'timed_out':timed_out,'timeout_seconds':budget,'elapsed_seconds':time.monotonic()-started})
-  if i==10 and code:
+  if STAGES[i]=='deploy':
+   outcomes=safe_unittest_outcomes(run/'deploy-outcomes.json')
+   if code:commands[-1]['failed_tests']=[{'package':'tests/deploy','test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
+   print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
+  if STAGES[i]=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)
   if code:
@@ -73,5 +85,5 @@ def main():
  if sha(generated)!=original:
   errors.append('Generated OpenAPI types drift from source');public_errors.append('GENERATED_SCHEMA_DRIFT')
  publish(complete=len(commands)==len(sequence))
- report={'passed':not errors,'commands':commands,'errors':errors,'scope':'Actual local execution of the CI commands. Hosted workflow not dispatched; no source admission, production or full P03 acceptance.','inputs_sha256':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'scripts/dev/repository_guard.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'apps/web/vite.config.ts',ROOT/'scripts/dev/owned_process.py',*list((ROOT/'tests/foundation').glob('*.py')),*list((ROOT/'tests/maintenance').glob('*.py')),*list((ROOT/'scripts/maintenance').glob('*.py')),*list((ROOT/'tests/map').glob('*.test.mjs')),ROOT/'scripts/testing/browser_scopes.mjs',ROOT/'scripts/testing/browser_inventory.py',ROOT/'scripts/regional/verify.py',ROOT/'scripts/dev/lifecycle.py',ROOT/'.github/workflows/foundation.yml',ROOT/'contracts/openapi/maps-v1.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/api-types/package-lock.json',ROOT/'scripts/dev/check_http_contract.mjs',ROOT/'scripts/dev/generate_api_types.mjs',*list((ROOT/'cmd').rglob('*.go')),*list((ROOT/'internal').rglob('*.go')),*list((ROOT/'internal').rglob('*.sql')),*list((ROOT/'internal').rglob('*.json')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]]},'artifacts_sha256':{p.name:sha(p) for p in run.iterdir() if p.is_file()}};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'evidence':str(run.relative_to(ROOT)),'passed':not errors,'errors':errors},indent=2));return bool(errors)
+ report={'passed':not errors,'commands':commands,'errors':errors,'scope':'Actual local execution of the CI commands. Hosted workflow not dispatched; no source admission, production or full P03 acceptance.','inputs_sha256':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'scripts/dev/repository_guard.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'apps/web/vite.config.ts',ROOT/'scripts/dev/owned_process.py',*list((ROOT/'tests/foundation').glob('*.py')),*list((ROOT/'tests/maintenance').glob('*.py')),*list((ROOT/'scripts/maintenance').glob('*.py')),*list((ROOT/'tests/deploy').glob('*.py')),*list((ROOT/'scripts/deploy').glob('*.py')),ROOT/'scripts/dev/unittest_outcomes.py',*list((ROOT/'tests/map').glob('*.test.mjs')),ROOT/'scripts/testing/browser_scopes.mjs',ROOT/'scripts/testing/browser_inventory.py',ROOT/'scripts/regional/verify.py',ROOT/'scripts/dev/lifecycle.py',ROOT/'.github/workflows/foundation.yml',ROOT/'contracts/openapi/maps-v1.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/api-types/package-lock.json',ROOT/'scripts/dev/check_http_contract.mjs',ROOT/'scripts/dev/generate_api_types.mjs',*list((ROOT/'cmd').rglob('*.go')),*list((ROOT/'internal').rglob('*.go')),*list((ROOT/'internal').rglob('*.sql')),*list((ROOT/'internal').rglob('*.json')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]]},'artifacts_sha256':{p.name:sha(p) for p in run.iterdir() if p.is_file()}};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'evidence':str(run.relative_to(ROOT)),'passed':not errors,'errors':errors},indent=2));return bool(errors)
 if __name__=='__main__':raise SystemExit(main())

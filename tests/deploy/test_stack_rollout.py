@@ -90,8 +90,9 @@ class UpScript(unittest.TestCase):
     def test_overlapping_rollouts_are_refused(self):
         import shutil
         import tempfile
-        if not shutil.which('flock'):
-            self.skipTest('flock is util-linux; the VM and CI have it')
+        if sys.platform != 'linux':
+            self.skipTest('flock is util-linux: this runs on Linux (the VM and the foundation-checks runner), not macOS')
+        self.assertTrue(shutil.which('flock'), 'util-linux flock is missing on this Linux host')
         script = stack.up_script(TOOLS_IMAGE)
         head = script[:script.index('C="')]
         with tempfile.TemporaryDirectory() as runtime:
@@ -109,8 +110,9 @@ class UpScript(unittest.TestCase):
         # compose and not deadlock; with the lock free (at boot) it runs compose.
         import shutil
         import tempfile
-        if not shutil.which('flock'):
-            self.skipTest('flock is util-linux; the VM and CI have it')
+        if sys.platform != 'linux':
+            self.skipTest('flock is util-linux: this runs on Linux (the VM and the foundation-checks runner), not macOS')
+        self.assertTrue(shutil.which('flock'), 'util-linux flock is missing on this Linux host')
         start = next(line for line in stack.BOOT_UNIT.splitlines() if line.startswith('ExecStart='))[len('ExecStart='):]
         script = stack.up_script(TOOLS_IMAGE)
         with tempfile.TemporaryDirectory() as runtime:

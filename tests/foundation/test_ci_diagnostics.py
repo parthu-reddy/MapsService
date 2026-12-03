@@ -19,6 +19,22 @@ class HostedDiagnosticsTest(unittest.TestCase):
                                  {'package':'mapsservice.local/maps/internal/identity','test':'TestJavaProducerContract'}])
         self.assertNotIn(private,json.dumps(actual))
 
+    def test_unittest_outcomes_keep_only_test_ids_and_known_outcomes(self):
+        import tempfile
+        private='PRIVATE value; with spaces'
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'outcomes.json'
+            path.write_text(json.dumps({'test_stack_rollout.UpScript.test_overlapping_rollouts_are_refused':'ok',
+                                        'test_stack_rollout.UpScript.test_lock':'skipped','test_a.B.test_c':'failed',
+                                        private:'failed','test_a.B.test_d':private,'test_a.B.test_e':42,'plain':'ok'}))
+            actual=ci.safe_unittest_outcomes(path)
+            self.assertEqual(actual,{'test_a.B.test_c':'failed','test_stack_rollout.UpScript.test_lock':'skipped',
+                                     'test_stack_rollout.UpScript.test_overlapping_rollouts_are_refused':'ok'})
+            self.assertNotIn('PRIVATE',json.dumps(actual))
+            for text in ('[]','not json'):
+                path.write_text(text);self.assertEqual(ci.safe_unittest_outcomes(path),{})
+            self.assertEqual(ci.safe_unittest_outcomes(Path(folder)/'missing.json'),{})
+
     def test_public_summary_never_serializes_private_command_or_raw_logs(self):
         private='PRIVATE-driver-argument'
         row={'argv':[private],'stdout':private,'stderr':private,'exit_code':1,'timed_out':False,'timeout_seconds':120,'elapsed_seconds':.1}
