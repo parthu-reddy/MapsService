@@ -27,6 +27,8 @@ DOCKER_LIST = '/etc/apt/sources.list.d/docker.list'
 KEYRING = '/etc/apt/keyrings/docker.asc'
 RULES_V4 = '/etc/iptables/rules.v4'
 SWAPFILE = '/swapfile'
+CONTAINERD_CONFIG = '/etc/containerd/config.toml'
+DATA_UNITS = '/etc/systemd/system/{}.service.d/90-maps-data.conf'
 SWAP_SYSCTL = '/etc/sysctl.d/90-maps-swap.conf'
 JOURNALD = '/etc/systemd/journald.conf.d/90-maps.conf'
 # Oracle's image rules (kept byte-for-byte except the trailing FORWARD REJECT, which breaks Docker after a reload).
@@ -101,6 +103,14 @@ def docker_list(config):
     return f"deb [arch={apt['architecture']} signed-by={KEYRING}] {apt['repository']} {apt['suite']} stable\n"
 
 
+def containerd_config(config):
+    return f"disabled_plugins = [\"cri\"]\nroot = \"{config['data_volume']['containerd_root']}\"\n"
+
+
+def data_units_conf(config):
+    return f"[Unit]\nRequiresMountsFor={config['data_volume']['mount']}\n"
+
+
 def journald_conf(config):
     return f"[Journal]\nSystemMaxUse={config['journald_system_max_use']}\n"
 
@@ -118,6 +128,7 @@ def converge_script(config, allowed_cidrs):
     pins = ' '.join(f'{name}={version}' for name, version in config['packages'].items())
     names = ' '.join(config['packages'])
     root = config['layout_root']
+    dv = config['data_volume']
     return f'''set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 put() {{ # put <path> <mode> <base64>: write only when the bytes differ
@@ -161,6 +172,44 @@ if ! command -v keytool >/dev/null 2>&1; then
   apt-get update -qq; apt-get install -y -qq default-jre-headless >/dev/null
   echo changed=java_runtime
 fi
+# 4b. data volume (H7): format only a device that is provably empty, mount it by UUID, move Docker and containerd onto it.
+mnt={dv['mount']}
+dev="$(readlink -f /dev/disk/by-id/wwn-{dv['wwn']})"
+[ -b "$dev" ] || {{ echo error=data_volume_device_absent >&2; exit 5; }}
+if ! findmnt -rn -S "$dev" -T "$mnt" >/dev/null 2>&1; then
+  if [ -z "$(blkid -s TYPE -o value "$dev" 2>/dev/null)" ]; then
+    [ -z "$(wipefs -n "$dev")" ] && [ "$(lsblk -n "$dev" | wc -l)" = 1 ] && ! findmnt -rn -S "$dev" >/dev/null || {{ echo error=data_volume_not_empty >&2; exit 5; }}
+    mkfs.{dv['fstype']} -q -L {dv['label']} -m 0 "$dev"; echo changed=data_volume_format
+  elif [ "$(blkid -s LABEL -o value "$dev")" != {dv['label']} ]; then echo error=data_volume_foreign_filesystem >&2; exit 5
+  fi
+  uuid="$(blkid -s UUID -o value "$dev")"
+  tmp=/mnt/maps-data-new; install -d -m 0755 $tmp; mount "$dev" $tmp
+  # live-restore keeps containers running through a Docker stop, so stop them first: copying a running database's files
+  # gives an unclean copy (3 Dec 2026: the first deploy after the move found the database unhealthy).
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    docker ps -q | xargs -r docker stop -t 120 >/dev/null
+    [ -z "$(docker ps -q)" ] || {{ echo error=data_volume_containers_running >&2; exit 5; }}
+  fi
+  systemctl stop docker.socket docker containerd 2>/dev/null || true
+  ! pgrep -x containerd-shim-runc-v2 >/dev/null || {{ echo error=data_volume_shims_running >&2; exit 5; }}
+  [ -d $mnt ] && cp -a $mnt/. $tmp/
+  for pair in /var/lib/docker:docker /var/lib/containerd:containerd; do src="${{pair%%:*}}"; name="${{pair##*:}}"
+    install -d -m 0711 $tmp/$name; [ -d "$src" ] && cp -a "$src"/. $tmp/$name/; done
+  umount $tmp
+  [ -d $mnt ] && [ ! -e $mnt.premount ] && mv $mnt $mnt.premount
+  install -d -m 0755 $mnt
+  grep -q "^UUID=$uuid " /etc/fstab || echo "UUID=$uuid $mnt {dv['fstype']} defaults,noatime,nofail,_netdev 0 2" >> /etc/fstab
+  systemctl daemon-reload; mount "$mnt"
+  findmnt -rn -S "UUID=$uuid" -T "$mnt" >/dev/null || {{ echo error=data_volume_mount >&2; exit 5; }}
+  for pair in /var/lib/docker /var/lib/containerd; do [ -d "$pair" ] && [ ! -e "$pair.premove" ] && mv "$pair" "$pair.premove"; done
+  echo changed=data_volume_mount
+  moved=1
+fi
+for u in docker containerd; do put {DATA_UNITS.format('$u')} 0644 {b64(data_units_conf(config))} && echo changed=data_unit_$u; done
+if put {CONTAINERD_CONFIG} 0644 {b64(containerd_config(config))} || [ "${{moved:-0}}" = 1 ]; then
+  systemctl daemon-reload; systemctl restart containerd; echo changed=containerd_root
+fi
+if [ "${{moved:-0}}" = 1 ]; then put /etc/docker/daemon.json 0644 {b64(daemon_json(config))} || true; systemctl restart docker; echo changed=docker_data_root; fi
 # 5. daemon configuration
 if put /etc/docker/daemon.json 0644 {b64(daemon_json(config))}; then systemctl restart docker; echo changed=daemon_json; fi
 systemctl is-enabled --quiet docker || {{ systemctl enable --now docker >/dev/null 2>&1; echo changed=docker_enabled; }}
@@ -194,6 +243,11 @@ kv keytool "$(command -v keytool >/dev/null 2>&1 && echo present || echo missing
 b package_versions "$(dpkg-query -W -f='${Package}=${Version}\n' docker-ce docker-ce-cli containerd.io docker-compose-plugin 2>/dev/null)"
 b held "$(apt-mark showhold)"
 kv daemon_json "$(base64 -w0 /etc/docker/daemon.json 2>/dev/null)"
+kv data_mount "$(findmnt -rn -T /opt/maps/data -o SOURCE,FSTYPE,TARGET 2>/dev/null | tr ' ' ,)"
+kv data_wwn "$(lsblk -dn -o WWN "$(findmnt -rn -T /opt/maps/data -o SOURCE 2>/dev/null)" 2>/dev/null)"
+kv data_fstab "$(awk -v u="$(blkid -s UUID -o value "$(findmnt -rn -T /opt/maps/data -o SOURCE 2>/dev/null)" 2>/dev/null)" '$1=="UUID="u && $2=="/opt/maps/data" && $4 ~ /_netdev/' /etc/fstab | wc -l)"
+kv docker_root "$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)"
+kv containerd_root "$(containerd config dump 2>/dev/null | sed -n 's/^root = ['"'"'"]\(.*\)['"'"'"]$/\1/p')"
 kv swap_kib "$(awk '/SwapTotal/{print $2}' /proc/meminfo)"
 kv swapfile_mode "$(stat -c %a /swapfile 2>/dev/null || echo none)"
 kv swap_fstab "$(grep -cE '^/swapfile\s' /etc/fstab)"
@@ -259,6 +313,11 @@ def checks(config, allowed_cidrs, facts, network):
         'packages_pinned': packages == config['packages'],
         'packages_held': set(config['packages']) <= held,
         'daemon_json': daemon == config['daemon'],
+        'data_volume': facts.get('data_mount') == f"{facts.get('data_mount', '').split(',')[0]},{config['data_volume']['fstype']},{config['data_volume']['mount']}"
+                       and facts.get('data_mount', '').startswith('/dev/') and facts.get('data_wwn') == config['data_volume']['wwn']
+                       and facts.get('data_fstab') == '1',
+        'data_roots': facts.get('docker_root') == config['daemon']['data-root']
+                      and facts.get('containerd_root') == config['data_volume']['containerd_root'],
         'swap': abs(int(facts.get('swap_kib') or 0) - config['swap_mib'] * 1024) <= 1024
                 and facts.get('swapfile_mode') == '600' and facts.get('swap_fstab') == '1',
         'swappiness': facts.get('swappiness') == str(config['swappiness']),

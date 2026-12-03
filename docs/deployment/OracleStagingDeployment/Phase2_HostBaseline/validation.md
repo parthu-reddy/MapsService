@@ -17,6 +17,8 @@ Exit 0 only if every assertion holds on the live host (read-only). Each assertio
 | `packages_pinned` | the installed versions of the four Docker packages equal the config pins exactly |
 | `packages_held` | `apt-mark showhold` includes all four Docker packages |
 | `daemon_json` | parsed `/etc/docker/daemon.json` equals the config's `daemon` object |
+| `data_volume` | `/opt/maps/data` is mounted from the device whose WWN equals the config, fstype matches, one UUID fstab line with `_netdev` |
+| `data_roots` | `docker info` DockerRootDir equals `daemon.data-root`; containerd `root` equals `data_volume.containerd_root` |
 | `swap` | SwapTotal equals the configured size within 1 MiB; `/swapfile` mode 0600; exactly one fstab line |
 | `swappiness` | `/proc/sys/vm/swappiness` equals the config |
 | `forward_reject_absent` | `iptables -S FORWARD` has no REJECT without an interface match |

@@ -24,7 +24,16 @@
       "max-file": "5"
     },
     "live-restore": true,
-    "userland-proxy": false
+    "userland-proxy": false,
+    "data-root": "/opt/maps/data/docker"
+  },
+  "data_volume": {
+    "wwn": "0x60eb6d9362094c1a8af7c90f208bc1fe",
+    "label": "maps-data",
+    "fstype": "ext4",
+    "mount": "/opt/maps/data",
+    "containerd_root": "/opt/maps/data/containerd",
+    "reason": "H7 block volume, attached 3 Dec 2026 (100 GB, iSCSI, so _netdev): holds the national basemap archive plus Docker's data-root and containerd's root, which together outgrow the 47 GB boot disk"
   },
   "swap_mib": 4096,
   "swappiness": 10,
