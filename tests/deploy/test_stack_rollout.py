@@ -104,6 +104,28 @@ class UpScript(unittest.TestCase):
         self.assertEqual(second.returncode, 3)
         self.assertIn('rollout_in_progress', second.stderr)
 
+    def test_the_boot_start_does_not_wait_for_a_rollout_holding_the_lock(self):
+        # A deploy activates the boot unit while it holds the lock: the unit's start must return 0 at once, not run
+        # compose and not deadlock; with the lock free (at boot) it runs compose.
+        import shutil
+        import tempfile
+        if not shutil.which('flock'):
+            self.skipTest('flock is util-linux; the VM and CI have it')
+        start = next(line for line in stack.BOOT_UNIT.splitlines() if line.startswith('ExecStart='))[len('ExecStart='):]
+        script = stack.up_script(TOOLS_IMAGE)
+        with tempfile.TemporaryDirectory() as runtime:
+            lock = script[:script.index('C="')].replace(stack.SERVER_RUNTIME, runtime)
+            command = start.replace(stack.SERVER_RUNTIME, runtime).replace('/usr/bin/flock', shutil.which('flock'))
+            command = command[:command.index("/usr/bin/sh -c")] + "sh -c 'echo ran'"
+            holder = subprocess.Popen(['bash', '-c', lock + 'echo locked; sleep 5'], stdout=subprocess.PIPE)
+            self.assertEqual(holder.stdout.readline().strip(), b'locked')
+            held = subprocess.run(['bash', '-c', command], capture_output=True, text=True, timeout=3)
+            holder.kill()
+            holder.wait()
+            free = subprocess.run(['bash', '-c', command], capture_output=True, text=True, timeout=3)
+        self.assertEqual((held.returncode, held.stdout), (0, ''))
+        self.assertEqual((free.returncode, free.stdout.strip()), (0, 'ran'))
+
     def test_bootstrap_password_is_reconciled_before_it_is_used(self):
         script = stack.up_script(TOOLS_IMAGE)
         database = script.index('up --detach --pull never --wait --wait-timeout 240 $R database')
@@ -176,6 +198,56 @@ class Access(unittest.TestCase):
             closed, opened, public = stack.exposure(target, {})
         self.assertFalse(closed)
         self.assertEqual(public, ['0.0.0.0:5432->5432/tcp'])
+
+
+class BootOrder(unittest.TestCase):
+    """reboot-check 20261203T050311Z: the daemon restarted every container at once, ignoring depends_on."""
+
+    def unit(self):
+        return dict(line.split('=', 1) for line in stack.BOOT_UNIT.splitlines() if '=' in line)
+
+    def test_the_unit_stops_with_compose_and_starts_in_dependency_order(self):
+        unit = self.unit()
+        self.assertIn(f"{stack.COMPOSE} stop", unit['ExecStop'])
+        self.assertIn(f"{stack.COMPOSE} up --detach --no-recreate --pull never --wait", unit['ExecStart'])
+        self.assertIn(f'flock -n -E 0 {stack.SERVER_RUNTIME}/.up.lock', unit['ExecStart'])
+        self.assertIn('exec 9>__RUNTIME__/.up.lock', stack.UP_SCRIPT)  # the same lock the up script holds
+        self.assertEqual((unit['Type'], unit['RemainAfterExit']), ('oneshot', 'yes'))  # active, so shutdown runs ExecStop
+        self.assertIn('docker.service', unit['After'])
+        self.assertNotIn('Requires', unit)  # live-restore: a daemon restart must not stop the stack
+        self.assertEqual(unit['WantedBy'], 'multi-user.target')
+        self.assertNotIn('%', stack.BOOT_UNIT)  # systemd specifiers
+
+    def test_up_installs_enables_and_activates_the_unit_after_the_rollout(self):
+        import base64
+        import re
+        script = stack.up_script(TOOLS_IMAGE)
+        encoded = re.search(r'echo ([A-Za-z0-9+/=]+) \| base64 -d \| cmp', script).group(1)
+        self.assertEqual(base64.b64decode(encoded).decode(), stack.BOOT_UNIT)
+        written = script.index('> __RUNTIME__/applied-generation'.replace('__RUNTIME__', stack.SERVER_RUNTIME))
+        for step in ('systemctl daemon-reload', f'systemctl enable --quiet {stack.BOOT_NAME}',
+                     f'systemctl start {stack.BOOT_NAME}'):
+            self.assertLess(written, script.index(step), step)
+        self.assertEqual(subprocess.run(['bash', '-n'], input=script, text=True).returncode, 0)
+
+    def test_boot_checks(self):
+        self.assertEqual(stack.boot_checks('enabled\nactive\n'), {'boot_unit': True})
+        for text in ('disabled\ninactive\n', 'enabled\ninactive\n', '', 'not-found\n'):
+            self.assertEqual(stack.boot_checks(text), {'boot_unit': False}, text)
+
+    def test_reboot_check_refuses_without_an_active_unit(self):
+        def run(target, script, operation, stage, **_):
+            if stage != 'boot_unit':
+                raise AssertionError(f'{stage} was sent without an active boot unit')
+            return 'enabled\ninactive\n'
+        with mock.patch.object(stack.remote, 'run', side_effect=run):
+            with self.assertRaises(stack.CheckFailed):
+                stack.reboot_check({}, {})
+
+    def test_deploy_checks_the_unit(self):
+        source = (ROOT/'scripts/deploy/stack.py').read_text()
+        body = source[source.index('def run_deploy('):source.index('def reconcile(')]
+        self.assertIn('boot_checks(remote.run(target, BOOT_CHECK', body)
 
 
 if __name__ == '__main__':

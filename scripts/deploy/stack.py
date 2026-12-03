@@ -15,6 +15,7 @@ Images are built only by .github/workflows/publish-images.yml. The web build and
 scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
 """
 import argparse
+import base64
 import datetime
 import hashlib
 import json
@@ -397,8 +398,47 @@ unset identity_password
 rest=$($C config --services | grep -vxE '__STARTED__')
 $C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $rest 2>>__RUNTIME__/up-compose.log
 printf '%s\n' "$generation" > __RUNTIME__/applied-generation
+# Boot order (see BOOT_UNIT). Installed and activated while this run holds the lock, so the unit's own start finds the
+# lock taken and returns at once; it only marks the unit active so that shutdown runs its ordered stop.
+unit=/etc/systemd/system/__BOOT_NAME__
+if ! echo __BOOT_UNIT_B64__ | base64 -d | cmp -s - "$unit"; then
+  echo __BOOT_UNIT_B64__ | base64 -d > "$unit.tmp" && chmod 0644 "$unit.tmp" && mv "$unit.tmp" "$unit"
+  systemctl daemon-reload
+fi
+systemctl enable --quiet __BOOT_NAME__
+systemctl is-active --quiet __BOOT_NAME__ || systemctl start __BOOT_NAME__
 echo "recreated=${R:+1}"
 """
+BOOT_NAME = 'maps-stack.service'
+# After a reboot the Docker daemon restarts every `unless-stopped` container at once and ignores compose depends_on:
+# on 3 Dec 2026 (reboot-check 20261203T050311Z) maps-public refused to start 5 times before Martin answered and edge
+# restarted twice. This unit stops the stack with compose on shutdown, which marks each container stopped so the daemon
+# leaves it down at boot, and then starts it with compose, which waits for every depends_on condition. Restart policies
+# still recover a crash at runtime. Wants (not Requires) docker: with live-restore, a daemon restart must not stop the
+# stack. The start takes the rollout lock without waiting (-E 0): a deploy holding it is already bringing the stack up.
+BOOT_UNIT = f"""[Unit]
+Description=Maps stack (compose project {PROJECT}) in dependency order
+Wants=docker.service network-online.target
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/flock -n -E 0 {SERVER_RUNTIME}/.up.lock /usr/bin/sh -c '{COMPOSE} up --detach --no-recreate --pull never --wait --wait-timeout 600'
+ExecStop=/usr/bin/sh -c '{COMPOSE} stop --timeout 30'
+TimeoutStartSec=900
+TimeoutStopSec=600
+
+[Install]
+WantedBy=multi-user.target
+"""
+BOOT_CHECK = f'systemctl is-enabled {BOOT_NAME}; systemctl is-active {BOOT_NAME}; true'
+
+
+def boot_checks(text):
+    """The boot unit is enabled and active (active means its ordered stop runs at shutdown)."""
+    lines = text.split()
+    return {'boot_unit': lines[:2] == ['enabled', 'active']}
 # Started, in order, before the final `up`; the final `up` starts exactly the rest.
 STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cache', 'martin')
 
@@ -407,7 +447,8 @@ def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
-            .replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST)))
+            .replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
+            .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME))
 
 
 def diagnostics(target, label):
@@ -809,6 +850,7 @@ def run_deploy(config, target, images, rollback, stages, started):
     checks.update(image_checks(running_images(target), images))
     stages['images'] = 'checked'
     checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
+    checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))
     stages['utc'] = 'checked'
     results, detail = public_verify(config, target)
     checks.update(results)
@@ -878,6 +920,9 @@ def restore_check(target, name, local=False):
 
 def reboot_check(config, target):
     """Reboot, wait for SSH, then host_setup --check, status and verify must pass."""
+    # Without the boot unit the daemon restarts containers unordered (20261203T050311Z); refuse before rebooting.
+    if not boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True))['boot_unit']:
+        raise CheckFailed('boot_unit_inactive: run stack.py up (it installs and activates the unit) before reboot-check')
     try:
         remote.run(target, 'systemd-run --on-active=2 /bin/systemctl reboot', 'stack_reboot', 'reboot', root=True)
     except remote.RemoteError:
@@ -902,6 +947,7 @@ def reboot_check(config, target):
         time.sleep(15)
     results, _ = public_verify(config, target)
     results.update(map_verify(config, services(target)))
+    results.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True)))
     checks = {'host_setup_check': host.returncode == 0, **status, **results}
     return checks
 

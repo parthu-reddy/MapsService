@@ -5138,6 +5138,9 @@ Prevention rules:
   the same host before any live operation.
 - A service with dependants that a recreate can break starts in its own `up` step before the rest
   (`STARTED_FIRST`), so the final `up` never recreates it.
+- Restart policies ignore `depends_on` at boot. A host that reboots stops its compose stack with compose at shutdown
+  and starts it with compose `up --wait` from a boot unit (not `Requires=docker` when `live-restore` is on), and a
+  reboot drill checks restart counts.
 - Compose `up` stderr goes to a runtime log that failure diagnostics tail, and psql output stays out of it because it
   can echo role passwords. An unexplained failure is recorded as unknown together with the probes that did not
   reproduce it.
