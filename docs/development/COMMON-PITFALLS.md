@@ -120,6 +120,7 @@ from prevention that still depends on following the instructions.
 | [CP-088](#cp-088-a-bind-mounted-file-changes-without-recreating-its-container-fakes-shaped-like-guesses-hide-real-formats) | Host deployment | Hash content and inode of every bind-mount source; CA outlives leaves; fakes copy real formats; `find -size -N` for bounds. |
 | [CP-089](#cp-089-order-deploy-stages-by-what-each-one-reads-and-stage-dependencies-the-health-chain-cannot-hold) | Host deployment | Order stages by what they read (secrets before pull); `service_healthy` on startup readers; start fragile dependencies first; keep compose stderr. |
 | [CP-090](#cp-090-parse-a-cli-listing-from-the-hosts-real-output-check-a-published-images-first-run-path) | Host deployment | Parse CLI output from a real host line and refuse unknown shapes; drills report named failures; init a fresh volume with the published image. |
+| [CP-093](#cp-093-find-what-a-bounded-fixture-service-assumes-before-planning-real-data-for-it) | Real data on a service built for fixtures | Read the service's limits, the deploy path (managed trees, image build) and the existing build receipts before planning a build. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5175,3 +5176,69 @@ green; a fresh-volume probe of the pinned image with the init script at 0644 sou
 `restore-check --local` `20261203T045046Z` passed with 127 tables equal.
 
 Linked: CP-088.
+
+## CP-091: Compare the pins you hold with the pins the host runs before calling it drift
+
+Observed 3 December 2026 (Oracle Phase 11 close-out). A session whose local `main` was 14 commits behind
+`origin/main` ran `stack.py images --check` and `reconcile`: 10 of 13 services failed as image drift. The VM was
+fine. Another session had merged PRs #32 to #37 and rolled out `deploy/pins` hash `69dd80ab…`, while the local checkout
+still held `bdf29054…`; after `git fetch` and a fast-forward the same commands passed 13/13. The same session was
+about to repeat the Phase 11 prune, reboot and rollback work that the merged checklist already recorded. The receipts
+carry `pins_sha256`, and a receipt newer than the checkout's last pin commit with a different hash is the tell.
+
+Prevention rules:
+
+- Before any live operation or drift diagnosis, `git fetch`, compare `deploy/pins` with `origin/main`, and compare the
+  `pins_sha256` of the newest receipts in `evidence/deploy/oracle-staging/` with the local one. A mismatch means
+  stale checkout or a concurrent rollout, not drift. Read the merged checklist before starting work it may describe.
+- A live drill that edits a pin file (`deploy --rollback`) restores it from git afterwards and ends with
+  `deploy --expect-noop`.
+- `compose.env` content is in the recreate generation, so any pin change recreates every container that reads it (12
+  of 13 here, database included). Plan a one-image rollback as a stack restart.
+
+Verification: after the fast-forward `images --check` 13/13 and `reconcile` `undeclared: []`; rollback drill
+`20261203T073013Z-deploy`, roll-forward `20261203T073449Z-deploy`, `--expect-noop` `20261203T073706Z-deploy`.
+
+Linked: CP-089, CP-086.
+
+## CP-092: Prove a pre-identity refusal with the edge's own event count, not the status code
+
+**Lazy gzip inflation, 3 December 2026** ([record](../../execution/maps-priority/compressed-bodies/DECISIONS.md)): the gateway returned the
+right 413 for an over-limit gzip body, so the Java unit test passed, yet the owned stack showed four edge identity events first.
+
+- The decompression ran in `getBody()` while the chain was already forwarding, so the edge opened the request and resolved identity.
+- Only the stack harness, which counts edge events and table digests, saw it; the status code and the unit assertions looked correct.
+
+Prevention rules:
+
+- For a limit that must refuse before identity, assert the downstream was never invoked (a chain counter in the unit test) and the edge
+  event delta is zero on the stack.
+- Inflate or buffer before `chain.filter`, never inside the body supplier.
+- Exclude the edge's background `reconcile` events from event deltas, and wait for `stack up` to finish before starting a harness.
+
+Linked: CP-058 (attribute a refusal to the hop that sent it), CP-059.
+
+## CP-093: Find what a bounded fixture service assumes before planning real data for it
+
+Observed 3 Dec 2026 (Phase 9, OSM India basemap, H6). The task read "build the national basemap on the VM and deploy it". The
+facts that decided the work were only in the source and the earlier receipts:
+
+- The national build already existed (3.35 GB MBTiles, SHA-256 `a9c3c21c…`, `build.json`, QA receipt) and its hash matched; a
+  second build would have repeated 28 Oct work. `LOCAL-INDIA-BUILD.md` and the ledger's `national_*` keys found it.
+- `internal/publicmaps` and `internal/mapassets` were written for a bounded synthetic snapshot: they refuse anything not
+  `synthetic: true`, read the whole archive into memory (8 MiB cap), hold at most 256 verified tiles in memory, hard-code the
+  fixture attribution ("no actual India coverage") and pin the style at nine layers. Real data meant changing Go images.
+- Images reach the VM only through the GitHub workflow and OCIR digests, so a Go change cannot deploy without a commit and push.
+- `stack.place` builds the managed trees in memory and the rollout generation hashes every file in them, so a 3.3 GB archive
+  must live outside them.
+
+Prevention rules:
+
+- Before planning real data for a fixture-shaped service, list its gates and limits by reading the loader, and check the earlier
+  build receipts for a reusable artifact; size the transfer path (memory, hashing) before choosing where the file goes.
+- Check how a code change reaches the host (image build, pins) before promising a deployment; if it needs a commit or push the
+  session may not make, finish and test everything else, change nothing live, and say what is blocked.
+- A guard that admits real data names the exact source hash in Go, Python and the user's decision record, with a unit test
+  per refused combination and a mutation per condition (`tests/deploy/mutations/phase9.json`).
+
+Linked: CP-045 (boot a profile as it will really run), CP-088 (recreate generation covers map-data trees).

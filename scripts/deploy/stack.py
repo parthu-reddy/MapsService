@@ -18,6 +18,7 @@ import argparse
 import base64
 import datetime
 import hashlib
+import gzip
 import json
 import re
 import secrets
@@ -69,6 +70,9 @@ STATE = PRIVATE/'state.json'
 SERVER_ROOT = '/opt/maps'
 SERVER_RUNTIME = f'{SERVER_ROOT}/runtime'
 SERVER_REPO = f'{SERVER_ROOT}/repo'
+# The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory and the rollout
+# generation hashes their content); national_basemap.py push puts it here and Martin mounts it read-only.
+SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
                 'auction_secret', 'client_key_secret')
@@ -103,7 +107,7 @@ def environment(state, config, images):
     Vault password, so vault_secrets.sh writes it into the VM-only secrets.env."""
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
     values = dict(
-        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME,
+        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=SERVER_BASEMAP,
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
@@ -175,7 +179,7 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/compose.production.json': ((ROOT/'deploy/compose.production.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.local-identity.json': ((ROOT/'deploy/compose.local-identity.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.cloudflare.json': ((ROOT/'deploy/compose.cloudflare.json').read_bytes(), 0, 0o644),
-        f'{SERVER_REPO}/deploy/publicmaps/martin.yaml': ((ROOT/'deploy/publicmaps/martin.yaml').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/publicmaps/martin.national.yaml': ((ROOT/'deploy/publicmaps/martin.national.yaml').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/Deployment/identity-service.yml': (subprocess.run(
@@ -304,8 +308,11 @@ for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUN
          __RUNTIME__/map-assets __REPO__/deploy __REPO__/Deployment; do
   [ -e "$p" ] && sources="$sources $p"
 done
+# The basemap archive is identified by size and mtime: hashing 3.3 GB on every rollout would cost far more than a
+# swapped file can hide (national_basemap.py push verifies the SHA-256 when it sends the file).
 generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
-                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-64)
+                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum
+                 { stat -c '%n %s %Y' __BASEMAP__/basemap.mbtiles 2>/dev/null || echo basemap-absent; }; } | sha256sum | cut -c1-64)
 """
 # Reports whether `up` would recreate (the generation differs from the applied one) without changing anything.
 GENERATION_CHECK = GENERATION + '[ "$generation" = "$(cat __RUNTIME__/applied-generation 2>/dev/null)" ] && echo generation=current || echo generation=stale\n'
@@ -332,6 +339,8 @@ hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 # Every image comes from OCIR by digest (Phase 6); nothing is built or loaded here. maps-db comes out of the pinned tools
 # image instead of being built on a laptop.
 $C pull --quiet
+# Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
+[ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
 docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
@@ -447,7 +456,7 @@ def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
-            .replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
+            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
             .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME))
 
 
@@ -723,7 +732,8 @@ def public_verify(config, target):
     return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public)
 
 
-MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'admission', 'profile_health')
+MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'admission', 'attribution', 'coverage',
+              'profile_health')
 VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
 
 
@@ -747,9 +757,17 @@ def map_verify(config, found):
         try:
             connection.request('GET', path, headers=headers or {})
             response = connection.getresponse()
-            return response.status, response.headers, response.read(4 << 20)
+            return response.status, response.headers, response.read(16 << 20)  # national tiles reach 7.5 MiB decoded
         finally:
             connection.close()
+
+    def decoded(headers, body):
+        return gzip.decompress(body) if headers.get('Content-Encoding') == 'gzip' else body
+    real = False
+    try:
+        real = stack_build.is_real(snapshot)
+    except stack_build.AdmissionRefused:
+        pass
     try:
         results['admission'] = all(stack_build.admit(raw, label) is not None
                                    for raw, label in ((snapshot_raw, 'snapshot'), (bundle_raw, 'bundle')))
@@ -762,23 +780,33 @@ def map_verify(config, found):
         tiles = document.get('tiles') or []
         results['basemap_tilejson'] = status == 200 and 'application/json' in (headers.get('Content-Type') or '') \
             and bool(tiles) and all(url.startswith(base + '/public/') for url in tiles)
-        first = snapshot['tiles'][0]
+        first = next((t for t in snapshot['tiles'] if t['z'] == 12), snapshot['tiles'][-1])
         tile_path = tiles[0][len(base):].replace('{z}', str(first['z'])).replace('{x}', str(first['x'])).replace('{y}', str(first['y']))
         status, headers, body = get(tile_path, {'Accept-Encoding': 'gzip'})
         encoding = headers.get('Content-Encoding') or 'identity'
         etag = headers.get('ETag')
-        results['tile'] = status == 200 and (headers.get('Content-Type') or '').startswith(VECTOR_TILE) and encoding in ('gzip', 'identity')
+        results['tile'] = status == 200 and (headers.get('Content-Type') or '').startswith(VECTOR_TILE) and encoding in ('gzip', 'identity') \
+            and stack_build.sha256(decoded(headers, body)) == first['sha256']  # the exact tile the manifest pins
+        results['attribution'] = ('OpenStreetMap' in (document.get('attribution') or '') and 'ODbL' in (document.get('attribution') or '')) \
+            if real else 'synthetic' in (document.get('attribution') or '')
+        # Tiles over India, through the production chain: every pinned sample from zoom 8 up answers with its own bytes.
+        wide = [t for t in snapshot['tiles'] if t['z'] >= 8] if real else [first]
+        results['coverage'] = bool(wide)
+        for t in wide:
+            code, tile_headers, tile_body = get(tiles[0][len(base):].replace('{z}', str(t['z'])).replace('{x}', str(t['x'])).replace('{y}', str(t['y'])), {'Accept-Encoding': 'gzip'})
+            results['coverage'] = results['coverage'] and code == 200 and stack_build.sha256(decoded(tile_headers, tile_body)) == t['sha256']
         code, _, _ = get(tile_path, {'Accept-Encoding': 'gzip', 'If-None-Match': etag or '"none"'})
         results['tile_conditional'] = bool(etag) and code == 304
         archive = tilejson_path.replace('/basemap.json', '/basemap.pmtiles')
         code, headers, body = get(archive, {'Range': 'bytes=0-6'})
-        results['tile_range'] = code == 206 and body == b'PMTiles'
+        # The synthetic fixture range-serves its PMTiles archive; the national build has none (404 is the contract).
+        results['tile_range'] = code == 404 if real else code == 206 and body == b'PMTiles'
         status, headers, body = get(release_url[len(base):])
         served = json.loads(body) if status == 200 else {}
         built = (RUNTIME/'web').rglob('*.js')
         embedded = any(release_url.encode() in path.read_bytes() for path in built)
         results['release'] = status == 200 and served.get('revision') == revision and embedded
-        results['admission'] = results['admission'] and served.get('synthetic') is True and served.get('production_admitted') is False
+        results['admission'] = results['admission'] and served.get('synthetic') is (not real) and served.get('production_admitted') is real
     except (OSError, ValueError, KeyError, IndexError, http.client.HTTPException) as failure:
         remote.log('stack_verify', 'map_data', secrets.token_hex(8), started, type(failure).__name__)
     results['profile_health'] = all(found.get(name, {}).get('state') == 'running' and found[name]['restarts'] == 0
@@ -792,7 +820,7 @@ def remote_compose(target, script, operation, stage, **kwargs):
 
 
 def generation_current(target):
-    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__REPO__', SERVER_REPO)
+    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO)
     return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
 
 

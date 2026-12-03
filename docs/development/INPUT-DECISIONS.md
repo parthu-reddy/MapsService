@@ -1,5 +1,26 @@
 # Existing Maps input and decision records
 
+## Oracle as staging, compressed bodies, OSM India — 3 December 2026
+
+The user answered four questions in chat on 3 December 2026:
+
+1. **H7, Oracle VM as staging:** "for now think of it as staging, I'll change it to production in future". The Oracle
+   VM at `maps.labouffe.in` is the staging environment for the environment-gated procedures. This covers P15-T007 and
+   P12-T029 (the 27 November "No, keep them open" applied only while no real staging deployment existed) and the
+   load/recovery/DNS-TLS rows. Run them serially, sending load straight to the origin rather than through
+   Cloudflare. Destructive drills touch only Maps-owned data on that VM. When the user declares it production, ask
+   again before running destructive drills there. This decision does not settle the RPO/RTO (P15-T031, XC-T020) or
+   the telemetry policy (P15-T008); those stay open.
+2. **Compressed request bodies: "Accept compressed".** This replaces the 25 November decision below. Maps ingress
+   accepts `Content-Encoding` request bodies again, with the limit enforced on the decompressed size (413 once it is
+   crossed). P05-T028's compressed L−1/L/L+1 variant and XC-T011 can run again. The ApiGateway 415
+   `REQUEST_ENCODING_REFUSED` contract and the Go edge's refusal are to be replaced, not kept beside the new behaviour.
+3. **Languages: "Keep parked".** XC-T026, P11-T008 and P11-T009 stay parked.
+4. **H6, OSM India basemap: "Yes, OSM India".** The OpenStreetMap India basemap (`india-261018.osm.pbf`, SHA-256
+   `ac4a79b5…6c06`) may be built and served publicly from the Oracle VM, with ODbL attribution, replacing the synthetic
+   map. This admits only the OSM basemap. Postal, coverage, political and DEM data stay under their own gates
+   (`G-POSTAL-SOURCE`, `G-COVERAGE-SOURCE`, the local-only DEM decision).
+
 ## Production deployment at maps.labouffe.in — 1 December 2026
 
 The user asked for a production-ready deployment and created `maps.labouffe.in` in Cloudflare: an A record to the
@@ -65,6 +86,8 @@ The same day the user declined to adopt an RPO/RTO for now, so P15-T031 and
 XC-T020 stay open waiting on that decision.
 
 ## Compressed request bodies — 25 November 2026
+
+**Replaced on 3 December 2026:** the user now accepts compressed bodies (see the first section of this file).
 
 The user decided that Maps public ingress keeps refusing compressed request
 bodies. ApiGateway's 415 `REQUEST_ENCODING_REFUSED` for any `Content-Encoding`

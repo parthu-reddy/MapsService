@@ -47,6 +47,61 @@
          after `prune --apply`.
 
       Guard proof live: `configure --fixtures` on a copy marked `production_admitted: true` exited 1 ("map data
-      refused") with no remote call.
+      refused") with no remote call. Repeated as a script on 3 Dec 2026 (`scripts/deploy/guard_proof.py`, receipt
+      `evidence/deploy/oracle-staging/stack/20261203T072347Z-guard-proof.json`): both manifests flipped, exit 1,
+      `map data refused: snapshot: only synthetic, not production-admitted fixtures may be served`, and the prepared
+      fixtures and `config` receipts byte-identical before and after. The script was not itself mutated; the unit guard
+      (`tests/deploy/mutations/phase9.json`) is the mutation proof.
 - [ ] Visual check of the rendered map (user observation).
-- [ ] H6 recorded before any non-synthetic data is prepared for this host (optional; none requested).
+- [x] H6 recorded (3 Dec 2026, "Yes, OSM India"): `HumanResponsibility/human-responsibility.md`, `docs/development/INPUT-DECISIONS.md`.
+
+## National OSM basemap (H6) — 3 December 2026 session
+
+Pitfall IDs applied: CP-093 (new), CP-045, CP-088, CP-026 (transport through the composed boundary), CP-066 (a kill counts only on its
+intended assertion).
+
+- [x] Reuse, not rebuild. The national build of 28 Oct 2026 exists: `.tools/national/india-basemap/20261028T143938.192467Z/`
+      (`basemap.mbtiles`, 3,347,718,144 B, SHA-256 `a9c3c21cc20082ce0fbcf3de91004bfc197bbe8de6859d06edd55e3363d3935a`, source
+      `ac4a79b5…6c06`, profile `5dbd3909…c76`, policy `443f4b51…b31c`, 869,854 tiles, 1,816 recorded omitted polygons). Its hash was
+      recomputed this session (matches `build.json`); the QA receipt is
+      `evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json`.
+      The VM was measured (4 arm64 CPUs, 24 GB RAM, 36.6 GB free of 48 GB; receipt below) and a rebuild there is sized to fit
+      (`national_rebuild.py check`: needs 26.7 GB free, has 36.6 GB), but was not needed.
+- [x] Admission extended in place (`stack_build.admit/is_real`, `internal/mapsource`, `internal/publicmaps`, `internal/mapassets`):
+      exactly two shapes pass, in Python and Go. Unit guards: `tests/deploy/test_map_data.py::Admission` (13 refusals),
+      `internal/mapsource`, `internal/publicmaps/national_test.go`, `internal/mapassets` `TestAdmittedBundleIsServedAndFlaggedAsReal`.
+      Seen failing (mutations, `tests/deploy/mutations/phase9.json`; reports `evidence/deploy/oracle-staging/mutations/phase9-national-go`
+      and `…/phase9-admission`): 9/9 killed on the intended assertion. First attempt: 3 of the 6 Go mutations did not compile
+      (`declared and not used`), so they were `killed_elsewhere`; I rewrote them to compile and re-ran (the first logs were overwritten
+      by the re-run, this line is the record). One Go mutation was first reported as not killed because its `expect` named a different
+      test; the surviving condition is covered by `TestSyntheticFixtureMustNameNoSource`.
+- [x] `internal/publicmaps`: admitted snapshots carry no PMTiles file, hold no tiles (only ≤64 sampled tiles are verified against
+      Martin at start-up), read every other tile from Martin per request (limit 16 MiB; the largest decoded tile measured is 7.5 MiB),
+      answer a missing tile with 204, never read Martin for an OPTIONS preflight, and serve the ODbL attribution instead of the fixture
+      notice. `internal/mapassets`: the style may have 9–32 layers (the national display has 17); `release.json` carries the real flags.
+- [x] `scripts/mapassets/build.py --osm-india-source-sha256`: the OSM display bundle (country-scale road/boundary classes ported from
+      `apps/web/src/countryStyle.ts`, ODbL attribution in the style, `ATTRIBUTION.txt` and the source). Without the flag its output is
+      byte-identical to the retained fixture (`test_the_synthetic_bundle_is_unchanged`).
+- [x] `scripts/deploy/national_basemap.py prepare` (snapshot manifest with 48 sampled tiles, schema, bundle, receipt;
+      `push` sends the archive to `/opt/maps/data/basemap/` by rsync and verifies its SHA-256 there). Prepared set:
+      `.tools/deploy/oracle-staging/national/` — snapshot manifest SHA-256 `e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb`,
+      bundle manifest `c76d06e32d9c64694c7fd618ca39b7477f62337a02235fb29ae300b4bb6d6661`, receipt
+      `evidence/deploy/oracle-staging/national/20261203T083007Z-prepare.json`. `national_rebuild.py check` is the preflight for a newer
+      extract (admission by hash, sizing from Planetiler's 1 GB + 10x guidance and the measured ratios, free disk of the host).
+- [x] Deployment shape: Martin mounts `/opt/maps/data/basemap` read-only (`compose.production.json`, `martin.national.yaml`, variable
+      `MAPS_BASEMAP_DIR`); the archive is outside every managed tree and the rollout generation (it is identified there by size and
+      mtime; `up` exits 4 `basemap_archive_missing` without it); `map_verify` gained `attribution` and `coverage` checks, pins each
+      sampled tile's bytes, and expects 404 for a PMTiles archive the national build does not have. `tests/deploy` 132 pass (2 skipped).
+- [x] Local proof through the same chain with the real pinned Martin, `maps-public`, `maps-assets` (`national_local_check.py`):
+      start-up verification of the 48 sampled tiles passed; `basemap.json` named the OSM attribution; Bengaluru z12 tile 913 KB gzip in
+      0.057 s, an empty tile 204; MapLibre in the Browser pane drew India (11,035 rendered features at z4), Bengaluru z13 (107,448),
+      Guwahati z11 (2,069) with the attribution "© OpenStreetMap contributors · ODbL 1.0" and zero map errors. This page is a check of
+      tiles, style and attribution, not of `apps/web`.
+- [ ] **Cutover to the VM: blocked, not started.** `maps/public` and `maps/assets` are Go images published only by
+      `publish-images.yml` from a pushed commit (pins by tag and digest); the changes above need new images, and this task forbids
+      commit and push. Nothing on the VM was changed (the only VM calls were two read-only measurements). The working tree must not be
+      deployed (`stack.py configure/deploy`) before the cutover: the new compose needs the archive and the new images. Order once
+      approved: commit; `publish-images` (public, assets); `national_basemap.py prepare --pin`; `national_basemap.py push`;
+      `stack.py configure`; `stack.py deploy`; `stack.py verify`; browser check; record in DEPLOY_LOG; `prune`.
+- [ ] Visual check of the rendered map on `https://maps.labouffe.in` (after cutover).
+- [ ] The web workspace defaults to a Bengaluru view; first load shows Bengaluru in OSM detail, not India. Not changed (out of scope).

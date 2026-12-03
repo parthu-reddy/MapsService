@@ -3,9 +3,11 @@
 (prepare_public) and `release-admin/harness/stack.py`; those files stay byte-identical because receipts pin them.
 
 The release a web build embeds is a pure function of the asset bundle manifest bytes, the public TileJSON URL and the
-origin, so the local stack and the deployment compute it in one place. Only owned synthetic fixtures are admitted:
-`synthetic: true` and `production_admitted: false`. Real data needs a recorded H6 decision naming the manifest hash
-(docs/deployment/OracleStagingDeployment/Phase9_MapDataProfile/HumanResponsibility), and none exists.
+origin, so the local stack and the deployment compute it in one place. Two things are admitted, the same two the Go services (internal/mapsource) admit:
+an owned synthetic fixture (`synthetic: true`, `production_admitted: false`, no source), and a build of the OSM India
+extract the user admitted as H6 on 3 December 2026 (`synthetic: false`, `production_admitted: true`, `source_sha256`
+equal to `H6_ADMITTED_SOURCES`). Anything else is refused. See
+docs/deployment/OracleStagingDeployment/Phase9_MapDataProfile/HumanResponsibility.
 """
 import hashlib
 import json
@@ -14,8 +16,9 @@ from pathlib import Path
 
 SNAPSHOT = 'public-maps/snapshot/manifest.json'
 BUNDLE = 'map-assets/bundle/manifest.json'
-# Manifest SHA-256s that a recorded H6 decision admits for this host. Empty: no real data is admitted.
-H6_ADMITTED = frozenset()
+# H6, 3 Dec 2026 (docs/development/INPUT-DECISIONS.md): the OSM India basemap may be served publicly from this host.
+# Source SHA-256s only: india-261018.osm.pbf. Postal, coverage, political and DEM data are not admitted.
+H6_ADMITTED_SOURCES = frozenset({'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'})
 
 
 class AdmissionRefused(ValueError):
@@ -26,16 +29,29 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def is_real(value):
+    """True for a manifest of the H6-admitted real source, False for a synthetic fixture. Exactly one of the two shapes
+    is admitted: every other combination of the three fields is refused (the Go services apply the same rule)."""
+    if not isinstance(value, dict):
+        raise AdmissionRefused('manifest is not an object')
+    synthetic, admitted, source = value.get('synthetic'), value.get('production_admitted'), value.get('source_sha256')
+    if synthetic is True and admitted is False and source is None:
+        return False
+    if synthetic is False and admitted is True and isinstance(source, str) and source in H6_ADMITTED_SOURCES:
+        return True
+    raise AdmissionRefused('only synthetic fixtures or the H6-admitted OSM India source may be served')
+
+
 def admit(raw, label):
-    """Refuse a data manifest unless it is an owned synthetic fixture (or an H6 record names its hash)."""
+    """Refuse a data manifest unless it is an owned synthetic fixture or names the H6-admitted source hash."""
     try:
         value = json.loads(raw)
     except ValueError:
         raise AdmissionRefused(f'{label}: manifest is not JSON') from None
-    if sha256(raw) in H6_ADMITTED:
-        return value
-    if not isinstance(value, dict) or value.get('synthetic') is not True or value.get('production_admitted') is not False:
-        raise AdmissionRefused(f'{label}: only synthetic, not production-admitted fixtures may be served')
+    try:
+        is_real(value)
+    except AdmissionRefused as refusal:
+        raise AdmissionRefused(f'{label}: {refusal}') from None
     return value
 
 

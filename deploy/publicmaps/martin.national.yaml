@@ -1,0 +1,21 @@
+# The deployed Martin: the admitted OSM India basemap (H6, 3 Dec 2026), read-only from the VM data root, plus the
+# public_fixture function. The PMTiles source of martin.yaml belongs to the synthetic harness only: the national build
+# produces no PMTiles archive. Explicit source IDs only; never enable auto_publish or mount private inputs.
+# MAPS_MARTIN_DSN is injected from an operator-owned secret, never saved in evidence.
+listen_addresses: '0.0.0.0:3000'
+worker_processes: 2
+# The archive is 3.3 GB and tiles up to 7.5 MB decoded; cache_size_mb stays 0 (Cloudflare caches the immutable URLs).
+cache_size_mb: 0
+postgres:
+  connection_string: '${MAPS_MARTIN_DSN}'
+  pool_size: 2
+  auto_publish: false
+  functions:
+    public_fixture:
+      schema: tiles_public
+      function: public_fixture
+      minzoom: 0
+      maxzoom: 14
+mbtiles:
+  sources:
+    basemap: /basemap/basemap.mbtiles

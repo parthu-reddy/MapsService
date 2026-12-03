@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"mapsservice.local/maps/internal/mapsource"
 )
 
 func fixture(t *testing.T) (Config, *Server) {
@@ -211,5 +213,48 @@ func TestAssetDeclaredVendorSourceRejected(t *testing.T) {
 	}
 	if _, e = New(c); e == nil {
 		t.Fatal("hash-valid vendor source accepted")
+	}
+}
+
+func TestAdmittedBundleIsServedAndFlaggedAsReal(t *testing.T) {
+	_, h := fixture(t)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/maps/assets/"+h.Revision()+"/release.json", nil))
+	if !strings.Contains(w.Body.String(), `"synthetic":true`) || !strings.Contains(w.Body.String(), `"production_admitted":false`) {
+		t.Fatalf("fixture release flags: %s", w.Body.String())
+	}
+	rewrite := func(t *testing.T, mutate func(*Manifest)) Config {
+		c, _ := fixture(t)
+		var m Manifest
+		raw, _ := os.ReadFile(filepath.Join(c.Directory, "manifest.json"))
+		_ = json.Unmarshal(raw, &m)
+		mutate(&m)
+		raw, _ = json.Marshal(m)
+		_ = os.WriteFile(filepath.Join(c.Directory, "manifest.json"), raw, 0600)
+		return c
+	}
+	admitted := rewrite(t, func(m *Manifest) {
+		m.Synthetic, m.ProductionAdmitted, m.SourceSHA256 = false, true, mapsource.OSMIndiaSHA256
+	})
+	g, err := New(admitted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w = httptest.NewRecorder()
+	g.ServeHTTP(w, httptest.NewRequest("GET", "/maps/assets/"+g.Revision()+"/release.json", nil))
+	if !strings.Contains(w.Body.String(), `"synthetic":false`) || !strings.Contains(w.Body.String(), `"production_admitted":true`) {
+		t.Fatalf("admitted release flags: %s", w.Body.String())
+	}
+	for name, mutate := range map[string]func(*Manifest){
+		"other source": func(m *Manifest) {
+			m.Synthetic, m.ProductionAdmitted, m.SourceSHA256 = false, true, strings.Repeat("0", 64)
+		},
+		"no source":           func(m *Manifest) { m.Synthetic, m.ProductionAdmitted = false, true },
+		"synthetic admitted":  func(m *Manifest) { m.ProductionAdmitted = true },
+		"fixture with source": func(m *Manifest) { m.SourceSHA256 = mapsource.OSMIndiaSHA256 },
+	} {
+		if _, err := New(rewrite(t, mutate)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
 	}
 }
