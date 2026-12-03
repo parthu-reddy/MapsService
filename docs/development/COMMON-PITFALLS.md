@@ -121,6 +121,7 @@ from prevention that still depends on following the instructions.
 | [CP-089](#cp-089-order-deploy-stages-by-what-each-one-reads-and-stage-dependencies-the-health-chain-cannot-hold) | Host deployment | Order stages by what they read (secrets before pull); `service_healthy` on startup readers; start fragile dependencies first; keep compose stderr. |
 | [CP-090](#cp-090-parse-a-cli-listing-from-the-hosts-real-output-check-a-published-images-first-run-path) | Host deployment | Parse CLI output from a real host line and refuse unknown shapes; drills report named failures; init a fresh volume with the published image. |
 | [CP-093](#cp-093-find-what-a-bounded-fixture-service-assumes-before-planning-real-data-for-it) | Real data on a service built for fixtures | Read the service's limits, the deploy path (managed trees, image build) and the existing build receipts before planning a build. |
+| [CP-094](#cp-094-read-a-remote-helpers-stdin-contract-before-sending-data-through-it) | Data sent as a remote helper's stdin | `remote.run(input=…)` runs stdin as the script: send data with plain ssh, embed lists encoded, and test against the real helper's semantics. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5242,3 +5243,26 @@ Prevention rules:
   per refused combination and a mutation per condition (`tests/deploy/mutations/phase9.json`).
 
 Linked: CP-045 (boot a profile as it will really run), CP-088 (recreate generation covers map-data trees).
+
+## CP-094: Read a remote helper's stdin contract before sending data through it
+
+Observed 3 Dec 2026 (Phase 12, `national_services.py push`). The first live push failed at stage `manifest`.
+`remote.run(target, script, …, input=data)` sends `input` *instead of* `script` (`scripts/deploy/remote.py` `run`:
+`input=(script if input is None else input)`), and the remote wrapper saves stdin to a temp file and runs it with
+bash. So the 5,606 manifest lines ran as shell commands, and the intended `cat > manifest` was never sent. The unit tests had mocked
+`remote.run` as if `input` were the script's stdin, so they passed. The same shape was in
+`national_services_check.py`. A second run then failed at stage `space`: `df` on the data directory printed
+nothing because the directory does not exist before the first push.
+
+Prevention rules:
+
+- Before passing data to a remote helper, read how it builds the ssh command and what stdin is for. Data goes over
+  a plain `ssh … 'cat > file'` (`national_services.send`). A path list travels base64-encoded inside the script
+  (`national_services.remove`), never as script text.
+- Mocks follow the real helper's argument semantics. A test asserting "data reached the file" must not mock away
+  the transport that carries it.
+- Measure free space on a directory that already exists (the volume's mount or parent), and refuse when the
+  output is not a number.
+
+Linked: CP-088 (fakes shaped like guesses hide real formats), CP-090 (parse a CLI from its real output).
+
