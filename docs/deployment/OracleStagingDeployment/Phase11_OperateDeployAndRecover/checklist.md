@@ -28,9 +28,11 @@
       init script as 0755, so `docker-entrypoint.sh` executed it instead of sourcing it, and initdb failed with exit 127.
       Fixed to 0644. Proven on the VM with the pinned image bytes: sourced, PostGIS 3.6.4 loaded. Guarded by
       `test_registry.PostgisInputs`. The scratch database now runs no init scripts.
-      **The pinned `maps/postgis` image still has the 0755 script until this change is on `main` and `publish-images`
-      rebuilds it (needs merge and dispatch approval).** Until then, a recreated database volume or a new host cannot
-      initialise.
+      Rolled out: after PR #32 merged (`089e08c4c`, user approval), `publish-images` run 47041915954 rebuilt the images
+      (pins `9111ef7ff`). `deploy` `20261203T052946Z` passed 64/64; because the pin set changed, every container was
+      recreated. `deploy --expect-noop` `20261203T053154Z` then reused every stage, with 0 pulled and 0 recreated. A
+      fresh-volume probe of the new pinned PostGIS image found the init script at mode 644; the entrypoint sourced it,
+      init completed, and PostGIS 3.6.4 loaded.
 - [ ] `reboot-check` drill. It ran live on 3 Dec 2026 and FAILED:
       `evidence/deploy/oracle-staging/host/20261203T050311Z-reboot-check.json`. `host_setup_check`, every public check,
       sign-in and every `map:*` endpoint passed. `service:public`, `service:edge` and `map:profile_health` failed on

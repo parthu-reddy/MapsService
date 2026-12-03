@@ -9,3 +9,5 @@ One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from ever
 | 20261203T034420Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T034629Z-deploy.json` |
 | 20261203T043108Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T043524Z-deploy.json` |
 | 20261203T043631Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T043834Z-deploy.json` |
+| 20261203T052415Z | `69dd80ab5c541b35` | ok | `evidence/deploy/oracle-staging/stack/20261203T052946Z-deploy.json` |
+| 20261203T052957Z | `69dd80ab5c541b35` | ok | `evidence/deploy/oracle-staging/stack/20261203T053154Z-deploy.json` |
