@@ -38,8 +38,16 @@
       sign-in and every `map:*` endpoint passed. `service:public`, `service:edge` and `map:profile_health` failed on
       restart counts. After the reboot, Docker restarts containers by restart policy and ignores compose
       `depends_on`. `public` refused to start 5 times ("public snapshot unavailable") until Martin answered, and `edge`
-      restarted twice. Both then ran normally. Next: start the stack at boot in dependency order (for example, a
-      systemd unit that runs compose `up --wait` instead of relying on restart policies), then re-run the drill.
+      restarted twice. Both then ran normally.
+      Fix: the `maps-stack.service` boot unit (`stack.BOOT_UNIT`), installed and activated by every `up`. On shutdown
+      it runs compose `stop`, which marks each container stopped, so the daemon leaves it down at boot. At boot it runs
+      compose `up --no-recreate --wait`, which honours every `depends_on` condition. It uses `Wants=docker.service`, not
+      `Requires=`: with `live-restore`, a daemon restart must not stop the stack. Its start takes the rollout lock with
+      `flock -n -E 0`, so a deploy can activate it while holding the lock. That lock behaviour was proven on the VM:
+      with the lock held the start returns 0 without running compose; with it free it runs compose; without `-E 0`
+      the held case returns 1. `deploy` checks `boot_unit` (enabled and active), and `reboot-check` refuses to reboot
+      without it. 7/7 mutations killed (`evidence/deploy/oracle-staging/mutations/phase11-boot`). Re-run of the drill: pending
+      (after merge, `stack.py up` installs the unit, then `reboot-check`).
 - [ ] Monitoring rules. Read Food Delivery `Deployment` `b066ead` `prometheus/`: Prometheus v3.13.4 with listed rule files,
       Alertmanager emailing over Brevo SMTP. Maps has no Prometheus or Alertmanager yet, and alert delivery needs a
       destination and credentials. Not implemented in this pass.

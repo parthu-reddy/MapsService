@@ -388,5 +388,110 @@
       "tests/deploy"
     ],
     "expect": "test_main_writes_the_receipt_and_log_for_a_raising_deploy"
+  },
+  {
+    "name": "boot_no_ordered_stop",
+    "file": "scripts/deploy/stack.py",
+    "old": "ExecStop=/usr/bin/sh -c '{COMPOSE} stop --timeout 30'",
+    "new": "ExecStop=/bin/true",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_unit_stops_with_compose_and_starts_in_dependency_order"
+  },
+  {
+    "name": "boot_requires_docker",
+    "file": "scripts/deploy/stack.py",
+    "old": "Wants=docker.service network-online.target",
+    "new": "Requires=docker.service network-online.target",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_unit_stops_with_compose_and_starts_in_dependency_order"
+  },
+  {
+    "name": "boot_recreates",
+    "file": "scripts/deploy/stack.py",
+    "old": "up --detach --no-recreate --pull never --wait --wait-timeout 600'",
+    "new": "up --detach --pull never'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_unit_stops_with_compose_and_starts_in_dependency_order"
+  },
+  {
+    "name": "boot_not_enabled",
+    "file": "scripts/deploy/stack.py",
+    "old": "systemctl enable --quiet __BOOT_NAME__\n",
+    "new": "\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_up_installs_enables_and_activates_the_unit_after_the_rollout"
+  },
+  {
+    "name": "boot_check_always_true",
+    "file": "scripts/deploy/stack.py",
+    "old": "return {'boot_unit': lines[:2] == ['enabled', 'active']}",
+    "new": "return {'boot_unit': True}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_boot_checks"
+  },
+  {
+    "name": "reboot_without_unit",
+    "file": "scripts/deploy/stack.py",
+    "old": "        raise CheckFailed('boot_unit_inactive",
+    "new": "        print('boot_unit_inactive",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_reboot_check_refuses_without_an_active_unit"
+  },
+  {
+    "name": "deploy_skips_boot_check",
+    "file": "scripts/deploy/stack.py",
+    "old": "    checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_deploy_checks_the_unit"
   }
 ]

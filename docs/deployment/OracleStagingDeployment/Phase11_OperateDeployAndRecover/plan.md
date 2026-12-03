@@ -48,6 +48,9 @@ Data survives reboots and can be restored from off the VM.
   named H11a failure until they exist. `backup --local` writes a dump and checksum on the VM only, and
   `restore-check latest --local` restores the newest one into a scratch database that runs no init scripts. That drills
   the restore path; it does not meet the off-VM requirement. Every drill failure is a named `failed:<stage>` line.
+- **Boot order**: Docker restarts `unless-stopped` containers at boot without honouring `depends_on`. The systemd
+  unit `maps-stack.service`, installed by `up`, stops the stack with compose at shutdown and starts it with compose
+  `up --no-recreate --wait` at boot. Restart policies still recover a crash at runtime.
 - **Deploy log** is rewritten from every deploy receipt (`operate.write_log`), not appended. A deploy that raises
   writes a receipt with the stages it reached, `failed_stage` and a named error.
 - **Monitoring** (item 9) is not implemented in this pass; see the checklist.
