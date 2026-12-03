@@ -141,11 +141,11 @@ class Pins(unittest.TestCase):
                     pins.registry()
         self.assertEqual(pins.registry(), 'hyd.ocir.io/axboggo7hxqm/maps')
 
-    def test_every_compose_image_outside_map_data_has_a_pin(self):
+    def test_every_compose_image_has_a_pin(self):
         variables = set()
         for name in ('compose.production.json', 'compose.local-identity.json'):
             for spec in json.loads((ROOT/'deploy'/name).read_text())['services'].values():
-                if 'map-data' not in (spec.get('profiles') or []) and spec.get('image'):
+                if spec.get('image'):
                     variables |= set(re.findall(r'\$\{(MAPS_[A-Z_]+_IMAGE)', spec['image']))
         self.assertEqual(variables, {v for v in pins.IMAGES.values() if v})
 

@@ -17,11 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PINS = ROOT/'deploy/pins'
 CONFIG = ROOT/'config/deploy/oracle-staging.json'
-# pin name -> compose variable. Map-data images (public, assets, martin) join in Phase 9; identity and redis leave with
-# the stand-in identity in Phase 10. `tools` has no compose variable: stack.py up copies maps-db out of it.
+# pin name -> compose variable. identity and redis leave with the stand-in identity in Phase 10. `tools` has no compose
+# variable: stack.py up copies maps-db out of it.
 IMAGES = {'app': 'MAPS_APP_IMAGE', 'gateway': 'MAPS_GATEWAY_IMAGE', 'identity': 'MAPS_LOCAL_IDENTITY_IMAGE',
           'postgis': 'MAPS_POSTGIS_IMAGE', 'caddy': 'MAPS_PROXY_IMAGE', 'redis': 'MAPS_LOCAL_IDENTITY_CACHE_IMAGE',
-          'tools': None}
+          'public': 'MAPS_PUBLIC_IMAGE', 'assets': 'MAPS_ASSETS_IMAGE', 'martin': 'MAPS_MARTIN_IMAGE', 'tools': None}
 # The Maps OCI tenancy (ramky1107, region HYD). The labouffe tenancy and its food-delivery/ images are never valid here:
 # Maps must not be able to pull, push or pin anything of labouffe's.
 MAPS_NAMESPACE = 'axboggo7hxqm'

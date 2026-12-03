@@ -138,9 +138,10 @@ class Status(unittest.TestCase):
                 results = stack.status_checks(stack.parse_services(text))
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
 
-    def test_map_data_services_are_not_expected_before_phase_six(self):
-        self.assertFalse({'public', 'assets', 'martin'} & stack.expected_services())
-        self.assertEqual(len(stack.expected_services()), 10)
+    def test_production_runs_the_map_data_profile(self):
+        self.assertLessEqual({'public', 'assets', 'martin'}, stack.expected_services())
+        self.assertEqual(len(stack.expected_services()), 13)
+        self.assertTrue(stack.COMPOSE.endswith('--profile map-data'))
 
 
 class Access(unittest.TestCase):

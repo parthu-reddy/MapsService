@@ -74,5 +74,11 @@
     "172.64.0.0/13",
     "131.0.72.0/22"
   ],
-  "cloudflare_ipv4_sha256": "ec7cbcfadc91344da6b906b2c564ddd0c9f35de1054f50502762743fee07c5bf"
+  "cloudflare_ipv4_sha256": "ec7cbcfadc91344da6b906b2c564ddd0c9f35de1054f50502762743fee07c5bf",
+  "map_data": {
+    "fixtures": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/.tools/local-identity",
+    "snapshot_manifest_sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
+    "bundle_manifest_sha256": "fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f",
+    "reason": "Decision 4 (1 Dec 2026): synthetic first. The owned synthetic public snapshot and asset bundle retained by the P15-T005 stack; stack_build.admit refuses anything not synthetic or production-admitted, and real data needs H6."
+  }
 }
