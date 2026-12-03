@@ -105,6 +105,7 @@ class Workflow(unittest.TestCase):
         checkout = cleanup['steps'][0]
         self.assertEqual(checkout['with'].get('ref'), 'main')
         self.assertEqual(checkout['with'].get('persist-credentials'), False)
+        self.assertEqual(checkout['with'].get('fetch-depth'), 0)  # pin history finds re-tagged earlier builds
         delete_step = cleanup['steps'][1]
         self.assertEqual(delete_step['run'], 'python3 scripts/deploy/ocir_cleanup.py --apply')
         self.assertEqual(delete_step['env'], {
@@ -383,6 +384,23 @@ class FakeOcirServer:
                                     self.username, self.password, allow_insecure=True)
 
 
+def git_pins(folder, versions):
+    """Make `folder` a git repository whose `deploy/pins/app.env` was committed once per `(tag, digest)`."""
+    run = lambda *a: subprocess.run(['git', '-C', str(folder), *a], check=True, capture_output=True)
+    run('init', '-q')
+    run('config', 'user.email', 't@example.invalid')
+    run('config', 'user.name', 't')
+    pins_dir = Path(folder)/'deploy/pins'
+    pins_dir.mkdir(parents=True)
+    for name in pins.IMAGES:
+        (pins_dir/f'{name}.env').write_text(pin_text(name))
+    for tag, digest in versions:
+        (pins_dir/'app.env').write_text(pin_text('app', tag=tag, digest=digest))
+        run('add', '-A')
+        run('commit', '-q', '-m', f'pin {digest}')
+    return pins_dir
+
+
 class OcirCleanup(unittest.TestCase):
     def write_pins(self, folder, overrides=None):
         for name in pins.IMAGES:
@@ -504,16 +522,54 @@ class OcirCleanup(unittest.TestCase):
         self.assertFalse(ocir_cleanup.trusted_realm('https://evil.example/token', 'hyd.ocir.io'))
         self.assertTrue(ocir_cleanup.trusted_realm('https://hyd.ocir.io/20180419/docker/token', 'hyd.ocir.io'))
 
+    def test_reused_tag_leaves_earlier_builds_untagged_and_pin_history_deletes_them(self):
+        # gateway and identity are tagged by their Java commit: each rebuild moves the tag, so the earlier
+        # manifest is untagged and tags/list never shows it. Only pin history can find it.
+        repos, digests = self.sample_repos()
+        d_retagged = _digest('app:same-tag-earlier-build')
+        d_retagged_child = _digest('app:same-tag-earlier-build-arm64')
+        repos['app']['manifests'][d_retagged] = {'mediaType': 'application/vnd.oci.image.index.v1+json',
+                                                 'manifests': [{'digest': d_retagged_child},
+                                                               {'digest': digests['shared']}]}
+        repos['app']['manifests'][d_retagged_child] = {'schemaVersion': 2}
+        gone = _digest('app:pinned-long-ago-already-deleted')
+        with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos) as server:
+            pins_dir = git_pins(folder, [('pinned', gone), ('pinned', d_retagged), ('pinned', digests['pinned'])])
+            history = ocir_cleanup.pin_history(pins_dir, ['app'])
+            self.assertEqual(history['app'], {gone, d_retagged, digests['pinned']})
+            summary = ocir_cleanup.run_cleanup(
+                pins_dir=pins_dir, repos=['app'], apply=True, history=history,
+                client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+            )
+        self.assertEqual(summary['errors'], [])
+        self.assertEqual(summary['repositories'][0]['untagged_pinned_earlier'], 1)
+        deleted = {d for _, d in server.deletes}
+        self.assertTrue({d_retagged, d_retagged_child} <= deleted)
+        self.assertNotIn(gone, deleted)
+        self.assertTrue({digests['pinned'], digests['pinned_child'], digests['shared']}.isdisjoint(deleted))
+        self.assertEqual(set(repos['app']['manifests']), {digests['pinned'], digests['pinned_child'], digests['shared']})
+
+    def test_pin_history_refuses_a_shallow_or_missing_history(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ocir_cleanup.CleanupError, 'pin_history_unavailable'):
+                ocir_cleanup.pin_history(folder, ['app'])
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as target:
+            git_pins(source, [('t1', _digest('one')), ('t2', _digest('two'))])
+            subprocess.run(['git', 'clone', '-q', '--depth', '1', f'file://{source}', target + '/c'], check=True,
+                           capture_output=True)
+            with self.assertRaisesRegex(ocir_cleanup.CleanupError, 'pin_history_shallow'):
+                ocir_cleanup.pin_history(Path(target)/'c/deploy/pins', ['app'])
+
     def test_delete_failure_exits_nonzero_without_leaking_credentials(self):
         repos, digests = self.sample_repos()
         secret = 'super-secret-ocir-token-value'
         with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos, password=secret, delete_status=403) as server:
-            self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=digests['pinned'])})
+            folder = git_pins(folder, [('pinned', digests['pinned'])])
             out, err = io.StringIO(), io.StringIO()
             with mock.patch.dict(os.environ, {'OCIR_USERNAME': server.username, 'OCIR_TOKEN': secret}, clear=True), \
                     mock.patch.object(ocir_cleanup, 'RegistryClient', side_effect=server.client), \
                     contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                code = ocir_cleanup.main(['--apply', '--pins-dir', folder, '--repo', 'app'])
+                code = ocir_cleanup.main(['--apply', '--pins-dir', str(folder), '--repo', 'app'])
         self.assertEqual(code, 1)
         self.assertIn('delete_failed:app:403', err.getvalue())
         self.assertNotIn(secret, out.getvalue() + err.getvalue())

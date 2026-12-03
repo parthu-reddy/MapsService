@@ -8,6 +8,10 @@ pinned tag or digest is missing in OCIR.
 
     python3 scripts/deploy/ocir_cleanup.py          # dry-run across all pinned repositories
     python3 scripts/deploy/ocir_cleanup.py --apply  # delete every unpinned manifest
+
+Old images are found two ways: every tag the registry lists, and every digest ever pinned in the git history of
+`deploy/pins/<name>.env`. The second catches images whose tag was reused (gateway and identity are tagged by their
+Java commit, so each rebuild moves the tag and leaves the previous manifest untagged, invisible to `tags/list`).
 """
 import argparse
 import base64
@@ -254,6 +258,40 @@ class RegistryClient:
             raise CleanupError(f'delete_unreachable:{repo}') from failure
 
 
+def pin_history(pins_dir, names):
+    """Return `{name: {digest, ...}}` for every digest ever committed to `<pins_dir>/<name>.env`.
+
+    Reads git history, so the checkout must be complete (`fetch-depth: 0`). A shallow or missing history is refused:
+    cleaning without it would silently leave every untagged earlier build in the registry.
+    """
+    folder = Path(pins_dir).resolve()
+    where = [folder]  # the first two calls run in the pins folder; then every call runs at the repository top
+
+    def git(*args):
+        proc = subprocess.run(['git', '-C', str(where[0]), *args], text=True, capture_output=True)
+        if proc.returncode != 0:
+            raise CleanupError(f'pin_history_unavailable:{args[0]}')
+        return proc.stdout
+    if git('rev-parse', '--is-shallow-repository').strip() != 'false':
+        raise CleanupError('pin_history_shallow: check out with fetch-depth 0')
+    top = Path(git('rev-parse', '--show-toplevel').strip()).resolve()
+    where[0] = top  # pathspecs below are relative to the top, not to the pins folder
+    history = {}
+    for name in names:
+        relative = (folder/f'{name}.env').relative_to(top).as_posix()
+        digests = set()
+        for commit in git('log', '--format=%H', '--', relative).split():
+            proc = subprocess.run(['git', '-C', str(top), 'show', f'{commit}:{relative}'], text=True, capture_output=True)
+            if proc.returncode != 0:
+                continue  # the file was deleted in this commit
+            for line in proc.stdout.splitlines():
+                key, _, value = line.partition('=')
+                if key.endswith('_DIGEST') and pins.DIGEST.fullmatch(value.strip()):
+                    digests.add(value.strip())
+        history[name] = digests
+    return history
+
+
 def plan_deletions(tag_manifests, pinned_tag, pinned_digest):
     """Compute `{keep, parents, children, stale_tags}` protecting the pinned manifest and its children.
 
@@ -274,8 +312,11 @@ def plan_deletions(tag_manifests, pinned_tag, pinned_digest):
     return dict(keep=sorted(protected), parents=parents, children=children, stale_tags=stale_tags)
 
 
-def clean_repository(client, repo, pin, apply=False):
-    """Inspect one OCIR repository and delete all unpinned manifests when `apply` is True."""
+def clean_repository(client, repo, pin, apply=False, historic=()):
+    """Inspect one OCIR repository and delete all unpinned manifests when `apply` is True.
+
+    `historic` lists digests pinned earlier; any still in the registry is deleted too, tagged or not.
+    """
     token = client.bearer_token(repo)
     repo_tags = client.tags(repo, token)
     if pin['tag'] not in repo_tags:
@@ -289,6 +330,18 @@ def clean_repository(client, repo, pin, apply=False):
             continue
         tag_manifests[tag] = info
     plan = plan_deletions(tag_manifests, pin['tag'], pin['digest'])
+    protected = set(plan['keep'])
+    untagged = []
+    for digest in sorted(set(historic) - protected - set(plan['parents']) - set(plan['children'])):
+        info = client.manifest(repo, digest, token)
+        if info is None:
+            continue  # already gone
+        untagged.append(digest)
+        plan['parents'].append(info['parent'])
+        plan['children'].extend(child for child in info['children']
+                                if child not in protected and child not in plan['children'])
+    plan['parents'] = sorted(set(plan['parents']))
+    plan['children'] = sorted(set(plan['children']) - set(plan['parents']))
     deleted_parents, deleted_children = [], []
     if apply:
         for digest in plan['parents']:
@@ -303,14 +356,19 @@ def clean_repository(client, repo, pin, apply=False):
         pinned_digest=pin['digest'],
         tags_total=len(tag_manifests),
         stale_tags=plan['stale_tags'],
+        untagged_pinned_earlier=len(untagged),
         parents_planned=len(plan['parents']),
         children_planned=len(plan['children']),
         deleted_digests=len(deleted_parents) + len(deleted_children),
     )
 
 
-def run_cleanup(pins_dir=pins.PINS, repos=None, apply=False, registry_url=None, client_factory=None, env=None):
-    """Validate pins and run cleanup across all pinned repositories (or a selected subset)."""
+def run_cleanup(pins_dir=pins.PINS, repos=None, apply=False, registry_url=None, client_factory=None, env=None,
+                history=None):
+    """Validate pins and run cleanup across all pinned repositories (or a selected subset).
+
+    `history` maps a repository to digests pinned earlier (see `pin_history`); `main` always supplies it.
+    """
     host, prefix = registry_parts(registry_url)
     found, failures = pins.load(Path(pins_dir))
     if failures:
@@ -324,7 +382,8 @@ def run_cleanup(pins_dir=pins.PINS, repos=None, apply=False, registry_url=None, 
     results, errors = [], []
     for repo in selected:
         try:
-            results.append(clean_repository(client, repo, found[repo], apply=apply))
+            results.append(clean_repository(client, repo, found[repo], apply=apply,
+                                            historic=(history or {}).get(repo, ())))
         except CleanupError as failure:
             errors.append(str(failure))
     return dict(registry=f'{host}/{prefix}', apply=apply, repositories=results, errors=errors)
@@ -337,7 +396,9 @@ def main(argv=None):
     parser.add_argument('--repo', action='append', dest='repos', help='limit cleanup to specific repository name(s)')
     args = parser.parse_args(argv)
     try:
-        summary = run_cleanup(pins_dir=args.pins_dir, repos=args.repos, apply=args.apply)
+        found, _ = pins.load(Path(args.pins_dir))
+        history = pin_history(args.pins_dir, args.repos or sorted(found))
+        summary = run_cleanup(pins_dir=args.pins_dir, repos=args.repos, apply=args.apply, history=history)
     except CleanupError as failure:
         print(f'FAIL {failure}', file=sys.stderr)
         return 1
