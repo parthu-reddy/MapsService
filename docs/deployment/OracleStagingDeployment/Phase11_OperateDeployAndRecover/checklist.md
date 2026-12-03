@@ -33,7 +33,7 @@
       recreated. `deploy --expect-noop` `20261203T053154Z` then reused every stage, with 0 pulled and 0 recreated. A
       fresh-volume probe of the new pinned PostGIS image found the init script at mode 644; the entrypoint sourced it,
       init completed, and PostGIS 3.6.4 loaded.
-- [ ] `reboot-check` drill. It ran live on 3 Dec 2026 and FAILED:
+- [x] `reboot-check` drill. The first run on 3 Dec 2026 FAILED:
       `evidence/deploy/oracle-staging/host/20261203T050311Z-reboot-check.json`. `host_setup_check`, every public check,
       sign-in and every `map:*` endpoint passed. `service:public`, `service:edge` and `map:profile_health` failed on
       restart counts. After the reboot, Docker restarts containers by restart policy and ignores compose
@@ -46,8 +46,13 @@
       `flock -n -E 0`, so a deploy can activate it while holding the lock. That lock behaviour was proven on the VM:
       with the lock held the start returns 0 without running compose; with it free it runs compose; without `-E 0`
       the held case returns 1. `deploy` checks `boot_unit` (enabled and active), and `reboot-check` refuses to reboot
-      without it. 7/7 mutations killed (`evidence/deploy/oracle-staging/mutations/phase11-boot`). Re-run of the drill: pending
-      (after merge, `stack.py up` installs the unit, then `reboot-check`).
+      without it. 7/7 mutations killed (`evidence/deploy/oracle-staging/mutations/phase11-boot`). Merged as PR #34 (`db295d0bf`).
+      `stack.py up` installed the unit, which was enabled and active; its start returned at once because `up` held the
+      lock. Re-run: `evidence/deploy/oracle-staging/host/20261203T064628Z-reboot-check.json` passed 40/40, including
+      `boot_unit`. The VM journal shows the unit's compose `stop` at shutdown (06:43:50) and its compose start at boot
+      (06:44:06, under `flock`). All 12 services report `restarts=0`.
+      Correction: PR #34 said CI runs the two `flock` tests. CI (`foundation-checks`, `scripts/dev/ci.py`) does not run
+      `tests/deploy` at all. The lock behaviour rests on the VM probe of the rendered command.
 - [ ] Monitoring rules. Read Food Delivery `Deployment` `b066ead` `prometheus/`: Prometheus v3.13.4 with listed rule files,
       Alertmanager emailing over Brevo SMTP. Maps has no Prometheus or Alertmanager yet, and alert delivery needs a
       destination and credentials. Not implemented in this pass.
