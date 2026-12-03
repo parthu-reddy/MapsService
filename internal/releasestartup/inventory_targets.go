@@ -78,25 +78,6 @@ func inventoryTargets(c Config, private []string) (map[string]*inventoryTarget, 
 		} else {
 			r := v.Regional
 			directories["regional_bundle"] = r.Directory
-			if r.Places != nil {
-				directories["places"] = r.Places.Directory
-			}
-			if r.PostalDirectory != nil {
-				files["postal_directory"] = r.PostalDirectory.Path
-			}
-			if r.PostalGeometry != nil {
-				files["postal_geometry_source"], files["postal_geometry_index"] = r.PostalGeometry.Source, r.PostalGeometry.Index
-			}
-			if r.CountryRouting != nil {
-				g := r.CountryRouting
-				directories["country_graph"] = g.Directory
-				files["country_graph_serving"], files["country_graph_access"] = g.ServingFile, g.AccessFile
-				files["country_graph_corpus"], files["country_graph_qa"] = g.CorpusFile, g.QAFile
-			}
-			if r.CountrySearch != nil {
-				directories["country_search"] = r.CountrySearch.Directory
-				files["country_search_qa"] = r.CountrySearch.QAFile
-			}
 			if v.Country != nil {
 				directories["country_map"], directories["country_assets"] = v.Country.Directory, v.Country.AssetsDirectory
 				files["country_map_qa"] = v.Country.QAFile

@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/countrymap"
+	"mapsservice.local/maps/internal/nationalrelease"
 	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasepool"
 )
@@ -29,6 +30,9 @@ type Config struct {
 	Retained             map[string]Config   `json:"retained,omitempty"`
 	Regional             *regionalmap.Config `json:"regional,omitempty"`
 	Country              *countrymap.Config  `json:"country,omitempty"`
+	// National is the production mode's whole input: the admitted all-India
+	// routing graph, postal boundaries and named places. Caddy serves the web.
+	National *nationalrelease.Config `json:"national,omitempty"`
 	Version              int                 `json:"version"`
 	Mode                 string              `json:"mode"`
 	Listen               string              `json:"listen"`
@@ -92,7 +96,7 @@ func ReadFile(name string, limit int64) ([]byte, error) {
 }
 
 // Load rejects ambiguous JSON as well as unknown fields. Current native adapters
-// accept engineering fixtures only: no configuration can enable production mode.
+// accept engineering fixtures; production mode serves only the national set.
 func Load(name string) (Config, error) {
 	raw, err := ReadFile(name, 32<<10)
 	if err != nil {
@@ -175,6 +179,19 @@ func (c Config) validate() error {
 	if c.validateManagedTopology() != nil {
 		return ErrConfiguration
 	}
+	if c.Mode == "production" {
+		host, port, e := net.SplitHostPort(c.Listen)
+		if c.Version != 1 || c.National == nil || !nationalrelease.Valid(*c.National) || e != nil || net.ParseIP(host) == nil || port == "" || port == "0" {
+			return ErrConfiguration
+		}
+		if c.Retained != nil || c.Regional != nil || c.Country != nil || c.PublicURL != "" || c.WebDirectory != "" || c.DatabaseFile != "" || c.CursorKeyFile != "" || c.DescriptorsDirectory != "" || c.GraphDirectory != "" || c.ProfileCorpusFile != "" || c.MapDirectory != "" || c.AssetsDirectory != "" || c.SearchDirectory != "" || c.GraphEngineURL != "" || c.MartinURL != "" || c.CoverageRelease != "" || c.PostalRelease != "" || c.DiscoveryRelease != "" || c.Analysis != nil || c.Controls != nil || c.ManagedGraph != nil || c.DatabasePoolConnections != 0 {
+			return ErrConfiguration
+		}
+		return nil
+	}
+	if c.National != nil {
+		return ErrConfiguration
+	}
 	if c.Mode == "regional_development" {
 		u, e := url.Parse(c.PublicURL)
 		host, port, e2 := net.SplitHostPort(c.Listen)
@@ -182,9 +199,6 @@ func (c Config) validate() error {
 			return ErrConfiguration
 		}
 		if _, e := (&releasepool.Manager{}).Handler(u.Path); e != nil {
-			return ErrConfiguration
-		}
-		if (c.Regional.CountryRouting != nil || c.Regional.CountrySearch != nil) && u.Scheme != "http" {
 			return ErrConfiguration
 		}
 		if c.Country != nil && (u.Scheme != "http" || u.Host != c.Listen || c.Country.PublicURL != "http://"+c.Listen+"/") {

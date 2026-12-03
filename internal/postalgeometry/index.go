@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"math"
+	"math/big"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -358,4 +359,92 @@ func (s *Source) Read(ctx context.Context, code string) (json.RawMessage, error)
 		return nil, ErrUnavailable
 	}
 	return append(json.RawMessage{}, f.Geometry...), nil
+}
+
+// Contains reports whether a GeoJSON Polygon or MultiPolygon holds the point and
+// whether the point lies on one of its rings. Orientation is exact binary
+// arithmetic, so no tolerance invents a postal contact.
+func Contains(geometry json.RawMessage, lon, lat float64) (inside, boundary bool) {
+	var g struct {
+		Type        string          `json:"type"`
+		Coordinates json.RawMessage `json:"coordinates"`
+	}
+	if json.Unmarshal(geometry, &g) != nil {
+		return false, false
+	}
+	var polygons [][][][]float64
+	if g.Type == "Polygon" {
+		var polygon [][][]float64
+		if json.Unmarshal(g.Coordinates, &polygon) != nil {
+			return false, false
+		}
+		polygons = append(polygons, polygon)
+	} else if g.Type != "MultiPolygon" || json.Unmarshal(g.Coordinates, &polygons) != nil {
+		return false, false
+	}
+	for _, polygon := range polygons {
+		if in, border := insidePolygon(lon, lat, polygon); in {
+			return true, border
+		}
+	}
+	return false, false
+}
+
+func insidePolygon(lon, lat float64, rings [][][]float64) (bool, bool) {
+	if len(rings) == 0 {
+		return false, false
+	}
+	in, border := insideRing(lon, lat, rings[0])
+	if !in {
+		return false, false
+	}
+	for _, ring := range rings[1:] {
+		hole, edge := insideRing(lon, lat, ring)
+		if edge {
+			return true, true
+		}
+		if hole {
+			return false, false
+		}
+	}
+	return true, border
+}
+
+func orientation(a, b []float64, lon, lat float64) int {
+	rat := func(f float64) *big.Rat { return new(big.Rat).SetFloat64(f) }
+	dx := new(big.Rat).Sub(rat(b[0]), rat(a[0]))
+	dy := new(big.Rat).Sub(rat(b[1]), rat(a[1]))
+	px := new(big.Rat).Sub(rat(lon), rat(a[0]))
+	py := new(big.Rat).Sub(rat(lat), rat(a[1]))
+	return new(big.Rat).Sub(new(big.Rat).Mul(dx, py), new(big.Rat).Mul(dy, px)).Sign()
+}
+
+func insideRing(lon, lat float64, ring [][]float64) (bool, bool) {
+	inside := false
+	if len(ring) < 4 {
+		return false, false
+	}
+	for i := 1; i < len(ring); i++ {
+		a, b := ring[i-1], ring[i]
+		if len(a) != 2 || len(b) != 2 {
+			return false, false
+		}
+		cross := orientation(a, b, lon, lat)
+		if cross == 0 && lon >= math.Min(a[0], b[0]) && lon <= math.Max(a[0], b[0]) && lat >= math.Min(a[1], b[1]) && lat <= math.Max(a[1], b[1]) {
+			return true, true
+		}
+		if (a[1] > lat) != (b[1] > lat) && ((b[1] > a[1] && cross > 0) || (b[1] < a[1] && cross < 0)) {
+			inside = !inside
+		}
+	}
+	return inside, false
+}
+
+// Codes lists every PIN of the index in ascending order.
+func (s *Source) Codes() []string {
+	codes := make([]string, 0, len(s.Manifest.Rows))
+	for _, r := range s.Manifest.Rows {
+		codes = append(codes, r.Code)
+	}
+	return codes
 }

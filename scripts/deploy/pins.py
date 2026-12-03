@@ -21,7 +21,8 @@ CONFIG = ROOT/'config/deploy/oracle-staging.json'
 # variable: stack.py up copies maps-db out of it.
 IMAGES = {'app': 'MAPS_APP_IMAGE', 'gateway': 'MAPS_GATEWAY_IMAGE', 'identity': 'MAPS_LOCAL_IDENTITY_IMAGE',
           'postgis': 'MAPS_POSTGIS_IMAGE', 'caddy': 'MAPS_PROXY_IMAGE', 'redis': 'MAPS_LOCAL_IDENTITY_CACHE_IMAGE',
-          'public': 'MAPS_PUBLIC_IMAGE', 'assets': 'MAPS_ASSETS_IMAGE', 'martin': 'MAPS_MARTIN_IMAGE', 'tools': None}
+          'public': 'MAPS_PUBLIC_IMAGE', 'assets': 'MAPS_ASSETS_IMAGE', 'martin': 'MAPS_MARTIN_IMAGE',
+          'release': 'MAPS_RELEASE_IMAGE', 'valhalla': 'MAPS_VALHALLA_IMAGE', 'tools': None}
 # The Maps OCI tenancy (ramky1107, region HYD). The labouffe tenancy and its food-delivery/ images are never valid here:
 # Maps must not be able to pull, push or pin anything of labouffe's.
 MAPS_NAMESPACE = 'axboggo7hxqm'

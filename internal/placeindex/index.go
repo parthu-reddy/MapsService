@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -273,4 +274,35 @@ func (i *Index) Lookup(ctx context.Context, id string) (discovery.Page, error) {
 		return i.page(nil), nil
 	}
 	return i.page([]int{n}), nil
+}
+
+// Nearest returns the closest named settlement point within radius metres (an
+// empty page when none is that close). It scans every row: 311,001 points take a
+// few milliseconds, and no spatial structure has to be trusted or kept in step.
+func (i *Index) Nearest(ctx context.Context, lon, lat, radius float64) (discovery.Page, error) {
+	if e := i.Check(ctx); e != nil {
+		return discovery.Page{}, e
+	}
+	if math.IsNaN(lon) || math.IsNaN(lat) || math.IsInf(lon, 0) || math.IsInf(lat, 0) || radius <= 0 || radius > 50000 {
+		return discovery.Page{}, ErrUnavailable
+	}
+	best, distance := -1, radius
+	const r = math.Pi / 180
+	for n, row := range i.rows {
+		if math.Abs(row.Lat-lat) > radius/111000 {
+			continue
+		}
+		v := math.Pow(math.Sin((row.Lat-lat)*r/2), 2) + math.Cos(lat*r)*math.Cos(row.Lat*r)*math.Pow(math.Sin((row.Lon-lon)*r/2), 2)
+		if d := 12742008.8 * math.Asin(math.Sqrt(math.Min(1, v))); d <= distance {
+			if d < distance || best < 0 || row.ID < i.rows[best].ID {
+				best, distance = n, d
+			}
+		}
+	}
+	if best < 0 {
+		return i.page(nil), i.Check(ctx)
+	}
+	page := i.page([]int{best})
+	page.Features[0].Distance = &distance
+	return page, i.Check(ctx)
 }

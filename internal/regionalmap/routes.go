@@ -6,28 +6,17 @@ import (
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routing"
 	"mapsservice.local/maps/internal/routinggraph"
-	"math"
 	"net/http"
 )
 
 func (s *server) routingInside(p routinggraph.Point) bool {
-	if s.countryGraph == nil {
-		return s.inside(p)
-	}
-	return !math.IsNaN(p.Lon) && !math.IsNaN(p.Lat) && !math.IsInf(p.Lon, 0) && !math.IsInf(p.Lat, 0) && p.Lon >= 67 && p.Lon <= 99 && p.Lat >= 5 && p.Lat <= 38
+	return s.inside(p)
 }
 func (s *server) route(w http.ResponseWriter, r *http.Request) {
 	graph := "sha256:" + s.componentHash("graph/")
 	coverage := "sha256:" + s.m.SourceSHA
 	gate := "sha256:" + s.componentHash("source/")
 	scope, reason := "regional_development", "REGIONAL_DEVELOPMENT_SOURCE_CANARIES"
-	if s.countryGraph != nil {
-		graph = "sha256:" + s.countryGraph.GraphSHA
-		coverage = "sha256:" + s.countryGraph.SourceSHA
-		gate = "sha256:" + s.countryGraph.ProfileSHA
-		scope = "country_development"
-		reason = "COUNTRY_DEVELOPMENT_SOURCE_GUARDED"
-	}
 	if r.URL.RawQuery != "" {
 		issue(w, 400, "MALFORMED_REQUEST")
 		return
@@ -62,7 +51,7 @@ func (s *server) route(w http.ResponseWriter, r *http.Request) {
 	if !httpapi.DecodeObjectLimit(w, r, &q, 16384) {
 		return
 	}
-	if q.RoutingScope != "" && (q.RoutingScope != "country_development" || s.countryGraph == nil) {
+	if q.RoutingScope != "" {
 		issue(w, 400, "MALFORMED_REQUEST")
 		return
 	}

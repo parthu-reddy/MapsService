@@ -10,7 +10,7 @@ GO=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('action',choices=['start','stop','restart','reload','status','remove']);ap.add_argument('--directory',type=Path,default=ROOT/'.tools/regional/functional-map');ap.add_argument('--bundle',type=Path,default=ROOT/'.tools/regional/bengaluru/v1');ap.add_argument('--port',type=int,default=8810);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--country-config',type=Path,help='Existing verified country preview config.json; display only, no country build');ap.add_argument('--country-routing-config',type=Path,help='Verified local country routing provider config, reusing an existing graph');ap.add_argument('--country-search-config',type=Path,help='Verified restored country search provider config; no import');ap.add_argument('--places-config',type=Path,help='Reviewed compact named-settlement index configuration');ap.add_argument('--postal-directory-config',type=Path,help='Selected original office-directory configuration');ap.add_argument('--postal-geometry-config',type=Path,help='Reviewed direct original PIN boundary range index');a=ap.parse_args();runtime=a.directory.resolve();runtime.mkdir(parents=True,exist_ok=True);lock=(runtime/'lifecycle.lock').open('a+');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);statepath=runtime/'state.json';state=json.load(open(statepath)) if statepath.exists() else {};rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');receipt=ROOT/'evidence/P13/regional-lifecycle'/rid;receipt.mkdir(parents=True);report=dict(status='running',action=a.action,commands=[],run_id=rid,production_ready=False)
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('action',choices=['start','stop','restart','reload','status','remove']);ap.add_argument('--directory',type=Path,default=ROOT/'.tools/regional/functional-map');ap.add_argument('--bundle',type=Path,default=ROOT/'.tools/regional/bengaluru/v1');ap.add_argument('--port',type=int,default=8810);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--country-config',type=Path,help='Existing verified country preview config.json; display only, no country build');ap.add_argument('--national-config',type=Path,help='Production national release config (internal/nationalrelease); served by a second process on port+3 in production mode');a=ap.parse_args();runtime=a.directory.resolve();runtime.mkdir(parents=True,exist_ok=True);lock=(runtime/'lifecycle.lock').open('a+');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);statepath=runtime/'state.json';state=json.load(open(statepath)) if statepath.exists() else {};rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');receipt=ROOT/'evidence/P13/regional-lifecycle'/rid;receipt.mkdir(parents=True);report=dict(status='running',action=a.action,commands=[],run_id=rid,production_ready=False)
  sources=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',*list((ROOT/'internal').rglob('*.go')),*list((ROOT/'cmd/maps-release').rglob('*.go')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]]
  report['inputs_sha256']={str(p.relative_to(ROOT)):sha(p) for p in sources}
  for p in sources:
@@ -28,8 +28,10 @@ def main():
   raw,code=call('resource-ownership',['docker','inspect','--format','{{index .Config.Labels "mapsservice.regional.owner"}}',name],required=False)
   return code==0 and raw==state.get('owner')
  def stop(application_only=False):
-  pid=state.get('pid');binary=state.get('binary')
-  if pid:
+  binary=state.get('binary')
+  for key in ['national_pid','pid']:
+   pid=state.get(key)
+   if not pid:continue
    raw,code=call('process-ownership',['ps','-p',str(pid),'-o','command='],required=False)
    if code==0 and raw==binary:
     os.killpg(pid,signal.SIGTERM)
@@ -45,7 +47,7 @@ def main():
      raw,code=call('process-kill-ownership',['ps','-p',str(pid),'-o','command='],required=False)
      if code==0 and raw==binary:os.killpg(pid,signal.SIGKILL)
    elif code==0 and '<defunct>' not in raw:raise ValueError('process_identity_changed')
-   state.pop('pid',None);save()
+   state.pop(key,None);save()
   if application_only:return
   for name in state.get('containers',[]):
    if owned(name):call('stop-owned-native',['docker','stop','--time','8',name],required=False)
@@ -108,20 +110,18 @@ def main():
    country_file=a.country_config or (Path(state['country_config']) if state.get('country_config') else None)
    if country_file:
     country_file=country_file.resolve();country=json.loads(country_file.read_text())['preview'];country['public_url']=f'http://127.0.0.1:{a.port}/';config['country']=country;state['country_config']=str(country_file)
-   country_routing_file=a.country_routing_config or (Path(state['country_routing_config']) if state.get('country_routing_config') else None)
-   if country_routing_file:
-    country_routing_file=country_routing_file.resolve();config['regional']['country_routing']=json.loads(country_routing_file.read_text());state['country_routing_config']=str(country_routing_file)
-   country_search_file=a.country_search_config or (Path(state['country_search_config']) if state.get('country_search_config') else None)
-   if country_search_file:
-    country_search_file=country_search_file.resolve();config['regional']['country_search']=json.loads(country_search_file.read_text());state['country_search_config']=str(country_search_file)
-   for option,key in [(a.places_config,'places'),(a.postal_directory_config,'postal_directory'),(a.postal_geometry_config,'postal_geometry')]:
-    selected_file=option or (Path(state[key+'_config']) if state.get(key+'_config') else None)
-    if selected_file:
-     selected_file=selected_file.resolve();config['regional'][key]=json.loads(selected_file.read_text());state[key+'_config']=str(selected_file)
    (runtime/'config.json').write_text(json.dumps(config,indent=2)+'\n');env['MAPS_RELEASE_CONFIG']=str(runtime/'config.json');state['binary']=str(binary);save()
    with (runtime/'application.log').open('ab') as log:
     process=subprocess.Popen([str(binary)],cwd=ROOT,env=env,stdout=log,stderr=log,start_new_session=True)
    state['pid']=process.pid;save();wait(f'http://127.0.0.1:{a.port}/readyz',90,process);state['manifest_sha256']=config['regional']['manifest_sha256'];save()
+   national_file=a.national_config or (Path(state['national_config']) if state.get('national_config') else None)
+   if national_file:
+    # The production mode hashes every national artifact before it serves, so readiness takes minutes.
+    national_file=national_file.resolve();state['national_config']=str(national_file)
+    (runtime/'national.json').write_text(json.dumps(dict(version=1,mode='production',listen=f'127.0.0.1:{a.port+3}',national=json.loads(national_file.read_text())),indent=2)+'\n')
+    with (runtime/'national.log').open('ab') as log:
+     process=subprocess.Popen([str(binary)],cwd=ROOT,env=dict(env,MAPS_RELEASE_CONFIG=str(runtime/'national.json')),stdout=log,stderr=log,start_new_session=True)
+    state['national_pid']=process.pid;save();wait(f'http://127.0.0.1:{a.port+3}/readyz',900,process)
   report['status']='passed';report['url']=state.get('url');save();print(json.dumps(dict(status='passed',url=state.get('url'),receipt=str(receipt))))
  except BaseException as error:
   report.update(status='failed',error_kind=type(error).__name__,cause=str(error) if isinstance(error,ValueError) else 'operation_interrupted');save()

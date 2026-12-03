@@ -63,6 +63,7 @@ jobs:
       tools: ${{ steps.tools.outputs.digest || steps.tools_retry.outputs.digest }}
       public: ${{ steps.public.outputs.digest || steps.public_retry.outputs.digest }}
       assets: ${{ steps.assets.outputs.digest || steps.assets_retry.outputs.digest }}
+      release: ${{ steps.release.outputs.digest || steps.release_retry.outputs.digest }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -80,12 +81,14 @@ jobs:
           GOOS: linux
           GOARCH: arm64
         run: |
-          mkdir -p out/app out/tools out/public out/assets
+          mkdir -p out/app out/tools out/public out/assets out/release
           for name in maps-edge maps-spatial maps-routing maps-probe; do go build -trimpath -o "out/app/${name}" "./cmd/${name}"; done
           go build -trimpath -o out/tools/maps-db ./cmd/maps-db
           # The map-data profile (Phase 9): the public snapshot host and the asset bundle host.
           go build -trimpath -o out/public/maps-public ./cmd/maps-public
           go build -trimpath -o out/assets/maps-assets ./cmd/maps-assets
+          # The national release set (Phase 12): routing, postal and place search in production mode.
+          go build -trimpath -o out/release/maps-release ./cmd/maps-release
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
@@ -183,6 +186,28 @@ jobs:
           platforms: linux/arm64
           push: true
           tags: ${{ env.REGISTRY }}/assets:${{ github.sha }}
+      - id: release
+        timeout-minutes: 8
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: out/release
+          file: deploy/Dockerfile.release
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/release:${{ github.sha }}
+      - if: steps.release.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: release_retry
+        if: steps.release.outcome == 'failure'
+        timeout-minutes: 8
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: out/release
+          file: deploy/Dockerfile.release
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/release:${{ github.sha }}
 
   postgis:
     needs: gate
@@ -367,6 +392,9 @@ jobs:
       martin: ${{ steps.mirror.outputs.martin }}
       martin_tag: ${{ steps.mirror.outputs.martin_tag }}
       martin_source: ${{ steps.mirror.outputs.martin_source }}
+      valhalla: ${{ steps.mirror.outputs.valhalla }}
+      valhalla_tag: ${{ steps.mirror.outputs.valhalla_tag }}
+      valhalla_source: ${{ steps.mirror.outputs.valhalla_source }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -384,7 +412,8 @@ jobs:
           caddy=$(python3 -c "import json;print(json.load(open('config/toolchain/stack-images.json'))['gateway'])")
           redis=docker.io/library/$(python3 -c "import re;print(re.search(r\"^REDIS = '([^']+)'\", open('scripts/dev/local_identity_stack.py').read(), re.M).group(1))")
           martin=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['martin']['platforms']['linux/arm64'])")
-          for name in caddy redis martin; do
+          valhalla=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['valhalla']['platforms']['linux/arm64'])")
+          for name in caddy redis martin valhalla; do
             source=${!name}
             upstream=${source##*@sha256:}
             tag="upstream-${upstream:0:12}"
@@ -428,6 +457,10 @@ jobs:
           MARTIN: ${{ needs.mirrors.outputs.martin }}
           MARTIN_TAG: ${{ needs.mirrors.outputs.martin_tag }}
           MARTIN_SOURCE: ${{ needs.mirrors.outputs.martin_source }}
+          RELEASE: ${{ needs.app.outputs.release }}
+          VALHALLA: ${{ needs.mirrors.outputs.valhalla }}
+          VALHALLA_TAG: ${{ needs.mirrors.outputs.valhalla_tag }}
+          VALHALLA_SOURCE: ${{ needs.mirrors.outputs.valhalla_source }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -450,6 +483,8 @@ jobs:
             write public "$SHA" "$PUBLIC" "MapsService@$SHA deploy/publicmaps/Dockerfile"
             write assets "$SHA" "$ASSETS" "MapsService@$SHA deploy/publicmaps/Dockerfile.assets"
             write martin "$MARTIN_TAG" "$MARTIN" "$MARTIN_SOURCE"
+            write release "$SHA" "$RELEASE" "MapsService@$SHA deploy/Dockerfile.release"
+            write valhalla "$VALHALLA_TAG" "$VALHALLA" "$VALHALLA_SOURCE"
             python3 scripts/deploy/pins.py --check
             git add deploy/pins
             if git diff --cached --quiet; then echo "pins unchanged"; break; fi

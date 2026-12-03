@@ -1,6 +1,6 @@
 {
-  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). All Java pins are main commits. ApiGateway is main be39b4e2 (3 December 2026, PR #6): gzip request bodies are accepted and bounded on the decompressed size, the user's 3 December decision; it includes main 7a127e66 (PRs #4 and #5, the streamed-overflow fixture fix and the restored public directions Content-Type preflight). IdentityService is main 4754998, whose committed OpenAPI document matches the common-core 1.0-SNAPSHOT resolved by CI. Deployment is unchanged on main b066ead. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit.",
-  "ApiGateway": "be39b4e2f93d457968a3a61f1d51c0214f549096",
+  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). ApiGateway is the head of codex/maps-production-integration 0e5461b6 (3 December 2026, PR #7, open): main be39b4e2 plus the national release set's exact anonymous paths under /api/v1/release/ (Phase 12), as the gateway was pinned to an open integration head on 1 December; repin to the merged main commit once PR #7 merges. IdentityService is main 4754998, whose committed OpenAPI document matches the common-core 1.0-SNAPSHOT resolved by CI. Deployment is unchanged on main b066ead. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit.",
+  "ApiGateway": "0e5461b6fcf1cd3ca5cee85a7da6e6c512605815",
   "IdentityService": "475499843ed90e827d714919bce6c383e320026f",
   "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
 }

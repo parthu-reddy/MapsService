@@ -90,3 +90,22 @@ func TestPinnedCountryFileHashRoleAndCanonicalPaths(t *testing.T) {
 		t.Fatal("symlink passed")
 	}
 }
+
+// The engine may sit beside the release service on a compose network, never at an
+// arbitrary host; the QA proof binds inputs by hash, wherever they are served from.
+func TestEngineHostAndRelocatedQAInputs(t *testing.T) {
+	h := strings.Repeat("a", 64)
+	c := Config{ServingFile: "/data/serving.json", ServingSHA: h, Directory: "/data/graph", BuildSHA: h, AccessFile: "/data/index.bin", AccessSHA: h,
+		CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h}
+	for raw, want := range map[string]bool{"http://127.0.0.1:8002": true, "http://valhalla:8002": true, "http://valhalla": false,
+		"http://maps.example.com:8002": false, "https://valhalla:8002": false, "http://Valhalla:8002": false, "http://valhalla:8002/x": false, "http://10.0.0.2:8002": false} {
+		c.EngineURL = raw
+		if Valid(c) != want {
+			t.Fatalf("%s: valid=%v", raw, !want)
+		}
+	}
+	inputs := map[string]string{"/Users/someone/graph/build.json": h, "/Users/someone/corpus.json": strings.Repeat("b", 64)}
+	if !pinned(inputs, "build.json", h) || pinned(inputs, "build.json", strings.Repeat("b", 64)) || pinned(inputs, "corpus.json", h) || !pinned(inputs, "corpus.json", strings.Repeat("b", 64)) {
+		t.Fatal("QA inputs must match by base name and hash")
+	}
+}

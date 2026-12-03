@@ -24,6 +24,7 @@ import (
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/postal"
+	"mapsservice.local/maps/internal/nationalrelease"
 	"mapsservice.local/maps/internal/regionalmap"
 	"mapsservice.local/maps/internal/releasegraph"
 	"mapsservice.local/maps/internal/releasepool"
@@ -91,6 +92,16 @@ func (h *Host) Close() error {
 // Start verifies the durable active set and warms every actual backend before
 // returning a handler. Failure closes all resources and never changes publication.
 func Start(parent context.Context, c Config) (host *Host, err error) {
+	if c.Mode == "production" {
+		if c.validate() != nil {
+			return nil, ErrConfiguration
+		}
+		h, e := nationalrelease.Start(parent, *c.National)
+		if e != nil {
+			return nil, e
+		}
+		return &Host{Handler: h, close: h.Close}, nil
+	}
 	if c.Mode == "regional_development" {
 		if c.validate() != nil {
 			return nil, ErrConfiguration

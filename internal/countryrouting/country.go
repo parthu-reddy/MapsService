@@ -1,5 +1,6 @@
-// Package countryrouting binds an existing country graph to a source-guarded,
-// loopback-only development provider. It performs no import or source admission.
+// Package countryrouting binds an existing country graph to a source-guarded
+// Valhalla provider on loopback or a private container network. It performs no
+// import or source admission.
 package countryrouting
 
 import (
@@ -51,9 +52,17 @@ type Graph struct {
 	rows                                       int64
 }
 
+// engineHost accepts loopback or a single-label container service name (the
+// engine runs beside the release service on a private compose network).
+func engineHost(h string) bool {
+	return h == "127.0.0.1" || hostLabel.MatchString(h)
+}
+
+var hostLabel = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
+
 func Valid(c Config) bool {
 	u, e := url.Parse(c.EngineURL)
-	return digest.MatchString(c.ServingSHA) && filepath.IsAbs(c.ServingFile) && filepath.Clean(c.ServingFile) == c.ServingFile && e == nil && u.Scheme == "http" && u.Hostname() == "127.0.0.1" && u.Port() != "" && u.User == nil && u.Path == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == "" && u.RawPath == "" && digest.MatchString(c.BuildSHA) && digest.MatchString(c.AccessSHA) && digest.MatchString(c.QASHA) && digest.MatchString(c.CorpusSHA) && filepath.IsAbs(c.CorpusFile) && filepath.Clean(c.CorpusFile) == c.CorpusFile && filepath.IsAbs(c.Directory) && filepath.Clean(c.Directory) == c.Directory && filepath.IsAbs(c.AccessFile) && filepath.Clean(c.AccessFile) == c.AccessFile && filepath.IsAbs(c.QAFile) && filepath.Clean(c.QAFile) == c.QAFile
+	return digest.MatchString(c.ServingSHA) && filepath.IsAbs(c.ServingFile) && filepath.Clean(c.ServingFile) == c.ServingFile && e == nil && u.Scheme == "http" && engineHost(u.Hostname()) && u.Port() != "" && u.User == nil && u.Path == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == "" && u.RawPath == "" && digest.MatchString(c.BuildSHA) && digest.MatchString(c.AccessSHA) && digest.MatchString(c.QASHA) && digest.MatchString(c.CorpusSHA) && filepath.IsAbs(c.CorpusFile) && filepath.Clean(c.CorpusFile) == c.CorpusFile && filepath.IsAbs(c.Directory) && filepath.Clean(c.Directory) == c.Directory && filepath.IsAbs(c.AccessFile) && filepath.Clean(c.AccessFile) == c.AccessFile && filepath.IsAbs(c.QAFile) && filepath.Clean(c.QAFile) == c.QAFile
 }
 func readPin(ctx context.Context, name, want string, limit int64) (*os.File, os.FileInfo, error) {
 	resolved, e := filepath.EvalSymlinks(name)
@@ -97,6 +106,18 @@ func readPin(ctx context.Context, name, want string, limit int64) (*os.File, os.
 	}
 	return f, after, nil
 }
+// pinned reports whether the QA proof names an input file of this base name with
+// exactly this hash. The proof records where the file was when it was checked;
+// the file's identity is its hash, wherever it is served from.
+func pinned(inputs map[string]string, base, sha string) bool {
+	for name, value := range inputs {
+		if filepath.Base(name) == base && value == sha {
+			return true
+		}
+	}
+	return false
+}
+
 func (g *Graph) stable(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -288,7 +309,7 @@ func Open(ctx context.Context, c Config) (g *Graph, err error) {
 			Profile string `json:"profile"`
 		} `json:"native_samples"`
 	}
-	if json.Unmarshal(raw, &proof) != nil || proof.Status != "passed" || len(proof.Samples) != 16 || proof.Inputs[filepath.Join(c.Directory, "build.json")] != c.BuildSHA {
+	if json.Unmarshal(raw, &proof) != nil || proof.Status != "passed" || len(proof.Samples) != 16 || !pinned(proof.Inputs, "build.json", c.BuildSHA) {
 		return g, ErrInvalid
 	}
 	g.access, info, e = readPin(ctx, c.AccessFile, c.AccessSHA, 512<<20)
@@ -337,7 +358,7 @@ func Open(ctx context.Context, c Config) (g *Graph, err error) {
 			Max       float64              `json:"max_metres"`
 		} `json:"cases"`
 	}
-	if json.Unmarshal(raw, &samples) != nil || samples.Source != build.Source || len(samples.Cases) != 16 || proof.Inputs[c.CorpusFile] != c.CorpusSHA || samples.Cases[0].Profile != "auto" || len(samples.Cases[0].Locations) != 2 {
+	if json.Unmarshal(raw, &samples) != nil || samples.Source != build.Source || len(samples.Cases) != 16 || !pinned(proof.Inputs, "corpus.json", c.CorpusSHA) || samples.Cases[0].Profile != "auto" || len(samples.Cases[0].Locations) != 2 {
 		return g, ErrInvalid
 	}
 	first := samples.Cases[0]

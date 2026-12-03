@@ -16,11 +16,6 @@ import (
 	"testing"
 
 	"mapsservice.local/maps/internal/countrymap"
-	"mapsservice.local/maps/internal/countryrouting"
-	"mapsservice.local/maps/internal/countrysearch"
-	"mapsservice.local/maps/internal/placeindex"
-	"mapsservice.local/maps/internal/postaldirectory"
-	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/regionalmap"
 )
 
@@ -194,41 +189,39 @@ func TestNativeInventoryUnsafeInputsAndSafeDiagnostics(t *testing.T) {
 func TestNativeInventoryRegionalComponentRoles(t *testing.T) {
 	_, native, limits := inventoryFixture(t)
 	h := strings.Repeat("a", 64)
-	uploads := filepath.Join(filepath.Dir(native), "uploads")
-	if err := os.Mkdir(uploads, 0700); err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"directory.csv", "boundary.geojson", "index.json"} {
-		if err := os.WriteFile(filepath.Join(uploads, name), []byte(name), 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	private := filepath.Join(uploads, "PRIVATE-OPERATOR-DSN")
+	private := filepath.Join(native, "PRIVATE-OPERATOR-DSN")
 	if err := os.WriteFile(private, []byte("DO-NOT-HASH-PRIVATE-SIBLING"), 0000); err != nil {
 		t.Fatal(err)
 	}
 	publicFile := filepath.Join(native, "corpus.json")
 	c := Config{Version: 1, Mode: "regional_development", Listen: "127.0.0.1:8810", PublicURL: "http://127.0.0.1:8810/", WebDirectory: native,
-		Regional: &regionalmap.Config{Directory: native, ManifestSHA256: h, GraphURL: "http://127.0.0.1:8001", SearchURL: "http://127.0.0.1:8002",
-			Places: &placeindex.Config{Directory: native, ManifestSHA: h}, PostalDirectory: &postaldirectory.Config{Path: filepath.Join(uploads, "directory.csv"), SHA: h},
-			PostalGeometry: &postalgeometry.Config{Source: filepath.Join(uploads, "boundary.geojson"), Index: filepath.Join(uploads, "index.json"), IndexSHA: h},
-			CountryRouting: &countryrouting.Config{Directory: native, BuildSHA: h, ServingFile: publicFile, ServingSHA: h, AccessFile: publicFile, AccessSHA: h, CorpusFile: publicFile, CorpusSHA: h, QAFile: publicFile, QASHA: h, EngineURL: "http://127.0.0.1:8003"}},
-		Country: &countrymap.Config{Directory: native, AssetsDirectory: native, QAFile: publicFile, QASHA256: h, MartinURL: "http://127.0.0.1:8004", PublicURL: "http://127.0.0.1:8810/"}}
-	limits.MaxFiles, limits.PrivateFiles = 9, []string{private}
+		Regional: &regionalmap.Config{Directory: native, ManifestSHA256: h, GraphURL: "http://127.0.0.1:8001", SearchURL: "http://127.0.0.1:8002"},
+		Country:  &countrymap.Config{Directory: native, AssetsDirectory: native, QAFile: publicFile, QASHA256: h, MartinURL: "http://127.0.0.1:8004", PublicURL: "http://127.0.0.1:8810/"}}
+	limits.MaxFiles, limits.PrivateFiles = 6, []string{publicFile}
+	refused, err := InspectNativeFiles(context.Background(), c, limits)
+	if err == nil || refused.Bytes != 0 || len(refused.Files) != 0 {
+		t.Fatal("operator overlap did not refuse before hashing", refused, err)
+	}
+	// A private file inside a configured public directory refuses too.
+	limits.PrivateFiles = []string{private}
+	if _, err := InspectNativeFiles(context.Background(), c, limits); err == nil {
+		t.Fatal("private file inside a public directory accepted")
+	}
+	if err := os.Remove(private); err != nil {
+		t.Fatal(err)
+	}
+	limits.PrivateFiles = []string{filepath.Join(filepath.Dir(native), "PRIVATE-OPERATOR-DSN")}
 	out, err := InspectNativeFiles(context.Background(), c, limits)
-	if err != nil || len(out.Files) != 9 || out.DeletionAuthorized || len(out.UnverifiedReferences) != 6 {
+	if err != nil || len(out.Files) != 6 || out.DeletionAuthorized || len(out.UnverifiedReferences) != 6 {
 		t.Fatal("regional role inventory", out, err)
 	}
 	roles := map[string]bool{}
 	for _, f := range out.Files {
-		if f.Path == private {
-			t.Fatal("private sibling enumerated")
-		}
 		for _, r := range f.References {
 			roles[r.Role] = true
 		}
 	}
-	expected := []string{"web", "regional_bundle", "places", "postal_directory", "postal_geometry_source", "postal_geometry_index", "country_graph", "country_graph_serving", "country_graph_access", "country_graph_corpus", "country_graph_qa", "country_map", "country_assets", "country_map_qa"}
+	expected := []string{"web", "regional_bundle", "country_map", "country_assets", "country_map_qa"}
 	if len(roles) != len(expected) {
 		t.Fatal("unexpected roles", roles)
 	}
@@ -237,40 +230,7 @@ func TestNativeInventoryRegionalComponentRoles(t *testing.T) {
 			t.Fatal("configured role lost", role)
 		}
 	}
-	// The separately supported native search configuration cannot coexist with
-	// compact places, and has its own public snapshot/QA references.
-	c.Regional.Places = nil
-	c.Regional.CountrySearch = &countrysearch.Config{Directory: native, BuildSHA: h, QAFile: publicFile, QASHA: h, EngineURL: "http://127.0.0.1:8005", ProofURL: "http://127.0.0.1:8006"}
-	search, err := InspectNativeFiles(context.Background(), c, limits)
-	if err != nil {
-		t.Fatal("native country search roles", err)
-	}
-	searchRefs, searchQARefs := 0, 0
-	for _, f := range search.Files {
-		for _, r := range f.References {
-			if r.Role == "country_search" {
-				searchRefs++
-			}
-			if r.Role == "country_search_qa" {
-				searchQARefs++
-			}
-		}
-	}
-	if searchRefs != 6 || searchQARefs != 1 {
-		t.Fatal("native search references omitted", searchRefs, searchQARefs)
-	}
-	c.Regional.PostalGeometry.Source = uploads
-	if _, err := InspectNativeFiles(context.Background(), c, limits); err == nil {
-		t.Fatal("single original source became a private sibling directory")
-	}
-	c.Regional.PostalGeometry.Source = filepath.Join(uploads, "boundary.geojson")
-	limits.PrivateFiles = []string{publicFile}
-	refused, err := InspectNativeFiles(context.Background(), c, limits)
-	if err == nil || refused.Bytes != 0 || len(refused.Files) != 0 {
-		t.Fatal("operator overlap did not refuse before hashing", refused, err)
-	}
-	limits.PrivateFiles = []string{private}
-	limits.MaxFiles = 8
+	limits.MaxFiles = 5
 	if _, err := InspectNativeFiles(context.Background(), c, limits); !errors.Is(err, ErrInventoryCapacity) {
 		t.Fatal("regional cap weakened", err)
 	}

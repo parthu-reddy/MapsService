@@ -1,0 +1,206 @@
+"""Phase 12, national services shipment: admission, pins, PIN adjacency, VM state parsing and the release configuration
+(scripts/deploy/national_services.py). Tiny owned fixtures; the real 5.5 GB shipment is checked by its own receipts."""
+import copy
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import national_services  # noqa: E402
+
+OSM = 'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'
+POSTAL = 'fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947'
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def square(code, x0, y0, x1, y1):
+    return dict(type='Feature', properties=dict(Pincode=code),
+                geometry=dict(type='Polygon', coordinates=[[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]))
+
+
+class Fixture:
+    """Every input national-services.json names, as tiny files. The postal source's real hash is admitted, so the fixture
+    admits its own bytes by patching POSTAL_ADMITTED_SOURCES to the fixture's hash."""
+
+    def __init__(self, folder):
+        f = Path(folder)
+        graph = f/'graph'
+        (graph/'tiles/0/000').mkdir(parents=True)
+        tile = b'graph tile'
+        (graph/'tiles/0/000/001.gph').write_bytes(tile)
+        recipe = b'{"recipe": 1}'
+        (graph/'valhalla.json').write_bytes(recipe)
+        rows = [dict(path='tiles/0/000/001.gph', bytes=len(tile), sha256=sha(tile))]
+        build = json.dumps(dict(status='native_graph_built_pending_route_qa', source_sha256=OSM, recipe_sha256=sha(recipe),
+                                graph_manifest_sha256=sha(json.dumps(rows).encode()), files=rows)).encode()
+        (graph/'build.json').write_bytes(build)
+        for name in ('serving.json', 'access.bin', 'qa.json', 'corpus.json'):
+            (f/name).write_bytes(name.encode())
+        source = json.dumps(dict(type='FeatureCollection', features=[
+            square('560001', 77, 12, 77.1, 12.1), square('560002', 77.1, 12, 77.2, 12.1), square('560003', 77.2, 12.1, 77.3, 12.2),
+            square('560004', 78, 12, 78.1, 12.1)])).encode()
+        (f/'boundaries.geojson').write_bytes(source)
+        index = json.dumps(dict(version=1, source_sha256=sha(source))).encode()
+        (f/'index.json').write_bytes(index)
+        places = b'{"osm_id":"1","name":"Owned City"}\n'
+        (f/'places').mkdir()
+        (f/'places/places.ndjson').write_bytes(places)
+        manifest = json.dumps(dict(source_sha256=OSM, places_sha256=sha(places))).encode()
+        (f/'places/manifest.json').write_bytes(manifest)
+        self.postal_sha = sha(source)
+        self.config = dict(
+            osm_source_sha256=OSM, osm_notice='© OpenStreetMap contributors, ODbL 1.0',
+            routing=dict(graph_directory=str(graph), build_sha256=sha(build), graph_manifest_sha256=sha(json.dumps(rows).encode()),
+                         serving_file=str(f/'serving.json'), serving_sha256=sha(b'serving.json'), access_file=str(f/'access.bin'),
+                         access_sha256=sha(b'access.bin'), qa_file=str(f/'qa.json'), qa_sha256=sha(b'qa.json'),
+                         corpus_file=str(f/'corpus.json'), corpus_sha256=sha(b'corpus.json')),
+            postal=dict(source_file=str(f/'boundaries.geojson'), source_sha256=sha(source), index_file=str(f/'index.json'),
+                        index_sha256=sha(index), notice='PIN boundaries, CC0 1.0'),
+            places=dict(directory=str(f/'places'), manifest_sha256=sha(manifest), places_sha256=sha(places)))
+        self.path = f/'national-services.json'
+        self.write()
+        self.out = f/'out'
+
+    def write(self, config=None):
+        self.path.write_text(json.dumps(config or self.config))
+
+    def prepare(self):
+        with mock.patch.object(national_services.stack_build, 'POSTAL_ADMITTED_SOURCES', frozenset({self.postal_sha})):
+            return national_services.prepare(self.path, self.out)
+
+
+class Prepare(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.fixture = Fixture(self.folder.name)
+
+    def test_shipment_lists_every_pinned_file_at_its_vm_path(self):
+        record = self.fixture.prepare()
+        shipment = json.loads((self.fixture.out/'shipment.json').read_text())
+        data = national_services.DATA
+        self.assertEqual(sorted(shipment['files']), sorted([
+            f'{data}/routing/graph/build.json', f'{data}/routing/graph/valhalla.json', f'{data}/routing/graph/tiles/0/000/001.gph',
+            f'{data}/routing/valhalla-serving.json', f'{data}/routing/access-index.bin', f'{data}/routing/route-qa.json',
+            f'{data}/routing/corpus.json', f'{data}/postal/boundaries.geojson', f'{data}/postal/index.json',
+            f'{data}/postal/adjacency.json', f'{data}/places/manifest.json', f'{data}/places/places.ndjson']))
+        for vm, digest in shipment['files'].items():
+            self.assertEqual(sha(Path(shipment['sources'][vm]).read_bytes()), digest, vm)
+        self.assertEqual((record['files'], record['pins_with_edges']), (12, 2))
+
+    def test_adjacency_is_exact_shared_segments_then_vertex_contacts(self):
+        self.fixture.prepare()
+        table = json.loads((self.fixture.out/'adjacency.json').read_text())
+        self.assertEqual((table['version'], table['algorithm'], table['source_sha256']), (1, 'exact-shared-segment-v1', self.fixture.postal_sha))
+        contacts = table['contacts']
+        self.assertEqual(sorted(contacts), ['560001', '560002', '560003'])  # 560004 touches nothing
+        self.assertEqual([(r['postal_code'], r['relation']) for r in contacts['560002']], [('560001', 'EDGE_NEIGHBOUR'), ('560003', 'POINT_CONTACT')])
+        border = contacts['560001'][0]['shared_border_m']
+        self.assertAlmostEqual(border, 0.1*3.141592653589793/180*6371008.8, delta=0.01)  # one 0.1 degree meridian segment
+        self.assertEqual(contacts['560003'], [dict(postal_code='560002', relation='POINT_CONTACT', shared_border_m=0)])
+
+    def test_a_source_that_is_not_admitted_is_refused_before_any_output(self):
+        with self.assertRaisesRegex(national_services.Refused, 'postal source is not admitted'):
+            national_services.prepare(self.fixture.path, self.fixture.out)  # the fixture's own hash is not in the real set
+        config = copy.deepcopy(self.fixture.config)
+        config['osm_source_sha256'] = 'b'*64
+        self.fixture.write(config)
+        with self.assertRaisesRegex(national_services.Refused, 'OSM source is not admitted'):
+            self.fixture.prepare()
+        self.assertFalse((self.fixture.out/'shipment.json').exists())
+
+    def test_a_file_that_differs_from_its_pin_is_refused(self):
+        Path(self.fixture.config['routing']['access_file']).write_bytes(b'changed')
+        with self.assertRaisesRegex(national_services.Refused, 'does not match its pin'):
+            self.fixture.prepare()
+        self.assertFalse((self.fixture.out/'shipment.json').exists())
+
+    def test_inputs_from_another_source_are_refused(self):
+        manifest = Path(self.fixture.config['places']['directory'])/'manifest.json'
+        manifest.write_text(json.dumps(dict(source_sha256='c'*64, places_sha256=self.fixture.config['places']['places_sha256'])))
+        config = copy.deepcopy(self.fixture.config)
+        config['places']['manifest_sha256'] = sha(manifest.read_bytes())
+        self.fixture.write(config)
+        with self.assertRaisesRegex(national_services.Refused, 'places index names another source'):
+            self.fixture.prepare()
+
+    def test_unchanged_files_are_not_hashed_again_and_a_rewritten_one_is(self):
+        self.fixture.prepare()
+        cache = json.loads((self.fixture.out/'hash-cache.json').read_text())
+        access = self.fixture.config['routing']['access_file']
+        cache[access][2] = 'f'*64  # a cached hash is trusted while size and mtime are unchanged
+        (self.fixture.out/'hash-cache.json').write_text(json.dumps(cache))
+        with self.assertRaisesRegex(national_services.Refused, 'does not match its pin'):
+            self.fixture.prepare()
+        stat = os.stat(access)
+        os.utime(access, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1))
+        self.fixture.prepare()
+
+
+class Push(unittest.TestCase):
+    SHIPMENT = dict(files={'/opt/maps/data/national/a': 'a'*64, '/opt/maps/data/national/b': 'b'*64})
+
+    def test_vm_state_names_missing_differing_and_unlisted_files(self):
+        reply = ('/opt/maps/data/national/a: FAILED\n/opt/maps/data/national/b: FAILED open or read\n'
+                 '--extra--\n/opt/maps/data/national/a\n/opt/maps/data/national/old.gph\n')
+        with mock.patch('remote.ssh_argv', return_value=['ssh']), mock.patch('subprocess.run', return_value=mock.Mock(returncode=0)) as sent, \
+                mock.patch('remote.run', return_value=reply) as run:
+            bad, extra = national_services.remote_state({}, self.SHIPMENT)
+        self.assertEqual(bad, ['/opt/maps/data/national/a', '/opt/maps/data/national/b'])
+        self.assertEqual(extra, ['/opt/maps/data/national/old.gph'])
+        # The manifest is data on a plain ssh cat, never the script remote.run executes.
+        self.assertEqual(sent.call_args.kwargs['input'], f"{'a'*64}  /opt/maps/data/national/a\n{'b'*64}  /opt/maps/data/national/b\n".encode())
+        self.assertNotIn('input', run.call_args.kwargs)
+
+    def test_deletion_lists_are_encoded_and_bounded_to_the_data_directory(self):
+        with mock.patch('remote.run') as run:
+            national_services.remove({}, ['/opt/maps/data/national/x; reboot', '/opt/maps/data/national/y'], 'test')
+        script = run.call_args.args[1]
+        self.assertNotIn('reboot', script)
+        self.assertNotIn('input', run.call_args.kwargs)
+        for outside in (['/opt/maps/runtime/compose.env'], ['/opt/maps/data/national/../basemap/basemap.mbtiles']):
+            with self.assertRaises(national_services.Refused), mock.patch('remote.run') as run:
+                national_services.remove({}, outside, 'test')
+            run.assert_not_called()
+
+    def test_a_verified_vm_sends_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'shipment.json').write_text(json.dumps(dict(self.SHIPMENT, sources={})))
+            with mock.patch('remote.load_target', return_value={}), mock.patch('remote.run', return_value='--extra--\n'), \
+                    mock.patch('remote.ssh_argv', return_value=['ssh']), mock.patch('subprocess.run', return_value=mock.Mock(returncode=0)), \
+                    mock.patch('subprocess.Popen') as popen:
+                record = national_services.push(folder)
+        popen.assert_not_called()
+        self.assertEqual((record['sent_bytes'], record['removed_unlisted']), (0, 0))
+
+
+class ReleaseConfig(unittest.TestCase):
+    def test_production_configuration_names_only_shipped_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Fixture(folder)
+            fixture.prepare()
+            shipment = json.loads((fixture.out/'shipment.json').read_text())
+            config = national_services.release_config(shipment, fixture.config, 'd'*64)
+        self.assertEqual((config['version'], config['mode'], config['listen']), (1, 'production', '0.0.0.0:8794'))
+        national = config['national']
+        self.assertEqual(national['routing']['engine_url'], 'http://valhalla:8002')
+        paths = [national['routing'][k] for k in ('directory', 'serving_file', 'access_file', 'corpus_file', 'qa_file')]
+        paths += [national['postal']['geometry']['source'], national['postal']['geometry']['index'], national['postal']['adjacency'],
+                  national['places']['directory']]
+        for path in paths:
+            self.assertTrue(path.startswith(national_services.DATA + '/'), path)
+        self.assertEqual(national['postal']['adjacency_sha256'], shipment['files'][national['postal']['adjacency']])
+        self.assertEqual(national['basemap_release'], 'd'*64)
+
+
+if __name__ == '__main__':
+    unittest.main()

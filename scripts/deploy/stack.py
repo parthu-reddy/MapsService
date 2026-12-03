@@ -34,6 +34,7 @@ import pins  # noqa: E402
 import cloudflare_ranges  # noqa: E402
 import origin_certificate  # noqa: E402
 import stack_build  # noqa: E402
+import national_services  # noqa: E402
 import operate  # noqa: E402
 import local_identity_stack as lis  # noqa: E402
 
@@ -73,6 +74,10 @@ SERVER_REPO = f'{SERVER_ROOT}/repo'
 # The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory and the rollout
 # generation hashes their content); national_basemap.py push puts it here and Martin mounts it read-only.
 SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
+# The national routing graph, postal boundaries and places (Phase 12) are kept out of the managed trees the same way;
+# national_services.py push lays them out here and writes the verified SHA-256 list beside them.
+SERVER_NATIONAL = national_services.DATA
+SERVER_NATIONAL_MANIFEST = national_services.MANIFEST
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
                 'auction_secret', 'client_key_secret')
@@ -107,7 +112,7 @@ def environment(state, config, images):
     Vault password, so vault_secrets.sh writes it into the VM-only secrets.env."""
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
     values = dict(
-        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=SERVER_BASEMAP,
+        MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=SERVER_BASEMAP, MAPS_NATIONAL_DIR=SERVER_NATIONAL,
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
@@ -171,6 +176,17 @@ def build_web(config):
     return True
 
 
+def release_config(config):
+    """The national release service's production configuration (internal/releasestartup), for the files that
+    national_services.py prepare pinned and push verified, served beside the prepared basemap asset release."""
+    shipment = json.loads((national_services.OUT/'shipment.json').read_text())
+    if shipment['config_sha256'] != national_services.sha256_file(national_services.CONFIG):
+        raise CheckFailed('national_shipment_stale')
+    snapshot, bundle = (RUNTIME/stack_build.SNAPSHOT).read_bytes(), (RUNTIME/stack_build.BUNDLE).read_bytes()
+    basemap = stack_build.release(origin(config), snapshot, bundle)[0]
+    return json.dumps(national_services.release_config(shipment, national_services.load_config(), basemap), indent=2) + '\n'
+
+
 def managed(config, state, images):
     """Server path -> non-secret bytes owned by configure. Vault and CA outputs are never included."""
     java = Path(config['build']['java_workspace'])
@@ -189,6 +205,7 @@ def managed(config, state, images):
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
     }
+    files[f'{SERVER_RUNTIME}/release/config.json'] = (release_config(config).encode(), 0, 0o644)
     # The web build and the prepared map-data fixtures (read by the 65532 public/assets users and Martin, all read-only).
     for tree in ('web', 'public-maps', 'map-assets'):
         for file in sorted((RUNTIME/tree).rglob('*')):
@@ -199,7 +216,7 @@ def managed(config, state, images):
 
 # Trees this phase replaces wholesale (stale files removed); single files are written in place.
 MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/web', f'{SERVER_RUNTIME}/public-maps',
-                 f'{SERVER_RUNTIME}/map-assets')
+                 f'{SERVER_RUNTIME}/map-assets', f'{SERVER_RUNTIME}/release')
 MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json')
 
 LISTING = r"""set -u
@@ -305,11 +322,12 @@ SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 
 GENERATION = r"""sources=""
 for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
-         __RUNTIME__/map-assets __REPO__/deploy __REPO__/Deployment; do
+         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __REPO__/Deployment __NATIONAL_MANIFEST__; do
   [ -e "$p" ] && sources="$sources $p"
 done
 # The basemap archive is identified by size and mtime: hashing 3.3 GB on every rollout would cost far more than a
-# swapped file can hide (national_basemap.py push verifies the SHA-256 when it sends the file).
+# swapped file can hide (national_basemap.py push verifies the SHA-256 when it sends the file). The national data is
+# identified by its SHA-256 list (in the sources above), which national_services.py push writes only after verifying it.
 generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
                  find $sources -type f -print0 | sort -z | xargs -0 sha256sum
                  { stat -c '%n %s %Y' __BASEMAP__/basemap.mbtiles 2>/dev/null || echo basemap-absent; }; } | sha256sum | cut -c1-64)
@@ -341,6 +359,8 @@ hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 $C pull --quiet
 # Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
 [ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
+# Valhalla and the release service mount the national data read-only; national_services.py push puts it there.
+[ -s __NATIONAL_MANIFEST__ ] || { echo national_data_missing >&2; exit 5; }
 docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
@@ -456,7 +476,7 @@ def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
-            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
+            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
             .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME))
 
 
@@ -820,7 +840,7 @@ def remote_compose(target, script, operation, stage, **kwargs):
 
 
 def generation_current(target):
-    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO)
+    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST)
     return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
 
 

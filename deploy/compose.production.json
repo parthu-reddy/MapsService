@@ -108,7 +108,8 @@
         "MAPS_GATEWAY_TLS_KEY_STORE": "file:/run/maps/gateway-client.p12",
         "MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD": "${MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD:?gateway key store password required}",
         "MAPS_GATEWAY_TLS_TRUST_CERTIFICATES": "file:/run/maps/edge-ca.pem",
-        "MAPS_GATEWAY_CLIENT_KEY_SECRET": "${MAPS_GATEWAY_CLIENT_KEY_SECRET:?gateway client key secret required}"
+        "MAPS_GATEWAY_CLIENT_KEY_SECRET": "${MAPS_GATEWAY_CLIENT_KEY_SECRET:?gateway client key secret required}",
+        "MAPS_RELEASE_URI": "http://release:8794"
       },
       "healthcheck": {
         "test": [
@@ -172,7 +173,8 @@
         "MAPS_ROUTING_UPSTREAM": "http://routing:8782",
         "MAPS_SECURITY_JOURNAL_DIR": "/run/maps-journal",
         "MAPS_SECURITY_JOURNAL_KEY_FILE": "/run/maps/security-journal-key",
-        "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}"
+        "MAPS_RECOVERY_MODE": "${MAPS_RECOVERY_MODE:-}",
+        "MAPS_RELEASE_STATUS_URL": "http://release:8794/status"
       },
       "depends_on": {
         "secrets-init": {
@@ -458,6 +460,98 @@
       "depends_on": {
         "secrets-init": {
           "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "valhalla": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_VALHALLA_IMAGE:?pinned Valhalla required}",
+      "profiles": [
+        "map-data"
+      ],
+      "mem_limit": "1536m",
+      "cpus": 1,
+      "networks": [
+        "app"
+      ],
+      "entrypoint": [
+        "valhalla_service"
+      ],
+      "command": [
+        "/runtime/valhalla.json",
+        "1"
+      ],
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,size=64m"
+      ],
+      "volumes": [
+        "${MAPS_NATIONAL_DIR:?national data directory required}/routing/graph:/output:ro",
+        "${MAPS_NATIONAL_DIR:?national data directory required}/routing/valhalla-serving.json:/runtime/valhalla.json:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/8002 && printf 'GET /status HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"
+        ],
+        "interval": "5s",
+        "timeout": "4s",
+        "retries": 60,
+        "start_period": "30s"
+      }
+    },
+    "release": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 128,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_RELEASE_IMAGE:?pinned national release image required}",
+      "profiles": [
+        "map-data"
+      ],
+      "mem_limit": "1024m",
+      "cpus": 1,
+      "networks": [
+        "app"
+      ],
+      "environment": {
+        "MAPS_RELEASE_CONFIG": "/config/config.json"
+      },
+      "volumes": [
+        "${MAPS_RUNTIME_DIR}/release:/config:ro",
+        "${MAPS_NATIONAL_DIR:?national data directory required}:/opt/maps/data/national:ro"
+      ],
+      "depends_on": {
+        "valhalla": {
+          "condition": "service_healthy"
         }
       }
     }

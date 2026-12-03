@@ -33,3 +33,9 @@ export async function countryMap(url:string,signal:AbortSignal):Promise<CountryM
  if(assets.origin!==expected.origin||assets.username||assets.password||assets.search||assets.hash||!/^\/assets\/[a-f0-9]{64}\/release.json$/.test(assets.pathname))throw Error('Invalid India map assets.');
  return {assetRelease:assets.href,archive:info.archive_sha256,omissions:info.rejected_display_geometries,bounds:[[67,5],[99,38]]};
 }
+/** Data notices for the attached set's services, from its own attribution document. */
+export function checkAttribution(value:unknown):string[]{
+ const v=value as {version?:unknown;notices?:unknown};
+ if(typeof v!=='object'||v===null||v.version!==1||!Array.isArray(v.notices)||v.notices.length<1||v.notices.length>8)throw Error('Invalid data notices.');
+ return v.notices.map(n=>{const text=(n as {text?:unknown})?.text;if(typeof text!=='string'||text.length<16||text.length>1024||/[\r\n]/.test(text))throw Error('Invalid data notices.');return text;});
+}

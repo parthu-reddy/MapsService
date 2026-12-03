@@ -17,8 +17,11 @@ from pathlib import Path
 SNAPSHOT = 'public-maps/snapshot/manifest.json'
 BUNDLE = 'map-assets/bundle/manifest.json'
 # H6, 3 Dec 2026 (docs/development/INPUT-DECISIONS.md): the OSM India basemap may be served publicly from this host.
-# Source SHA-256s only: india-261018.osm.pbf. Postal, coverage, political and DEM data are not admitted.
+# Source SHA-256s only: india-261018.osm.pbf. Coverage, political and DEM data are not admitted.
 H6_ADMITTED_SOURCES = frozenset({'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'})
+# Phase 12, 3 Dec 2026 ("Real, all of India"): the Kaggle All India Pincode Boundary source may be served from this host
+# (PIN lookup, neighbours, point lookup). Source SHA-256 only; the office-directory CSV (701ee84b...) stays unadmitted.
+POSTAL_ADMITTED_SOURCES = frozenset({'fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947'})
 
 
 class AdmissionRefused(ValueError):

@@ -1,7 +1,6 @@
 package regionalmap
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"mapsservice.local/maps/internal/postal"
@@ -70,57 +69,17 @@ func (s *server) postalRelease() postal.Release {
 	sources := []postal.Source{}
 	for _, role := range []string{"boundaries", "directory"} {
 		sha := s.m.PostalParents[role]
-		if role == "directory" && s.directory != nil {
-			sha = s.directory.Config.SHA
-		}
-		if role == "boundaries" && s.geometry != nil {
-			sha = s.geometry.Manifest.SourceSHA
-		}
 		sources = append(sources, postal.Source{Role: role, ID: "selected-" + role + "-development", SHA256: sha})
 	}
-	id, kind := PostalID, "unadmitted_actual_regional_sample"
-	if s.directory != nil {
-		id = "701ee84b-a125-4914-a7ff-c979c0308b3a"
-		kind = "unadmitted_country_directory_regional_boundaries"
-	}
-	boundary := PostalID
-	if s.geometry != nil {
-		h := hash([]byte(s.geometry.Config.IndexSHA + ":" + s.directory.Config.SHA))
-		id = h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32]
-		h = s.geometry.Manifest.SourceSHA
-		boundary = h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32]
-		kind = "unadmitted_selected_original_geometry_directory"
-	}
+	id, kind, boundary := PostalID, "unadmitted_actual_regional_sample", PostalID
 	return postal.Release{ID: id, Country: "IN", Kind: kind, Directory: id, Boundary: boundary, Coverage: CoverageID, DirectoryComplete: false, BoundaryComplete: false, Sources: sources}
 }
 func (s *server) code(code string) (postal.Code, error) {
 	p, ok := s.postal[code]
-	if s.directory != nil {
-		rows, e := s.directory.Offices(context.Background(), code)
-		if e != nil {
-			return postal.Code{}, e
-		}
-		if len(rows) > 0 {
-			p.Offices = rows
-			ok = true
-		}
-	}
-	if s.geometry != nil && s.geometry.Has(code) {
-		ok = true
-		if p.Offices == nil {
-			p.Offices = []json.RawMessage{}
-		}
-	}
 	if !ok || !postal.ValidCode(code) {
 		return postal.Code{}, ErrInvalid
 	}
 	geometryAvailable := len(p.Geometry) > 0
-	if s.geometry != nil {
-		if e := s.geometry.Check(context.Background()); e != nil {
-			return postal.Code{}, e
-		}
-		geometryAvailable = s.geometry.Has(code)
-	}
 	return postal.Code{Country: "IN", Code: code, Status: "unknown", DirectoryPresent: len(p.Offices) > 0, GeometryAvailable: geometryAvailable, DatasetComplete: false, State: "INCOMPLETE_DATASET", Offices: p.Offices, Release: s.postalRelease()}, nil
 }
 func (s *server) atPoint(p routinggraph.Point) postal.PointResult {
@@ -272,22 +231,6 @@ func (s *server) postalHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		geometry := s.postal[parts[0]].Geometry
-		if s.geometry != nil {
-			if row, ok := s.geometry.Row(parts[0]); !ok || row.Vertices > 20000 {
-				issue(w, 422, "TOO_COMPLEX")
-				return
-			}
-			var err error
-			geometry, err = s.geometry.Read(r.Context(), parts[0])
-			if err != nil {
-				issue(w, 503, "POSTAL_UNAVAILABLE")
-				return
-			}
-			if len(geometry) > postal.OutputLimit-4096 {
-				issue(w, 422, "TOO_COMPLEX")
-				return
-			}
-		}
 		reply(w, map[string]any{"type": "Feature", "id": "IN:" + parts[0], "properties": map[string]string{"country_iso": "IN", "postal_code": parts[0], "boundary_release_id": code.Release.Boundary}, "geometry": geometry})
 	case "neighbors":
 		issue(w, 422, "INCOMPLETE_DATASET")

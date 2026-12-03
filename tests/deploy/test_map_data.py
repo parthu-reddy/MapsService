@@ -143,7 +143,8 @@ class TransferReuse(unittest.TestCase):
             (Path(runtime)/'web').mkdir()
             (Path(runtime)/'web/index.html').write_text('<html>')
             with mock.patch.object(stack, 'RUNTIME', Path(runtime)), mock.patch.object(stack, 'JAVA_PINS', ROOT/'deploy/java-integration.json'), \
-                    mock.patch.object(stack.subprocess, 'run', return_value=mock.Mock(stdout=b'settings')):
+                    mock.patch.object(stack.subprocess, 'run', return_value=mock.Mock(stdout=b'settings')), \
+                    mock.patch.object(stack, 'release_config', return_value='{}'):  # its own test: test_national_services
                 files = stack.managed(stack.load_config(), None, {})
             snapshot = f'{stack.SERVER_RUNTIME}/public-maps/snapshot/manifest.json'
             self.assertIn(snapshot, files)

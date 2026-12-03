@@ -6,7 +6,10 @@ import (
 	"encoding/json"
 	"log/slog"
 	"mapsservice.local/maps/internal/countrymap"
-	"mapsservice.local/maps/internal/countrysearch"
+	"mapsservice.local/maps/internal/countryrouting"
+	"mapsservice.local/maps/internal/nationalrelease"
+	"mapsservice.local/maps/internal/placeindex"
+	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/regionalmap"
 	"os"
 	"path/filepath"
@@ -165,17 +168,6 @@ func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
 	if _, e := decode(raw); e != nil {
 		t.Fatal(e)
 	}
-	search := c
-	regionalCopy := *c.Regional
-	search.Regional = &regionalCopy
-	search.Regional.CountrySearch = &countrysearch.Config{Directory: "/country", BuildSHA: strings.Repeat("a", 64), QAFile: "/qa.json", QASHA: strings.Repeat("b", 64), EngineURL: "http://127.0.0.1:8833", ProofURL: "http://127.0.0.1:8834"}
-	if search.validate() != nil {
-		t.Fatal("local reviewed country search refused")
-	}
-	search.PublicURL = "https://owned-preview.trycloudflare.com/"
-	if search.validate() == nil {
-		t.Fatal("country source development index escaped local host")
-	}
 	preview := c
 	preview.PublicURL = "https://owned-preview.trycloudflare.com/"
 	if preview.validate() != nil {
@@ -252,5 +244,41 @@ func TestManagedGraphConfigurationIsExplicitAndBounded(t *testing.T) {
 	c.Retained = map[string]Config{strings.Repeat("d", 64): previous}
 	if c.validate() == nil {
 		t.Fatal("managed retained engine escaped v1 single-bundle boundary")
+	}
+}
+
+// Production mode carries only the pinned national set and a container listener;
+// every engineering and regional field, and a web directory, refuse.
+func TestProductionModeIsNationalOnly(t *testing.T) {
+	h := strings.Repeat("a", 64)
+	n := nationalrelease.Config{BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
+	n.Routing = countryrouting.Config{Directory: "/data/graph", BuildSHA: h, ServingFile: "/data/serving.json", ServingSHA: h, AccessFile: "/data/access.bin", AccessSHA: h, CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h, EngineURL: "http://valhalla:8002"}
+	n.Postal = nationalrelease.PostalConfig{Geometry: postalgeometry.Config{Source: "/data/postal.geojson", Index: "/data/index.json", IndexSHA: h}, Adjacency: "/data/adjacency.json", AdjacencySHA: h}
+	n.Places = placeindex.Config{Directory: "/data/places", ManifestSHA: h}
+	c := Config{Version: 1, Mode: "production", Listen: "0.0.0.0:8794", National: &n}
+	raw, _ := json.Marshal(c)
+	if _, e := decode(raw); e != nil {
+		t.Fatal("production configuration refused", e)
+	}
+	for name, mutate := range map[string]func(*Config){
+		"web":      func(c *Config) { c.WebDirectory = "/web" },
+		"public":   func(c *Config) { c.PublicURL = "https://maps.example/" },
+		"regional": func(c *Config) { c.Regional = &regionalmap.Config{} },
+		"database": func(c *Config) { c.DatabaseFile = "/dsn" },
+		"listen":   func(c *Config) { c.Listen = "release:8794" },
+		"missing":  func(c *Config) { c.National = nil },
+		"invalid":  func(c *Config) { bad := n; bad.BasemapRelease = "x"; c.National = &bad },
+	} {
+		v := c
+		mutate(&v)
+		raw, _ := json.Marshal(v)
+		if _, e := decode(raw); e == nil {
+			t.Fatal(name, "accepted")
+		}
+	}
+	engineering := configuration()
+	engineering.National = &n
+	if engineering.validate() == nil {
+		t.Fatal("national set attached to engineering mode")
 	}
 }

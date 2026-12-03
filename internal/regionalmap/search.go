@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"mapsservice.local/maps/internal/countrysearch"
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/routinggraph"
 	"math"
@@ -39,18 +38,6 @@ func (s *server) native(ctx context.Context, path string, v url.Values, out any)
 	return nil
 }
 func (s *server) searchReady(ctx context.Context) error {
-	if s.places != nil {
-		if e := s.places.Check(ctx); e != nil {
-			return e
-		}
-		return s.checkManifest(ctx)
-	}
-	if s.countrySearch != nil {
-		if e := s.countrySearch.Check(ctx); e != nil {
-			return e
-		}
-		return s.checkManifest(ctx)
-	}
 	var status struct {
 		Status  *int   `json:"status"`
 		Version string `json:"software_version"`
@@ -174,35 +161,6 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(r.URL.Path, "/features/") {
 		id := strings.TrimPrefix(r.URL.Path, "/features/")
-		if s.places != nil {
-			page, e := s.places.Lookup(r.Context(), id)
-			if e != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			if len(page.Features) > 0 {
-				reply(w, page)
-				return
-			}
-		}
-		if s.countrySearch != nil {
-			if !featureID.MatchString(id) {
-				issue(w, 404, "FEATURE_UNAVAILABLE")
-				return
-			}
-			p := strings.Split(id, ":")
-			page, e := s.countrySearch.Query(r.Context(), "/lookup", url.Values{"osm_ids": {strings.ToUpper(p[1][:1]) + p[2]}})
-			if e != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			if len(page.Features) != 1 || page.Features[0].ID != id {
-				issue(w, 404, "FEATURE_UNAVAILABLE")
-				return
-			}
-			reply(w, page)
-			return
-		}
 		if _, e := s.feature(id); e != nil {
 			issue(w, 404, "FEATURE_UNAVAILABLE")
 			return
@@ -221,19 +179,6 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		}
 		switch p.Kind {
 		case "pin":
-			if s.countrySearch != nil && s.directory == nil {
-				found, e := s.countrySearch.Postcode(r.Context(), p.Text)
-				if e != nil {
-					issue(w, 503, "SEARCH_UNAVAILABLE")
-					return
-				}
-				if !found {
-					issue(w, 404, "UNKNOWN_POSTAL_CODE")
-					return
-				}
-				reply(w, map[string]any{"kind": "postcode_observation", "country_iso": "IN", "postal_code": p.Text, "observation_status": "observed", "official_directory": false, "boundary_available": false, "coverage_complete": false, "release": s.countrySearch.Release()})
-				return
-			}
 			code, e := s.code(p.Text)
 			if e != nil {
 				if !errors.Is(e, ErrInvalid) {
@@ -247,30 +192,6 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 			return
 		case "coordinate":
 			point := routinggraph.Point{Lon: p.Lon, Lat: p.Lat}
-			if s.places != nil {
-				if !countrysearch.Inside(point.Lon, point.Lat) {
-					issue(w, 422, "OUT_OF_COVERAGE")
-					return
-				}
-				if s.places.Check(r.Context()) != nil {
-					issue(w, 503, "SEARCH_UNAVAILABLE")
-					return
-				}
-				reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.places.Release(), "location": point, "postal": s.atPoint(point)})
-				return
-			}
-			if s.countrySearch != nil {
-				if !countrysearch.Inside(point.Lon, point.Lat) {
-					issue(w, 422, "OUT_OF_COVERAGE")
-					return
-				}
-				if s.countrySearch.Check(r.Context()) != nil {
-					issue(w, 503, "SEARCH_UNAVAILABLE")
-					return
-				}
-				reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.countrySearch.Release(), "location": point, "postal": s.atPoint(point)})
-				return
-			}
 			if !s.inside(point) {
 				issue(w, 422, "OUT_OF_COVERAGE")
 				return
@@ -280,26 +201,6 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		case "content":
 			issue(w, 503, "PRIVATE_SEARCH_UNAVAILABLE")
 			return
-		}
-		if s.countrySearch != nil {
-			page, e := s.countrySearch.Query(r.Context(), "/search", url.Values{"q": {p.Text}, "limit": {strconv.Itoa(limit)}})
-			if e != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			reply(w, page)
-			return
-		}
-		if s.places != nil {
-			page, e := s.places.Query(r.Context(), p.Text, limit)
-			if e != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			if len(page.Features) > 0 {
-				reply(w, page)
-				return
-			}
 		}
 		nativeQuery.Set("q", p.Text)
 		if s.native(r.Context(), "/search", nativeQuery, &rows) != nil {
@@ -311,24 +212,12 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		y, e2 := strconv.ParseFloat(q.Get("lat"), 64)
 		p := routinggraph.Point{Lon: x, Lat: y}
 		inside := s.inside(p)
-		if r.URL.Path == "/reverse" && s.countrySearch != nil {
-			inside = countrysearch.Inside(p.Lon, p.Lat)
-		}
 		if e1 != nil || e2 != nil || !inside {
 			issue(w, 422, "OUT_OF_COVERAGE")
 			return
 		}
 		if r.URL.Path == "/pois" {
 			s.pois(w, r, p, limit)
-			return
-		}
-		if s.countrySearch != nil {
-			page, e := s.countrySearch.Query(r.Context(), "/reverse", url.Values{"lon": {q.Get("lon")}, "lat": {q.Get("lat")}})
-			if e != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			reply(w, page)
 			return
 		}
 		var row nativeFeature
@@ -405,57 +294,6 @@ func (s *server) pois(w http.ResponseWriter, r *http.Request, p routinggraph.Poi
 		if len(ids) == limit {
 			break
 		}
-	}
-	if s.countrySearch != nil {
-		// Keep the existing bounded Bengaluru POI inventory, but project each
-		// result through the same country index used by subsequent detail reads.
-		// An old regional page must not be mixed with a country detail release.
-		if hash(raw) != s.m.Files["source/poi-index.json"] {
-			issue(w, 503, "SEARCH_UNAVAILABLE")
-			return
-		}
-		if len(ids) == 0 {
-			page := discovery.Page{Release: s.countrySearch.Release(), Features: []discovery.Feature{}, Interpretation: &discovery.Interpretation{Confidence: "unassessed", Ambiguity: "not_resolved", CoverageRule: "full_canonical_geometry"}}
-			if s.countrySearch.Check(r.Context()) != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			reply(w, page)
-			return
-		}
-		nativeIDs := []string{}
-		distances := map[string]float64{}
-		for i, id := range ids {
-			parts := strings.Split(id, ":")
-			if len(parts) != 3 || !featureID.MatchString(id) {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			nativeIDs = append(nativeIDs, strings.ToUpper(parts[1][:1])+parts[2])
-			distances[id] = candidates[i].distance
-		}
-		page, e := s.countrySearch.Query(r.Context(), "/lookup", url.Values{"osm_ids": {strings.Join(nativeIDs, ",")}})
-		if e != nil {
-			issue(w, 503, "SEARCH_UNAVAILABLE")
-			return
-		}
-		for i := range page.Features {
-			distance, ok := distances[page.Features[i].ID]
-			if !ok {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			page.Features[i].Distance = &distance
-		}
-		sort.Slice(page.Features, func(i, j int) bool {
-			a, b := page.Features[i], page.Features[j]
-			if *a.Distance == *b.Distance {
-				return a.ID < b.ID
-			}
-			return *a.Distance < *b.Distance
-		})
-		reply(w, page)
-		return
 	}
 	reply(w, s.page(ids))
 }

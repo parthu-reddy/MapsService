@@ -24,11 +24,6 @@ import (
 	"strings"
 	"time"
 
-	"mapsservice.local/maps/internal/countryrouting"
-	"mapsservice.local/maps/internal/countrysearch"
-	"mapsservice.local/maps/internal/placeindex"
-	"mapsservice.local/maps/internal/postaldirectory"
-	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -42,15 +37,10 @@ const SearchID = "301c12cf-d54b-4865-a4d1-e2a1f6052071"
 const PostalID = "301c12cf-d54b-4865-b4d1-e2a1f6052072"
 
 type Config struct {
-	CountryRouting  *countryrouting.Config  `json:"country_routing,omitempty"`
-	CountrySearch   *countrysearch.Config   `json:"country_search,omitempty"`
-	Places          *placeindex.Config      `json:"places,omitempty"`
-	Directory       string                  `json:"directory"`
-	PostalDirectory *postaldirectory.Config `json:"postal_directory,omitempty"`
-	PostalGeometry  *postalgeometry.Config  `json:"postal_geometry,omitempty"`
-	ManifestSHA256  string                  `json:"manifest_sha256"`
-	GraphURL        string                  `json:"graph_url"`
-	SearchURL       string                  `json:"search_url"`
+	Directory      string `json:"directory"`
+	ManifestSHA256 string `json:"manifest_sha256"`
+	GraphURL       string `json:"graph_url"`
+	SearchURL      string `json:"search_url"`
 }
 type Manifest struct {
 	Version           int                    `json:"version"`
@@ -108,11 +98,6 @@ type server struct {
 		Directions(context.Context, []routinggraph.Point, routinggraph.ProfileOptions) ([]routinggraph.Direction, error)
 		Close()
 	}
-	countryGraph  *countryrouting.Graph
-	countrySearch *countrysearch.Adapter
-	places        *placeindex.Index
-	directory     *postaldirectory.Directory
-	geometry      *postalgeometry.Source
 	index         map[string][]json.RawMessage
 	features      *os.File
 	tiles         map[string][]byte
@@ -137,13 +122,7 @@ func strict(raw []byte, out any) error {
 	return nil
 }
 func Valid(c Config) bool {
-	if c.Places != nil && (!placeindex.Valid(*c.Places) || c.CountrySearch != nil) || c.PostalDirectory != nil && !postaldirectory.Valid(*c.PostalDirectory) {
-		return false
-	}
-	if c.PostalGeometry != nil && (!postalgeometry.Valid(*c.PostalGeometry) || c.PostalDirectory == nil) {
-		return false
-	}
-	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digest.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL && (c.CountryRouting == nil || countryrouting.Valid(*c.CountryRouting) && c.CountryRouting.EngineURL != c.SearchURL && c.CountryRouting.EngineURL != c.GraphURL) && (c.CountrySearch == nil || countrysearch.Valid(*c.CountrySearch) && c.CountrySearch.EngineURL != c.SearchURL && c.CountrySearch.EngineURL != c.GraphURL && (c.CountryRouting == nil || c.CountrySearch.EngineURL != c.CountryRouting.EngineURL))
+	return path.IsAbs(c.Directory) && path.Clean(c.Directory) == c.Directory && digest.MatchString(c.ManifestSHA256) && localEndpoint(c.GraphURL) && localEndpoint(c.SearchURL) && c.GraphURL != c.SearchURL
 }
 func localEndpoint(raw string) bool {
 	u, e := url.Parse(raw)
@@ -238,18 +217,10 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}
 	stage = "native_graph"
 	graphHash := s.componentHash("graph/")
-	if c.CountryRouting != nil {
-		stage = "country_native_graph"
-		s.countryGraph, e = countryrouting.Open(ctx, *c.CountryRouting)
-		if e == nil {
-			s.graph = s.countryGraph
-		}
-	} else {
-		var graph *routinggraph.RegionalDevelopment
-		graph, e = routinggraph.NewRegionalDevelopment(ctx, c.GraphURL, "sha256:"+graphHash, s.m.Smoke, access, func(ctx context.Context) error { return s.verifyFiles(ctx, "graph/") })
-		if e == nil {
-			s.graph = graph
-		}
+	var graph *routinggraph.RegionalDevelopment
+	graph, e = routinggraph.NewRegionalDevelopment(ctx, c.GraphURL, "sha256:"+graphHash, s.m.Smoke, access, func(ctx context.Context) error { return s.verifyFiles(ctx, "graph/") })
+	if e == nil {
+		s.graph = graph
 	}
 	if e != nil {
 		return nil, e
@@ -257,9 +228,6 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	// Actual source canaries validate modes in this local composition. This is not
 	// the synthetic profile legality certificate or reviewed India route corpus.
 	for _, profile := range []string{"car", "truck", "bicycle", "pedestrian"} {
-		if s.countryGraph != nil {
-			break
-		} // Country startup uses its separately pinned original-source QA corpus.
 		for i, canary := range s.m.Canaries {
 			stage = "native_mode_canary_" + profile + "_" + strconv.Itoa(i)
 			opt := routinggraph.ProfileOptions{Profile: profile}
@@ -288,74 +256,13 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	if e = s.loadPostal(); e != nil {
 		return nil, e
 	}
-	if c.CountrySearch != nil {
-		stage = "country_search_source"
-		s.countrySearch, e = countrysearch.Open(ctx, *c.CountrySearch)
-		if e != nil {
-			return nil, e
-		}
-	}
-	if c.Places != nil {
-		stage = "named_settlement_points"
-		s.places, e = placeindex.Open(ctx, *c.Places)
-		if e != nil {
-			return nil, e
-		}
-	}
-	if c.PostalDirectory != nil {
-		stage = "selected_postal_directory"
-		s.directory, e = postaldirectory.Open(ctx, *c.PostalDirectory)
-		if e != nil {
-			return nil, e
-		}
-	}
-	if c.PostalGeometry != nil {
-		stage = "selected_original_postal_geometry"
-		s.geometry, e = postalgeometry.Open(ctx, *c.PostalGeometry)
-		if e != nil {
-			return nil, e
-		}
-	}
 	// Exact payload roots identify a compatible local set. This registry is memory
 	// only, read-only and deliberately disjoint from production admission tables.
 	components := map[string]releases.Ref{}
 	for _, k := range []string{"coverage_source", "postal_source", "map_source", "search_source", "coverage", "postal", "adjacency", "tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style", "profiles", "graph", "templates", "metadata", "bindings", "controls", "search", "poi"} {
 		components[k] = releases.Ref{Release: "regional-" + k, SHA256: c.ManifestSHA256}
 	}
-	if s.countryGraph != nil {
-		for _, k := range []string{"graph", "profiles", "bindings", "controls"} {
-			components[k] = releases.Ref{Release: "country-development-" + k, SHA256: s.countryGraph.GraphSHA}
-		}
-		components["profiles"] = releases.Ref{Release: "country-development-profiles", SHA256: s.countryGraph.ProfileSHA}
-	}
-	if s.countrySearch != nil {
-		for _, kind := range []string{"search_source", "search", "poi"} {
-			components[kind] = releases.Ref{Release: "country-development-" + kind, SHA256: s.countrySearch.Hash}
-		}
-	}
-	if s.places != nil {
-		for _, kind := range []string{"search_source", "search"} {
-			components[kind] = releases.Ref{Release: "country-named-settlement-points-" + kind, SHA256: hash([]byte(c.ManifestSHA256 + ":" + s.places.Hash))}
-		}
-	}
-	if s.directory != nil {
-		components["postal_source"] = releases.Ref{Release: "selected-directory-and-regional-boundaries", SHA256: hash([]byte(c.ManifestSHA256 + ":" + s.directory.Config.SHA))}
-		components["postal"] = components["postal_source"]
-	}
-	if s.geometry != nil {
-		components["postal_source"] = releases.Ref{Release: "selected-original-postal-geometry-and-directory", SHA256: hash([]byte(c.ManifestSHA256 + ":" + s.directory.Config.SHA + ":" + s.geometry.Config.IndexSHA))}
-		components["postal"] = components["postal_source"]
-	}
 	name := "bengaluru-local-development"
-	if s.countryGraph != nil {
-		name = "india-routing-bengaluru-data-development"
-	}
-	if s.countrySearch != nil {
-		name = "india-search-regional-postal-development"
-		if s.countryGraph != nil {
-			name = "india-routing-search-regional-postal-development"
-		}
-	}
 	manifest := releases.Manifest{Version: 1, Name: name, Components: components, SkewEvidenceSHA256: c.ManifestSHA256}
 	canonical, _ := json.Marshal(manifest)
 	s.hash = hash(canonical)
@@ -417,32 +324,8 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 			issue(w, 400, "MALFORMED_REQUEST")
 			return
 		}
-		scope := "regional_development"
-		if s.countrySearch != nil || s.places != nil {
-			if s.countrySearch != nil && s.countrySearch.Check(r.Context()) != nil || s.places != nil && s.places.Check(r.Context()) != nil {
-				issue(w, 503, "SEARCH_UNAVAILABLE")
-				return
-			}
-			scope = "country_development"
-		}
-		kind, directory := "regional_geocoder", "regional_development"
-		if s.countrySearch != nil {
-			kind = "country_geocoder"
-		}
-		if s.places != nil {
-			kind = "named_settlement_points"
-		}
-		if s.directory != nil {
-			directory = "selected_country_directory_development"
-		}
-		boundaries := "regional_development"
-		if s.geometry != nil {
-			boundaries = "selected_original_source_development"
-		}
-		options := map[string]any{"version": 1, "scope": scope, "search_kind": kind, "postal_directory": directory, "production_admitted": false, "postal_boundaries": boundaries, "postal_point_lookup": "regional_development", "postal_neighbors": "unavailable"}
-		if s.countrySearch == nil && s.places == nil {
-			options["search_source"] = map[string]any{"source_sha256": s.m.SourceSHA, "index_release": "sha256:" + s.componentHash("search/"), "source_effective_at": s.m.SourceEffectiveAt, "bounds": s.m.Bounds, "production_admitted": false}
-		}
+		options := map[string]any{"version": 1, "scope": "regional_development", "search_kind": "regional_geocoder", "postal_directory": "regional_development", "production_admitted": false, "postal_boundaries": "regional_development", "postal_point_lookup": "regional_development", "postal_neighbors": "unavailable",
+			"search_source": map[string]any{"source_sha256": s.m.SourceSHA, "index_release": "sha256:" + s.componentHash("search/"), "source_effective_at": s.m.SourceEffectiveAt, "bounds": s.m.Bounds, "production_admitted": false}}
 		reply(w, options)
 	})
 	mux.HandleFunc(s.base+"map-options.json", func(w http.ResponseWriter, r *http.Request) {
@@ -562,12 +445,6 @@ func operation(p string) string {
 	return "startup_or_static"
 }
 func (s *server) close() {
-	if s.geometry != nil {
-		s.geometry.Close()
-	}
-	if s.countrySearch != nil {
-		s.countrySearch.Close()
-	}
 	if s.graph != nil {
 		s.graph.Close()
 	}
@@ -584,21 +461,6 @@ func (s *server) close() {
 func (s *server) checkManifest(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
-	}
-	if s.places != nil {
-		if e := s.places.Check(ctx); e != nil {
-			return e
-		}
-	}
-	if s.directory != nil {
-		if e := s.directory.Check(ctx); e != nil {
-			return e
-		}
-	}
-	if s.geometry != nil {
-		if e := s.geometry.Check(ctx); e != nil {
-			return e
-		}
 	}
 	raw, e := read(s.root, "manifest.json", 1<<20)
 	if e != nil || hash(raw) != hash(s.raw) {

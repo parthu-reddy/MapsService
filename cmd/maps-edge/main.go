@@ -80,6 +80,12 @@ func main() {
 			slog.Error("invalid Maps heavy admission", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_heavy_admission")
 			os.Exit(1)
 		}
+		if raw := os.Getenv("MAPS_RELEASE_STATUS_URL"); raw != "" {
+			if handler, err = edge.WithNationalCapabilities(handler, raw); err != nil {
+				slog.Error("invalid Maps national release status URL", "operation", "edge_startup", "stage", "configuration", "error_kind", "invalid_release_status_url")
+				os.Exit(1)
+			}
+		}
 		recovery, err := configureRecovery(repo, routing)
 		if err != nil {
 			slog.Error("invalid Maps recovery configuration", "operation", "edge_startup", "stage", "recovery_configuration", "error_kind", "invalid_recovery_configuration")

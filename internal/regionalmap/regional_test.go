@@ -3,10 +3,6 @@ package regionalmap
 import (
 	"context"
 	"encoding/json"
-	"mapsservice.local/maps/internal/countrysearch"
-	"mapsservice.local/maps/internal/placeindex"
-	"mapsservice.local/maps/internal/postaldirectory"
-	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/routinggraph"
 	"net/http"
 	"net/http/httptest"
@@ -49,15 +45,6 @@ func TestRegionalConfigurationAndSourceIntegrity(t *testing.T) {
 	good := Config{Directory: t.TempDir(), ManifestSHA256: strings.Repeat("a", 64), GraphURL: "http://127.0.0.1:8002", SearchURL: "http://127.0.0.1:8080"}
 	if !Valid(good) {
 		t.Fatal("valid local configuration refused")
-	}
-	national := good
-	national.CountrySearch = &countrysearch.Config{Directory: "/country", BuildSHA: strings.Repeat("a", 64), QAFile: "/qa.json", QASHA: strings.Repeat("b", 64), EngineURL: "http://127.0.0.1:8833", ProofURL: "http://127.0.0.1:8834"}
-	if !Valid(national) {
-		t.Fatal("separate local country search refused")
-	}
-	national.CountrySearch.EngineURL = good.SearchURL
-	if Valid(national) {
-		t.Fatal("country index confused with regional native endpoint")
 	}
 	for _, endpoint := range []string{"https://127.0.0.1:8080", "http://example.com:8080", "http://user@127.0.0.1:8080", "http://127.0.0.1:8080/path", "http://127.0.0.1:8080?x=1"} {
 		bad := good
@@ -130,100 +117,6 @@ func TestRegionalNativeSearchRejectsRedirectsAndMissingCanaries(t *testing.T) {
 	s := server{config: Config{SearchURL: origin.URL}, client: origin.Client(), m: Manifest{POIs: []string{"osm:node:303924572"}}}
 	if s.searchReady(context.Background()) == nil {
 		t.Fatal("missing canary accepted")
-	}
-}
-
-func TestNamedPointReadinessIsIndependentOfRegionalGeocoder(t *testing.T) {
-	dir, e := filepath.EvalSymlinks(t.TempDir())
-	if e != nil {
-		t.Fatal(e)
-	}
-	data := []byte(`{"osm_id":"1","name":"Owned City","place":"city","lon":77.5,"lat":12.9,"aliases":[],"address":{}}` + "\n")
-	os.WriteFile(filepath.Join(dir, "places.ndjson"), data, 0600)
-	raw, _ := json.Marshal(map[string]any{"version": 1, "scope": "local_named_settlement_points_only", "source_sha256": strings.Repeat("a", 64), "places_sha256": hash(data), "records": 1, "bytes": len(data), "review_sha256": strings.Repeat("b", 64), "production_admitted": false})
-	os.WriteFile(filepath.Join(dir, "manifest.json"), raw, 0600)
-	places, e := placeindex.Open(context.Background(), placeindex.Config{Directory: dir, ManifestSHA: hash(raw)})
-	if e != nil {
-		t.Fatal(e)
-	}
-	root, e := os.OpenRoot(dir)
-	if e != nil {
-		t.Fatal(e)
-	}
-	defer root.Close()
-	requests := 0
-	native := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests++; w.WriteHeader(503) }))
-	defer native.Close()
-	s := server{root: root, raw: raw, places: places, config: Config{SearchURL: native.URL}, client: native.Client()}
-	if e = s.searchReady(context.Background()); e != nil || requests != 0 {
-		t.Fatal("compact readiness called regional native engine", e, requests)
-	}
-	os.WriteFile(filepath.Join(dir, "places.ndjson"), []byte("changed"), 0600)
-	if e = s.searchReady(context.Background()); e == nil {
-		t.Fatal("changed compact source served")
-	}
-}
-
-func TestSelectedOriginalPINGeometryReleaseRolesAndReadFailures(t *testing.T) {
-	ctx := context.Background()
-	dir, e := filepath.EvalSymlinks(t.TempDir())
-	if e != nil {
-		t.Fatal(e)
-	}
-	source := filepath.Join(dir, "source.geojson")
-	raw := []byte(`{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Pincode":"012345"},"geometry":{"type":"Polygon","coordinates":[[[77.000000000000001,12],[78,12],[78,13],[77.000000000000001,12]]]}}]}`)
-	os.WriteFile(source, raw, 0600)
-	manifest, e := postalgeometry.Inspect(ctx, source, hash(raw))
-	if e != nil {
-		t.Fatal(e)
-	}
-	index, _ := json.Marshal(manifest)
-	path := filepath.Join(dir, "ranges.json")
-	os.WriteFile(path, index, 0600)
-	geometry, e := postalgeometry.Open(ctx, postalgeometry.Config{Source: source, Index: path, IndexSHA: hash(index)})
-	if e != nil {
-		t.Fatal(e)
-	}
-	defer geometry.Close()
-	csv := []byte("circlename,regionname,divisionname,officename,pincode,officetype,delivery,district,statename,latitude,longitude\nC,R,D,Directory only,654321,BO,Delivery,D,S,12,77\n")
-	file := filepath.Join(dir, "directory.csv")
-	os.WriteFile(file, csv, 0600)
-	directory, e := postaldirectory.Open(ctx, postaldirectory.Config{Path: file, SHA: hash(csv)})
-	if e != nil {
-		t.Fatal(e)
-	}
-	s := server{geometry: geometry, directory: directory, postal: map[string]postalEntry{}, m: Manifest{PostalParents: map[string]string{"directory": hash(csv), "boundaries": hash(raw)}}}
-	code, e := s.code("012345")
-	if e != nil || !code.GeometryAvailable || code.DirectoryPresent || len(code.Offices) != 0 || code.DatasetComplete || code.Status != "unknown" || code.Release.Boundary == PostalID {
-		t.Fatal(code, e)
-	}
-	known, e := s.code("654321")
-	if e != nil || known.GeometryAvailable || !known.DirectoryPresent {
-		t.Fatal("office point invented geometry", known, e)
-	}
-	get := func(path string) *httptest.ResponseRecorder {
-		w := httptest.NewRecorder()
-		s.postalHandler(w, httptest.NewRequest("GET", path, nil))
-		return w
-	}
-	w := get("/012345/geometry?release_id=" + code.Release.ID)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "77.000000000000001") || !strings.Contains(w.Body.String(), code.Release.Boundary) {
-		t.Fatal(w.Code, w.Body.String())
-	}
-	for _, path := range []string{"/012345/neighbors?release_id=" + code.Release.ID, "/654321/geometry?release_id=" + known.Release.ID} {
-		w = get(path)
-		if w.Code != 422 {
-			t.Fatal(path, w.Code, w.Body.String())
-		}
-	}
-	w = get("/012345/geometry?release_id=" + PostalID)
-	if w.Code != 409 {
-		t.Fatal("wrong old release accepted")
-	}
-	os.WriteFile(source, []byte("changed"), 0600)
-	w = get("/012345")
-	if w.Code != 503 || !strings.Contains(w.Body.String(), "POSTAL_UNAVAILABLE") {
-		t.Fatal("unavailable geometry disguised as unknown code", w.Code, w.Body.String())
 	}
 }
 
