@@ -157,12 +157,22 @@ def push(out):
     if present == expected:
         return dict(sent=False, archive_sha256=expected)
     remote.run(target, f'install -d -m 0755 -o {target["user"]} {SERVER_DATA}', 'national_push', 'directory', root=True)
-    argv = ['rsync', '--partial', '--inplace', '-e', ' '.join(remote.ssh_argv(target)[:-1]),
-            record['archive_path'], f'{target["user"]}@{target["host"]}:{SERVER_DATA}/basemap.mbtiles']
-    subprocess.run(argv, check=True)
+    # The VM has no rsync (installing one would change the host): resume by appending the missing tail over ssh. A file
+    # larger than the source is truncated first; the SHA-256 check below is the integrity gate either way.
+    dest = f'{SERVER_DATA}/basemap.mbtiles'
+    total = int(record['archive_bytes'])
+    have = int(remote.run(target, f'stat -c %s {dest} 2>/dev/null || echo 0', 'national_push', 'resume', root=True).strip() or 0)
+    if have > total:
+        remote.run(target, f': > {dest}', 'national_push', 'truncate', root=True)
+        have = 0
+    with open(record['archive_path'], 'rb') as source:
+        source.seek(have)
+        subprocess.run([*remote.ssh_argv(target), f'cat >> {dest}'], stdin=source, check=True)
     verified = remote.run(target, f'cd {SERVER_DATA} && sha256sum basemap.mbtiles | cut -c1-64 && chmod 0644 basemap.mbtiles', 'national_push', 'verify', timeout=600, root=True).split()[-1]
     if verified != expected:
-        raise Refused('archive on the VM does not match its SHA-256')
+        # A corrupt full-length copy would otherwise be resumed as complete on every later run and never repaired.
+        remote.run(target, f': > {dest}', 'national_push', 'discard_corrupt', root=True)
+        raise Refused('archive on the VM does not match its SHA-256; the copy was discarded, run push again')
     return dict(sent=True, archive_sha256=expected)
 
 

@@ -41,6 +41,9 @@ needs_glyphs = unittest.skipUnless(national_basemap.mapassets_build.GLYPHS.is_di
                                    'the pinned glyph evidence (evidence/P02, not in git) is only on the operator machine')
 
 
+SYNTHETIC_BUNDLE_MANIFEST_SHA256 = 'fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f'  # retained P15-T005 fixture
+
+
 class Prepare(unittest.TestCase):
     def test_tile_addresses(self):
         self.assertEqual(national_basemap.tile_of(0, 0, 0), (0, 0, 0))
@@ -88,13 +91,14 @@ class Prepare(unittest.TestCase):
 
     @needs_glyphs
     def test_the_synthetic_bundle_is_unchanged(self):
-        # scripts/mapassets/build.py without a source must keep producing the retained fixture (config map_data hash).
+        # scripts/mapassets/build.py without a source must keep producing the retained synthetic fixture. Its manifest hash
+        # is pinned here: config map_data now names the admitted national bundle (H6, 3 Dec 2026), not this one.
         import build as mapassets
         with tempfile.TemporaryDirectory() as out:
             manifest = mapassets.build(Path(out)/'bundle')
             self.assertEqual((manifest['synthetic'], manifest['production_admitted'], 'source_sha256' in manifest), (True, False, False))
             self.assertEqual(stack_build.sha256((Path(out)/'bundle/manifest.json').read_bytes()),
-                             json.loads((ROOT/'config/deploy/oracle-staging.json').read_text())['map_data']['bundle_manifest_sha256'])
+                             SYNTHETIC_BUNDLE_MANIFEST_SHA256)
 
 
 class Rebuild(unittest.TestCase):

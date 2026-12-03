@@ -97,11 +97,13 @@ intended assertion).
       0.057 s, an empty tile 204; MapLibre in the Browser pane drew India (11,035 rendered features at z4), Bengaluru z13 (107,448),
       Guwahati z11 (2,069) with the attribution "© OpenStreetMap contributors · ODbL 1.0" and zero map errors. This page is a check of
       tiles, style and attribution, not of `apps/web`.
-- [ ] **Cutover to the VM: blocked, not started.** `maps/public` and `maps/assets` are Go images published only by
-      `publish-images.yml` from a pushed commit (pins by tag and digest); the changes above need new images, and this task forbids
-      commit and push. Nothing on the VM was changed (the only VM calls were two read-only measurements). The working tree must not be
-      deployed (`stack.py configure/deploy`) before the cutover: the new compose needs the archive and the new images. Order once
-      approved: commit; `publish-images` (public, assets); `national_basemap.py prepare --pin`; `national_basemap.py push`;
-      `stack.py configure`; `stack.py deploy`; `stack.py verify`; browser check; record in DEPLOY_LOG; `prune`.
-- [ ] Visual check of the rendered map on `https://maps.labouffe.in` (after cutover).
+- [x] **Cutover done, 3 Dec 2026.** PR 38 merged (`f2d75f0d7`; CI failed first on two real defects, the archive guard inside the
+      flock tests' script head and two tests needing untracked glyph evidence, fixed in the same PR; the post-merge foundation run
+      failed once on an npm network timeout and passed on re-run). `publish-images` run 47074648497 built `public`/`assets` (pins
+      commit `90a4d9aa5`). The archive went to `/opt/maps/data/basemap/basemap.mbtiles` over ssh (the VM has no rsync; resumable
+      tail append, about 1 MB/s) and its SHA-256 matched `a9c3c21c…3935a` on the VM. `stack.py deploy` (one rollout; oracle-ops idle)
+      = `20261203T100157Z-deploy.json`: 67/67 checks, including `map:admission`, `map:attribution`, `map:coverage` (every pinned
+      sample from zoom 8 up returns its exact bytes through Cloudflare) and `map:profile_health`.
+- [x] Visual check on `https://maps.labouffe.in`: the Browser pane showed real OSM Bengaluru streets (z13–14) with
+      "© OpenStreetMap contributors · ODbL 1.0" and no console errors.
 - [ ] The web workspace defaults to a Bengaluru view; first load shows Bengaluru in OSM detail, not India. Not changed (out of scope).

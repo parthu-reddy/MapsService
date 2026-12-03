@@ -76,9 +76,11 @@
   ],
   "cloudflare_ipv4_sha256": "ec7cbcfadc91344da6b906b2c564ddd0c9f35de1054f50502762743fee07c5bf",
   "map_data": {
-    "fixtures": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/MapsService/.tools/local-identity",
-    "snapshot_manifest_sha256": "79b3d582bedf93d22aebcf3b80ae3939e035e3880b9857ec2814be0fa846e41c",
-    "bundle_manifest_sha256": "fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f",
-    "reason": "Decision 4 (1 Dec 2026): synthetic first. The owned synthetic public snapshot and asset bundle retained by the P15-T005 stack; stack_build.admit refuses anything not synthetic or production-admitted, and real data needs H6."
+    "fixtures": "/Users/parthureddy/Documents/MapsService.nosync/.tools/deploy/oracle-staging/national",
+    "snapshot_manifest_sha256": "e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb",
+    "bundle_manifest_sha256": "c76d06e32d9c64694c7fd618ca39b7477f62337a02235fb29ae300b4bb6d6661",
+    "reason": "H6 (3 Dec 2026, docs/development/INPUT-DECISIONS.md): the OSM India basemap built from india-261018.osm.pbf (ac4a79b5...6c06) is admitted for public serving with ODbL attribution. stack_build.admit accepts only synthetic fixtures or a manifest naming that admitted source hash; postal, coverage, political and DEM data stay unadmitted.",
+    "archive_sha256": "a9c3c21cc20082ce0fbcf3de91004bfc197bbe8de6859d06edd55e3363d3935a",
+    "archive_path": "/Users/parthureddy/Documents/MapsService.nosync/.tools/national/india-basemap/20261028T143938.192467Z/basemap.mbtiles"
   }
 }
