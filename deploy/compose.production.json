@@ -393,8 +393,8 @@
         "MAPS_MARTIN_DSN": "${MAPS_MARTIN_DSN:?Martin database connection required}"
       },
       "volumes": [
-        "${MAPS_REPO_ROOT}/deploy/publicmaps/martin.yaml:/martin.yaml:ro",
-        "${MAPS_RUNTIME_DIR}/public-maps/snapshot:/snapshot:ro"
+        "${MAPS_REPO_ROOT}/deploy/publicmaps/martin.national.yaml:/martin.yaml:ro",
+        "${MAPS_BASEMAP_DIR:?basemap archive directory required}:/basemap:ro"
       ],
       "depends_on": {
         "database": {

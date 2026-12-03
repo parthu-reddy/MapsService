@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mapsservice.local/maps/internal/mapsource"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
 	"net/http"
@@ -28,6 +29,12 @@ import (
 const maxArchive = 8 << 20
 const maxTile = 256 << 10
 const maxSnapshot = 8 << 20
+
+// An admitted national snapshot is never held in memory: only its sampled tiles are verified at startup, and every
+// other tile is read from Martin per request. Martin returns decoded tiles; the largest decoded national tile
+// measured was 7.5 MiB, so the per-tile limit leaves headroom.
+const maxNationalTile = 16 << 20
+const maxNationalSamples = 64
 
 var digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var basePattern = regexp.MustCompile(`^/(?:[A-Za-z0-9_-]+/)*$`)
@@ -48,6 +55,7 @@ type Manifest struct {
 	ProductionAdmitted bool            `json:"production_admitted"`
 	ArchiveSHA256      string          `json:"archive_sha256"`
 	MBTilesSHA256      string          `json:"mbtiles_sha256"`
+	SourceSHA256       string          `json:"source_sha256,omitempty"`
 	SchemaSHA256       string          `json:"schema_sha256"`
 	TileJSON           json.RawMessage `json:"tilejson"`
 	Tiles              []Tile          `json:"tiles"`
@@ -76,6 +84,8 @@ type tileData struct{ identity, gzip blob }
 type snapshot struct {
 	static map[string]blob
 	tiles  map[string]tileData
+	// national marks the admitted real basemap: tiles are read from Martin per request, not held.
+	national bool
 }
 type Hosting struct {
 	base, revision, martin string
@@ -129,7 +139,7 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 	if len(c.RetainedDirectories) > MaxRetained {
 		return nil, errors.New("too many retained snapshots")
 	}
-	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 4, MaxIdleConnsPerHost: 2, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 16, MaxIdleConnsPerHost: 8, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	defer h.client.CloseIdleConnections()
 	for i, directory := range append([]string{c.Directory}, c.RetainedDirectories...) {
 		revision, s, err := h.load(ctx, c.PublicURL, directory)
@@ -159,12 +169,23 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 		return "", nil, err
 	}
 	var m Manifest
-	if strict(raw, &m) != nil || m.Version != 1 || !m.Synthetic || m.ProductionAdmitted || !digestPattern.MatchString(m.ArchiveSHA256) || !digestPattern.MatchString(m.MBTilesSHA256) || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Tiles) == 0 || len(m.Tiles) > 256 {
-		return "", nil, errors.New("invalid bounded synthetic manifest")
+	if strict(raw, &m) != nil || m.Version != 1 || !digestPattern.MatchString(m.ArchiveSHA256) || !digestPattern.MatchString(m.MBTilesSHA256) || !digestPattern.MatchString(m.SchemaSHA256) || len(m.Tiles) == 0 || len(m.Tiles) > 256 {
+		return "", nil, errors.New("invalid bounded manifest")
 	}
-	archive, err := readFile(dir, "basemap.pmtiles", maxArchive)
-	if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || hash(archive) != m.ArchiveSHA256 {
-		return "", nil, errors.New("archive integrity failed")
+	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
+	if !admitted || national && len(m.Tiles) > maxNationalSamples {
+		return "", nil, errors.New("manifest not admitted")
+	}
+	// The synthetic fixture ships its tiny PMTiles archive. The national basemap is served from Martin's MBTiles
+	// only: its archive_sha256 is that of basemap.mbtiles (verified by the build's receipt, not re-read here), and
+	// there is no PMTiles file to range-serve.
+	var archive []byte
+	if !national {
+		var err error
+		archive, err = readFile(dir, "basemap.pmtiles", maxArchive)
+		if err != nil || len(archive) < 127 || string(archive[:8]) != "PMTiles\x03" || hash(archive) != m.ArchiveSHA256 {
+			return "", nil, errors.New("archive integrity failed")
+		}
 	}
 	schema, err := readFile(dir, "schema.json", 64<<10)
 	if err != nil || hash(schema) != m.SchemaSHA256 || !json.Valid(schema) {
@@ -177,6 +198,9 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	// Reconstruct public metadata; upstream URLs, query parameters, catalogue
 	// fields and connection details never enter public responses.
 	tilejson := map[string]any{"tilejson": "3.0.0", "scheme": "xyz", "minzoom": 0, "maxzoom": 14, "name": "Tiny synthetic basemap", "attribution": "MapsService self-authored synthetic fixture; no actual India coverage", "promoteId": "feature_ref"}
+	if national {
+		tilejson["name"], tilejson["attribution"] = "India OpenStreetMap basemap", mapsource.Attribution
+	}
 	var metadata struct {
 		Bounds []float64 `json:"bounds"`
 		Layers []struct {
@@ -232,7 +256,10 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	urls := strings.TrimSuffix(publicURL, "/") + "/public/" + revision
 	tilejson["tiles"] = []string{urls + "/tiles/{z}/{x}/{y}.mvt"}
 	tjbytes, _ := json.Marshal(tilejson)
-	s := &snapshot{static: map[string]blob{"basemap.pmtiles": makeBlob(archive, "application/vnd.pmtiles"), "basemap.json": makeBlob(tjbytes, "application/json"), "schema.json": makeBlob(schema, "application/json")}, tiles: map[string]tileData{}}
+	s := &snapshot{static: map[string]blob{"basemap.json": makeBlob(tjbytes, "application/json"), "schema.json": makeBlob(schema, "application/json")}, tiles: map[string]tileData{}, national: national}
+	if !national {
+		s.static["basemap.pmtiles"] = makeBlob(archive, "application/vnd.pmtiles")
+	}
 	total := 0
 	for _, tile := range m.Tiles {
 		key, ok := address(strconv.Itoa(tile.Z), strconv.Itoa(tile.X), strconv.Itoa(tile.Y))
@@ -241,6 +268,14 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 		}
 		if _, exists := s.tiles[key]; exists {
 			return "", nil, errors.New("duplicate tile")
+		}
+		if national {
+			body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile)
+			if err != nil || hash(body) != tile.SHA256 {
+				return "", nil, errors.New("Martin tile integrity failed")
+			}
+			s.tiles[key] = tileData{} // sampled, not held
+			continue
 		}
 		body, err := h.fetch(ctx, "/basemap/"+key)
 		if err != nil || hash(body) != tile.SHA256 {
@@ -291,24 +326,30 @@ func address(z, x, y string) (string, bool) {
 }
 
 func (h *Hosting) fetch(ctx context.Context, path string) ([]byte, error) {
+	body, _, err := h.fetchTile(ctx, path, maxTile)
+	return body, err
+}
+
+// fetchTile returns the decoded tile and Martin's status (200, or 204 for a tile that does not exist).
+func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64) ([]byte, int, error) {
 	r, err := http.NewRequestWithContext(ctx, "GET", h.martin+path, nil)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	r.Header.Set("Accept-Encoding", "identity")
 	res, err := h.client.Do(r)
 	if err != nil {
-		return nil, errors.New("tile service unavailable")
+		return nil, 0, errors.New("tile service unavailable")
 	}
 	defer res.Body.Close()
 	if (res.StatusCode != 200 && res.StatusCode != 204) || res.Header.Get("Content-Encoding") != "" {
-		return nil, errors.New("unexpected tile response")
+		return nil, 0, errors.New("unexpected tile response")
 	}
-	b, err := io.ReadAll(io.LimitReader(res.Body, maxTile+1))
-	if err != nil || len(b) > maxTile {
-		return nil, errors.New("tile response exceeds budget")
+	b, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+	if err != nil || int64(len(b)) > limit {
+		return nil, 0, errors.New("tile response exceeds budget")
 	}
-	return b, nil
+	return b, res.StatusCode, nil
 }
 
 func fail(w http.ResponseWriter, status int) {
@@ -340,7 +381,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var b blob
 	var tiles tileData
-	var gzipAllowed, archive bool
+	var gzipAllowed, archive, empty bool
 	var cacheKey, layers string
 	if immutable {
 		if item, ok := s.static[name]; ok {
@@ -378,8 +419,20 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			tiles, ok = s.tiles[key]
-			if !ok {
+			if s.national {
+				if r.Method != "OPTIONS" {
+					body, status, err := h.fetchTile(r.Context(), "/basemap/"+key, maxNationalTile)
+					if err != nil {
+						fail(w, 503)
+						return
+					}
+					if status == 204 || len(body) == 0 {
+						empty = true
+					} else {
+						tiles = representations(body)
+					}
+				}
+			} else if tiles, ok = s.tiles[key]; !ok {
 				fail(w, 404)
 				return
 			}
@@ -440,6 +493,11 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Range, If-None-Match, If-Range")
 		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(204)
+		return
+	}
+	if empty {
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
 		w.WriteHeader(204)
 		return
 	}

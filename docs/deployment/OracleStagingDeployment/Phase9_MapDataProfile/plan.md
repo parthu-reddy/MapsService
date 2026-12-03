@@ -43,3 +43,15 @@ whose recorded decision allows it on this host, and building the web app against
 - **Data source:** the retained owned synthetic set (`config/deploy/oracle-staging.json` `map_data`), accepted only
   when its two manifest SHA-256s match the pinned values. `--fixtures DIR` names another set; admission still applies.
 
+## National OSM basemap (H6, 3 December 2026)
+
+- **Source:** the user admitted `india-261018.osm.pbf` (SHA-256 `ac4a79b5…6c06`) for public serving with ODbL attribution (H6). Only
+  that hash is admitted, in `stack_build.H6_ADMITTED_SOURCES` and `internal/mapsource`; a manifest is a synthetic fixture or names it.
+- **No rebuild.** The 28 Oct 2026 national build is reused (archive `a9c3c21c…3935a`, 3.35 GB, 869,854 tiles, zoom 0–14). A newer
+  extract goes through `scripts/deploy/national_rebuild.py check`, the hash-bound build, then `national_basemap.py prepare/push`.
+- **Serving.** Martin (pinned image) reads the archive read-only from `/opt/maps/data/basemap`; `maps-public` verifies ≤64 sampled
+  tiles at start and proxies every other tile from Martin; `maps-assets` serves the OSM display bundle. The web build embeds the new
+  release as before. The archive is outside the managed trees because `place` builds them in memory and the rollout generation
+  hashes their content.
+- **Not covered:** routing and search for India (the web workspace still offers them for Bengaluru only), postal, coverage,
+  political and DEM data, load tests, a web default view over India, and the 1,816 omitted display polygons recorded in the build.

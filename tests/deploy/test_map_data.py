@@ -31,15 +31,26 @@ def fixtures(folder, snapshot=None, bundle=None):
     return folder
 
 
+H6 = 'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'
+REAL = {'synthetic': False, 'production_admitted': True, 'source_sha256': H6}
+
+
 class Admission(unittest.TestCase):
-    def test_only_synthetic_unadmitted_manifests_pass(self):
+    def test_only_the_two_admitted_shapes_pass(self):
         refused = {
-            'admitted': {'synthetic': True, 'production_admitted': True},
+            'fixture claiming admission': {'synthetic': True, 'production_admitted': True},
             'admission absent': {'synthetic': True},
-            'not synthetic': {'synthetic': False, 'production_admitted': False},
+            'not synthetic, not admitted': {'synthetic': False, 'production_admitted': False},
             'synthetic absent': {'production_admitted': False},
             'string flags': {'synthetic': 'true', 'production_admitted': 'false'},
             'not an object': [],
+            'fixture naming the real source': {'synthetic': True, 'production_admitted': False, 'source_sha256': H6},
+            'real source but not admitted': dict(REAL, production_admitted=False),
+            'admitted naming no source': {'synthetic': False, 'production_admitted': True},
+            'admitted naming another source': dict(REAL, source_sha256='0' * 64),
+            'source of the wrong case': dict(REAL, source_sha256=H6.upper()),
+            'source not a string': dict(REAL, source_sha256=[H6]),
+            'both flags set with the real source': dict(REAL, synthetic=True),
         }
         for label, value in refused.items():
             with self.subTest(label), self.assertRaises(stack_build.AdmissionRefused):
@@ -47,9 +58,15 @@ class Admission(unittest.TestCase):
         with self.assertRaises(stack_build.AdmissionRefused):
             stack_build.admit(b'not json', 'snapshot')
         self.assertEqual(stack_build.admit(b'{"synthetic": true, "production_admitted": false}', 'snapshot')['synthetic'], True)
+        self.assertIs(stack_build.is_real(REAL), True)
+        self.assertIs(stack_build.is_real({'synthetic': True, 'production_admitted': False}), False)
 
-    def test_no_real_data_is_admitted_without_an_h6_record(self):
-        self.assertEqual(stack_build.H6_ADMITTED, frozenset())
+    def test_h6_admits_exactly_the_osm_india_extract(self):
+        self.assertEqual(stack_build.H6_ADMITTED_SOURCES, frozenset({H6}))
+        go = (ROOT/'internal/mapsource/mapsource.go').read_text()
+        self.assertIn(f'const OSMIndiaSHA256 = "{H6}"', go)
+        record = (ROOT/'docs/development/INPUT-DECISIONS.md').read_text()
+        self.assertIn('H6, OSM India basemap: "Yes, OSM India"', record)
 
     def test_a_refused_fixture_never_reaches_the_runtime_directory(self):
         for side in ('snapshot', 'bundle'):
@@ -151,9 +168,20 @@ class TransferReuse(unittest.TestCase):
 
 
 class Martin(unittest.TestCase):
-    def test_martin_reads_the_snapshot_and_has_its_own_vault_role(self):
+    def test_martin_reads_the_national_archive_and_has_its_own_vault_role(self):
         compose = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['martin']
-        self.assertIn('${MAPS_RUNTIME_DIR}/public-maps/snapshot:/snapshot:ro', compose['volumes'])
+        self.assertIn('${MAPS_BASEMAP_DIR:?basemap archive directory required}:/basemap:ro', compose['volumes'])
+        self.assertIn('${MAPS_REPO_ROOT}/deploy/publicmaps/martin.national.yaml:/martin.yaml:ro', compose['volumes'])
+        # The archive is outside every managed tree and the rollout generation, which would hash 3.3 GB.
+        self.assertEqual(stack.SERVER_BASEMAP, '/opt/maps/data/basemap')
+        self.assertNotIn(stack.SERVER_BASEMAP, ' '.join(stack.MANAGED_TREES + stack.MANAGED_FILES))
+        up = stack.up_script('tools@sha256:' + '0' * 64)
+        self.assertIn('basemap_archive_missing', up)
+        self.assertIn(stack.SERVER_BASEMAP + '/basemap.mbtiles', up)
+        self.assertIn('MAPS_BASEMAP_DIR=' + stack.SERVER_BASEMAP, stack.environment(None, stack.load_config(), {}))
+        national = (ROOT/'deploy/publicmaps/martin.national.yaml').read_text()
+        self.assertIn('basemap: /basemap/basemap.mbtiles', national)
+        self.assertNotIn('pmtiles', national.replace('PMTiles', ''))
         # maps-public fetches every tile from Martin at startup and refuses to start otherwise (observed live on
         # 3 Dec: one restart), so it waits for Martin's own /health; Martin runs unprivileged.
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']

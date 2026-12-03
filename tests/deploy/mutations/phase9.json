@@ -1,9 +1,9 @@
 [
  {
-  "name": "admit_ignores_production_admitted",
+  "name": "admit_ignores_the_source_hash",
   "file": "scripts/deploy/stack_build.py",
-  "old": "or value.get('production_admitted') is not False:",
-  "new": ":",
+  "old": "synthetic is False and admitted is True and isinstance(source, str) and source in H6_ADMITTED_SOURCES",
+  "new": "synthetic is False and admitted is True and isinstance(source, str)",
   "command": [
    "python3",
    "-m",
@@ -12,7 +12,7 @@
    "-s",
    "tests/deploy"
   ],
-  "expect": "test_only_synthetic_unadmitted_manifests_pass"
+  "expect": "test_only_the_two_admitted_shapes_pass"
  },
  {
   "name": "prepare_copies_before_admission",
@@ -118,5 +118,107 @@
    "tests/deploy"
   ],
   "expect": "test_environment_separates_public_config_from_vault_values"
+ },
+ {
+  "name": "national_admit_ignores_source",
+  "file": "internal/mapsource/mapsource.go",
+  "old": "case !synthetic && productionAdmitted && source == OSMIndiaSHA256:",
+  "new": "case !synthetic && productionAdmitted:",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/mapsource"
+  ],
+  "expect": "TestAdmitIsExact"
+ },
+ {
+  "name": "public_admission_skipped",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "if !admitted || national &&",
+  "new": "if !admitted && false || national &&",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/publicmaps"
+  ],
+  "expect": "TestSyntheticFixtureMustNameNoSource"
+ },
+ {
+  "name": "public_preflight_reads_martin",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tbody, status",
+  "new": "\t\t\t\tif true {\n\t\t\t\t\tbody, status",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/publicmaps"
+  ],
+  "expect": "MissingTileIs204AndOptionsNeverReadsMartin"
+ },
+ {
+  "name": "public_national_attribution_dropped",
+  "file": "internal/publicmaps/hosting.go",
+  "old": "tilejson[\"name\"], tilejson[\"attribution\"] = \"India OpenStreetMap basemap\", mapsource.Attribution",
+  "new": "tilejson[\"name\"] = \"India OpenStreetMap basemap\"",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/publicmaps"
+  ],
+  "expect": "TileJSONCarriesOSMAttributionNotTheFixtureNotice"
+ },
+ {
+  "name": "assets_release_flags_fixed",
+  "file": "internal/mapassets/assets.go",
+  "old": "\"synthetic\": !national, \"production_admitted\": national",
+  "new": "\"synthetic\": !national || true, \"production_admitted\": national && false",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/mapassets"
+  ],
+  "expect": "TestAdmittedBundleIsServedAndFlaggedAsReal"
+ },
+ {
+  "name": "assets_admission_skipped",
+  "file": "internal/mapassets/assets.go",
+  "old": "\tif !admitted {\n\t\treturn \"\", nil, errors.New(\"assets manifest not admitted\")",
+  "new": "\tif !admitted && false {\n\t\treturn \"\", nil, errors.New(\"assets manifest not admitted\")",
+  "command": [
+   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/mapassets"
+  ],
+  "expect": "TestAdmittedBundleIsServedAndFlaggedAsReal"
+ },
+ {
+  "name": "admit_fixture_may_name_a_source",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "synthetic is True and admitted is False and source is None",
+  "new": "synthetic is True and admitted is False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_only_the_two_admitted_shapes_pass"
+ },
+ {
+  "name": "admit_real_may_have_production_flag_false",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "synthetic is False and admitted is True and",
+  "new": "synthetic is False and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_only_the_two_admitted_shapes_pass"
  }
 ]

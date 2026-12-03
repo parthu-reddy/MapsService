@@ -16,6 +16,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"mapsservice.local/maps/internal/mapsource"
 )
 
 // Config binds Directory to one exact TileJSON revision. Each Retained binding
@@ -43,6 +45,7 @@ type Manifest struct {
 	Version            int             `json:"version"`
 	Synthetic          bool            `json:"synthetic"`
 	ProductionAdmitted bool            `json:"production_admitted"`
+	SourceSHA256       string          `json:"source_sha256,omitempty"`
 	SchemaSHA256       string          `json:"schema_sha256"`
 	Files              map[string]File `json:"files"`
 }
@@ -137,8 +140,12 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		return "", nil, e
 	}
 	var m Manifest
-	if decode(raw, &m) != nil || m.Version != 1 || !m.Synthetic || m.ProductionAdmitted || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != 17 {
-		return "", nil, errors.New("invalid bounded synthetic assets manifest")
+	if decode(raw, &m) != nil || m.Version != 1 || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != 17 {
+		return "", nil, errors.New("invalid bounded assets manifest")
+	}
+	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
+	if !admitted {
+		return "", nil, errors.New("assets manifest not admitted")
 	}
 	revision := hash(append(append(append([]byte{}, raw...), []byte("\n"+c.TileJSON)...), []byte("\n"+publicURL)...))
 	assetURL := strings.TrimSuffix(publicURL, "/") + "/assets/" + revision
@@ -185,13 +192,17 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 	for n, b := range files {
 		index[n] = File{hash(b.data), b.mime}
 	}
-	release, _ := json.Marshal(map[string]any{"version": 1, "revision": revision, "asset_url": assetURL, "tilejson": c.TileJSON, "files": index, "synthetic": true, "production_admitted": false})
+	release, _ := json.Marshal(map[string]any{"version": 1, "revision": revision, "asset_url": assetURL, "tilejson": c.TileJSON, "files": index, "synthetic": !national, "production_admitted": national})
 	files["release.json"] = item{release, "application/json", `"` + hash(release) + `"`}
 	return revision, files, nil
 }
 
 // Pin the complete URL chain; style/font fallback must not introduce vendor
 // traffic or a source which was not bound by the operator at startup.
+// maxStyleLayers bounds a style: the fixture style has 9 layers; the national display splits roads and boundaries by
+// class and zoom (17). Every layer still has to be the background or read one known source layer of the one source.
+const maxStyleLayers = 32
+
 func validateStyle(raw []byte, assets, tiles string) error {
 	var s struct {
 		Version int    `json:"version"`
@@ -214,7 +225,7 @@ func validateStyle(raw []byte, assets, tiles string) error {
 			Layer  string `json:"source-layer"`
 		} `json:"layers"`
 	}
-	if json.Unmarshal(raw, &s) != nil || s.Version != 8 || s.Glyphs != assets+"/glyphs/{fontstack}/{range}.pbf" || s.Sprite != assets+"/sprites/poi" || len(s.Sources) != 1 || len(s.Fonts) != 2 || len(s.Layers) != 9 {
+	if json.Unmarshal(raw, &s) != nil || s.Version != 8 || s.Glyphs != assets+"/glyphs/{fontstack}/{range}.pbf" || s.Sprite != assets+"/sprites/poi" || len(s.Sources) != 1 || len(s.Fonts) != 2 || len(s.Layers) < 9 || len(s.Layers) > maxStyleLayers {
 		return errors.New("style contract")
 	}
 	source := s.Sources["basemap"]
