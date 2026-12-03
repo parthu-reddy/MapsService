@@ -7,6 +7,9 @@
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
   python3 scripts/deploy/stack.py verify    # through https://<public_hostname>: Cloudflare edge, sign-in, origin lock
   python3 scripts/deploy/stack.py status | down | otp | secrets [--check]
+  python3 scripts/deploy/stack.py deploy [--expect-noop] [--rollback IMAGE]   # Phase 11: every stage, reusing unchanged ones
+  python3 scripts/deploy/stack.py reconcile [--apply] | prune [--apply] | backup | restore-check NAME|latest [--local]
+  python3 scripts/deploy/stack.py reboot-check
 
 Images are built only by .github/workflows/publish-images.yml. The web build and certificate helpers are imported from
 scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
@@ -29,6 +32,7 @@ import pins  # noqa: E402
 import cloudflare_ranges  # noqa: E402
 import origin_certificate  # noqa: E402
 import stack_build  # noqa: E402
+import operate  # noqa: E402
 import local_identity_stack as lis  # noqa: E402
 
 ROOT = remote.ROOT
@@ -294,6 +298,18 @@ CLOSED_PATHS = ('/healthz', '/readyz', '/metrics', '/actuator', '/actuator/healt
 SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 
 
+GENERATION = r"""sources=""
+for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
+         __RUNTIME__/map-assets __REPO__/deploy __REPO__/Deployment; do
+  [ -e "$p" ] && sources="$sources $p"
+done
+generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
+                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-64)
+"""
+# Reports whether `up` would recreate (the generation differs from the applied one) without changing anything.
+GENERATION_CHECK = GENERATION + '[ "$generation" = "$(cat __RUNTIME__/applied-generation 2>/dev/null)" ] && echo generation=current || echo generation=stale\n'
+
+
 UP_SCRIPT = r"""set -euo pipefail
 C="__COMPOSE__"
 # Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
@@ -301,13 +317,7 @@ C="__COMPOSE__"
 # rename, so a running container would keep the old Caddyfile, a deleted /srv or a deleted identity settings file. So
 # the generation covers the content and the inode of every bind-mount source, and any change recreates every service.
 # On 1 December a reconfigured java-adapter.json left the running edge on the old origin and every sign-in was refused.
-sources=""
-for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
-         __RUNTIME__/map-assets __REPO__/deploy __REPO__/Deployment; do
-  [ -e "$p" ] && sources="$sources $p"
-done
-generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
-                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-64)
+__GENERATION__
 applied=$(cat __RUNTIME__/applied-generation 2>/dev/null || true)
 R=""; [ "$generation" = "$applied" ] || R="--force-recreate"
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
@@ -386,7 +396,7 @@ STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cach
 def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
-    return (UP_SCRIPT.replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
+    return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
             .replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST)))
 
 
@@ -724,13 +734,156 @@ def map_verify(config, found):
     return {f'map:{name}': value for name, value in results.items()}
 
 
+# ---------------------------------------------------------------- Phase 11: operate, deploy and recover
+def remote_compose(target, script, operation, stage, **kwargs):
+    return remote.run(target, script.replace('__COMPOSE__', COMPOSE), operation, stage, root=True, **kwargs)
+
+
+def generation_current(target):
+    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__REPO__', SERVER_REPO)
+    return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
+
+
+def deploy(config, target, images, rollback=None):
+    """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
+    is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM."""
+    stages, started = {}, stamp()
+    if rollback:
+        (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
+        images = pins.compose_images()
+    _, failures = pins.load()
+    if failures:
+        raise CheckFailed('; '.join(failures))
+    stages['pins'] = 'checked'
+    env = dict(line.split('=', 1) for line in environment(None, config, images).splitlines())
+    refused = operate.gates(env)
+    if refused:
+        raise CheckFailed('deploy_gates ' + ' '.join(refused))
+    stages['gates'] = 'checked'
+    before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+    images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
+    outcome = configure(config, target, images)
+    stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
+    remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
+    pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
+    stages['pull'] = 'done' if pulled else 'reused'
+    maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
+    pinned = image_checks(running_images(target), images)
+    healthy = status_checks(services(target))
+    if generation_current(target) and all(pinned.values()) and all(healthy.values()):
+        stages['up'] = 'reused'
+    else:
+        up(config, target, images)
+        stages['up'] = 'done'
+    checks = dict(status_checks(services(target)))
+    checks.update(image_checks(running_images(target), images))
+    stages['images'] = 'checked'
+    checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
+    stages['utc'] = 'checked'
+    results, detail = public_verify(config, target)
+    checks.update(results)
+    checks.update(map_verify(config, services(target)))
+    stages['verify'] = 'checked'
+    after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+    return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, containers_before=before,
+                containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
+                passed=all(checks.values()), checks=checks, **detail)
+
+
+def reconcile(target, images, apply=False):
+    found = services(target)
+    results, undeclared = operate.reconcile(found, expected_services(), image_checks(running_images(target), images))
+    removed = []
+    if apply and undeclared:
+        # Undeclared services are not in the compose files, so they are found by the project's service label.
+        script = '; '.join(f"docker ps -aq --filter label=com.docker.compose.project={PROJECT} "
+                           f"--filter label=com.docker.compose.service={name} | xargs -r docker rm -f"
+                           for name in undeclared if re.fullmatch(r'[a-z0-9-]+', name))
+        remote_compose(target, script, 'stack_reconcile', 'apply')
+        removed = undeclared
+    return results, dict(undeclared=undeclared, removed=removed)
+
+
+def prune(config, target, apply=False):
+    found, failures = pins.load()
+    if failures:
+        raise CheckFailed('; '.join(failures))
+    digests = {pin['digest'] for pin in found.values()}
+    text = remote.run(target, operate.PRUNE_LIST, 'stack_prune', 'list', root=True)
+    candidates = operate.prune_candidates(text, config['registry'], digests)
+    if apply and candidates:
+        remote.run(target, 'docker image rm ' + ' '.join(candidates), 'stack_prune', 'apply', root=True, timeout=300)
+    return dict(unreferenced=candidates, removed=candidates if apply else [])
+
+
+BACKUPS = f'{SERVER_ROOT}/backups'
+
+
+def backup_bucket(target):
+    bucket, namespace = target.get('maps_backup_bucket'), target.get('maps_backup_namespace')
+    if not bucket or not namespace:
+        raise CheckFailed('backup_bucket_missing (H11a: bucket and namespace not recorded in target.json)')
+    if not re.fullmatch(r'[A-Za-z0-9._-]{1,256}', bucket) or not re.fullmatch(r'[a-z0-9]{1,64}', namespace):
+        raise CheckFailed('backup_bucket_invalid')
+    return bucket, namespace
+
+
+def backup(target):
+    bucket, namespace = backup_bucket(target)
+    script = operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
+                            keep=operate.BACKUP_KEEP)
+    return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800).strip()
+
+
+def restore_check(target, name, local=False):
+    if not re.fullmatch(r'latest|maps-[0-9]{8}T[0-9]{6}Z\.dump', name):
+        raise CheckFailed('restore_name_invalid')
+    bucket, namespace = ('-', '-') if local else backup_bucket(target)
+    script = operate.render(operate.RESTORE_SCRIPT, compose=COMPOSE, project=operate.RESTORE_PROJECT, name=name,
+                            source='local' if local else 'bucket', namespace=namespace, bucket=bucket, backups=BACKUPS,
+                            version=operate.VERSION_SQL, counts=operate.COUNTS_SQL)
+    text = remote.run(target, script, 'stack_restore_check', 'restore', root=True, timeout=1800)
+    return operate.restore_checks(text), [line for line in text.splitlines() if line.startswith(('backup=', 'differs:', 'failed:', 'tables='))]
+
+
+def reboot_check(config, target):
+    """Reboot, wait for SSH, then host_setup --check, status and verify must pass."""
+    try:
+        remote.run(target, 'systemd-run --on-active=2 /bin/systemctl reboot', 'stack_reboot', 'reboot', root=True)
+    except remote.RemoteError:
+        pass
+    time.sleep(30)
+    deadline = time.monotonic() + 600
+    while True:
+        try:
+            if remote.run(target, 'echo up', 'stack_reboot', 'wait', timeout=30).strip() == 'up':
+                break
+        except remote.RemoteError:
+            pass
+        if time.monotonic() > deadline:
+            raise CheckFailed('reboot_ssh_timeout')
+        time.sleep(10)
+    host = subprocess.run([sys.executable, str(ROOT/'scripts/deploy/host_setup.py'), '--check'], capture_output=True, text=True)
+    deadline = time.monotonic() + 600
+    while True:
+        status = status_checks(services(target))
+        if all(status.values()) or time.monotonic() > deadline:
+            break
+        time.sleep(15)
+    results, _ = public_verify(config, target)
+    results.update(map_verify(config, services(target)))
+    checks = {'host_setup_check': host.returncode == 0, **status, **results}
+    return checks
+
+
 def pins_digest():
     """One hash over every pin file, so a receipt names the exact images it ran against."""
     return sha256_text(''.join(f'{p.name}\n{p.read_text()}' for p in sorted(pins.PINS.glob('*.env'))))
 
 
 def receipt(kind, payload):
-    folder = {'configure': 'config', 'up': 'stack', 'verify': 'stack'}.get(kind, 'images')
+    folder = {'configure': 'config', 'up': 'stack', 'verify': 'stack', 'deploy': 'stack', 'restore-check': 'backup',
+              'reboot-check': 'host'}.get(kind, 'images')
     out = ROOT/'evidence/deploy/oracle-staging'/folder/f'{stamp()}-{kind}.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(schema_version=1, kind=kind, pins_sha256=pins_digest(), **payload), indent=2) + '\n')
@@ -739,7 +892,12 @@ def receipt(kind, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'verify', 'secrets'])
+    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'verify', 'secrets', 'deploy',
+                                           'reconcile', 'prune', 'backup', 'restore-check', 'reboot-check'])
+    parser.add_argument('name', nargs='?', help='restore-check: a backup name (maps-<UTC>.dump) or latest')
+    parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
+    parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
+    parser.add_argument('--local', action='store_true', help='restore-check: the newest dump kept on the VM (drill only)')
     parser.add_argument('--phone', help='otp: the synthetic number exactly as submitted (9000xxxxxx)')
     parser.add_argument('--fixtures', type=Path, help='configure: a directory holding public-maps/ and map-assets/ '
                         '(default: the pinned owned synthetic fixtures); refused unless synthetic and not production-admitted')
@@ -760,7 +918,36 @@ def main():
         if args.action == 'secrets':
             print(maintain_secrets(config, target, check=args.check).strip())
             return 0
-        if args.action == 'up':
+        if args.action == 'deploy':
+            outcome = deploy(config, target, images, args.rollback)
+            results = outcome['checks']
+            noop = operate.expect_noop(outcome)
+            path = receipt('deploy', dict(outcome, expect_noop=noop))
+            operate.append_log(outcome['started'], pins_digest(), 'ok' if outcome['passed'] else 'FAILED', path)
+            print(json.dumps(dict(stages=outcome['stages'], pulled=outcome['pulled'], recreated=outcome['recreated'])))
+            print(path)
+            if args.expect_noop and not noop:
+                for name in sorted(results):
+                    print(f"{'ok  ' if results[name] else 'FAIL'} {name}")
+                print('FAIL expect_noop', file=sys.stderr)
+                return 1
+        elif args.action == 'reconcile':
+            results, detail = reconcile(target, images, args.apply)
+            print(json.dumps(detail))
+        elif args.action == 'prune':
+            print(json.dumps(prune(config, target, args.apply)))
+            return 0
+        elif args.action == 'backup':
+            print(backup(target))
+            return 0
+        elif args.action == 'restore-check':
+            results, lines = restore_check(target, args.name or 'latest', args.local)
+            print('\n'.join(lines))
+            print(receipt('restore-check', dict(checks=results, lines=lines)))
+        elif args.action == 'reboot-check':
+            results = reboot_check(config, target)
+            print(receipt('reboot-check', dict(checks=results)))
+        elif args.action == 'up':
             outcome = up(config, target, images)
             results = status_checks(services(target))
             print(json.dumps(outcome))

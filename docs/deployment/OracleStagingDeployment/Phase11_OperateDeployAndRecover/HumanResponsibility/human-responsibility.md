@@ -2,9 +2,15 @@
 
 ## H11a — Backup bucket (Maps account, console)
 
-Create an Object Storage bucket (private, standard tier; the free allowance covers small dumps), and extend the Phase 7
-policy: `Allow dynamic-group <name> to manage objects in compartment <c> where target.bucket.name='<bucket>'`. Give the
-agent the bucket name and namespace.
+Create an Object Storage bucket in the Maps tenancy (private, standard tier; the free allowance covers small dumps), and
+extend the Phase 7 policy so the VM's dynamic group can use it:
+`Allow dynamic-group <name> to manage objects in compartment <c> where target.bucket.name='<bucket>'`.
+
+**Give the agent:** the bucket name and its namespace (the Maps namespace is `axboggo7hxqm` unless you use another).
+The agent records them as `maps_backup_bucket` and `maps_backup_namespace` in the gitignored
+`.tools/deploy/oracle-staging/target.json`, then runs `stack.py backup` and `restore-check latest`.
+
+**Blocks:** off-VM backups and the restore drill from Object Storage. `stack.py backup` refuses by name until then.
 
 ## H7 — Disk and staging designation
 
@@ -14,5 +20,4 @@ agent the bucket name and namespace.
 - **Staging designation:** on 27 November you kept P15-T007 and P12-T029 open until "a real staging deployment
   exists". This server is now production for maps.labouffe.in. Decide whether those procedures may use it, or need a
   separate staging host.
-- **Blocks:** backups (H11a), capacity work and acceptance batches on this host. Deploy, reconcile and monitoring do
-  not wait for them.
+- **Blocks:** capacity work and acceptance batches on this host. Deploy, reconcile and monitoring do not wait for them.

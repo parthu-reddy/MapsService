@@ -4,6 +4,7 @@
       "image": "${MAPS_POSTGIS_IMAGE:?pinned database required}",
       "restart": "no",
       "user": "0:0",
+      "mem_limit": "32m",
       "network_mode": "none",
       "entrypoint": [
         "sh",

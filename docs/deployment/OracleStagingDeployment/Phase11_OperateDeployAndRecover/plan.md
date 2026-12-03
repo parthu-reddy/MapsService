@@ -31,3 +31,20 @@ Data survives reboots and can be restored from off the VM.
 10. **Cleanup:** `stack.py prune` removes only images that no pin references any more. Never a global prune.
 11. **Disk and staging (H7):** with a block volume, Phase 2 moves Docker's `data-root` onto it. A fresh host has
     nothing to preserve, so it is recreated rather than migrated.
+
+## As implemented (3 December 2026)
+
+- `scripts/deploy/operate.py` holds the pure parts (gates, no-op rule, pin history, reconcile, deploy log, prune
+  selection, backup and restore scripts and their result checks); `stack.py` runs them against the VM.
+- **Stage reuse.** A changing stage (`configure`, `pull`, `up`) reports `reused` when it changed nothing: no managed
+  path differs, no new image ID appeared, and the recreate generation equals the applied one with every container on
+  its pinned digest and healthy. Checks (`pins`, `gates`, `images`, `utc`, `verify`) always run and report `checked`:
+  a verification reused from an earlier run would prove nothing about now. Vault values are refreshed on every deploy
+  (idempotent); a rotated value changes the generation, so `up` runs.
+- **Published ports** follow Food Delivery `check_published_ports.py`: beyond loopback only the proxy's 80/443. Loopback
+  binds are allowed (the stand-in identity publishes `127.0.0.1:8446` until Phase 10 removes it). The first gate run
+  found `secrets-init` without a memory limit; it now has `32m`.
+- **Backups** need H11a: `target.json` keys `maps_backup_bucket` and `maps_backup_namespace`. `backup` refuses with a
+  named H11a failure until they exist. `restore-check --local` restores the newest dump kept on the VM, to drill the
+  restore path; it does not satisfy the off-VM requirement.
+- **Monitoring** (item 9) is not implemented in this pass; see the checklist.

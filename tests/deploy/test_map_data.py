@@ -146,7 +146,8 @@ class TransferReuse(unittest.TestCase):
     def test_map_data_trees_are_managed_and_in_the_recreate_generation(self):
         for tree in ('public-maps', 'map-assets'):
             self.assertIn(f'{stack.SERVER_RUNTIME}/{tree}', stack.MANAGED_TREES)
-            self.assertIn(f'__RUNTIME__/{tree}', stack.UP_SCRIPT)
+            self.assertIn(f'{stack.SERVER_RUNTIME}/{tree}', stack.up_script('tools@sha256:' + '0' * 64))
+            self.assertIn(f'__RUNTIME__/{tree}', stack.GENERATION)
 
 
 class Martin(unittest.TestCase):
