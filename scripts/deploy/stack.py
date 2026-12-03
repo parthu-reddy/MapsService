@@ -103,7 +103,7 @@ def environment(state, config, images):
         MAPS_LOCAL_IDENTITY_PORT=str(config['identity_loopback_port']),
         MAPS_LOCAL_IDENTITY_SETTINGS=f'{SERVER_REPO}/Deployment/identity-service.yml', MAPS_LOCAL_IDENTITY_AUTHORITY=AUTHORITY,
         MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE,
-        MAPS_PUBLIC_IMAGE='unused', MAPS_ASSETS_IMAGE='unused', MAPS_MARTIN_IMAGE='unused', MAPS_MARTIN_DSN='unused')
+        MAPS_MARTIN_DSN='unused')  # the map-data images come from their pins (publish-images.yml)
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 
 

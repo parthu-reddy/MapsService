@@ -102,6 +102,10 @@ class Pins(unittest.TestCase):
             self.write(Path(folder))
             images = pins.compose_images(Path(folder))
         self.assertEqual(set(images), {v for v in pins.IMAGES.values() if v})
+        # stack.environment renders a complete pin set (a map-data image given twice would raise TypeError).
+        import stack
+        env = stack.environment(None, stack.load_config(), images)
+        self.assertIn(f"MAPS_PUBLIC_IMAGE={images['MAPS_PUBLIC_IMAGE']}", env.splitlines())
         for ref in images.values():
             self.assertRegex(ref, r'^hyd\.ocir\.io/axboggo7hxqm/maps/[a-z-]+:abc123@sha256:[0-9a-f]{64}$')
 
@@ -141,11 +145,11 @@ class Pins(unittest.TestCase):
                     pins.registry()
         self.assertEqual(pins.registry(), 'hyd.ocir.io/axboggo7hxqm/maps')
 
-    def test_every_compose_image_outside_map_data_has_a_pin(self):
+    def test_every_compose_image_has_a_pin(self):
         variables = set()
         for name in ('compose.production.json', 'compose.local-identity.json'):
             for spec in json.loads((ROOT/'deploy'/name).read_text())['services'].values():
-                if 'map-data' not in (spec.get('profiles') or []) and spec.get('image'):
+                if spec.get('image'):
                     variables |= set(re.findall(r'\$\{(MAPS_[A-Z_]+_IMAGE)', spec['image']))
         self.assertEqual(variables, {v for v in pins.IMAGES.values() if v})
 
