@@ -1,23 +1,50 @@
 # Phase 11 checklist
 
-- [x] `stack.py deploy` with per-stage reuse: live receipt `evidence/deploy/oracle-staging/stack/20261203T034629Z-deploy.json`
-      reports configure, pull and up `reused`, 64/64 checks, 0 containers recreated. One earlier `up` failed mid-recreate
-      with containers created before its own database step (diagnostics `stack/20261203T034221Z-up-failure`), consistent
-      with overlapping rollouts; the up script now holds a VM flock (`8a2e3f9e0`), proven on the VM (second run exits 3
-      `rollout_in_progress`; without the lock it ran concurrently). Root cause of that failure not proven.
-- [ ] Running-digest check, rollback from pin history, `reconcile`, and the deploy-log line. Implemented
-      (`images --check` existed; `deploy --rollback IMAGE`, `reconcile [--apply]`, `DEPLOY_LOG.md` appended by `deploy`);
-      live runs wait for the Phase 9 pins.
+- [x] `stack.py deploy` with per-stage reuse. Live, 3 Dec 2026: `20261203T043524Z-deploy` (64/64), then
+      `20261203T043834Z-deploy --expect-noop` (`expect_noop: true`: configure, pull and up reused, 0 pulled,
+      0 recreated). The first live deploy raised at pull and left no receipt. A raising deploy now writes a receipt
+      with `failed_stage` and a named error (never exception text), and the log is rewritten from every receipt
+      (`operate.write_log`). Two runs were missing from this worktree's appended log because the Phase 9 session ran
+      them from the main checkout and appended to that checkout's copy, while both share the evidence folder. 5/5 new guards
+      shown red.
+- [x] One rollout at a time: `up` holds an exclusive flock on `/opt/maps/runtime/.up.lock` (`8a2e3f9e0`; proven on
+      the VM: a second run exits 3 with `rollout_in_progress`). The `034221Z-up-failure` it was written for most likely
+      came from two sessions rolling out to this VM at the same time (this one and the Phase 9 session), not from a
+      defect inside `stack.py`. The lock is kept because it guards against exactly that.
+- [x] Running-digest check, `reconcile` and the deploy log. Live: `image:*` all ok in the deploy receipts;
+      `reconcile` reported `undeclared: []`; `DEPLOY_LOG.md` lists all 5 deploy receipts. `deploy --rollback IMAGE`
+      is unit-tested (`test_operate.Rollback`). It has not been run live, because there is no earlier pin to roll back to
+      without changing production.
 - [x] Deploy-time gates: published ports (Food Delivery loopback rule), memory limit per service, TZ per service, plus
       a remote UTC check per running container and the host. Unit tests in `tests/deploy/test_operate.py`. The first gate
       run found `secrets-init` without a memory limit (now `32m`).
-- [ ] `backup` / `restore-check` to Object Storage — implemented; blocked on H11a (bucket, namespace, policy).
-      `restore-check --local` drill after the next live deploy.
-- [ ] `reboot-check` drill — implemented; runs after the Phase 9 rollout so it checks the final stack.
+- [ ] `backup` / `restore-check` to Object Storage — implemented; the upload is blocked on H11a (bucket, namespace,
+      policy). The local drill passed: `backup --local` (`maps-20261203T044249Z.dump`, sha256 `d646a878…`, kept on the
+      VM, not uploaded), then `restore-check latest --local` `evidence/deploy/oracle-staging/backup/20261203T045046Z-restore-check.json`
+      (checksum verified, restored, schema version and row counts of 127 tables equal, scratch removed).
+      The first drill showed only `remote_failed`. The script exited 1, which dropped its `failed:scratch_database`
+      line. Failures are now named lines that end 0 and are judged by `restore_checks`.
+      Root cause: the published PostGIS image cannot initialise a fresh volume. `Dockerfile.postgis` installed the
+      init script as 0755, so `docker-entrypoint.sh` executed it instead of sourcing it, and initdb failed with exit 127.
+      Fixed to 0644. Proven on the VM with the pinned image bytes: sourced, PostGIS 3.6.4 loaded. Guarded by
+      `test_registry.PostgisInputs`. The scratch database now runs no init scripts.
+      **The pinned `maps/postgis` image still has the 0755 script until this change is on `main` and `publish-images`
+      rebuilds it (needs merge and dispatch approval).** Until then, a recreated database volume or a new host cannot
+      initialise.
+- [ ] `reboot-check` drill. It ran live on 3 Dec 2026 and FAILED:
+      `evidence/deploy/oracle-staging/host/20261203T050311Z-reboot-check.json`. `host_setup_check`, every public check,
+      sign-in and every `map:*` endpoint passed. `service:public`, `service:edge` and `map:profile_health` failed on
+      restart counts. After the reboot, Docker restarts containers by restart policy and ignores compose
+      `depends_on`. `public` refused to start 5 times ("public snapshot unavailable") until Martin answered, and `edge`
+      restarted twice. Both then ran normally. Next: start the stack at boot in dependency order (for example, a
+      systemd unit that runs compose `up --wait` instead of relying on restart policies), then re-run the drill.
 - [ ] Monitoring rules. Read Food Delivery `Deployment` `b066ead` `prometheus/`: Prometheus v3.13.4 with listed rule files,
       Alertmanager emailing over Brevo SMTP. Maps has no Prometheus or Alertmanager yet, and alert delivery needs a
       destination and credentials. Not implemented in this pass.
-- [ ] `prune` by pin reference — implemented (dry run by default, `--apply` removes); live run after the rollout.
+- [x] `prune` by pin reference. The first live dry run listed nothing, because Docker 29's containerd store prints no
+      Digest column. The parser now reads the observed two-field shape and refuses unknown shapes (guard shown red).
+      `prune --apply` removed exactly the 5 stale Maps images (`3691e26f`, `40b0b502`, `8365fb2e`, `965b66c5`,
+      `d874e572`), and `verify` `20261203T044220Z` stayed green.
 - [ ] H7 recorded; if a block volume is attached, re-run Phase 2 with `data_root` and redeploy.
 - [x] Unit guards: 16/16 mutations killed (`tests/deploy/mutations/phase11.json`, receipt
       `evidence/deploy/oracle-staging/mutations/phase11/mutations.json`); `make deploy-test` (109) passes.

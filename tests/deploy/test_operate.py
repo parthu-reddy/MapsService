@@ -119,6 +119,24 @@ class Reuse(unittest.TestCase):
         self.assertIn(stack.GENERATION.strip().splitlines()[0], stack.up_script('t@sha256:' + '0' * 64))
 
 
+class Order(unittest.TestCase):
+    def test_secrets_are_refreshed_after_configure_and_before_pull(self):
+        calls = []
+        record = lambda name, value=None: (lambda *a, **k: calls.append(name) or value)
+        with mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+                mock.patch.object(stack, 'remote_compose', side_effect=lambda t, script, op, stage, **k: calls.append(stage) or ''), \
+                mock.patch.object(stack.remote, 'run', return_value=''), \
+                mock.patch.object(stack, 'configure', record('configure', {'paths_changed': 0})), \
+                mock.patch.object(stack, 'maintain_secrets', record('secrets')), \
+                mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
+                mock.patch.object(stack, 'generation_current', return_value=False), mock.patch.object(stack, 'up', record('up')), \
+                mock.patch.object(stack, 'public_verify', return_value=({}, {})), mock.patch.object(stack, 'map_verify', return_value={}):
+            stack.deploy(CONFIG, {}, IMAGES)
+        self.assertLess(calls.index('configure'), calls.index('secrets'))
+        self.assertLess(calls.index('secrets'), calls.index('pull'))
+        self.assertLess(calls.index('pull'), calls.index('up'))
+
+
 class Rollback(unittest.TestCase):
     def test_previous_pin_comes_from_git_history(self):
         with tempfile.TemporaryDirectory() as repo:
@@ -153,14 +171,44 @@ class Reconcile(unittest.TestCase):
 
 
 class DeployLog(unittest.TestCase):
-    def test_one_line_per_deploy(self):
+    def test_the_log_has_one_line_per_receipt_including_raising_runs(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)/'DEPLOY_LOG.md'
-            operate.append_log('20261203T000000Z', 'a' * 64, 'ok', 'evidence/x.json', path)
-            operate.append_log('20261203T000100Z', 'b' * 64, 'FAILED', 'evidence/y.json', path)
+            root = Path(folder)
+            receipts = root/'evidence'
+            receipts.mkdir()
+            records = {'20261203T000300Z': dict(started='20261203T000200Z', pins_sha256='b' * 64, passed=True),
+                       '20261203T000100Z': dict(started='20261203T000000Z', pins_sha256='a' * 64, passed=False,
+                                                failed_stage='pull', error='remote:remote_failed')}
+            for name, record in records.items():
+                (receipts/f'{name}-deploy.json').write_text(json.dumps(record))
+            (receipts/'20261203T000400Z-up.json').write_text('{}')
+            path = root/'DEPLOY_LOG.md'
+            operate.write_log(receipts, root, path)
+            operate.write_log(receipts, root, path)  # rewriting is idempotent: no duplicate lines
             rows = [line for line in path.read_text().splitlines() if line.startswith('| 2026')]
-        self.assertEqual(rows, ['| 20261203T000000Z | `aaaaaaaaaaaaaaaa` | ok | `evidence/x.json` |',
-                                '| 20261203T000100Z | `bbbbbbbbbbbbbbbb` | FAILED | `evidence/y.json` |'])
+        self.assertEqual(rows, ['| 20261203T000000Z | `aaaaaaaaaaaaaaaa` | FAILED at pull | `evidence/20261203T000100Z-deploy.json` |',
+                                '| 20261203T000200Z | `bbbbbbbbbbbbbbbb` | ok | `evidence/20261203T000300Z-deploy.json` |'])
+
+    def test_a_raising_deploy_records_where_it_stopped(self):
+        # 3 Dec 2026: the first deploy raised at pull and left no receipt and no log line.
+        with mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+                mock.patch.object(stack, 'environment', return_value='A=1'), mock.patch.object(operate, 'gates', return_value=[]), \
+                mock.patch.object(stack, 'remote_compose', side_effect=stack.remote.RemoteError('remote_failed')):
+            with self.assertRaises(stack.remote.RemoteError) as caught:
+                stack.deploy(stack.load_config(), {}, {})
+        record = caught.exception.deploy_record
+        self.assertEqual((record['failed_stage'], record['error'], record['passed']), ('configure', 'remote:remote_failed', False))
+        self.assertEqual(record['stages'], {'pins': 'checked', 'gates': 'checked'})
+        with mock.patch.object(stack, 'run_deploy', side_effect=ValueError('secret=abc')):
+            with self.assertRaises(ValueError) as caught:
+                stack.deploy(stack.load_config(), {}, {})
+        self.assertEqual(caught.exception.deploy_record['error'], 'ValueError')  # never the exception text
+
+    def test_main_writes_the_receipt_and_log_for_a_raising_deploy(self):
+        source = (ROOT/'scripts/deploy/stack.py').read_text()
+        branch = source[source.index("if args.action == 'deploy':"):source.index("elif args.action == 'reconcile':")]
+        self.assertLess(branch.index("receipt('deploy', failure.deploy_record)"), branch.index('raise'))
+        self.assertEqual(branch.count('operate.write_log('), 2)
 
 
 class Prune(unittest.TestCase):
@@ -169,6 +217,16 @@ class Prune(unittest.TestCase):
         text = (f'{registry}/app sha256:pinned id1\n{registry}/app sha256:old id2\n{registry}/edge sha256:old2 id3\n'
                 'docker.io/library/busybox sha256:x id4\n---\nid3\n')
         self.assertEqual(operate.prune_candidates(text, registry, {'sha256:pinned'}), ['id2'])
+
+    def test_the_containerd_store_listing_observed_on_the_vm(self):
+        # `docker images --format '{{.Repository}} {{.Digest}} {{.ID}}'` on Docker 29.10.1 (containerd store): no Digest.
+        registry = 'hyd.ocir.io/axboggo7hxqm/maps'
+        pinned, old, used = 'sha256:' + '9' * 64, 'sha256:' + '6' * 64, 'sha256:' + '5' * 64
+        text = (f'{registry}/app  {pinned}\n{registry}/app  {old}\n{registry}/martin  {used}\ncaddy  sha256:{"8" * 64}\n'
+                f'---\n{registry}/app:t@{pinned}\n{used}\n')
+        self.assertEqual(operate.prune_candidates(text, registry, {pinned}), [old])
+        with self.assertRaises(operate.GateRefused):
+            operate.prune_candidates(f'{registry}/app\n---\n', registry, set())
 
 
 class Restore(unittest.TestCase):
@@ -191,11 +249,34 @@ class Restore(unittest.TestCase):
     def test_checksum_is_verified_before_restoring(self):
         script = operate.RESTORE_SCRIPT
         self.assertLess(script.index('sha256sum -c'), script.index('pg_restore'))
-        self.assertLess(script.index('failed:checksum'), script.index('docker volume create'))
+        self.assertLess(script.index('fail checksum'), script.index('docker volume create'))
+
+    def test_a_failure_is_reported_as_a_named_line_not_lost(self):
+        # remote.run discards stdout on a non-zero exit, so the first live drill (3 Dec 2026) showed only
+        # remote_failed. The script must end 0 with the failed:<stage> line that restore_checks judges.
+        with tempfile.TemporaryDirectory() as folder:
+            stub = Path(folder)/'bin'
+            stub.mkdir()
+            (stub/'docker').write_text('#!/bin/sh\nexit 0\n')
+            (stub/'docker').chmod(0o755)
+            empty = Path(folder)/'backups'
+            empty.mkdir()
+            script = operate.render(operate.RESTORE_SCRIPT, compose='docker compose', project='p', name='latest',
+                                    source='local', namespace='-', bucket='-', backups=empty,
+                                    version=operate.VERSION_SQL, counts=operate.COUNTS_SQL)
+            result = subprocess.run(['bash', '-s'], input=script, text=True, capture_output=True,
+                                    env={'PATH': f'{stub}:/usr/bin:/bin'})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('failed:missing_local_backup', result.stdout)
+        self.assertFalse(operate.restore_checks(result.stdout)['restored'])
+
+    def test_the_scratch_database_runs_no_init_scripts(self):
+        # It must hold exactly what the dump restores; the image's PostGIS init script would add its own objects.
+        self.assertIn('--tmpfs /docker-entrypoint-initdb.d', operate.RESTORE_SCRIPT)
 
     def test_scripts_render_completely_and_parse(self):
         values = dict(compose='docker compose', project='p', name='latest', source='local', namespace='n', bucket='b',
-                      backups='/opt/maps/backups', version=operate.VERSION_SQL, counts=operate.COUNTS_SQL, keep=14)
+                      backups='/opt/maps/backups', version=operate.VERSION_SQL, counts=operate.COUNTS_SQL, keep=14, upload='yes')
         for script in (operate.RESTORE_SCRIPT, operate.BACKUP_SCRIPT):
             rendered = operate.render(script, **values)
             self.assertEqual(subprocess.run(['bash', '-n'], input=rendered, text=True).returncode, 0)
@@ -210,6 +291,12 @@ class Restore(unittest.TestCase):
                     {'maps_backup_bucket': 'b', 'maps_backup_namespace': 'N$'}):
             with self.subTest(bad), self.assertRaises(stack.CheckFailed):
                 stack.backup_bucket(bad)
+        # A local drill dump needs no bucket and never reaches the object store.
+        with mock.patch.object(stack.remote, 'run', return_value='backup=maps-x.dump') as run:
+            stack.backup({}, local=True)
+        script = run.call_args[0][1]
+        self.assertIn('if [ "no" = yes ]', script)
+        self.assertLess(script.index('if [ "no" = yes ]'), script.index('oci os object'))
         for bad in ('../x', 'maps-1.dump; rm -rf /', 'latest '):
             with self.subTest(bad), self.assertRaises(stack.CheckFailed):
                 stack.restore_check({}, bad, local=True)

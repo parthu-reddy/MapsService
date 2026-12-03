@@ -154,6 +154,16 @@ class Martin(unittest.TestCase):
     def test_martin_reads_the_snapshot_and_has_its_own_vault_role(self):
         compose = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['martin']
         self.assertIn('${MAPS_RUNTIME_DIR}/public-maps/snapshot:/snapshot:ro', compose['volumes'])
+        # maps-public fetches every tile from Martin at startup and refuses to start otherwise (observed live on
+        # 3 Dec: one restart), so it waits for Martin's own /health; Martin runs unprivileged.
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertEqual(services['public']['depends_on']['martin']['condition'], 'service_healthy')
+        self.assertIn('/health', ' '.join(compose['healthcheck']['test']))
+        self.assertEqual(compose['user'], '65532:65532')
+        # Martin is started on its own before the final up, which therefore never recreates it (3 Dec failures).
+        self.assertIn('martin', stack.STARTED_FIRST)
+        rendered = stack.up_script('tools@sha256:' + '0' * 64)
+        self.assertLess(rendered.index('$R martin'), rendered.index('$R $rest'))
         script = stack.up_script('tools@sha256:' + '0' * 64)
         self.assertIn('hex64 "$martin"', script)
         self.assertIn('GRANT maps_martin TO martin_runtime;', script)

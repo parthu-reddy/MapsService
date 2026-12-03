@@ -20,6 +20,12 @@ python3 scripts/deploy/stack.py reboot-check
 ```
 Exit 0 only if `host_setup.py --check`, `stack.py status --check` and `stack.py verify` all pass after the reboot.
 
+Until H11a exists, the same restore path is drilled from a dump that stays on the VM:
+```bash
+python3 scripts/deploy/stack.py backup --local
+python3 scripts/deploy/stack.py restore-check latest --local
+```
+
 Guard proof: change one byte of a copied backup; `restore-check` must fail on the checksum before restoring.
 Unit guards: `tests/deploy/mutations/phase11.json` (`python3 scripts/testing/mutate.py`).
 

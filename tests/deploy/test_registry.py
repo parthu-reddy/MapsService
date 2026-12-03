@@ -103,7 +103,6 @@ class Pins(unittest.TestCase):
             images = pins.compose_images(Path(folder))
         self.assertEqual(set(images), {v for v in pins.IMAGES.values() if v})
         # stack.environment renders a complete pin set (a map-data image given twice would raise TypeError).
-        import stack
         env = stack.environment(None, stack.load_config(), images)
         self.assertIn(f"MAPS_PUBLIC_IMAGE={images['MAPS_PUBLIC_IMAGE']}", env.splitlines())
         for ref in images.values():
@@ -160,6 +159,14 @@ class PostgisInputs(unittest.TestCase):
                     'update-postgis.sh': '82856e186ddecaa6a9569203ff7b6e925162436fe211f776b804ccdc977f1a8b'}
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256((ROOT/'deploy/postgis'/name).read_bytes()).hexdigest(), digest, name)
+
+    def test_the_init_script_is_sourced_not_executed(self):
+        # docker-entrypoint.sh executes an executable init script, which then lacks the sourced `psql` array and fails
+        # a fresh initdb with exit 127 (observed on the VM, 3 Dec 2026). The image must install it non-executable.
+        text = (ROOT/'deploy/Dockerfile.postgis').read_text()
+        mode = re.search(r'COPY --chmod=([0-7]+) deploy/postgis/initdb-postgis\.sh /docker-entrypoint-initdb\.d/', text)
+        self.assertIsNotNone(mode)
+        self.assertEqual(int(mode.group(1), 8) & 0o111, 0)
 
     def test_dockerfile_pins_the_recorded_base_and_package(self):
         recorded = json.loads((ROOT/'config/toolchain/postgis-native-arm64.json').read_text())
