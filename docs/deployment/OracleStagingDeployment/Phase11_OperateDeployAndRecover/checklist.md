@@ -1,7 +1,10 @@
 # Phase 11 checklist
 
-- [ ] `stack.py deploy` with per-stage reuse; a second run reports every changing stage `reused`
-      (`deploy --expect-noop`). Implemented and unit-tested; the live run waits for the Phase 9 image pins.
+- [x] `stack.py deploy` with per-stage reuse: live receipt `evidence/deploy/oracle-staging/stack/20261203T034629Z-deploy.json`
+      reports configure, pull and up `reused`, 64/64 checks, 0 containers recreated. One earlier `up` failed mid-recreate
+      with containers created before its own database step (diagnostics `stack/20261203T034221Z-up-failure`), consistent
+      with overlapping rollouts; the up script now holds a VM flock (`8a2e3f9e0`), proven on the VM (second run exits 3
+      `rollout_in_progress`; without the lock it ran concurrently). Root cause of that failure not proven.
 - [ ] Running-digest check, rollback from pin history, `reconcile`, and the deploy-log line. Implemented
       (`images --check` existed; `deploy --rollback IMAGE`, `reconcile [--apply]`, `DEPLOY_LOG.md` appended by `deploy`);
       live runs wait for the Phase 9 pins.

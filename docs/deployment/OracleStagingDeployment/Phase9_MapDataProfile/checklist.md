@@ -19,8 +19,12 @@
       hash, Martin role and mount, `map:*` checks named False offline. 8/8 mutations killed
       (`tests/deploy/mutations/phase9.json`, receipt `evidence/deploy/oracle-staging/mutations/phase9/mutations.json`).
       `make deploy-test` (91), `repository_guard.py`, `make contracts-check` pass.
-- [ ] Publish `maps/public`, `maps/assets`, `maps/martin` (needs this change on `main`: `publish-images.yml` publishes
-      only from `main`; merge approval asked 3 Dec 2026).
-- [ ] Deploy with synthetic data; `verify` `map:*` green; guard proof `configure --fixtures <admitted copy>` refused live.
+- [x] Published `maps/public`, `maps/assets`, `maps/martin`: PR #31 merged (`51c6469c1`, user approval 3 Dec 2026),
+      `publish-images` run 47026394944 succeeded and pinned them on `main` (`2789e3463`).
+- [x] Deployed with synthetic data (`stack.py deploy`, receipt `evidence/deploy/oracle-staging/stack/20261203T034629Z-deploy.json`):
+      64/64 checks including every `map:*`, all changing stages `reused` on the final run. Two rollout defects found
+      live and fixed on `main`: `deploy` read Vault after `pull`, so the new `MAPS_MARTIN_DSN` was missing (`90135daea`);
+      `public` started before Martin was healthy and restarted once (`93be5c4d5`, `service_healthy`).
+- [ ] Guard proof `configure --fixtures <admitted copy>` refused live (unit-tested; not yet run against the VM).
 - [ ] Visual check of the rendered map (user observation).
 - [ ] H6 recorded before any non-synthetic data is prepared for this host (optional; none requested).
