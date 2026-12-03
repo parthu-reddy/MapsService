@@ -34,6 +34,12 @@ class Contracts(unittest.TestCase):
         self.assertEqual(env['MAPS_PROXY_HTTPS_BIND'], '0.0.0.0:443')
         self.assertEqual(env['MAPS_PROXY_HTTP_BIND'], '0.0.0.0:80')
         self.assertEqual(env['MAPS_CLOUDFLARE_RANGES'].split(), CONFIG['cloudflare_ipv4'])
+        # The map-data profile runs pinned images; its database password reaches only the VM's secrets.env.
+        for variable in ('MAPS_PUBLIC_IMAGE', 'MAPS_ASSETS_IMAGE', 'MAPS_MARTIN_IMAGE'):
+            self.assertEqual(env[variable], IMAGES[variable])
+        self.assertNotIn('MAPS_MARTIN_DSN', env)
+        self.assertIn('MAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require',
+                      (ROOT/'scripts/deploy/vault_secrets.sh').read_text())
 
     def test_public_origin_is_the_canonical_hostname(self):
         self.assertEqual(stack.origin(CONFIG), 'https://maps.labouffe.in')

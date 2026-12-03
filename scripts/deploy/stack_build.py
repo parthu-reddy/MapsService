@@ -1,0 +1,107 @@
+"""Map-data release preparation shared by the local stack (scripts/dev/local_identity_stack.py) and the deployment
+(scripts/deploy/stack.py). Promoted from the execution harnesses `p15-t005-derivatives/harness/stack.py`
+(prepare_public) and `release-admin/harness/stack.py`; those files stay byte-identical because receipts pin them.
+
+The release a web build embeds is a pure function of the asset bundle manifest bytes, the public TileJSON URL and the
+origin, so the local stack and the deployment compute it in one place. Only owned synthetic fixtures are admitted:
+`synthetic: true` and `production_admitted: false`. Real data needs a recorded H6 decision naming the manifest hash
+(docs/deployment/OracleStagingDeployment/Phase9_MapDataProfile/HumanResponsibility), and none exists.
+"""
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+SNAPSHOT = 'public-maps/snapshot/manifest.json'
+BUNDLE = 'map-assets/bundle/manifest.json'
+# Manifest SHA-256s that a recorded H6 decision admits for this host. Empty: no real data is admitted.
+H6_ADMITTED = frozenset()
+
+
+class AdmissionRefused(ValueError):
+    pass
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def admit(raw, label):
+    """Refuse a data manifest unless it is an owned synthetic fixture (or an H6 record names its hash)."""
+    try:
+        value = json.loads(raw)
+    except ValueError:
+        raise AdmissionRefused(f'{label}: manifest is not JSON') from None
+    if sha256(raw) in H6_ADMITTED:
+        return value
+    if not isinstance(value, dict) or value.get('synthetic') is not True or value.get('production_admitted') is not False:
+        raise AdmissionRefused(f'{label}: only synthetic, not production-admitted fixtures may be served')
+    return value
+
+
+def tile_url(origin, snapshot_manifest):
+    return f'{origin}/public/{sha256(snapshot_manifest)}/basemap.json'
+
+
+def release(origin, snapshot_manifest, bundle_manifest):
+    """The asset release revision maps-assets serves, as the web build embeds it (VITE_PUBLIC_MAP_RELEASE)."""
+    revision = sha256(bundle_manifest + ('\n' + tile_url(origin, snapshot_manifest) + '\n' + origin + '/').encode())
+    return revision, f'{origin}/assets/{revision}/release.json'
+
+
+def check_prepared(runtime, origin):
+    """Validate a prepared runtime directory exactly as the web build needs it; returns the release URL or None."""
+    snapshot, bundle = Path(runtime)/SNAPSHOT, Path(runtime)/BUNDLE
+    if not snapshot.exists() and not bundle.exists():
+        return None
+    if not snapshot.is_file() or not bundle.is_file():
+        raise AdmissionRefused('complete prepared public fixtures required')
+    snapshot_raw, bundle_raw = snapshot.read_bytes(), bundle.read_bytes()
+    admit(snapshot_raw, 'snapshot')
+    admit(bundle_raw, 'bundle')
+    public = json.loads((Path(runtime)/'public-maps/public.json').read_text())
+    assets = json.loads((Path(runtime)/'map-assets/assets.json').read_text())
+    if public.get('public_url') != origin + '/' or assets.get('public_url') != origin + '/' \
+            or assets.get('tilejson') != tile_url(origin, snapshot_raw):
+        raise AdmissionRefused('prepared public fixture origin differs')
+    return release(origin, snapshot_raw, bundle_raw)[1]
+
+
+def prepare(source, runtime, origin):
+    """Copy the snapshot and bundle from `source` (a directory holding public-maps/ and map-assets/) into `runtime`,
+    bound to `origin`. Admission is checked on the source bytes before anything is copied, so a refused fixture never
+    reaches the runtime directory or the server. Returns dict(snapshot_sha256, release, release_url, tile_url)."""
+    source, runtime = Path(source), Path(runtime)
+    snapshot_raw = (source/SNAPSHOT).read_bytes()
+    bundle_raw = (source/BUNDLE).read_bytes()
+    admit(snapshot_raw, 'snapshot')
+    admit(bundle_raw, 'bundle')
+    for name, directory in (('public-maps', 'snapshot'), ('map-assets', 'bundle')):
+        for path in sorted((source/name/directory).rglob('*')):
+            if path.is_symlink():
+                raise AdmissionRefused(f'{name}: symbolic links are refused')
+        target = runtime/name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(source/name/directory, target/directory)
+    tile = tile_url(origin, snapshot_raw)
+    documents = {
+        'public-maps/public.json': dict(directory='/data/snapshot', public_url=origin + '/', martin_url='http://martin:3000',
+                                        live_fixtures=False),
+        'map-assets/assets.json': dict(directory='/data/bundle', public_url=origin + '/', tilejson=tile),
+    }
+    for relative, value in documents.items():
+        (runtime/relative).write_text(json.dumps(value, indent=2) + '\n')
+    revision, url = release(origin, snapshot_raw, bundle_raw)
+    return dict(snapshot_sha256=sha256(snapshot_raw), release=revision, release_url=url, tile_url=tile)
+
+
+def tree_digest(*directories):
+    """One SHA-256 over relative path and content of every file, for reuse decisions keyed on exact inputs."""
+    digest = hashlib.sha256()
+    for directory in directories:
+        directory = Path(directory)
+        for path in sorted(p for p in directory.rglob('*') if p.is_file()):
+            digest.update(f'{directory.name}/{path.relative_to(directory)}\0'.encode())
+            digest.update(sha256(path.read_bytes()).encode())
+    return digest.hexdigest()

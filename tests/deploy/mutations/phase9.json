@@ -1,0 +1,122 @@
+[
+ {
+  "name": "admit_ignores_production_admitted",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "or value.get('production_admitted') is not False:",
+  "new": ":",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_only_synthetic_unadmitted_manifests_pass"
+ },
+ {
+  "name": "prepare_copies_before_admission",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "    admit(snapshot_raw, 'snapshot')\n    admit(bundle_raw, 'bundle')\n    for name, directory",
+  "new": "    for name, directory",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_a_refused_fixture_never_reaches_the_runtime_directory"
+ },
+ {
+  "name": "release_drops_origin",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "'\\n' + origin + '/').encode())",
+  "new": "'\\n').encode())",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_release_matches_the_assets_server_formula"
+ },
+ {
+  "name": "default_fixture_hash_unchecked",
+  "file": "scripts/deploy/stack.py",
+  "old": "            raise CheckFailed('map_data_fixture_hash_differs')",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_the_default_fixture_must_match_its_pinned_hashes"
+ },
+ {
+  "name": "symlink_allowed",
+  "file": "scripts/deploy/stack_build.py",
+  "old": "            if path.is_symlink():",
+  "new": "            if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_symbolic_links_in_a_fixture_are_refused"
+ },
+ {
+  "name": "fixtures_not_managed",
+  "file": "scripts/deploy/stack.py",
+  "old": "    for tree in ('web', 'public-maps', 'map-assets'):",
+  "new": "    for tree in ('web',):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_unchanged_fixtures_are_not_sent_again"
+ },
+ {
+  "name": "profile_restarts_ignored",
+  "file": "scripts/deploy/stack.py",
+  "old": "== 'running' and found[name]['restarts'] == 0",
+  "new": "== 'running'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_profile_health_names_restarts"
+ },
+ {
+  "name": "martin_dsn_in_compose_env",
+  "file": "scripts/deploy/stack.py",
+  "old": "SECRET_ENV = {'MAPS_MARTIN_DSN', ",
+  "new": "SECRET_ENV = {",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_environment_separates_public_config_from_vault_values"
+ }
+]

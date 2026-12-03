@@ -50,7 +50,8 @@ for pair in \
   maps-identity-db-password:identity_db_password \
   maps-hmac-secret:hmac_secret \
   maps-auction-secret:auction_secret \
-  maps-client-key-secret:client_key_secret
+  maps-client-key-secret:client_key_secret \
+  maps-martin-password:martin_password
  do
   name=${pair%%:*}; file=${pair#*:}
   id=$(ensure "$name")
@@ -75,11 +76,12 @@ printf 'postgres://relay_runtime:%s@database:5432/maps?sslmode=verify-full&sslro
 chmod 0600 "$stage/relay-dsn"
 chmod 0400 "$stage/database_password"
 chown 999:0 "$stage/database_password"
-for file in store_password database_password relay_password identity_db_password hmac_secret auction_secret client_key_secret relay-aes-key security-journal-key relay-dsn; do
+for file in store_password database_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn; do
   if [ -f "$ROOT/$file" ] && cmp -s "$stage/$file" "$ROOT/$file"; then :; else mv "$stage/$file" "$ROOT/$file"; fi
 done
-printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_LOCAL_STORE_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_DB_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_HMAC_SECRET=%s\nMAPS_LOCAL_AUCTION_TOKEN_SECRET=%s\n' \
+# Martin connects to the database with TLS required (the database serves ssl=on).
+printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_LOCAL_STORE_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_DB_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_HMAC_SECRET=%s\nMAPS_LOCAL_AUCTION_TOKEN_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require\n' \
   "$(cat "$ROOT/store_password")" "$(cat "$ROOT/client_key_secret")" "$(cat "$ROOT/store_password")" \
-  "$(cat "$ROOT/identity_db_password")" "$(cat "$ROOT/hmac_secret")" "$(cat "$ROOT/auction_secret")" > "$stage/secrets.env"
+  "$(cat "$ROOT/identity_db_password")" "$(cat "$ROOT/hmac_secret")" "$(cat "$ROOT/auction_secret")" "$(cat "$ROOT/martin_password")" > "$stage/secrets.env"
 chmod 0600 "$stage/secrets.env"
 if [ -f "$ROOT/secrets.env" ] && cmp -s "$stage/secrets.env" "$ROOT/secrets.env"; then :; else mv "$stage/secrets.env" "$ROOT/secrets.env"; fi

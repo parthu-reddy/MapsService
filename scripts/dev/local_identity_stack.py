@@ -28,6 +28,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'deploy'))
+import stack_build  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT/'.tools/local-identity'
 PRIVATE = RUNTIME/'private'
@@ -140,23 +143,16 @@ def maps_image(go, arch, tag):
         return image_from(ROOT/'deploy/Dockerfile.app', files, tag)
 
 
-def web():
+def web(origin=None):
     step('building the web app')
     effective={'MAPS_PUBLIC_BASE':'/'}
     if os.environ.get('VITE_MAPS_RESOURCE_OBSERVER') == 'owned-test':
         effective['VITE_MAPS_RESOURCE_OBSERVER'] = 'owned-test'
-    snapshot=RUNTIME/'public-maps/snapshot/manifest.json';bundle=RUNTIME/'map-assets/bundle/manifest.json'
-    if snapshot.exists() or bundle.exists():
-        if not snapshot.is_file() or not bundle.is_file():raise ValueError('Complete prepared public fixtures required')
-        origin=json.loads((RUNTIME/'private/java-adapter.json').read_text())['public_origin']
-        public=json.loads((RUNTIME/'public-maps/public.json').read_text());assets=json.loads((RUNTIME/'map-assets/assets.json').read_text())
-        for path in [snapshot,bundle]:
-            value=json.loads(path.read_bytes())
-            if value.get('synthetic') is not True or value.get('production_admitted') is not False:raise ValueError('Owned synthetic web fixture required')
-        tile=origin+'/public/'+hashlib.sha256(snapshot.read_bytes()).hexdigest()+'/basemap.json'
-        if public.get('public_url')!=origin+'/' or assets.get('public_url')!=origin+'/' or assets.get('tilejson')!=tile:raise ValueError('Prepared public fixture origin differs')
-        release=hashlib.sha256(bundle.read_bytes()+('\n'+tile+'\n'+origin+'/').encode()).hexdigest()
-        effective['VITE_PUBLIC_MAP_RELEASE']=origin+'/assets/'+release+'/release.json'
+    # Release binding and fixture admission are shared with the deployment (scripts/deploy/stack_build.py).
+    adapter=RUNTIME/'private/java-adapter.json'
+    if (RUNTIME/'public-maps').exists() or (RUNTIME/'map-assets').exists():
+        release=stack_build.check_prepared(RUNTIME,origin or json.loads(adapter.read_text())['public_origin'])
+        if release:effective['VITE_PUBLIC_MAP_RELEASE']=release
     env=RUNTIME/'compose.env'
     if env.exists() and 'MAPS_TERRAIN_CONFIG=/run/maps/terrain/config.json' in env.read_text().splitlines():effective['VITE_TERRAIN_CAPABILITIES']='/terrain/capabilities.json'
     run('node_modules/.bin/vite','build','--outDir',RUNTIME/'web','--emptyOutDir',cwd=ROOT/'apps/web',env=effective)

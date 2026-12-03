@@ -1,0 +1,242 @@
+[
+ {
+  "name": "gate_allows_any_published_port",
+  "file": "scripts/deploy/operate.py",
+  "old": "if service != 'proxy' or target not in PUBLIC_TARGETS or host_port != target:",
+  "new": "if service != 'proxy':",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_each_defect_is_refused_by_name"
+ },
+ {
+  "name": "gate_ignores_memory",
+  "file": "scripts/deploy/operate.py",
+  "old": "            refusals.append(f'no_memory_limit:{service}')",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_each_defect_is_refused_by_name"
+ },
+ {
+  "name": "gate_ignores_timezone",
+  "file": "scripts/deploy/operate.py",
+  "old": "if environment.get('TZ') not in (None, 'UTC', 'Etc/UTC'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_each_defect_is_refused_by_name"
+ },
+ {
+  "name": "gates_after_remote",
+  "file": "scripts/deploy/stack.py",
+  "old": "    refused = operate.gates(env)\n    if refused:",
+  "new": "    remote.run(target, 'true', 'x', 'y')\n    refused = operate.gates(env)\n    if refused:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_deploy_refuses_on_a_gate_before_contacting_the_vm"
+ },
+ {
+  "name": "noop_ignores_pulls",
+  "file": "scripts/deploy/operate.py",
+  "old": "all(stages.get(name) == 'reused' for name in MUTATING) and receipt['pulled'] == 0",
+  "new": "all(stages.get(name) == 'reused' for name in MUTATING)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_expect_noop_requires_every_changing_stage_reused"
+ },
+ {
+  "name": "noop_ignores_recreate",
+  "file": "scripts/deploy/operate.py",
+  "old": "            and receipt['containers_before'] == receipt['containers_after'] and receipt['passed'])",
+  "new": "            and receipt['passed'])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_expect_noop_requires_every_changing_stage_reused"
+ },
+ {
+  "name": "rollback_to_current",
+  "file": "scripts/deploy/operate.py",
+  "old": "f'{commits[1]}:{path}'",
+  "new": "f'{commits[0]}:{path}'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_previous_pin_comes_from_git_history"
+ },
+ {
+  "name": "reconcile_hides_undeclared",
+  "file": "scripts/deploy/operate.py",
+  "old": "    results['no_undeclared'] = not undeclared",
+  "new": "    results['no_undeclared'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_undeclared_missing_and_drift_are_named"
+ },
+ {
+  "name": "reconcile_applies_by_default",
+  "file": "scripts/deploy/stack.py",
+  "old": "    if apply and undeclared:",
+  "new": "    if undeclared:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_reconcile_changes_nothing_without_apply"
+ },
+ {
+  "name": "prune_removes_pinned",
+  "file": "scripts/deploy/operate.py",
+  "old": "and digest not in pinned_digests and image_id not in used",
+  "new": "and image_id not in used",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_only_unreferenced_unused_maps_images"
+ },
+ {
+  "name": "prune_removes_in_use",
+  "file": "scripts/deploy/operate.py",
+  "old": "and digest not in pinned_digests and image_id not in used",
+  "new": "and digest not in pinned_digests",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_only_unreferenced_unused_maps_images"
+ },
+ {
+  "name": "restore_before_checksum",
+  "file": "scripts/deploy/operate.py",
+  "old": "(cd \"$dir\" && sha256sum -c --quiet \"$name.sha256\") || { echo failed:checksum; exit 1; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_checksum_is_verified_before_restoring"
+ },
+ {
+  "name": "restore_ignores_counts",
+  "file": "scripts/deploy/operate.py",
+  "old": "values.get('counts') == 'equal' and int",
+  "new": "True and int",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_each_failure_is_named"
+ },
+ {
+  "name": "restore_ignores_leftovers",
+  "file": "scripts/deploy/operate.py",
+  "old": "values.get('left_containers') == '0' and values.get('left_volumes') == '0'",
+  "new": "values.get('left_containers') == '0'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_each_failure_is_named"
+ },
+ {
+  "name": "backup_without_bucket",
+  "file": "scripts/deploy/stack.py",
+  "old": "    if not bucket or not namespace:\n        raise CheckFailed",
+  "new": "    if False:\n        raise CheckFailed",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_backup_needs_the_h11a_bucket"
+ },
+ {
+  "name": "utc_accepts_any",
+  "file": "scripts/deploy/operate.py",
+  "old": "results[f'utc:{parts[0]}'] = parts[1] in ('unset', 'UTC', 'Etc/UTC')",
+  "new": "results[f'utc:{parts[0]}'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy"
+  ],
+  "expect": "test_utc_checks_name_each_container"
+ }
+]

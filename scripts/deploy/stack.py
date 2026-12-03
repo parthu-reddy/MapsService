@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Run the Maps stack on the deployment target from the registry images pinned in deploy/pins/ (pins.py).
 
-  python3 scripts/deploy/stack.py configure [--check|--expect-noop]   # send non-secret configuration and the web build
+  python3 scripts/deploy/stack.py configure [--check|--expect-noop] [--fixtures DIR]
+                                            # send non-secret configuration, the map-data fixtures and the web build
   python3 scripts/deploy/stack.py up        # pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
   python3 scripts/deploy/stack.py verify    # through https://<public_hostname>: Cloudflare edge, sign-in, origin lock
   python3 scripts/deploy/stack.py status | down | otp | secrets [--check]
+  python3 scripts/deploy/stack.py deploy [--expect-noop] [--rollback IMAGE]   # Phase 11: every stage, reusing unchanged ones
+  python3 scripts/deploy/stack.py reconcile [--apply] | prune [--apply] | backup | restore-check NAME|latest [--local]
+  python3 scripts/deploy/stack.py reboot-check
 
 Images are built only by .github/workflows/publish-images.yml. The web build and certificate helpers are imported from
 scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
@@ -27,6 +31,8 @@ import remote  # noqa: E402
 import pins  # noqa: E402
 import cloudflare_ranges  # noqa: E402
 import origin_certificate  # noqa: E402
+import stack_build  # noqa: E402
+import operate  # noqa: E402
 import local_identity_stack as lis  # noqa: E402
 
 ROOT = remote.ROOT
@@ -65,7 +71,7 @@ SERVER_REPO = f'{SERVER_ROOT}/repo'
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
                 'auction_secret', 'client_key_secret')
-SECRET_ENV = {'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_LOCAL_STORE_PASSWORD',
+SECRET_ENV = {'MAPS_MARTIN_DSN', 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_LOCAL_STORE_PASSWORD',
               'MAPS_LOCAL_IDENTITY_DB_PASSWORD', 'MAPS_LOCAL_IDENTITY_HMAC_SECRET', 'MAPS_LOCAL_AUCTION_TOKEN_SECRET'}
 # Exactly the files deploy/install-secrets.sh places, plus the compose secret. Nothing else leaves this Mac.
 SENT_PRIVATE = ('java-adapter.json', 'identity-ca.pem', 'edge-client.pem', 'edge-client-key.pem', 'relay-dsn', 'relay-aes-key',
@@ -92,7 +98,8 @@ def adapter(state, config):
 
 
 def environment(state, config, images):
-    """compose.env: every variable both compose files require. Map-data images stay 'unused' until Phase 6."""
+    """compose.env: every non-secret variable the compose files require. MAPS_MARTIN_DSN carries the Martin role's
+    Vault password, so vault_secrets.sh writes it into the VM-only secrets.env."""
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
     values = dict(
         MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME,
@@ -102,8 +109,7 @@ def environment(state, config, images):
         **refs,
         MAPS_LOCAL_IDENTITY_PORT=str(config['identity_loopback_port']),
         MAPS_LOCAL_IDENTITY_SETTINGS=f'{SERVER_REPO}/Deployment/identity-service.yml', MAPS_LOCAL_IDENTITY_AUTHORITY=AUTHORITY,
-        MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE,
-        MAPS_MARTIN_DSN='unused')  # the map-data images come from their pins (publish-images.yml)
+        MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE)
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 
 
@@ -135,12 +141,27 @@ def web_inputs():
     return sha256_text(git(ROOT, 'ls-tree', '-r', 'HEAD', '--', 'apps/web'))
 
 
-def build_web():
-    """Reuse the web build while apps/web's committed tree is unchanged."""
-    key, marker = web_inputs(), RUNTIME/'web.inputs'
+def map_data(config, fixtures=None):
+    """Prepare the map-data fixtures in RUNTIME for the public origin. Admission (synthetic and not production-admitted)
+    is checked on the source bytes before anything is copied or sent. The default source is the retained owned fixture
+    set named in the configuration, and its manifest hashes must match the pinned ones."""
+    settings = config['map_data']
+    source = Path(fixtures or settings['fixtures'])
+    prepared = stack_build.prepare(source, RUNTIME, origin(config))
+    if not fixtures:
+        bundle = stack_build.sha256((source/stack_build.BUNDLE).read_bytes())
+        if prepared['snapshot_sha256'] != settings['snapshot_manifest_sha256'] or bundle != settings['bundle_manifest_sha256']:
+            raise CheckFailed('map_data_fixture_hash_differs')
+    return prepared
+
+
+def build_web(config):
+    """Reuse the web build while apps/web's committed tree, the prepared fixtures and the origin are unchanged."""
+    key = sha256_text(web_inputs() + stack_build.tree_digest(RUNTIME/'public-maps', RUNTIME/'map-assets') + origin(config))
+    marker = RUNTIME/'web.inputs'
     if (RUNTIME/'web/index.html').is_file() and marker.is_file() and marker.read_text().strip() == key:
         return False
-    lis.web()
+    lis.web(origin(config))
     marker.write_text(key + '\n')
     return True
 
@@ -153,6 +174,7 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/compose.production.json': ((ROOT/'deploy/compose.production.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.local-identity.json': ((ROOT/'deploy/compose.local-identity.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.cloudflare.json': ((ROOT/'deploy/compose.cloudflare.json').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/publicmaps/martin.yaml': ((ROOT/'deploy/publicmaps/martin.yaml').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/Deployment/identity-service.yml': (subprocess.run(
@@ -162,15 +184,17 @@ def managed(config, state, images):
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
     }
-    web = RUNTIME/'web'
-    for file in sorted(web.rglob('*')):
-        if file.is_file():
-            files[f'{SERVER_RUNTIME}/web/{file.relative_to(web)}'] = (file.read_bytes(), 0, 0o644)
+    # The web build and the prepared map-data fixtures (read by the 65532 public/assets users and Martin, all read-only).
+    for tree in ('web', 'public-maps', 'map-assets'):
+        for file in sorted((RUNTIME/tree).rglob('*')):
+            if file.is_file():
+                files[f'{SERVER_RUNTIME}/{tree}/{file.relative_to(RUNTIME/tree)}'] = (file.read_bytes(), 0, 0o644)
     return files
 
 
 # Trees this phase replaces wholesale (stale files removed); single files are written in place.
-MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/web')
+MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/web', f'{SERVER_RUNTIME}/public-maps',
+                 f'{SERVER_RUNTIME}/map-assets')
 MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json')
 
 LISTING = r"""set -u
@@ -252,12 +276,14 @@ def stat_mode(target, path):
     return remote.run(target, f'stat -c %a:%u {path}', 'stack_configure', 'stat', root=True).strip()
 
 
-def configure(config, target, images):
-    rebuilt = build_web()
+def configure(config, target, images, fixtures=None):
+    prepared = map_data(config, fixtures)
+    rebuilt = build_web(config)
     files = managed(config, None, images)
     differ = differences(expected_listing(files), remote_listing(target))
     sent = place(target, files) if differ else 0
-    return dict(web_rebuilt=rebuilt, paths_changed=len(differ), bytes_sent=sent)
+    return dict(web_rebuilt=rebuilt, paths_changed=len(differ), bytes_sent=sent, map_release=prepared['release'],
+                snapshot_sha256=prepared['snapshot_sha256'])
 
 
 # ---------------------------------------------------------------- Phase 5: rollout, access and verification
@@ -265,11 +291,23 @@ PROJECT = 'maps-staging'
 COMPOSE = (f'docker compose --project-name {PROJECT} --env-file {SERVER_RUNTIME}/compose.env '
            f'--env-file {SERVER_RUNTIME}/private/secrets.env '
            f'-f {SERVER_REPO}/deploy/compose.production.json -f {SERVER_REPO}/deploy/compose.local-identity.json '
-           f'-f {SERVER_REPO}/deploy/compose.cloudflare.json')
+           f'-f {SERVER_REPO}/deploy/compose.cloudflare.json --profile map-data')
 TOOLS = f'{SERVER_RUNTIME}/tools'
 SYNTHETIC_PHONE = re.compile(r'9000[0-9]{6}')
 CLOSED_PATHS = ('/healthz', '/readyz', '/metrics', '/actuator', '/actuator/health', '/maps-service/x')
 SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
+
+
+GENERATION = r"""sources=""
+for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
+         __RUNTIME__/map-assets __REPO__/deploy __REPO__/Deployment; do
+  [ -e "$p" ] && sources="$sources $p"
+done
+generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
+                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-64)
+"""
+# Reports whether `up` would recreate (the generation differs from the applied one) without changing anything.
+GENERATION_CHECK = GENERATION + '[ "$generation" = "$(cat __RUNTIME__/applied-generation 2>/dev/null)" ] && echo generation=current || echo generation=stale\n'
 
 
 UP_SCRIPT = r"""set -euo pipefail
@@ -279,12 +317,7 @@ C="__COMPOSE__"
 # rename, so a running container would keep the old Caddyfile, a deleted /srv or a deleted identity settings file. So
 # the generation covers the content and the inode of every bind-mount source, and any change recreates every service.
 # On 1 December a reconfigured java-adapter.json left the running edge on the old origin and every sign-in was refused.
-sources=""
-for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __REPO__/deploy __REPO__/Deployment; do
-  [ -e "$p" ] && sources="$sources $p"
-done
-generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
-                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-64)
+__GENERATION__
 applied=$(cat __RUNTIME__/applied-generation 2>/dev/null || true)
 R=""; [ "$generation" = "$applied" ] || R="--force-recreate"
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
@@ -325,6 +358,23 @@ GRANT maps_relay TO relay_runtime;
 GRANT CONNECT ON DATABASE maps TO relay_runtime;
 SQL
 unset relay
+# Martin reads only the public fixture function, through its own login role (Vault password, see vault_secrets.sh).
+martin=$(cat __RUNTIME__/private/martin_password)
+hex64 "$martin" || { echo bad_secret_format:martin_password >&2; exit 1; }
+$C exec -T database psql -X -q -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps >/dev/null <<SQL
+SET log_statement = 'none';
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'martin_runtime') THEN
+    CREATE ROLE martin_runtime LOGIN NOINHERIT;
+  END IF;
+END \$\$;
+ALTER ROLE martin_runtime PASSWORD '$martin';
+GRANT maps_martin TO martin_runtime;
+GRANT CONNECT ON DATABASE maps TO martin_runtime;
+GRANT USAGE ON SCHEMA tiles_public TO martin_runtime;
+GRANT EXECUTE ON FUNCTION tiles_public.public_fixture(integer,integer,integer,json) TO martin_runtime;
+SQL
+unset martin
 $C up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache
 identity_password=$(cat __RUNTIME__/private/identity_db_password)
 hex64 "$identity_password" || { echo bad_secret_format:identity_db_password >&2; exit 1; }
@@ -346,7 +396,7 @@ STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cach
 def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
-    return (UP_SCRIPT.replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
+    return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
             .replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST)))
 
 
@@ -378,7 +428,7 @@ if [ {str(check).lower()} = false ]; then
   {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']} {config['certificate_ca_days']}
 fi
 bad=""
-for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret relay-aes-key security-journal-key relay-dsn secrets.env; do
+for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do
   [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || bad="$bad bad_secret:$file"
 done
 [ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:999 ] || bad="$bad bad_secret:database_password"
@@ -470,12 +520,10 @@ def parse_services(text):
 
 
 def expected_services():
-    """Every service of both compose files outside the map-data profile."""
+    """Every service of the compose files; production runs the map-data profile (Phase 9)."""
     names = set()
     for name in ('compose.production.json', 'compose.local-identity.json'):
-        for service, spec in json.loads((ROOT/'deploy'/name).read_text())['services'].items():
-            if 'map-data' not in (spec.get('profiles') or []):
-                names.add(service)
+        names |= set(json.loads((ROOT/'deploy'/name).read_text())['services'])
     return names
 
 
@@ -623,13 +671,219 @@ def public_verify(config, target):
     return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public)
 
 
+MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'admission', 'profile_health')
+VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
+
+
+def map_verify(config, found):
+    """Phase 9, through the public hostname: the TileJSON of the prepared snapshot, one advertised tile (MIME, encoding,
+    range and conditional requests), the asset release the web build embedded, admission of every served manifest, and
+    the map-data services running without restarts. `found` is services(target). Every failure is a named False."""
+    import http.client
+    import ssl
+    host, base = config['public_hostname'], origin(config)
+    snapshot_raw = (RUNTIME/stack_build.SNAPSHOT).read_bytes()
+    bundle_raw = (RUNTIME/stack_build.BUNDLE).read_bytes()
+    revision, release_url = stack_build.release(base, snapshot_raw, bundle_raw)
+    snapshot = json.loads(snapshot_raw)
+    results = dict.fromkeys(MAP_CHECKS, False)
+    context = ssl.create_default_context()
+    started = time.monotonic()
+
+    def get(path, headers=None):
+        connection = http.client.HTTPSConnection(host, 443, context=context, timeout=20)
+        try:
+            connection.request('GET', path, headers=headers or {})
+            response = connection.getresponse()
+            return response.status, response.headers, response.read(4 << 20)
+        finally:
+            connection.close()
+    try:
+        results['admission'] = all(stack_build.admit(raw, label) is not None
+                                   for raw, label in ((snapshot_raw, 'snapshot'), (bundle_raw, 'bundle')))
+    except stack_build.AdmissionRefused:
+        results['admission'] = False
+    try:
+        tilejson_path = stack_build.tile_url(base, snapshot_raw)[len(base):]
+        status, headers, body = get(tilejson_path)
+        document = json.loads(body) if status == 200 else {}
+        tiles = document.get('tiles') or []
+        results['basemap_tilejson'] = status == 200 and 'application/json' in (headers.get('Content-Type') or '') \
+            and bool(tiles) and all(url.startswith(base + '/public/') for url in tiles)
+        first = snapshot['tiles'][0]
+        tile_path = tiles[0][len(base):].replace('{z}', str(first['z'])).replace('{x}', str(first['x'])).replace('{y}', str(first['y']))
+        status, headers, body = get(tile_path, {'Accept-Encoding': 'gzip'})
+        encoding = headers.get('Content-Encoding') or 'identity'
+        etag = headers.get('ETag')
+        results['tile'] = status == 200 and (headers.get('Content-Type') or '').startswith(VECTOR_TILE) and encoding in ('gzip', 'identity')
+        code, _, _ = get(tile_path, {'Accept-Encoding': 'gzip', 'If-None-Match': etag or '"none"'})
+        results['tile_conditional'] = bool(etag) and code == 304
+        archive = tilejson_path.replace('/basemap.json', '/basemap.pmtiles')
+        code, headers, body = get(archive, {'Range': 'bytes=0-6'})
+        results['tile_range'] = code == 206 and body == b'PMTiles'
+        status, headers, body = get(release_url[len(base):])
+        served = json.loads(body) if status == 200 else {}
+        built = (RUNTIME/'web').rglob('*.js')
+        embedded = any(release_url.encode() in path.read_bytes() for path in built)
+        results['release'] = status == 200 and served.get('revision') == revision and embedded
+        results['admission'] = results['admission'] and served.get('synthetic') is True and served.get('production_admitted') is False
+    except (OSError, ValueError, KeyError, IndexError, http.client.HTTPException) as failure:
+        remote.log('stack_verify', 'map_data', secrets.token_hex(8), started, type(failure).__name__)
+    results['profile_health'] = all(found.get(name, {}).get('state') == 'running' and found[name]['restarts'] == 0
+                                    for name in ('public', 'assets', 'martin'))
+    return {f'map:{name}': value for name, value in results.items()}
+
+
+# ---------------------------------------------------------------- Phase 11: operate, deploy and recover
+def remote_compose(target, script, operation, stage, **kwargs):
+    return remote.run(target, script.replace('__COMPOSE__', COMPOSE), operation, stage, root=True, **kwargs)
+
+
+def generation_current(target):
+    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__REPO__', SERVER_REPO)
+    return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
+
+
+def deploy(config, target, images, rollback=None):
+    """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
+    is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM."""
+    stages, started = {}, stamp()
+    if rollback:
+        (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
+        images = pins.compose_images()
+    _, failures = pins.load()
+    if failures:
+        raise CheckFailed('; '.join(failures))
+    stages['pins'] = 'checked'
+    env = dict(line.split('=', 1) for line in environment(None, config, images).splitlines())
+    refused = operate.gates(env)
+    if refused:
+        raise CheckFailed('deploy_gates ' + ' '.join(refused))
+    stages['gates'] = 'checked'
+    before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+    images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
+    outcome = configure(config, target, images)
+    stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
+    remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
+    pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
+    stages['pull'] = 'done' if pulled else 'reused'
+    maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
+    pinned = image_checks(running_images(target), images)
+    healthy = status_checks(services(target))
+    if generation_current(target) and all(pinned.values()) and all(healthy.values()):
+        stages['up'] = 'reused'
+    else:
+        up(config, target, images)
+        stages['up'] = 'done'
+    checks = dict(status_checks(services(target)))
+    checks.update(image_checks(running_images(target), images))
+    stages['images'] = 'checked'
+    checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
+    stages['utc'] = 'checked'
+    results, detail = public_verify(config, target)
+    checks.update(results)
+    checks.update(map_verify(config, services(target)))
+    stages['verify'] = 'checked'
+    after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+    return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, containers_before=before,
+                containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
+                passed=all(checks.values()), checks=checks, **detail)
+
+
+def reconcile(target, images, apply=False):
+    found = services(target)
+    results, undeclared = operate.reconcile(found, expected_services(), image_checks(running_images(target), images))
+    removed = []
+    if apply and undeclared:
+        # Undeclared services are not in the compose files, so they are found by the project's service label.
+        script = '; '.join(f"docker ps -aq --filter label=com.docker.compose.project={PROJECT} "
+                           f"--filter label=com.docker.compose.service={name} | xargs -r docker rm -f"
+                           for name in undeclared if re.fullmatch(r'[a-z0-9-]+', name))
+        remote_compose(target, script, 'stack_reconcile', 'apply')
+        removed = undeclared
+    return results, dict(undeclared=undeclared, removed=removed)
+
+
+def prune(config, target, apply=False):
+    found, failures = pins.load()
+    if failures:
+        raise CheckFailed('; '.join(failures))
+    digests = {pin['digest'] for pin in found.values()}
+    text = remote.run(target, operate.PRUNE_LIST, 'stack_prune', 'list', root=True)
+    candidates = operate.prune_candidates(text, config['registry'], digests)
+    if apply and candidates:
+        remote.run(target, 'docker image rm ' + ' '.join(candidates), 'stack_prune', 'apply', root=True, timeout=300)
+    return dict(unreferenced=candidates, removed=candidates if apply else [])
+
+
+BACKUPS = f'{SERVER_ROOT}/backups'
+
+
+def backup_bucket(target):
+    bucket, namespace = target.get('maps_backup_bucket'), target.get('maps_backup_namespace')
+    if not bucket or not namespace:
+        raise CheckFailed('backup_bucket_missing (H11a: bucket and namespace not recorded in target.json)')
+    if not re.fullmatch(r'[A-Za-z0-9._-]{1,256}', bucket) or not re.fullmatch(r'[a-z0-9]{1,64}', namespace):
+        raise CheckFailed('backup_bucket_invalid')
+    return bucket, namespace
+
+
+def backup(target):
+    bucket, namespace = backup_bucket(target)
+    script = operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
+                            keep=operate.BACKUP_KEEP)
+    return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800).strip()
+
+
+def restore_check(target, name, local=False):
+    if not re.fullmatch(r'latest|maps-[0-9]{8}T[0-9]{6}Z\.dump', name):
+        raise CheckFailed('restore_name_invalid')
+    bucket, namespace = ('-', '-') if local else backup_bucket(target)
+    script = operate.render(operate.RESTORE_SCRIPT, compose=COMPOSE, project=operate.RESTORE_PROJECT, name=name,
+                            source='local' if local else 'bucket', namespace=namespace, bucket=bucket, backups=BACKUPS,
+                            version=operate.VERSION_SQL, counts=operate.COUNTS_SQL)
+    text = remote.run(target, script, 'stack_restore_check', 'restore', root=True, timeout=1800)
+    return operate.restore_checks(text), [line for line in text.splitlines() if line.startswith(('backup=', 'differs:', 'failed:', 'tables='))]
+
+
+def reboot_check(config, target):
+    """Reboot, wait for SSH, then host_setup --check, status and verify must pass."""
+    try:
+        remote.run(target, 'systemd-run --on-active=2 /bin/systemctl reboot', 'stack_reboot', 'reboot', root=True)
+    except remote.RemoteError:
+        pass
+    time.sleep(30)
+    deadline = time.monotonic() + 600
+    while True:
+        try:
+            if remote.run(target, 'echo up', 'stack_reboot', 'wait', timeout=30).strip() == 'up':
+                break
+        except remote.RemoteError:
+            pass
+        if time.monotonic() > deadline:
+            raise CheckFailed('reboot_ssh_timeout')
+        time.sleep(10)
+    host = subprocess.run([sys.executable, str(ROOT/'scripts/deploy/host_setup.py'), '--check'], capture_output=True, text=True)
+    deadline = time.monotonic() + 600
+    while True:
+        status = status_checks(services(target))
+        if all(status.values()) or time.monotonic() > deadline:
+            break
+        time.sleep(15)
+    results, _ = public_verify(config, target)
+    results.update(map_verify(config, services(target)))
+    checks = {'host_setup_check': host.returncode == 0, **status, **results}
+    return checks
+
+
 def pins_digest():
     """One hash over every pin file, so a receipt names the exact images it ran against."""
     return sha256_text(''.join(f'{p.name}\n{p.read_text()}' for p in sorted(pins.PINS.glob('*.env'))))
 
 
 def receipt(kind, payload):
-    folder = {'configure': 'config', 'up': 'stack', 'verify': 'stack'}.get(kind, 'images')
+    folder = {'configure': 'config', 'up': 'stack', 'verify': 'stack', 'deploy': 'stack', 'restore-check': 'backup',
+              'reboot-check': 'host'}.get(kind, 'images')
     out = ROOT/'evidence/deploy/oracle-staging'/folder/f'{stamp()}-{kind}.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(schema_version=1, kind=kind, pins_sha256=pins_digest(), **payload), indent=2) + '\n')
@@ -638,8 +892,15 @@ def receipt(kind, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'verify', 'secrets'])
+    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'verify', 'secrets', 'deploy',
+                                           'reconcile', 'prune', 'backup', 'restore-check', 'reboot-check'])
+    parser.add_argument('name', nargs='?', help='restore-check: a backup name (maps-<UTC>.dump) or latest')
+    parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
+    parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
+    parser.add_argument('--local', action='store_true', help='restore-check: the newest dump kept on the VM (drill only)')
     parser.add_argument('--phone', help='otp: the synthetic number exactly as submitted (9000xxxxxx)')
+    parser.add_argument('--fixtures', type=Path, help='configure: a directory holding public-maps/ and map-assets/ '
+                        '(default: the pinned owned synthetic fixtures); refused unless synthetic and not production-admitted')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--expect-noop', action='store_true')
@@ -657,7 +918,36 @@ def main():
         if args.action == 'secrets':
             print(maintain_secrets(config, target, check=args.check).strip())
             return 0
-        if args.action == 'up':
+        if args.action == 'deploy':
+            outcome = deploy(config, target, images, args.rollback)
+            results = outcome['checks']
+            noop = operate.expect_noop(outcome)
+            path = receipt('deploy', dict(outcome, expect_noop=noop))
+            operate.append_log(outcome['started'], pins_digest(), 'ok' if outcome['passed'] else 'FAILED', path)
+            print(json.dumps(dict(stages=outcome['stages'], pulled=outcome['pulled'], recreated=outcome['recreated'])))
+            print(path)
+            if args.expect_noop and not noop:
+                for name in sorted(results):
+                    print(f"{'ok  ' if results[name] else 'FAIL'} {name}")
+                print('FAIL expect_noop', file=sys.stderr)
+                return 1
+        elif args.action == 'reconcile':
+            results, detail = reconcile(target, images, args.apply)
+            print(json.dumps(detail))
+        elif args.action == 'prune':
+            print(json.dumps(prune(config, target, args.apply)))
+            return 0
+        elif args.action == 'backup':
+            print(backup(target))
+            return 0
+        elif args.action == 'restore-check':
+            results, lines = restore_check(target, args.name or 'latest', args.local)
+            print('\n'.join(lines))
+            print(receipt('restore-check', dict(checks=results, lines=lines)))
+        elif args.action == 'reboot-check':
+            results = reboot_check(config, target)
+            print(receipt('reboot-check', dict(checks=results)))
+        elif args.action == 'up':
             outcome = up(config, target, images)
             results = status_checks(services(target))
             print(json.dumps(outcome))
@@ -676,14 +966,18 @@ def main():
             return 0
         elif args.action == 'verify':
             results, detail = public_verify(config, target)
+            map_data(config)
+            results.update(map_verify(config, services(target)))
             print(receipt('verify', dict(checks=results, **detail)))
         elif args.action == 'configure':
+            if args.check or args.expect_noop:
+                map_data(config, args.fixtures)
             if args.expect_noop:
                 differ = differences(expected_listing(managed(config, None, images)), remote_listing(target))
                 print(json.dumps(dict(would_change=differ)))
                 return 1 if differ else 0
             if not args.check:
-                outcome = configure(config, target, images)
+                outcome = configure(config, target, images, args.fixtures)
                 print(json.dumps(outcome))
                 print(receipt('configure', outcome))
             results, differ = configure_checks(config, target, images)
@@ -692,6 +986,9 @@ def main():
     except CheckFailed as failure:
         print(f'FAIL {failure}', file=sys.stderr)
         return 2
+    except stack_build.AdmissionRefused as failure:  # before anything is prepared, built or sent
+        print(f'map data refused: {failure}', file=sys.stderr)
+        return 1
     except ValueError as failure:  # cloudflare_ranges.pinned: an edited or corrupted range pin
         print(f'stack refused: {failure}', file=sys.stderr)
         return 1

@@ -24,6 +24,22 @@ whose recorded decision allows it on this host, and building the web app against
    - Real Bengaluru DEM, postal or coverage data only after H6 records a decision that covers this host. The existing
      DEM decision is for *local* use and excludes public activation, and `G-DATA-RIGHTS` is open.
    - The deploy refuses any data manifest without the expected admission fields, the same check `web()` makes.
-3. **Release binding.** `stack.py up --map-data` prepares and sends the fixtures to `/opt/maps/runtime/public-maps` and
-   `map-assets` (skipped when the hash is already present), builds the web app with `VITE_PUBLIC_MAP_RELEASE` for the
-   target origin, and starts the profile.
+3. **Release binding.** `stack.py configure [--fixtures DIR]` prepares the fixtures for the public origin, sends them to
+   `/opt/maps/runtime/public-maps` and `map-assets` (a path whose SHA-256 is already on the server is not sent), and
+   builds the web app with `VITE_PUBLIC_MAP_RELEASE` for that origin. `stack.py up` starts the profile.
+
+## As implemented (3 December 2026)
+
+- **The profile is always on in production** (`--profile map-data` in `stack.COMPOSE`). There is no `--map-data`
+  switch: a deployment without a map is not a supported shape, and a toggle would be an old-versus-new flag.
+- **Images:** `publish-images.yml` builds `maps/public` and `maps/assets` (`deploy/publicmaps/Dockerfile*`, the same
+  bytes as the harness Dockerfiles) and mirrors Martin `1.16.1` linux/arm64 from `config/technology/P02-candidates.json`
+  into `maps/martin`; `pins.py` requires all three.
+- **Martin role:** a new Vault secret `maps-martin-password` (`vault_secrets.sh`); `stack.py up` creates or updates
+  `martin_runtime` with only `maps_martin`, `USAGE` on `tiles_public` and `EXECUTE` on `public_fixture`, exactly the
+  harness grants. Its DSN (`sslmode=require`) lives only in the VM's `secrets.env`.
+- **Martin reads the snapshot** through a read-only bind of `runtime/public-maps/snapshot`, now in
+  `compose.production.json` instead of a harness override; both map-data trees are in the recreate generation (CP-088).
+- **Data source:** the retained owned synthetic set (`config/deploy/oracle-staging.json` `map_data`), accepted only
+  when its two manifest SHA-256s match the pinned values. `--fixtures DIR` names another set; admission still applies.
+
