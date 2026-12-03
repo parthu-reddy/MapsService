@@ -17,8 +17,9 @@
 - [x] 4 Compose `valhalla` (1536m, 1 CPU, measured 29 Oct) and `release` (1024m, 1 CPU; re-measure after deploy);
       generation covers `__RUNTIME__/release` and the national manifest; `tests/deploy` green.
 - [x] 5 ApiGateway `/api/v1/release/**` policies: https://github.com/parthu-reddy/ApiGateway/pull/7 (commit `0e5461b6`,
-      `mvn -o test` 162/0; admitting `/offices` seen red); gateway repinned to the PR head (repin to main after merge).
-      Java review pending.
+      `mvn -o test` 162/0; admitting `/offices` seen red). Merged 3 Dec 2026 at the user's request after a clean
+      `mvn -B clean package -Pci-tests` (162/0) on the head; main `8fce0d0b` has the head's exact tree, and
+      `deploy/java-integration.json` now pins it.
 - [x] 6 Edge capabilities from the release `/status` (`internal/edge/national.go`); unit tests, mapping guard seen red.
 - [x] 7 Search panel honours capabilities; attribution notices validated (`tests/map` 75/75, guard red); over-budget routes show a TOO_COMPLEX message.
 - [x] 8 Deploy; `stack.py verify` and `national_services_check.py` green; memory under budget.
