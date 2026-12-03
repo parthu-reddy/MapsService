@@ -143,17 +143,29 @@ def reconcile(found, expected, image_results):
 
 
 # ---------------------------------------------------------------- deploy log
+LOG_HEADER = ('# Maps deploy log (maps.labouffe.in)\n\nOne line per `stack.py deploy`, written by `scripts/deploy/operate.py` '
+              'from every deploy receipt (Food Delivery `Deployment/DEPLOY_LOG.md` convention). Do not edit by hand.\n\n'
+              '| UTC | Pins (SHA-256 of deploy/pins) | Result | Receipt |\n|---|---|---|---|\n')
+
+
 def log_line(when, pins_sha256, result, receipt):
     return f'| {when} | `{pins_sha256[:16]}` | {result} | `{receipt}` |\n'
 
 
-def append_log(when, pins_sha256, result, receipt, path=DEPLOY_LOG):
-    if not path.is_file():
-        path.write_text('# Maps deploy log (maps.labouffe.in)\n\nOne line per `stack.py deploy`, appended by '
-                        '`scripts/deploy/operate.py` (Food Delivery `Deployment/DEPLOY_LOG.md` convention).\n\n'
-                        '| UTC | Pins (SHA-256 of deploy/pins) | Result | Receipt |\n|---|---|---|---|\n')
-    with path.open('a') as handle:
-        handle.write(log_line(when, pins_sha256, result, receipt))
+def failed_stage(stages):
+    """The stage a raising deploy stopped in: the first one it never recorded."""
+    return next((name for name in STAGES if name not in stages), 'after_verify')
+
+
+def write_log(receipts, root, path=DEPLOY_LOG):
+    """Rewrite the log from every deploy receipt, so a run is never missing from it (two passing runs were missing
+    from the appended log on 3 Dec 2026, and a raising run wrote nothing)."""
+    rows = []
+    for receipt in sorted(Path(receipts).glob('*-deploy.json')):
+        record = json.loads(receipt.read_text())
+        result = 'ok' if record.get('passed') else 'FAILED' + (f" at {record['failed_stage']}" if record.get('failed_stage') else '')
+        rows.append((record['started'], log_line(record['started'], record['pins_sha256'], result, receipt.relative_to(root))))
+    path.write_text(LOG_HEADER + ''.join(line for _, line in sorted(rows)))
 
 
 # ---------------------------------------------------------------- prune by pin reference
@@ -167,9 +179,14 @@ def prune_candidates(text, registry, pinned_digests):
     candidates = []
     for line in listing.splitlines():
         parts = line.split()
-        if len(parts) != 3:
-            continue
-        repository, digest, image_id = parts
+        if len(parts) == 2:
+            # Docker 29 with the containerd image store (the VM, observed 3 Dec 2026): Digest is empty and ID is the
+            # pulled manifest digest, which is what a pin names.
+            (repository, image_id), digest = parts, parts[1]
+        elif len(parts) == 3:
+            repository, digest, image_id = parts
+        else:
+            raise GateRefused(f'prune_listing_unrecognised: {len(parts)} fields')
         if repository.startswith(registry + '/') and digest not in pinned_digests and image_id not in used:
             candidates.append(image_id)
     return sorted(set(candidates))
@@ -189,6 +206,8 @@ name=maps-$(date -u +%Y%m%dT%H%M%SZ).dump
 $C exec -T database pg_dump -U maps_bootstrap -d maps -Fc > "$dir/$name.tmp"
 mv "$dir/$name.tmp" "$dir/$name"; chmod 0600 "$dir/$name"
 (cd "$dir" && sha256sum "$name" > "$name.sha256")
+# A local dump (`backup --local`) stays on the VM: a restore drill input, not a backup, until H11a names a bucket.
+if [ "__UPLOAD__" = yes ]; then
 for f in "$name" "$name.sha256"; do
   oci os object put --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --file "$dir/$f" --name "$f" --force >/dev/null
 done
@@ -198,6 +217,7 @@ oci os object list --auth instance_principal --namespace __NAMESPACE__ --bucket-
   while read -r old; do for f in "$old" "$old.sha256"; do
     oci os object delete --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --object-name "$f" --force >/dev/null
   done; done
+fi
 ls -1t "$dir"/maps-*.dump | tail -n +2 | while read -r old; do rm -f "$old" "$old.sha256"; done
 echo "backup=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
 """
@@ -207,28 +227,34 @@ C="__COMPOSE__"
 P=__PROJECT__; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 cleanup() { docker rm -f "$P-db" >/dev/null 2>&1; docker volume rm "$P-data" >/dev/null 2>&1; }
 cleanup
+# Every failure is a named line that restore_checks turns into a failed check; exit 0 keeps that output in the receipt.
+fail() { echo "failed:$1"; cleanup; exit 0; }
 name=__NAME__
 if [ "__SOURCE__" = bucket ]; then
   [ "$name" = latest ] && name=$(oci os object list --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ \
     --prefix maps- --all --query 'data[].name' --raw-output | tr -d '[]", ' | grep -E '^maps-[0-9TZ]+\.dump$' | sort | tail -1)
   for f in "$name" "$name.sha256"; do
-    oci os object get --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --name "$f" --file "$dir/$f" >/dev/null || { echo failed:download; exit 1; }
+    oci os object get --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --name "$f" --file "$dir/$f" >/dev/null || fail download
   done
 else
-  cp __BACKUPS__/"$name" __BACKUPS__/"$name".sha256 "$dir/" || { echo failed:missing_local_backup; exit 1; }
+  [ "$name" = latest ] && name=$(ls -1t __BACKUPS__/maps-*.dump 2>/dev/null | head -1 | xargs -r basename)
+  [ -n "$name" ] || fail missing_local_backup
+  cp __BACKUPS__/"$name" __BACKUPS__/"$name".sha256 "$dir/" || fail missing_local_backup
 fi
 echo "backup=$name"
 # The checksum is verified before anything is restored; a changed byte stops here.
-(cd "$dir" && sha256sum -c --quiet "$name.sha256") || { echo failed:checksum; exit 1; }
+(cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
+# The scratch database starts empty (no init scripts), so it holds exactly what the dump restores.
 image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
 docker volume create --label com.docker.compose.project=$P "$P-data" >/dev/null
 docker run -d --name "$P-db" --label com.docker.compose.project=$P --network none -e POSTGRES_USER=maps_bootstrap \
-  -e POSTGRES_DB=maps -e POSTGRES_HOST_AUTH_METHOD=trust -v "$P-data":/var/lib/postgresql "$image" >/dev/null
+  -e POSTGRES_DB=maps -e POSTGRES_HOST_AUTH_METHOD=trust -v "$P-data":/var/lib/postgresql --tmpfs /docker-entrypoint-initdb.d \
+  "$image" >/dev/null
 for i in $(seq 60); do docker exec "$P-db" pg_isready -h 127.0.0.1 -U maps_bootstrap -d maps >/dev/null 2>&1 && break; sleep 2; done
-docker exec "$P-db" psql -X -q -U maps_bootstrap -d maps -c 'SELECT 1' >/dev/null 2>&1 || { echo failed:scratch_database; cleanup; exit 1; }
+docker exec "$P-db" psql -X -q -U maps_bootstrap -d maps -c 'SELECT 1' >/dev/null 2>&1 || fail scratch_database
 docker cp "$dir/$name" "$P-db:/tmp/restore.dump" >/dev/null
 docker exec "$P-db" pg_restore -U maps_bootstrap -d maps --no-owner --no-privileges --exit-on-error /tmp/restore.dump >/dev/null 2>"$dir/restore.err" \
-  || { echo "failed:restore"; cleanup; exit 1; }
+  || fail restore
 live() { printf '%s\n' "$1" | $C exec -T database psql -X -q -At -F ' ' -U maps_bootstrap -d maps; }
 scratch() { printf '%s\n' "$1" | docker exec -i "$P-db" psql -X -q -At -F ' ' -U maps_bootstrap -d maps; }
 version=$(cat <<'SQL'

@@ -282,7 +282,7 @@ def configure(config, target, images, fixtures=None):
     files = managed(config, None, images)
     differ = differences(expected_listing(files), remote_listing(target))
     sent = place(target, files) if differ else 0
-    return dict(web_rebuilt=rebuilt, paths_changed=len(differ), bytes_sent=sent, map_release=prepared['release'],
+    return dict(web_rebuilt=rebuilt, paths_changed=len(differ), changed_paths=differ, bytes_sent=sent, map_release=prepared['release'],
                 snapshot_sha256=prepared['snapshot_sha256'])
 
 
@@ -322,6 +322,8 @@ C="__COMPOSE__"
 # the generation covers the content and the inode of every bind-mount source, and any change recreates every service.
 # On 1 December a reconfigured java-adapter.json left the running edge on the old origin and every sign-in was refused.
 __GENERATION__
+# Compose's own up output (never the psql steps, whose errors can echo a password) is kept for the failure diagnostics.
+: > __RUNTIME__/up-compose.log
 applied=$(cat __RUNTIME__/applied-generation 2>/dev/null || true)
 R=""; [ "$generation" = "$applied" ] || R="--force-recreate"
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
@@ -334,7 +336,7 @@ tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
 docker cp "$tool:/maps-db" __TOOLS__/maps-db.tmp && docker rm "$tool" >/dev/null
 chmod 0700 __TOOLS__/maps-db.tmp && mv __TOOLS__/maps-db.tmp __TOOLS__/maps-db
-$C up --detach --pull never --wait --wait-timeout 240 $R database
+$C up --detach --pull never --wait --wait-timeout 240 $R database 2>>__RUNTIME__/up-compose.log
 # POSTGRES_PASSWORD_FILE applies only when the volume is first initialised; a password rotated in Vault is applied to
 # the existing volume here, over the container's local socket, before anything authenticates with it.
 database_password=$(cat __RUNTIME__/private/database_password)
@@ -379,7 +381,11 @@ GRANT USAGE ON SCHEMA tiles_public TO martin_runtime;
 GRANT EXECUTE ON FUNCTION tiles_public.public_fixture(integer,integer,integer,json) TO martin_runtime;
 SQL
 unset martin
-$C up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache
+$C up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache 2>>__RUNTIME__/up-compose.log
+# Martin waits for the database and `public` waits for Martin's health. Recreating Martin inside the final `up` failed
+# twice on 3 Dec ("dependency martin failed to start ... No such container"), and an isolated probe of the same shape did
+# not reproduce it (cause unknown). Martin is started on its own, before anything that waits on it.
+$C up --detach --pull never --wait --wait-timeout 240 --no-deps $R martin 2>>__RUNTIME__/up-compose.log
 identity_password=$(cat __RUNTIME__/private/identity_db_password)
 hex64 "$identity_password" || { echo bad_secret_format:identity_db_password >&2; exit 1; }
 $C exec -T identity-database psql -X -q -v ON_ERROR_STOP=1 -U identity_local -d identity_db >/dev/null <<SQL
@@ -389,12 +395,12 @@ unset identity_password
 # Everything not started above. secrets-init ran as database's dependency; recreating it or the identity stores again
 # here, under --no-deps, would restart them concurrently with the services that depend on them.
 rest=$($C config --services | grep -vxE '__STARTED__')
-$C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $rest
+$C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $rest 2>>__RUNTIME__/up-compose.log
 printf '%s\n' "$generation" > __RUNTIME__/applied-generation
 echo "recreated=${R:+1}"
 """
 # Started, in order, before the final `up`; the final `up` starts exactly the rest.
-STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cache')
+STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cache', 'martin')
 
 
 def up_script(tools_image):
@@ -410,7 +416,8 @@ def diagnostics(target, label):
     out.mkdir(parents=True, exist_ok=True)
     try:
         text = remote.run(target, f'{COMPOSE} ps -a --format json; for s in $({COMPOSE} config --services); do '
-                                  f'echo "=== $s"; {COMPOSE} logs --no-color --tail 80 "$s" 2>&1; done', 'stack_up', 'diagnostics',
+                                  f'echo "=== $s"; {COMPOSE} logs --no-color --tail 80 "$s" 2>&1; done; '
+                                  f'echo "=== compose up"; tail -n 60 {SERVER_RUNTIME}/up-compose.log', 'stack_up', 'diagnostics',
                           timeout=120, root=True)
     except remote.RemoteError as failure:
         text = f'diagnostics unavailable: {failure.kind}'
@@ -750,8 +757,24 @@ def generation_current(target):
 
 def deploy(config, target, images, rollback=None):
     """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
-    is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM."""
+    is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM.
+    A raising run carries `deploy_record` (stages reached, the stage it stopped in, a named error) for its receipt."""
     stages, started = {}, stamp()
+    try:
+        return run_deploy(config, target, images, rollback, stages, started)
+    except Exception as failure:
+        if isinstance(failure, remote.RemoteError):
+            error = f'remote:{failure.kind}'
+        elif isinstance(failure, (CheckFailed, operate.GateRefused)):
+            error = str(failure)  # named kinds this module raises
+        else:
+            error = type(failure).__name__  # arbitrary exception text never reaches a receipt
+        failure.deploy_record = dict(started=started, stages=dict(stages), rollback=rollback, passed=False,
+                                     failed_stage=operate.failed_stage(stages), error=error)
+        raise
+
+
+def run_deploy(config, target, images, rollback, stages, started):
     if rollback:
         (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
         images = pins.compose_images()
@@ -768,10 +791,10 @@ def deploy(config, target, images, rollback=None):
     images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
     outcome = configure(config, target, images)
     stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
-    # Before any compose command: compose interpolates every service's variables, and a newly required secret (such as
-    # MAPS_MARTIN_DSN in Phase 9) exists only once Vault has been read. Idempotent; a rotated value changes the
-    # generation below. On 3 Dec 2026 the first Phase 9 deploy failed at `pull` for exactly this reason.
-    maintain_secrets(config, target)
+    changed_paths = outcome.get('changed_paths', [])
+    # Before pull: compose resolves every variable, and secrets.env (written by the vault_secrets.sh configure just
+    # placed) must already hold any new secret variable. On 3 Dec the first deploy failed at pull on MAPS_MARTIN_DSN.
+    maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
     remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
     pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
     stages['pull'] = 'done' if pulled else 'reused'
@@ -792,7 +815,7 @@ def deploy(config, target, images, rollback=None):
     checks.update(map_verify(config, services(target)))
     stages['verify'] = 'checked'
     after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
-    return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, containers_before=before,
+    return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, changed_paths=changed_paths, containers_before=before,
                 containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
                 passed=all(checks.values()), checks=checks, **detail)
 
@@ -835,10 +858,10 @@ def backup_bucket(target):
     return bucket, namespace
 
 
-def backup(target):
-    bucket, namespace = backup_bucket(target)
+def backup(target, local=False):
+    bucket, namespace = ('-', '-') if local else backup_bucket(target)
     script = operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
-                            keep=operate.BACKUP_KEEP)
+                            keep=operate.BACKUP_KEEP, upload='no' if local else 'yes')
     return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800).strip()
 
 
@@ -904,7 +927,7 @@ def main():
     parser.add_argument('name', nargs='?', help='restore-check: a backup name (maps-<UTC>.dump) or latest')
     parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
     parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
-    parser.add_argument('--local', action='store_true', help='restore-check: the newest dump kept on the VM (drill only)')
+    parser.add_argument('--local', action='store_true', help='backup: dump on the VM only, no upload; restore-check: a dump kept on the VM (drill only)')
     parser.add_argument('--phone', help='otp: the synthetic number exactly as submitted (9000xxxxxx)')
     parser.add_argument('--fixtures', type=Path, help='configure: a directory holding public-maps/ and map-assets/ '
                         '(default: the pinned owned synthetic fixtures); refused unless synthetic and not production-admitted')
@@ -926,11 +949,17 @@ def main():
             print(maintain_secrets(config, target, check=args.check).strip())
             return 0
         if args.action == 'deploy':
-            outcome = deploy(config, target, images, args.rollback)
+            try:
+                outcome = deploy(config, target, images, args.rollback)
+            except Exception as failure:
+                if hasattr(failure, 'deploy_record'):
+                    print(receipt('deploy', failure.deploy_record), file=sys.stderr)
+                    operate.write_log(ROOT/'evidence/deploy/oracle-staging/stack', ROOT)
+                raise
             results = outcome['checks']
             noop = operate.expect_noop(outcome)
             path = receipt('deploy', dict(outcome, expect_noop=noop))
-            operate.append_log(outcome['started'], pins_digest(), 'ok' if outcome['passed'] else 'FAILED', path)
+            operate.write_log(ROOT/'evidence/deploy/oracle-staging/stack', ROOT)
             print(json.dumps(dict(stages=outcome['stages'], pulled=outcome['pulled'], recreated=outcome['recreated'])))
             print(path)
             if args.expect_noop and not noop:
@@ -945,7 +974,7 @@ def main():
             print(json.dumps(prune(config, target, args.apply)))
             return 0
         elif args.action == 'backup':
-            print(backup(target))
+            print(backup(target, args.local))
             return 0
         elif args.action == 'restore-check':
             results, lines = restore_check(target, args.name or 'latest', args.local)

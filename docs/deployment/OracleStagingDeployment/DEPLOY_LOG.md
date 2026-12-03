@@ -1,8 +1,11 @@
 # Maps deploy log (maps.labouffe.in)
 
-One line per `stack.py deploy`, appended by `scripts/deploy/operate.py` (Food Delivery `Deployment/DEPLOY_LOG.md` convention).
+One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from every deploy receipt (Food Delivery `Deployment/DEPLOY_LOG.md` convention). Do not edit by hand.
 
 | UTC | Pins (SHA-256 of deploy/pins) | Result | Receipt |
 |---|---|---|---|
+| 20261203T032922Z | `bdf2905443dd8307` | FAILED | `evidence/deploy/oracle-staging/stack/20261203T033356Z-deploy.json` |
 | 20261203T033139Z | `bdf2905443dd8307` | FAILED | `evidence/deploy/oracle-staging/stack/20261203T033556Z-deploy.json` |
 | 20261203T034420Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T034629Z-deploy.json` |
+| 20261203T043108Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T043524Z-deploy.json` |
+| 20261203T043631Z | `bdf2905443dd8307` | ok | `evidence/deploy/oracle-staging/stack/20261203T043834Z-deploy.json` |

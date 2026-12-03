@@ -21,5 +21,8 @@ RUN set -eu; \
     apt-get install -y --no-install-recommends ca-certificates /tmp/postgis/postgis.deb /tmp/postgis/postgis-scripts.deb; \
     [ "$(dpkg-query -W -f '${Version}' postgresql-18-postgis-3)" = "${POSTGIS_VERSION}" ]; \
     rm -rf /var/lib/apt/lists/* /tmp/postgis
-COPY --chmod=755 deploy/postgis/initdb-postgis.sh /docker-entrypoint-initdb.d/10_postgis.sh
+# 0644, not the upstream 0755: docker-entrypoint.sh *executes* an executable init script and only *sources* a plain one,
+# and the script needs the sourced `psql` array. Executed, a fresh volume fails initdb with "--dbname=template_postgis:
+# command not found" (exit 127), observed on the VM on 3 Dec 2026; with 0644 the same image bytes load PostGIS 3.6.4.
+COPY --chmod=644 deploy/postgis/initdb-postgis.sh /docker-entrypoint-initdb.d/10_postgis.sh
 COPY --chmod=755 deploy/postgis/update-postgis.sh /usr/local/bin/update-postgis.sh

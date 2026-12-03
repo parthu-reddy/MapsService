@@ -45,6 +45,9 @@ Data survives reboots and can be restored from off the VM.
   binds are allowed (the stand-in identity publishes `127.0.0.1:8446` until Phase 10 removes it). The first gate run
   found `secrets-init` without a memory limit; it now has `32m`.
 - **Backups** need H11a: `target.json` keys `maps_backup_bucket` and `maps_backup_namespace`. `backup` refuses with a
-  named H11a failure until they exist. `restore-check --local` restores the newest dump kept on the VM, to drill the
-  restore path; it does not satisfy the off-VM requirement.
+  named H11a failure until they exist. `backup --local` writes a dump and checksum on the VM only, and
+  `restore-check latest --local` restores the newest one into a scratch database that runs no init scripts. That drills
+  the restore path; it does not meet the off-VM requirement. Every drill failure is a named `failed:<stage>` line.
+- **Deploy log** is rewritten from every deploy receipt (`operate.write_log`), not appended. A deploy that raises
+  writes a receipt with the stages it reached, `failed_stage` and a named error.
 - **Monitoring** (item 9) is not implemented in this pass; see the checklist.

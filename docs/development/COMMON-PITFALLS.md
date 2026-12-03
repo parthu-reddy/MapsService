@@ -118,6 +118,8 @@ from prevention that still depends on following the instructions.
 | [CP-086](#cp-086-a-fix-committed-only-in-a-review-clone-is-lost) | Host deployment | A fix committed only in a review clone is lost. |
 | [CP-087](#cp-087-a-secret-backend-migration-is-also-a-data-and-runtime-migration) | Host deployment | Vault migration needs target CLI checks, explicit encodings, host prerequisites, and persistent-role reconciliation. |
 | [CP-088](#cp-088-a-bind-mounted-file-changes-without-recreating-its-container-fakes-shaped-like-guesses-hide-real-formats) | Host deployment | Hash content and inode of every bind-mount source; CA outlives leaves; fakes copy real formats; `find -size -N` for bounds. |
+| [CP-089](#cp-089-order-deploy-stages-by-what-each-one-reads-and-stage-dependencies-the-health-chain-cannot-hold) | Host deployment | Order stages by what they read (secrets before pull); `service_healthy` on startup readers; start fragile dependencies first; keep compose stderr. |
+| [CP-090](#cp-090-parse-a-cli-listing-from-the-hosts-real-output-check-a-published-images-first-run-path) | Host deployment | Parse CLI output from a real host line and refuse unknown shapes; drills report named failures; init a fresh volume with the published image. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5113,3 +5115,60 @@ recreated once and then reported `recreated: false`; 17/17 public checks through
 sign-in and revocation; the five-case Caddy contract against the production directives; 10/10 images.
 
 Linked: CP-087, CP-081.
+
+## CP-089: Order deploy stages by what each one reads, and stage dependencies the health chain cannot hold
+
+Observed 3 December 2026 (Oracle Phases 9 and 11, PR #30). The first deploy that added a secret variable
+(`MAPS_MARTIN_DSN`) stopped at `compose pull`: compose interpolates every `:?` variable even when it only pulls, and
+`secrets.env` was refreshed by a stage that ran after pull. The next deploy recreated every service at once:
+`maps-public` reads every tile from Martin at startup, started before Martin listened, and restarted once. The
+checks right after the recreate (`sign_in`, `revoked_like_unknown`, `map:*`, `origin_closed`) failed and passed on
+a settled re-run. Three later `up` runs failed in compose itself ("dependency martin failed to start … No such
+container") and left services Created, a partial outage that only a plain `up --no-deps` of the rest repaired.
+Isolated probes on the VM (two shapes, three runs each) did not reproduce it. Two agent sessions were rolling
+out to this VM at the same time, which is the most likely cause (not proven); `up` now holds an exclusive VM lock.
+
+Prevention rules:
+
+- A stage runs after every stage that writes what it reads: secret files and `secrets.env` before any compose
+  command, including pull. A test asserts that order (`test_operate.Order`).
+- A service that reads another at startup depends on it with `service_healthy`, and the dependency has its own
+  health check of the endpoint the reader uses (Martin `/health`).
+- One rollout at a time per host: `up` takes an exclusive lock, and a session checks for other sessions working on
+  the same host before any live operation.
+- A service with dependants that a recreate can break starts in its own `up` step before the rest
+  (`STARTED_FIRST`), so the final `up` never recreates it.
+- Compose `up` stderr goes to a runtime log that failure diagnostics tail, and psql output stays out of it because it
+  can echo role passwords. An unexplained failure is recorded as unknown together with the probes that did not
+  reproduce it.
+
+Verification: the order test and the `STARTED_FIRST` test shown red; deploy `20261203T043524Z` 64/64, then
+`deploy --expect-noop` reused every mutating stage with 0 pulled and 0 recreated.
+
+Linked: CP-080, CP-088.
+
+## CP-090: Parse a CLI listing from the host's real output; check a published image's first-run path
+
+Observed 3 December 2026 (Oracle Phase 11, PR #30). `prune` listed images with
+`{{.Repository}} {{.Digest}} {{.ID}}` and matched three fields. Docker 29 with the containerd image store prints no
+Digest for a digest-pulled image, and its ID is the manifest digest. Every line had two fields, so the dry run
+reported nothing to prune while five stale Maps images remained. The first restore drill then showed only
+`remote_failed`: the script exited 1 after printing `failed:scratch_database`, and `remote.run` drops stdout on a
+non-zero exit. The cause was the published PostGIS image. `Dockerfile.postgis` installed the upstream init script as
+0755, and `docker-entrypoint.sh` *executes* an executable init script instead of sourcing it, so the script lacked
+the `psql` array and a fresh volume failed initdb with exit 127. The live database had worked only because its volume
+already existed.
+
+Prevention rules:
+
+- A parser of CLI output is tested on a line copied from the target host's real output, and an unrecognised shape
+  raises a named error instead of being skipped.
+- A remote drill reports every failure as a named line and exits 0, and its result is judged from those lines.
+- A database image is checked by initialising a fresh volume with the exact published bytes, not only by running
+  against an existing volume. Upstream entrypoints that source an init script need it non-executable.
+
+Verification: each guard shown red; `prune --apply` removed exactly the five stale Maps images and `verify` stayed
+green; a fresh-volume probe of the pinned image with the init script at 0644 sourced it and loaded PostGIS 3.6.4;
+`restore-check --local` `20261203T045046Z` passed with 127 tables equal.
+
+Linked: CP-088.
