@@ -53,7 +53,9 @@ type postalService struct {
 	key       []byte
 }
 
-func uuidOf(h string) string { return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32] }
+func uuidOf(h string) string {
+	return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32]
+}
 
 func openPostal(ctx context.Context, c PostalConfig) (*postalService, error) {
 	g, e := postalgeometry.Open(ctx, c.Geometry)

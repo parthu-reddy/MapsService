@@ -151,7 +151,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		"search_source": ref("national-osm-source", s.places.SourceSHA), "postal_source": ref("national-postal-source", s.postal.geometry.Manifest.SourceSHA),
 		"coverage": ref("national-postal-boundaries", c.Postal.Geometry.IndexSHA), "postal": ref("national-postal-boundaries", c.Postal.Geometry.IndexSHA),
 		"adjacency": ref("national-postal-adjacency", c.Postal.AdjacencySHA),
-		"graph": ref("national-graph", graph.GraphSHA), "profiles": ref("national-profiles", graph.ProfileSHA), "bindings": ref("national-graph", graph.GraphSHA),
+		"graph":     ref("national-graph", graph.GraphSHA), "profiles": ref("national-profiles", graph.ProfileSHA), "bindings": ref("national-graph", graph.GraphSHA),
 		"controls": ref("national-access", graph.AccessSHA), "templates": ref("national-graph", graph.GraphSHA), "metadata": ref("national-graph", graph.GraphSHA),
 		"search": ref("national-places", s.places.Hash), "poi": ref("national-places", s.places.Hash),
 	}

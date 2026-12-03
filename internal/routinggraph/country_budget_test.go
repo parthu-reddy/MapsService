@@ -1,6 +1,7 @@
 package routinggraph
 
 import (
+	"errors"
 	"google.golang.org/protobuf/proto"
 	enginepb "mapsservice.local/maps/internal/nativevalhalla/enginepb"
 	"strings"
@@ -15,8 +16,15 @@ func TestCountryBudgetPreservesRegionalLimitsAndQuantizationBoundary(t *testing.
 	if p, e := routeShapeLimit(s, CountryRouteVertexLimit); e != nil || len(p) != 1001 {
 		t.Fatal(e)
 	}
-	if _, e := routeShapeLimit(strings.Repeat("??", 32001), CountryRouteVertexLimit); e == nil {
-		t.Fatal("country limit unbounded")
+	// Over budget is a served refusal (TOO_COMPLEX) and still a kind of invalid
+	// response for callers that do not distinguish it; a malformed shape is not.
+	for _, over := range []string{strings.Repeat("??", 32001), strings.Repeat("?", CountryRouteVertexLimit*12+2)} {
+		if _, e := routeShapeLimit(over, CountryRouteVertexLimit); !errors.Is(e, ErrTooComplex) || !errors.Is(e, ErrResponse) {
+			t.Fatalf("country limit: %v", e)
+		}
+	}
+	if _, e := routeShapeLimit("??!", CountryRouteVertexLimit); !errors.Is(e, ErrResponse) || errors.Is(e, ErrTooComplex) {
+		t.Fatalf("malformed shape classified as too complex: %v", e)
 	}
 	a := [2]float64{75.741076, 23.831925}
 	if !sameBoundaryQuantum(a, [2]float64{75.741076, 23.831926}) {

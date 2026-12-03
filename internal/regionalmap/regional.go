@@ -98,15 +98,15 @@ type server struct {
 		Directions(context.Context, []routinggraph.Point, routinggraph.ProfileOptions) ([]routinggraph.Direction, error)
 		Close()
 	}
-	index         map[string][]json.RawMessage
-	features      *os.File
-	tiles         map[string][]byte
-	assets        map[string][]byte
-	assetFiles    map[string]any
-	postal        map[string]postalEntry
-	config        Config
-	gate          chan struct{}
-	closed        bool
+	index      map[string][]json.RawMessage
+	features   *os.File
+	tiles      map[string][]byte
+	assets     map[string][]byte
+	assetFiles map[string]any
+	postal     map[string]postalEntry
+	config     Config
+	gate       chan struct{}
+	closed     bool
 }
 
 func hash(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }

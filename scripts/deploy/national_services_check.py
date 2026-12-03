@@ -300,12 +300,13 @@ def public_checks(origin, config, results, details):
             # The receipt rounds these short samples to whole metres, so compare at that resolution too.
             ok = ok and got is not None and abs(round(got) - recorded[name]) <= max(recorded[name] * ROUTE_TOLERANCE, 0.5)
         results['route_interstate'] = ok
-        # Limits: 17 stops exceed the documented 16 (400 MALFORMED_REQUEST); an India-length route must answer within
-        # the vertex/time budget or be refused with a documented 4xx, never a 5xx.
+        # Limits: 17 stops exceed the documented 16 (400 MALFORMED_REQUEST). Kanyakumari→Arunachal (3,946 km, 50,133
+        # native vertices measured 3 Dec 2026) exceeds the 32,000-vertex country budget: it must answer within the
+        # budget or be refused as 422 TOO_COMPLEX, never a 5xx (the first deploy answered 503 GRAPH_UNAVAILABLE).
         code, refused = route([corpus['delhi_auto']['locations'][0]] * 17)
         far_code, far = route([{'lon': 77.5385, 'lat': 8.0883}, {'lon': 94.9120, 'lat': 27.4728}])
         far_ok = far_code == 200 and sum(len(leg['coordinates']) for leg in far['routes'][0]['legs']) <= 32000 \
-            or 400 <= far_code < 500 and (far or {}).get('error', {}).get('code') in ('MALFORMED_REQUEST', 'NO_ROUTE', 'PATH_VERIFICATION_UNAVAILABLE', 'ROUTE_ACCESS_REJECTED')
+            or far_code == 422 and (far or {}).get('error', {}).get('code') == 'TOO_COMPLEX'
         results['limits'] = code == 400 and (refused or {}).get('error', {}).get('code') == 'MALFORMED_REQUEST' and far_ok
         routes['limits'] = dict(stops17=code, far=far_code, far_code=(far or {}).get('error', {}).get('code'))
     details['routes'] = routes

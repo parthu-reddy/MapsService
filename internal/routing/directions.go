@@ -268,6 +268,8 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 				httpapi.Fail(w, r, 409, "RELEASE_MISMATCH", "The requested release context is stale.")
 			case errors.Is(e, routinggraph.ErrBusy):
 				httpapi.Fail(w, r, 429, "ROUTING_BUSY", "The routing worker is busy. Retry later.")
+			case errors.Is(e, routinggraph.ErrTooComplex):
+				httpapi.Fail(w, r, 422, "TOO_COMPLEX", "The route geometry exceeds the vertex budget. Add a stop part way or choose closer stops.")
 			default:
 				httpapi.Fail(w, r, 503, "GRAPH_UNAVAILABLE", "The graph or routing engine is unavailable.")
 			}

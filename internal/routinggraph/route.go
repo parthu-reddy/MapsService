@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -17,6 +18,12 @@ var ErrBusy = errors.New("ROUTING_BUSY")
 var ErrNoRoute = errors.New("NO_ROUTE")
 var ErrResponse = errors.New("INVALID_ENGINE_RESPONSE")
 var ErrInput = errors.New("INVALID_ROUTE_INPUT")
+
+// ErrTooComplex is a well-formed engine route whose geometry exceeds the vertex
+// budget. It is a kind of ErrResponse (the route cannot be served), so callers
+// that do not tell them apart still refuse; directions handlers answer it as a
+// 422 TOO_COMPLEX instead of reporting the engine unavailable.
+var ErrTooComplex = fmt.Errorf("ROUTE_TOO_COMPLEX: %w", ErrResponse)
 
 const RouteLocationLimit = 16
 const RouteVertexLimit = 1000
@@ -178,7 +185,13 @@ func parseRouteLimit(raw []byte, requested []Point, vertexLimit int) (Route, err
 	for i, leg := range t.Legs {
 		shape, err := routeShapeLimit(leg.Shape, vertexLimit)
 		vertices += len(shape)
-		if err != nil || vertices > vertexLimit || !leg.Summary.valid() || len(leg.Maneuvers) < 1 || !nearMetres(shape[0], requested[i], 51) || !nearMetres(shape[len(shape)-1], requested[i+1], 51) {
+		if err != nil {
+			return Route{}, err
+		}
+		if vertices > vertexLimit {
+			return Route{}, ErrTooComplex
+		}
+		if !leg.Summary.valid() || len(leg.Maneuvers) < 1 || !nearMetres(shape[0], requested[i], 51) || !nearMetres(shape[len(shape)-1], requested[i+1], 51) {
 			return Route{}, ErrResponse
 		}
 		v := Leg{Index: i, Geometry: shape, Distance: *leg.Summary.Length * 1000, Duration: *leg.Summary.Time, Maneuvers: make([]Maneuver, 0, len(leg.Maneuvers))}
@@ -213,8 +226,11 @@ func nearMetres(p [2]float64, q Point, limit float64) bool {
 }
 func routeShape(s string) ([][2]float64, error) { return routeShapeLimit(s, RouteVertexLimit) }
 func routeShapeLimit(s string, vertexLimit int) ([][2]float64, error) {
-	if len(s) == 0 || len(s) > max(MetadataLimit, vertexLimit*12) {
+	if len(s) == 0 {
 		return nil, ErrResponse
+	}
+	if len(s) > max(MetadataLimit, vertexLimit*12) {
+		return nil, ErrTooComplex // a polyline6 vertex is at most 12 characters
 	}
 	offset, lat, lon := 0, int64(0), int64(0)
 	next := func() (int64, bool) {
@@ -254,8 +270,11 @@ func routeShapeLimit(s string, vertexLimit int) ([][2]float64, error) {
 		lat += a
 		lon += b
 		p := [2]float64{float64(lon) / 1e6, float64(lat) / 1e6}
-		if math.Abs(p[0]) > 180 || math.Abs(p[1]) > 90 || len(out) >= vertexLimit {
+		if math.Abs(p[0]) > 180 || math.Abs(p[1]) > 90 {
 			return nil, ErrResponse
+		}
+		if len(out) >= vertexLimit {
+			return nil, ErrTooComplex
 		}
 		out = append(out, p)
 	}
