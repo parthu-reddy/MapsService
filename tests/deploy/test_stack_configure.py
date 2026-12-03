@@ -10,9 +10,7 @@ sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import stack  # noqa: E402
 
 CONFIG = stack.load_config()
-IMAGES = {name: f'ref-{name.lower()}' for name in
-          ('MAPS_APP_IMAGE', 'MAPS_GATEWAY_IMAGE', 'MAPS_LOCAL_IDENTITY_IMAGE', 'MAPS_POSTGIS_IMAGE', 'MAPS_PROXY_IMAGE',
-           'MAPS_LOCAL_IDENTITY_CACHE_IMAGE')}
+IMAGES = {variable: f'ref-{variable.lower()}' for variable in stack.pins.IMAGES.values() if variable}
 
 
 class Contracts(unittest.TestCase):
