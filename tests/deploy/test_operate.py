@@ -93,6 +93,34 @@ class Gates(unittest.TestCase):
         self.assertEqual(results, {'utc:edge': True, 'utc:gateway': True, 'utc:identity': False, 'utc:host': True})
 
 
+class SecretsFailure(unittest.TestCase):
+    """The generated secrets script, run by bash with fake steps: a failing step is named with its exit code instead of
+    surfacing as a bare remote_failed (remote.run keeps no stderr)."""
+    def run_with(self, vault_rc, ca_rc):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp)/'deploy').mkdir()
+            for name, rc in (('vault_secrets.sh', vault_rc), ('internal_ca.sh', ca_rc)):
+                step = Path(tmp)/'deploy'/name
+                step.write_text(f'#!/bin/sh\nexit {rc}\n')
+                step.chmod(0o755)
+
+            def run(target, script, *args, **kwargs):
+                done = subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=30)
+                if done.returncode:
+                    raise stack.remote.RemoteError('remote_failed')
+                return done.stdout
+            target = dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')
+            with mock.patch.object(stack, 'SERVER_REPO', tmp), mock.patch.object(stack, 'SERVER_RUNTIME', tmp), \
+                    mock.patch.object(stack.remote, 'run', side_effect=run):
+                with self.assertRaises(stack.CheckFailed) as caught:
+                    stack.maintain_secrets(CONFIG, target)
+            return str(caught.exception)
+
+    def test_each_step_is_named_with_its_exit_code(self):
+        self.assertEqual(self.run_with(3, 0), 'failed: vault_fetch_rc_3')
+        self.assertEqual(self.run_with(0, 5), 'failed: internal_ca_rc_5')
+
+
 class Reuse(unittest.TestCase):
     def receipt(self, **overrides):
         value = dict(stages=dict.fromkeys(operate.STAGES, 'checked'), pulled=0, containers_before={'a': '1'},

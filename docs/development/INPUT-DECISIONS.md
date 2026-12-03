@@ -1,5 +1,14 @@
 # Existing Maps input and decision records
 
+## H12a national address/POI search build host: the Oracle VM — 3 December 2026
+
+Shown the measured requirement in Phase 12 H12a (import alone over 34.4 GB before indexing; 4 GiB RAM enough; 80 GiB
+scratch an estimate), the user answered in chat: "You can do H12a on oracle server itself." This is option 2: the
+national Nominatim build runs on the Oracle staging VM beside the live site, capped at 2 CPU / 4 GiB RAM, with scratch on
+`/opt/maps/data` and the 8 GiB host free-space reserve kept (the build stops rather than eat into it). It admits no new
+source: the input stays OSM India `ac4a79b5…6c06` (ODbL), already admitted for this host on 3 December. Serving the
+result is a separate deploy measured against the VM's memory budget.
+
 ## Oracle as staging, compressed bodies, OSM India — 3 December 2026
 
 The user answered four questions in chat on 3 December 2026:

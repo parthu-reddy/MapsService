@@ -505,8 +505,12 @@ export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
 export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
 export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
 if [ {str(check).lower()} = false ]; then
-  {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private
-  {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']} {config['certificate_ca_days']}
+  # remote.run keeps no stderr, so each step names itself and its exit code on failure (3 Dec 2026: a bare
+  # remote_failed at this stage cleared on rerun with no cause left to read).
+  rc=0; {SERVER_REPO}/deploy/vault_secrets.sh {SERVER_RUNTIME}/private || rc=$?
+  [ "$rc" = 0 ] || {{ echo "failed: vault_fetch_rc_$rc"; exit 0; }}
+  {SERVER_REPO}/deploy/internal_ca.sh {SERVER_RUNTIME}/private {config['certificate_days']} {config['certificate_renew_days']} {config['certificate_ca_days']} || rc=$?
+  [ "$rc" = 0 ] || {{ echo "failed: internal_ca_rc_$rc"; exit 0; }}
 fi
 bad=""
 for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do

@@ -39,3 +39,6 @@ multi-hour build):**
 
 **Required output:** the chosen option, recorded in `docs/development/INPUT-DECISIONS.md`.
 
+**Provided (3 Dec 2026):** option 2, build on the Oracle VM ("You can do H12a on oracle server itself"), recorded in
+`docs/development/INPUT-DECISIONS.md`.
+
