@@ -311,6 +311,10 @@ GENERATION_CHECK = GENERATION + '[ "$generation" = "$(cat __RUNTIME__/applied-ge
 
 
 UP_SCRIPT = r"""set -euo pipefail
+# One rollout at a time on the VM. On 3 Dec 2026 a failed `up` left containers created a minute before its own database
+# step, consistent with two overlapping runs; a second run now fails at once with a named cause instead.
+exec 9>__RUNTIME__/.up.lock
+flock -n 9 || { echo rollout_in_progress >&2; exit 3; }
 C="__COMPOSE__"
 # Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
 # bind mount also pins the source's inode: configure (place) and origin_certificate.py replace files and whole trees by

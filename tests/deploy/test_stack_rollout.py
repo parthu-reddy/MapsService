@@ -48,7 +48,7 @@ class UpScript(unittest.TestCase):
         import os
         import tempfile
         script = stack.up_script(TOOLS_IMAGE)
-        head = script[:script.index('$C pull')]
+        head = 'set -euo pipefail\n' + script[script.index('C="'):script.index('$C pull')]  # without the VM lock
         with tempfile.TemporaryDirectory() as runtime, tempfile.TemporaryDirectory() as repo:
             for directory in ('private', 'web/assets'):
                 Path(runtime, directory).mkdir(parents=True)
@@ -86,6 +86,23 @@ class UpScript(unittest.TestCase):
         for name in stack.STARTED_FIRST:
             if name != 'secrets-init':  # started as database's dependency
                 self.assertIn(f' {name}', script[:script.index('rest=$(')])
+
+    def test_overlapping_rollouts_are_refused(self):
+        import shutil
+        import tempfile
+        if not shutil.which('flock'):
+            self.skipTest('flock is util-linux; the VM and CI have it')
+        script = stack.up_script(TOOLS_IMAGE)
+        head = script[:script.index('C="')]
+        with tempfile.TemporaryDirectory() as runtime:
+            probe = head.replace(stack.SERVER_RUNTIME, runtime) + 'echo locked\n'
+            holder = subprocess.Popen(['bash', '-c', probe + 'sleep 5'], stdout=subprocess.PIPE)
+            self.assertEqual(holder.stdout.readline().strip(), b'locked')
+            second = subprocess.run(['bash', '-c', probe], capture_output=True, text=True)
+            holder.kill()
+            holder.wait()
+        self.assertEqual(second.returncode, 3)
+        self.assertIn('rollout_in_progress', second.stderr)
 
     def test_bootstrap_password_is_reconciled_before_it_is_used(self):
         script = stack.up_script(TOOLS_IMAGE)
