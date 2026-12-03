@@ -31,6 +31,8 @@ def healthy_facts(config=CONFIG, cidrs=CIDRS):
     return {
         'docker_version': config['docker_server_version'], 'compose_version': config['compose_version'],
         'package_versions': b(packages), 'held': b('\n'.join(config['packages'])), 'daemon_json': b(host_setup.daemon_json(config)),
+        'data_mount': f"/dev/sdb,{config['data_volume']['fstype']},{config['data_volume']['mount']}", 'data_wwn': config['data_volume']['wwn'],
+        'data_fstab': '1', 'docker_root': config['daemon']['data-root'], 'containerd_root': config['data_volume']['containerd_root'],
         'swap_kib': str(config['swap_mib'] * 1024 - 4), 'swapfile_mode': '600', 'swap_fstab': '1', 'swappiness': str(config['swappiness']),
         'forward': b(forward), 'docker_user': b('-N DOCKER-USER\n' + '\n'.join(host_setup.docker_user_rules(config, list(cidrs)))),
         'input': b('-P INPUT ACCEPT\n' + '\n'.join(host_setup.INPUT_RULES)), 'rules_v4': b(host_setup.rules_v4(config, list(cidrs))),
@@ -47,7 +49,7 @@ class HostChecks(unittest.TestCase):
     def test_converged_host_passes_every_check(self):
         results = host_setup.checks(CONFIG, CIDRS, healthy_facts(), NETWORK_OK)
         self.assertEqual([name for name, ok in results.items() if not ok], [])
-        self.assertEqual(len(results), 17)
+        self.assertEqual(len(results), 19)
 
     def test_each_defect_fails_its_named_check(self):
         oracle_forward = b('-P FORWARD ACCEPT\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j REJECT --reject-with icmp-host-prohibited\n')
@@ -58,6 +60,8 @@ class HostChecks(unittest.TestCase):
             'packages_held': {'held': b('docker-ce\n')},
             'daemon_json': {'daemon_json': b('{"log-driver": "json-file"}')},
             'swap': {'swapfile_mode': '644'},
+            'data_volume': {'data_mount': '/dev/sda1,ext4,/'},
+            'data_roots': {'docker_root': '/var/lib/docker'},
             'docker_user_policy': {'docker_user': b('-N DOCKER-USER\n')},
             'input_ports': {'input': b('-A INPUT -j ACCEPT')},
             'rules_persisted': {'rules_v4': b('*filter\nCOMMIT\n')},

@@ -74,9 +74,16 @@
       Digest column. The parser now reads the observed two-field shape and refuses unknown shapes (guard shown red).
       `prune --apply` removed exactly the 5 stale Maps images (`3691e26f`, `40b0b502`, `8365fb2e`, `965b66c5`,
       `d874e572`), and `verify` `20261203T044220Z` stayed green.
-- [ ] H7 recorded; if a block volume is attached, re-run Phase 2 with `data_root` and redeploy. Staging designation
-      provided 3 Dec 2026 (`docs/development/INPUT-DECISIONS.md`, item 1). Block volume: no answer yet, so `data_root`
-      stays default; this box stays open for that.
+- [x] H7 recorded; block volume attached, Phase 2 re-run with the volume and redeployed. Staging designation provided
+      3 Dec 2026 (`docs/development/INPUT-DECISIONS.md`, item 1). Volume: 100 GB iSCSI, WWN `0x60eb6d9362094c1a8af7c90f208bc1fe`
+      (`/dev/sdb`, verified empty first), ext4 label `maps-data`, UUID `1d144b0b-cfcf-419d-9336-f5248e47723a`, fstab by UUID
+      (`defaults,noatime,nofail,_netdev`), mounted at `/opt/maps/data`; Docker `data-root` `/opt/maps/data/docker`, containerd
+      `root` `/opt/maps/data/containerd`. Receipts: `evidence/deploy/oracle-staging/host/20261203T102456Z-converge.json`,
+      `20261203T102517Z-check.json` (19/19), deploy `evidence/deploy/oracle-staging/stack/20261203T103203Z-deploy.json` (67/67).
+      Not yet run: `host_setup.py --reboot-check` (fstab mount at boot is unproven). First failure kept: deploy
+      `20261203T102656Z-deploy.json` (database unhealthy: containers had kept running through the Docker stop under
+      `live-restore`, so the copied volumes were not clean). Repaired by stopping all containers and re-copying
+      `volumes/` from the untouched originals before the deploy that passed.
 - [x] Unit guards: 16/16 mutations killed (`tests/deploy/mutations/phase11.json`, receipt
       `evidence/deploy/oracle-staging/mutations/phase11/mutations.json`); `make deploy-test` (109) passes.
 - [ ] Write `mistakes_and_improvements.md` for each completed phase from observed events, and add reusable lessons to

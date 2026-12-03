@@ -13,7 +13,7 @@ differs, so a second run changes nothing and reports `changed: []`.
    Install exact `docker-ce`, `docker-ce-cli`, `containerd.io` and `docker-compose-plugin` versions, and hold them
    (`apt-mark hold`). Also install `unattended-upgrades` for security updates only, excluding the held Docker packages.
 2. **Docker daemon** (`/etc/docker/daemon.json`): `log-driver: local` with size and file limits, `live-restore: true`,
-   and `userland-proxy: false`. `data-root` stays default until a block volume exists (Phase 7, H7).
+   and `userland-proxy: false`. `data-root` is `/opt/maps/data/docker` on the H7 block volume (`data_volume` in the config; converge step 4b formats only a provably empty device, mounts it by UUID and moves Docker and containerd onto it; checks `data_volume` and `data_roots`).
 3. **Swap:** a 4 GiB `/swapfile` (0600) in fstab, with `vm.swappiness=10`. It guards against a burst; it is not
    capacity.
 4. **Firewall:** rewrite `/etc/iptables/rules.v4` (`rules.v6` is left as shipped; the host has no global IPv6
