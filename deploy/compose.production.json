@@ -307,7 +307,7 @@
       ],
       "depends_on": {
         "martin": {
-          "condition": "service_started"
+          "condition": "service_healthy"
         }
       }
     },

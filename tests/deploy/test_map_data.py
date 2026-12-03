@@ -161,6 +161,12 @@ class Martin(unittest.TestCase):
 
 
 class MapVerify(unittest.TestCase):
+    def test_public_starts_only_after_martin_is_healthy(self):
+        # maps-public verifies its snapshot through Martin within 30 s and exits if Martin is not answering. With
+        # `service_started` the first Phase 9 deploy (3 Dec 2026) logged "public snapshot unavailable" and restarted.
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertEqual(services['public']['depends_on']['martin']['condition'], 'service_healthy')
+
     def test_profile_health_names_restarts(self):
         healthy = {name: dict(state='running', health='none', exit_code=0, restarts=0) for name in ('public', 'assets', 'martin')}
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime:
