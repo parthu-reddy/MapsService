@@ -1,7 +1,7 @@
 # Phase 10 validation
 
 ```bash
-python3 scripts/deploy/stack.py verify --origin https://maps.labouffe.in
+python3 scripts/deploy/stack.py verify
 ```
 - `identity_reachable`: from inside the edge container, a TLS handshake to the labouffe identity endpoint completes
   with the configured client certificate, and the server certificate verifies against the configured trust;

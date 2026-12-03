@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import remote  # noqa: E402
+import cloudflare_ranges  # noqa: E402
 
 CONFIG = remote.ROOT/'config/deploy/oracle-staging.json'
 DOCKER_LIST = '/etc/apt/sources.list.d/docker.list'
@@ -65,20 +66,15 @@ def load_config():
 
 def docker_user_rules(config, allowed_cidrs):
     """DOCKER-USER, in `iptables -S` form. Replies and anything not arriving on the external interface pass; new
-    inbound traffic reaches a published port only in https mode, from an allowed source, on an https port."""
+    inbound traffic reaches a published port only from an allowed source (Cloudflare's pinned ranges) on an https port."""
     interface = config['external_interface']
-    rules = ['-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
-             f'-A DOCKER-USER ! -i {interface} -j RETURN']
-    if config['access_mode'] == 'https':
-        if not allowed_cidrs:
-            raise ValueError('https mode needs allowed_cidrs in the target file (use ["0.0.0.0/0"] to allow anyone)')
-        ports = ','.join(str(p) for p in config['https_ports'])
-        for cidr in allowed_cidrs:
-            rules.append(f'-A DOCKER-USER -s {cidr} -i {interface} -p tcp -m multiport --dports {ports} -j RETURN')
-    elif config['access_mode'] != 'tunnel':
-        raise ValueError('access_mode must be tunnel or https')
-    rules.append(f'-A DOCKER-USER -i {interface} -j DROP')
-    return rules
+    if not allowed_cidrs:
+        raise ValueError('allowed_cidrs required: the pinned Cloudflare ranges')
+    ports = ','.join(str(p) for p in config['https_ports'])
+    return ['-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
+            f'-A DOCKER-USER ! -i {interface} -j RETURN',
+            *(f'-A DOCKER-USER -s {cidr} -i {interface} -p tcp -m multiport --dports {ports} -j RETURN' for cidr in allowed_cidrs),
+            f'-A DOCKER-USER -i {interface} -j DROP']
 
 
 def rules_v4(config, allowed_cidrs):
@@ -160,10 +156,15 @@ if [ $differ = 1 ]; then
   echo changed=docker_packages
 fi
 for n in {names}; do apt-mark showhold | grep -qx "$n" || {{ apt-mark hold "$n" >/dev/null; echo changed=hold_$n; }}; done
-# 4. daemon configuration
+# 4. Java runtime: internal_ca.sh needs keytool for identity-trust.p12.
+if ! command -v keytool >/dev/null 2>&1; then
+  apt-get update -qq; apt-get install -y -qq default-jre-headless >/dev/null
+  echo changed=java_runtime
+fi
+# 5. daemon configuration
 if put /etc/docker/daemon.json 0644 {b64(daemon_json(config))}; then systemctl restart docker; echo changed=daemon_json; fi
 systemctl is-enabled --quiet docker || {{ systemctl enable --now docker >/dev/null 2>&1; echo changed=docker_enabled; }}
-# 5. swap
+# 6. swap
 want_kib=$(({config['swap_mib']}*1024))
 if [ ! -f {SWAPFILE} ] || [ "$(($(stat -c %s {SWAPFILE})/1024))" != "$want_kib" ]; then
   swapoff {SWAPFILE} 2>/dev/null || true; rm -f {SWAPFILE}
@@ -173,9 +174,9 @@ fi
 swapon --show=NAME --noheadings | grep -qx {SWAPFILE} || {{ swapon {SWAPFILE}; echo changed=swapon; }}
 grep -qE '^{SWAPFILE}\\s' /etc/fstab || {{ echo '{SWAPFILE} none swap sw 0 0' >> /etc/fstab; echo changed=fstab; }}
 if put {SWAP_SYSCTL} 0644 {b64(swap_sysctl(config))}; then sysctl -q -p {SWAP_SYSCTL}; echo changed=swappiness; fi
-# 6. journald
+# 7. journald
 if put {JOURNALD} 0644 {b64(journald_conf(config))}; then systemctl restart systemd-journald; echo changed=journald; fi
-# 7. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
+# 8. layout: compose reads ${{MAPS_RUNTIME_DIR}}/private and ${{MAPS_REPO_ROOT}}/deploy (deploy/compose.production.json)
 for d in runtime repo backups; do [ -d {root}/$d ] || {{ install -d -o root -g root -m 0755 {root}/$d; echo changed=layout_$d; }}; done
 [ -d {root}/runtime/private ] || {{ install -d -o root -g root -m 0700 {root}/runtime/private; echo changed=layout_private; }}
 [ "$(stat -c %a:%U:%G {root}/runtime/private)" = 700:root:root ] || {{ chown root:root {root}/runtime/private; chmod 0700 {root}/runtime/private; echo changed=private_mode; }}
@@ -189,6 +190,7 @@ kv(){ printf '%s=%s\n' "$1" "$2"; }
 b(){ printf '%s=%s\n' "$1" "$(printf '%s' "$2" | base64 -w0)"; }
 kv docker_version "$(docker version --format '{{.Server.Version}}' 2>/dev/null || echo none)"
 kv compose_version "$(docker compose version --short 2>/dev/null || echo none)"
+kv keytool "$(command -v keytool >/dev/null 2>&1 && echo present || echo missing)"
 b package_versions "$(dpkg-query -W -f='${Package}=${Version}\n' docker-ce docker-ce-cli containerd.io docker-compose-plugin 2>/dev/null)"
 b held "$(apt-mark showhold)"
 kv daemon_json "$(base64 -w0 /etc/docker/daemon.json 2>/dev/null)"
@@ -253,6 +255,7 @@ def checks(config, allowed_cidrs, facts, network):
     return {
         'docker_version': facts.get('docker_version') == config['docker_server_version'],
         'compose_version': facts.get('compose_version') == config['compose_version'],
+        'keytool': facts.get('keytool') == 'present',
         'packages_pinned': packages == config['packages'],
         'packages_held': set(config['packages']) <= held,
         'daemon_json': daemon == config['daemon'],
@@ -324,8 +327,12 @@ def main():
     args = parser.parse_args()
     config = load_config()
     try:
+        allowed = cloudflare_ranges.pinned(config)
+    except ValueError as failure:
+        print(f'host_setup refused: {failure}', file=sys.stderr)
+        return 1
+    try:
         target = remote.load_target()
-        allowed = target.get('allowed_cidrs', [])
         changed = []
         if args.reboot_check:
             before = facts_from(remote.run(target, STATE, 'host_setup', 'state', timeout=60, root=True))['boot_id']

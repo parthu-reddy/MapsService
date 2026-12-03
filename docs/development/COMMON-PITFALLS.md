@@ -1,6 +1,6 @@
 # Common pitfalls
 
-Last updated: 26 November 2026. This rolling index shares observed mistakes across
+Last updated: 3 December 2026. This rolling index shares observed mistakes across
 implementation units and sessions. It is not a unit-completion or acceptance claim.
 
 ## Read and maintain this index
@@ -114,6 +114,10 @@ from prevention that still depends on following the instructions.
 | [CP-082](#cp-082-never-reuse-an-existing-listener-for-a-check) | Host deployment | Verify talked to an old local stack already listening on 8443 instead of the tunnel it meant to test. |
 | [CP-083](#cp-083-read-a-publish-workflow-end-to-end-before-dispatching-it-for-another-project) | Host deployment | ApiGateway's publish workflow, dispatched for Maps, would have repinned labouffe's production gateway and pruned the image it runs. |
 | [CP-084](#cp-084-a-pinned-package-version-can-leave-its-repository) | Host deployment | PostGIS 3.6.4 had left the main pgdg suite; an `apt-get install pkg=version` build would fail, or drift if unpinned. |
+| [CP-085](#cp-085-a-pinned-java-commit-still-resolves-its-library-snapshots-at-build-time) | Host deployment | A pinned Java commit still resolves current library snapshots; CI-only behavior needs proof on the same runner. |
+| [CP-086](#cp-086-a-fix-committed-only-in-a-review-clone-is-lost) | Host deployment | A fix committed only in a review clone is lost. |
+| [CP-087](#cp-087-a-secret-backend-migration-is-also-a-data-and-runtime-migration) | Host deployment | Vault migration needs target CLI checks, explicit encodings, host prerequisites, and persistent-role reconciliation. |
+| [CP-088](#cp-088-a-bind-mounted-file-changes-without-recreating-its-container-fakes-shaped-like-guesses-hide-real-formats) | Host deployment | Hash content and inode of every bind-mount source; CA outlives leaves; fakes copy real formats; `find -size -N` for bounds. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5053,3 +5057,59 @@ Prevention rules:
   commit) or abandoned.
 
 Linked: CP-085.
+
+## CP-087: A secret-backend migration is also a data and runtime migration
+
+Observed 2 December 2026 (Oracle deployment, Phases 7–8). The first VM-only Vault implementation used the wrong OCI
+bundle command for CLI 3.97.1, omitted required `--key-id`, and assumed a new secret ID was immediately visible. The VM
+also lacked `keytool`. After those fixes, the persistent identity database still had its old role password, and edge
+rejected a relay key encoded as padded standard Base64 instead of unpadded Base64URL even though relay TLS succeeded.
+
+Prevention rules:
+
+- Query the target VM's actual CLI help. Create secrets with the required encryption key, read bundles with
+  `oci secrets secret-bundle get`, and re-query new IDs by name with bounded attempts instead of trusting the create
+  response or an immediate listing.
+- State every runtime key's byte length and text encoding. Test the decoded bytes, preserve key material when changing
+  only its encoding, and prove atomic reruns. Never print the value while diagnosing it.
+- `POSTGRES_PASSWORD` initializes a role only on an empty volume. Reconcile existing role passwords over protected
+  stdin before starting the application, and reconcile host prerequisites such as `keytool` through `host_setup.py`
+  with a named check.
+- Keep first-failure evidence and use stage-specific, allowlisted diagnostics; successful file presence alone does not
+  prove the application can consume a secret.
+
+Verification: consecutive `secrets_ok` runs, relay TLS status 0, 11/11 service checks, 10/10 image checks, 15/15 public
+checks, the isolated Caddy contract, and 58 deployment tests. The owning Phase 7 and Phase 8 records retain run IDs and
+unit lessons.
+
+Linked: CP-081, CP-082.
+
+## CP-088: A bind-mounted file changes without recreating its container; fakes shaped like guesses hide real formats
+
+Observed 3 December 2026 (Oracle deployment, PR #29 review). `stack.py up` recreated containers only when a hash of
+`private/` and `compose.env` changed. Compose never recreates for a changed bind-mount source, and a bind mount pins the
+source inode: `configure` and `origin_certificate.py` replace the Caddyfile, `/srv`, the identity settings and the
+origin certificate by rename, so a running proxy could keep serving the old certificate or a deleted tree. The VM CA
+had the same 365-day lifetime as its leaves and was never renewed. While fixing these, two new defects passed the unit
+tests and failed only on the VM: the Vault fetch guard expected `ocid1.secret.*` because the fake OCI binary printed
+that (real IDs are `ocid1.vaultsecret.*`), and the CA-key uniqueness scan used `find -size 2k`, which never matches the
+2484-byte RSA-3072 key (GNU find rounds up to 3k).
+
+Prevention rules:
+
+- Every bind-mount source (file or directory, content and inode) is part of the recreate generation. A renewal script
+  that replaces a mounted file names the `up` that loads it, and a verify check compares what is served with what is
+  installed (`origin_strict` fingerprint).
+- A CA lifetime exceeds leaf lifetime plus renewal window, is itself checked for renewal, and rotation reissues every
+  leaf and store.
+- A test fake prints identifiers and formats copied from the real service's documented or observed output, never a
+  convenient guess; a format guard derived from the fake is checked against one real value before rollout.
+- `find -size N` matches a rounded unit size, not a bound: use `-size -N` for "smaller than".
+- A remote check prints named failures (`failed: bad_secret:<file> ca_key_not_unique:<n>`) so `remote_failed` is never
+  the only evidence.
+
+Verification: each new guard shown red against its defect and restored; 77 deployment tests; live `stack.py up`
+recreated once and then reported `recreated: false`; 17/17 public checks through `maps.labouffe.in` including synthetic
+sign-in and revocation; the five-case Caddy contract against the production directives; 10/10 images.
+
+Linked: CP-087, CP-081.

@@ -11,19 +11,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import cloudflare_ranges  # noqa: E402
 import host_setup  # noqa: E402
 import inventory  # noqa: E402
 import remote  # noqa: E402
 
 CONFIG = host_setup.load_config()
+CIDRS = cloudflare_ranges.pinned(CONFIG)
 
 
 def b(text):
     return base64.b64encode(text.encode()).decode()
 
 
-def healthy_facts(config=CONFIG, cidrs=()):
-    """The state a converged tunnel-mode host reports, written the way STATE prints it."""
+def healthy_facts(config=CONFIG, cidrs=CIDRS):
+    """The state a converged host reports, written the way STATE prints it."""
     packages = ''.join(f'{n}={v}\n' for n, v in config['packages'].items())
     forward = '-P FORWARD DROP\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j DOCKER-FORWARD\n'
     return {
@@ -34,7 +36,7 @@ def healthy_facts(config=CONFIG, cidrs=()):
         'input': b('-P INPUT ACCEPT\n' + '\n'.join(host_setup.INPUT_RULES)), 'rules_v4': b(host_setup.rules_v4(config, list(cidrs))),
         'default_interface': config['external_interface'], 'ipv6_global': '0', 'private_mode': '700:root:root',
         'layout_dirs': 'runtime,repo,backups,',
-        'journald_max': config['journald_system_max_use'],
+        'journald_max': config['journald_system_max_use'], 'keytool': 'present',
     }
 
 
@@ -43,9 +45,9 @@ NETWORK_OK = {'inter_container': 'ok', 'egress': 'ok'}
 
 class HostChecks(unittest.TestCase):
     def test_converged_host_passes_every_check(self):
-        results = host_setup.checks(CONFIG, [], healthy_facts(), NETWORK_OK)
+        results = host_setup.checks(CONFIG, CIDRS, healthy_facts(), NETWORK_OK)
         self.assertEqual([name for name, ok in results.items() if not ok], [])
-        self.assertEqual(len(results), 16)
+        self.assertEqual(len(results), 17)
 
     def test_each_defect_fails_its_named_check(self):
         oracle_forward = b('-P FORWARD ACCEPT\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j REJECT --reject-with icmp-host-prohibited\n')
@@ -64,38 +66,33 @@ class HostChecks(unittest.TestCase):
             'layout': {'private_mode': '755:root:root'},
             'layout ': {'layout_dirs': 'runtime,repo,backups,stray-private,'},
             'journald': {'journald_max': ''},
+            'keytool': {'keytool': 'missing'},
         }
         for name, change in defects.items():
             with self.subTest(name):
-                results = host_setup.checks(CONFIG, [], {**healthy_facts(), **change}, NETWORK_OK)
+                results = host_setup.checks(CONFIG, CIDRS, {**healthy_facts(), **change}, NETWORK_OK)
                 self.assertEqual([n for n, ok in results.items() if not ok], [name.strip()])
-        results = host_setup.checks(CONFIG, [], healthy_facts(), {'inter_container': 'ok'})
+        results = host_setup.checks(CONFIG, CIDRS, healthy_facts(), {'inter_container': 'ok'})
         self.assertEqual([n for n, ok in results.items() if not ok], ['container_network'])
 
     def test_interface_scoped_forward_reject_is_not_the_oracle_rule(self):
         forward = b('-A FORWARD -i docker0 -o docker0 -j REJECT\n')
-        self.assertTrue(host_setup.checks(CONFIG, [], {**healthy_facts(), 'forward': forward}, NETWORK_OK)['forward_reject_absent'])
+        self.assertTrue(host_setup.checks(CONFIG, CIDRS, {**healthy_facts(), 'forward': forward}, NETWORK_OK)['forward_reject_absent'])
 
 
 class Firewall(unittest.TestCase):
-    def test_tunnel_mode_drops_all_new_inbound_container_traffic(self):
-        self.assertEqual(host_setup.docker_user_rules(CONFIG, []), [
+    def test_only_allowed_sources_reach_https_ports(self):
+        rules = host_setup.docker_user_rules(CONFIG, ['203.0.113.0/24'])
+        self.assertEqual(rules, [
             '-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN',
             '-A DOCKER-USER ! -i enp0s6 -j RETURN',
+            '-A DOCKER-USER -s 203.0.113.0/24 -i enp0s6 -p tcp -m multiport --dports 80,443 -j RETURN',
             '-A DOCKER-USER -i enp0s6 -j DROP'])
-
-    def test_https_mode_admits_only_allowed_sources_on_https_ports(self):
-        config = {**CONFIG, 'access_mode': 'https'}
-        rules = host_setup.docker_user_rules(config, ['203.0.113.0/24'])
-        self.assertEqual(rules[2], '-A DOCKER-USER -s 203.0.113.0/24 -i enp0s6 -p tcp -m multiport --dports 80,443 -j RETURN')
-        self.assertEqual(rules[-1], '-A DOCKER-USER -i enp0s6 -j DROP')
         with self.assertRaisesRegex(ValueError, 'allowed_cidrs'):
-            host_setup.docker_user_rules(config, [])
-        with self.assertRaisesRegex(ValueError, 'access_mode'):
-            host_setup.docker_user_rules({**CONFIG, 'access_mode': 'open'}, [])
+            host_setup.docker_user_rules(CONFIG, [])
 
     def test_rules_keep_oracle_rules_and_drop_only_the_forward_reject(self):
-        rules = host_setup.rules_v4(CONFIG, [])
+        rules = host_setup.rules_v4(CONFIG, CIDRS)
         self.assertNotIn('-A FORWARD', rules)
         self.assertEqual(rules.count('-A InstanceServices'), 15)
         self.assertIn('-A OUTPUT -d 169.254.0.0/16 -j InstanceServices', rules)
@@ -107,7 +104,7 @@ class Firewall(unittest.TestCase):
 
 class Rendering(unittest.TestCase):
     def test_converge_script_is_valid_bash_and_carries_every_pin(self):
-        script = host_setup.converge_script(CONFIG, [])
+        script = host_setup.converge_script(CONFIG, CIDRS)
         subprocess.run(['bash', '-n'], input=script.encode(), check=True)
         for name, version in CONFIG['packages'].items():
             self.assertIn(f'{name}={version}', script)

@@ -16,7 +16,12 @@ and the private part of `place`). The Phase 4 records stay as history.
    rename.
 2. **Internal mTLS CA** (gateway → edge, edge → database): generated **on the VM** once, by
    `scripts/deploy/internal_ca.sh`. The CA key stays in `/opt/maps/runtime/private/ca` (root-only, 0400) and never
-   leaves the VM. Leaf certificates (365 days) renew from `stack.py` when fewer than 30 days remain.
+   leaves the VM. The CA lives `certificate_ca_days` (3650) and is rotated, with every leaf reissued, once it has
+   fewer than 365 + 30 days left, so it always outlives its leaves. Leaf certificates (365 days) and the PKCS#12
+   stores are reissued from `stack.py up` when fewer than 30 days remain, when a leaf no longer verifies against the
+   current CA, or when a store does not open with the current Vault store password. Every Vault password must be the
+   64-hex form the VM generates (it is interpolated into SQL and DSNs); the relay AES key is normalised to 32 bytes
+   of unpadded Base64URL from either alphabet.
 3. **The cross-server identity certificates** (Phase 10) are issued by the trust the labouffe IdentityService
    deployment uses. They are not part of this CA.
 4. `stack.py configure` sends only non-secret files: compose files, `compose.env` without secret values, the web

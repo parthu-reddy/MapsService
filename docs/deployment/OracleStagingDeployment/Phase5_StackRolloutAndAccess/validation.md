@@ -8,7 +8,7 @@ health check `healthy`; `secrets-init` exited 0; every restart count is 0; no se
 
 ```bash
 python3 scripts/deploy/stack.py verify            # tunnel origin
-python3 scripts/deploy/stack.py verify --origin https://<hostname>   # after H5
+python3 scripts/deploy/stack.py verify   # through the public hostname (tunnel mode retired in Phase 8)
 ```
 Assertions, each named on failure:
 - `session`: `GET /api/v1/maps-session/session` returns 200 with JSON through proxy, gateway and edge;
