@@ -323,8 +323,6 @@ UP_SCRIPT = r"""set -euo pipefail
 # step, consistent with two overlapping runs; a second run now fails at once with a named cause instead.
 exec 9>__RUNTIME__/.up.lock
 flock -n 9 || { echo rollout_in_progress >&2; exit 3; }
-# Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
-[ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
 C="__COMPOSE__"
 # Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
 # bind mount also pins the source's inode: configure (place) and origin_certificate.py replace files and whole trees by
@@ -341,6 +339,8 @@ hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 # Every image comes from OCIR by digest (Phase 6); nothing is built or loaded here. maps-db comes out of the pinned tools
 # image instead of being built on a laptop.
 $C pull --quiet
+# Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
+[ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
 docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__

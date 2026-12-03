@@ -37,12 +37,17 @@ def build_dir(folder, source=H6, tile_at=(0, 0, 0)):
     return digest
 
 
+needs_glyphs = unittest.skipUnless(national_basemap.mapassets_build.GLYPHS.is_dir(),
+                                   'the pinned glyph evidence (evidence/P02, not in git) is only on the operator machine')
+
+
 class Prepare(unittest.TestCase):
     def test_tile_addresses(self):
         self.assertEqual(national_basemap.tile_of(0, 0, 0), (0, 0, 0))
         self.assertEqual(national_basemap.tile_of(77.5946, 12.9716, 12), (12, 2930, 1899))
         self.assertEqual(national_basemap.tile_of(180, -85.05, 3), (3, 7, 7))
 
+    @needs_glyphs
     def test_prepare_writes_an_admitted_snapshot_and_bundle(self):
         with tempfile.TemporaryDirectory() as build, tempfile.TemporaryDirectory() as out:
             digest = build_dir(build, tile_at=(0, 0, 0))
@@ -81,6 +86,7 @@ class Prepare(unittest.TestCase):
             with self.assertRaises(national_basemap.Refused):
                 national_basemap.prepare(build, Path(out)/'national')
 
+    @needs_glyphs
     def test_the_synthetic_bundle_is_unchanged(self):
         # scripts/mapassets/build.py without a source must keep producing the retained fixture (config map_data hash).
         import build as mapassets
