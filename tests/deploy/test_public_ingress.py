@@ -25,7 +25,21 @@ import stack  # noqa: E402
 
 HEX = 'ab' * 32
 RELAY_BYTES = bytes(range(32))
-OPENSSL = '/opt/homebrew/opt/openssl@3/bin'
+
+
+def openssl3():
+    """The directory of an OpenSSL 3 binary, as the VM runs: Homebrew's openssl@3 on macOS, whose system openssl is
+    LibreSSL, otherwise the first one on PATH (the Linux CI runner). None when there is none."""
+    for directory in ('/opt/homebrew/opt/openssl@3/bin', *os.environ.get('PATH', '').split(os.pathsep)):
+        candidate = Path(directory or '.', 'openssl')
+        if directory and candidate.is_file() and os.access(candidate, os.X_OK):
+            if subprocess.run([str(candidate), 'version'], capture_output=True, text=True).stdout.startswith('OpenSSL 3.'):
+                return directory
+    return None
+
+
+OPENSSL = openssl3()
+NO_OPENSSL3 = 'these tests need OpenSSL 3, as the VM runs; on macOS install Homebrew openssl@3'
 
 
 def b64(text):
@@ -161,6 +175,7 @@ class InternalCA(unittest.TestCase):
     LEAVES = ('edge-client', 'edge-server', 'database-server', 'gateway-client', 'identity-server')
 
     def setUp(self):
+        self.assertTrue(OPENSSL, NO_OPENSSL3)
         self.dir = tempfile.TemporaryDirectory()
         self.private = Path(self.dir.name)
         (self.private/'store_password').write_text('test-password')
@@ -333,6 +348,7 @@ class OriginCertificate(unittest.TestCase):
             return cert.read_bytes(), key.read_bytes()
 
     def setUp(self):
+        self.assertTrue(OPENSSL, NO_OPENSSL3)
         patcher = mock.patch.object(origin_certificate, 'openssl',
                                     lambda *a, input=None: subprocess.run([f'{OPENSSL}/openssl', *a], input=input,
                                                                           capture_output=True, check=True).stdout)

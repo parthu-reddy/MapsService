@@ -599,3 +599,14 @@ substitutes only the fixed same-origin Vite base for Node model execution; it
 asserts finite denial status, no raw-server text leak and resource-bound receipt.
 Ordinary field assignments remain compatible with the pinned Node strip-only
 loader. The browser compiler and model execution are separate required checks.
+
+## 3 December 2026 — the deployment suite is a shared CI gate
+
+`python3 scripts/dev/ci.py` now ends with a `deploy` stage that runs `tests/deploy` through
+`scripts/dev/unittest_outcomes.py`. Before this the suite ran only by hand (`make deploy-test`), so the two
+util-linux `flock` tests in `tests/deploy/test_stack_rollout.py` had never run anywhere automated: macOS has no
+`flock` and skipped them. They now skip only off Linux, by name, and fail on a Linux host without `flock`. The hosted
+log prints one `{"stage": "deploy", "tests": {...}}` line with each test id and its outcome (ok, skipped, failed,
+error); failure text stays in the local evidence folder. The stage sets `MAPS_DEPLOY_TARGET` to a path that does not
+exist, so no test can load the private target and reach the VM. `make deploy-test` also runs
+`scripts/deploy/validate_plan.py`, which needs that private target; CI does not run it.
