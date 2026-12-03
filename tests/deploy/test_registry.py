@@ -1,17 +1,25 @@
 """Phase 6: images from the publish-images workflow into OCIR maps/, pinned by tag and digest (scripts/deploy/pins.py),
 and the running-digest check in scripts/deploy/stack.py. No registry, host or Docker daemon is contacted."""
+import base64
+import contextlib
 import hashlib
+import http.server
+import io
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import ocir_cleanup  # noqa: E402
 import pins  # noqa: E402
 import registry_login  # noqa: E402
 import stack  # noqa: E402
@@ -90,6 +98,19 @@ class Workflow(unittest.TestCase):
         writers = [name for name, job in self.workflow['jobs'].items() if job.get('permissions', {}).get('contents') == 'write']
         self.assertEqual(writers, ['pins'])
         self.assertEqual(self.workflow['permissions'], {'contents': 'read'})
+
+    def test_cleanup_runs_after_pins_and_deletes_old_ocir_images(self):
+        cleanup = self.workflow['jobs']['cleanup']
+        self.assertEqual(cleanup['needs'], 'pins')
+        checkout = cleanup['steps'][0]
+        self.assertEqual(checkout['with'].get('ref'), 'main')
+        self.assertEqual(checkout['with'].get('persist-credentials'), False)
+        delete_step = cleanup['steps'][1]
+        self.assertEqual(delete_step['run'], 'python3 scripts/deploy/ocir_cleanup.py --apply')
+        self.assertEqual(delete_step['env'], {
+            'OCIR_USERNAME': '${{ secrets.OCIR_USERNAME }}',
+            'OCIR_TOKEN': '${{ secrets.OCIR_TOKEN }}',
+        })
 
 
 class Pins(unittest.TestCase):
@@ -211,6 +232,298 @@ class RunningImages(unittest.TestCase):
         }.items():
             with self.subTest(label):
                 self.assertEqual(stack.image_checks({'edge': item}, self.PINNED), {'image:edge': False})
+
+
+def _digest(label):
+    return 'sha256:' + hashlib.sha256(label.encode()).hexdigest()
+
+
+REAL_REGISTRY_CLIENT = ocir_cleanup.RegistryClient
+
+
+class FakeOcirServer:
+    """In-process OCIR Docker Registry V2 server with Bearer exchange, Link pagination, and OCI indexes."""
+
+    def __init__(self, repos, username='axboggo7hxqm/github-actions-pusher', password='ocir-secret-token',
+                 delete_status=202, cascade_children=True, realm_override=None):
+        self.repos = repos
+        self.username = username
+        self.password = password
+        self.bearer = 'bearer-token-value'
+        self.delete_status = delete_status
+        self.cascade_children = cascade_children
+        self.realm_override = realm_override
+        self.deletes = []
+        self.basic_auth_seen = []
+
+        parent = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):
+                pass
+
+            def send_json(self, code, payload, extra_headers=None):
+                body = json.dumps(payload).encode()
+                self.send_response(code)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(body)))
+                for key, value in (extra_headers or {}).items():
+                    self.send_header(key, value)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def authorized_bearer(self):
+                return self.headers.get('Authorization') == f'Bearer {parent.bearer}'
+
+            def do_HEAD(self):
+                port = self.server.server_address[1]
+                realm = parent.realm_override or f'http://127.0.0.1:{port}/20180419/docker/token'
+                self.send_response(401)
+                self.send_header('Www-Authenticate', f'Bearer realm="{realm}",service="127.0.0.1"')
+                self.end_headers()
+
+            def do_GET(self):
+                parsed = urllib.parse.urlparse(self.path)
+                if parsed.path == '/20180419/docker/token':
+                    parent.basic_auth_seen.append(self.headers.get('Authorization', ''))
+                    expected = 'Basic ' + base64.b64encode(f'{parent.username}:{parent.password}'.encode()).decode()
+                    if self.headers.get('Authorization') != expected:
+                        self.send_json(401, {'errors': [{'code': 'UNAUTHORIZED'}]})
+                        return
+                    qs = urllib.parse.parse_qs(parsed.query)
+                    scope = (qs.get('scope') or [''])[0]
+                    if 'delete' in scope:
+                        self.send_json(400, {'errors': [{'code': 'DENIED'}]})
+                        return
+                    self.send_json(200, {'token': parent.bearer})
+                    return
+
+                if not self.authorized_bearer():
+                    self.send_json(401, {'errors': [{'code': 'UNAUTHORIZED'}]})
+                    return
+
+                parts = parsed.path.strip('/').split('/')
+                if len(parts) < 5 or parts[0] != 'v2' or '/'.join(parts[1:3]) != 'axboggo7hxqm/maps':
+                    self.send_json(404, {'errors': [{'code': 'NAME_UNKNOWN'}]})
+                    return
+                repo, endpoint = parts[3], parts[4]
+                state = parent.repos.get(repo)
+                if state is None:
+                    self.send_json(404, {'errors': [{'code': 'NAME_UNKNOWN'}]})
+                    return
+
+                if endpoint == 'tags' and len(parts) == 6 and parts[5] == 'list':
+                    tags = list(state['tags'])
+                    qs = urllib.parse.parse_qs(parsed.query)
+                    page = int((qs.get('page') or ['1'])[0])
+                    if page == 1 and len(tags) > 2:
+                        next_url = f'/v2/axboggo7hxqm/maps/{repo}/tags/list?page=2&n=1000'
+                        self.send_json(200, {'name': f'axboggo7hxqm/maps/{repo}', 'tags': tags[:2]},
+                                       {'Link': f'<{next_url}>; rel="next"'})
+                    elif page == 2:
+                        self.send_json(200, {'name': f'axboggo7hxqm/maps/{repo}', 'tags': tags[2:]})
+                    else:
+                        self.send_json(200, {'name': f'axboggo7hxqm/maps/{repo}', 'tags': tags})
+                    return
+
+                if endpoint == 'manifests' and len(parts) == 6:
+                    ref = urllib.parse.unquote(parts[5])
+                    digest = state['tags'].get(ref, ref)
+                    manifest = state['manifests'].get(digest)
+                    if manifest is None:
+                        self.send_json(404, {'errors': [{'code': 'MANIFEST_UNKNOWN'}]})
+                        return
+                    self.send_json(200, manifest, {'Docker-Content-Digest': digest})
+                    return
+
+                self.send_json(404, {})
+
+            def do_DELETE(self):
+                if not self.authorized_bearer():
+                    self.send_json(401, {'errors': [{'code': 'UNAUTHORIZED'}]})
+                    return
+                parts = urllib.parse.urlparse(self.path).path.strip('/').split('/')
+                if len(parts) != 6 or parts[4] != 'manifests':
+                    self.send_json(404, {})
+                    return
+                repo, digest = parts[3], parts[5]
+                parent.deletes.append((repo, digest))
+                if parent.delete_status != 202:
+                    self.send_json(parent.delete_status, {'errors': [{'code': 'DENIED'}]})
+                    return
+                state = parent.repos[repo]
+                manifest = state['manifests'].pop(digest, None)
+                if manifest is None:
+                    self.send_json(404, {'errors': [{'code': 'MANIFEST_UNKNOWN'}]})
+                    return
+                for tag in [t for t, d in state['tags'].items() if d == digest]:
+                    del state['tags'][tag]
+                if parent.cascade_children:
+                    referenced = {entry['digest'] for m in state['manifests'].values() for entry in m.get('manifests', [])}
+                    for entry in manifest.get('manifests', []):
+                        if entry['digest'] not in referenced:
+                            state['manifests'].pop(entry['digest'], None)
+                self.send_response(202)
+                self.end_headers()
+
+        self.httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *args):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+    def client(self, *args, **kwargs):
+        port = self.httpd.server_address[1]
+        return REAL_REGISTRY_CLIENT(f'http://127.0.0.1:{port}', 'axboggo7hxqm/maps',
+                                    self.username, self.password, allow_insecure=True)
+
+
+class OcirCleanup(unittest.TestCase):
+    def write_pins(self, folder, overrides=None):
+        for name in pins.IMAGES:
+            (folder/f'{name}.env').write_text((overrides or {}).get(name, pin_text(name)))
+
+    def sample_repos(self):
+        d_pinned = _digest('app:pinned')
+        d_pinned_child = _digest('app:pinned-arm64')
+        d_shared = _digest('app:shared-attestation')
+        d_old1 = _digest('app:old1')
+        d_old1_child = _digest('app:old1-arm64')
+        d_old2 = _digest('app:old2')
+        repos = {
+            'app': {
+                'tags': {
+                    'old1': d_old1,
+                    'old2': d_old2,
+                    'pinned': d_pinned,
+                },
+                'manifests': {
+                    d_pinned: {'mediaType': 'application/vnd.oci.image.index.v1+json',
+                               'manifests': [{'digest': d_pinned_child}, {'digest': d_shared}]},
+                    d_pinned_child: {'schemaVersion': 2},
+                    d_shared: {'schemaVersion': 2},
+                    d_old1: {'mediaType': 'application/vnd.oci.image.index.v1+json',
+                             'manifests': [{'digest': d_old1_child}, {'digest': d_shared}]},
+                    d_old1_child: {'schemaVersion': 2},
+                    d_old2: {'schemaVersion': 2},
+                },
+            }
+        }
+        return repos, dict(pinned=d_pinned, pinned_child=d_pinned_child, shared=d_shared,
+                           old1=d_old1, old1_child=d_old1_child, old2=d_old2)
+
+    def test_dry_run_lists_stale_images_without_deleting(self):
+        repos, digests = self.sample_repos()
+        with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos) as server:
+            self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=digests['pinned'])})
+            summary = ocir_cleanup.run_cleanup(
+                pins_dir=Path(folder), repos=['app'], apply=False,
+                client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+            )
+        self.assertEqual(server.deletes, [])
+        self.assertEqual(summary['errors'], [])
+        repo = summary['repositories'][0]
+        self.assertEqual(repo['stale_tags'], ['old1', 'old2'])
+        self.assertEqual(repo['parents_planned'], 2)
+        self.assertEqual(repo['children_planned'], 1)
+        self.assertEqual(repo['deleted_digests'], 0)
+
+    def test_apply_deletes_all_old_indexes_and_children_while_protecting_pinned_and_shared(self):
+        repos, digests = self.sample_repos()
+        for cascade in (True, False):
+            with self.subTest(cascade=cascade):
+                repos_copy, _ = self.sample_repos()
+                with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos_copy, cascade_children=cascade) as server:
+                    self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=digests['pinned'])})
+                    summary = ocir_cleanup.run_cleanup(
+                        pins_dir=Path(folder), repos=['app'], apply=True,
+                        client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+                    )
+                self.assertEqual(summary['errors'], [])
+                deleted_digests = [d for _, d in server.deletes]
+                # Parent indexes are deleted before children; shared and pinned digests are never deleted.
+                self.assertEqual(set(deleted_digests), {digests['old1'], digests['old2'], digests['old1_child']})
+                self.assertLess(deleted_digests.index(digests['old1']), deleted_digests.index(digests['old1_child']))
+                self.assertNotIn(digests['pinned'], deleted_digests)
+                self.assertNotIn(digests['pinned_child'], deleted_digests)
+                self.assertNotIn(digests['shared'], deleted_digests)
+                self.assertEqual(set(repos_copy['app']['tags']), {'pinned'})
+                self.assertIn(digests['pinned'], repos_copy['app']['manifests'])
+                self.assertIn(digests['pinned_child'], repos_copy['app']['manifests'])
+                self.assertIn(digests['shared'], repos_copy['app']['manifests'])
+
+    def test_refuses_to_delete_when_pinned_tag_or_digest_disagrees_with_registry(self):
+        repos, digests = self.sample_repos()
+        with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos) as server:
+            self.write_pins(Path(folder), {'app': pin_text('app', tag='missing-tag', digest=digests['pinned'])})
+            missing = ocir_cleanup.run_cleanup(
+                pins_dir=Path(folder), repos=['app'], apply=True,
+                client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+            )
+            self.assertEqual(len(missing['errors']), 1)
+            self.assertEqual(server.deletes, [])
+
+            wrong_digest = _digest('app:something-else')
+            self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=wrong_digest)})
+            mismatch = ocir_cleanup.run_cleanup(
+                pins_dir=Path(folder), repos=['app'], apply=True,
+                client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+            )
+            self.assertEqual(len(mismatch['errors']), 1)
+            self.assertIn('pinned_digest_mismatch', mismatch['errors'][0])
+            self.assertEqual(server.deletes, [])
+
+    def test_refuses_malformed_pins_or_non_maps_registry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.write_pins(Path(folder), {'app': 'APP_TAG=latest\n'})
+            with self.assertRaisesRegex(ocir_cleanup.CleanupError, 'invalid_pins'):
+                ocir_cleanup.run_cleanup(pins_dir=Path(folder), apply=True, env={'OCIR_USERNAME': 'u', 'OCIR_TOKEN': 't'})
+            self.write_pins(Path(folder))
+            with self.assertRaisesRegex(ocir_cleanup.CleanupError, 'refusing untrusted registry'):
+                ocir_cleanup.run_cleanup(pins_dir=Path(folder), registry_url='hyd.ocir.io/axekmbadoczl/maps',
+                                         apply=True, env={'OCIR_USERNAME': 'u', 'OCIR_TOKEN': 't'})
+
+    def test_untrusted_bearer_realm_never_receives_basic_credentials(self):
+        repos, digests = self.sample_repos()
+        with tempfile.TemporaryDirectory() as folder, \
+                FakeOcirServer(repos, realm_override='https://evil.example/token') as server:
+            self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=digests['pinned'])})
+            summary = ocir_cleanup.run_cleanup(
+                pins_dir=Path(folder), repos=['app'], apply=True,
+                client_factory=server.client, env={'OCIR_USERNAME': server.username, 'OCIR_TOKEN': server.password},
+            )
+            self.assertEqual(summary['errors'], ['untrusted_auth_realm:app'])
+            self.assertEqual(server.basic_auth_seen, [])
+            self.assertEqual(server.deletes, [])
+        self.assertFalse(ocir_cleanup.trusted_realm('http://hyd.ocir.io/token', 'hyd.ocir.io'))
+        self.assertFalse(ocir_cleanup.trusted_realm('https://evil.example/token', 'hyd.ocir.io'))
+        self.assertTrue(ocir_cleanup.trusted_realm('https://hyd.ocir.io/20180419/docker/token', 'hyd.ocir.io'))
+
+    def test_delete_failure_exits_nonzero_without_leaking_credentials(self):
+        repos, digests = self.sample_repos()
+        secret = 'super-secret-ocir-token-value'
+        with tempfile.TemporaryDirectory() as folder, FakeOcirServer(repos, password=secret, delete_status=403) as server:
+            self.write_pins(Path(folder), {'app': pin_text('app', tag='pinned', digest=digests['pinned'])})
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.dict(os.environ, {'OCIR_USERNAME': server.username, 'OCIR_TOKEN': secret}, clear=True), \
+                    mock.patch.object(ocir_cleanup, 'RegistryClient', side_effect=server.client), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ocir_cleanup.main(['--apply', '--pins-dir', folder, '--repo', 'app'])
+        self.assertEqual(code, 1)
+        self.assertIn('delete_failed:app:403', err.getvalue())
+        self.assertNotIn(secret, out.getvalue() + err.getvalue())
+
+    def test_credentials_fall_back_to_docker_config_auths(self):
+        with tempfile.TemporaryDirectory() as folder:
+            encoded = base64.b64encode(b'axboggo7hxqm/user:tok-123').decode()
+            (Path(folder)/'config.json').write_text(json.dumps({'auths': {'hyd.ocir.io': {'auth': encoded}}}))
+            self.assertEqual(ocir_cleanup.credentials('hyd.ocir.io', env={'DOCKER_CONFIG': folder}),
+                             ('axboggo7hxqm/user', 'tok-123'))
 
 
 if __name__ == '__main__':
