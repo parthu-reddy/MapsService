@@ -12,23 +12,33 @@ The spec is a JSON list. Each entry has:
 
 Each distinct command first runs unmutated and must pass; otherwise nothing is
 mutated. For every selected entry it then writes the mutation, runs the command, restores the
-original bytes (also on interruption) and checks the restored SHA-256. The
+original bytes (also on Ctrl-C, SIGTERM and SIGHUP) and checks the restored SHA-256. The
 outcome is `killed` (non-zero exit and `expect` present), `killed_elsewhere`
 (non-zero exit without `expect`) or `survived`. It writes each output to
 <out>/<name>.log and the results to <out>/mutations.json, and exits 1 unless
 every entry was killed.
 
+Before a file is mutated, its original bytes are journalled under .tools/mutate/pending
+(MAPS_MUTATE_JOURNAL overrides). A run killed outright (SIGKILL, a host crash) leaves the
+mutation in place; the next run restores every journalled file first and reports it. On
+3 Dec 2026 a run killed by a tool timeout left scripts/deploy/stack.py mutated, and a later
+suite run tested the mutant.
+
   python3 scripts/testing/mutate.py SPEC --out DIR [NAME ...]
 """
 import argparse
 import hashlib
+import base64
 import json
+import os
+import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+JOURNAL = Path(os.environ.get('MAPS_MUTATE_JOURNAL', ROOT / '.tools/mutate/pending'))
 
 
 def sha(data):
@@ -45,7 +55,28 @@ def failure_lines(output, limit=8):
     return keep[:limit]
 
 
-def run_one(entry, out, root=ROOT, timeout=1200):
+def recover(journal=None):
+    """Restore every file a killed run left mutated; returns the restored paths."""
+    journal = Path(journal or JOURNAL)
+    restored = []
+    for record_path in sorted(journal.glob('*.json')) if journal.is_dir() else []:
+        record = json.loads(record_path.read_text())
+        original = base64.b64decode(record['original'])
+        if sha(original) != record['sha256']:
+            raise SystemExit(f'{record_path}: journal is corrupt; restore {record["path"]} by hand')
+        Path(record['path']).write_bytes(original)
+        record_path.unlink()
+        restored.append(record['path'])
+    return restored
+
+
+def stop_on_signal(signum, frame):
+    # SIGTERM and SIGHUP end Python without unwinding; as SystemExit, run_one's finally restores the file and
+    # subprocess.run kills the running command.
+    raise SystemExit(128 + signum)
+
+
+def run_one(entry, out, root=ROOT, timeout=1200, journal=None):
     path = Path(entry['file'])
     path = path if path.is_absolute() else root / path
     original = path.read_bytes()
@@ -53,11 +84,18 @@ def run_one(entry, out, root=ROOT, timeout=1200):
     if text.count(entry['old']) != 1:
         raise SystemExit(f"{entry['name']}: snippet not found exactly once in {entry['file']}")
     started = time.monotonic()
+    journal = Path(journal or JOURNAL)
+    journal.mkdir(parents=True, exist_ok=True)
+    record_path = journal / (sha(str(path.resolve()).encode()) + '.json')
+    record_path.write_text(json.dumps({'path': str(path.resolve()), 'sha256': sha(original),
+                                       'original': base64.b64encode(original).decode()}))
     try:
         path.write_text(text.replace(entry['old'], entry['new']))
         proc = subprocess.run(entry['command'], cwd=entry.get('cwd', root), capture_output=True, text=True, timeout=timeout)
     finally:
         path.write_bytes(original)
+        if sha(path.read_bytes()) == sha(original):
+            record_path.unlink()
     if sha(path.read_bytes()) != sha(original):
         raise SystemExit(f"{entry['name']}: restore failed")
     output = proc.stdout + proc.stderr
@@ -78,6 +116,9 @@ def main(argv=None):
     ap.add_argument('names', nargs='*')
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args(argv)
+    restored = recover()
+    if restored:
+        print(json.dumps({'operation': 'mutate', 'stage': 'recover', 'restored': restored}, indent=2))
     spec = json.loads(args.spec.read_text())
     names = [e['name'] for e in spec]
     if len(set(names)) != len(names):
@@ -108,4 +149,6 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
+    for signum in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signum, stop_on_signal)
     sys.exit(main())
