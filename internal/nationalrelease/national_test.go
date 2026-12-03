@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -254,5 +255,19 @@ func TestConfigShape(t *testing.T) {
 		if Valid(c) {
 			t.Fatal(name, "accepted")
 		}
+	}
+}
+
+// Every derived release id must have the RFC 4122 version-4 shape the browser enforces (apps/web/src/map/directions.ts
+// checks coverage_source_release_id with this pattern). The OSM India digest is the live case that failed on 3 Dec 2026.
+func TestUUIDOfIsVersion4(t *testing.T) {
+	v4 := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+	for _, h := range []string{"ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06", strings.Repeat("0", 64), strings.Repeat("f", 64)} {
+		if id := uuidOf(h); !v4.MatchString(id) || id[:8] != h[:8] || id[24:] != h[20:32] {
+			t.Fatal(h, id)
+		}
+	}
+	if a, b := uuidOf(strings.Repeat("1", 64)), uuidOf(strings.Repeat("2", 64)); a == b {
+		t.Fatal("distinct digests share an id", a)
 	}
 }

@@ -19,6 +19,7 @@ import json
 import math
 import random
 import ssl
+import subprocess
 import sys
 import time
 import urllib.error
@@ -38,7 +39,7 @@ ROUTE_TOLERANCE = 0.005
 # Three of the 29 October source samples (auto profile, the browser's car), besides the interstate route.
 ROUTE_SAMPLES = ('chennai_auto', 'kolkata_auto', 'mumbai_auto')
 LIMITS = dict(release_memory_mib=1024, valhalla_memory_mib=1536, host_available_mib=4096)
-CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'route_interstate',
+CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'route_interstate', 'browser_accepts_route',
           'release_headers', 'capabilities', 'attribution', 'limits', 'artifacts', 'memory', 'restarts')
 
 
@@ -300,6 +301,18 @@ def public_checks(origin, config, results, details):
             # The receipt rounds these short samples to whole metres, so compare at that resolution too.
             ok = ok and got is not None and abs(round(got) - recorded[name]) <= max(recorded[name] * ROUTE_TOLERANCE, 0.5)
         results['route_interstate'] = ok
+        # The browser re-validates every route (directions.ts checkDirections). Run that exact checker on the live
+        # interstate answer, so a field the browser refuses fails here and not in a user's tab.
+        accepted = None
+        if routes['interstate']['status'] == 200:
+            sent = dict(locations=[delhi, config['routing']['interstate']['to']], profile='car', graph_release=graph['graph_release'],
+                        coverage_snapshot=graph['coverage_snapshot'], profile_gate=graph['profile_gate'], exclude_ferries=True,
+                        alternatives=False, routing_scope='country_development')
+            done = subprocess.run(['node', str(ROOT/'scripts/deploy/web_directions_check.mjs')], input=json.dumps(dict(request=sent, response=whole)),
+                                  capture_output=True, text=True, timeout=60)
+            accepted = done.returncode == 0 and done.stdout.strip() == 'accepted'
+        results['browser_accepts_route'] = bool(accepted)
+        routes['browser_accepts_route'] = accepted
         # Limits: 17 stops exceed the documented 16 (400 MALFORMED_REQUEST). Kanyakumari→Arunachal (3,946 km, 50,133
         # native vertices measured 3 Dec 2026) exceeds the 32,000-vertex country budget: it must answer within the
         # budget or be refused as 422 TOO_COMPLEX, never a 5xx (the first deploy answered 503 GRAPH_UNAVAILABLE).

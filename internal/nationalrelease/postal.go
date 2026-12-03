@@ -53,8 +53,13 @@ type postalService struct {
 	key       []byte
 }
 
+// uuidOf derives a stable RFC 4122 version-4 form from a hex digest: version nibble 4 and variant 10xx, the shape the
+// browser requires of every release id. Until 3 Dec 2026 it copied the digest verbatim, so the directions
+// coverage_source_release_id (ac4a79b5-4db8-f4b1-e8fe-...) failed the browser's check and every route was refused as
+// inconsistent.
 func uuidOf(h string) string {
-	return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:32]
+	variant := "89ab"[strings.IndexByte("0123456789abcdef", h[16])&3]
+	return h[:8] + "-" + h[8:12] + "-4" + h[13:16] + "-" + string(variant) + h[17:20] + "-" + h[20:32]
 }
 
 func openPostal(ctx context.Context, c PostalConfig) (*postalService, error) {

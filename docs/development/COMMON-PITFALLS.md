@@ -5266,3 +5266,27 @@ Prevention rules:
 
 Linked: CP-088 (fakes shaped like guesses hide real formats), CP-090 (parse a CLI from its real output).
 
+
+## CP-095: A live API check is not the browser journey; run the client's own validator on live answers
+
+Observed 3 Dec 2026 (Phase 12, after the ApiGateway PR #7 merge redeploy). `national_services_check.py` was 13/13
+green, yet in a real browser on maps.labouffe.in two routing journeys failed:
+
+- Every successful route was refused as "The route response is inconsistent". The release service derived
+  `coverage_source_release_id` by copying a digest into UUID layout (`uuidOf`, `ac4a79b5-4db8-f4b1-e8fe-…`), and
+  `apps/web/src/map/directions.ts` `checkDirections` requires RFC 4122 v4. The check never read that field.
+- A stop with no road within 50 m (the "Mysuru" settlement point inside the palace grounds) answered 503
+  GRAPH_UNAVAILABLE, shown as "Map services are temporarily unavailable": Valhalla's 400 error 171 fell through to
+  the outage branch. The check's corpus stops all sit on roads.
+
+Prevention rules:
+
+- When the browser re-validates a response, the live check runs that same validator on a live answer
+  (`scripts/deploy/web_directions_check.mjs`, check `browser_accepts_route`), not a re-statement of it.
+- Ids derived from digests are formatted to the shape the consumer enforces (`uuidOf` sets the v4 version and
+  variant bits; `TestUUIDOfIsVersion4`).
+- Classify engine errors by their pinned native codes; caller input (171 no nearby road, 442 no path) is a 4xx with
+  an actionable message, never the outage code. Include an off-road stop in live checks (`limits`).
+- After a deploy that changes a user journey, open it once in a real browser before reporting it done.
+
+Linked: CP-088 (fakes shaped like guesses hide real formats), CP-094.
