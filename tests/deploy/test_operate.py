@@ -1,5 +1,7 @@
 """Phase 11: deploy gates, stage reuse, rollback, reconcile, deploy log, prune and restore checks (operate.py)."""
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -96,7 +98,7 @@ class Gates(unittest.TestCase):
 class SecretsFailure(unittest.TestCase):
     """The generated secrets script, run by bash with fake steps: a failing step is named with its exit code instead of
     surfacing as a bare remote_failed (remote.run keeps no stderr)."""
-    def run_with(self, vault_rc, ca_rc):
+    def run_with(self, vault_rc, ca_rc, runtime=None, path=None):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp)/'deploy').mkdir()
             for name, rc in (('vault_secrets.sh', vault_rc), ('internal_ca.sh', ca_rc)):
@@ -105,12 +107,13 @@ class SecretsFailure(unittest.TestCase):
                 step.chmod(0o755)
 
             def run(target, script, *args, **kwargs):
-                done = subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=30)
+                env = dict(os.environ, PATH=path) if path else None
+                done = subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=30, env=env)
                 if done.returncode:
                     raise stack.remote.RemoteError('remote_failed')
                 return done.stdout
             target = dict(maps_vault_ocid='v', maps_compartment_ocid='c', maps_key_ocid='k')
-            with mock.patch.object(stack, 'SERVER_REPO', tmp), mock.patch.object(stack, 'SERVER_RUNTIME', tmp), \
+            with mock.patch.object(stack, 'SERVER_REPO', tmp), mock.patch.object(stack, 'SERVER_RUNTIME', runtime or tmp), \
                     mock.patch.object(stack.remote, 'run', side_effect=run):
                 with self.assertRaises(stack.CheckFailed) as caught:
                     stack.maintain_secrets(CONFIG, target)
@@ -119,6 +122,24 @@ class SecretsFailure(unittest.TestCase):
     def test_each_step_is_named_with_its_exit_code(self):
         self.assertEqual(self.run_with(3, 0), 'failed: vault_fetch_rc_3')
         self.assertEqual(self.run_with(0, 5), 'failed: internal_ca_rc_5')
+
+    def test_a_file_vanishing_during_the_ca_key_scan_does_not_fail_the_step(self):
+        # find exits 1 when a listed file disappears before it is hashed (configure replaces files during a deploy).
+        with tempfile.TemporaryDirectory() as tmp:
+            key = Path(tmp)/'private/ca/key.pem'
+            key.parent.mkdir(parents=True)
+            key.write_text('key')
+            digest = hashlib.sha256(b'key').hexdigest()
+            fake = Path(tmp)/'bin'
+            fake.mkdir()
+            (fake/'find').write_text(f'#!/bin/sh\necho "{digest}  {key}"\necho "find: gone" >&2\nexit 1\n')
+            (fake/'find').chmod(0o755)
+            (fake/'sha256sum').write_text(f'#!/bin/sh\necho "{digest}  $1"\n')
+            (fake/'sha256sum').chmod(0o755)
+            outcome = self.run_with(0, 0, runtime=tmp, path=f'{fake}:/usr/bin:/bin')
+        # The step reaches its own result (here the fake runtime's missing secrets), not a failure of the scan line.
+        self.assertNotIn('secrets_line_', outcome)
+        self.assertNotIn('ca_key_not_unique', outcome)
 
     def test_a_later_failing_step_names_its_line(self):
         # Both steps pass but the fake runtime holds no CA key, so hashing it fails after them.

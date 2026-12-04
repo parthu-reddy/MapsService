@@ -531,7 +531,10 @@ done
 [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/ca/key.pem)" = 400:0 ] || bad="$bad bad_secret:ca_key"
 # The CA key exists exactly once on the VM's filesystem (any size under 16 KiB: RSA-3072 PEM is about 2.5 KiB).
 digest=$(sha256sum {SERVER_RUNTIME}/private/ca/key.pem | cut -d' ' -f1)
-count=$(find / -xdev -type f -size -16k -exec sha256sum {{}} + 2>/dev/null | awk -v d="$digest" '$1 == d {{n++}} END {{print n+0}}')
+# find exits 1 when a file it listed is gone before it is hashed. During a deploy (configure replaces files) that
+# failed this whole step under pipefail (4 Dec 2026, secrets_line_24_rc_1). The count is still exact for the files that
+# exist, and a broken scan counts 0, so its exit status is not the result. Its error lines (paths only) are kept.
+count=$( {{ find / -xdev -type f -size -16k -exec sha256sum {{}} + 2>{SERVER_RUNTIME}/ca-scan-errors.log || true; }} | awk -v d="$digest" '$1 == d {{n++}} END {{print n+0}}')
 [ "$count" = 1 ] || bad="$bad ca_key_not_unique:$count"
 [ -z "$bad" ] && echo secrets_ok || echo "failed:$bad"
 '''
