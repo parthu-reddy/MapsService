@@ -516,6 +516,68 @@
         "start_period": "30s"
       }
     },
+    "nominatim": {
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "pids_limit": 256,
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      },
+      "read_only": true,
+      "image": "${MAPS_NOMINATIM_IMAGE:?pinned Nominatim required}",
+      "profiles": [
+        "map-data"
+      ],
+      "user": "100:103",
+      "mem_limit": "3072m",
+      "cpus": 2,
+      "shm_size": "256m",
+      "networks": [
+        "app"
+      ],
+      "entrypoint": [
+        "bash",
+        "/serve/nominatim-serve.sh"
+      ],
+      "environment": {
+        "NOMINATIM_DATABASE_DSN": "pgsql:host=/tmp;dbname=nominatim;user=www-data",
+        "NOMINATIM_QUERY_TIMEOUT": "5",
+        "NOMINATIM_REQUEST_TIMEOUT": "10",
+        "MAPS_SEARCH_SHARED_BUFFERS": "512MB",
+        "MAPS_SEARCH_CACHE_SIZE": "2GB",
+        "MAPS_SEARCH_WORKERS": "2"
+      },
+      "tmpfs": [
+        "/tmp:rw,nosuid,size=64m,uid=100,gid=103,mode=0700"
+      ],
+      "volumes": [
+        "${MAPS_SEARCH_DIR:?national search directory required}/build/db:/data/db",
+        "${MAPS_SEARCH_DIR:?national search directory required}/manifest.json:/search/manifest.json:ro",
+        "${MAPS_REPO_ROOT}/deploy/nominatim-serve.sh:/serve/nominatim-serve.sh:ro"
+      ],
+      "stop_grace_period": "60s",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import json,urllib.request as u;s=json.load(u.urlopen('http://127.0.0.1:8080/status?format=json',timeout=3));raise SystemExit(0 if s.get('status')==0 else 1)"
+        ],
+        "interval": "5s",
+        "timeout": "4s",
+        "retries": 60,
+        "start_period": "60s"
+      }
+    },
     "release": {
       "restart": "unless-stopped",
       "security_opt": [
@@ -547,10 +609,14 @@
       },
       "volumes": [
         "${MAPS_RUNTIME_DIR}/release:/config:ro",
-        "${MAPS_NATIONAL_DIR:?national data directory required}:/opt/maps/data/national:ro"
+        "${MAPS_NATIONAL_DIR:?national data directory required}:/opt/maps/data/national:ro",
+        "${MAPS_SEARCH_DIR:?national search directory required}/manifest.json:/opt/maps/data/search/manifest.json:ro"
       ],
       "depends_on": {
         "valhalla": {
+          "condition": "service_healthy"
+        },
+        "nominatim": {
           "condition": "service_healthy"
         }
       }

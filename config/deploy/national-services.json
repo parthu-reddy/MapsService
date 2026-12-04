@@ -24,10 +24,11 @@
     "notice": "PIN boundaries: All India Pincode Boundary (19,312 polygons), Kaggle version 1, distributed under CC0 1.0 and described by its mirror as data.gov.in (GODL-India). Boundaries are approximations, not survey records."
   },
   "places": {
+    "role": "Oracle only (national_services_check.py place_search): the named-settlement points file, read by the check, never shipped or served. Search is served by the national Nominatim build (config/deploy/national-search.json).",
     "directory": ".tools/national/compact-places/20261029T102726.387626Z",
     "manifest_sha256": "5c65df845c043b82a5289a59ebb7ef5b6ac9528a7dc793ecb032601e61cc66c5",
     "places_sha256": "e89116eb59d47827b4b44f866e3baddba35b3b250c4845e61568b65ee60dad45"
   },
-  "osm_notice": "Routing and place search: © OpenStreetMap contributors, available under the Open Database Licence (ODbL), from the OSM India extract india-261018.osm.pbf.",
+  "osm_notice": "Routing, address, place and POI search: © OpenStreetMap contributors, available under the Open Database Licence (ODbL), from the OSM India extract india-261018.osm.pbf; search by Nominatim.",
   "osm_source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06"
 }

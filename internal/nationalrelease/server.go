@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/countryrouting"
-	"mapsservice.local/maps/internal/placeindex"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 )
@@ -70,7 +69,6 @@ type server struct {
 	graph  *graphService
 	postal *postalService
 	search *searchService
-	places *placeindex.Index
 	hash   string
 	config Config
 }
@@ -88,15 +86,15 @@ func (s *server) close() {
 func (s *server) status(ctx context.Context) map[string]bool {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	return map[string]bool{"graph": s.graph.graph.Check(ctx) == nil, "search": s.places.Check(ctx) == nil && s.postal.Check(ctx) == nil, "postal": s.postal.Check(ctx) == nil}
+	return map[string]bool{"graph": s.graph.graph.Check(ctx) == nil, "search": s.search.geocoder.Check(ctx) == nil && s.postal.Check(ctx) == nil, "postal": s.postal.Check(ctx) == nil}
 }
 
 func failureKind(e error) string {
 	switch {
 	case errors.Is(e, countryrouting.ErrInvalid):
 		return "routing_files_invalid"
-	case errors.Is(e, placeindex.ErrUnavailable):
-		return "places_invalid"
+	case errors.Is(e, errEngine):
+		return "search_engine_unavailable"
 	case errors.Is(e, ErrInvalid):
 		return "configuration_invalid"
 	case errors.Is(e, context.DeadlineExceeded):
@@ -124,10 +122,6 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	ctx, cancel := context.WithTimeout(parent, 10*time.Minute)
 	defer cancel()
-	stage = "places"
-	if s.places, err = placeindex.Open(ctx, c.Places); err != nil {
-		return nil, err
-	}
 	stage = "postal"
 	if s.postal, err = openPostal(ctx, c.Postal); err != nil {
 		return nil, err
@@ -138,22 +132,23 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		return nil, err
 	}
 	s.graph = &graphService{graph: graph}
-	stage = "sources"
-	// Routing and search are both derived from the one admitted OSM extract.
-	if graph.SourceSHA != s.places.SourceSHA {
-		return nil, ErrInvalid
-	}
 	s.graph.coverage = uuidOf(graph.SourceSHA)
-	s.search = &searchService{places: s.places, postal: s.postal, gate: make(chan struct{}, 8)}
+	// Routing and search are both derived from the one admitted OSM extract: the search manifest must name the graph's source.
+	stage = "search"
+	g, err := openGeocoder(ctx, c.Search, graph.SourceSHA)
+	if err != nil {
+		return nil, err
+	}
+	s.search = &searchService{geocoder: g, postal: s.postal, gate: make(chan struct{}, 8)}
 	ref := func(name, hash string) releases.Ref { return releases.Ref{Release: name, SHA256: hash} }
 	components := map[string]releases.Ref{
 		"coverage_source": ref("national-osm-source", graph.SourceSHA), "map_source": ref("national-osm-source", graph.SourceSHA),
-		"search_source": ref("national-osm-source", s.places.SourceSHA), "postal_source": ref("national-postal-source", s.postal.geometry.Manifest.SourceSHA),
+		"search_source": ref("national-osm-source", graph.SourceSHA), "postal_source": ref("national-postal-source", s.postal.geometry.Manifest.SourceSHA),
 		"coverage": ref("national-postal-boundaries", c.Postal.Geometry.IndexSHA), "postal": ref("national-postal-boundaries", c.Postal.Geometry.IndexSHA),
 		"adjacency": ref("national-postal-adjacency", c.Postal.AdjacencySHA),
 		"graph":     ref("national-graph", graph.GraphSHA), "profiles": ref("national-profiles", graph.ProfileSHA), "bindings": ref("national-graph", graph.GraphSHA),
 		"controls": ref("national-access", graph.AccessSHA), "templates": ref("national-graph", graph.GraphSHA), "metadata": ref("national-graph", graph.GraphSHA),
-		"search": ref("national-places", s.places.Hash), "poi": ref("national-places", s.places.Hash),
+		"search": ref("national-search", c.Search.ManifestSHA), "poi": ref("national-search", c.Search.ManifestSHA),
 	}
 	for _, k := range []string{"tile_schema", "tiles", "glyphs", "sprite_json", "sprite_png", "style"} {
 		components[k] = ref("national-basemap", c.BasemapRelease)
@@ -162,12 +157,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	manifest := releases.Manifest{Version: 1, Name: "india-national", Components: components, SkewEvidenceSHA256: notices}
 	canonical, _ := json.Marshal(manifest)
 	s.hash = sum(canonical)
-	check := func(ctx context.Context) error {
-		if e := s.places.Check(ctx); e != nil {
-			return e
-		}
-		return s.postal.Check(ctx)
-	}
+	check := s.postal.Check
 	manager, err := releasepool.New(registry{releases.Snapshot{Manifest: &manifest, SHA256: s.hash, Revision: 1, Synthetic: false}, check}, 24*time.Hour, 20*time.Second)
 	if err != nil {
 		return nil, err
@@ -183,6 +173,12 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 		case "graph":
 			b.Probe, b.Handler = graph.Check, s.graph
 		case "search":
+			b.Probe = func(ctx context.Context) error {
+				if e := g.Check(ctx); e != nil {
+					return e
+				}
+				return check(ctx)
+			}
 			b.Handler = s.search
 		case "postal":
 			b.Handler = s.postal
@@ -215,7 +211,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	document(Base+"bootstrap", func() any { return map[string]any{"version": 1, "base": Base} })
 	document(Base+"search-options.json", func() any {
-		return map[string]any{"version": 1, "scope": "country_development", "search_kind": "named_settlement_points", "postal_directory": "unavailable",
+		return map[string]any{"version": 1, "scope": "country_development", "search_kind": "osm_addresses_places_and_pois", "postal_directory": "unavailable",
 			"production_admitted": false, "postal_boundaries": "selected_original_source_development", "postal_point_lookup": "country", "postal_neighbors": AdjacencyAlgorithm}
 	})
 	document(Base+"attribution.json", func() any {

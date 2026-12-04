@@ -8,7 +8,6 @@ import (
 	"mapsservice.local/maps/internal/countrymap"
 	"mapsservice.local/maps/internal/countryrouting"
 	"mapsservice.local/maps/internal/nationalrelease"
-	"mapsservice.local/maps/internal/placeindex"
 	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/regionalmap"
 	"os"
@@ -254,7 +253,7 @@ func TestProductionModeIsNationalOnly(t *testing.T) {
 	n := nationalrelease.Config{BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
 	n.Routing = countryrouting.Config{Directory: "/data/graph", BuildSHA: h, ServingFile: "/data/serving.json", ServingSHA: h, AccessFile: "/data/access.bin", AccessSHA: h, CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h, EngineURL: "http://valhalla:8002"}
 	n.Postal = nationalrelease.PostalConfig{Geometry: postalgeometry.Config{Source: "/data/postal.geojson", Index: "/data/index.json", IndexSHA: h}, Adjacency: "/data/adjacency.json", AdjacencySHA: h}
-	n.Places = placeindex.Config{Directory: "/data/places", ManifestSHA: h}
+	n.Search = nationalrelease.SearchConfig{EngineURL: "http://nominatim:8080", Manifest: "/data/search/manifest.json", ManifestSHA: h}
 	c := Config{Version: 1, Mode: "production", Listen: "0.0.0.0:8794", National: &n}
 	raw, _ := json.Marshal(c)
 	if _, e := decode(raw); e != nil {

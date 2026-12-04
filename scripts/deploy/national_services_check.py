@@ -38,9 +38,11 @@ PIN_SAMPLE, PLACE_SAMPLE = 36, 30
 ROUTE_TOLERANCE = 0.005
 # Three of the 29 October source samples (auto profile, the browser's car), besides the interstate route.
 ROUTE_SAMPLES = ('chennai_auto', 'kolkata_auto', 'mumbai_auto')
-LIMITS = dict(release_memory_mib=1024, valhalla_memory_mib=1536, host_available_mib=4096)
-CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'route_interstate', 'browser_accepts_route',
-          'release_headers', 'capabilities', 'attribution', 'limits', 'artifacts', 'memory', 'restarts')
+LIMITS = dict(release_memory_mib=1024, valhalla_memory_mib=1536, nominatim_memory_mib=3072, host_available_mib=4096)
+SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
+CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search',
+          'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'release_headers', 'capabilities', 'attribution',
+          'limits', 'artifacts', 'memory', 'restarts')
 
 
 def stamp():
@@ -144,7 +146,9 @@ def positions(geometry):
 
 
 def place_sample(config):
-    """PLACE_SAMPLE settlements by seed among names that at most 50 records share, so a 50-result search must hold them."""
+    """PLACE_SAMPLE settlements by seed among names no other settlement shares. Nominatim matches every object whose
+    name holds the words (streets, shops, other places), so a shared name such as "Pardi" (village and hamlet records)
+    can fill its 50-result cap with others; a bare unique settlement name must still find that settlement."""
     directory = ROOT/config['places']['directory']
     raw = (directory/'places.ndjson').read_bytes()
     if hashlib.sha256(raw).hexdigest() != config['places']['places_sha256']:
@@ -152,7 +156,7 @@ def place_sample(config):
     rows = [json.loads(line) for line in raw.splitlines()]
     key = lambda name: ' '.join(''.join(c if c.isalnum() else ' ' for c in name.lower()).split())  # noqa: E731
     counts = collections.Counter(key(r['name']) for r in rows)
-    eligible = [r for r in rows if key(r['name']) and counts[key(r['name'])] <= 50 and len(r['name']) <= 128]
+    eligible = [r for r in rows if key(r['name']) and counts[key(r['name'])] == 1 and len(r['name']) <= 128]
     return random.Random(SEED).sample(eligible, PLACE_SAMPLE)
 
 
@@ -202,6 +206,10 @@ def public_checks(origin, config, results, details):
     details['capabilities'] = {n: features.get(n) for n in ('postal', 'routing', 'search', 'editing', 'terrain')}
     if not results['bootstrap']:
         return
+    # Search covers addresses and POIs only when the set says so (search-options.json, read by the browser).
+    status, options = client.request(base + 'search-options.json', service=False)
+    details['search_kind'] = (options or {}).get('search_kind')
+    results['capabilities'] = results['capabilities'] and status == 200 and details['search_kind'] == 'osm_addresses_places_and_pois'
     status, pin = client.request(base + 'v1/context', service=False)
     if status != 200:
         details['context'] = dict(status=status)
@@ -277,6 +285,7 @@ def public_checks(origin, config, results, details):
             misses.append(f"{place['osm_id']}:{status}")
     results['place_search'] = found == PLACE_SAMPLE
     details['places'] = dict(found=found, misses=misses)
+    search_checks(client, services['search'], results, details)
 
     # ---- routing
     status, graph = client.request(services['graph'] + 'capabilities')
@@ -332,13 +341,63 @@ def public_checks(origin, config, results, details):
     details['calls'] = client.calls
 
 
+def search_checks(client, search, results, details):
+    """Addresses and POIs from the national Nominatim build. Expectations come from config/deploy/national-search-corpus.json,
+    sampled by seed from the engine's own database rows (national_search.py corpus), never from the release service."""
+    corpus = json.loads(SEARCH_CORPUS.read_text())
+    pages, details_for_browser, found, misses = [], [], 0, []
+    for case in corpus['addresses']:
+        status, page = client.request(search + 'search?' + urllib.parse.urlencode(dict(q=case['query'], limit='10', lang='en')))
+        hit = next((f for f in (page or {}).get('features', []) if f.get('id') == case['id']), None) if status == 200 else None
+        if hit and hit.get('geometry') and metres(hit['geometry']['coordinates'], (case['lon'], case['lat'])) <= 1:
+            found += 1
+            if len(details_for_browser) < 3:
+                status, detail = client.request(search + 'features/' + hit['id'] + '?lang=en')
+                details_for_browser.append(dict(page=page, feature=hit, detail=detail))
+        else:
+            misses.append(f"{case['id']}:{status}")
+        if status == 200:
+            pages.append(page)
+    results['address_search'] = found == len(corpus['addresses'])
+    details['addresses'] = dict(cases=len(corpus['addresses']), found=found, misses=misses)
+    poi_ok, poi_details = True, []
+    for case in corpus['pois']:
+        query = dict(category=case['category'], lon=repr(case['lon']), lat=repr(case['lat']), radius_m=str(case['radius_m']), limit='10', lang='en')
+        status, page = client.request(search + 'pois?' + urllib.parse.urlencode(query))
+        got = [f for f in (page or {}).get('features', [])] if status == 200 else []
+        ids = [f['id'] for f in got]
+        # Every answer is of the category, inside the radius by the check's own distance, nearest first, from the
+        # database's own set within the radius, and holds the database's nearest one.
+        distances = [metres(f['geometry']['coordinates'], (case['lon'], case['lat'])) for f in got]
+        ok = status == 200 and got and all(f.get('category') == case['category'] for f in got) and all(d <= case['radius_m'] + 1 for d in distances) \
+            and distances == sorted(distances) and set(ids) <= set(case['expected_ids']) and case['nearest'] in ids \
+            and len(ids) == min(10, len(case['expected_ids']))
+        poi_ok = poi_ok and bool(ok)
+        poi_details.append(dict(category=case['category'], status=status, returned=len(ids), expected=len(case['expected_ids']), ok=bool(ok)))
+        if status == 200:
+            pages.append(page)
+    status, far = client.request(search + 'pois?' + urllib.parse.urlencode(dict(category='amenity:cafe', lon='77.5946', lat='12.9716', radius_m='20000')))
+    poi_ok = poi_ok and status == 422 and (far or {}).get('error', {}).get('code') == 'TOO_COMPLEX'
+    results['poi_search'] = poi_ok
+    details['pois'] = dict(cases=poi_details, over_radius=status)
+    # The browser re-checks every page and the chosen feature's detail (discovery.ts); run that code on the live answers.
+    accepted = None
+    if pages and details_for_browser:
+        done = subprocess.run(['node', str(ROOT/'scripts/deploy/web_search_check.mjs')], input=json.dumps(dict(pages=pages, details=details_for_browser)),
+                              capture_output=True, text=True, timeout=120)
+        lines = done.stdout.split()
+        accepted = done.returncode == 0 and len(done.stdout.splitlines()) == len(pages) + len(details_for_browser) and set(lines) == {'accepted'}
+        details['browser_search'] = dict(pages=len(pages), details=len(details_for_browser), refused=[l for l in done.stdout.splitlines() if l != 'accepted'][:10])
+    results['browser_accepts_search'] = bool(accepted)
+
+
 # ------------------------------------------------------------------ the VM
 REMOTE = r"""set -u
 out() { echo "$1"; }
 if [ -f __MANIFEST__ ]; then
   bad=$(cd / && sha256sum --quiet -c __MANIFEST__ 2>/dev/null | wc -l); out "artifacts_bad=$bad"
 else out "artifacts_bad=missing_manifest"; fi
-for s in release valhalla; do
+for s in release valhalla nominatim; do
   id=$(docker ps -q --no-trunc --filter label=com.docker.compose.project=maps-staging --filter label=com.docker.compose.service=$s | head -1)
   if [ -z "$id" ]; then out "$s=absent"; continue; fi
   peak=$(cat /sys/fs/cgroup/system.slice/docker-$id.scope/memory.peak 2>/dev/null || echo none)
@@ -360,7 +419,7 @@ def remote_checks(results, details, manifest_text):
                                                             timeout=900, root=True).split('\n') if '=' in line)
     results['artifacts'] = manifest_text is not None and lines.get('artifacts_bad') == '0'
     memory, restarts = True, True
-    for service in ('release', 'valhalla'):
+    for service in ('release', 'valhalla', 'nominatim'):
         value = lines.get(service, 'absent')
         if value == 'absent':
             memory = restarts = False

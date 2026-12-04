@@ -36,6 +36,10 @@ type Parsed struct {
 
 var decimal = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$`)
 var featureID = regexp.MustCompile(`^osm:(node|way|relation):[1-9][0-9]{0,18}$`)
+
+// ValidFeatureID reports whether id is a public OSM feature identity (osm:node|way|relation:N).
+func ValidFeatureID(id string) bool { return featureID.MatchString(id) }
+
 var releaseID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 

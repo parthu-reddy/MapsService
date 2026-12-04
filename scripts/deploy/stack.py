@@ -78,6 +78,10 @@ SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
 # national_services.py push lays them out here and writes the verified SHA-256 list beside them.
 SERVER_NATIONAL = national_services.DATA
 SERVER_NATIONAL_MANIFEST = national_services.MANIFEST
+# The national Nominatim database (Phase 12 H12a) is built in place by national_search.py and mounted read-write by the
+# nominatim service only; the small sealed manifest beside it identifies the build and is in the rollout generation.
+SERVER_SEARCH = '/opt/maps/data/search'
+SERVER_SEARCH_MANIFEST = national_services.SEARCH_MANIFEST_VM
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
                 'auction_secret', 'client_key_secret')
@@ -113,6 +117,7 @@ def environment(state, config, images):
     refs = dict(images)  # compose variable -> registry/maps/<name>:<tag>@<digest> (pins.compose_images)
     values = dict(
         MAPS_REPO_ROOT=SERVER_REPO, MAPS_RUNTIME_DIR=SERVER_RUNTIME, MAPS_BASEMAP_DIR=SERVER_BASEMAP, MAPS_NATIONAL_DIR=SERVER_NATIONAL,
+        MAPS_SEARCH_DIR=SERVER_SEARCH,
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
@@ -196,6 +201,7 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/compose.local-identity.json': ((ROOT/'deploy/compose.local-identity.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.cloudflare.json': ((ROOT/'deploy/compose.cloudflare.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/publicmaps/martin.national.yaml': ((ROOT/'deploy/publicmaps/martin.national.yaml').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/nominatim-serve.sh': ((ROOT/'deploy/nominatim-serve.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/Deployment/identity-service.yml': (subprocess.run(
@@ -322,7 +328,7 @@ SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 
 GENERATION = r"""sources=""
 for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
-         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __REPO__/Deployment __NATIONAL_MANIFEST__; do
+         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __REPO__/Deployment __NATIONAL_MANIFEST__ __SEARCH_MANIFEST__; do
   [ -e "$p" ] && sources="$sources $p"
 done
 # The basemap archive is identified by size and mtime: hashing 3.3 GB on every rollout would cost far more than a
@@ -361,6 +367,8 @@ $C pull --quiet
 [ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
 # Valhalla and the release service mount the national data read-only; national_services.py push puts it there.
 [ -s __NATIONAL_MANIFEST__ ] || { echo national_data_missing >&2; exit 5; }
+# The nominatim service serves the sealed national search build; national_search.py seal writes this manifest.
+[ -s __SEARCH_MANIFEST__ ] || { echo national_search_missing >&2; exit 6; }
 docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
@@ -476,7 +484,7 @@ def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
-            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
+            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
             .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME))
 
 
@@ -844,7 +852,7 @@ def remote_compose(target, script, operation, stage, **kwargs):
 
 
 def generation_current(target):
-    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST)
+    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST)
     return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
 
 

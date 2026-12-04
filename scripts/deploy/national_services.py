@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ship the retained all-India routing, postal and place-search builds to the staging VM (deploy Phase 12).
+"""Ship the retained all-India routing and postal builds to the staging VM (deploy Phase 12).
 
 Nothing is rebuilt. config/deploy/national-services.json pins every input by SHA-256:
 
@@ -119,7 +119,7 @@ def plan(config, cache):
     """(vm_path, local_path, sha256) for every shipped file, after checking admission, pins and cross-source agreement."""
     if config['osm_source_sha256'] not in stack_build.H6_ADMITTED_SOURCES:
         raise Refused('OSM source is not admitted for this host (stack_build.H6_ADMITTED_SOURCES)')
-    postal, routing, places = config['postal'], config['routing'], config['places']
+    postal, routing = config['postal'], config['routing']
     if postal['source_sha256'] not in stack_build.POSTAL_ADMITTED_SOURCES:
         raise Refused('postal source is not admitted for this host (stack_build.POSTAL_ADMITTED_SOURCES)')
     files = []
@@ -147,12 +147,6 @@ def plan(config, cache):
     pinned(postal['index_file'], f'{DATA}/postal/index.json', postal['index_sha256'])
     if json.loads((ROOT/postal['index_file']).read_text())['source_sha256'] != postal['source_sha256']:
         raise Refused('postal index was built from another source')
-    directory = ROOT/places['directory']
-    manifest = json.loads((directory/'manifest.json').read_text())
-    if manifest['source_sha256'] != config['osm_source_sha256'] or manifest['places_sha256'] != places['places_sha256']:
-        raise Refused('places index names another source or places file')
-    pinned(directory/'manifest.json', f'{DATA}/places/manifest.json', places['manifest_sha256'])
-    pinned(directory/'places.ndjson', f'{DATA}/places/places.ndjson', places['places_sha256'])
     return files
 
 
@@ -273,7 +267,21 @@ def check(out=OUT):
                 unlisted=extra[:20], unlisted_count=len(extra), status='passed' if not bad and not extra else 'failed')
 
 
-def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', engine='http://valhalla:8002'):
+SEARCH_MANIFEST = ROOT/'config/deploy/national-search.manifest.json'
+SEARCH_MANIFEST_VM = '/opt/maps/data/search/manifest.json'  # national_search.py MANIFEST_VM
+
+
+def search_config(config, manifest=SEARCH_MANIFEST, engine='http://nominatim:8080'):
+    """The sealed national Nominatim build (national_search.py seal) the release service pins, built from this set's OSM source."""
+    if not Path(manifest).is_file():
+        raise Refused('the national search build is not sealed (scripts/deploy/national_search.py seal)')
+    raw = Path(manifest).read_bytes()
+    if json.loads(raw)['source_sha256'] != config['osm_source_sha256']:
+        raise Refused('the national search build names another OSM source')
+    return dict(engine_url=engine, manifest=SEARCH_MANIFEST_VM, manifest_sha256=hashlib.sha256(raw).hexdigest())
+
+
+def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', engine='http://valhalla:8002', search_manifest=SEARCH_MANIFEST):
     """The production-mode internal/releasestartup configuration for the shipped files (stack.py configure writes it)."""
     files, routing = shipment['files'], config['routing']
     graph = f'{DATA}/routing/graph'
@@ -286,7 +294,7 @@ def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', eng
         postal=dict(geometry=dict(source=f'{DATA}/postal/boundaries.geojson', index=f'{DATA}/postal/index.json',
                                   index_sha256=files[f'{DATA}/postal/index.json']),
                     adjacency=f'{DATA}/postal/adjacency.json', adjacency_sha256=files[f'{DATA}/postal/adjacency.json']),
-        places=dict(directory=f'{DATA}/places', manifest_sha256=files[f'{DATA}/places/manifest.json']),
+        search=search_config(config, search_manifest),
         basemap_release=basemap_release, osm_notice=config['osm_notice'], postal_notice=config['postal']['notice'])
     if routing['build_sha256'] != national['routing']['build_sha256']:
         raise Refused('shipment and configuration disagree on the routing build')

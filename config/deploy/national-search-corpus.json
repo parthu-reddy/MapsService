@@ -1,0 +1,270 @@
+{
+ "seed": "maps-national-search-20261204",
+ "source": "national_search.py corpus: seeded rows of the sealed build (placex)",
+ "addresses": [
+  {
+   "query": "34 Vasavinagar Colony Road, Jandrapet",
+   "id": "osm:node:11335014091",
+   "lon": 80.3314536,
+   "lat": 15.8029616
+  },
+  {
+   "query": "375 Prince Anwar Shah Road, Kolkata",
+   "id": "osm:node:12920296963",
+   "lon": 88.3620351,
+   "lat": 22.5013052
+  },
+  {
+   "query": "78 Swamy Vivekananda Road, Bengaluru",
+   "id": "osm:node:6569023741",
+   "lon": 77.6692897,
+   "lat": 12.9960418
+  },
+  {
+   "query": "78 Swamy Vivekananda Road, Bengaluru",
+   "id": "osm:node:6569023741",
+   "lon": 77.6692897,
+   "lat": 12.9960418
+  },
+  {
+   "query": "4 Yari Road, Mumbai",
+   "id": "osm:node:2591586671",
+   "lon": 72.8130033,
+   "lat": 19.1353818
+  },
+  {
+   "query": "2 Quilandy - Thamarassery - Edavanna Road, Ekarool",
+   "id": "osm:node:7746198985",
+   "lon": 75.8756666,
+   "lat": 11.4440368
+  },
+  {
+   "query": "1429 K C Lower Primary School Road, Chithrappuzha",
+   "id": "osm:node:6164186438",
+   "lon": 76.3710021,
+   "lat": 9.9573209
+  },
+  {
+   "query": "319 West Service Road, Kochi",
+   "id": "osm:node:11237070908",
+   "lon": 76.2957004,
+   "lat": 9.9583977
+  },
+  {
+   "query": "50 Mahatma Gandhi Road, Bengaluru",
+   "id": "osm:node:3776717263",
+   "lon": 77.6086452,
+   "lat": 12.9752131
+  },
+  {
+   "query": "074 Kharadi Bypass, Pune",
+   "id": "osm:node:10603470939",
+   "lon": 73.9400421,
+   "lat": 18.5537045
+  },
+  {
+   "query": "16 Vijayanagara Main Road, Mysore",
+   "id": "osm:node:4813005279",
+   "lon": 76.6143757,
+   "lat": 12.3479767
+  },
+  {
+   "query": "3 Tokada-Dwarapudi Rd Via Bangaramma colony, Dwarapudi",
+   "id": "osm:node:12188745612",
+   "lon": 81.9283376,
+   "lat": 16.9283848
+  },
+  {
+   "query": "203 Whitefield Road, Bangalore",
+   "id": "osm:node:1839606932",
+   "lon": 77.7027663,
+   "lat": 12.9927632
+  },
+  {
+   "query": "3578 4th Cross Road, Bengaluru",
+   "id": "osm:node:12999130482",
+   "lon": 77.6392134,
+   "lat": 12.9648993
+  },
+  {
+   "query": "7 Botad Road, Botad",
+   "id": "osm:node:14002636265",
+   "lon": 71.6726892,
+   "lat": 22.1643922
+  },
+  {
+   "query": "62 Janpath, New Delhi",
+   "id": "osm:node:8254809664",
+   "lon": 77.219875,
+   "lat": 28.6276131
+  },
+  {
+   "query": "156 Guru Gobind Singh Marg, Mumbai",
+   "id": "osm:node:14144229075",
+   "lon": 72.8651939,
+   "lat": 19.1289456
+  },
+  {
+   "query": "25 Court Road, Fazilka",
+   "id": "osm:node:1248618331",
+   "lon": 74.0266179,
+   "lat": 30.406472
+  },
+  {
+   "query": "12 Contour Road, Mysuru",
+   "id": "osm:node:9214006951",
+   "lon": 76.6241566,
+   "lat": 12.3391355
+  },
+  {
+   "query": "63 Salai Street, Puducherry",
+   "id": "osm:node:5327841513",
+   "lon": 79.8374456,
+   "lat": 11.9564984
+  }
+ ],
+ "pois": [
+  {
+   "category": "amenity:hospital",
+   "lon": 77.5946,
+   "lat": 12.9716,
+   "radius_m": 1000,
+   "nearest": "osm:way:38750705",
+   "expected_ids": [
+    "osm:way:38750705",
+    "osm:node:6944400815",
+    "osm:node:7576958120",
+    "osm:node:6944138105",
+    "osm:node:6947915400",
+    "osm:node:7576958116",
+    "osm:way:256703169",
+    "osm:node:3400223541",
+    "osm:node:7576958084",
+    "osm:node:7576958106",
+    "osm:node:6947504038",
+    "osm:way:38542913"
+   ]
+  },
+  {
+   "category": "amenity:cafe",
+   "lon": 77.6101,
+   "lat": 12.9759,
+   "radius_m": 1000,
+   "nearest": "osm:node:11962616017",
+   "expected_ids": [
+    "osm:node:11962616017",
+    "osm:node:3862580459",
+    "osm:node:9230655241",
+    "osm:node:10524276373",
+    "osm:node:3355609489",
+    "osm:node:3760236416",
+    "osm:node:2181449422",
+    "osm:node:4846789723",
+    "osm:node:11505846466",
+    "osm:node:9981910307",
+    "osm:node:6584009931",
+    "osm:node:12118862838",
+    "osm:node:1851689644",
+    "osm:node:12492736881",
+    "osm:node:9775599250",
+    "osm:node:11215576556",
+    "osm:node:6584009960",
+    "osm:node:12632297989",
+    "osm:node:6584009961",
+    "osm:node:11214889007",
+    "osm:node:13068296071",
+    "osm:node:12492736879",
+    "osm:node:10908375116",
+    "osm:node:10265825073",
+    "osm:node:11458986892",
+    "osm:node:13461868322",
+    "osm:node:12260555320",
+    "osm:node:13403844133",
+    "osm:node:3846368541",
+    "osm:node:3257966389",
+    "osm:node:13013584281",
+    "osm:node:9796145357",
+    "osm:node:2496920257",
+    "osm:node:9967388991",
+    "osm:node:10295411750",
+    "osm:node:13062869383",
+    "osm:node:12145301107",
+    "osm:node:4535329595",
+    "osm:node:12529348118",
+    "osm:node:12749935725",
+    "osm:node:9672296508",
+    "osm:node:12452433472",
+    "osm:node:4846817422",
+    "osm:node:1821582118",
+    "osm:node:9381352866",
+    "osm:node:12492736878",
+    "osm:node:595411387",
+    "osm:node:9828605792",
+    "osm:node:11356383315",
+    "osm:node:13013584279",
+    "osm:node:11035521590",
+    "osm:node:13256101495",
+    "osm:node:12492736784",
+    "osm:node:12475698450",
+    "osm:node:661983038",
+    "osm:node:9796561552",
+    "osm:node:9230655291",
+    "osm:node:12078138003"
+   ]
+  },
+  {
+   "category": "amenity:pharmacy",
+   "lon": 77.2167,
+   "lat": 28.6315,
+   "radius_m": 1000,
+   "nearest": "osm:node:5784310847",
+   "expected_ids": [
+    "osm:node:5784310847",
+    "osm:node:13705276520",
+    "osm:node:5784312302",
+    "osm:node:5784312301",
+    "osm:node:12052474063",
+    "osm:node:12052465818",
+    "osm:node:12896628035",
+    "osm:node:12896513993"
+   ]
+  },
+  {
+   "category": "amenity:school",
+   "lon": 72.8777,
+   "lat": 19.076,
+   "radius_m": 1000,
+   "nearest": "osm:node:7896696885",
+   "expected_ids": [
+    "osm:node:7896696885"
+   ]
+  },
+  {
+   "category": "shop:supermarket",
+   "lon": 80.2707,
+   "lat": 13.0827,
+   "radius_m": 1000,
+   "nearest": "osm:node:4714404289",
+   "expected_ids": [
+    "osm:node:4714404289",
+    "osm:node:5263569122"
+   ]
+  },
+  {
+   "category": "leisure:park",
+   "lon": 88.3639,
+   "lat": 22.5726,
+   "radius_m": 1000,
+   "nearest": "osm:way:103477676",
+   "expected_ids": [
+    "osm:way:103477676",
+    "osm:way:1522894436",
+    "osm:way:1346388598",
+    "osm:way:103477616",
+    "osm:way:104043498",
+    "osm:node:12492447304",
+    "osm:way:102953468"
+   ]
+  }
+ ]
+}

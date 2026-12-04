@@ -180,8 +180,8 @@ class Status(unittest.TestCase):
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
 
     def test_production_runs_the_map_data_profile(self):
-        self.assertLessEqual({'public', 'assets', 'martin', 'release', 'valhalla'}, stack.expected_services())
-        self.assertEqual(len(stack.expected_services()), 15)
+        self.assertLessEqual({'public', 'assets', 'martin', 'release', 'valhalla', 'nominatim'}, stack.expected_services())
+        self.assertEqual(len(stack.expected_services()), 16)
         self.assertTrue(stack.COMPOSE.endswith('--profile map-data'))
 
 

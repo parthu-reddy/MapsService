@@ -2,22 +2,21 @@ package nationalrelease
 
 import (
 	"errors"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"mapsservice.local/maps/internal/discovery"
-	"mapsservice.local/maps/internal/placeindex"
 	"mapsservice.local/maps/internal/routinggraph"
 )
 
-// reverseRadius bounds reverse lookup to the nearest named settlement point.
-const reverseRadius = discovery.RadiusM
-
+// searchService answers address, place and POI search from the national Nominatim engine and PIN and coordinate
+// queries from the postal boundaries.
 type searchService struct {
-	places *placeindex.Index
-	postal *postalService
-	gate   chan struct{}
+	geocoder *geocoder
+	postal   *postalService
+	gate     chan struct{}
 }
 
 func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -62,13 +61,15 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if s.places.Check(r.Context()) != nil {
-		issue(w, 503, "SEARCH_UNAVAILABLE")
-		return
-	}
+	lang := q.Get("lang")
 	switch {
 	case strings.HasPrefix(r.URL.Path, "/features/"):
-		page, e := s.places.Lookup(r.Context(), strings.TrimPrefix(r.URL.Path, "/features/"))
+		id := strings.TrimPrefix(r.URL.Path, "/features/")
+		if !discovery.ValidFeatureID(id) {
+			issue(w, 400, "INVALID_FEATURE_ID")
+			return
+		}
+		page, e := s.geocoder.Lookup(r.Context(), id, lang)
 		if e != nil {
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
@@ -87,18 +88,42 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			issue(w, 422, "OUT_OF_COVERAGE")
 			return
 		}
-		page, e := s.places.Nearest(r.Context(), lon, lat, reverseRadius)
+		page, e := s.geocoder.Reverse(r.Context(), lon, lat, lang)
 		if e != nil {
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
 		}
 		reply(w, page)
 	case r.URL.Path == "/pois":
-		// Points of interest need the national address/POI index, which this set does not include (Phase 12 H12a).
-		issue(w, 404, "FEATURE_UNAVAILABLE")
+		s.pois(w, r, limit, lang)
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+func (s *searchService) pois(w http.ResponseWriter, r *http.Request, limit int, lang string) {
+	q := r.URL.Query()
+	lon, e1 := strconv.ParseFloat(q.Get("lon"), 64)
+	lat, e2 := strconv.ParseFloat(q.Get("lat"), 64)
+	radius, e3 := strconv.ParseFloat(q.Get("radius_m"), 64)
+	if e1 != nil || e2 != nil || e3 != nil || !poiCategory.MatchString(q.Get("category")) || math.IsNaN(radius) || radius <= 0 {
+		issue(w, 400, "MALFORMED_REQUEST")
+		return
+	}
+	if radius > POIRadiusM {
+		issue(w, 422, "TOO_COMPLEX")
+		return
+	}
+	if !india(lon, lat) {
+		issue(w, 422, "OUT_OF_COVERAGE")
+		return
+	}
+	page, e := s.geocoder.POIs(r.Context(), q.Get("category"), lon, lat, radius, lang, limit)
+	if e != nil {
+		issue(w, 503, "SEARCH_UNAVAILABLE")
+		return
+	}
+	reply(w, page)
 }
 
 func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int) {
@@ -131,11 +156,11 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 			issue(w, 503, "POSTAL_UNAVAILABLE")
 			return
 		}
-		reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.places.Release(), "location": point, "postal": at})
+		reply(w, map[string]any{"kind": "coordinate", "coordinate_scope": "country_development", "coordinate_release": s.geocoder.release, "location": point, "postal": at})
 	case "content":
 		issue(w, 503, "PRIVATE_SEARCH_UNAVAILABLE")
 	default:
-		page, e := s.places.Query(r.Context(), p.Text, limit)
+		page, e := s.geocoder.Search(r.Context(), p.Text, r.URL.Query().Get("lang"), limit)
 		if e != nil {
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return

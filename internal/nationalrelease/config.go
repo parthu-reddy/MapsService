@@ -1,6 +1,6 @@
 // Package nationalrelease serves the all-India release set: country road routing
 // on the retained Valhalla graph, PIN lookup with exact neighbours and point
-// lookup on the original postal polygons, and named-settlement search. Every
+// lookup on the original postal polygons, and address, place and POI search on the national Nominatim build. Every
 // file is pinned by SHA-256 in the configuration; the set's identity is derived
 // from those pins, so a changed file can never be served under an old identity.
 package nationalrelease
@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/countryrouting"
-	"mapsservice.local/maps/internal/placeindex"
 	"mapsservice.local/maps/internal/postalgeometry"
 )
 
@@ -34,7 +33,7 @@ type PostalConfig struct {
 type Config struct {
 	Routing        countryrouting.Config `json:"routing"`
 	Postal         PostalConfig          `json:"postal"`
-	Places         placeindex.Config     `json:"places"`
+	Search         SearchConfig          `json:"search"`
 	BasemapRelease string                `json:"basemap_release"`
 	OSMNotice      string                `json:"osm_notice"`
 	PostalNotice   string                `json:"postal_notice"`
@@ -48,6 +47,6 @@ func Valid(c Config) bool {
 	u, e := url.Parse(c.Routing.EngineURL)
 	notice := func(s string) bool { return len(s) >= 16 && len(s) <= 1024 && !strings.ContainsAny(s, "\r\n") }
 	return e == nil && countryrouting.Valid(c.Routing) && postalgeometry.Valid(c.Postal.Geometry) && absolute(c.Postal.Adjacency) &&
-		digest.MatchString(c.Postal.AdjacencySHA) && placeindex.Valid(c.Places) && digest.MatchString(c.BasemapRelease) &&
+		digest.MatchString(c.Postal.AdjacencySHA) && validSearch(c.Search) && digest.MatchString(c.BasemapRelease) &&
 		notice(c.OSMNotice) && notice(c.PostalNotice) && u.Host != ""
 }

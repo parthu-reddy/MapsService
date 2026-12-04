@@ -381,7 +381,7 @@ jobs:
   mirrors:
     needs: gate
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
+    timeout-minutes: 30
     outputs:
       caddy: ${{ steps.mirror.outputs.caddy }}
       caddy_tag: ${{ steps.mirror.outputs.caddy_tag }}
@@ -395,6 +395,9 @@ jobs:
       valhalla: ${{ steps.mirror.outputs.valhalla }}
       valhalla_tag: ${{ steps.mirror.outputs.valhalla_tag }}
       valhalla_source: ${{ steps.mirror.outputs.valhalla_source }}
+      nominatim: ${{ steps.mirror.outputs.nominatim }}
+      nominatim_tag: ${{ steps.mirror.outputs.nominatim_tag }}
+      nominatim_source: ${{ steps.mirror.outputs.nominatim_source }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -406,14 +409,15 @@ jobs:
           username: ${{ secrets.OCIR_USERNAME }}
           password: ${{ secrets.OCIR_TOKEN }}
       - id: mirror
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           caddy=$(python3 -c "import json;print(json.load(open('config/toolchain/stack-images.json'))['gateway'])")
           redis=docker.io/library/$(python3 -c "import re;print(re.search(r\"^REDIS = '([^']+)'\", open('scripts/dev/local_identity_stack.py').read(), re.M).group(1))")
           martin=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['martin']['platforms']['linux/arm64'])")
           valhalla=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['valhalla']['platforms']['linux/arm64'])")
-          for name in caddy redis martin valhalla; do
+          nominatim=docker.io/$(python3 -c "import json;print(json.load(open('config/deploy/national-search.json'))['engine_image'])")
+          for name in caddy redis martin valhalla nominatim; do
             source=${!name}
             upstream=${source##*@sha256:}
             tag="upstream-${upstream:0:12}"
@@ -461,6 +465,9 @@ jobs:
           VALHALLA: ${{ needs.mirrors.outputs.valhalla }}
           VALHALLA_TAG: ${{ needs.mirrors.outputs.valhalla_tag }}
           VALHALLA_SOURCE: ${{ needs.mirrors.outputs.valhalla_source }}
+          NOMINATIM: ${{ needs.mirrors.outputs.nominatim }}
+          NOMINATIM_TAG: ${{ needs.mirrors.outputs.nominatim_tag }}
+          NOMINATIM_SOURCE: ${{ needs.mirrors.outputs.nominatim_source }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -485,6 +492,7 @@ jobs:
             write martin "$MARTIN_TAG" "$MARTIN" "$MARTIN_SOURCE"
             write release "$SHA" "$RELEASE" "MapsService@$SHA deploy/Dockerfile.release"
             write valhalla "$VALHALLA_TAG" "$VALHALLA" "$VALHALLA_SOURCE"
+            write nominatim "$NOMINATIM_TAG" "$NOMINATIM" "$NOMINATIM_SOURCE"
             python3 scripts/deploy/pins.py --check
             git add deploy/pins
             if git diff --cached --quiet; then echo "pins unchanged"; break; fi

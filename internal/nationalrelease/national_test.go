@@ -12,8 +12,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
-	"mapsservice.local/maps/internal/placeindex"
 	"mapsservice.local/maps/internal/postalgeometry"
 )
 
@@ -168,34 +168,129 @@ func TestAdjacencyRefusals(t *testing.T) {
 	}
 }
 
-func placesFixture(t *testing.T, root string) placeindex.Config {
+// engineAnswers are Nominatim 5.3.2 jsonv2 answers by request path and query (shapes recorded from the national build,
+// testdata/nominatim). The fake serves them byte for byte.
+func geocoderFixture(t *testing.T, root string, answers map[string]string) SearchConfig {
 	t.Helper()
-	dir := filepath.Join(root, "places")
-	_ = os.Mkdir(dir, 0700)
-	rows := `{"address":{},"aliases":[],"lat":12.9716,"lon":77.5946,"name":"Bengaluru","osm_id":"3401391999","place":"city"}` + "\n" +
-		`{"address":{},"aliases":[],"lat":28.6139,"lon":77.209,"name":"New Delhi","osm_id":"16173236","place":"city"}` + "\n"
-	_ = os.WriteFile(filepath.Join(dir, "places.ndjson"), []byte(rows), 0600)
-	manifest, _ := json.Marshal(map[string]any{"version": 1, "scope": "local_named_settlement_points_only", "source_sha256": strings.Repeat("c", 64),
-		"places_sha256": sum([]byte(rows)), "records": 2, "bytes": len(rows), "production_admitted": false, "review_sha256": strings.Repeat("d", 64)})
-	_ = os.WriteFile(filepath.Join(dir, "manifest.json"), manifest, 0600)
-	return placeindex.Config{Directory: dir, ManifestSHA: sum(manifest)}
+	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		key := r.URL.Path
+		switch r.URL.Path {
+		case "/search":
+			key += "?" + r.URL.Query().Get("q")
+		case "/lookup":
+			key += "?" + r.URL.Query().Get("osm_ids")
+		case "/reverse":
+			key += "?" + r.URL.Query().Get("lon") + "," + r.URL.Query().Get("lat")
+		}
+		body, ok := answers[key]
+		if !ok {
+			http.Error(w, "unexpected "+key, 500)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(engine.Close)
+	manifest, _ := json.Marshal(SearchManifest{Version: 1, SourceSHA: strings.Repeat("c", 64), RecipeSHA: strings.Repeat("d", 64), EngineVersion: EngineVersion, PlacexRows: 10, SearchRows: 9, DatabaseBytes: 1})
+	path := filepath.Join(root, "search-manifest.json")
+	_ = os.WriteFile(path, manifest, 0600)
+	return SearchConfig{EngineURL: engine.URL, Manifest: path, ManifestSHA: sum(manifest)}
 }
 
-func TestSearchPlacesPinsCoordinatesAndRefusals(t *testing.T) {
+func readAnswers(t *testing.T) map[string]string {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/nominatim/answers.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var answers map[string]json.RawMessage
+	if err = json.Unmarshal(raw, &answers); err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for k, v := range answers {
+		out[k] = string(v)
+	}
+	return out
+}
+
+func TestSearchAddressesPOIsPinsAndRefusals(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	p, err := openPostal(context.Background(), c)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer p.Close()
-	places, err := placeindex.Open(context.Background(), placesFixture(t, root))
+	answers := readAnswers(t)
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, answers), strings.Repeat("c", 64))
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &searchService{places: places, postal: p, gate: make(chan struct{}, 1)}
-	status, v := get(t, s, "/search?q=new%20delhi&limit=5&lang=en")
-	if status != 200 || len(v["features"].([]any)) != 1 || v["features"].([]any)[0].(map[string]any)["id"] != "osm:node:16173236" {
-		t.Fatal("place", status, v)
+	s := &searchService{geocoder: g, postal: p, gate: make(chan struct{}, 1)}
+	status, v := get(t, s, "/search?q=MG%20Road%2C%20Bengaluru&limit=5&lang=en")
+	features, _ := v["features"].([]any)
+	if status != 200 || len(features) == 0 {
+		t.Fatal("address", status, v)
+	}
+	first := features[0].(map[string]any)
+	if first["id"] != "osm:"+first["osm_type"].(string)+":"+first["osm_id"].(string) || first["geometry"].(map[string]any)["type"] != "Point" ||
+		first["supported_coverage"] != true || first["label"].(map[string]any)["text"] == "" || first["address"].(map[string]any)["addr:state"] != "Karnataka" {
+		t.Fatal("address feature shape", first)
+	}
+	release := v["release"].(map[string]any)
+	if release["index_release"] != "sha256:"+g.release.PreparedSHA || release["production_admitted"] != false {
+		t.Fatal("release", release)
+	}
+	if status, d := get(t, s, "/features/"+first["id"].(string)+"?lang=en"); status != 200 || len(d["features"].([]any)) != 1 ||
+		d["features"].([]any)[0].(map[string]any)["label"].(map[string]any)["text"] != first["label"].(map[string]any)["text"] {
+		t.Fatal("detail differs from the search result", status, d)
+	}
+	if status, v = get(t, s, "/features/osm:node:1"); status != 404 || errorCode(v) != "FEATURE_UNAVAILABLE" {
+		t.Fatal("missing feature", status, v)
+	}
+	if status, v = get(t, s, "/features/osm:area:1"); status != 400 {
+		t.Fatal("invalid feature id", status, v)
+	}
+	status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=1000&category=amenity:cafe&limit=10")
+	pois, _ := v["features"].([]any)
+	if status != 200 || len(pois) == 0 {
+		t.Fatal("pois", status, v)
+	}
+	last := -1.0
+	for _, f := range pois {
+		m := f.(map[string]any)
+		d := m["distance_m"].(float64)
+		if m["category"] != "amenity:cafe" || d > 1000 || d < last {
+			t.Fatal("POI outside the radius, of another category or out of order", m)
+		}
+		last = d
+	}
+	// The engine answers within 0.1 degree; the radius is applied here, so a smaller radius keeps fewer cafés.
+	_, wide := get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=1000&category=amenity:cafe&limit=50")
+	status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=300&category=amenity:cafe&limit=50")
+	near, _ := v["features"].([]any)
+	if status != 200 || len(near) == 0 || len(near) >= len(wide["features"].([]any)) {
+		t.Fatal("radius not applied", status, len(near), len(wide["features"].([]any)))
+	}
+	for _, f := range near {
+		if f.(map[string]any)["distance_m"].(float64) > 300 {
+			t.Fatal("POI outside a 300 m radius", f)
+		}
+	}
+	if status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=20000&category=amenity:cafe"); status != 422 || errorCode(v) != "TOO_COMPLEX" {
+		t.Fatal("radius bound", status, v)
+	}
+	if status, v = get(t, s, "/pois?lon=77.5946&lat=12.9716&radius_m=500&category=amenity%3Bcafe"); status != 400 {
+		t.Fatal("category shape", status, v)
+	}
+	if status, v = get(t, s, "/pois?lon=10&lat=10&radius_m=500&category=amenity:cafe"); status != 422 || errorCode(v) != "OUT_OF_COVERAGE" {
+		t.Fatal("POI outside India", status, v)
+	}
+	if status, v = get(t, s, "/reverse?lon=77.5946&lat=12.9716"); status != 200 || len(v["features"].([]any)) != 1 {
+		t.Fatal("reverse", status, v)
+	}
+	if status, v = get(t, s, "/reverse?lon=93&lat=8"); status != 200 || len(v["features"].([]any)) != 0 {
+		t.Fatal("reverse with nothing near", status, v)
 	}
 	if status, v = get(t, s, "/search?q=560003"); status != 200 || v["kind"] != "pin" {
 		t.Fatal("PIN", status, v)
@@ -209,34 +304,80 @@ func TestSearchPlacesPinsCoordinatesAndRefusals(t *testing.T) {
 	if status, v = get(t, s, "/search?q=lonlat:10,10"); status != 422 || errorCode(v) != "OUT_OF_COVERAGE" {
 		t.Fatal("coordinate outside India", status, v)
 	}
-	if status, v = get(t, s, "/reverse?lon=77.6&lat=12.97"); status != 200 || len(v["features"].([]any)) != 1 {
-		t.Fatal("reverse", status, v)
-	}
-	if status, v = get(t, s, "/reverse?lon=93&lat=8"); status != 200 || len(v["features"].([]any)) != 0 {
-		t.Fatal("reverse beyond radius", status, v)
-	}
-	if status, v = get(t, s, "/features/osm:node:3401391999"); status != 200 {
-		t.Fatal("feature", status, v)
-	}
-	if status, v = get(t, s, "/features/osm:node:1"); status != 404 || errorCode(v) != "FEATURE_UNAVAILABLE" {
-		t.Fatal("missing feature", status, v)
-	}
-	if status, v = get(t, s, "/pois?lon=77.6&lat=12.97&radius_m=500&category=amenity:cafe"); status != 404 || errorCode(v) != "FEATURE_UNAVAILABLE" {
-		t.Fatal("pois", status, v)
-	}
 	if status, _ = get(t, s, "/search?q=x&bad=1"); status != 400 {
 		t.Fatal("unknown parameter accepted")
 	}
 	s.gate <- struct{}{}
-	if status, v = get(t, s, "/search?q=new%20delhi"); status != 429 || errorCode(v) != "SEARCH_BUSY" {
+	if status, v = get(t, s, "/search?q=MG%20Road%2C%20Bengaluru"); status != 429 || errorCode(v) != "SEARCH_BUSY" {
 		t.Fatal("busy gate", status, v)
+	}
+}
+
+// The engine answers in the browser's shape or not at all: a row without an OSM identity is dropped, a malformed row
+// fails the whole answer, and a manifest naming another source or a changed manifest file refuses to start.
+func TestGeocoderRefusals(t *testing.T) {
+	_, root := postalFixture(t, nil)
+	answers := readAnswers(t)
+	config := geocoderFixture(t, root, answers)
+	if _, err := openGeocoder(context.Background(), config, strings.Repeat("e", 64)); err == nil {
+		t.Fatal("manifest of another source accepted")
+	}
+	changed := config
+	changed.ManifestSHA = strings.Repeat("0", 64)
+	if _, err := openGeocoder(context.Background(), changed, strings.Repeat("c", 64)); err == nil {
+		t.Fatal("manifest hash not enforced")
+	}
+	if _, ok, err := feature(place{Category: "place", Type: "country"}); ok || err != nil {
+		t.Fatal("identity-less fallback row not dropped", ok, err)
+	}
+	if _, _, err := feature(place{OSMType: "area", OSMID: 1, Lat: "12", Lon: "77"}); err == nil {
+		t.Fatal("unknown OSM type accepted")
+	}
+	if _, _, err := feature(place{OSMType: "node", OSMID: 1, Lat: "x", Lon: "77"}); err == nil {
+		t.Fatal("malformed coordinate accepted")
+	}
+	// A row of another category in the engine's answer is not returned as the requested category.
+	key := "/search?[amenity=cafe] 12.9716000,77.5946000"
+	var rows []map[string]any
+	d := json.NewDecoder(strings.NewReader(answers[key]))
+	d.UseNumber()
+	if err := d.Decode(&rows); err != nil || len(rows) < 2 {
+		t.Fatal("recorded café answer", err)
+	}
+	rows[0]["type"] = "restaurant"
+	other := fmt.Sprintf("osm:%v:%v", rows[0]["osm_type"], rows[0]["osm_id"])
+	mixed := map[string]string{}
+	for k, v := range answers {
+		mixed[k] = v
+	}
+	raw, _ := json.Marshal(rows)
+	mixed[key] = string(raw)
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, mixed), strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := g.POIs(context.Background(), "amenity:cafe", 77.5946, 12.9716, 1000, "en", 50)
+	if err != nil || len(page.Features) == 0 {
+		t.Fatal("POIs", err)
+	}
+	for _, f := range page.Features {
+		if f.ID == other {
+			t.Fatal("a restaurant returned as a café", f.ID)
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	down := config
+	down.EngineURL = "http://127.0.0.1:1"
+	if _, err := openGeocoder(ctx, down, strings.Repeat("c", 64)); err == nil {
+		t.Fatal("unreachable engine accepted")
 	}
 }
 
 func TestConfigShape(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	h := strings.Repeat("a", 64)
-	valid := Config{Postal: c, Places: placesFixture(t, root), BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
+	valid := Config{Postal: c, Search: SearchConfig{EngineURL: "http://nominatim:8080", Manifest: filepath.Join(root, "manifest.json"), ManifestSHA: h}, BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
 	valid.Routing.ServingFile, valid.Routing.ServingSHA, valid.Routing.Directory, valid.Routing.BuildSHA = "/d/s.json", h, "/d/g", h
 	valid.Routing.AccessFile, valid.Routing.AccessSHA, valid.Routing.CorpusFile, valid.Routing.CorpusSHA = "/d/a.bin", h, "/d/c.json", h
 	valid.Routing.QAFile, valid.Routing.QASHA, valid.Routing.EngineURL = "/d/q.json", h, "http://valhalla:8002"
@@ -249,6 +390,8 @@ func TestConfigShape(t *testing.T) {
 		"newline":  func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
 		"engine":   func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
 		"relative": func(c *Config) { c.Postal.Adjacency = "adjacency.json" },
+		"search":   func(c *Config) { c.Search.EngineURL = "http://nominatim:8080/search" },
+		"manifest": func(c *Config) { c.Search.ManifestSHA = "x" },
 	} {
 		c := valid
 		mutate(&c)

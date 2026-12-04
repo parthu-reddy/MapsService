@@ -1,0 +1,9 @@
+{
+  "database_bytes": 16179878935,
+  "engine_version": "5.3.2",
+  "placex_rows": 10725982,
+  "recipe_sha256": "14bdd8be43863c1335f6d8adf07fb5206200a0ddf316082a94126f8943887c20",
+  "search_name_rows": 1965733,
+  "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
+  "version": 1
+}
