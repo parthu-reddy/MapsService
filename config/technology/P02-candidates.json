@@ -30,13 +30,11 @@
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/valhalla.txt"
     },
     "planetiler": {
-      "tag_reference": "ghcr.io/onthegomap/planetiler:0.10.2",
-      "index_digest": "sha256:cf32202dbc001a9ab4bc11534b642b13de3798179817da8558e567a3d13dd403",
+      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:1e32791b41d6f8153138a8e28d618093348115d2",
+      "source": "deploy/pins/planetiler.env (deploy/Dockerfile.planetiler: Planetiler 0.11.1 with parquet-jackson 1.18.2)",
       "platforms": {
-        "linux/amd64": "ghcr.io/onthegomap/planetiler:0.10.2@sha256:b5929b624c335c5a558f73f503890aacba3253f8926b1d6fa8c89108ea797f44",
-        "linux/arm64": "ghcr.io/onthegomap/planetiler:0.10.2@sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3"
-      },
-      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/planetiler.txt"
+        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:1e32791b41d6f8153138a8e28d618093348115d2@sha256:67a60cd4f5666ab61f99cf31090c4254de15e99472211777f26f7d65ebc1e70b"
+      }
     }
   },
   "go": {
