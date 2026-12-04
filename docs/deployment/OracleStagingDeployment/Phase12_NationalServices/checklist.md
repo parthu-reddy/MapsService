@@ -50,7 +50,45 @@
         Each was seen red on the previous deploy. Check `20261203T171840Z`: 14/14 green.
       - After the fix, Bengaluru (77.5946, 12.9716) → Mysuru (76.6528, 12.3110) drew via Ramanagara and Mandya in the
         browser. Lesson: CP-095.
-- [ ] National Nominatim (address/POI search): build host decided 3 Dec 2026, the Oracle VM (H12a option 2,
-      `docs/development/INPUT-DECISIONS.md`); build, measurement and serving pending. VM at decision: 4 CPU, 20 GiB
-      RAM available, 80 GB free on `/opt/maps/data` (~72 GB above the 8 GiB reserve).
-- [ ] `mistakes_and_improvements.md` after the phase completes.
+- [x] National Nominatim (address/POI search). Build host decided 3 Dec 2026: the Oracle VM (H12a option 2,
+      `docs/development/INPUT-DECISIONS.md`). VM at decision: 4 CPU, 20 GiB RAM available, 80 GB free on
+      `/opt/maps/data`. Built, measured and served 4 Dec 2026 (agent). Receipts are in
+      `evidence/deploy/oracle-staging/national-search/`.
+      - Build: `scripts/deploy/national_search.py send|start|status|seal|corpus` runs `national_search_build.sh` in
+        Nominatim 5.3.2 (`mediagis/nominatim@sha256:71ffe5c5…`) as owned container `maps-search-build`. No network,
+        `--no-updates`, resumable, with a free-space watchdog at 8 GiB reserve + 2 GiB. Watchdog, full build and
+        resume were proved on a tiny fixture on the VM first (`20261204T002130Z-guard-disk-reserve-tiny.json`).
+      - Measured:
+        - Source upload: 1,711,013,503 B in 697 s, SHA verified.
+        - OSM file import: 87.5 min (nodes 16 min, ways 51 min, disk-bound; relations 3.5 min).
+        - Lowest free space: 45.6 GB, about 35.4 GB above the start.
+        - Load: 30 min. Postcodes: 2.5 min.
+        - Indexing: CPU-bound. At 2 CPUs about 635 rows/s, then 1,930 rows/s after the user raised the build to 4
+          CPUs / 4 threads at low CPU weight (4 Dec, clean stop and `--continue indexing`). Finished 05:23 UTC.
+        - Post-process and checks: 22 min. Build total: 5 h 14 min, exit 0, `check-database` OK.
+        - Real memory about 1 GB (`memory.stat` anon); `memory.peak` reads the 4 GiB cap from page cache.
+      - Sealed (`20261204T054738Z-seal.json`, manifest `9cef3635…32cf`): 10,725,982 placex rows (0 pending),
+        1,965,733 search names, 16.18 GB database (17.28 GB directory). 63.7 GB free afterwards.
+      - Served: compose `nominatim` (3 GiB, 2 CPU, read-only, uid 100, app network only). It refuses a database whose
+        marker differs from the manifest. The release service answers search, `features/{id}`, reverse and the new
+        `pois` (radius ≤ 10 km) from it. Capabilities `search_kind` is `osm_addresses_places_and_pois`, and the ODbL
+        notice covers address and POI search. Commits `b051012f0` (pins `cad234541`, publish-images run 47281513313),
+        `12206b501` and `0d52d535a`.
+      - Checks:
+        - New `address_search`, `poi_search` and `browser_accepts_search` were seen red on the previous site
+          (`20261204T061921Z`).
+        - Go: seven geocoder mutations each seen failing.
+        - Browser validator: refuses a tampered live page (bad id, coordinates) and a changed detail.
+        - Final deploy `20261204T071951Z`: 76/76.
+        - National check `20261204T072640Z`: 17/17. 20/20 addresses; POIs 10, 10, 8, 1, 2, 7 within 1 km; 30/30
+          places. 26 pages and 3 details accepted by the browser's validator.
+        - Memory peaks: nominatim 587.6 MiB, release 83.3 MiB, Valhalla 642.1 MiB. Host available 20,921 MiB.
+      - First failures kept:
+        - Deploy `20261204T063936Z`/`064210Z` (bare remote_failed) named by a new trap at `070507Z`: the CA-key
+          scan's `find` exits 1 under pipefail. Fixed in `0d52d535a`.
+        - `071443Z` `vault_fetch_rc_1` (cause not recorded; the retry passed).
+        - Check `072234Z`: one dropped HTTPS connection; the rerun passed.
+      - Browser (4 Dec, in-app): "MG Road, Bengaluru" lists five Mahatma Gandhi Road results in Bengaluru. Choosing
+        the first moves the map there. Nearby cafés at 77.5946, 12.9716 list 10 cafés within 1 km. The national
+        intro sentence was corrected (it said addresses and POIs were not available). Lesson: CP-097.
+- [x] `mistakes_and_improvements.md` after the phase completes.

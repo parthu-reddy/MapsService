@@ -5290,3 +5290,33 @@ Prevention rules:
 - After a deploy that changes a user journey, open it once in a real browser before reporting it done.
 
 Linked: CP-088 (fakes shaped like guesses hide real formats), CP-094.
+
+
+## CP-097: A long job on the VM runs detached; its oracle query uses an index and compares like with like
+
+Observed 4 Dec 2026 (Phase 12 H12a, national Nominatim on the Oracle VM).
+
+- `national_search.py corpus` ran its probe through one `remote.run` ssh session. Six POI sample queries were bare
+  geography `ST_DWithin` filters over the 10.7M-row `placex`, each a sequential scan (76 s). After 588 s the ssh session
+  ended with exit 255 (cause not observed) while the VM kept running, and the whole result was lost.
+- A recorded engine answer centred on 77.5946, 12.9716 was compared with the corpus case centred on 77.6101, 12.9759.
+  That looked like "Nominatim misses the nearest café" (16 of 58). Against its own centre, the engine passed the live
+  rule in all six cases.
+- During the import, the container's `memory.peak` read the 4 GiB cap because it counts reclaimable page cache. Real
+  use was about 1 GB of anonymous memory (`memory.stat` `anon`).
+
+Prevention rules:
+
+- Anything that may run for minutes on the VM is sent as a file over plain ssh (CP-094), started detached
+  (`setsid nohup … ; echo "PROBE_EXIT $?"`) and polled (`national_search.py probe`). Builds are owned containers with
+  stage logs (`national_search.py start|status`).
+- A PostGIS sample over a national table puts an index-usable box filter (`geometry && ST_Expand(point, d)`) before
+  the exact geography test. Prove once that the result equals the full scan (`box_degrees`: 0.17 s, same rows in all
+  six cases).
+- Before calling an engine answer wrong, compare it with the oracle for the same request: same centre, radius and
+  category.
+- Container memory is reported from `memory.stat` `anon` (sampled to `memory.tsv`), never from `memory.peak` alone.
+- Raising a build's CPU cap mid-run means a clean stop (`docker stop -t 300`, Postgres checkpoint) and a resume
+  (`--continue indexing`). Indexing went from 635 to 1,930 rows/s at 4 threads (user decision, 4 Dec 2026).
+
+Linked: CP-094, CP-095.
