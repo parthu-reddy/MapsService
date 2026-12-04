@@ -107,11 +107,15 @@ def main():
         martin_env = runtime/'martin.env'
         martin_env.write_text('DATABASE_URL=postgres://probe_reader:'+reader_password+'@'+db+':5432/probe\n')
         martin_env.chmod(0o600)
+        # Martin 2.0 reads no DATABASE_URL by itself; the config file names it (auto-publish of the probe table).
+        martin_config = runtime/'martin.yaml'
+        martin_config.write_text("postgres:\n  connection_string: '${DATABASE_URL}'\n")
         martin_image = lock['images']['martin']['platforms']['linux/amd64']
         command('start-martin',['docker','run','--detach','--name',martin,'--label',label,
                                '--network',network,'--platform','linux/amd64','--memory','256m','--cpus','1',
                                '--pids-limit','128','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
-                               '--env-file',str(martin_env),martin_image],timeout=180)
+                               '--env-file',str(martin_env),'--mount','type=bind,src='+str(martin_config)+',dst=/martin.yaml,readonly',
+                               martin_image,'--config','/martin.yaml'],timeout=180)
         resources.append(('container',martin))
         # Internal Docker networks intentionally do not publish host ports.
         # Fetch from a bounded client on that network; neither service receives

@@ -18,7 +18,7 @@ import (
 )
 
 const Version = "routing-graph-v1"
-const EngineImage = "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4"
+const EngineImage = "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
 const ByteLimit int64 = 32 << 20
 const FileLimit = 64
 const MetadataLimit = 64 << 10
@@ -293,7 +293,7 @@ func identity(m Manifest) string {
 }
 
 func inspect(ctx context.Context, root *os.Root) (Manifest, error) {
-	m := Manifest{Version: Version, Engine: EngineImage, GraphFormat: "valhalla-3.9.1", ProductionAdmitted: false}
+	m := Manifest{Version: Version, Engine: EngineImage, GraphFormat: "valhalla-3.9.3", ProductionAdmitted: false}
 	files, total, err := inventory(ctx, root)
 	if err != nil {
 		return m, err
@@ -349,7 +349,7 @@ func Verify(ctx context.Context, root *os.Root) (Manifest, error) {
 	if err != nil || decode(raw, &m) != nil {
 		return m, ErrInvalid
 	}
-	if m.Version != Version || m.Engine != EngineImage || m.GraphFormat != "valhalla-3.9.1" || m.ProductionAdmitted || m.Release != identity(m) {
+	if m.Version != Version || m.Engine != EngineImage || m.GraphFormat != "valhalla-3.9.3" || m.ProductionAdmitted || m.Release != identity(m) {
 		return m, ErrInvalid
 	}
 	actual, err := inspect(ctx, root)

@@ -51,7 +51,7 @@ def main():
     revision, release_url = stack_build.release(origin, snapshot_raw, bundle_raw)
     work = Path(tempfile.mkdtemp(prefix='national-check-'))
     martin_name = f'national-check-martin-{args.port}'
-    (work/'martin.yaml').write_text("listen_addresses: '0.0.0.0:3000'\nworker_processes: 2\ncache_size_mb: 0\nmbtiles:\n  sources:\n    basemap: /basemap/basemap.mbtiles\n")
+    (work/'martin.yaml').write_text("listen_addresses: '0.0.0.0:3000'\nworker_processes: 2\ncache:\n  size_mb: 0\nweb_ui: disable\nmbtiles:\n  sources:\n    basemap: /basemap/basemap.mbtiles\n")
     (work/'public.json').write_text(json.dumps(dict(directory=str(snapshot), public_url=origin + '/', martin_url=f'http://127.0.0.1:{args.port + 1}')))
     (work/'assets.json').write_text(json.dumps(dict(directory=str(bundle), public_url=origin + '/', tilejson=stack_build.tile_url(origin, snapshot_raw))))
     started = []

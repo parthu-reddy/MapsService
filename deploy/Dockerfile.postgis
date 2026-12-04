@@ -1,26 +1,65 @@
-# Maps PostGIS for linux/arm64, built by .github/workflows/publish-images.yml. It reproduces the image recorded in
-# config/toolchain/postgis-native-arm64.json, which P02 made with `docker commit` (scripts/technology/probe_postgis_arm64.py):
-# the pinned PostgreSQL base, the exact PostGIS package version, and the upstream postgis/postgis init scripts whose
-# bytes P02 recorded (deploy/postgis/, hashes asserted by tests/deploy/test_registry.py).
-FROM docker.io/postgres:18.6-trixie@sha256:a8be76d23699a6c366437e9f80ead007975f24c35e01c9ee0533c6930ab57ac1
-ARG POSTGIS_VERSION=3.6.4+dfsg-2.pgdg13+1
+# Maps PostGIS for linux/arm64, built by .github/workflows/publish-images.yml and pinned as deploy/pins/postgis.env.
+# PostgreSQL 18.7 on Alpine 3.24 with PostGIS 3.6.4 built from the OSGeo release tarball (SHA-256 pinned; its published
+# MD5 c2f5d43c7e5df0ec1af37ef60d95e0d2 also matched on 4 December 2026). The Debian trixie image this replaces carried
+# critical/high findings Debian marks no-fix or not yet fixed (user decision, docs/development/INPUT-DECISIONS.md,
+# 4 December 2026). Both official images ship gosu built with Go 1.24.6, whose standard library has fixed critical/high
+# advisories (gosu 1.20's release notes keep that toolchain on purpose), so gosu 1.20 is rebuilt from its tagged commit
+# with the current Go and replaces the shipped binary; the entrypoint uses it to drop to the postgres user. No arm64
+# postgis/postgis Alpine image exists, so the build follows postgis/docker-postgis's Alpine recipe (18-3.7/alpine) for
+# the PostGIS version Maps uses, with the same optional components (GDAL raster, SFCGAL, protobuf, topology). Alpine's
+# fixed packages are applied first, the build dependencies are removed, and a throwaway cluster proves every extension
+# Maps creates loads at 3.6.4 before the layer is committed.
+# PROJ and GDAL need SQLite. Alpine 3.24 ships 3.53.4, which has high advisories fixed in 3.54.0 (CVE-2026-119373,
+# -119374, -119379); only the single sqlite-libs 3.54.1-r0 package is taken from Alpine edge (signed by Alpine's keys;
+# it depends only on the musl soname, and the build fails if musl would change). Edge drops superseded versions, so a
+# later build fails loudly at this line rather than taking another version. CVE-2026-119586 (SQLite "through 3.54.1",
+# the latest release) is in the sqlite3 shell's .recover output; this image has no sqlite3 shell, but no release fixes
+# it, so the gate keeps reporting it until one does (docs/development/INPUT-DECISIONS.md, 4 December 2026).
+# PostgreSQL 18.7 fixes 38 high advisories in 18.6, which the Debian image ran unflagged (Debian's tracker did not list
+# them for its package on 4 December 2026).
+# A data directory initialised by the glibc (Debian) image is not reused: musl collates differently, so text indexes
+# from it would be wrong. A fresh volume is initialised by this image.
+FROM docker.io/library/golang:1.26-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS gosu
+ADD --keep-git-dir=false https://github.com/tianon/gosu.git#29b939aa5bd4dc588af765b8248f6e39150d2565 /src
+WORKDIR /src
+RUN CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly go build -trimpath -ldflags '-s -w' -o /gosu . \
+    && /gosu --version
+
+FROM docker.io/library/postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
 ENV POSTGIS_MAJOR=3 \
-    POSTGIS_VERSION=${POSTGIS_VERSION} \
+    POSTGIS_VERSION=3.6.4 \
     TZ=UTC
-# On 1 December 2026 the main pgdg suite served only PostGIS 3.7.0; the pinned 3.6.4 build lives in trixie-pgdg-archive.
-# The two packages are fetched by URL and verified against the SHA-256 that suite's index lists, so the build is exact
-# rather than "whatever the repository serves today". Their dependencies come from the base image's own sources.
-ADD --checksum=sha256:a5fb4075b1693cde0349880a60aefb261fbfb899425ba98ee8e08ee39140d435 \
-    https://apt-archive.postgresql.org/pub/repos/apt/pool/main/p/postgis/postgresql-18-postgis-3_3.6.4+dfsg-2.pgdg13+1_arm64.deb \
-    /tmp/postgis/postgis.deb
-ADD --checksum=sha256:a48ad28d22e0bc2afbb31f0a5aad53617594862fe0c884e4996e9852b4cda31d \
-    https://apt-archive.postgresql.org/pub/repos/apt/pool/main/p/postgis/postgresql-18-postgis-3-scripts_3.6.4+dfsg-2.pgdg13+1_all.deb \
-    /tmp/postgis/postgis-scripts.deb
-RUN set -eu; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates /tmp/postgis/postgis.deb /tmp/postgis/postgis-scripts.deb; \
-    [ "$(dpkg-query -W -f '${Version}' postgresql-18-postgis-3)" = "${POSTGIS_VERSION}" ]; \
-    rm -rf /var/lib/apt/lists/* /tmp/postgis
+COPY --from=gosu /gosu /usr/local/bin/gosu
+ADD --checksum=sha256:ed8dc6679f1e06f7b113592b04cde2a7e00f1b1e681294c8ca2204058990cec6 \
+    https://download.osgeo.org/postgis/source/postgis-3.6.4.tar.gz /usr/src/postgis.tar.gz
+RUN set -eux; \
+    apk upgrade --no-cache; \
+    mkdir -p /usr/src/postgis; \
+    tar --extract --file /usr/src/postgis.tar.gz --directory /usr/src/postgis --strip-components 1; \
+    rm /usr/src/postgis.tar.gz; \
+    apk add --no-cache --virtual .build-deps \
+        gdal-dev geos-dev gmp-dev proj-dev sfcgal-dev $DOCKER_PG_LLVM_DEPS \
+        file g++ gcc gettext-dev json-c-dev libxml2-dev make pcre2-dev perl protobuf-c-dev; \
+    cd /usr/src/postgis; \
+    ./configure --enable-lto; \
+    make -j"$(nproc)"; \
+    make install; \
+    apk add --no-cache --virtual .postgis-rundeps \
+        gdal geos gmp proj sfcgal json-c libstdc++ pcre2 protobuf-c ca-certificates; \
+    musl_before="$(apk info -v musl)"; \
+    apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main 'sqlite-libs=3.54.1-r0'; \
+    [ "$(apk info -v musl)" = "${musl_before}" ]; \
+    cd /; \
+    rm -rf /usr/src/postgis; \
+    apk del .build-deps; \
+    mkdir /tmp/check; chown postgres:postgres /tmp/check; \
+    gosu postgres initdb -D /tmp/check >/dev/null; \
+    gosu postgres pg_ctl -D /tmp/check -o '-c listen_addresses=' -w start >/dev/null; \
+    gosu postgres psql -v ON_ERROR_STOP=1 -Atc 'CREATE EXTENSION postgis; CREATE EXTENSION postgis_raster; CREATE EXTENSION postgis_topology; CREATE EXTENSION postgis_sfcgal;' >/dev/null; \
+    [ "$(gosu postgres psql -Atc 'SELECT postgis_lib_version()')" = "${POSTGIS_VERSION}" ]; \
+    gosu postgres psql -Atc 'SELECT postgis_full_version()'; \
+    gosu postgres pg_ctl -D /tmp/check -m immediate stop >/dev/null; \
+    rm -rf /tmp/check
 # 0644, not the upstream 0755: docker-entrypoint.sh *executes* an executable init script and only *sources* a plain one,
 # and the script needs the sourced `psql` array. Executed, a fresh volume fails initdb with "--dbname=template_postgis:
 # command not found" (exit 127), observed on the VM on 3 Dec 2026; with 0644 the same image bytes load PostGIS 3.6.4.

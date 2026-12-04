@@ -12,20 +12,20 @@
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/postgis.txt"
     },
     "martin": {
-      "tag_reference": "ghcr.io/maplibre/martin:1.16.1",
-      "index_digest": "sha256:59902019bf9038926ff0c71174237d6852e64c457830a6349abe7090be8818ca",
+      "tag_reference": "ghcr.io/maplibre/martin:2.0.0",
+      "index_digest": "sha256:037c4ff2e0bb47691ebf28aa10f3c2cff63901e5d9e3fc6c3d09e0382c0fed16",
       "platforms": {
-        "linux/amd64": "ghcr.io/maplibre/martin:1.16.1@sha256:3b32a18f61c5aeca40b35f665b0f7dc6a0e9459598de23396365ea7e65ccff76",
-        "linux/arm64": "ghcr.io/maplibre/martin:1.16.1@sha256:62e47a0de2b7aab7de2cbd7784afb460e857f1f677192e1fd20b12622332c33d"
+        "linux/amd64": "ghcr.io/maplibre/martin:2.0.0@sha256:bf81bbfb7ec752b08d2a5f3dc8f8fa6705df3b5d9e237c1d5a31988204e36542",
+        "linux/arm64": "ghcr.io/maplibre/martin:2.0.0@sha256:9659eacbf8b5f5c0dcba6f011dd79d05d3e0cb6d32134202f43af5d8cb25b86d"
       },
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/martin.txt"
     },
     "valhalla": {
-      "tag_reference": "ghcr.io/valhalla/valhalla:3.9.1",
-      "index_digest": "sha256:4fd114eb1d26b8fc2f43bcb3df234c1b63a0bf13c277405e5943d5361dc575de",
+      "tag_reference": "ghcr.io/valhalla/valhalla:3.9.3",
+      "index_digest": "sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d",
       "platforms": {
-        "linux/amd64": "ghcr.io/valhalla/valhalla:3.9.1@sha256:18cb42988e03c70dc4bc4ca095a259ec4db5e5df928be65956fc1c64c280b47a",
-        "linux/arm64": "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4"
+        "linux/amd64": "ghcr.io/valhalla/valhalla:3.9.3@sha256:09474155aa81dbda1b6bfa7bd32917040dcdf5c7a9a9a6322915fe4703ae19c2",
+        "linux/arm64": "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
       },
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/valhalla.txt"
     },

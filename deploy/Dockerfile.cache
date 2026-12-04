@@ -1,0 +1,7 @@
+# Maps development cache (Valkey) for linux/arm64, built by .github/workflows/publish-images.yml and pinned as
+# deploy/pins/cache.env; config/toolchain/stack-images.json names that pinned image. The upstream 9-alpine image lags
+# Alpine's security updates (on 4 December 2026 it shipped openssl 3.5.9, busybox 1.37.0-r31 and zlib 1.3.2 while Alpine
+# 3.24 had the fixed 3.5.10-r0, r32 and 1.4-r0), so the fixed packages are applied here. The pinned digest is what runs;
+# the supply-chain gate scans that digest.
+FROM docker.io/valkey/valkey:9-alpine3.24@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+RUN apk upgrade --no-cache

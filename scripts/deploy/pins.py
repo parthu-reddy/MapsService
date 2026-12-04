@@ -6,7 +6,12 @@ can be re-pushed, a digest cannot. `.github/workflows/publish-images.yml` writes
 lives under the Maps tenancy's `hyd.ocir.io/axboggo7hxqm/maps/`, never the labouffe tenancy (`axekmbadoczl`) or
 `food-delivery/`, so nothing here can name a labouffe image.
 
-    python3 scripts/deploy/pins.py --check    # exit 1 lists every missing or malformed pin
+    python3 scripts/deploy/pins.py --check              # exit 1 lists every missing or malformed pin
+    python3 scripts/deploy/pins.py --sync-references    # point the local stack and the national search build at the pins
+
+The publish workflow runs --sync-references after writing the pins, so the images the local stack
+(config/toolchain/stack-images.json) and the national search build (config/deploy/national-search.json) run are exactly
+the published, scanned pins and never a separate upstream reference.
 """
 import argparse
 import json
@@ -18,12 +23,17 @@ ROOT = Path(__file__).resolve().parents[2]
 PINS = ROOT/'deploy/pins'
 CONFIG = ROOT/'config/deploy/oracle-staging.json'
 # pin name -> compose variable. identity and redis leave with the stand-in identity in Phase 10. `tools` has no compose
-# variable: stack.py up copies maps-db out of it.
+# variable: stack.py up copies maps-db out of it. `cache` has none either: only the local stack runs it, nor `planetiler`:
+# only the national basemap build runs it.
 IMAGES = {'app': 'MAPS_APP_IMAGE', 'gateway': 'MAPS_GATEWAY_IMAGE', 'identity': 'MAPS_LOCAL_IDENTITY_IMAGE',
           'postgis': 'MAPS_POSTGIS_IMAGE', 'caddy': 'MAPS_PROXY_IMAGE', 'redis': 'MAPS_LOCAL_IDENTITY_CACHE_IMAGE',
           'public': 'MAPS_PUBLIC_IMAGE', 'assets': 'MAPS_ASSETS_IMAGE', 'martin': 'MAPS_MARTIN_IMAGE',
           'release': 'MAPS_RELEASE_IMAGE', 'valhalla': 'MAPS_VALHALLA_IMAGE', 'nominatim': 'MAPS_NOMINATIM_IMAGE',
-          'tools': None}
+          'tools': None, 'cache': None, 'planetiler': None}
+STACK_IMAGES = ROOT/'config/toolchain/stack-images.json'
+NATIONAL_SEARCH = ROOT/'config/deploy/national-search.json'
+# config/toolchain/stack-images.json key -> pin it names.
+STACK_PINS = {'postgis': 'postgis', 'gateway': 'caddy', 'cache': 'cache'}
 # The Maps OCI tenancy (ramky1107, region HYD). The labouffe tenancy and its food-delivery/ images are never valid here:
 # Maps must not be able to pull, push or pin anything of labouffe's.
 MAPS_NAMESPACE = 'axboggo7hxqm'
@@ -96,10 +106,33 @@ def compose_images(pins=PINS):
     return {variable: reference(name, found[name], base) for name, variable in IMAGES.items() if variable}
 
 
+def sync_references(pins=PINS, stack_path=STACK_IMAGES, search_path=NATIONAL_SEARCH):
+    """Rewrite the local stack's and the national search build's image references to the pinned images."""
+    found, failures = load(pins)
+    if failures:
+        raise PinError('; '.join(failures))
+    base = registry()
+    stack = json.loads(stack_path.read_text())
+    stack.update({key: reference(name, found[name], base) for key, name in STACK_PINS.items()})
+    stack_path.write_text(json.dumps(stack, indent=2)+'\n')
+    search = json.loads(search_path.read_text())
+    search['engine_image'] = reference('nominatim', found['nominatim'], base)
+    search_path.write_text(json.dumps(search, indent=2)+'\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--check', action='store_true', required=True)
-    parser.parse_args()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--sync-references', action='store_true')
+    args = parser.parse_args()
+    if args.sync_references:
+        try:
+            sync_references()
+        except PinError as failure:
+            print(f'FAIL {failure}')
+            return 1
+        return 0
     try:
         registry()
         found, failures = load()

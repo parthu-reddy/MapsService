@@ -1,5 +1,37 @@
 # Existing Maps input and decision records
 
+## Clearing the CI supply-chain gate's critical/high findings — 4 December 2026
+
+The first hosted `supply-chain-scan` run (47308922228) failed on findings alone. Shown, per image, which findings the
+newest upstream digests still carry and why (Alpine images lag Alpine's fixed packages; Caddy's latest release v2.11.9
+still links vulnerable Go modules, one with no fix; Debian trixie/bookworm mark many no-fix; the Java images inherit
+Spring Boot 3.3.0 from the shared FoodDeliveryParent; the Valhalla and Nominatim engine digests are bound into national
+data), the user answered in a question card:
+
+1. **Alpine images: "Build thin derivatives".** Maps builds Caddy, the development cache and the stand-in identity cache
+   `FROM` a digest-pinned upstream image with the distribution's fixed packages applied, publishes and pins them; the
+   identity cache moves from Debian Redis to Redis on Alpine.
+2. **Caddy binary: "Build master 31f9f0cb99".** Caddy is built from that exact unreleased commit until a release carries
+   its dependency fixes.
+3. **Java: "Upgrade the parent".** Spring Boot 3.5.x / Spring Cloud 2025.0.x in FoodDeliveryParent on
+   `codex/maps-production-integration`, reviewed by PR; the gateway and identity images are rebuilt against it. This
+   affects every Food Delivery service once merged and published.
+4. **Engines and PostGIS: "do what's needed for production ready application".** Valhalla 3.9.3 (national routing graph
+   rebuilt for it), Martin 2.0.0, Nominatim with Ubuntu's security updates (national search rebuilt on that image), and
+   PostGIS on Alpine (a fresh database volume, since a glibc-initialised data directory is not reused under musl).
+
+No finding is waived, and `supply_chain.evaluate` is unchanged. Publishing (`publish-images`) and the VM rebuilds each
+still need the user's go-ahead.
+
+Asked next about SQLite in the PostGIS image (PROJ and GDAL need it; Alpine 3.24's 3.53.4 has high advisories fixed in
+3.54.0, and CVE-2026-119586 is reported against every release "through 3.54.1", the latest), the user answered in chat:
+"take best decision for production application". The agent's decision under that delegation: take only `sqlite-libs`
+3.54.1-r0 from Alpine edge (Alpine-signed, musl unchanged, pinned to that exact version so a later build fails rather
+than drifting), clearing the three fixed advisories; and **keep CVE-2026-119586 reported, not waived**. It is in the
+`sqlite3` shell's `.recover` command, which this image does not contain, but no release fixes it, so the gate stays red
+on it until SQLite ships a fix and the pin moves to it. Planetiler likewise moves to 0.11.1 with the fixed
+parquet-jackson 1.18.2 (Jackson 2.22.4) rather than keeping 0.10.2's findings; the national basemap is rebuilt on it.
+
 ## H12a national address/POI search build host: the Oracle VM — 3 December 2026
 
 Shown the measured requirement in Phase 12 H12a (import alone over 34.4 GB before indexing; 4 GiB RAM enough; 80 GiB

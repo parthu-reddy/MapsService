@@ -29,6 +29,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'deploy'))
+import pins  # noqa: E402
 import stack_build  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,9 +37,6 @@ RUNTIME = ROOT/'.tools/local-identity'
 PRIVATE = RUNTIME/'private'
 STATE = RUNTIME/'state.json'
 PROJECT = 'maps-local-identity'
-# The Redis image the native authority proof ran against (RandomDocuments/MapsIdentityGateway_2026-11-04/tools). It has no
-# password because the shared RateLimitingService connects without one; only the internal identity_data network reaches it.
-REDIS = 'redis@sha256:4c88bb9ebf3e7226f0ad9bc78fc79c51199877f977e6b59e06e9ebdaa49ffe98'
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 TOOL_TIMEOUT = 600
 
@@ -227,13 +225,22 @@ def write_config(state, origin):
     shutil.copyfile(ROOT/'deploy/Caddyfile.production.example', RUNTIME/'Caddyfile')
 
 
+def identity_cache_image():
+    """The published identity cache (deploy/Dockerfile.identity-cache). It has no password because the shared
+    RateLimitingService connects without one; only the internal identity_data network reaches it."""
+    found, failures = pins.load()
+    if 'redis' not in found:
+        raise SystemExit('; '.join(f for f in failures if f.startswith('redis:')))
+    return pins.reference('redis', found['redis'])
+
+
 def write_environment(state, images, repo, origin, port, http_port):
     pins = json.loads((ROOT/'config/toolchain/stack-images.json').read_text())
     values = dict(
         MAPS_REPO_ROOT=ROOT, MAPS_RUNTIME_DIR=RUNTIME, MAPS_PUBLIC_HOST='localhost', MAPS_PUBLIC_ORIGIN=origin,
         MAPS_PROXY_HTTPS_BIND=f'127.0.0.1:{port}', MAPS_PROXY_HTTP_BIND=f'127.0.0.1:{http_port}',
         MAPS_POSTGIS_IMAGE=pins['postgis'], MAPS_PROXY_IMAGE=pins['gateway'], MAPS_APP_IMAGE=images['maps'],
-        MAPS_GATEWAY_IMAGE=images['gateway'], MAPS_LOCAL_IDENTITY_IMAGE=images['identity'], MAPS_LOCAL_IDENTITY_CACHE_IMAGE=REDIS,
+        MAPS_GATEWAY_IMAGE=images['gateway'], MAPS_LOCAL_IDENTITY_IMAGE=images['identity'], MAPS_LOCAL_IDENTITY_CACHE_IMAGE=identity_cache_image(),
         MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=state['store_password'], MAPS_LOCAL_STORE_PASSWORD=state['store_password'],
         MAPS_GATEWAY_CLIENT_KEY_SECRET=state['client_key_secret'],
         MAPS_LOCAL_IDENTITY_PORT=state['identity_port'],

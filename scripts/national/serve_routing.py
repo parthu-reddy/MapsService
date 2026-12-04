@@ -5,7 +5,7 @@ import argparse,datetime as dt,fcntl,hashlib,json,os,secrets,sys,time,urllib.req
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run,install_cancellation
-IMAGE='ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4'
+IMAGE='ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf'
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def write_if_changed(path,raw):

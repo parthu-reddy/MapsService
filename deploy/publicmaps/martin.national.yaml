@@ -4,8 +4,11 @@
 # MAPS_MARTIN_DSN is injected from an operator-owned secret, never saved in evidence.
 listen_addresses: '0.0.0.0:3000'
 worker_processes: 2
-# The archive is 3.3 GB and tiles up to 7.5 MB decoded; cache_size_mb stays 0 (Cloudflare caches the immutable URLs).
-cache_size_mb: 0
+# The archive is 3.3 GB and tiles up to 7.5 MB decoded; the tile cache stays off (Cloudflare caches the immutable URLs).
+cache:
+  size_mb: 0
+# Martin 2.0 serves its web UI to loopback clients by default; Maps never serves it.
+web_ui: disable
 postgres:
   connection_string: '${MAPS_MARTIN_DSN}'
   pool_size: 2

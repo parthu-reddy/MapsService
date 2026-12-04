@@ -248,6 +248,207 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/postgis:${{ github.sha }}
 
+  # Caddy built from the pinned commit in deploy/Dockerfile.proxy, on the official Alpine layout with fixed packages.
+  proxy:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      caddy: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.proxy
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/caddy:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.proxy
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/caddy:${{ github.sha }}
+
+  # The development cache (Valkey) with Alpine's fixed packages; config/toolchain/stack-images.json names this pin.
+  cache:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      cache: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.cache
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/cache:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.cache
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/cache:${{ github.sha }}
+
+  # The stand-in identity service's cache (Redis, Alpine) with fixed packages.
+  identitycache:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      redis: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.identity-cache
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/redis:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.identity-cache
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/redis:${{ github.sha }}
+
+  # Nominatim with Ubuntu's security updates; the national search build and the serving container both run this pin.
+  search:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      nominatim: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.search
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/nominatim:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.search
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/nominatim:${{ github.sha }}
+
+  # Planetiler 0.11.1 with parquet-jackson 1.18.2 (Jackson 2.22.4) and Debian's security updates; the national basemap
+  # build runs this pin.
+  planetiler:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      planetiler: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.planetiler
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/planetiler:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.planetiler
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/planetiler:${{ github.sha }}
+
   gateway:
     needs: gate
     runs-on: ubuntu-24.04-arm
@@ -376,28 +577,19 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/identity:${{ needs.gate.outputs.identity }}
 
-  # Upstream images copied by digest into maps/, so the server pulls from one registry. The source digests are the
-  # ones the local stack already pins.
+  # Upstream images copied by digest into maps/, so the server pulls from one registry. Both scan without critical or
+  # high findings as published; images that lag their distribution's security updates are built above instead.
   mirrors:
     needs: gate
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     outputs:
-      caddy: ${{ steps.mirror.outputs.caddy }}
-      caddy_tag: ${{ steps.mirror.outputs.caddy_tag }}
-      caddy_source: ${{ steps.mirror.outputs.caddy_source }}
-      redis: ${{ steps.mirror.outputs.redis }}
-      redis_tag: ${{ steps.mirror.outputs.redis_tag }}
-      redis_source: ${{ steps.mirror.outputs.redis_source }}
       martin: ${{ steps.mirror.outputs.martin }}
       martin_tag: ${{ steps.mirror.outputs.martin_tag }}
       martin_source: ${{ steps.mirror.outputs.martin_source }}
       valhalla: ${{ steps.mirror.outputs.valhalla }}
       valhalla_tag: ${{ steps.mirror.outputs.valhalla_tag }}
       valhalla_source: ${{ steps.mirror.outputs.valhalla_source }}
-      nominatim: ${{ steps.mirror.outputs.nominatim }}
-      nominatim_tag: ${{ steps.mirror.outputs.nominatim_tag }}
-      nominatim_source: ${{ steps.mirror.outputs.nominatim_source }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -412,12 +604,9 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euo pipefail
-          caddy=$(python3 -c "import json;print(json.load(open('config/toolchain/stack-images.json'))['gateway'])")
-          redis=docker.io/library/$(python3 -c "import re;print(re.search(r\"^REDIS = '([^']+)'\", open('scripts/dev/local_identity_stack.py').read(), re.M).group(1))")
           martin=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['martin']['platforms']['linux/arm64'])")
           valhalla=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['valhalla']['platforms']['linux/arm64'])")
-          nominatim=docker.io/$(python3 -c "import json;print(json.load(open('config/deploy/national-search.json'))['engine_image'])")
-          for name in caddy redis martin valhalla nominatim; do
+          for name in martin valhalla; do
             source=${!name}
             upstream=${source##*@sha256:}
             tag="upstream-${upstream:0:12}"
@@ -431,7 +620,7 @@ jobs:
           done
 
   pins:
-    needs: [gate, app, postgis, gateway, identity, mirrors]
+    needs: [gate, app, postgis, proxy, cache, identitycache, search, planetiler, gateway, identity, mirrors]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -450,12 +639,9 @@ jobs:
           POSTGIS: ${{ needs.postgis.outputs.postgis }}
           GATEWAY: ${{ needs.gateway.outputs.gateway }}
           IDENTITY: ${{ needs.identity.outputs.identity }}
-          CADDY: ${{ needs.mirrors.outputs.caddy }}
-          CADDY_TAG: ${{ needs.mirrors.outputs.caddy_tag }}
-          CADDY_SOURCE: ${{ needs.mirrors.outputs.caddy_source }}
-          REDIS: ${{ needs.mirrors.outputs.redis }}
-          REDIS_TAG: ${{ needs.mirrors.outputs.redis_tag }}
-          REDIS_SOURCE: ${{ needs.mirrors.outputs.redis_source }}
+          CADDY: ${{ needs.proxy.outputs.caddy }}
+          CACHE: ${{ needs.cache.outputs.cache }}
+          REDIS: ${{ needs.identitycache.outputs.redis }}
           PUBLIC: ${{ needs.app.outputs.public }}
           ASSETS: ${{ needs.app.outputs.assets }}
           MARTIN: ${{ needs.mirrors.outputs.martin }}
@@ -465,9 +651,8 @@ jobs:
           VALHALLA: ${{ needs.mirrors.outputs.valhalla }}
           VALHALLA_TAG: ${{ needs.mirrors.outputs.valhalla_tag }}
           VALHALLA_SOURCE: ${{ needs.mirrors.outputs.valhalla_source }}
-          NOMINATIM: ${{ needs.mirrors.outputs.nominatim }}
-          NOMINATIM_TAG: ${{ needs.mirrors.outputs.nominatim_tag }}
-          NOMINATIM_SOURCE: ${{ needs.mirrors.outputs.nominatim_source }}
+          NOMINATIM: ${{ needs.search.outputs.nominatim }}
+          PLANETILER: ${{ needs.planetiler.outputs.planetiler }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -485,16 +670,19 @@ jobs:
             write postgis "$SHA" "$POSTGIS" "MapsService@$SHA deploy/Dockerfile.postgis"
             write gateway "$GATEWAY_COMMIT" "$GATEWAY" "ApiGateway@$GATEWAY_COMMIT"
             write identity "$IDENTITY_COMMIT" "$IDENTITY" "IdentityService@$IDENTITY_COMMIT"
-            write caddy "$CADDY_TAG" "$CADDY" "$CADDY_SOURCE"
-            write redis "$REDIS_TAG" "$REDIS" "$REDIS_SOURCE"
+            write caddy "$SHA" "$CADDY" "MapsService@$SHA deploy/Dockerfile.proxy"
+            write cache "$SHA" "$CACHE" "MapsService@$SHA deploy/Dockerfile.cache"
+            write redis "$SHA" "$REDIS" "MapsService@$SHA deploy/Dockerfile.identity-cache"
             write public "$SHA" "$PUBLIC" "MapsService@$SHA deploy/publicmaps/Dockerfile"
             write assets "$SHA" "$ASSETS" "MapsService@$SHA deploy/publicmaps/Dockerfile.assets"
             write martin "$MARTIN_TAG" "$MARTIN" "$MARTIN_SOURCE"
             write release "$SHA" "$RELEASE" "MapsService@$SHA deploy/Dockerfile.release"
             write valhalla "$VALHALLA_TAG" "$VALHALLA" "$VALHALLA_SOURCE"
-            write nominatim "$NOMINATIM_TAG" "$NOMINATIM" "$NOMINATIM_SOURCE"
+            write nominatim "$SHA" "$NOMINATIM" "MapsService@$SHA deploy/Dockerfile.search"
+            write planetiler "$SHA" "$PLANETILER" "MapsService@$SHA deploy/Dockerfile.planetiler"
             python3 scripts/deploy/pins.py --check
-            git add deploy/pins
+            python3 scripts/deploy/pins.py --sync-references
+            git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json
             if git diff --cached --quiet; then echo "pins unchanged"; break; fi
             git commit -m "Pin Maps images from publish-images run ${GITHUB_RUN_ID}" \
               -m "Built from MapsService ${SHA}, ApiGateway ${GATEWAY_COMMIT}, IdentityService ${IDENTITY_COMMIT}."

@@ -151,7 +151,7 @@ func dockerArgs(p Policy, c Config, name string) []string {
 	jvm := `java -Xmx` + strconv.Itoa(p.HeapMiB) + `m -XX:+UseSerialGC -XX:MaxDirectMemorySize=268435456 -XX:ActiveProcessorCount=` + strconv.Itoa(p.CPUs) + ` -Duser.timezone=UTC -cp @/app/jib-classpath-file /profile/NationalMapsProfile.java`
 	worker := jvm + ` "$@"; result=$?; `
 	if p.SplitEncode {
-		worker = jvm + ` "$@" --reuse-featuredb=true --prepare-only=true; result=$?; if [ "$result" = 0 ] && [ -f /output/prepare-cache.sha256 ]; then mv /output/basemap.mbtiles /output/preparation-partial.mbtiles && ` + jvm + ` "$@" --reuse-featuredb=true --encode-only=true; result=$?; fi; `
+		worker = jvm + ` "$@" --reuse-featuredb=true --prepare-only=true; result=$?; if [ "$result" = 0 ]; then if [ -f /output/prepare-cache.sha256 ] && [ ! -e /output/basemap.mbtiles ]; then ` + jvm + ` "$@" --reuse-featuredb=true --encode-only=true; result=$?; else result=3; fi; fi; `
 	}
 	worker += `cat /sys/fs/cgroup/memory.peak > /output/memory-peak.txt; cat /sys/fs/cgroup/memory.events > /output/memory-events.txt; exit "$result"`
 	geometry := p.GeometryPolicy

@@ -1,0 +1,23 @@
+# Maps basemap engine (Planetiler 0.11.1) for linux/arm64, built by .github/workflows/publish-images.yml and pinned as
+# deploy/pins/planetiler.env. config/technology/P02-candidates.json and nationaltiles.PlanetilerImage name that pin after its
+# first publish. Planetiler 0.11 also saves feature.db.sources in a reusable feature DB, which the national profile seals.
+# Upstream 0.11.1 ships parquet-jackson 1.18.1, whose shaded Jackson 2.22.2 has high advisories fixed in 2.22.3
+# (GHSA-7hhh-6rmp-j9qf, GHSA-p6pp-m3f8-5c89, GHSA-cxp5-3px4-pw24, GHSA-wv8q-qhhj-9h54). Apache Parquet 1.18.2's
+# parquet-jackson shades Jackson 2.22.4 under the same relocated package, so exactly that jar (Maven Central, SHA-1
+# e35cfacc60b0b448434cad6450fa4fdbaeb47768 matched the published .sha1 on 4 December 2026) replaces it on the Jib
+# classpath. Ubuntu's security updates are applied as for the search image.
+FROM ghcr.io/onthegomap/planetiler:0.11.1@sha256:3f5f8bcac4bee091706ad1cbeb7d8cbd52632f507433e42b9dee7fcbbeca211b
+ADD --checksum=sha256:dc20428b547c6376ae7dfa20c30a62c326b7e4ed4915ba5370ae7d7b0859408d \
+    https://repo1.maven.org/maven2/org/apache/parquet/parquet-jackson/1.18.2/parquet-jackson-1.18.2.jar \
+    /app/libs/parquet-jackson-1.18.2.jar
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get -y --no-install-recommends upgrade; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*; \
+    rm /app/libs/parquet-jackson-1.18.1.jar; \
+    sed -i 's#/app/libs/parquet-jackson-1.18.1.jar#/app/libs/parquet-jackson-1.18.2.jar#' /app/jib-classpath-file; \
+    grep -q '/app/libs/parquet-jackson-1.18.2.jar' /app/jib-classpath-file; \
+    ! grep -q 'parquet-jackson-1.18.1' /app/jib-classpath-file; \
+    chmod 0644 /app/libs/parquet-jackson-1.18.2.jar

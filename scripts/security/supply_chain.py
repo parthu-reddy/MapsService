@@ -35,7 +35,7 @@ def image_subjects(root=ROOT):
     native=json.loads((root/'config/technology/P02-candidates.json').read_text())['images']
     return {**{k:stack[k] for k in ['postgis','gateway','cache']},
             **{k:native[k]['platforms']['linux/arm64'] for k in ['martin','valhalla','planetiler']},
-            'search':'mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'}
+            'search':json.loads((root/'config/deploy/national-search.json').read_text())['engine_image']}
 
 
 def grype_vulnerabilities(result):

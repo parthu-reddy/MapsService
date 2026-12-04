@@ -20,7 +20,7 @@ import time
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"scripts/dev"))
 from owned_process import install_cancellation
-IMAGE="ghcr.io/onthegomap/planetiler:0.10.2@sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3"
+IMAGE=json.loads((ROOT/"config/technology/P02-candidates.json").read_text())["images"]["planetiler"]["platforms"]["linux/arm64"]
 RUN_ID=secrets.token_hex(16)
 STARTED=time.monotonic()
 STAGE="review_documents"

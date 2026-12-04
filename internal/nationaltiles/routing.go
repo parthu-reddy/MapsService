@@ -14,7 +14,7 @@ import (
 )
 
 const RoutingVersion = "local-country-routing-v1"
-const ValhallaImage = "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4"
+const ValhallaImage = "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
 
 // RoutingPolicy deliberately has no basemap geometry/zoom or publication gate.
 // Its independent source-use approval is required before any source is opened.

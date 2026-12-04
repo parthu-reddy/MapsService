@@ -105,7 +105,7 @@ def download(url):
 
 def image_inventory(pins_dir, upstream, base):
     """(subjects to scan, upstream images not scanned and why). A missing or malformed pin stays a subject: it must block."""
-    rows, covered, mirrored = [], [], set()
+    rows, covered, mirrored, published = [], [], set(), {}
     for name in pins.IMAGES:
         path = pins_dir/f'{name}.env'
         row = dict(id='image:'+name, origin='published pin deploy/pins/'+path.name)
@@ -118,14 +118,14 @@ def image_inventory(pins_dir, upstream, base):
             rows.append({**row, 'reference': None, 'error': 'pin_malformed'})
             continue
         rows.append({**row, 'reference': pins.reference(name, pin, base)})
+        published[pins.reference(name, pin, base)] = name
         mirrored.update(DIGEST.findall(pin['source']))
     for name, reference in upstream.items():
         found = DIGEST.findall(reference)
-        if found and found[-1] in mirrored:
+        if reference in published:
+            covered.append(dict(id='upstream:'+name, reference=reference, reason=f'the published pin image:{published[reference]}, scanned there'))
+        elif found and found[-1] in mirrored:
             covered.append(dict(id='upstream:'+name, reference=reference, reason='mirrored by a deploy/pins image, scanned there'))
-        elif reference.startswith('mapsservice/'):
-            covered.append(dict(id='upstream:'+name, reference=reference,
-                                reason='local-only build; the deployed equivalent is image:postgis from deploy/Dockerfile.postgis'))
         else:
             rows.append(dict(id='upstream:'+name, origin='pinned third-party', reference=reference))
     return rows, covered

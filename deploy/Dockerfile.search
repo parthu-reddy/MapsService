@@ -1,0 +1,12 @@
+# Maps search engine (Nominatim 5.3) for linux/arm64, built by .github/workflows/publish-images.yml and pinned as
+# deploy/pins/nominatim.env. The national build (scripts/deploy/national_search.py) and the serving container run this
+# same pinned image. Upstream 5.3 lags Ubuntu 24.04's security updates (on 4 December 2026 apt 2.8.3 and libbrotli1
+# 1.1.0-2build2 had high findings fixed in noble-updates), so those updates are applied here. Nominatim, PostgreSQL and
+# PostGIS stay at upstream's versions: noble-updates carries only security and bug-fix releases.
+FROM docker.io/mediagis/nominatim:5.3@sha256:168c30e20fbba0c2e8199fca7a8aa2640e8cc1a62f8b05b1958897796fdb38f1
+RUN set -eu; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get -y --no-install-recommends upgrade; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*

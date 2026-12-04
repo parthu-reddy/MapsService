@@ -54,19 +54,20 @@ public class NationalMapsProfile implements Profile {
 
   private static String cacheIdentity() throws Exception {
     Path dir = Path.of("/output/scratch/feature.db");
-    if (!Files.isRegularFile(dir.resolve("feature.db.strings")) || !Files.isRegularFile(dir.resolve("feature.db.manifest"))) throw new IllegalStateException();
+    for (String required : List.of("feature.db.strings", "feature.db.manifest", "feature.db.sources"))
+      if (!Files.isRegularFile(dir.resolve(required))) throw new IllegalStateException();
     StringBuilder result = new StringBuilder(); int count = 0;
     try (var entries = Files.list(dir)) {
       for (Path p : entries.sorted().toList()) {
         String name = p.getFileName().toString();
-        if (++count > 9990 || !name.matches("chunk[0-9]+|feature\\.db\\.(strings|manifest)")) throw new IllegalStateException();
+        if (++count > 9990 || !name.matches("chunk[0-9]+|feature\\.db\\.(strings|manifest|sources)")) throw new IllegalStateException();
         result.append(name).append('\t').append(Files.size(p)).append('\t').append(fileSHA(p)).append('\n');
       }
     }
     result.append("profile\t").append(fileSHA(Path.of("/profile/NationalMapsProfile.java"))).append('\n');
     Path ledger = Path.of("/output/geometry-rejections.ndjson");
     result.append("geometry_ledger\t").append(Files.exists(ledger) ? fileSHA(ledger) : "absent").append('\n');
-    if (count < 3 || result.length() > 1_000_000) throw new IllegalStateException();
+    if (count < 4 || result.length() > 1_000_000) throw new IllegalStateException();
     return result.toString();
   }
   static final List<String> NAMES = List.of("name", "name:en", "name:hi", "name:kn", "name:ta", "name:te",

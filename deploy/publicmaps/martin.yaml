@@ -2,7 +2,9 @@
 # MAPS_MARTIN_DSN is injected from an operator-owned secret, never saved in evidence.
 listen_addresses: '0.0.0.0:3000'
 worker_processes: 2
-cache_size_mb: 0
+cache:
+  size_mb: 0
+web_ui: disable
 postgres:
   connection_string: '${MAPS_MARTIN_DSN}'
   pool_size: 2

@@ -40,14 +40,21 @@ class Inventory(unittest.TestCase):
         scans = [dict(subject=row['id'], status='unavailable') for row in missing]
         self.assertFalse(module.decide(missing, scans, [])['launch_eligible'])
 
-    def test_only_mirrored_digests_and_the_local_postgis_build_are_left_to_their_pins(self):
-        upstream = {'gateway': f'docker.io/caddy:2@{B}', 'cache': f'docker.io/valkey/valkey:9@{C}',
-                    'postgis': f'mapsservice/postgis:18@{A}'}
+    def test_only_published_pins_and_mirrored_digests_are_left_to_their_pins(self):
+        # stack-images.json names published pins (scripts/deploy/pins.py --sync-references); those are scanned as images.
+        upstream = {'gateway': f'{BASE}/caddy:t1@{A}', 'martin': f'ghcr.io/maplibre/martin:2@{B}',
+                    'cache': f'docker.io/valkey/valkey:9@{C}', 'postgis': f'mapsservice/postgis:18@{A}',
+                    'stale': f'{BASE}/caddy:t0@sha256:{"d" * 64}'}
         with tempfile.TemporaryDirectory() as raw:
-            write_pin(Path(raw), 'caddy', A, f'docker.io/caddy:2@{B}')
+            write_pin(Path(raw), 'caddy', A, 'MapsService@x deploy/Dockerfile.proxy')
+            write_pin(Path(raw), 'martin', C, f'ghcr.io/maplibre/martin:2@{B}')
             rows, covered = module.image_inventory(Path(raw), upstream, BASE)
-        self.assertIn('upstream:cache', {row['id'] for row in rows})
-        self.assertEqual({row['id'] for row in covered}, {'upstream:gateway', 'upstream:postgis'})
+        self.assertEqual({row['id']: row['reason'] for row in covered},
+                         {'upstream:gateway': 'the published pin image:caddy, scanned there',
+                          'upstream:martin': 'mirrored by a deploy/pins image, scanned there'})
+        # An unpublished upstream image, an earlier pin of a Maps image and a local-only build are scanned (a local-only
+        # tag cannot be read, so it blocks).
+        self.assertEqual({row['id'] for row in rows if row['id'].startswith('upstream:')}, {'upstream:cache', 'upstream:postgis', 'upstream:stale'})
         # The same digest under a different upstream name is still scanned unless a pin mirrors it.
         with tempfile.TemporaryDirectory() as raw:
             rows, covered = module.image_inventory(Path(raw), {'gateway': f'docker.io/caddy:2@{B}'}, BASE)

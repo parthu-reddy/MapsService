@@ -34,7 +34,7 @@ def main():
     assert sum(p.stat().st_size for p in files)<1024*1024,"tiny verified fixture required"
     before={str(p.relative_to(fixture)):sha(p) for p in files}
     out.mkdir(parents=True,exist_ok=False)
-    image="ghcr.io/onthegomap/planetiler:0.10.2@sha256:ca32bd564cba1f1a35aee35b786f56375cd48b56016017ee14c9731283d8ddb3"
+    image=json.loads((ROOT/"config/technology/P02-candidates.json").read_text())["images"]["planetiler"]["platforms"]["linux/arm64"]
     cases=[]
     install_cancellation()
     for variant in ["changed_chunk","missing_dictionary"]:

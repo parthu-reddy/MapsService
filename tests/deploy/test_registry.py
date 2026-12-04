@@ -190,17 +190,87 @@ class PostgisInputs(unittest.TestCase):
         self.assertIsNotNone(mode)
         self.assertEqual(int(mode.group(1), 8) & 0o111, 0)
 
-    def test_dockerfile_pins_the_recorded_base_and_package(self):
-        recorded = json.loads((ROOT/'config/toolchain/postgis-native-arm64.json').read_text())
+    def test_dockerfile_builds_the_pinned_postgis_release_and_proves_it_loads(self):
         text = (ROOT/'deploy/Dockerfile.postgis').read_text()
-        self.assertIn(f"FROM {recorded['base_image']}\n", text)
-        self.assertIn(f"ARG POSTGIS_VERSION={recorded['postgis_package_version']}\n", text)
-        # Both packages are fetched by URL with a checksum, never resolved by apt from whatever the suite serves.
-        fetched = re.findall(r'ADD --checksum=sha256:([0-9a-f]{64}) \\\n\s+(\S+)', text)
-        self.assertEqual(len(fetched), 2)
-        for _, url in fetched:
-            self.assertIn(recorded['postgis_package_version'].replace('+', '+'), url)
-        self.assertNotIn('postgresql-18-postgis-3=', text)
+        version = re.search(r'POSTGIS_VERSION=(\d+\.\d+\.\d+)', text).group(1)
+        self.assertEqual(version, '3.6.4')
+        # The release tarball is fetched by URL with a checksum, never resolved from whatever a package suite serves.
+        fetched = re.findall(r'ADD --checksum=sha256:[0-9a-f]{64} \\\n\s+(\S+)', text)
+        self.assertEqual(fetched, [f'https://download.osgeo.org/postgis/source/postgis-{version}.tar.gz'])
+        # Every extension Maps creates is created in a throwaway cluster, and the loaded library must be that version.
+        check = re.search(r"CREATE EXTENSION postgis;.*CREATE EXTENSION postgis_raster;", text)
+        self.assertIsNotNone(check)
+        self.assertIn('[ "$(gosu postgres psql -Atc \'SELECT postgis_lib_version()\')" = "${POSTGIS_VERSION}" ]', text)
+        # The shipped gosu (Go 1.24.6) is replaced by one built from the gosu 1.20 tag with the current Go.
+        self.assertIn('ADD --keep-git-dir=false https://github.com/tianon/gosu.git#29b939aa5bd4dc588af765b8248f6e39150d2565 /src', text)
+        self.assertIn('COPY --from=gosu /gosu /usr/local/bin/gosu', text)
+        self.assertIn('apk del .build-deps', text)
+
+
+class DerivedImages(unittest.TestCase):
+    """Images Maps builds on an upstream base: each base is pinned by digest and the fixed packages are applied."""
+    FILES = {'Dockerfile.postgis': 'apk upgrade --no-cache', 'Dockerfile.proxy': 'apk upgrade --no-cache',
+             'Dockerfile.cache': 'apk upgrade --no-cache', 'Dockerfile.identity-cache': 'apk upgrade --no-cache',
+             'Dockerfile.search': 'apt-get -y --no-install-recommends upgrade',
+             'Dockerfile.planetiler': 'apt-get -y --no-install-recommends upgrade'}
+
+    def test_every_base_is_digest_pinned_and_updated(self):
+        for name, upgrade in self.FILES.items():
+            with self.subTest(name):
+                text = (ROOT/'deploy'/name).read_text()
+                bases = re.findall(r'^FROM (\S+)', text, re.M)
+                self.assertTrue(bases)
+                for base in bases:
+                    self.assertRegex(base, r'^(docker\.io|ghcr\.io)/[a-z0-9./-]+:[\w.-]+@sha256:[0-9a-f]{64}$')
+                self.assertIn(upgrade, text)
+                workflow = (ROOT/'.github/workflows/publish-images.yml').read_text()
+                self.assertIn(f'file: deploy/{name}\n', workflow)
+
+    def test_planetiler_takes_the_fixed_parquet_jackson_by_checksum_and_drops_the_old_one(self):
+        text = (ROOT/'deploy/Dockerfile.planetiler').read_text()
+        self.assertRegex(text, r'ADD --checksum=sha256:[0-9a-f]{64} \\\n\s+https://repo1\.maven\.org/maven2/org/apache/parquet/'
+                               r'parquet-jackson/1\.18\.2/parquet-jackson-1\.18\.2\.jar ')
+        self.assertIn('rm /app/libs/parquet-jackson-1.18.1.jar', text)
+        self.assertIn("! grep -q 'parquet-jackson-1.18.1' /app/jib-classpath-file", text)
+
+    def test_caddy_is_the_pinned_commit_with_its_go_modules_verified(self):
+        text = (ROOT/'deploy/Dockerfile.proxy').read_text()
+        self.assertIn('ADD --keep-git-dir=false https://github.com/caddyserver/caddy.git#31f9f0cb99491fdd1a27f82793b78d216c5b2a76 /src', text)
+        self.assertIn("GOFLAGS=-mod=readonly go build", text)
+        self.assertNotIn('GOFLAGS=-mod=mod', text)
+        self.assertNotIn('GONOSUMDB', text)
+        self.assertNotIn('GOSUMDB=off', text)
+
+
+class SyncReferences(unittest.TestCase):
+    def test_local_stack_and_search_build_name_exactly_the_pins(self):
+        with tempfile.TemporaryDirectory() as raw:
+            folder = Path(raw)
+            (folder/'pins').mkdir()
+            for name in pins.IMAGES:
+                (folder/'pins'/f'{name}.env').write_text(pin_text(name, digest='sha256:'+hashlib.sha256(name.encode()).hexdigest()))
+            stack_path, search_path = folder/'stack.json', folder/'search.json'
+            stack_path.write_text(json.dumps({'scope': 's', 'postgis': 'old', 'gateway': 'old', 'cache': 'old', 'postgis_platform': 'linux/arm64'}))
+            search_path.write_text(json.dumps({'engine_image': 'old', 'engine_version': '5.3.2'}))
+            pins.sync_references(folder/'pins', stack_path, search_path)
+            found, _ = pins.load(folder/'pins')
+            stack_images, search = json.loads(stack_path.read_text()), json.loads(search_path.read_text())
+            self.assertEqual({k: stack_images[k] for k in ('postgis', 'gateway', 'cache')},
+                             {key: pins.reference(name, found[name]) for key, name in pins.STACK_PINS.items()})
+            self.assertEqual(stack_images['gateway'], pins.reference('caddy', found['caddy']))
+            self.assertEqual(stack_images['postgis_platform'], 'linux/arm64')
+            self.assertEqual(search, {'engine_image': pins.reference('nominatim', found['nominatim']), 'engine_version': '5.3.2'})
+            # An incomplete pin set changes nothing.
+            (folder/'pins'/'cache.env').unlink()
+            before = stack_path.read_text()
+            with self.assertRaises(pins.PinError):
+                pins.sync_references(folder/'pins', stack_path, search_path)
+            self.assertEqual(stack_path.read_text(), before)
+
+    def test_the_pins_job_syncs_and_commits_the_references(self):
+        text = (ROOT/'.github/workflows/publish-images.yml').read_text()
+        self.assertIn('python3 scripts/deploy/pins.py --check\n            python3 scripts/deploy/pins.py --sync-references\n', text)
+        self.assertIn('git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json\n', text)
 
 
 class RegistryLogin(unittest.TestCase):
