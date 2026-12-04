@@ -1,0 +1,35 @@
+{
+  "scope": "Checksum-pinned SBOM and vulnerability scanners for scripts/security/ci_scan.py (CI and bounded local checks). Archive hashes match each release's published checksums file; binary hashes are of the executable extracted from that archive. Verified 4 Dec 2026.",
+  "platform": "linux/arm64",
+  "grype_db_max_age": "120h",
+  "tools": {
+    "syft": {
+      "version": "1.55.0",
+      "url": "https://github.com/anchore/syft/releases/download/v{version}/syft_{version}_{platform}.tar.gz",
+      "platforms": {
+        "linux_arm64": {
+          "archive_sha256": "929bd163db2d7cd2255d3bcb8967208079813d7b46b0c952f7b794d8e2c7d304",
+          "binary_sha256": "4f8068b25551a42991a292a42078519fdc739a97a6f6310e1dcf1367a258c1c2"
+        },
+        "darwin_arm64": {
+          "archive_sha256": "1217c258bd5eb91ef3189cf22a82e02f9cac07e4ce934350f428e93aff674625",
+          "binary_sha256": "55a63db797b2a060aa56c7a03991bb11084e01ed4e3863df12370d74e84b4821"
+        }
+      }
+    },
+    "grype": {
+      "version": "0.121.0",
+      "url": "https://github.com/anchore/grype/releases/download/v{version}/grype_{version}_{platform}.tar.gz",
+      "platforms": {
+        "linux_arm64": {
+          "archive_sha256": "86f570f75ca947ea3dd6486309232bcff6d78e44ba081ae75ab14eab72be3dae",
+          "binary_sha256": "e81fd2b6669c5a9ab7fee756e63e769cc40163310c11e546420b4d93e2118543"
+        },
+        "darwin_arm64": {
+          "archive_sha256": "7be39d3a0428c664ce0183e4aba31ed9accffce9eda7e7f6fa84e9c512285f27",
+          "binary_sha256": "4fc87cd48bc1d85bb46f6d61dc3ff8f9f2730e3e51cb94423adee1a3a47d11ba"
+        }
+      }
+    }
+  }
+}

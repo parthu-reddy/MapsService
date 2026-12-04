@@ -25,6 +25,44 @@ import: validate the official archive checksum, then let Grype validate/import
 it in another bounded command. Keep incomplete databases out of the active
 cache. Record database schema, build date and checksum, not just scanner version.
 
+## CI scan (no local scanner caches needed)
+
+`.github/workflows/supply-chain.yml` runs `scripts/security/ci_scan.py` on an
+`ubuntu-24.04-arm` runner after every successful `publish-images` run, every
+Monday and on demand, and uploads the report directory as an artifact whether
+the gate passes or fails. It decides with the same `supply_chain.evaluate`.
+
+- **Scanners**: Syft 1.55.0 and Grype 0.121.0, archive and binary SHA-256
+  pinned per platform in `config/toolchain/security-scanners.json`. A fresh Grype
+  database is downloaded each run and must validate (at most 120 hours old).
+- **Images**: every `deploy/pins/*.env` image (the Maps builds plus the mirrored
+  Caddy, Redis, Martin, Valhalla and Nominatim), read from OCIR by digest for
+  `linux/arm64` with the publish workflow's OCIR credentials. Pinned third-party
+  images that are not mirrored (`supply_chain.image_subjects`, for example Valkey
+  and Planetiler) are read from their upstream registries. An upstream image whose
+  digest a pin mirrors is scanned once, as the pin. The local-only
+  `mapsservice/postgis` build is left to `image:postgis`. A missing or malformed
+  pin stays in the inventory and fails the gate.
+- **Identity**: the pinned digest must be the manifest Syft read, on
+  `linux/arm64`; otherwise the subject has no verified identity and blocks.
+- **Lock files**: `go.mod`/`go.sum`, the four npm locks (dev dependencies
+  included, as `npm audit` does) and the two Python locks, each scanned with
+  Syft and Grype. Grype reports real severities, so a finding is not `unknown`
+  just because OSV omits a score. Go coverage is the `go.mod` requirement set
+  (10 modules on 4 Dec 2026), not the wider `go list -m all` graph the local
+  collector sends to OSV. The executable Go closure and the standard library are
+  covered through the Go binaries in the Maps images.
+
+Exit 0 only when the whole inventory was scanned and the gate is eligible. For a
+bounded local check, `--select ID` scans a subset, and the gate then always
+records `partial_selection` and fails:
+
+```sh
+python3 scripts/security/ci_scan.py --tools /path/outside/repo/scanners \
+  --output evidence/ci-security/UNIQUE --select npm:web --select upstream:cache
+python3 -m unittest discover -s tests/contract -p test_ci_scan.py -v
+```
+
 Reuse complete image SBOMs without another export or indexing cycle:
 
 ```sh

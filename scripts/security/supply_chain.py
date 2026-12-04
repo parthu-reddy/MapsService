@@ -21,7 +21,8 @@ import urllib.request
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run,install_cancellation
-GRYPE=ROOT/'.tools/security/grype/0.121.0/grype'
+# One pinned Grype version for this collector and the CI scan (scripts/security/ci_scan.py).
+GRYPE=ROOT/'.tools/security/grype'/json.loads((ROOT/'config/toolchain/security-scanners.json').read_text())['tools']['grype']['version']/'grype'
 SCOUT=Path('/Applications/Docker.app/Contents/Resources/cli-plugins/docker-scout')
 
 
@@ -35,6 +36,11 @@ def image_subjects(root=ROOT):
     return {**{k:stack[k] for k in ['postgis','gateway','cache']},
             **{k:native[k]['platforms']['linux/arm64'] for k in ['martin','valhalla','planetiler']},
             'search':'mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'}
+
+
+def grype_vulnerabilities(result):
+    """Every Grype match as a gate finding; severity is lower-cased, never defaulted."""
+    return [dict(id=v['vulnerability']['id'],severity=v['vulnerability']['severity'].lower(),package=v['artifact']['name'],installed=v['artifact']['version'],fix=v['vulnerability'].get('fix',{})) for v in result['matches']]
 
 
 def evaluate(subjects, scans):
@@ -196,7 +202,7 @@ def main():
                 report['scans'].append(dict(subject=subject['id'],status='unavailable',reason='validated_vulnerability_database_unavailable'));continue
             raw,code=call(name+'-cves',[GRYPE,'sbom:'+str(sbom),'-o','json'],timeout=120)
             try:
-                result=json.loads(raw);vulns=[dict(id=v['vulnerability']['id'],severity=v['vulnerability']['severity'].lower(),package=v['artifact']['name'],installed=v['artifact']['version'],fix=v['vulnerability'].get('fix',{})) for v in result['matches']]
+                vulns=grype_vulnerabilities(json.loads(raw))
                 scan=dict(subject=subject['id'],subject_sha256=subject['sha256'],status='complete' if not code else 'unavailable',vulnerabilities=vulns,evidence_sha256=sha(out/(name+'-cves.stdout')))
             except (ValueError,KeyError,TypeError):scan=dict(subject=subject['id'],status='unavailable')
             report['scans'].append(scan);save()
