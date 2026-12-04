@@ -4,6 +4,7 @@
 # OCIR_USERNAME/OCIR_TOKEN the publish workflow uses, and only pulls: no push, pin or deploy happens here.
 # Syft and Grype are checksum-pinned in config/toolchain/security-scanners.json; the Grype database is fetched fresh
 # and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails.
+# A failed run with a report means the gate found something: read gate.reasons in report.json.
 name: supply-chain-scan
 on:
   workflow_run:
