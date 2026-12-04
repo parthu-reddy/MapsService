@@ -120,6 +120,10 @@ class SecretsFailure(unittest.TestCase):
         self.assertEqual(self.run_with(3, 0), 'failed: vault_fetch_rc_3')
         self.assertEqual(self.run_with(0, 5), 'failed: internal_ca_rc_5')
 
+    def test_a_later_failing_step_names_its_line(self):
+        # Both steps pass but the fake runtime holds no CA key, so hashing it fails after them.
+        self.assertRegex(self.run_with(0, 0), r'^failed: secrets_line_[0-9]+_rc_[1-9][0-9]*$')
+
 
 class Reuse(unittest.TestCase):
     def receipt(self, **overrides):

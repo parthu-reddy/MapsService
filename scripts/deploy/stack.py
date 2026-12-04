@@ -509,6 +509,9 @@ def maintain_secrets(config, target, check=False):
     if not all(identifiers.values()):
         raise CheckFailed('vault_identifiers_missing')
     script = f'''set -euo pipefail
+# Any other failing step names its line and exit code instead of a bare remote_failed (4 Dec 2026: the second fetch
+# of a deploy failed twice in a row while the same script passed on its own, with no cause left to read).
+trap 'echo "failed: secrets_line_${{LINENO}}_rc_$?"; exit 0' ERR
 export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
 export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
 export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
