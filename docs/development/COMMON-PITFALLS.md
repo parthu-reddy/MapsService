@@ -5338,6 +5338,11 @@ a consumer still written for the image that was replaced:
 - **Reported version.** Valhalla moved to 3.9.3 in the image constants, but `internal/routinggraph/pool.go` still
   required `/status` version 3.9.1, so the national release service refused to start. The graph on the VM is still
   the 29 October 3.9.1 build.
+- **Floating base tag.** `Dockerfile.search` was `FROM mediagis/nominatim:5.3@…`; the rebuilt image ran 5.3.3 while the
+  national index and `nationalrelease.EngineVersion` were 5.3.2, so the release service waited out its 600 s search
+  deadline (`search_engine_unavailable`). The base is now `5.3.2@sha256:71ffe5…` (the arm64 manifest of that tag), tied to
+  the config and the Go constant by `tests/deploy/test_national_search_engine.py`. An engine that owns built data moves
+  only with a rebuilt index.
 - **Pins and clones.** Local `main` was one commit behind the newest pins (the older redis digest had been deleted by
   OCIR cleanup), and the Java Deployment clone lacked the pinned commit.
 - `remote.run` discards stderr, so each `remote_failed` needed a manual rerun to see the cause.

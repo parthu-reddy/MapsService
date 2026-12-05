@@ -3,7 +3,11 @@
 # same pinned image. Upstream 5.3 lags Ubuntu 24.04's security updates (on 4 December 2026 apt 2.8.3 and libbrotli1
 # 1.1.0-2build2 had high findings fixed in noble-updates), so those updates are applied here. Nominatim, PostgreSQL and
 # PostGIS stay at upstream's versions: noble-updates carries only security and bug-fix releases.
-FROM docker.io/mediagis/nominatim:5.3@sha256:168c30e20fbba0c2e8199fca7a8aa2640e8cc1a62f8b05b1958897796fdb38f1
+# The base is the exact Nominatim 5.3.2 image (arm64; its USER_AGENT reads mediagis/nominatim-docker:5.3.2) that built the
+# national search index, whose manifest records engine_version 5.3.2. The floating 5.3 tag moved to 5.3.3 and the
+# release service refused it (internal/nationalrelease EngineVersion, 5 December 2026); the engine changes only with a
+# rebuilt index. tests/deploy/test_national_search_engine.py ties this digest, the config and the Go constant together.
+FROM docker.io/mediagis/nominatim:5.3.2@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a
 RUN set -eu; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
