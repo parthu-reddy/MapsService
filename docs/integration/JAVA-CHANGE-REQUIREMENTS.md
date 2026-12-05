@@ -2,6 +2,28 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Pins moved to the Spring Boot 4 mains — 5 December 2026
+
+The supply-chain gate (run 47356931329) failed the gateway and identity images on libraries that Boot 3.3 / Cloud 2023.0
+manage. Boot 3.5 could not clear them: the 6.2.x fix for CVE-2026-47890/47892 is Enterprise-only. The owner chose
+Boot 4, and every Food Delivery service moved to Boot 4.2.0 / Cloud 2026.0.0 on main
+(plan: `Food Delivery.nosync/RandomDocuments/SpringBoot4Upgrade_2026-12-05/`).
+
+- `deploy/java-integration.json` now pins:
+  - ApiGateway `c36a4caecc58c751250991dbe43bd803780afdbc`, a descendant of 8fce0d0b. Its build-and-push run 47504303754 passed.
+  - IdentityService `fc58d52b7e80b3d189aeb4dce7d2c939beb23e1f`. Build-and-push run 47504303697 and publish-stubs run
+    47505862595 passed.
+  - Deployment `ec80be215bb7000ea5b281927bf2119f31d7d511`. Its `api-gateway.yml` uses Gateway 5's `spring.cloud.gateway.server.webflux.*` keys.
+- `application-maps.yml` at the new gateway pin was already migrated to `spring.cloud.gateway.server.webflux`. Every `${MAPS_*}` it needs is
+  still supplied by `compose.production.json`; `test_the_gateway_supplies_every_setting_its_profile_requires` passes against the pin.
+- Boot 4 stops binding `management.tracing.enabled`. `compose.local-identity.json` now sets `MANAGEMENT_TRACING_EXPORT_ENABLED`.
+  This was found by `RandomDocuments/SpringBoot4Upgrade_2026-12-05/tools/check_removed_props.py`, which compares keys with the Boot 4.2
+  metadata's error-level deprecations. That run went red on this key and is green after the change.
+- Not Maps-owned, reported to the owner: Deployment's `api-gateway.yml` and `identity-service.yml` still set
+  `management.otlp.tracing.endpoint`. Boot 4 replaced it with `management.opentelemetry.tracing.export.otlp.endpoint`. The Maps identity
+  disables trace export, so Maps is unaffected.
+- Still to do: `foundation.yml` → `publish-images.yml` → `supply-chain.yml` on the commit that carries these pins.
+
 ## Current implementation and review workflow — 14 November 2026
 
 Any implementing agent may make and verify necessary changes under the

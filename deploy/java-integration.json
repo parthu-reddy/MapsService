@@ -1,6 +1,6 @@
 {
-  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). ApiGateway is main 8fce0d0b (3 December 2026), the merge of PR #7: main be39b4e2 plus the national release set's exact anonymous paths under /api/v1/release/ (Phase 12); its tree is identical to the tested integration head 0e5461b6. IdentityService is main 4754998, whose committed OpenAPI document matches the common-core 1.0-SNAPSHOT resolved by CI. Deployment is unchanged on main b066ead. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit.",
-  "ApiGateway": "8fce0d0bb9594eff7503a19512b22acfbf9a109e",
-  "IdentityService": "475499843ed90e827d714919bce6c383e320026f",
-  "Deployment": "b066ead809f7b0246b40f99654c56099142a5d13"
+  "description": "The Java commits this deploy builds (docs/integration/JAVA-CHANGE-REQUIREMENTS.md). All three are main after the Spring Boot 4.2.0 / Spring Cloud 2026.0.0 migration (5 December 2026), which clears the Boot 3.3 library findings the supply-chain gate reported. ApiGateway is main c36a4cae, a descendant of 8fce0d0b (PR #7, the national release set's anonymous /api/v1/release/ paths); its own build-and-push run 47504303754 passed. IdentityService is main fc58d52b (Boot 4 plus the wagon transport pin); its build-and-push run 47504303697 and publish-stubs run 47505862595 passed. Deployment is main ec80be21, whose api-gateway.yml uses Gateway 5's spring.cloud.gateway.server.webflux.* keys that ApiGateway's tests read. .github/workflows/publish-images.yml builds maps/gateway and maps/identity from exactly these commits; tests/deploy/test_registry.py requires each to be a full 40-hex commit.",
+  "ApiGateway": "c36a4caecc58c751250991dbe43bd803780afdbc",
+  "IdentityService": "fc58d52b7e80b3d189aeb4dce7d2c939beb23e1f",
+  "Deployment": "ec80be215bb7000ea5b281927bf2119f31d7d511"
 }
