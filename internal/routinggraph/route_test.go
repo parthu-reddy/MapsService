@@ -54,7 +54,7 @@ func TestRouteNativeFaultsPinningCancellationAndRecovery(t *testing.T) {
 	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		if r.URL.Path == "/status" {
-			_, _ = w.Write([]byte(`{"version":"3.9.1","has_tiles":true}`))
+			_, _ = w.Write([]byte(`{"version":"`+EngineVersion+`","has_tiles":true}`))
 			return
 		}
 		var body map[string]any

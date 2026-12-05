@@ -183,6 +183,12 @@ class Martin(unittest.TestCase):
         national = (ROOT/'deploy/publicmaps/martin.national.yaml').read_text()
         self.assertIn('basemap: /basemap/basemap.mbtiles', national)
         self.assertNotIn('pmtiles', national.replace('PMTiles', ''))
+        # Martin 2.0 substitutes ${VAR} only in plain YAML scalars (its test substitution_only_in_plain_scalars); a quoted
+        # '${MAPS_MARTIN_DSN}' reached the pool literally on 5 Dec 2026 and Martin never became healthy.
+        for name in ('martin.yaml', 'martin.national.yaml'):
+            text = (ROOT/'deploy/publicmaps'/name).read_text()
+            self.assertIn('  connection_string: ${MAPS_MARTIN_DSN}\n', text, name)
+            self.assertNotRegex(text, r'[\'"]\$\{', name)
         # maps-public fetches every tile from Martin at startup and refuses to start otherwise (observed live on
         # 3 Dec: one restart), so it waits for Martin's own /health; Martin runs unprivileged.
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']

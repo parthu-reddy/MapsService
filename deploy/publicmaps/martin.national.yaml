@@ -10,7 +10,7 @@ cache:
 # Martin 2.0 serves its web UI to loopback clients by default; Maps never serves it.
 web_ui: disable
 postgres:
-  connection_string: '${MAPS_MARTIN_DSN}'
+  connection_string: ${MAPS_MARTIN_DSN}
   pool_size: 2
   auto_publish: false
   functions:

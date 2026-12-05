@@ -552,7 +552,7 @@ def main():
         call("reload-auth", ["docker", "exec", search_name, "pg_ctlcluster", "16", "main", "reload"])
         call("create-app-db", ["docker", "exec", "--user", "nominatim", search_name, "createdb", "maps"])
         call("probe-graph-supervisor-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH'].replace(':8002', ':8792')+'/readyz';r=urllib.request.urlopen(u,timeout=3);assert r.status==200"], timeout=10)
-        call("probe-graph-engine-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,json,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH']+'/status';r=urllib.request.urlopen(urllib.request.Request(u,data=b'{\\\"verbose\\\":true}',headers={'Content-Type':'application/json'}),timeout=3);v=json.load(r);assert r.status==200 and v.get('version')=='3.9.1' and v.get('has_tiles') is True"], timeout=10)
+        call("probe-graph-engine-from-search", ["docker", "exec", "--user", "nominatim", search_name, "python3", "-c", "import os,json,urllib.request;u=os.environ['MAPS_RELEASE_COMPOSITION_GRAPH']+'/status';r=urllib.request.urlopen(urllib.request.Request(u,data=b'{\\\"verbose\\\":true}',headers={'Content-Type':'application/json'}),timeout=3);v=json.load(r);assert r.status==200 and v.get('version')=='3.9.3' and v.get('has_tiles') is True"], timeout=10)
         if args.search_skew:
             peer_name=prefix+'-skew-peer'
             call('wait-skew-peer-native',['docker','exec',peer_name,'python3','-c',search_wait],timeout=65)

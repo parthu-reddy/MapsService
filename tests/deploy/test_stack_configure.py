@@ -47,7 +47,19 @@ class Contracts(unittest.TestCase):
         self.assertEqual(adapter['public_origin'], stack.origin(CONFIG))
 
     def test_database_password_is_readable_by_the_postgres_user_only(self):
-        self.assertEqual(stack.PRIVATE_OWNER['database_password'], (999, 0o400))
+        self.assertEqual(stack.PRIVATE_OWNER['database_password'], (stack.POSTGRES_UID, 0o400))
+
+    def test_every_database_owner_is_the_alpine_postgres_uid(self):
+        # 5 December 2026: the Alpine PostGIS image runs postgres as uid 70; the Debian uid 999 left the database unable
+        # to read its TLS key on the VM (FATAL: could not load server certificate file ... Permission denied).
+        root = stack.ROOT
+        base = [line for line in (root/'deploy/Dockerfile.postgis').read_text().splitlines() if line.startswith('FROM ')][-1]
+        self.assertRegex(base, r'^FROM docker\.io/library/postgres:[0-9.]+-alpine')
+        self.assertEqual(stack.POSTGRES_UID, 70)
+        self.assertIn(f'place {stack.POSTGRES_UID} /database database-server.pem database-server-key.pem',
+                      (root/'deploy/install-secrets.sh').read_text())
+        self.assertIn(f'chown {stack.POSTGRES_UID}:0 "$ROOT/database_password"',
+                      (root/'scripts/deploy/vault_secrets.sh').read_text())
 
 
 class Drift(unittest.TestCase):

@@ -161,7 +161,7 @@ func (l Lease) Check(parent context.Context) (proof Proof, err error) {
 		HasTiles bool   `json:"has_tiles"`
 	}
 	stage = "native_status"
-	if p.request(ctx, "/status", []byte(`{"verbose":true}`), &status) != nil || status.Version != "3.9.1" || !status.HasTiles {
+	if p.request(ctx, "/status", []byte(`{"verbose":true}`), &status) != nil || status.Version != EngineVersion || !status.HasTiles {
 		return Proof{}, ErrUnavailable
 	}
 	locations := []map[string]any{}

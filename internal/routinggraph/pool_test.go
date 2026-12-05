@@ -45,7 +45,7 @@ func TestPoolProtocolFailuresCancellationAndPinnedContext(t *testing.T) {
 			}
 		}
 		if r.URL.Path == "/status" {
-			_, _ = w.Write([]byte(`{"version":"3.9.1","has_tiles":true}`))
+			_, _ = w.Write([]byte(`{"version":"`+EngineVersion+`","has_tiles":true}`))
 			return
 		}
 		_, _ = w.Write([]byte(`{"trip":{"status":0,"units":"kilometers","summary":{"length":1.735,"time":210},"legs":[{"shape":"_` + "`" + `svW_{y~rC?_g^"}]}}`))

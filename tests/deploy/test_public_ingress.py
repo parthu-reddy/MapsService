@@ -83,11 +83,11 @@ case "$1 $2 $3" in
 esac
 ''')
         fake.chmod(0o755)
-        (self.bin/'chown').write_text('#!/bin/sh\nexit 0\n')
+        (self.bin/'chown').write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$CHOWN_LOG"\n')
         (self.bin/'chown').chmod(0o755)
         self.env = {**os.environ, 'PATH': f"{self.bin}:{OPENSSL}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
                     'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key', 'STATE': str(self.root/'created'),
-                    'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': ''}
+                    'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': '', 'CHOWN_LOG': str(self.root/'chown.log')}
         self.private = self.root/'private'
 
     def tearDown(self):
@@ -110,8 +110,11 @@ esac
         self.assertEqual((self.private/'database_password').stat().st_mode & 0o777, 0o400)
         self.assertEqual((self.private/'secrets.env').stat().st_mode & 0o777, 0o600)
         self.assertEqual(base64.urlsafe_b64decode(self.relay_key() + '='), RELAY_BYTES)
+        (self.root/'chown.log').write_text('')
         self.assertEqual(self.run_fetch().returncode, 0)
         self.assertEqual(self.files(), before)
+        # An unchanged value is not moved, yet the installed file still gets the database image's postgres owner.
+        self.assertIn(f"70:0 {self.private/'database_password'}", (self.root/'chown.log').read_text().splitlines())
 
     def test_every_relay_key_encoding_becomes_unpadded_base64url(self):
         standard = base64.b64encode(RELAY_BYTES).decode()

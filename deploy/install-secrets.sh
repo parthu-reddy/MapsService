@@ -39,8 +39,8 @@ if [ -d /source/terrain ]; then
 fi
 # 1000: the spring user created by the ApiGateway and IdentityService Dockerfiles.
 place 1000 /gateway gateway-client.p12 edge-ca.pem
-# 999: the postgres user of the database image.
-place 999 /database database-server.pem database-server-key.pem
+# 70: the postgres user of the database image (deploy/Dockerfile.postgis, postgres:*-alpine).
+place 70 /database database-server.pem database-server-key.pem
 # Only compose.local-identity.json mounts this.
 if [ -d /identity ]; then
   place 1000 /identity identity-server.p12 identity-trust.p12 identity-signing-key.pem identity-verify-key.pem

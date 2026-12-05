@@ -122,6 +122,7 @@ from prevention that still depends on following the instructions.
 | [CP-090](#cp-090-parse-a-cli-listing-from-the-hosts-real-output-check-a-published-images-first-run-path) | Host deployment | Parse CLI output from a real host line and refuse unknown shapes; drills report named failures; init a fresh volume with the published image. |
 | [CP-093](#cp-093-find-what-a-bounded-fixture-service-assumes-before-planning-real-data-for-it) | Real data on a service built for fixtures | Read the service's limits, the deploy path (managed trees, image build) and the existing build receipts before planning a build. |
 | [CP-094](#cp-094-read-a-remote-helpers-stdin-contract-before-sending-data-through-it) | Data sent as a remote helper's stdin | `remote.run(input=…)` runs stdin as the script: send data with plain ssh, embed lists encoded, and test against the real helper's semantics. |
+| [CP-098](#cp-098-an-image-swap-changes-the-users-versions-and-syntax-every-consumer-assumed) | Host deployment | A base or engine image change moves uids, reported versions and config syntax; find every consumer of each and test them together before deploying. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5320,3 +5321,37 @@ Prevention rules:
   (`--continue indexing`). Indexing went from 635 to 1,930 rows/s at 4 threads (user decision, 4 Dec 2026).
 
 Linked: CP-094, CP-095.
+
+## CP-098: An image swap changes the users, versions and syntax every consumer assumed
+
+Observed 5 December 2026, deploying pins `62a20d7fa` (the supply-chain rebuilds) to the Oracle staging VM. Each stop was
+a consumer still written for the image that was replaced:
+
+- **uid.** PostGIS moved from Debian (postgres uid 999) to Alpine (uid 70). `install-secrets.sh`, `vault_secrets.sh` and
+  `stack.py`'s secrets check still used 999, so the database could not read its TLS key (`Permission denied`) and the
+  spatial database stayed down. `vault_secrets.sh` also set the owner only on its staging copy and skipped the move of an
+  unchanged value, so the installed password file kept the old owner even after the uid was corrected.
+- **Data directory.** The Alpine image cannot reuse a glibc-initialised volume (collation); both database volumes were
+  recreated (user, 5 Dec: "delete old data and recreate new").
+- **Config syntax.** Martin 2.0 substitutes `${VAR}` only in plain YAML scalars; a quoted `'${MAPS_MARTIN_DSN}'` reached
+  the connection pool literally.
+- **Reported version.** Valhalla moved to 3.9.3 in the image constants, but `internal/routinggraph/pool.go` still
+  required `/status` version 3.9.1, so the national release service refused to start. The graph on the VM is still
+  the 29 October 3.9.1 build.
+- **Pins and clones.** Local `main` was one commit behind the newest pins (the older redis digest had been deleted by
+  OCIR cleanup), and the Java Deployment clone lacked the pinned commit.
+- `remote.run` discards stderr, so each `remote_failed` needed a manual rerun to see the cause.
+
+Prevention rules:
+
+- When an image's base or engine changes, list programmatically every place that reads its uid, version string,
+  data-directory format or config syntax (`git grep` for the old value across `deploy/`, `scripts/`, `internal/`),
+  derive each from one constant, and test them together.
+- Owners and modes go on the installed file, not only on a staged copy that may not be moved.
+- Before `stack.py deploy`, `git fetch` and compare `main` with `origin/main`: pins live there.
+
+Fixes and tests: `stack.POSTGRES_UID` (`test_every_database_owner_is_the_alpine_postgres_uid`), the installed-file chown
+(`Vault.test_modes_and_rerun`), Martin plain scalars (`test_martin_reads_the_national_archive_and_has_its_own_vault_role`),
+`routinggraph.EngineVersion` (routinggraph tests). Each was seen red with the old value.
+
+Linked: CP-089, CP-090.

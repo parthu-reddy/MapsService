@@ -45,7 +45,7 @@ def main():
     try:
      with urllib.request.urlopen(urllib.request.Request(config['engine_url']+'/status',data=b'{"verbose":true}',headers={'Content-Type':'application/json'}),timeout=2) as response:
       doc=json.load(response)
-      if doc.get('version')=='3.9.1' and doc.get('has_tiles'):break
+      if doc.get('version')==IMAGE.split(':')[1].split('@')[0] and doc.get('has_tiles'):break
     except OSError:pass
     time.sleep(.2)
    else:raise ValueError('NATIVE_NOT_READY')

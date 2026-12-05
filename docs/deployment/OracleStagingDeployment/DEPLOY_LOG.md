@@ -31,3 +31,9 @@ One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from ever
 | 20261204T070335Z | `8f4f609b2669508c` | FAILED at up | `evidence/deploy/oracle-staging/stack/20261204T070507Z-deploy.json` |
 | 20261204T071345Z | `8f4f609b2669508c` | FAILED at up | `evidence/deploy/oracle-staging/stack/20261204T071443Z-deploy.json` |
 | 20261204T071512Z | `8f4f609b2669508c` | ok | `evidence/deploy/oracle-staging/stack/20261204T071951Z-deploy.json` |
+| 20261205T222435Z | `d6f0568034f27c50` | FAILED at configure | `evidence/deploy/oracle-staging/stack/20261205T222439Z-deploy.json` |
+| 20261205T222505Z | `d6f0568034f27c50` | FAILED at pull | `evidence/deploy/oracle-staging/stack/20261205T222552Z-deploy.json` |
+| 20261205T222702Z | `e959334d1a5e4770` | FAILED at up | `evidence/deploy/oracle-staging/stack/20261205T222935Z-deploy.json` |
+| 20261205T223434Z | `e959334d1a5e4770` | FAILED at pull | `evidence/deploy/oracle-staging/stack/20261205T223517Z-deploy.json` |
+| 20261205T223628Z | `e959334d1a5e4770` | FAILED at up | `evidence/deploy/oracle-staging/stack/20261205T223828Z-deploy.json` |
+| 20261205T224210Z | `e959334d1a5e4770` | FAILED | `evidence/deploy/oracle-staging/stack/20261205T224725Z-deploy.json` |

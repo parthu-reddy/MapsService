@@ -75,10 +75,13 @@ rm -f "$stage/relay-raw"
 printf 'postgres://relay_runtime:%s@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' "$(cat "$stage/relay_password")" > "$stage/relay-dsn"
 chmod 0600 "$stage/relay-dsn"
 chmod 0400 "$stage/database_password"
-chown 999:0 "$stage/database_password"
 for file in store_password database_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn; do
   if [ -f "$ROOT/$file" ] && cmp -s "$stage/$file" "$ROOT/$file"; then :; else mv "$stage/$file" "$ROOT/$file"; fi
 done
+# Owner and mode go on the installed file: an unchanged value is not moved, so a stage-only chown never reaches it
+# (5 December 2026: the uid change 999 -> 70 left the existing file owned by 999 and stack.py secrets --check failed).
+chmod 0400 "$ROOT/database_password"
+chown 70:0 "$ROOT/database_password"  # postgres in deploy/Dockerfile.postgis (Alpine)
 # Martin connects to the database with TLS required (the database serves ssl=on).
 printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_LOCAL_STORE_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_DB_PASSWORD=%s\nMAPS_LOCAL_IDENTITY_HMAC_SECRET=%s\nMAPS_LOCAL_AUCTION_TOKEN_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require\n' \
   "$(cat "$ROOT/store_password")" "$(cat "$ROOT/client_key_secret")" "$(cat "$ROOT/store_password")" \

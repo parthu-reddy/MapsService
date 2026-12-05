@@ -6,7 +6,7 @@ cache:
   size_mb: 0
 web_ui: disable
 postgres:
-  connection_string: '${MAPS_MARTIN_DSN}'
+  connection_string: ${MAPS_MARTIN_DSN}
   pool_size: 2
   auto_publish: false
   functions:

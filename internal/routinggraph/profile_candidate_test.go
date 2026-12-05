@@ -109,7 +109,7 @@ func TestProfileNativeFaultsCannotBecomeRoutes(t *testing.T) {
 	native := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
 		if r.URL.Path == "/status" {
-			_, _ = w.Write([]byte(`{"version":"3.9.1","has_tiles":true}`))
+			_, _ = w.Write([]byte(`{"version":"`+EngineVersion+`","has_tiles":true}`))
 			return
 		}
 		if !bytes.Contains(raw, []byte(`"type":"break"`)) {

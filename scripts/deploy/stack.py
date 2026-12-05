@@ -93,8 +93,11 @@ SENT_PRIVATE = ('java-adapter.json', 'identity-ca.pem', 'edge-client.pem', 'edge
                 'gateway-client.p12', 'edge-ca.pem', 'database-server.pem', 'database-server-key.pem',
                 'identity-server.p12', 'identity-trust.p12', 'identity-signing-key.pem', 'identity-verify-key.pem',
                 'database_password')
-# Postgres reads POSTGRES_PASSWORD_FILE after dropping to uid 999; on Linux a root-only bind-mounted file is unreadable.
-PRIVATE_OWNER = {'database_password': (999, 0o400)}
+# The postgres user of deploy/Dockerfile.postgis (postgres:*-alpine). Postgres reads POSTGRES_PASSWORD_FILE after
+# dropping to it; on Linux a root-only bind-mounted file is unreadable. deploy/install-secrets.sh and
+# scripts/deploy/vault_secrets.sh use the same uid; tests/deploy/test_stack_configure.py reads it from the image source.
+POSTGRES_UID = 70
+PRIVATE_OWNER = {'database_password': (POSTGRES_UID, 0o400)}
 
 
 def origin(config):
@@ -527,7 +530,7 @@ bad=""
 for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do
   [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || bad="$bad bad_secret:$file"
 done
-[ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:999 ] || bad="$bad bad_secret:database_password"
+[ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:{POSTGRES_UID} ] || bad="$bad bad_secret:database_password"
 [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/ca/key.pem)" = 400:0 ] || bad="$bad bad_secret:ca_key"
 # The CA key exists exactly once on the VM's filesystem (any size under 16 KiB: RSA-3072 PEM is about 2.5 KiB).
 digest=$(sha256sum {SERVER_RUNTIME}/private/ca/key.pem | cut -d' ' -f1)

@@ -19,6 +19,11 @@ import (
 
 const Version = "routing-graph-v1"
 const EngineImage = "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
+
+// EngineVersion is what EngineImage reports as /status "version". The readiness check compares against it, so a pin
+// change moves both together (5 Dec 2026: the image moved to 3.9.3 while the check still required 3.9.1, and the
+// national release service refused to start on staging).
+const EngineVersion = "3.9.3"
 const ByteLimit int64 = 32 << 20
 const FileLimit = 64
 const MetadataLimit = 64 << 10
