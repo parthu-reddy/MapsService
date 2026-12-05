@@ -15,7 +15,6 @@ import (
 
 const Version = "local-country-basemap-v1"
 const Limit = 65536
-const PlanetilerImage = "hyd.ocir.io/axboggo7hxqm/maps/planetiler:1e32791b41d6f8153138a8e28d618093348115d2@sha256:67a60cd4f5666ab61f99cf31090c4254de15e99472211777f26f7d65ebc1e70b"
 
 var digest = regexp.MustCompile(`^[a-f0-9]{64}$`)
 var geometryReference = regexp.MustCompile(`^osm:(node|way|relation):[1-9][0-9]{0,18}$`)

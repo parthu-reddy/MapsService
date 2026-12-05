@@ -1,6 +1,7 @@
 # Maps basemap engine (Planetiler 0.11.1) for linux/arm64, built by .github/workflows/publish-images.yml and pinned as
-# deploy/pins/planetiler.env. config/technology/P02-candidates.json and nationaltiles.PlanetilerImage name that pin after its
-# first publish. Planetiler 0.11 also saves feature.db.sources in a reusable feature DB, which the national profile seals.
+# deploy/pins/planetiler.env. The same pins job writes that pin into config/technology/P02-candidates.json and the generated
+# internal/nationaltiles/planetiler_pin.go (scripts/deploy/pins.py --sync-references). Planetiler 0.11 also saves
+# feature.db.sources in a reusable feature DB, which the national profile seals.
 # Upstream 0.11.1 ships parquet-jackson 1.18.1, whose shaded Jackson 2.22.2 has high advisories fixed in 2.22.3
 # (GHSA-7hhh-6rmp-j9qf, GHSA-p6pp-m3f8-5c89, GHSA-cxp5-3px4-pw24, GHSA-wv8q-qhhj-9h54). Apache Parquet 1.18.2's
 # parquet-jackson shades Jackson 2.22.4 under the same relocated package, so exactly that jar (Maven Central, SHA-1

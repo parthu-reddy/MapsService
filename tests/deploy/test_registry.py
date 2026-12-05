@@ -250,11 +250,21 @@ class SyncReferences(unittest.TestCase):
             for name in pins.IMAGES:
                 (folder/'pins'/f'{name}.env').write_text(pin_text(name, digest='sha256:'+hashlib.sha256(name.encode()).hexdigest()))
             stack_path, search_path = folder/'stack.json', folder/'search.json'
+            candidates_path, go_path = folder/'candidates.json', folder/'planetiler_pin.go'
             stack_path.write_text(json.dumps({'scope': 's', 'postgis': 'old', 'gateway': 'old', 'cache': 'old', 'postgis_platform': 'linux/arm64'}))
             search_path.write_text(json.dumps({'engine_image': 'old', 'engine_version': '5.3.2'}))
-            pins.sync_references(folder/'pins', stack_path, search_path)
+            candidates_path.write_text(json.dumps({'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
+                'tag_reference': 'old', 'source': 's', 'platforms': {'linux/arm64': 'old', 'linux/amd64': 'old'}}}}))
+            go_path.write_text('old')
+            sync = lambda: pins.sync_references(folder/'pins', stack_path, search_path, candidates_path, go_path)
+            sync()
             found, _ = pins.load(folder/'pins')
             stack_images, search = json.loads(stack_path.read_text()), json.loads(search_path.read_text())
+            planetiler = pins.reference('planetiler', found['planetiler'])
+            self.assertEqual(json.loads(candidates_path.read_text()), {'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
+                'tag_reference': planetiler.rsplit('@', 1)[0], 'source': 's', 'platforms': {'linux/arm64': planetiler}}}})
+            self.assertEqual(go_path.read_text(), pins.planetiler_go(planetiler))
+            self.assertIn(f'const PlanetilerImage = "{planetiler}"\n', go_path.read_text())
             self.assertEqual({k: stack_images[k] for k in ('postgis', 'gateway', 'cache')},
                              {key: pins.reference(name, found[name]) for key, name in pins.STACK_PINS.items()})
             self.assertEqual(stack_images['gateway'], pins.reference('caddy', found['caddy']))
@@ -262,15 +272,28 @@ class SyncReferences(unittest.TestCase):
             self.assertEqual(search, {'engine_image': pins.reference('nominatim', found['nominatim']), 'engine_version': '5.3.2'})
             # An incomplete pin set changes nothing.
             (folder/'pins'/'cache.env').unlink()
-            before = stack_path.read_text()
+            before = [path.read_text() for path in (stack_path, search_path, candidates_path, go_path)]
             with self.assertRaises(pins.PinError):
-                pins.sync_references(folder/'pins', stack_path, search_path)
-            self.assertEqual(stack_path.read_text(), before)
+                sync()
+            self.assertEqual([path.read_text() for path in (stack_path, search_path, candidates_path, go_path)], before)
+
+    def test_checked_in_references_are_exactly_the_current_pins(self):
+        # Publishing deletes every unpinned Maps image, so a reference that drifts from deploy/pins names a deleted image.
+        paths = [pins.STACK_IMAGES, pins.NATIONAL_SEARCH, pins.CANDIDATES, pins.PLANETILER_GO]
+        with tempfile.TemporaryDirectory() as raw:
+            copies = [Path(raw)/path.name for path in paths]
+            for path, copy in zip(paths, copies):
+                copy.write_text(path.read_text())
+            pins.sync_references(pins.PINS, *copies)
+            for path, copy in zip(paths, copies):
+                self.assertEqual(copy.read_text(), path.read_text(), f'{path.relative_to(ROOT)} is not the current pin; '
+                                 'run python3 scripts/deploy/pins.py --sync-references')
 
     def test_the_pins_job_syncs_and_commits_the_references(self):
         text = (ROOT/'.github/workflows/publish-images.yml').read_text()
         self.assertIn('python3 scripts/deploy/pins.py --check\n            python3 scripts/deploy/pins.py --sync-references\n', text)
-        self.assertIn('git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json\n', text)
+        self.assertIn('git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json '
+                      'config/technology/P02-candidates.json internal/nationaltiles/planetiler_pin.go\n', text)
 
 
 class RegistryLogin(unittest.TestCase):
