@@ -2,6 +2,23 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Gateway refused 25 of the 28 glyph ranges — 6 December 2026
+
+MapsService 1df02778 made the map bundle carry every glyph range its three pinned Noto fonts cover (28, up from 3). After
+deploying it, `stack.py verify` failed `map:glyphs`. Staging answered 404 for 256-511, 8192-8447 and 23 other ranges, and the
+404 body was the gateway's Spring error document, not maps-assets.
+
+- Cause, read in source: `MapsRoutes.classify` at ApiGateway c36a4cae admitted only `0-255|2304-2559|3072-3327` on both glyph
+  paths, a copy of the old bundle's list.
+- Fix: [ApiGateway PR #8](https://github.com/parthu-reddy/ApiGateway/pull/8), commit `58baa1d6`. Both glyph paths admit any
+  `<0|digits>-<digits>.pbf` label; maps-assets serves only the ranges in its bundle manifest and 404s the rest, so the set has
+  one owner.
+- Tests: the new `glyphRangesAreAdmittedByShapeAndMapsAssetsOwnsTheSet` failed on 256-511 with the old rule and passes with the
+  fix. Full `mvn test`: 163/163 on JDK 26.0.1 with `../Deployment` at ec80be21 and FoodDeliveryParent main ebc6eb1. (The local
+  Deployment clone, 469 commits behind, gave 4 unrelated `OrganisationGatewayRoutesTest` failures from pre-Boot-4 keys.)
+- Merged into ApiGateway main as `9de88ef949f6f869b41a7f52677539711baab020` (merge commit) on 6 December 2026 under the user's
+  instruction that Maps-only changes may go to main directly. `deploy/java-integration.json` pins it.
+
 ## Maps identity answers lost to a worker interrupt — 6 December 2026
 
 `publish-images` run 47605655793 failed both attempts in `MapsIdentityTransportTest` with `HTTP/1.1 header parser received
