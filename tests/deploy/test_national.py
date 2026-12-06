@@ -37,11 +37,14 @@ def build_dir(folder, source=H6, tile_at=(0, 0, 0)):
     return digest
 
 
-needs_glyphs = unittest.skipUnless(national_basemap.mapassets_build.GLYPHS.is_dir(),
-                                   'the pinned glyph evidence (evidence/P02, not in git) is only on the operator machine')
+needs_glyphs = unittest.skipUnless(national_basemap.mapassets_build.glyphs.available(),
+                                   'the locked glyph ranges (.tools/mapassets/glyphs, not in git) are only on the operator '
+                                   'machine; scripts/mapassets/glyphs.py generate recreates them')
 
 
-SYNTHETIC_BUNDLE_MANIFEST_SHA256 = 'fd65d9d85501e9181c1219410dc1b5206d27b9e00d4013d05903779db3f0bf0f'  # retained P15-T005 fixture
+# The synthetic bundle with every glyph range the pinned fonts cover (glyph-lock.json, 6 Dec 2026). The P15-T005 fixture
+# (fd65d9d8..., three ranges) predates that and is no longer what the builder makes.
+SYNTHETIC_BUNDLE_MANIFEST_SHA256 = '93ca267237ed5f7fb5d31cf1720c120a4d2bafd51f6c3263fd70f423601ff6b0'
 
 
 class Prepare(unittest.TestCase):

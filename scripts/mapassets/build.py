@@ -5,10 +5,13 @@ import hashlib
 import json
 import struct
 import zlib
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import glyphs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / 'experiments/P02/cartographic/fonts'
-GLYPHS = ROOT / 'evidence/P02/cartographic-preview/20261019T122436.003801Z'
 STACK = ['Noto Sans Regular', 'Noto Sans Devanagari Regular', 'Noto Sans Kannada Regular']
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -83,11 +86,9 @@ def build(out, source_sha256=None):
         if sha(p)!=row['sha256']: raise ValueError('Changed pinned font '+row['file'])
         write('fonts/'+p.name,p.read_bytes(),'font/ttf' if p.suffix=='.ttf' else 'text/plain; charset=utf-8')
     js('fonts/font-lock.json',lock)
-    prior=json.loads((GLYPHS/'report.json').read_text())
-    for start in [0,2304,3072]:
-        name='glyph-'+str(start)+'.bin';p=GLYPHS/name
-        if sha(p)!=prior['artifacts_sha256'][name]:raise ValueError('Changed native glyph generation')
-        write(f'glyphs/{start}-{start+255}.pbf',p.read_bytes(),'application/x-protobuf')
+    # Every range any pinned font covers (scripts/mapassets/glyphs.py, hash-locked in glyph-lock.json).
+    for label,data in glyphs.load().items():
+        write(f'glyphs/{label}.pbf',data,'application/x-protobuf')
     for scale in [1,2]:
         suffix='' if scale==1 else '@2x'
         write('sprites/poi'+suffix+'.png',sprite(scale),'image/png')

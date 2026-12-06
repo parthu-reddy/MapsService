@@ -5,7 +5,10 @@ The target (host, login user, private-key path) lives outside Git in
 The private key is used in place and never copied. Every remote call is
 non-interactive and emits one structured log line (docs/development/TELEMETRY.md):
 operation, stage, run_id, elapsed_ms and a finite error_kind. Commands, output
-and the key path are never logged.
+and the key path are never logged. A failed call keeps the tail of its remote
+stderr in a private file under the gitignored evidence/ tree and logs only that
+file's path (stderr_path), so a `remote_failed` says why without a manual rerun;
+a call whose stderr could carry a secret passes retain_stderr=False.
 """
 import json
 import os
@@ -20,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TARGET = 'oracle-staging'
 REQUIRED = {'schema_version', 'name', 'host', 'user', 'ssh_key_path'}
+STDERR_DIR = ROOT/'evidence/deploy/remote-stderr'
+STDERR_TAIL = 8192
 
 
 class RemoteError(Exception):
@@ -60,9 +65,11 @@ def load_target(name=DEFAULT_TARGET):
     return target
 
 
-def log(operation, stage, run_id, started, error_kind=None):
+def log(operation, stage, run_id, started, error_kind=None, stderr_path=None):
     record = dict(operation=operation, stage=stage, run_id=run_id,
                   elapsed_ms=round((time.monotonic()-started)*1000), error_kind=error_kind)
+    if stderr_path:
+        record['stderr_path'] = stderr_path
     print(json.dumps(record), file=sys.stderr)
 
 
@@ -83,9 +90,20 @@ def wrapper(root=False):
     return ('sudo -n bash -c ' if root else 'bash -c ') + shlex.quote(body)
 
 
-def run(target, script, operation, stage, timeout=300, input=None, root=False):
+def keep_stderr(operation, stage, run_id, data):
+    """Write the last STDERR_TAIL bytes of a failed call's stderr to a private file; return its repository path."""
+    STDERR_DIR.mkdir(parents=True, exist_ok=True)
+    path = STDERR_DIR/f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{operation}-{stage}-{run_id}.stderr"
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, 'wb') as file:
+        file.write(data[-STDERR_TAIL:])
+    return str(path.relative_to(ROOT))
+
+
+def run(target, script, operation, stage, timeout=300, input=None, root=False, retain_stderr=True):
     """Run a shell script remotely with `bash -s` (as root through non-interactive sudo when `root`); returns stdout.
-    Raises RemoteError with a finite kind."""
+    Raises RemoteError with a finite kind. On failure the stderr tail is kept (keep_stderr) unless retain_stderr is
+    False, for a call whose stderr could echo a secret (a password in a psql error, an OTP, an upload credential)."""
     run_id, started = secrets.token_hex(8), time.monotonic()
     try:
         result = subprocess.run([*ssh_argv(target), wrapper(root)], input=(script if input is None else input).encode(),
@@ -93,11 +111,10 @@ def run(target, script, operation, stage, timeout=300, input=None, root=False):
     except subprocess.TimeoutExpired:
         log(operation, stage, run_id, started, 'timeout')
         raise RemoteError('timeout')
-    if result.returncode == 255:
-        log(operation, stage, run_id, started, 'ssh_unavailable')
-        raise RemoteError('ssh_unavailable')
     if result.returncode != 0:
-        log(operation, stage, run_id, started, 'remote_failed')
-        raise RemoteError('remote_failed')
+        kind = 'ssh_unavailable' if result.returncode == 255 else 'remote_failed'
+        kept = keep_stderr(operation, stage, run_id, result.stderr) if retain_stderr and result.stderr else None
+        log(operation, stage, run_id, started, kind, kept)
+        raise RemoteError(kind)
     log(operation, stage, run_id, started)
     return result.stdout.decode()

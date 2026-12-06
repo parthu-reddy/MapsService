@@ -19,7 +19,7 @@ func fixture(t *testing.T) (Config, *Server) {
 		t.Fatal(e)
 	}
 	files := map[string]File{}
-	for _, n := range []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "glyphs/0-255.pbf", "glyphs/2304-2559.pbf", "glyphs/3072-3327.pbf", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "schema.json", "capabilities.json", "ATTRIBUTION.txt"} {
+	for _, n := range RequiredAssets() {
 		b := []byte(`{"asset":"{{ASSETS}}","tiles":"{{TILEJSON}}"}`)
 		if strings.HasPrefix(n, "styles/") {
 			style := map[string]any{"version": 8, "glyphs": "{{ASSETS}}/glyphs/{fontstack}/{range}.pbf", "sprite": "{{ASSETS}}/sprites/poi", "font-faces": map[string]any{
@@ -146,7 +146,7 @@ func TestAssetHTTPConditionalCORSAndDeniedPaths(t *testing.T) {
 	if w.Code != 304 || w.Body.Len() != 0 {
 		t.Fatal("conditional")
 	}
-	for _, p := range []string{"/catalog", prefix + "../manifest.json", prefix + "schema.json?token=private", prefix + "%73chema.json", prefix + "fonts/unknown.ttf", prefix + "glyphs/768-1023.pbf"} {
+	for _, p := range []string{"/catalog", prefix + "../manifest.json", prefix + "schema.json?token=private", prefix + "%73chema.json", prefix + "fonts/unknown.ttf", prefix + "glyphs/4096-4351.pbf"} {
 		w = httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("GET", p, nil))
 		if w.Code != 404 {
@@ -256,5 +256,63 @@ func TestAdmittedBundleIsServedAndFlaggedAsReal(t *testing.T) {
 		if _, err := New(rewrite(t, mutate)); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+// The ranges the server requires are exactly the ones scripts/mapassets/glyphs.py generated and locked from the pinned
+// fonts, and every range the browser can ask for in the 256-511 (accented Latin) and 8192-8447 (punctuation) gaps that
+// staging answered 404 on 6 December 2026 is among them.
+func TestGlyphRangesMatchTheLock(t *testing.T) {
+	raw, err := os.ReadFile("../../scripts/mapassets/glyph-lock.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock struct {
+		Ranges map[string]json.RawMessage `json:"ranges"`
+	}
+	if err := json.Unmarshal(raw, &lock); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for r := range lock.Ranges {
+		want[r] = true
+	}
+	got := map[string]bool{}
+	for _, r := range GlyphRanges {
+		got[r] = true
+	}
+	if len(got) != len(GlyphRanges) || len(got) != len(want) {
+		t.Fatalf("GlyphRanges %d (unique %d), lock %d", len(GlyphRanges), len(got), len(want))
+	}
+	for r := range want {
+		if !got[r] {
+			t.Fatalf("locked range %s missing from GlyphRanges", r)
+		}
+	}
+	for _, r := range []string{"0-255", "256-511", "2304-2559", "3072-3327", "8192-8447"} {
+		if !got[r] {
+			t.Fatalf("range %s missing", r)
+		}
+	}
+}
+
+// A bundle without one locked range is refused, not served with a hole the browser would 404 on.
+func TestBundleMissingAGlyphRangeIsRefused(t *testing.T) {
+	c, _ := fixture(t)
+	raw, err := os.ReadFile(filepath.Join(c.Directory, "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m Manifest
+	if err := json.Unmarshal(raw, &m); err != nil {
+		t.Fatal(err)
+	}
+	delete(m.Files, "glyphs/256-511.pbf")
+	b, _ := json.Marshal(m)
+	if err := os.WriteFile(filepath.Join(c.Directory, "manifest.json"), b, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(c); err == nil {
+		t.Fatal("a bundle missing glyphs/256-511.pbf was accepted")
 	}
 }

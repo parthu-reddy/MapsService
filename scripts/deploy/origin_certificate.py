@@ -63,7 +63,7 @@ chmod 0400 /opt/maps/runtime/private/origin.key.new
 mv -f /opt/maps/runtime/private/origin.crt.new /opt/maps/runtime/private/origin.crt
 mv -f /opt/maps/runtime/private/origin.key.new /opt/maps/runtime/private/origin.key
 '''
-    remote.run(target, script, 'origin_certificate', 'install', root=True)
+    remote.run(target, script, 'origin_certificate', 'install', root=True, retain_stderr=False)
     return hashlib.sha256(certificate).hexdigest(), hashlib.sha256(key).hexdigest()
 
 

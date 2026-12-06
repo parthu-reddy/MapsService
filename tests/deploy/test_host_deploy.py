@@ -192,6 +192,53 @@ class RemoteScripts(unittest.TestCase):
     def test_root_wrapper_uses_non_interactive_sudo(self):
         self.assertTrue(remote.wrapper(root=True).startswith('sudo -n bash -c '))
 
+    def failing_run(self, **kwargs):
+        """remote.run against a local shell standing in for ssh; the script fails with a known stderr line."""
+        from unittest import mock
+        import io
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(remote, 'ROOT', Path(root)), \
+                mock.patch.object(remote, 'STDERR_DIR', Path(root)/'evidence/deploy/remote-stderr'), \
+                mock.patch.object(remote, 'ssh_argv', return_value=['sh', '-c']), \
+                mock.patch('sys.stderr', new_callable=io.StringIO) as logged:
+            with self.assertRaises(remote.RemoteError) as caught:
+                remote.run({}, 'echo out\necho "docker: no such service: relase" >&2\nexit 3\n', 'op', 'stage', **kwargs)
+            kept = sorted((Path(root)/'evidence/deploy/remote-stderr').glob('*.stderr')) \
+                if (Path(root)/'evidence/deploy/remote-stderr').is_dir() else []
+            files = [(f.read_text(), oct(f.stat().st_mode & 0o777)) for f in kept]
+            return caught.exception.kind, json.loads(logged.getvalue().strip().splitlines()[-1]), files
+
+    def test_a_failed_call_keeps_its_stderr_privately_and_logs_only_the_path(self):
+        kind, record, files = self.failing_run()
+        self.assertEqual(kind, 'remote_failed')
+        self.assertEqual(files, [('docker: no such service: relase\n', '0o600')])
+        self.assertTrue(record['stderr_path'].startswith('evidence/deploy/remote-stderr/'))
+        self.assertNotIn('relase', json.dumps(record))  # the log line never carries the text itself
+
+    def test_a_call_that_may_echo_secrets_keeps_nothing(self):
+        kind, record, files = self.failing_run(retain_stderr=False)
+        self.assertEqual((kind, files, 'stderr_path' in record), ('remote_failed', [], False))
+
+    def test_every_secret_bearing_call_opts_out(self):
+        """Calls whose remote stderr could echo a password, OTP or upload credential never keep it."""
+        import ast
+        secret = {('stack_up', 'compose_up'), ('stack_secrets', None), ('stack_otp', 'read'), ('stack_backup', 'dump_upload'),
+                  ('stack_restore_check', 'restore'), ('origin_certificate', 'install')}
+        found = set()
+        for path in (ROOT/'scripts/deploy').glob('*.py'):
+            for node in ast.walk(ast.parse(path.read_text())):
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'run'
+                        and isinstance(node.func.value, ast.Name) and node.func.value.id == 'remote' and len(node.args) >= 4):
+                    continue
+                operation = node.args[2].value if isinstance(node.args[2], ast.Constant) else None
+                stage = node.args[3].value if isinstance(node.args[3], ast.Constant) else None
+                key = next((k for k in secret if k[0] == operation and k[1] in (stage, None)), None)
+                if key:
+                    found.add(key)
+                    opted = [k for k in node.keywords if k.arg == 'retain_stderr']
+                    self.assertTrue(opted and isinstance(opted[0].value, ast.Constant) and opted[0].value.value is False,
+                                    f'{path.name}:{node.lineno} {operation}/{stage} keeps stderr')
+        self.assertEqual(found, secret)  # every listed call still exists, so the list cannot go stale silently
+
 
 class PlanStructure(unittest.TestCase):
     def test_ten_or_more_phases_are_ordered_by_number(self):

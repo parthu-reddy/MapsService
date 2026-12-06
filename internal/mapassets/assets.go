@@ -60,7 +60,24 @@ type Server struct {
 
 var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var base = regexp.MustCompile(`^/(?:[A-Za-z0-9_-]+/)*$`)
-var name = regexp.MustCompile(`^(?:styles/(?:streets|dark)\.json|fonts/(?:NotoSans(?:Devanagari|Kannada)?-Regular\.ttf|OFL\.txt|font-lock\.json)|glyphs/(?:0-255|2304-2559|3072-3327)\.pbf|sprites/poi(?:@2x)?\.(?:png|json)|schema\.json|capabilities\.json|ATTRIBUTION\.txt)$`)
+var name = regexp.MustCompile(`^(?:styles/(?:streets|dark)\.json|fonts/(?:NotoSans(?:Devanagari|Kannada)?-Regular\.ttf|OFL\.txt|font-lock\.json)|glyphs/[0-9]+-[0-9]+\.pbf|sprites/poi(?:@2x)?\.(?:png|json)|schema\.json|capabilities\.json|ATTRIBUTION\.txt)$`)
+
+// GlyphRanges are the 256-codepoint ranges in which any of the three pinned fonts has a glyph. The bundle carries one
+// PBF for each, so the browser never requests a range maps-assets lacks (6 December 2026: 256-511 and 8192-8447 were
+// 404 on staging). scripts/mapassets/glyphs.py generates them; TestGlyphRangesMatchTheLock ties this list to its lock.
+var GlyphRanges = []string{"0-255", "256-511", "512-767", "768-1023", "1024-1279", "1280-1535", "2304-2559", "3072-3327", "6656-6911", "7168-7423", "7424-7679", "7680-7935", "7936-8191", "8192-8447", "8448-8703", "8704-8959", "9472-9727", "11264-11519", "11520-11775", "11776-12031", "42496-42751", "42752-43007", "43008-43263", "43264-43519", "43776-44031", "64256-64511", "65024-65279", "65280-65535"}
+
+// fixedAssets are the bundle's files other than glyph ranges.
+var fixedAssets = []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "schema.json", "capabilities.json", "ATTRIBUTION.txt"}
+
+// RequiredAssets is every file a bundle must carry, and nothing else.
+func RequiredAssets() []string {
+	out := append([]string{}, fixedAssets...)
+	for _, r := range GlyphRanges {
+		out = append(out, "glyphs/"+r+".pbf")
+	}
+	return out
+}
 
 func hash(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func decode(b []byte, v any) error {
@@ -140,7 +157,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		return "", nil, e
 	}
 	var m Manifest
-	if decode(raw, &m) != nil || m.Version != 1 || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != 17 {
+	if decode(raw, &m) != nil || m.Version != 1 || !digest.MatchString(m.SchemaSHA256) || len(m.Files) != len(fixedAssets)+len(GlyphRanges) {
 		return "", nil, errors.New("invalid bounded assets manifest")
 	}
 	national, admitted := mapsource.Admit(m.Synthetic, m.ProductionAdmitted, m.SourceSHA256)
@@ -183,7 +200,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 	if s, ok := files["schema.json"]; !ok || hash(s.data) != m.SchemaSHA256 {
 		return "", nil, errors.New("schema integrity")
 	}
-	for _, n := range []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "glyphs/0-255.pbf", "glyphs/2304-2559.pbf", "glyphs/3072-3327.pbf", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "capabilities.json", "ATTRIBUTION.txt"} {
+	for _, n := range RequiredAssets() {
 		if _, ok := files[n]; !ok {
 			return "", nil, errors.New("missing required asset")
 		}

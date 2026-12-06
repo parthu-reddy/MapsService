@@ -25,6 +25,7 @@ import secrets
 import subprocess
 import sys
 import time
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -541,7 +542,8 @@ count=$( {{ find / -xdev -type f -size -16k -exec sha256sum {{}} + 2>{SERVER_RUN
 [ "$count" = 1 ] || bad="$bad ca_key_not_unique:$count"
 [ -z "$bad" ] && echo secrets_ok || echo "failed:$bad"
 '''
-    result = remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True)
+    result = remote.run(target, script, 'stack_secrets', 'check' if check else 'fetch', timeout=300, root=True,
+                        retain_stderr=False)
     if 'secrets_ok' not in result.splitlines():
         # Only file names and counts are printed; never a value.
         raise CheckFailed(' '.join(line for line in result.splitlines() if line.startswith('failed:')) or 'secrets_unconfirmed')
@@ -556,7 +558,8 @@ def up(config, target, images):
     if failures:
         raise CheckFailed('; '.join(failures))
     try:
-        output = remote.run(target, up_script(pins.reference('tools', found['tools'])), 'stack_up', 'compose_up', timeout=900, root=True)
+        output = remote.run(target, up_script(pins.reference('tools', found['tools'])), 'stack_up', 'compose_up', timeout=900, root=True,
+                            retain_stderr=False)  # psql errors can echo a password; up-compose.log is the safe record
     except remote.RemoteError:
         print(f'diagnostics: {diagnostics(target, "up-failure")}', file=sys.stderr)
         raise
@@ -646,7 +649,7 @@ def otp_for(target, phone):
     if not SYNTHETIC_PHONE.fullmatch(phone or ''):
         raise ValueError('synthetic phone (9000xxxxxx) required')
     return remote.run(target, f'{COMPOSE} exec -T identity-cache redis-cli --raw GET OTP:{phone}:LOGIN', 'stack_otp', 'read',
-                      root=True).strip()
+                      root=True, retain_stderr=False).strip()
 
 
 def exposure(target, config):
@@ -773,8 +776,11 @@ def public_verify(config, target):
     return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public)
 
 
-MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'admission', 'attribution', 'coverage',
-              'profile_health')
+MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'glyphs', 'admission', 'attribution',
+              'coverage', 'profile_health')
+# The font stack the bundle's styles name; MapLibre asks for glyphs/<this, URL-escaped>/<range>.pbf.
+FONT_STACK = 'Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular'
+GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'  # scripts/mapassets/glyphs.py
 VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
 
 
@@ -847,6 +853,16 @@ def map_verify(config, found):
         built = (RUNTIME/'web').rglob('*.js')
         embedded = any(release_url.encode() in path.read_bytes() for path in built)
         results['release'] = status == 200 and served.get('revision') == revision and embedded
+        # Every glyph range the bundle names answers at the URL the browser uses, with the pinned bytes. On 6 December 2026
+        # staging answered 404 for 256-511 and 8192-8447, which the bundle did not then carry.
+        ranges = {name: row['sha256'] for name, row in json.loads(bundle_raw)['files'].items() if name.startswith('glyphs/')}
+        stack = urllib.parse.quote(FONT_STACK, safe=',')
+        locked = {f'glyphs/{label}.pbf' for label in json.loads(GLYPH_LOCK.read_text())['ranges']}
+        results['glyphs'] = bool(ranges) and set(ranges) == locked  # every range a pinned font covers, nothing else
+        for name, digest in sorted(ranges.items()):
+            code, glyph_headers, glyph_body = get(f'/assets/{revision}/glyphs/{stack}/{name[len("glyphs/"):]}')
+            results['glyphs'] = results['glyphs'] and code == 200 and stack_build.sha256(glyph_body) == digest \
+                and (glyph_headers.get('Content-Type') or '').startswith('application/x-protobuf')
         results['admission'] = results['admission'] and served.get('synthetic') is (not real) and served.get('production_admitted') is real
     except (OSError, ValueError, KeyError, IndexError, http.client.HTTPException) as failure:
         remote.log('stack_verify', 'map_data', secrets.token_hex(8), started, type(failure).__name__)
@@ -973,7 +989,7 @@ def backup(target, local=False):
     bucket, namespace = ('-', '-') if local else backup_bucket(target)
     script = operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
                             keep=operate.BACKUP_KEEP, upload='no' if local else 'yes')
-    return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800).strip()
+    return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800, retain_stderr=False).strip()
 
 
 def restore_check(target, name, local=False):
@@ -983,7 +999,7 @@ def restore_check(target, name, local=False):
     script = operate.render(operate.RESTORE_SCRIPT, compose=COMPOSE, project=operate.RESTORE_PROJECT, name=name,
                             source='local' if local else 'bucket', namespace=namespace, bucket=bucket, backups=BACKUPS,
                             version=operate.VERSION_SQL, counts=operate.COUNTS_SQL)
-    text = remote.run(target, script, 'stack_restore_check', 'restore', root=True, timeout=1800)
+    text = remote.run(target, script, 'stack_restore_check', 'restore', root=True, timeout=1800, retain_stderr=False)
     return operate.restore_checks(text), [line for line in text.splitlines() if line.startswith(('backup=', 'differs:', 'failed:', 'tables='))]
 
 

@@ -61,7 +61,6 @@ type Preview struct {
 	client           *http.Client
 	gate             chan struct{}
 	pending          chan struct{}
-	fontFiles        []fontPin
 	public           *url.URL
 	log              *slog.Logger
 }
@@ -160,16 +159,13 @@ func Open(ctx context.Context, c Config, log *slog.Logger) (p *Preview, err erro
 		copy(previous[:], row[:12])
 	}
 	p.assets, e = mapassets.New(mapassets.Config{Directory: c.AssetsDirectory, PublicURL: c.PublicURL, TileJSON: c.PublicURL + "public/" + report.ArchiveSHA + "/basemap.json"})
-	if e != nil || p.pinFonts(ctx) != nil || !p.unchanged() {
+	if e != nil || !p.unchanged() {
 		return p, ErrInvalid
 	}
 	return p, nil
 }
 
 func (p *Preview) Close() {
-	for _, font := range p.fontFiles {
-		font.file.Close()
-	}
 	if p.archive != nil {
 		p.archive.Close()
 	}
@@ -190,13 +186,6 @@ func (p *Preview) unchanged() bool {
 		at, e := pair.file.Stat()
 		path, pe := os.Lstat(pair.path)
 		if e != nil || pe != nil || !path.Mode().IsRegular() || !os.SameFile(at, pair.info) || !os.SameFile(at, path) || at.Size() != pair.info.Size() || !at.ModTime().Equal(pair.info.ModTime()) {
-			return false
-		}
-	}
-	for _, font := range p.fontFiles {
-		current, e := font.file.Stat()
-		path, pe := os.Lstat(font.path)
-		if e != nil || pe != nil || !path.Mode().IsRegular() || !os.SameFile(font.info, current) || !os.SameFile(current, path) || current.Size() != font.info.Size() || !current.ModTime().Equal(font.info.ModTime()) {
 			return false
 		}
 	}
@@ -269,9 +258,6 @@ func (p *Preview) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if assetPath {
-		if p.glyph(w, r, fail) {
-			return
-		}
 		p.assets.ServeHTTP(w, r)
 		return
 	}
