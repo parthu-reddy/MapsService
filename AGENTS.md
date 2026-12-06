@@ -93,6 +93,9 @@ duplicate uploads or user-authored example lists merely because review is pendin
   without measured resources, admitted data and the applicable operator gate.
 
 Current commands: `make contracts-test`, `make contracts-check`, `make doctor`.
+Routine operations have skills in `.agents/skills/` (linked as `.claude/skills`): `ship-to-staging`,
+`deploy-staging`, `check-staging`, `diagnose-staging`, `run-affected-tests`, `archive-and-cleanup`. Delegate those
+to another agent; skills that need a fix leave it uncommitted in the working tree for review.
 See the progress file for the current phase and next safe action.
 
 

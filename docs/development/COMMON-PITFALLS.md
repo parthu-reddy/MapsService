@@ -123,6 +123,7 @@ from prevention that still depends on following the instructions.
 | [CP-093](#cp-093-find-what-a-bounded-fixture-service-assumes-before-planning-real-data-for-it) | Real data on a service built for fixtures | Read the service's limits, the deploy path (managed trees, image build) and the existing build receipts before planning a build. |
 | [CP-094](#cp-094-read-a-remote-helpers-stdin-contract-before-sending-data-through-it) | Data sent as a remote helper's stdin | `remote.run(input=…)` runs stdin as the script: send data with plain ssh, embed lists encoded, and test against the real helper's semantics. |
 | [CP-098](#cp-098-an-image-swap-changes-the-users-versions-and-syntax-every-consumer-assumed) | Host deployment | A base or engine image change moves uids, reported versions and config syntax; find every consumer of each and test them together before deploying. |
+| [CP-099](#cp-099-an-unbounded-wait-on-a-workflow-run-hangs-silently) | Host deployment | Ship with `scripts/deploy/ship.py`; never hand-chain `gh run list`/`watch`: gh matches only a full sha, and an unbounded wait hangs with no output. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5360,3 +5361,22 @@ Fixes and tests: `stack.POSTGRES_UID` (`test_every_database_owner_is_the_alpine_
 `routinggraph.EngineVersion` (routinggraph tests). Each was seen red with the old value.
 
 Linked: CP-089, CP-090.
+
+## CP-099: An unbounded wait on a workflow run hangs silently
+
+Observed on 5–6 December 2026: a hand-written background chain (foundation-checks → publish-images → pins → deploy)
+waited for `gh run list -w foundation.yml -c d291e50cc`. `gh run list --commit` matches only the full 40-hex sha, so the
+lookup returned `[]` forever while the run itself had passed in 7 minutes. The `until` loop had no deadline and wrote
+nothing, so the chain sat for four hours and staging stayed without search, postal and routing.
+
+Prevention rules:
+
+- Ship with `python3 scripts/deploy/ship.py` (`--skip-publish` when the pins are current). It resolves the full sha,
+  bounds every wait (foundation 25 min, publish 30 min, a run must appear within 3 min), picks the publish run created
+  after its own dispatch, deploys, and fails unless postal, routing and search are available under `features`.
+- Any new wait gets a deadline and a named failure, and logs a structured line per stage.
+
+Fixes and tests: `tests/deploy/test_ship.py` (short sha refused, missing/timeout/failed runs, runs before the dispatch
+ignored, the live `features` shape). The short-sha and capability-shape tests were seen red with the old behaviour.
+
+Linked: CP-098.

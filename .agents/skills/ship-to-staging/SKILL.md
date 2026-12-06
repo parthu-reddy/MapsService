@@ -1,0 +1,33 @@
+---
+name: ship-to-staging
+description: Publish main's images and deploy them to the Oracle staging host (maps.labouffe.in) in one bounded command, then confirm search, postal and routing are live.
+---
+
+# Ship to staging
+
+Use when a commit on `origin/main` must reach staging. Run it only when the user asked for a publish or deploy in this
+conversation: it dispatches a workflow and changes the live host.
+
+```bash
+python3 scripts/deploy/ship.py
+```
+
+It resolves the full commit sha, waits for `foundation-checks` (deadline 25 min), dispatches `publish-images`
+(deadline 30 min), fast-forwards local `main` to the pins commit the workflow writes, runs `stack.py deploy`, and fails
+unless `features.postal/routing/search` are `available` in `https://maps.labouffe.in/api/v1/capabilities`. Every stage
+logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
+
+- Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`.
+- Run it in the background; it takes 15–20 minutes. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
+
+## On failure
+
+| `error_kind` | Meaning | Next |
+|---|---|---|
+| `local_ahead_of_origin` | Unpushed local commits | Report; pushing is the user's call |
+| `foundation_failed` / `publish_images_failed` | CI job failed | `gh run view <id> --log-failed`; report the failing job and test |
+| `*_missing` / `*_timeout` | Run never appeared / never finished | `gh run list -w <workflow> -L 5`; report |
+| `deploy_failed` | `stack.py deploy` failed | Use the `diagnose-staging` skill |
+| `capability_unavailable` | Deployed, but a feature is down | Use the `diagnose-staging` skill |
+
+Do not rerun a failed CI job more than once without a cause: a test that fails twice is a defect, not a flake.
