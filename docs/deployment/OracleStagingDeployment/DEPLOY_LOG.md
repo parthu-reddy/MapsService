@@ -38,3 +38,4 @@ One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from ever
 | 20261205T223628Z | `e959334d1a5e4770` | FAILED at up | `evidence/deploy/oracle-staging/stack/20261205T223828Z-deploy.json` |
 | 20261205T224210Z | `e959334d1a5e4770` | FAILED | `evidence/deploy/oracle-staging/stack/20261205T224725Z-deploy.json` |
 | 20261205T232544Z | `ae58e0a082373eef` | ok | `evidence/deploy/oracle-staging/stack/20261205T233040Z-deploy.json` |
+| 20261206T071814Z | `0094088d0f4ca2c4` | ok | `evidence/deploy/oracle-staging/stack/20261206T072315Z-deploy.json` |

@@ -29,5 +29,6 @@ logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 | `*_missing` / `*_timeout` | Run never appeared / never finished | `gh run list -w <workflow> -L 5`; report |
 | `deploy_failed` | `stack.py deploy` failed | Use the `diagnose-staging` skill |
 | `capability_unavailable` | Deployed, but a feature is down | Use the `diagnose-staging` skill |
+| `capabilities_http` / `capabilities_unreachable` | The capabilities request itself failed | `curl -s https://maps.labouffe.in/api/v1/capabilities`; the deploy may still be fine |
 
 Do not rerun a failed CI job more than once without a cause: a test that fails twice is a defect, not a flake.

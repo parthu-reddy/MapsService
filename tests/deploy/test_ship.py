@@ -90,6 +90,17 @@ class Capabilities(unittest.TestCase):
         features = {name: {'available': True} for name in ship.REQUIRED}
         self.assertEqual(ship.capabilities(lambda url: json.dumps({'features': features})), features)
 
+    def test_the_request_names_a_client_and_http_errors_are_named(self):
+        seen = []
+
+        def refuse(request, timeout):
+            seen.append(request.get_header('User-agent'))
+            raise ship.urllib.error.HTTPError(request.full_url, 403, 'Forbidden', {}, None)
+        with mock.patch.object(ship.urllib.request, 'urlopen', refuse):
+            with self.assertRaises(ship.Failed) as caught:
+                ship.capabilities()
+        self.assertEqual(seen, [ship.USER_AGENT])  # never the default Python-urllib agent Cloudflare refuses
+        self.assertEqual((caught.exception.kind, str(caught.exception)), ('capabilities_http', 'capabilities_http: 403'))
 
 if __name__ == '__main__':
     unittest.main()

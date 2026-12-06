@@ -17,6 +17,7 @@ import secrets
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -83,8 +84,22 @@ def wait(workflow, sha, deadline, after=None, sleep=time.sleep, clock=time.monot
         sleep(POLL)
 
 
-def capabilities(fetch=None):
-    fetch = fetch or (lambda url: urllib.request.urlopen(url, timeout=30).read())
+# Cloudflare answers Python's default `Python-urllib/x.y` user agent with 403 (observed 6 December 2026, after a
+# deploy that passed every check); a named client is served.
+USER_AGENT = 'maps-ship/1'
+
+
+def fetch_capabilities(url=CAPABILITIES):
+    request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': 'application/json'})
+    try:
+        return urllib.request.urlopen(request, timeout=30).read()
+    except urllib.error.HTTPError as error:
+        raise Failed('capabilities_http', str(error.code))
+    except (urllib.error.URLError, TimeoutError):
+        raise Failed('capabilities_unreachable')
+
+
+def capabilities(fetch=fetch_capabilities):
     features = json.loads(fetch(CAPABILITIES)).get('features') or {}
     missing = [name for name in REQUIRED if not (features.get(name) or {}).get('available')]
     if missing:
