@@ -2,6 +2,27 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Maps identity answers lost to a worker interrupt — 6 December 2026
+
+`publish-images` run 47605655793 failed both attempts in `MapsIdentityTransportTest` with `HTTP/1.1 header parser received
+no bytes` (line 297 at fc58d52 is the duplicate-`version` → 400 request). The same error had already failed runs 47352514309
+(attempts 1–2, Boot 3, Tomcat 10.1.24) and 47521038783 (attempt 1, Tomcat 11.0.29). The runner image, JDK and Maven cache
+were the same in passing and failing jobs.
+
+- Cause, verified by an A/B stress probe and stacks captured at the interrupt. `MapsIdentityFilter`'s `onAllDataRead()` ran
+  `if (done.get()) submitted.cancel(true)`. When the worker had itself claimed the answer, this interrupted it while it
+  wrote the answer, and Tomcat dropped the connection with nothing sent. The server logged `stage=complete` and no
+  `response_lost`. The deadline timer and `onTimeout`/`onError` had the same flaw. It affects production Maps calls, not
+  only the test. Not identified: which JDK/Tomcat operation consumes the interrupt.
+- Fix: [IdentityService PR #5](https://github.com/parthu-reddy/IdentityService/pull/5), commit
+  `7451e9037d612997f3a27318ef5034b368200fe6` on `codex/maps-production-integration` (main fc58d52 plus one commit). Only a
+  path that wins the answer (`Completion.abandon()`) may interrupt the worker.
+- Tests: the new `aLateContainerEventNeverInterruptsTheWorkerWritingItsAnswer` failed on fc58d52 and passes on 7451e903.
+  Stress probe (not committed): old code lost 1–6 of 2400 answers in each of 7 runs; the fix lost 0 of 7200.
+  `mvn -Pci-tests clean package` gave 269/269 on JDK 21.0.12.1 linux/arm64 and on JDK 26.0.1 macOS.
+- PR #5 was fast-forward merged into IdentityService main on 6 December 2026 (05:40 UTC); main is `7451e903` exactly.
+  `deploy/java-integration.json` pins IdentityService `7451e903…`. Next: `publish-images` on the commit that carries the pin.
+
 ## Pins moved to the Spring Boot 4 mains — 5 December 2026
 
 The supply-chain gate (run 47356931329) failed the gateway and identity images on libraries that Boot 3.3 / Cloud 2023.0
