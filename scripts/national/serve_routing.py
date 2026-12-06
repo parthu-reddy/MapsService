@@ -26,8 +26,8 @@ def main():
   if a.action=='stop':
    if inspect.returncode==0:call('stop',['docker','stop','--time','8',name]);state['status']='stopped';save()
   elif a.action=='start':
-   graph=ROOT/'.tools/national/india-routing/20261029T-stage-isolated-attempt';qa=ROOT/'evidence/P04/national-routing/20261029T003143.088100Z/approved-stage-isolated-attempt/route-qa-first/report.json';corpus=ROOT/'evidence/P04/national-routing/20261029T003143.088100Z/indexed-source-samples/native-id-filter-first/corpus.json';access=ROOT/'.tools/national/india-routing/source-access-v2/index.bin'
-   if sha(graph/'build.json')!='ac0426623c8aefa8334dfd00ddf6fe60b41dce130931eb4c32307ad753e10039':raise ValueError('GRAPH_PIN_CHANGED')
+   graph=ROOT/'.tools/national/india-routing/20261206T-valhalla-3.9.3';qa=ROOT/'evidence/P04/national-routing/20261206-valhalla-3.9.3/route-qa/report.json';corpus=ROOT/'evidence/P04/national-routing/20261029T003143.088100Z/indexed-source-samples/native-id-filter-first/corpus.json';access=ROOT/'.tools/national/india-routing/source-access-v2/index.bin'
+   if sha(graph/'build.json')!='179f1262be30c7032d5f1e6e2b9299188439dce8bb35e0d075c0829ab5cf4503':raise ValueError('GRAPH_PIN_CHANGED')
    access_receipt=json.loads(access.with_suffix('.report.json').read_text())
    if access_receipt.get('status')!='passed' or sha(access)!=access_receipt['sha256']:raise ValueError('SOURCE_INDEX_CHANGED')
    serving=json.loads((graph/'valhalla.json').read_text());serving['service_limits']['status']['allow_verbose']=True;serving['thor']['clear_reserved_memory']=True

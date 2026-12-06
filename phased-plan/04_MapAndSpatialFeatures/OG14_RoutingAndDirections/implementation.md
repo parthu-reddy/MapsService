@@ -1222,3 +1222,31 @@ hashes, inert snapshots, cleanups and remaining original assertions are in
 `evidence/acceptance/save-admission/20261103T135708.239102Z/HANDOFF.md`. Originaldelta0;407/507scoped,68/168delivery,36Mapsremain.
 Original procedures and whole-unit status remain unfinished. No completion-only
 lessons file, new human input request, production rating or Java change is due.
+
+## National graph rebuilt for Valhalla 3.9.3 and served on staging — 6 December 2026
+
+The 4 December engine decision ("do what's needed for production ready application": Valhalla 3.9.3, national routing
+graph rebuilt for it) was carried out after the user's go-ahead in chat on 6 December ("proceed"; then "I approve you to
+do the needful", which also approved deleting the superseded local build first). Staging had been serving the
+29 October 3.9.1 graph with the 3.9.3 engine since the 5 December image swap (CP-098).
+
+- Approval for the changed policy (`c7da663c…`, engine image `valhalla:3.9.3@sha256:d9b50084…`; limits unchanged: 4 GiB,
+  1 CPU, 31 GiB output, 8 GiB reserve, 5400 s) recorded in OG06 `HumanResponsibility/resources/
+  national-routing.local.stage-isolated.valhalla-3.9.3.approval.json`. Worker built from current source
+  (`.tools/national/india-routing/maps-national-routing-20261206`, sha256 `55ceeb61…`; package tests passed).
+- Freed before the build: the 29 October graph tiles (4.7 GB) and the failed first attempt's tiles (986 MB). Their
+  build, exit, memory and failure records stay in place.
+- Build: same admitted source `ac4a79b5…` and recipe `c43abc1f…`; exit 0 in 2173 s; 5,595 files, 5,001,123,944 bytes;
+  manifest `b6c7b698…`; build.json `179f1262…`. Output `.tools/national/india-routing/20261206T-valhalla-3.9.3`.
+- Route QA (`verify_routing.py`, same 16-case corpus `563272b1…`): passed, all 16 cases, 17 s, peak 414,404,608 bytes.
+  Report sha256 `e098bb0d…`.
+- Staging: `national_services.py prepare` then `push` (5,604 files, 5,002,024,999 bytes, every hash verified on the VM);
+  `ship.py --skip-publish` deployed it (76/76 checks, `evidence/deploy/oracle-staging/stack/20261206T093430Z-deploy.json`).
+- `national_services_check.py`: first run failed `place_search` and `release_headers` from one 504 on a single place
+  query (`20261206T093807Z-check.json`), consistent with the restarted search warming up (not proven). The same query
+  then answered 200 in about 0.4 s three times; the rerun passed all 17 checks (`20261206T094117Z-check.json`), the
+  interstate route exactly the recorded 2,172,322 m.
+- Consumers moved to the new build: `config/deploy/national-services.json`, `scripts/national/serve_routing.py`, and
+  the manifest asserted by `tests/e2e/regional/route-oracle.ts`. Evidence: `evidence/P04/national-routing/20261206-valhalla-3.9.3/`.
+
+This does not establish nationwide legality, coverage or route quality beyond the 16 public samples and the interstate route.
