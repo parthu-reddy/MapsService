@@ -20,6 +20,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import ocir_cleanup  # noqa: E402
+import operate  # noqa: E402
 import pins  # noqa: E402
 import registry_login  # noqa: E402
 import stack  # noqa: E402
@@ -84,14 +85,14 @@ class Workflow(unittest.TestCase):
         refs = {step['with']['repository']: step['with']['ref'] for step in self.steps()
                 if step.get('with', {}).get('repository', '').startswith('parthu-reddy/')}
         self.assertEqual(refs['parthu-reddy/ApiGateway'], '${{ needs.gate.outputs.gateway }}')
-        self.assertEqual(refs['parthu-reddy/IdentityService'], '${{ needs.gate.outputs.identity }}')
         self.assertEqual(refs['parthu-reddy/Deployment'], '${{ needs.gate.outputs.deployment }}')
-        # and the gate reads exactly those three commits from deploy/java-integration.json
-        self.assertIn("(('gateway', 'ApiGateway'), ('identity', 'IdentityService'), ('deployment', 'Deployment'))", self.text)
+        self.assertEqual(set(refs), {'parthu-reddy/ApiGateway', 'parthu-reddy/Deployment'})  # IdentityService is built locally only
+        # and the gate reads exactly those two commits from deploy/java-integration.json
+        self.assertIn("(('gateway', 'ApiGateway'), ('deployment', 'Deployment'))", self.text)
 
     def test_java_pin_file_names_every_repository_by_full_commit(self):
         pinned = json.loads((ROOT/'deploy/java-integration.json').read_text())
-        for name in ('ApiGateway', 'IdentityService', 'Deployment'):
+        for name in ('ApiGateway', 'Deployment'):
             self.assertRegex(pinned[name], r'^[0-9a-f]{40}$', name)
 
     def test_only_the_pins_job_can_write(self):
@@ -118,6 +119,12 @@ class Pins(unittest.TestCase):
     def write(self, folder, overrides=None):
         for name in pins.IMAGES:
             (folder/f'{name}.env').write_text((overrides or {}).get(name, pin_text(name)))
+
+    def test_committed_pins_are_exactly_the_images(self):
+        # A pin left behind for an image no longer published (or a missing one) fails `pins.py --check` in publish-images.
+        found, failures = pins.load()
+        self.assertEqual(failures, [])
+        self.assertEqual(set(found), set(pins.IMAGES))
 
     def test_complete_pins_render_digest_references(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -168,7 +175,7 @@ class Pins(unittest.TestCase):
 
     def test_every_compose_image_has_a_pin(self):
         variables = set()
-        for name in ('compose.production.json', 'compose.local-identity.json'):
+        for name in operate.COMPOSE_FILES:  # the Maps server's compose files
             for spec in json.loads((ROOT/'deploy'/name).read_text())['services'].values():
                 if spec.get('image'):
                     variables |= set(re.findall(r'\$\{(MAPS_[A-Z_]+_IMAGE)', spec['image']))
@@ -616,7 +623,7 @@ class OcirCleanup(unittest.TestCase):
         self.assertTrue(ocir_cleanup.trusted_realm('https://hyd.ocir.io/20180419/docker/token', 'hyd.ocir.io'))
 
     def test_reused_tag_leaves_earlier_builds_untagged_and_pin_history_deletes_them(self):
-        # gateway and identity are tagged by their Java commit: each rebuild moves the tag, so the earlier
+        # gateway is tagged by its Java commit: each rebuild moves the tag, so the earlier
         # manifest is untagged and tags/list never shows it. Only pin history can find it.
         repos, digests = self.sample_repos()
         d_retagged = _digest('app:same-tag-earlier-build')

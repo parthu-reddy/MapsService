@@ -124,6 +124,8 @@ from prevention that still depends on following the instructions.
 | [CP-094](#cp-094-read-a-remote-helpers-stdin-contract-before-sending-data-through-it) | Data sent as a remote helper's stdin | `remote.run(input=…)` runs stdin as the script: send data with plain ssh, embed lists encoded, and test against the real helper's semantics. |
 | [CP-098](#cp-098-an-image-swap-changes-the-users-versions-and-syntax-every-consumer-assumed) | Host deployment | A base or engine image change moves uids, reported versions and config syntax; find every consumer of each and test them together before deploying. |
 | [CP-099](#cp-099-an-unbounded-wait-on-a-workflow-run-hangs-silently) | Host deployment | Ship with `scripts/deploy/ship.py`; never hand-chain `gh run list`/`watch`: gh matches only a full sha, and an unbounded wait hangs with no output. |
+| [CP-100](#cp-100-a-file-name-shared-by-two-owners-gets-overwritten-by-the-older-one) | Host deployment | Before a new source owns a runtime file, enumerate every writer of that name (and every check that compares it); remove the old writer in the same change. |
+| [CP-101](#cp-101-shell-text-built-inside-a-python-string-loses-its-escapes) | Testing / host deployment | Keep generated shell in raw strings or files; run the rendered script (bash -n plus a fake-binary run), never only inspect the Python source. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5380,3 +5382,46 @@ Fixes and tests: `tests/deploy/test_ship.py` (short sha refused, missing/timeout
 ignored, the live `features` shape). The short-sha and capability-shape tests were seen red with the old behaviour.
 
 Linked: CP-098.
+
+## CP-100: A file name shared by two owners gets overwritten by the older one
+
+Observed 7 Dec 2026 (Oracle Phase 10, labouffe identity). The edge reads `/run/maps/identity-ca.pem`. Until Phase 10 the VM's
+`internal_ca.sh` wrote that file as a copy of `maps-internal-ca`, and also renewed every certificate whenever the file
+differed from that CA (`cmp ca.pem identity-ca.pem || renew=1`). Sending labouffe's CA under the same name from
+`stack.py configure` alone would have been overwritten on the next secrets run (and would have forced a full reissue every
+deploy), so the edge would have distrusted labouffe again with no error naming why. Found by enumerating every writer and
+comparer of `identity-ca` before the change.
+
+Prevention rules:
+
+- When a runtime file changes owner, list every writer and every check that reads or compares it, programmatically, and
+  remove the old writer in the same change.
+- Pin the new ownership with a test that runs the old writer against the new file
+  (`test_labouffe_identity_ca_is_never_touched`; mutation `vm_ca_overwrites_labouffe_ca` in
+  `tests/deploy/mutations/phase10.json`).
+- A cross-server trust (labouffe trusts `maps-internal-ca`) makes the VM CA's rotation a coordinated change: record it in
+  the owning phase's human-responsibility, not only in a comment.
+
+Linked: CP-098.
+
+
+## CP-101: Shell text built inside a Python string loses its escapes
+
+Observed 7 Dec 2026 (Phase 10). A generator wrote the identity probe with `\r\n` and a line-continuation backslash inside
+an ordinary (non-raw) Python string; the file received real CR/LF and a joined line, which `bash -n` alone may still
+accept. The same day a fake `docker` in a test lost the inner quotes of a `case` pattern through the same escaping, so a
+stand-in leftover went unreported in the test until the fake was run and its output compared.
+
+Prevention rules:
+
+- Keep remote shell in `r"""..."""` constants (as `stack.py` does) and edit them in place, not through a second Python
+  string layer.
+- Test the rendered script by running it against fake binaries (`LabouffeIdentityChecks` in
+  `tests/deploy/test_public_ingress.py`) and assert the exact markers, not only that it parses.
+- A fake's `case` patterns match loosely (`"ps -a --format "*`) rather than re-quoting a format string.
+
+Recurrence, same day: the fake `openssl` printed the HTTP status line at the start of a line, so the probe's
+`grep '^HTTP/1...'` passed every test. Against labouffe, OpenSSL 3 ends the TLS 1.3 session-ticket hex dump without a
+newline and the status line starts mid-line, so `identity_reachable` would have failed on a healthy listener. Found by a
+read-only preflight from the VM before deploying. Shape a fake from captured real output (redacted), not from the
+expected format (CP-088), and run the real tool once before the first deploy that depends on its output.

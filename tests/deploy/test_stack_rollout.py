@@ -1,4 +1,4 @@
-"""Rollout decisions in scripts/deploy/stack.py: the up script, service status, OTP input and exposure.
+"""Rollout decisions in scripts/deploy/stack.py: the up script, service status and exposure.
 No host or Docker daemon is contacted."""
 import subprocess
 import sys
@@ -52,11 +52,10 @@ class UpScript(unittest.TestCase):
         with tempfile.TemporaryDirectory() as runtime, tempfile.TemporaryDirectory() as repo:
             for directory in ('private', 'web/assets'):
                 Path(runtime, directory).mkdir(parents=True)
-            for directory in ('deploy', 'Deployment'):
-                Path(repo, directory).mkdir()
+            Path(repo, 'deploy').mkdir()
             files = {Path(runtime, 'private/java-adapter.json'): '{}', Path(runtime, 'private/origin.crt'): 'cert',
                      Path(runtime, 'compose.env'): 'A=1\n', Path(runtime, 'Caddyfile'): 'caddy', Path(runtime, 'web/index.html'): 'x',
-                     Path(repo, 'deploy/install-secrets.sh'): 'sh', Path(repo, 'Deployment/identity-service.yml'): 'a: 1'}
+                     Path(runtime, 'private/identity-ca.pem'): 'labouffe ca', Path(repo, 'deploy/install-secrets.sh'): 'sh'}
             for path, text in files.items():
                 path.write_text(text)
             probe = (head.replace(stack.SERVER_RUNTIME, runtime).replace(stack.SERVER_REPO, repo)
@@ -79,10 +78,10 @@ class UpScript(unittest.TestCase):
     def test_final_up_starts_only_services_not_already_started(self):
         script = stack.up_script(TOOLS_IMAGE)
         final = script[script.index('rest=$($C config --services'):]
-        services = 'database\nsecrets-init\nidentity-database\nidentity-cache\nedge\ngateway\nidentity\nproxy\n'
+        services = 'database\nsecrets-init\nmartin\nedge\ngateway\nproxy\n'
         rest = subprocess.run(['bash', '-c', final.split('\n', 1)[0].replace('$C config --services', f"printf '{services}'")
                                + '; echo $rest'], capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(rest, ['edge', 'gateway', 'identity', 'proxy'])
+        self.assertEqual(rest, ['edge', 'gateway', 'proxy'])
         for name in stack.STARTED_FIRST:
             if name != 'secrets-init':  # started as database's dependency
                 self.assertIn(f' {name}', script[:script.index('rest=$(')])
@@ -143,21 +142,23 @@ class UpScript(unittest.TestCase):
             with self.subTest(value=value):
                 code = subprocess.run(['bash', '-c', guard + '\nhex64 "$1"', '-', value]).returncode
                 self.assertEqual(code == 0, ok)
-        for name in ('database_password', 'relay_password', 'identity_password'):
+        for name in ('database_password', 'relay_password', 'martin'):
             self.assertIn(f'hex64 "${name if name != "relay_password" else "relay"}"', script)
 
     def test_relay_login_creation_is_idempotent(self):
         script = stack.up_script(TOOLS_IMAGE)
         self.assertIn("IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'relay_runtime')", script)
 
-    def test_identity_password_is_reconciled_before_identity_starts(self):
+    def test_the_server_runs_no_stand_in_identity(self):
+        # Phase 10: sign-in goes to labouffe. The stand-in overlay serves only the local developer stack.
         script = stack.up_script(TOOLS_IMAGE)
-        database = script.index('up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache')
-        password = script.index("ALTER ROLE identity_local PASSWORD '$identity_password'")
-        self.assertLess(database, password)
-        self.assertLess(password, script.rindex('up --detach --pull never --wait --wait-timeout 300'))
-        self.assertIn('identity_password=$(cat /opt/maps/runtime/private/identity_db_password)', script)
-        self.assertIn('unset identity_password', script)
+        self.assertNotIn('compose.local-identity.json', stack.COMPOSE)
+        self.assertNotIn('compose.local-identity.json', stack.BOOT_UNIT)
+        for name in stack.STANDIN_SERVICES:
+            self.assertNotIn(name, stack.expected_services())
+            self.assertNotIn(name, stack.STARTED_FIRST)
+            self.assertNotRegex(script, rf'(?<![\w-]){name}(?![\w-])')
+        self.assertNotRegex(script, r'identity_db_password|identity_local|identity_password')
 
 
 class Status(unittest.TestCase):
@@ -171,7 +172,7 @@ class Status(unittest.TestCase):
             'service:gateway': healthy().replace('gateway running healthy 0 0', 'gateway running unhealthy 0 0'),
             'service:edge': healthy().replace('edge running healthy 0 0', 'edge running healthy 0 3'),
             'service:secrets-init': healthy().replace('secrets-init exited none 0 0', 'secrets-init exited none 1 0'),
-            'service:identity': '\n'.join(l for l in healthy().splitlines() if not l.startswith('identity ')),
+            'service:martin': '\n'.join(l for l in healthy().splitlines() if not l.startswith('martin ')),
             'no_unexpected_services': healthy() + '\nstray running none 0 0',
         }
         for name, text in faults.items():
@@ -181,18 +182,11 @@ class Status(unittest.TestCase):
 
     def test_production_runs_the_map_data_profile(self):
         self.assertLessEqual({'public', 'assets', 'martin', 'release', 'valhalla', 'nominatim'}, stack.expected_services())
-        self.assertEqual(len(stack.expected_services()), 16)
+        self.assertEqual(len(stack.expected_services()), 13)
         self.assertTrue(stack.COMPOSE.endswith('--profile map-data'))
 
 
 class Access(unittest.TestCase):
-    def test_otp_refuses_anything_but_a_synthetic_number(self):
-        for bad in ('', '9876543210', '9000000000; reboot', '9000$(id)00', None):
-            with self.subTest(bad), mock.patch.object(stack.remote, 'run') as run:
-                with self.assertRaises(ValueError):
-                    stack.otp_for({}, bad)
-                run.assert_not_called()
-
     def test_public_bindings_are_detected(self):
         target = {'host': '192.0.2.1'}
         with mock.patch.object(stack.remote, 'run', return_value='127.0.0.1:8443->443/tcp, 0.0.0.0:5432->5432/tcp\n'), \

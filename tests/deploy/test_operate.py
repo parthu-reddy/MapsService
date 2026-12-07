@@ -1,5 +1,6 @@
 """Phase 11: deploy gates, stage reuse, rollback, reconcile, deploy log, prune and restore checks (operate.py)."""
 import hashlib
+import contextlib
 import json
 import os
 import shutil
@@ -190,6 +191,59 @@ class Order(unittest.TestCase):
         self.assertLess(calls.index('pull'), calls.index('up'))
 
 
+class IdentityChecksEverywhere(unittest.TestCase):
+    """Phase 10: deploy, verify and reboot-check each carry the labouffe identity checks, and a failing one fails them."""
+    FAILED = ({'identity_reachable': False, 'identity_refuses_strangers': True, 'no_standin': True},
+              {'identity_probe': {}, 'standin_leftovers': []})
+
+    def common(self):
+        return [mock.patch.object(stack, 'identity_verify', return_value=self.FAILED),
+                mock.patch.object(stack, 'public_verify', return_value=({'tls_edge': True}, {'pending': ['sign_in_shape']})),
+                mock.patch.object(stack, 'map_verify', return_value={'map:tile': True}),
+                mock.patch.object(stack, 'services', return_value={})]
+
+    def test_deploy(self):
+        with contextlib.ExitStack() as stack_:
+            for patch in self.common():
+                stack_.enter_context(patch)
+            stack_.enter_context(mock.patch.object(stack.pins, 'load', return_value=({}, [])))
+            stack_.enter_context(mock.patch.object(stack, 'remote_compose', return_value=''))
+            stack_.enter_context(mock.patch.object(stack.remote, 'run', return_value=''))
+            stack_.enter_context(mock.patch.object(stack, 'configure', return_value={'paths_changed': 0}))
+            stack_.enter_context(mock.patch.object(stack, 'maintain_secrets'))
+            stack_.enter_context(mock.patch.object(stack, 'running_images', return_value={}))
+            stack_.enter_context(mock.patch.object(stack, 'generation_current', return_value=True))
+            stack_.enter_context(mock.patch.object(stack, 'status_checks', return_value={}))
+            stack_.enter_context(mock.patch.object(stack, 'image_checks', return_value={}))
+            stack_.enter_context(mock.patch.object(stack.operate, 'utc_checks', return_value={}))
+            stack_.enter_context(mock.patch.object(stack, 'boot_checks', return_value={}))
+            outcome = stack.deploy(CONFIG, {}, IMAGES)
+        self.assertIs(outcome['checks']['identity_reachable'], False)
+        self.assertFalse(outcome['passed'])
+        self.assertEqual(outcome['pending'], ['sign_in_shape'])
+
+    def test_verify(self):
+        with contextlib.ExitStack() as stack_:
+            for patch in self.common():
+                stack_.enter_context(patch)
+            stack_.enter_context(mock.patch.object(stack, 'map_data'))
+            results, detail = stack.verify(CONFIG, {}, None)
+        self.assertEqual(results, {'tls_edge': True, 'map:tile': True, **self.FAILED[0]})
+        self.assertEqual(detail['pending'], ['sign_in_shape'])
+
+    def test_reboot_check(self):
+        with contextlib.ExitStack() as stack_:
+            for patch in self.common():
+                stack_.enter_context(patch)
+            stack_.enter_context(mock.patch.object(stack.remote, 'run', side_effect=lambda t, script, op, stage, **k:
+                                                   'up' if stage == 'wait' else 'enabled\nactive\n'))
+            stack_.enter_context(mock.patch.object(stack.time, 'sleep'))
+            stack_.enter_context(mock.patch.object(stack.subprocess, 'run', return_value=mock.Mock(returncode=0)))
+            stack_.enter_context(mock.patch.object(stack, 'status_checks', return_value={}))
+            checks = stack.reboot_check({}, {})
+        self.assertIs(checks['identity_reachable'], False)
+
+
 class Rollback(unittest.TestCase):
     def test_previous_pin_comes_from_git_history(self):
         with tempfile.TemporaryDirectory() as repo:
@@ -214,13 +268,31 @@ class Reconcile(unittest.TestCase):
         self.assertEqual(undeclared, ['stray'])
         self.assertEqual({k for k, v in results.items() if not v}, {'declared:gateway', 'no_undeclared', 'drift:edge'})
 
+    STANDIN = 'standin container identity-cache c1\nstandin volume maps-staging_identity_database\n'
+
     def test_reconcile_changes_nothing_without_apply(self):
         with mock.patch.object(stack, 'services', return_value={'stray': {}}), \
                 mock.patch.object(stack, 'running_images', return_value={}), \
+                mock.patch.object(stack.remote, 'run', return_value=self.STANDIN) as run, \
                 mock.patch.object(stack, 'remote_compose') as change:
-            _, detail = stack.reconcile({}, IMAGES)
+            results, detail = stack.reconcile({}, IMAGES)
         change.assert_not_called()
-        self.assertEqual(detail, dict(undeclared=['stray'], removed=[]))
+        self.assertEqual([call.args[2:4] for call in run.call_args_list], [('stack_reconcile', 'standin')])  # read only
+        self.assertFalse(results['no_standin'])
+        self.assertEqual(detail, dict(undeclared=['stray'], standin_leftovers=['container identity-cache c1',
+                                                                             'volume maps-staging_identity_database'], removed=[]))
+
+    def test_apply_removes_stand_in_volumes_and_files_after_its_containers(self):
+        order = []
+        with mock.patch.object(stack, 'services', return_value={'identity-cache': {}}), \
+                mock.patch.object(stack, 'running_images', return_value={}), \
+                mock.patch.object(stack.remote, 'run', side_effect=lambda *a, **k: order.append(a[3]) or self.STANDIN), \
+                mock.patch.object(stack, 'remote_compose', side_effect=lambda *a, **k: order.append(a[3])):
+            _, detail = stack.reconcile({}, IMAGES, apply=True)
+        self.assertEqual(order, ['standin', 'apply', 'remove_standin'])
+        self.assertEqual(detail['removed'], ['identity-cache', 'container identity-cache c1', 'volume maps-staging_identity_database'])
+        script = stack.STANDIN_VOLUMES + stack.STANDIN_PATHS
+        self.assertTrue(all(path.startswith(('/opt/maps/', 'maps-staging_identity_')) for path in script))
 
 
 class DeployLog(unittest.TestCase):

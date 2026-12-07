@@ -24,11 +24,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PINS = ROOT/'deploy/pins'
 CONFIG = ROOT/'config/deploy/oracle-staging.json'
-# pin name -> compose variable. identity and redis leave with the stand-in identity in Phase 10. `tools` has no compose
-# variable: stack.py up copies maps-db out of it. `cache` has none either: only the local stack runs it, nor `planetiler`:
-# only the national basemap build runs it.
-IMAGES = {'app': 'MAPS_APP_IMAGE', 'gateway': 'MAPS_GATEWAY_IMAGE', 'identity': 'MAPS_LOCAL_IDENTITY_IMAGE',
-          'postgis': 'MAPS_POSTGIS_IMAGE', 'caddy': 'MAPS_PROXY_IMAGE', 'redis': 'MAPS_LOCAL_IDENTITY_CACHE_IMAGE',
+# pin name -> compose variable on the Maps server. `tools` has no compose variable: stack.py up copies maps-db out of it.
+# `cache` has none either: only the local stack runs it, nor `planetiler`: only the national basemap build runs it. Since
+# Phase 10 the server signs in through labouffe, so `redis` has none either: only the local developer identity stand-in
+# (scripts/dev/local_identity_stack.py) runs it, beside an IdentityService image that script builds itself.
+IMAGES = {'app': 'MAPS_APP_IMAGE', 'gateway': 'MAPS_GATEWAY_IMAGE',
+          'postgis': 'MAPS_POSTGIS_IMAGE', 'caddy': 'MAPS_PROXY_IMAGE', 'redis': None,
           'public': 'MAPS_PUBLIC_IMAGE', 'assets': 'MAPS_ASSETS_IMAGE', 'martin': 'MAPS_MARTIN_IMAGE',
           'release': 'MAPS_RELEASE_IMAGE', 'valhalla': 'MAPS_VALHALLA_IMAGE', 'nominatim': 'MAPS_NOMINATIM_IMAGE',
           'tools': None, 'cache': None, 'planetiler': None}

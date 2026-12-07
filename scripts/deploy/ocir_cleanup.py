@@ -10,8 +10,8 @@ pinned tag or digest is missing in OCIR.
     python3 scripts/deploy/ocir_cleanup.py --apply  # delete every unpinned manifest
 
 Old images are found two ways: every tag the registry lists, and every digest ever pinned in the git history of
-`deploy/pins/<name>.env`. The second catches images whose tag was reused (gateway and identity are tagged by their
-Java commit, so each rebuild moves the tag and leaves the previous manifest untagged, invisible to `tags/list`).
+`deploy/pins/<name>.env`. The second catches images whose tag was reused (gateway is tagged by its Java commit,
+so each rebuild moves the tag and leaves the previous manifest untagged, invisible to `tags/list`).
 """
 import argparse
 import base64

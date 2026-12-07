@@ -47,7 +47,6 @@
   "layout_root": "/opt/maps",
   "network_check_image": "docker.io/caddy:2-alpine@sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
   "build": {
-    "java_workspace": "/Users/parthureddy/Documents/MapsDependenciesClones.nosync/release-admin-java",
     "java_home": "/opt/homebrew/opt/openjdk@21",
     "go": ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
     "maps_source_paths": [
@@ -63,7 +62,17 @@
   "certificate_renew_days": 30,
   "certificate_ca_days": 3650,
   "certificate_ca_reason": "The VM CA must outlive every leaf: internal_ca.sh rotates it (and reissues all leaves) once it has fewer than certificate_days + certificate_renew_days left.",
-  "identity_loopback_port": 8446,
+  "identity": {
+    "url": "https://140.245.234.137:8446",
+    "authority": "https://labouffe.in/identity/maps",
+    "audience": "maps.labouffe.in",
+    "allowed_peer": "spiffe://maps.local/edge",
+    "ca_file": "deploy/identity/labouffe-maps-identity-ca.pem",
+    "ca_sha256": "04d7ad7db0f3f4666a18c2cf4249fec761b19620432e2e7c81f7323b91fa1ad5",
+    "signing_key_id": "labouffe-maps-20261207",
+    "verify_key_sha256": "86398beb46445d1b3f3a81c592b6d173772b36cf99625e6671112af3462f8b71",
+    "reason": "Phase 10 (decision 1): the edge signs people in through labouffe's identity-maps listener over mutual TLS. Public material from Food Delivery Deployment `maps_identity.py material` (public/maps.json SHA-256 ca475aa3a242e25203518a822f25cc3a465516db772ba2485d2e2d8b48c51405), 7 Dec 2026; the listener came from Deployment PRs #1 and #2. The server certificate names IP:140.245.234.137. The listener trusts only maps-internal-ca client certificates naming allowed_peer, which internal_ca.sh issues as edge-client. Tokens are checked by labouffe, not by Maps, so nothing here reads the verification key: its hash and the signing key id identify the labouffe key generation this configuration was made for."
+  },
   "registry": "hyd.ocir.io/axboggo7hxqm/maps",
   "registry_reason": "Decision 2, revised 1 Dec 2026: the Maps OCI tenancy ramky1107 (region HYD, namespace axboggo7hxqm), never the labouffe tenancy axekmbadoczl; pushed by the github-actions-pusher user, pulled on the VM with a pull-only token",
   "cloudflare_ipv4": [

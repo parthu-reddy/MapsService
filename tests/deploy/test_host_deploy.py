@@ -38,7 +38,7 @@ def healthy_facts(config=CONFIG, cidrs=CIDRS):
         'input': b('-P INPUT ACCEPT\n' + '\n'.join(host_setup.INPUT_RULES)), 'rules_v4': b(host_setup.rules_v4(config, list(cidrs))),
         'default_interface': config['external_interface'], 'ipv6_global': '0', 'private_mode': '700:root:root',
         'layout_dirs': 'runtime,repo,backups,',
-        'journald_max': config['journald_system_max_use'], 'keytool': 'present',
+        'journald_max': config['journald_system_max_use'],
     }
 
 
@@ -49,7 +49,7 @@ class HostChecks(unittest.TestCase):
     def test_converged_host_passes_every_check(self):
         results = host_setup.checks(CONFIG, CIDRS, healthy_facts(), NETWORK_OK)
         self.assertEqual([name for name, ok in results.items() if not ok], [])
-        self.assertEqual(len(results), 19)
+        self.assertEqual(len(results), 18)  # keytool left with the stand-in identity's trust store (Phase 10)
 
     def test_each_defect_fails_its_named_check(self):
         oracle_forward = b('-P FORWARD ACCEPT\n-A FORWARD -j DOCKER-USER\n-A FORWARD -j REJECT --reject-with icmp-host-prohibited\n')
@@ -70,7 +70,6 @@ class HostChecks(unittest.TestCase):
             'layout': {'private_mode': '755:root:root'},
             'layout ': {'layout_dirs': 'runtime,repo,backups,stray-private,'},
             'journald': {'journald_max': ''},
-            'keytool': {'keytool': 'missing'},
         }
         for name, change in defects.items():
             with self.subTest(name):
@@ -221,7 +220,7 @@ class RemoteScripts(unittest.TestCase):
     def test_every_secret_bearing_call_opts_out(self):
         """Calls whose remote stderr could echo a password, OTP or upload credential never keep it."""
         import ast
-        secret = {('stack_up', 'compose_up'), ('stack_secrets', None), ('stack_otp', 'read'), ('stack_backup', 'dump_upload'),
+        secret = {('stack_up', 'compose_up'), ('stack_secrets', None), ('stack_backup', 'dump_upload'),
                   ('stack_restore_check', 'restore'), ('origin_certificate', 'install')}
         found = set()
         for path in (ROOT/'scripts/deploy').glob('*.py'):

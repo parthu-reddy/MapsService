@@ -1,0 +1,392 @@
+[
+  {
+    "name": "reachable_ignores_server_trust",
+    "file": "scripts/deploy/stack.py",
+    "old": "client.get('connected') == 'yes' and client.get('verified') == 'yes' and client.get('answered') == 'yes'",
+    "new": "client.get('connected') == 'yes' and client.get('answered') == 'yes'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_server_the_configured_ca_does_not_sign_fails_reachable"
+  },
+  {
+    "name": "reachable_ignores_answer",
+    "file": "scripts/deploy/stack.py",
+    "old": "client.get('connected') == 'yes' and client.get('verified') == 'yes' and client.get('answered') == 'yes'",
+    "new": "client.get('connected') == 'yes' and client.get('verified') == 'yes'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_listener_that_refuses_the_edge_certificate_fails_reachable"
+  },
+  {
+    "name": "strangers_ignore_connect",
+    "file": "scripts/deploy/stack.py",
+    "old": "stranger.get('connected') == 'yes' and stranger.get('answered') == 'no'",
+    "new": "stranger.get('answered') == 'no'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_wrong_identity_port_fails_reachable_with_a_named_cause"
+  },
+  {
+    "name": "strangers_ignore_answer",
+    "file": "scripts/deploy/stack.py",
+    "old": "stranger.get('connected') == 'yes' and stranger.get('answered') == 'no'",
+    "new": "stranger.get('connected') == 'yes'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_listener_that_answers_strangers_fails_refuses_strangers"
+  },
+  {
+    "name": "probe_port_fixed",
+    "file": "scripts/deploy/stack.py",
+    "old": ".replace('__PORT__', str(settings['port']))",
+    "new": ".replace('__PORT__', '8446')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_wrong_identity_port_fails_reachable_with_a_named_cause"
+  },
+  {
+    "name": "stranger_sends_certificate",
+    "file": "scripts/deploy/stack.py",
+    "old": "probe stranger\n\"\"\"",
+    "new": "probe stranger -cert \"$dir/edge-client.pem\" -key \"$dir/edge-client-key.pem\"\n\"\"\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_healthy_listener_passes_and_refuses_strangers"
+  },
+  {
+    "name": "probe_leaks_session_output",
+    "file": "scripts/deploy/stack.py",
+    "old": "  rc=$?\n  c=no; v=no; a=no",
+    "new": "  rc=$?\n  printf '%s\\n' \"$out\"\n  c=no; v=no; a=no",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_healthy_listener_passes_and_refuses_strangers"
+  },
+  {
+    "name": "standin_ignores_paths",
+    "file": "scripts/deploy/stack.py",
+    "old": "for p in __PATHS__; do [ -e \"$p\" ] && echo \"standin path $p\"; done\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_every_stand_in_leftover_is_named"
+  },
+  {
+    "name": "no_standin_ignores_leftovers",
+    "file": "scripts/deploy/stack.py",
+    "old": "'no_standin': not leftovers and",
+    "new": "'no_standin': True and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_every_stand_in_leftover_is_named"
+  },
+  {
+    "name": "unchecked_standin_passes",
+    "file": "scripts/deploy/stack.py",
+    "old": "standin = 'standin_unchecked'",
+    "new": "standin = ''",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_unreachable_vm_is_a_named_failure_not_a_crash"
+  },
+  {
+    "name": "ca_hash_unchecked",
+    "file": "scripts/deploy/stack.py",
+    "old": "if hashlib.sha256(ca).hexdigest() != settings['ca_sha256']:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_ca_hash_is_the_recorded_one_and_a_changed_copy_is_refused"
+  },
+  {
+    "name": "adapter_keeps_standin_url",
+    "file": "scripts/deploy/stack.py",
+    "old": "'identity': {'url': settings['url'],",
+    "new": "'identity': {'url': 'https://identity:8446',",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_edge_adapter_is_rendered_from_the_identity_block"
+  },
+  {
+    "name": "labouffe_ca_not_sent",
+    "file": "scripts/deploy/stack.py",
+    "old": "        f'{SERVER_RUNTIME}/private/identity-ca.pem': (identity(config)['ca'], 0, 0o644),\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_labouffe_ca_is_sent_and_the_stand_in_is_not"
+  },
+  {
+    "name": "server_keeps_standin_overlay",
+    "file": "scripts/deploy/operate.py",
+    "old": "COMPOSE_FILES = ('compose.production.json', 'compose.cloudflare.json')",
+    "new": "COMPOSE_FILES = ('compose.production.json', 'compose.local-identity.json', 'compose.cloudflare.json')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_the_server_runs_no_stand_in_identity"
+  },
+  {
+    "name": "sign_in_shape_ignores_sent",
+    "file": "scripts/deploy/stack.py",
+    "old": "results['sign_in_shape'] = status == 200 and value.get('sent') is True",
+    "new": "results['sign_in_shape'] = status == 200",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_refused_otp_request_fails_only_sign_in_shape"
+  },
+  {
+    "name": "sign_in_shape_never_pending",
+    "file": "scripts/deploy/stack.py",
+    "old": "pending=[] if phone else ['sign_in_shape']",
+    "new": "pending=[]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_without_a_phone_sign_in_shape_is_pending_and_no_otp_is_requested"
+  },
+  {
+    "name": "phone_unvalidated",
+    "file": "scripts/deploy/stack.py",
+    "old": "if phone is not None and not SIGN_IN_PHONE.fullmatch(phone):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_malformed_phone_is_refused_before_any_request"
+  },
+  {
+    "name": "deploy_skips_identity",
+    "file": "scripts/deploy/stack.py",
+    "old": "    identity_results, identity_detail = identity_verify(config, target)\n    checks.update(identity_results)\n",
+    "new": "    identity_results, identity_detail = identity_verify(config, target)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_deploy"
+  },
+  {
+    "name": "verify_skips_identity",
+    "file": "scripts/deploy/stack.py",
+    "old": "    identity_results, identity_detail = identity_verify(config, target)\n    results.update(identity_results)\n    detail.update(identity_detail)\n    return results, detail",
+    "new": "    identity_results, identity_detail = identity_verify(config, target)\n    detail.update(identity_detail)\n    return results, detail",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_verify"
+  },
+  {
+    "name": "reboot_skips_identity",
+    "file": "scripts/deploy/stack.py",
+    "old": "    results.update(identity_verify(config, target)[0])\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_reboot_check"
+  },
+  {
+    "name": "reconcile_hides_standin",
+    "file": "scripts/deploy/stack.py",
+    "old": "    results['no_standin'] = not leftovers\n",
+    "new": "    results['no_standin'] = True\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_reconcile_changes_nothing_without_apply"
+  },
+  {
+    "name": "reconcile_apply_keeps_standin",
+    "file": "scripts/deploy/stack.py",
+    "old": "    if apply and leftovers:",
+    "new": "    if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_apply_removes_stand_in_volumes_and_files_after_its_containers"
+  },
+  {
+    "name": "vault_fetches_standin_secret",
+    "file": "scripts/deploy/vault_secrets.sh",
+    "old": "  maps-client-key-secret:client_key_secret \\\n",
+    "new": "  maps-client-key-secret:client_key_secret \\\n  maps-hmac-secret:hmac_secret \\\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_no_stand_in_identity_secret_is_fetched_or_exported"
+  },
+  {
+    "name": "vm_ca_renews_when_identity_ca_differs",
+    "file": "scripts/deploy/internal_ca.sh",
+    "old": "for name in gateway-ca edge-ca database-ca; do\n  cmp -s",
+    "new": "for name in identity-ca gateway-ca edge-ca database-ca; do\n  cmp -s",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_labouffe_identity_ca_is_never_touched"
+  },
+  {
+    "name": "vm_ca_installs_identity_ca",
+    "file": "scripts/deploy/internal_ca.sh",
+    "old": "for name in gateway-ca edge-ca database-ca; do cp \"$ROOT/ca.pem\" \"$stage/$name.pem\"; done\nfor file in edge-client.pem",
+    "new": "for name in identity-ca gateway-ca edge-ca database-ca; do cp \"$ROOT/ca.pem\" \"$stage/$name.pem\"; done\nfor file in identity-ca.pem edge-client.pem",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_labouffe_identity_ca_is_never_touched"
+  },
+  {
+    "name": "answer_anchored_to_line_start",
+    "file": "scripts/deploy/stack.py",
+    "old": "grep -Eq 'HTTP/1\\.[01] [0-9]{3} ' && a=yes",
+    "new": "grep -Eq '^HTTP/1\\.[01] [0-9]{3} ' && a=yes",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/deploy"
+    ],
+    "expect": "test_a_healthy_listener_passes_and_refuses_strangers"
+  }
+]

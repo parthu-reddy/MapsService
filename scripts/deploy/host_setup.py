@@ -167,11 +167,6 @@ if [ $differ = 1 ]; then
   echo changed=docker_packages
 fi
 for n in {names}; do apt-mark showhold | grep -qx "$n" || {{ apt-mark hold "$n" >/dev/null; echo changed=hold_$n; }}; done
-# 4. Java runtime: internal_ca.sh needs keytool for identity-trust.p12.
-if ! command -v keytool >/dev/null 2>&1; then
-  apt-get update -qq; apt-get install -y -qq default-jre-headless >/dev/null
-  echo changed=java_runtime
-fi
 # 4b. data volume (H7): format only a device that is provably empty, mount it by UUID, move Docker and containerd onto it.
 mnt={dv['mount']}
 dev="$(readlink -f /dev/disk/by-id/wwn-{dv['wwn']})"
@@ -239,7 +234,6 @@ kv(){ printf '%s=%s\n' "$1" "$2"; }
 b(){ printf '%s=%s\n' "$1" "$(printf '%s' "$2" | base64 -w0)"; }
 kv docker_version "$(docker version --format '{{.Server.Version}}' 2>/dev/null || echo none)"
 kv compose_version "$(docker compose version --short 2>/dev/null || echo none)"
-kv keytool "$(command -v keytool >/dev/null 2>&1 && echo present || echo missing)"
 b package_versions "$(dpkg-query -W -f='${Package}=${Version}\n' docker-ce docker-ce-cli containerd.io docker-compose-plugin 2>/dev/null)"
 b held "$(apt-mark showhold)"
 kv daemon_json "$(base64 -w0 /etc/docker/daemon.json 2>/dev/null)"
@@ -309,7 +303,6 @@ def checks(config, allowed_cidrs, facts, network):
     return {
         'docker_version': facts.get('docker_version') == config['docker_server_version'],
         'compose_version': facts.get('compose_version') == config['compose_version'],
-        'keytool': facts.get('keytool') == 'present',
         'packages_pinned': packages == config['packages'],
         'packages_held': set(config['packages']) <= held,
         'daemon_json': daemon == config['daemon'],

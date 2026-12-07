@@ -30,7 +30,6 @@ jobs:
       actions: read
     outputs:
       gateway: ${{ steps.java.outputs.gateway }}
-      identity: ${{ steps.java.outputs.identity }}
       deployment: ${{ steps.java.outputs.deployment }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -49,7 +48,7 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, re
           pins = json.load(open('deploy/java-integration.json'))
-          for key, name in (('gateway', 'ApiGateway'), ('identity', 'IdentityService'), ('deployment', 'Deployment')):
+          for key, name in (('gateway', 'ApiGateway'), ('deployment', 'Deployment')):
               assert re.fullmatch('[0-9a-f]{40}', pins[name]), name
               print(f'{key}={pins[name]}')
           PY
@@ -328,7 +327,8 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/cache:${{ github.sha }}
 
-  # The stand-in identity service's cache (Redis, Alpine) with fixed packages.
+  # The local developer identity stand-in's cache (Redis, Alpine) with fixed packages; scripts/dev/local_identity_stack.py
+  # runs this pin. The stand-in's IdentityService image is built locally there, so nothing here builds it.
   identitycache:
     needs: gate
     runs-on: ubuntu-24.04-arm
@@ -513,70 +513,6 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/gateway:${{ needs.gate.outputs.gateway }}
 
-  identity:
-    needs: gate
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
-    outputs:
-      identity: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: parthu-reddy/IdentityService
-          ref: ${{ needs.gate.outputs.identity }}
-          path: IdentityService
-          token: ${{ secrets.CHECKOUT_TOKEN }}
-          persist-credentials: false
-      # IdentityService's own workflow checks Deployment out at deps/Deployment.
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: parthu-reddy/Deployment
-          ref: ${{ needs.gate.outputs.deployment }}
-          path: deps/Deployment
-          token: ${{ secrets.CHECKOUT_TOKEN }}
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with:
-          java-version: '21'
-          distribution: temurin
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.m2/repository
-          key: maps-${{ runner.os }}-arm64-maven-${{ hashFiles('IdentityService/pom.xml') }}
-          restore-keys: maps-${{ runner.os }}-arm64-maven-
-      - name: Build and test IdentityService (as its own workflow does)
-        env:
-          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
-        run: mvn -B clean package -Pci-tests -s IdentityService/.github/maven-settings.xml -f IdentityService/pom.xml
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
-        with:
-          registry: hyd.ocir.io
-          username: ${{ secrets.OCIR_USERNAME }}
-          password: ${{ secrets.OCIR_TOKEN }}
-      - id: push
-        timeout-minutes: 8
-        continue-on-error: true
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: .
-          file: IdentityService/Dockerfile
-          platforms: linux/arm64
-          push: true
-          tags: ${{ env.REGISTRY }}/identity:${{ needs.gate.outputs.identity }}
-      - if: steps.push.outcome == 'failure'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-      - id: push_retry
-        if: steps.push.outcome == 'failure'
-        timeout-minutes: 8
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: .
-          file: IdentityService/Dockerfile
-          platforms: linux/arm64
-          push: true
-          tags: ${{ env.REGISTRY }}/identity:${{ needs.gate.outputs.identity }}
-
   # Upstream images copied by digest into maps/, so the server pulls from one registry. Both scan without critical or
   # high findings as published; images that lag their distribution's security updates are built above instead.
   mirrors:
@@ -620,7 +556,7 @@ jobs:
           done
 
   pins:
-    needs: [gate, app, postgis, proxy, cache, identitycache, search, planetiler, gateway, identity, mirrors]
+    needs: [gate, app, postgis, proxy, cache, identitycache, search, planetiler, gateway, mirrors]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -633,12 +569,10 @@ jobs:
         env:
           SHA: ${{ github.sha }}
           GATEWAY_COMMIT: ${{ needs.gate.outputs.gateway }}
-          IDENTITY_COMMIT: ${{ needs.gate.outputs.identity }}
           APP: ${{ needs.app.outputs.app }}
           TOOLS: ${{ needs.app.outputs.tools }}
           POSTGIS: ${{ needs.postgis.outputs.postgis }}
           GATEWAY: ${{ needs.gateway.outputs.gateway }}
-          IDENTITY: ${{ needs.identity.outputs.identity }}
           CADDY: ${{ needs.proxy.outputs.caddy }}
           CACHE: ${{ needs.cache.outputs.cache }}
           REDIS: ${{ needs.identitycache.outputs.redis }}
@@ -669,7 +603,6 @@ jobs:
             write tools "$SHA" "$TOOLS" "MapsService@$SHA"
             write postgis "$SHA" "$POSTGIS" "MapsService@$SHA deploy/Dockerfile.postgis"
             write gateway "$GATEWAY_COMMIT" "$GATEWAY" "ApiGateway@$GATEWAY_COMMIT"
-            write identity "$IDENTITY_COMMIT" "$IDENTITY" "IdentityService@$IDENTITY_COMMIT"
             write caddy "$SHA" "$CADDY" "MapsService@$SHA deploy/Dockerfile.proxy"
             write cache "$SHA" "$CACHE" "MapsService@$SHA deploy/Dockerfile.cache"
             write redis "$SHA" "$REDIS" "MapsService@$SHA deploy/Dockerfile.identity-cache"
@@ -685,7 +618,7 @@ jobs:
             git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json config/technology/P02-candidates.json internal/nationaltiles/planetiler_pin.go
             if git diff --cached --quiet; then echo "pins unchanged"; break; fi
             git commit -m "Pin Maps images from publish-images run ${GITHUB_RUN_ID}" \
-              -m "Built from MapsService ${SHA}, ApiGateway ${GATEWAY_COMMIT}, IdentityService ${IDENTITY_COMMIT}."
+              -m "Built from MapsService ${SHA}, ApiGateway ${GATEWAY_COMMIT}."
             if git push origin HEAD:main; then break; fi
             [ "$attempt" = 5 ] && { echo "could not push the pins after 5 attempts"; exit 1; }
             git reset --hard HEAD~1

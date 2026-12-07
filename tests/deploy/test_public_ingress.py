@@ -75,6 +75,7 @@ case "$1 $2 $3" in
   "secrets secret-bundle get")
     [ -z "${FAIL_SECRET:-}" ] || exit 1
     short=${secret#ocid1.vaultsecret.oc1.ap-hyderabad-1.}
+    printf '%s\n' "$short" >> "$STATE.fetched"
     if [ -f "$STATE.$short" ]; then cat "$STATE.$short"
     elif [ "$short" = maps-relay-aes-key ]; then printf '%s' "$RELAY_VALUE" | base64
     elif [ "$short" = maps-security-journal-key ]; then printf 'am91cm5hbA=='
@@ -155,16 +156,29 @@ esac
         self.assertFalse(list(self.private.glob('.vault.*')))
 
     def test_absent_secrets_are_created_on_the_vm_then_fetched(self):
-        absent = 'maps-hmac-secret maps-relay-aes-key'
+        absent = 'maps-client-key-secret maps-relay-aes-key'
         result = self.run_fetch(ABSENT=absent)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.root/'created').read_text().split(), absent.split())
-        self.assertRegex((self.private/'hmac_secret').read_text(), r'^[0-9a-f]{64}$')
-        self.assertNotEqual((self.private/'hmac_secret').read_text(), HEX)
+        self.assertRegex((self.private/'client_key_secret').read_text(), r'^[0-9a-f]{64}$')
+        self.assertNotEqual((self.private/'client_key_secret').read_text(), HEX)
         # A new relay key is stored in Vault already in the contract form.
         stored = base64.b64decode((self.root/'created.maps-relay-aes-key').read_text()).decode()
         self.assertRegex(stored, r'^[A-Za-z0-9_-]{43}$')
         self.assertEqual(self.relay_key(), stored)
+
+    def test_no_stand_in_identity_secret_is_fetched_or_exported(self):
+        # Phase 10: the Maps server signs in through labouffe, so the stand-in's database, HMAC and auction secrets
+        # are neither fetched from Vault nor written to secrets.env.
+        self.assertEqual(self.run_fetch().returncode, 0)
+        fetched = set((self.root/'created.fetched').read_text().split())
+        self.assertEqual(fetched, {'maps-store-password', 'maps-database-password', 'maps-relay-password', 'maps-client-key-secret',
+                                   'maps-martin-password', 'maps-relay-aes-key', 'maps-security-journal-key'})
+        names = {p.name for p in self.private.iterdir()}
+        self.assertFalse(names & {'identity_db_password', 'hmac_secret', 'auction_secret'})
+        exported = {line.split('=', 1)[0] for line in (self.private/'secrets.env').read_text().splitlines()}
+        self.assertEqual(exported, {'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_MARTIN_DSN'})
+        self.assertEqual(exported, stack.SECRET_ENV)
 
     def test_initial_lookup_lists_all_pages(self):
         script = (ROOT/'scripts/deploy/vault_secrets.sh').read_text()
@@ -175,7 +189,7 @@ esac
 
 class InternalCA(unittest.TestCase):
     ENV = {**os.environ, 'PATH': f"{OPENSSL}:{os.environ['PATH']}"}
-    LEAVES = ('edge-client', 'edge-server', 'database-server', 'gateway-client', 'identity-server')
+    LEAVES = ('edge-client', 'edge-server', 'database-server', 'gateway-client')
 
     def setUp(self):
         self.assertTrue(OPENSSL, NO_OPENSSL3)
@@ -219,14 +233,25 @@ class InternalCA(unittest.TestCase):
     def test_ca_near_expiry_is_rotated_and_every_leaf_reissued(self):
         self.run_ca(days=10, renew=1, ca_days=20)
         old_ca, old_key = (self.private/'ca.pem').read_bytes(), (self.private/'ca/key.pem').read_bytes()
-        old_trust = (self.private/'identity-trust.p12').read_bytes()
+        old_store = (self.private/'gateway-client.p12').read_bytes()
         self.assertEqual(self.run_ca().stdout.strip(), 'renewed')  # 20-day CA cannot cover a 365+30 day leaf
         self.assertNotEqual((self.private/'ca.pem').read_bytes(), old_ca)
         self.assertNotEqual((self.private/'ca/key.pem').read_bytes(), old_key)
-        self.assertNotEqual((self.private/'identity-trust.p12').read_bytes(), old_trust)
+        self.assertNotEqual((self.private/'gateway-client.p12').read_bytes(), old_store)
         self.assertTrue(self.verified())
-        for copy in ('identity-ca', 'gateway-ca', 'edge-ca', 'database-ca'):
+        for copy in ('gateway-ca', 'edge-ca', 'database-ca'):
             self.assertEqual((self.private/f'{copy}.pem').read_bytes(), (self.private/'ca.pem').read_bytes())
+
+    def test_labouffe_identity_ca_is_never_touched(self):
+        # identity-ca.pem is labouffe's server CA (stack.py configure); the VM CA must neither replace it nor renew
+        # everything because it differs.
+        (self.private/'identity-ca.pem').write_text('labouffe ca')
+        self.run_ca()
+        before = self.snapshot()
+        self.assertEqual(self.run_ca().stdout, '')
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual((self.private/'identity-ca.pem').read_text(), 'labouffe ca')
+        self.assertFalse([name for name in before if name.startswith('identity-') and name != 'identity-ca.pem'])
 
     def test_ca_certificate_without_its_key_pair_is_replaced(self):
         self.run_ca()
@@ -238,15 +263,15 @@ class InternalCA(unittest.TestCase):
         self.run_ca()
         (self.private/'store_password').write_text('rotated-password')
         self.assertEqual(self.run_ca().stdout.strip(), 'renewed')
-        for store in ('gateway-client', 'identity-server', 'identity-trust'):
+        for store in ('gateway-client',):
             opened = subprocess.run([f'{OPENSSL}/openssl', 'pkcs12', '-in', str(self.private/f'{store}.p12'), '-noout',
                                      '-passin', 'pass:rotated-password'], capture_output=True)
             self.assertEqual(opened.returncode, 0, store)
 
     def test_store_password_is_never_a_command_argument(self):
         script = (ROOT/'scripts/deploy/internal_ca.sh').read_text()
-        self.assertNotRegex(script, r'-storepass "\$STORE_PASSWORD"|pass:\$STORE_PASSWORD')
-        self.assertIn('-storepass:env STORE_PASSWORD', script)
+        self.assertNotRegex(script, r'-storepass|pass:\$STORE_PASSWORD')
+        self.assertIn('-passout env:STORE_PASSWORD', script)
 
 
 class Cloudflare(unittest.TestCase):
@@ -428,20 +453,20 @@ class PublicVerify(unittest.TestCase):
         routes.update(override or {})
         return routes
 
-    def verify(self, routes, signed_in=True):
+    def verify(self, routes, phone=None, sent=True, detail=False):
         certificate = ('issuer=O = "CloudFlare, Inc.", OU = CloudFlare Origin SSL Certificate Authority\n'
                        f'X509v3 Subject Alternative Name: \n    DNS:{self.HOST}\nlifetime=ok\ninstalled=served\n')
-        client = mock.MagicMock()
-        client.login.return_value = 'subject' if signed_in else ''
-        client.cookies = {'session': 'x'}
-        client.session.return_value = {'available': True, 'authenticated': False, 'csrf': 'c'}
+        self.client = mock.MagicMock()
+        self.client.session.return_value = {'available': True, 'authenticated': False, 'csrf': 'c'}
+        self.client.mutation.return_value = (200, {'sent': sent})
         with mock.patch.object(FakeConnection, 'ROUTES', routes), \
                 mock.patch.object(http.client, 'HTTPSConnection', FakeConnection), \
                 mock.patch.object(http.client, 'HTTPConnection', FakeConnection), \
-                mock.patch('local_identity_client.LocalIdentityClient', return_value=client), \
+                mock.patch('local_identity_client.LocalIdentityClient', return_value=self.client), \
                 mock.patch.object(stack, 'exposure', return_value=(True, [], [])), \
                 mock.patch.object(stack.remote, 'run', return_value=certificate):
-            return stack.public_verify(stack.load_config(), {})[0]
+            outcome = stack.public_verify(stack.load_config(), {}, phone)
+        return outcome if detail else outcome[0]
 
     def test_healthy_public_origin_passes_with_lowercase_headers(self):
         results = self.verify(self.routes())
@@ -470,10 +495,162 @@ class PublicVerify(unittest.TestCase):
         self.assertEqual(set(results), {*stack.PUBLIC_CHECKS, 'origin_strict', 'origin_closed'})
         self.assertFalse(any(results.values()))
 
-    def test_refused_sign_in_fails_only_sign_in_checks(self):
-        results = self.verify(self.routes(), signed_in=False)
-        self.assertFalse(results['sign_in'])
-        self.assertEqual([n for n, ok in results.items() if not ok], ['sign_in'])
+    def test_without_a_phone_sign_in_shape_is_pending_and_no_otp_is_requested(self):
+        results, detail = self.verify(self.routes(), detail=True)
+        self.assertNotIn('sign_in_shape', results)
+        self.assertEqual(detail['pending'], ['sign_in_shape'])
+        self.client.mutation.assert_not_called()
+
+    def test_sign_in_shape_requests_an_otp_with_session_and_csrf(self):
+        results, detail = self.verify(self.routes(), phone='9876543210', detail=True)
+        self.assertTrue(results['sign_in_shape'])
+        self.assertEqual(detail['pending'], [])
+        self.client.mutation.assert_called_once_with('POST', '/api/v1/maps-session/otp', {'phone_number': '9876543210'})
+        self.assertEqual(self.client.csrf, 'c')
+        self.assertNotIn('9876543210', json.dumps(detail))  # the number never reaches a receipt
+
+    def test_refused_otp_request_fails_only_sign_in_shape(self):
+        results = self.verify(self.routes(), phone='9876543210', sent=False)
+        self.assertEqual([n for n, ok in results.items() if not ok], ['sign_in_shape'])
+
+    def test_a_malformed_phone_is_refused_before_any_request(self):
+        for bad in ('', '987654321', '98765432101', '98765abcde', '9876543210; reboot'):
+            with self.subTest(bad), mock.patch.object(http.client, 'HTTPSConnection') as connection:
+                with self.assertRaisesRegex(stack.CheckFailed, 'sign_in_phone_invalid'):
+                    stack.public_verify(stack.load_config(), {}, bad)
+                connection.assert_not_called()
+
+
+class LabouffeIdentityChecks(unittest.TestCase):
+    """identity_reachable, identity_refuses_strangers and no_standin, run as the VM runs them against fake docker,
+    nsenter, timeout and openssl binaries. The fake listener answers only on the configured port, only with the edge's
+    client certificate, and only to a client that trusts the configured CA file."""
+    CONFIG = stack.load_config()
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        root = Path(self.dir.name)
+        self.bin, self.volume = root/'bin', root/'edge_secrets'
+        self.bin.mkdir()
+        self.volume.mkdir()
+        (self.volume/'identity-ca.pem').write_bytes((ROOT/self.CONFIG['identity']['ca_file']).read_bytes())
+        fakes = {
+            'docker': '''#!/bin/sh
+case "$*" in
+  *" ps -q edge") [ -n "${EDGE_ID:-}" ] && echo "$EDGE_ID" ;;
+  "inspect --format {{.State.Pid}} edge1") echo 4242 ;;
+  "volume inspect --format {{.Mountpoint}} maps-staging_edge_secrets") echo "$VOLUME" ;;
+  "ps -a --format "*" {{.ID}}") printf '%s' "$CONTAINERS" ;;
+  "volume inspect "*) case " $VOLUMES " in *" $3 "*) exit 0 ;; esac; exit 1 ;;
+  *) exit 9 ;;
+esac''',
+            'timeout': '#!/bin/sh\nshift\nexec "$@"\n',
+            'nsenter': '#!/bin/sh\n[ "$1 $2 $3" = "-t 4242 -n" ] || exit 9\nshift 3\nexec "$@"\n',
+            'openssl': '''#!/bin/sh
+connect=""; ca=""; cert=""; name=""
+while [ $# -gt 0 ]; do
+  case "$1" in -connect) connect=$2; shift ;; -CAfile) ca=$2; shift ;; -cert) cert=$2; shift ;; -verify_ip) name=$2; shift ;; esac
+  shift
+done
+cat > /dev/null
+[ "$connect" = "$LISTENER" ] || { echo "connect:errno=111"; exit 1; }
+echo "CONNECTED(00000003)"
+echo "-----BEGIN CERTIFICATE-----"; echo "c2VydmVy"; echo "-----END CERTIFICATE-----"
+if cmp -s "$ca" "$TRUSTED" && [ "$name" = "${LISTENER%:*}" ]; then echo "Verify return code: 0 (ok)"
+else echo "verify error:num=19"; [ -n "${VERIFY_LAX:-}" ] && echo "Verify return code: 19 (self-signed certificate in certificate chain)" || exit 1; fi
+[ "$cert" = "$VOLUME/edge-client.pem" ] && [ -z "${UNTRUSTED_PEER:-}" ] || { echo "error:0A00045C:SSL routines::tlsv13 alert certificate required"; exit 1; }
+# As OpenSSL 3 prints it on the VM (7 Dec 2026, labouffe identity-maps): the TLS 1.3 session ticket's hex dump ends
+# without a newline, so the response's status line starts mid-line.
+printf '    0070 - 1a 2b 3c 4d                                       ...,-n'
+printf 'HTTP/1.1 404 \r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"version":1,"active":false,"code":"NOT_FOUND"}'
+''',
+        }
+        for name, text in fakes.items():
+            (self.bin/name).write_text(text)
+            (self.bin/name).chmod(0o755)
+        settings = stack.identity(self.CONFIG)
+        self.env = {**os.environ, 'PATH': f"{self.bin}:{os.environ['PATH']}", 'VOLUME': str(self.volume), 'EDGE_ID': 'edge1',
+                    'LISTENER': f"{settings['host']}:{settings['port']}", 'TRUSTED': str(ROOT/self.CONFIG['identity']['ca_file']),
+                    'CONTAINERS': 'edge e1\ngateway g1\n', 'VOLUMES': 'maps-staging_edge_secrets'}
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def run_probe(self, config=None, **env):
+        result = subprocess.run(['bash', '-s'], input=stack.identity_probe_script(config or self.CONFIG), capture_output=True,
+                                text=True, env={**self.env, **env}, timeout=30)
+        self.assertNotIn('BEGIN CERTIFICATE', result.stdout + result.stderr)  # only marker lines leave the VM
+        return result.stdout
+
+    def run_standin(self, **env):
+        runtime, repo = Path(self.dir.name, 'runtime'), Path(self.dir.name, 'repo')
+        (runtime/'private').mkdir(parents=True, exist_ok=True)
+        repo.mkdir(exist_ok=True)
+        script = stack.standin_script().replace(stack.SERVER_RUNTIME, str(runtime)).replace(stack.SERVER_REPO, str(repo))
+        return subprocess.run(['bash', '-s'], input=script, capture_output=True, text=True, env={**self.env, **env}).stdout, runtime, repo
+
+    def checks(self, probe='', standin=''):
+        return stack.identity_checks(probe, standin)[0]
+
+    def test_a_healthy_listener_passes_and_refuses_strangers(self):
+        probe = self.run_probe()
+        self.assertEqual(self.checks(probe), {'identity_reachable': True, 'identity_refuses_strangers': True, 'no_standin': True})
+
+    def test_a_wrong_identity_port_fails_reachable_with_a_named_cause(self):
+        # The Phase 10 guard proof, in a scratch render: the edge pointed at a port nothing listens on.
+        settings = self.CONFIG['identity']
+        wrong = {**self.CONFIG, 'identity': {**settings, 'url': settings['url'].replace(':8446', ':8447')}}
+        probe = self.run_probe(wrong)
+        results, detail = stack.identity_checks(probe, '')
+        self.assertFalse(results['identity_reachable'])
+        self.assertFalse(results['identity_refuses_strangers'])
+        self.assertEqual(detail['identity_probe']['client']['connected'], 'no')
+
+    def test_a_server_the_configured_ca_does_not_sign_fails_reachable(self):
+        other = Path(self.dir.name, 'other-ca.pem')
+        other.write_text('another ca')
+        self.assertFalse(self.checks(self.run_probe(TRUSTED=str(other)))['identity_reachable'])
+        # Even if the TLS client went on after the failed verification and the listener answered, it is not reachable.
+        probe = self.run_probe(TRUSTED=str(other), VERIFY_LAX='1')
+        self.assertIn('probe client connected=yes verified=no answered=yes', probe)
+        self.assertFalse(self.checks(probe)['identity_reachable'])
+
+    def test_a_listener_that_refuses_the_edge_certificate_fails_reachable(self):
+        # labouffe no longer trusting maps-internal-ca (a rotated CA) or the edge's URI: handshake and trust are fine,
+        # but the listener answers nothing.
+        probe = self.run_probe(UNTRUSTED_PEER='1')
+        results, detail = stack.identity_checks(probe, '')
+        self.assertEqual(detail['identity_probe']['client'], {'connected': 'yes', 'verified': 'yes', 'answered': 'no', 'rc': '1'})
+        self.assertEqual([n for n, ok in results.items() if not ok], ['identity_reachable'])
+
+    def test_a_listener_that_answers_strangers_fails_refuses_strangers(self):
+        probe = self.run_probe().replace('probe stranger connected=yes verified=yes answered=no',
+                                         'probe stranger connected=yes verified=yes answered=yes')
+        self.assertEqual([n for n, ok in self.checks(probe).items() if not ok], ['identity_refuses_strangers'])
+
+    def test_a_stopped_edge_fails_both_identity_checks(self):
+        probe = self.run_probe(EDGE_ID='')
+        self.assertEqual(probe.strip(), 'probe edge_not_running')
+        self.assertEqual([n for n, ok in self.checks(probe).items() if not ok], ['identity_reachable', 'identity_refuses_strangers'])
+
+    def test_every_stand_in_leftover_is_named(self):
+        text, runtime, repo = self.run_standin()
+        self.assertEqual(text, '')
+        self.assertTrue(self.checks('', text)['no_standin'] is True)
+        (runtime/'private/hmac_secret').write_text('x')
+        (repo/'Deployment').mkdir()
+        text, _, _ = self.run_standin(CONTAINERS='identity-cache c1\nedge e1\nidentity i1\n',
+                                      VOLUMES='maps-staging_identity_database')
+        results, detail = stack.identity_checks('', text)
+        self.assertFalse(results['no_standin'])
+        self.assertEqual(detail['standin_leftovers'], ['container identity-cache c1', 'container identity i1',
+                                                      'volume maps-staging_identity_database',
+                                                      f"path {runtime/'private/hmac_secret'}", f"path {repo/'Deployment'}"])
+
+    def test_unreachable_vm_is_a_named_failure_not_a_crash(self):
+        with mock.patch.object(stack.remote, 'run', side_effect=stack.remote.RemoteError('ssh_unavailable')):
+            results, _ = stack.identity_verify(self.CONFIG, {})
+        self.assertEqual(results, {'identity_reachable': False, 'identity_refuses_strangers': False, 'no_standin': False})
 
 
 class PublicIdentityClient(unittest.TestCase):

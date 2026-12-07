@@ -1,3 +1,21 @@
+## Oracle Phase 10: staging signs in through labouffe (code ready, not deployed) — 7 December 2026
+
+The Maps server now targets labouffe's `identity-maps` listener (`https://140.245.234.137:8446`, mTLS) instead of the
+co-located stand-in. Code, tests and docs are in the working tree, uncommitted; nothing is deployed.
+
+- **Config:** `identity` block in `config/deploy/oracle-staging.json`; labouffe's public server CA copied to
+  `deploy/identity/labouffe-maps-identity-ca.pem` (SHA-256 `04d7ad7d…1ad5`, refused if it differs). The edge adapter is
+  rendered from it; `configure` sends the CA.
+- **Stand-in removed from the server path:** compose list, `up`, Vault secrets, internal CA leaves/stores/signing key,
+  Java on the host, `stack.py otp`. The local developer stand-in is unchanged.
+- **New checks** in `verify`, `deploy`, `reboot-check`: `identity_reachable`, `identity_refuses_strangers`, `no_standin`;
+  `sign_in_shape` with `verify --phone` only, otherwise `PENDING`. `reconcile --apply` removes stand-in leftovers.
+- **Tests:** `tests/deploy` passes; each new guard proven red by `tests/deploy/mutations/phase10.json`.
+- **Blocked on the user (H10b):** OCI ingress TCP 8446 on labouffe from `129.225.92.213/32`. A connect from the Maps VM
+  still timed out on 7 Dec. Then: commit on request, `ship.py`, `reconcile --apply`, `verify`.
+
+[Phase 10](docs/deployment/OracleStagingDeployment/Phase10_LabouffeIdentity/plan.md). `production_ready=false`.
+
 ## Compressed request bodies reinstated; P05-T028 and XC-T011 closed — 3 December 2026
 
 The user reversed the 25 November decision ("Accept compressed", [input decision](docs/development/INPUT-DECISIONS.md)).

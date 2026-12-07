@@ -18,7 +18,8 @@ class Contracts(unittest.TestCase):
         script = (ROOT/'deploy/install-secrets.sh').read_text().replace('\\\n', ' ')
         placed = set()
         for line in script.splitlines():
-            match = re.match(r'\s*place \S+ /\S+ (.+)', line)
+            # /identity is mounted only by compose.local-identity.json, which the Maps server no longer runs.
+            match = re.match(r'\s*place \S+ /(?!identity\b)\S+ (.+)', line)
             if match:
                 placed |= set(match.group(1).split())
         optional = {'areas-config.json', 'areas-dsn', 'routing-config.json', 'routing-dsn', 'routing-source-manifest.json',
@@ -45,6 +46,77 @@ class Contracts(unittest.TestCase):
         self.assertEqual(stack.origin(CONFIG), 'https://maps.labouffe.in')
         adapter = json.loads(stack.adapter(None, CONFIG))
         self.assertEqual(adapter['public_origin'], stack.origin(CONFIG))
+
+
+class LabouffeIdentity(unittest.TestCase):
+    """Phase 10: the edge signs in through labouffe's identity-maps listener, rendered from the `identity` block."""
+    PUBLIC = Path('/Users/parthureddy/Documents/Food Delivery.nosync/Deployment/maps-identity/public')
+
+    def test_edge_adapter_is_rendered_from_the_identity_block(self):
+        settings = CONFIG['identity']
+        adapter = json.loads(stack.adapter(None, CONFIG))['identity']
+        self.assertEqual(adapter, {'url': settings['url'], 'authority': settings['authority'], 'audience': settings['audience'],
+                                   'ca_file': '/run/maps/identity-ca.pem', 'certificate_file': '/run/maps/edge-client.pem',
+                                   'key_file': '/run/maps/edge-client-key.pem'})
+        self.assertEqual((adapter['url'], adapter['authority'], adapter['audience']),
+                         ('https://140.245.234.137:8446', 'https://labouffe.in/identity/maps', 'maps.labouffe.in'))
+
+    def test_the_labouffe_ca_is_sent_and_the_stand_in_is_not(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as runtime, mock.patch.object(stack, 'RUNTIME', Path(runtime)), \
+                mock.patch.object(stack, 'release_config', return_value='{}'):
+            files = stack.managed(CONFIG, None, IMAGES)
+        ca = files[f'{stack.SERVER_RUNTIME}/private/identity-ca.pem']
+        self.assertEqual(ca, ((ROOT/CONFIG['identity']['ca_file']).read_bytes(), 0, 0o644))
+        self.assertIn(f'{stack.SERVER_RUNTIME}/private/identity-ca.pem', stack.MANAGED_FILES)
+        self.assertEqual(json.loads(files[f'{stack.SERVER_RUNTIME}/private/java-adapter.json'][0])['identity']['url'],
+                         CONFIG['identity']['url'])
+        self.assertFalse([path for path in files if 'local-identity' in path or '/Deployment/' in path])
+        env = files[f'{stack.SERVER_RUNTIME}/compose.env'][0].decode()
+        self.assertNotIn('MAPS_LOCAL_', env)
+
+    def test_the_ca_hash_is_the_recorded_one_and_a_changed_copy_is_refused(self):
+        import hashlib
+        import tempfile
+        settings = CONFIG['identity']
+        self.assertEqual(hashlib.sha256((ROOT/settings['ca_file']).read_bytes()).hexdigest(), settings['ca_sha256'])
+        with tempfile.NamedTemporaryFile(suffix='.pem') as other:
+            other.write(b'-----BEGIN CERTIFICATE-----\nnot it\n-----END CERTIFICATE-----\n')
+            other.flush()
+            with self.assertRaisesRegex(stack.CheckFailed, 'identity_ca_hash_differs'):
+                stack.identity({'identity': {**settings, 'ca_file': other.name}})
+        for url in ('http://140.245.234.137:8446', 'https://140.245.234.137', 'https://140.245.234.137:8446/x',
+                    'https://u@140.245.234.137:8446'):
+            with self.subTest(url), self.assertRaisesRegex(stack.CheckFailed, 'identity_url_invalid'):
+                stack.identity({'identity': {**settings, 'url': url}})
+
+    def test_the_repository_copy_matches_labouffe_public_material(self):
+        if not self.PUBLIC.is_dir():
+            self.skipTest('the Food Delivery Deployment checkout is not on this machine')
+        public = json.loads((self.PUBLIC/'maps.json').read_text())
+        settings = CONFIG['identity']
+        self.assertEqual((ROOT/settings['ca_file']).read_bytes(), (self.PUBLIC/public['ca_file']).read_bytes())
+        for key in ('url', 'authority', 'audience', 'signing_key_id', 'allowed_peer'):
+            self.assertEqual(settings[key], public[key], key)
+        import hashlib
+        self.assertEqual(hashlib.sha256((self.PUBLIC/public['verify_key_file']).read_bytes()).hexdigest(), settings['verify_key_sha256'])
+
+    def test_the_ca_is_public_and_not_ignored_by_git(self):
+        # .gitignore drops every *.pem; without its exception the CA would be missing from a commit and a fresh checkout
+        # would fail identity() with a missing file.
+        import subprocess
+        path = CONFIG['identity']['ca_file']
+        self.assertEqual(subprocess.run(['git', '-C', str(ROOT), 'check-ignore', '-q', '--no-index', path]).returncode, 1)
+        text = (ROOT/path).read_text()
+        self.assertEqual(re.findall(r'-----BEGIN ([A-Z ]+)-----', text), ['CERTIFICATE'])
+
+    def test_the_edge_client_certificate_names_the_peer_labouffe_trusts(self):
+        script = (ROOT/'scripts/deploy/internal_ca.sh').read_text()
+        self.assertIn(f"leaf edge-client URI:{CONFIG['identity']['allowed_peer']}", script)
+        # identity-ca.pem is labouffe's CA from configure; the VM CA must never overwrite it.
+        commands = '\n'.join(line for line in script.splitlines() if not line.lstrip().startswith('#'))
+        self.assertNotRegex(commands, r'identity-ca|identity-server|identity-trust|identity-signing|keytool')
 
     def test_database_password_is_readable_by_the_postgres_user_only(self):
         self.assertEqual(stack.PRIVATE_OWNER['database_password'], (stack.POSTGRES_UID, 0o400))

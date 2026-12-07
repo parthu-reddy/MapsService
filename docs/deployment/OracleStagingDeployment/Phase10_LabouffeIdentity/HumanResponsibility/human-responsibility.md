@@ -31,8 +31,38 @@ Steps (yours, on labouffe and in its OCI account):
    above.
 2. Deploy it with the usual `publish.sh` / `deploy.sh` flow.
 3. Add OCI ingress TCP 8446 on the labouffe VM with source **only** the Maps server's public address `/32`.
+   Automated (7 December 2026): run Deployment `OracleDeployment/examples/oci_allow_maps_identity_ingress.py` in OCI
+   Cloud Shell (`--dry-run` first; defaults: labouffe VM `140.245.234.137`, Maps server `129.225.92.213/32`). See
+   Deployment `OracleDeployment/oci-vault-and-cloudflare-ingress-setup.md` §4a.
 4. Give the agent: the hostname or address and port the edge should dial, the CA certificate (public) that signed the
    labouffe server certificate, the authority and audience strings, and the verification public key.
 
 **Blocks:** real sign-in on maps.labouffe.in, `identity_reachable`, `identity_refuses_strangers`, `sign_in_shape`,
 `no_standin`, and removing the stand-in. Phases 9 and 11 do not wait for it.
+
+## Status on 7 December 2026 (agent, after the listener went live)
+
+Done: the identity-maps listener runs on labouffe (Deployment PRs #1, #2), the public material is in this repository
+(`deploy/identity/labouffe-maps-identity-ca.pem`, SHA-256 `04d7ad7d…1ad5`, and the `identity` block of
+`config/deploy/oracle-staging.json`), and the Maps code no longer runs the stand-in on the server (see `../plan.md`).
+Nothing is deployed yet.
+
+**Remaining, yours — H10b: open 8446 on labouffe for the Maps server only.**
+In the labouffe OCI tenancy, add an ingress rule to the security list or NSG of the labouffe VM: TCP, destination port
+8446, source `129.225.92.213/32`, stateful. Nothing else. Then tell the agent. On 7 December 2026 a TCP connect from the
+Maps VM to `140.245.234.137:8446` still timed out (`timeout 6 bash -c '</dev/tcp/140.245.234.137/8446'`, rc 124).
+Blocks: the deploy, `identity_reachable`, `identity_refuses_strangers`, `no_standin`, and sign-in on maps.labouffe.in.
+After it opens the agent runs `ship.py`, `reconcile --apply` and `verify` (no further input needed).
+
+**H10c — `sign_in_shape` (optional, needs you):** a ten-digit phone number of yours for one OTP request
+(`stack.py verify --phone N`; a real SMS arrives; the number is never logged or stored). Then sign in yourself on
+`https://maps.labouffe.in` with your labouffe account (the user observation in the checklist).
+
+**Standing coordination (no action now):** labouffe trusts the Maps VM CA (`maps-internal-ca`, valid to 2036) and the
+edge certificate's URI `spiffe://maps.local/edge`. `internal_ca.sh` reissues the edge leaf yearly under the same CA, which
+needs nothing. If that CA is ever rotated (it is missing, its key no longer matches, or it nears expiry), labouffe must
+trust the new CA certificate first (`maps_identity.py --peer-ca`), or every sign-in fails. If labouffe rotates its server
+CA, the new public `identity-ca.pem` replaces `deploy/identity/labouffe-maps-identity-ca.pem` and its `ca_sha256`.
+
+**Optional cleanup in the Maps OCI Vault:** `maps-identity-db-password`, `maps-hmac-secret` and `maps-auction-secret` are
+no longer read by anything; schedule their deletion if you want them gone (the agent does not delete Vault secrets).

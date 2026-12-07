@@ -11,7 +11,9 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE_FILES = ('compose.production.json', 'compose.local-identity.json', 'compose.cloudflare.json')
+# The Maps server's compose files, in order. Sign-in goes to labouffe's identity-maps listener (Phase 10); the stand-in
+# overlay compose.local-identity.json serves only scripts/dev/local_identity_stack.py.
+COMPOSE_FILES = ('compose.production.json', 'compose.cloudflare.json')
 DEPLOY_LOG = ROOT/'docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md'
 PUBLIC_TARGETS = {'80', '443'}
 LOOPBACK = ('127.0.0.1', '::1')

@@ -22,9 +22,24 @@ in production. The stand-in stays only for local development, through `scripts/d
 3. Trust is exchanged: IdentityService trusts the Maps edge's client certificate (SPIFFE URI as in the integration
    handoff), and the edge trusts IdentityService's server certificate.
 
-## Design in this repository
+## Design in this repository (built 7 December 2026)
 
-- `config/deploy/oracle-staging.json` gets an `identity` block (authority, host, port, certificate paths, read from
-  the gitignored target). The edge adapter config is rendered from it.
-- `stack.py verify` gains `identity_reachable` (mTLS handshake from the edge container) and `sign_in_shape` (an OTP
-  request for a number the user names is accepted). A full sign-in through a real phone is a user observation.
+- `config/deploy/oracle-staging.json` has an `identity` block: `url` (`https://140.245.234.137:8446`), `authority`,
+  `audience`, `allowed_peer`, `ca_file` (`deploy/identity/labouffe-maps-identity-ca.pem`, copied from labouffe's public
+  material) with its `ca_sha256`, and the labouffe `signing_key_id` / `verify_key_sha256` for provenance. Nothing in Maps
+  reads the verification key: the edge asks labouffe and compares authority and audience (`internal/identity/java_client.go`).
+- `stack.identity()` refuses a CA copy whose SHA-256 differs and a URL with a path, user or no port. `adapter()` renders
+  the edge's `java-adapter.json` from the block; `configure` sends the CA as `private/identity-ca.pem` (a managed file),
+  and `install-secrets.sh` copies it to the edge. The gateway has no identity setting (compose `gateway` environment).
+- The stand-in is gone from the server path: `operate.COMPOSE_FILES` is production + cloudflare; `up` no longer starts or
+  re-passwords an identity database; `vault_secrets.sh` no longer fetches the identity DB, HMAC or auction secrets;
+  `internal_ca.sh` no longer issues identity-server, its stores, a signing key, or `identity-ca.pem`; `host_setup.py` no
+  longer installs Java (keytool was only for the stand-in's trust store); `stack.py otp` is removed. The overlay and
+  `install-secrets.sh`'s `/identity` block remain for `scripts/dev/local_identity_stack.py` only. The `identity` and
+  `redis` pins keep publishing (the local stack runs the redis pin) but have no server compose variable.
+- `stack.py verify`, `deploy` and `reboot-check` run `identity_reachable`, `identity_refuses_strangers` and `no_standin`
+  (`identity_verify`). The probe runs OpenSSL in the edge container's network namespace (`nsenter -n`) with the edge's own
+  files, and sends one HTTP request, because TLS 1.3 refuses a missing client certificate only after the handshake.
+  `sign_in_shape` runs only with `verify --phone N` (a real SMS); otherwise it is reported `PENDING`.
+- `stack.py reconcile [--apply]` reports `no_standin` and removes the stand-in's containers, then its volumes and private
+  files (`STANDIN_*`), after `deploy` has removed the overlay from the compose list.

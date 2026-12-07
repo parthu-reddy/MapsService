@@ -5,8 +5,9 @@
                                             # send non-secret configuration, the map-data fixtures and the web build
   python3 scripts/deploy/stack.py up        # pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
-  python3 scripts/deploy/stack.py verify    # through https://<public_hostname>: Cloudflare edge, sign-in, origin lock
-  python3 scripts/deploy/stack.py status | down | otp | secrets [--check]
+  python3 scripts/deploy/stack.py verify [--phone N]  # through https://<public_hostname>: Cloudflare edge, origin lock;
+                                            # on the VM: labouffe identity reachable over mTLS, strangers refused, no stand-in
+  python3 scripts/deploy/stack.py status | down | secrets [--check]
   python3 scripts/deploy/stack.py deploy [--expect-noop] [--rollback IMAGE]   # Phase 11: every stage, reusing unchanged ones
   python3 scripts/deploy/stack.py reconcile [--apply] | prune [--apply] | backup | restore-check NAME|latest [--local]
   python3 scripts/deploy/stack.py reboot-check
@@ -41,7 +42,6 @@ import local_identity_stack as lis  # noqa: E402
 
 ROOT = remote.ROOT
 CONFIG = ROOT/'config/deploy/oracle-staging.json'
-JAVA_PINS = ROOT/'deploy/java-integration.json'
 RUNTIME = ROOT/'.tools/deploy/oracle-staging'
 
 
@@ -83,17 +83,13 @@ SERVER_NATIONAL_MANIFEST = national_services.MANIFEST
 # nominatim service only; the small sealed manifest beside it identifies the build and is in the rollout generation.
 SERVER_SEARCH = '/opt/maps/data/search'
 SERVER_SEARCH_MANIFEST = national_services.SEARCH_MANIFEST_VM
-AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
-SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'identity_db_password', 'hmac_secret',
-                'auction_secret', 'client_key_secret')
-SECRET_ENV = {'MAPS_MARTIN_DSN', 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_LOCAL_STORE_PASSWORD',
-              'MAPS_LOCAL_IDENTITY_DB_PASSWORD', 'MAPS_LOCAL_IDENTITY_HMAC_SECRET', 'MAPS_LOCAL_AUCTION_TOKEN_SECRET'}
-# Exactly the files deploy/install-secrets.sh places, plus the compose secret. Nothing else leaves this Mac.
+SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'client_key_secret')
+SECRET_ENV = {'MAPS_MARTIN_DSN', 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET'}
+# Exactly the files deploy/install-secrets.sh places for production (its /identity block serves only the local developer
+# stand-in), plus the compose secret. Of these only java-adapter.json and identity-ca.pem leave this Mac.
 SENT_PRIVATE = ('java-adapter.json', 'identity-ca.pem', 'edge-client.pem', 'edge-client-key.pem', 'relay-dsn', 'relay-aes-key',
                 'edge-server.pem', 'edge-server-key.pem', 'gateway-ca.pem', 'database-ca.pem', 'security-journal-key',
-                'gateway-client.p12', 'edge-ca.pem', 'database-server.pem', 'database-server-key.pem',
-                'identity-server.p12', 'identity-trust.p12', 'identity-signing-key.pem', 'identity-verify-key.pem',
-                'database_password')
+                'gateway-client.p12', 'edge-ca.pem', 'database-server.pem', 'database-server-key.pem', 'database_password')
 # The postgres user of deploy/Dockerfile.postgis (postgres:*-alpine). Postgres reads POSTGRES_PASSWORD_FILE after
 # dropping to it; on Linux a root-only bind-mounted file is unreadable. deploy/install-secrets.sh and
 # scripts/deploy/vault_secrets.sh use the same uid; tests/deploy/test_stack_configure.py reads it from the image source.
@@ -105,9 +101,25 @@ def origin(config):
     return f"https://{config['public_hostname']}"
 
 
+def identity(config):
+    """The labouffe identity-maps listener the edge signs people in through (Phase 10), from the `identity` block. Its
+    server CA is public and kept in the repository; a copy whose bytes differ from the recorded SHA-256 is refused before
+    anything is rendered or sent."""
+    settings = dict(config['identity'])
+    url = urllib.parse.urlsplit(settings['url'])
+    if url.scheme != 'https' or not url.hostname or not url.port or url.path or url.query or url.fragment or url.username:
+        raise CheckFailed('identity_url_invalid')
+    ca = (ROOT/settings['ca_file']).read_bytes()
+    if hashlib.sha256(ca).hexdigest() != settings['ca_sha256']:
+        raise CheckFailed('identity_ca_hash_differs')
+    return dict(settings, ca=ca, host=url.hostname, port=url.port)
+
+
 def adapter(state, config):
+    settings = identity(config)
     return json.dumps({
-        'identity': {'url': 'https://identity:8446', 'authority': AUTHORITY, 'audience': AUDIENCE, 'ca_file': '/run/maps/identity-ca.pem',
+        'identity': {'url': settings['url'], 'authority': settings['authority'], 'audience': settings['audience'],
+                     'ca_file': '/run/maps/identity-ca.pem',
                      'certificate_file': '/run/maps/edge-client.pem', 'key_file': '/run/maps/edge-client-key.pem'},
         'public_origin': origin(config), 'base_path': '/', 'gateway_peer_uri': 'spiffe://maps.local/gateway',
         'relay_dsn_file': '/run/maps/relay-dsn', 'relay_key_file': '/run/maps/relay-aes-key', 'capacity': 1000,
@@ -125,15 +137,12 @@ def environment(state, config, images):
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
-        **refs,
-        MAPS_LOCAL_IDENTITY_PORT=str(config['identity_loopback_port']),
-        MAPS_LOCAL_IDENTITY_SETTINGS=f'{SERVER_REPO}/Deployment/identity-service.yml', MAPS_LOCAL_IDENTITY_AUTHORITY=AUTHORITY,
-        MAPS_LOCAL_IDENTITY_AUDIENCE=AUDIENCE)
+        **refs)
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 
 
 def required_variables():
-    """Every ${NAME...} the two compose files use, by a JSON walk (not grep): NAME -> required (has :?)."""
+    """Every ${NAME...} the production compose files use, by a JSON walk (not grep): NAME -> required (has :?)."""
     import re
     found = {}
 
@@ -147,7 +156,7 @@ def required_variables():
         elif isinstance(value, str):
             for name, rest in re.findall(r'\$\{([A-Z0-9_]+)(:?[?-][^}]*)?\}', value):
                 found[name] = found.get(name, False) or rest.startswith(':?')
-    for name in ('compose.production.json', 'compose.local-identity.json', 'compose.cloudflare.json'):
+    for name in operate.COMPOSE_FILES:
         walk(json.loads((ROOT/'deploy'/name).read_text()))
     for name in re.findall(r'\{\$([A-Z0-9_]+)\}', (ROOT/'deploy/Caddyfile.cloudflare').read_text()):
         found[name] = True
@@ -198,22 +207,19 @@ def release_config(config):
 
 def managed(config, state, images):
     """Server path -> non-secret bytes owned by configure. Vault and CA outputs are never included."""
-    java = Path(config['build']['java_workspace'])
     files = {
         f'{SERVER_REPO}/deploy/install-secrets.sh': ((ROOT/'deploy/install-secrets.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.production.json': ((ROOT/'deploy/compose.production.json').read_bytes(), 0, 0o644),
-        f'{SERVER_REPO}/deploy/compose.local-identity.json': ((ROOT/'deploy/compose.local-identity.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/compose.cloudflare.json': ((ROOT/'deploy/compose.cloudflare.json').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/publicmaps/martin.national.yaml': ((ROOT/'deploy/publicmaps/martin.national.yaml').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/nominatim-serve.sh': ((ROOT/'deploy/nominatim-serve.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
-        f'{SERVER_REPO}/Deployment/identity-service.yml': (subprocess.run(
-            ['git', '-C', str(java/'Deployment'), 'show', json.loads(JAVA_PINS.read_text())['Deployment'] + ':identity-service.yml'],
-            capture_output=True, check=True).stdout, 0, 0o644),
         f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.cloudflare').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
+        # labouffe's identity server CA (public). install-secrets.sh copies it to the edge; internal_ca.sh never writes it.
+        f'{SERVER_RUNTIME}/private/identity-ca.pem': (identity(config)['ca'], 0, 0o644),
     }
     files[f'{SERVER_RUNTIME}/release/config.json'] = (release_config(config).encode(), 0, 0o644)
     # The web build and the prepared map-data fixtures (read by the 65532 public/assets users and Martin, all read-only).
@@ -225,9 +231,10 @@ def managed(config, state, images):
 
 
 # Trees this phase replaces wholesale (stale files removed); single files are written in place.
-MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_REPO}/Deployment', f'{SERVER_RUNTIME}/web', f'{SERVER_RUNTIME}/public-maps',
-                 f'{SERVER_RUNTIME}/map-assets', f'{SERVER_RUNTIME}/release')
-MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json')
+MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_RUNTIME}/web', f'{SERVER_RUNTIME}/public-maps', f'{SERVER_RUNTIME}/map-assets',
+                 f'{SERVER_RUNTIME}/release')
+MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json',
+                 f'{SERVER_RUNTIME}/private/identity-ca.pem')
 
 LISTING = r"""set -u
 for t in "$@"; do
@@ -322,17 +329,15 @@ def configure(config, target, images, fixtures=None):
 PROJECT = 'maps-staging'
 COMPOSE = (f'docker compose --project-name {PROJECT} --env-file {SERVER_RUNTIME}/compose.env '
            f'--env-file {SERVER_RUNTIME}/private/secrets.env '
-           f'-f {SERVER_REPO}/deploy/compose.production.json -f {SERVER_REPO}/deploy/compose.local-identity.json '
-           f'-f {SERVER_REPO}/deploy/compose.cloudflare.json --profile map-data')
+           + ''.join(f'-f {SERVER_REPO}/deploy/{name} ' for name in operate.COMPOSE_FILES) + '--profile map-data')
 TOOLS = f'{SERVER_RUNTIME}/tools'
-SYNTHETIC_PHONE = re.compile(r'9000[0-9]{6}')
 CLOSED_PATHS = ('/healthz', '/readyz', '/metrics', '/actuator', '/actuator/health', '/maps-service/x')
 SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 
 
 GENERATION = r"""sources=""
 for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
-         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __REPO__/Deployment __NATIONAL_MANIFEST__ __SEARCH_MANIFEST__; do
+         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __NATIONAL_MANIFEST__ __SEARCH_MANIFEST__; do
   [ -e "$p" ] && sources="$sources $p"
 done
 # The basemap archive is identified by size and mtime: hashing 3.3 GB on every rollout would cost far more than a
@@ -354,7 +359,7 @@ flock -n 9 || { echo rollout_in_progress >&2; exit 3; }
 C="__COMPOSE__"
 # Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
 # bind mount also pins the source's inode: configure (place) and origin_certificate.py replace files and whole trees by
-# rename, so a running container would keep the old Caddyfile, a deleted /srv or a deleted identity settings file. So
+# rename, so a running container would keep the old Caddyfile or a deleted /srv. So
 # the generation covers the content and the inode of every bind-mount source, and any change recreates every service.
 # On 1 December a reconfigured java-adapter.json left the running edge on the old origin and every sign-in was refused.
 __GENERATION__
@@ -423,19 +428,12 @@ GRANT USAGE ON SCHEMA tiles_public TO martin_runtime;
 GRANT EXECUTE ON FUNCTION tiles_public.public_fixture(integer,integer,integer,json) TO martin_runtime;
 SQL
 unset martin
-$C up --detach --pull never --wait --wait-timeout 240 $R identity-database identity-cache 2>>__RUNTIME__/up-compose.log
 # Martin waits for the database and `public` waits for Martin's health. Recreating Martin inside the final `up` failed
 # twice on 3 Dec ("dependency martin failed to start ... No such container"), and an isolated probe of the same shape did
 # not reproduce it (cause unknown). Martin is started on its own, before anything that waits on it.
 $C up --detach --pull never --wait --wait-timeout 240 --no-deps $R martin 2>>__RUNTIME__/up-compose.log
-identity_password=$(cat __RUNTIME__/private/identity_db_password)
-hex64 "$identity_password" || { echo bad_secret_format:identity_db_password >&2; exit 1; }
-$C exec -T identity-database psql -X -q -v ON_ERROR_STOP=1 -U identity_local -d identity_db >/dev/null <<SQL
-ALTER ROLE identity_local PASSWORD '$identity_password';
-SQL
-unset identity_password
-# Everything not started above. secrets-init ran as database's dependency; recreating it or the identity stores again
-# here, under --no-deps, would restart them concurrently with the services that depend on them.
+# Everything not started above. secrets-init ran as database's dependency; recreating it or Martin again here, under
+# --no-deps, would restart them concurrently with the services that depend on them.
 rest=$($C config --services | grep -vxE '__STARTED__')
 $C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $rest 2>>__RUNTIME__/up-compose.log
 printf '%s\n' "$generation" > __RUNTIME__/applied-generation
@@ -481,7 +479,7 @@ def boot_checks(text):
     lines = text.split()
     return {'boot_unit': lines[:2] == ['enabled', 'active']}
 # Started, in order, before the final `up`; the final `up` starts exactly the rest.
-STARTED_FIRST = ('database', 'secrets-init', 'identity-database', 'identity-cache', 'martin')
+STARTED_FIRST = ('database', 'secrets-init', 'martin')
 
 
 def up_script(tools_image):
@@ -528,7 +526,7 @@ if [ {str(check).lower()} = false ]; then
   [ "$rc" = 0 ] || {{ echo "failed: internal_ca_rc_$rc"; exit 0; }}
 fi
 bad=""
-for file in store_password relay_password identity_db_password hmac_secret auction_secret client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do
+for file in store_password relay_password client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do
   [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || bad="$bad bad_secret:$file"
 done
 [ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:{POSTGRES_UID} ] || bad="$bad bad_secret:database_password"
@@ -574,9 +572,9 @@ IMAGE_FORMAT = '{{index .Config.Labels "com.docker.compose.service"}} {{.Image}}
 
 
 def service_variables():
-    """compose service -> the image variable it runs (the local-identity overlay inherits production's image)."""
+    """compose service -> the image variable it runs."""
     found = {}
-    for name in ('compose.production.json', 'compose.local-identity.json'):
+    for name in operate.COMPOSE_FILES:
         for service, spec in json.loads((ROOT/'deploy'/name).read_text())['services'].items():
             match = re.match(r'\$\{(MAPS_[A-Z_]+_IMAGE)', spec.get('image') or '')
             if match:
@@ -627,7 +625,7 @@ def parse_services(text):
 def expected_services():
     """Every service of the compose files; production runs the map-data profile (Phase 9)."""
     names = set()
-    for name in ('compose.production.json', 'compose.local-identity.json'):
+    for name in operate.COMPOSE_FILES:
         names |= set(json.loads((ROOT/'deploy'/name).read_text())['services'])
     return names
 
@@ -643,13 +641,6 @@ def status_checks(found):
                 and item['restarts'] == 0
     results['no_unexpected_services'] = not set(found) - expected_services()
     return results
-
-
-def otp_for(target, phone):
-    if not SYNTHETIC_PHONE.fullmatch(phone or ''):
-        raise ValueError('synthetic phone (9000xxxxxx) required')
-    return remote.run(target, f'{COMPOSE} exec -T identity-cache redis-cli --raw GET OTP:{phone}:LOGIN', 'stack_otp', 'read',
-                      root=True, retain_stderr=False).strip()
 
 
 def exposure(target, config):
@@ -671,8 +662,11 @@ def exposure(target, config):
     return closed, opened, public
 
 
-PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'sign_in', 'revoked_like_unknown', 'unknown_api_404',
-                 'web_index', 'web_assets', 'http_redirect', *(f'closed:{path}' for path in CLOSED_PATHS))
+PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'unknown_api_404', 'web_index', 'web_assets', 'http_redirect',
+                 *(f'closed:{path}' for path in CLOSED_PATHS))
+# The edge accepts exactly ten digits (internal/identity/java_relay.go). A real number, so a real SMS: only one the user
+# names for the check (`verify --phone`). It is never logged or written to a receipt.
+SIGN_IN_PHONE = re.compile(r'[0-9]{10}')
 ORIGIN_CERTIFICATE = r"""set -euo pipefail
 served=$(printf '' | openssl s_client -connect 127.0.0.1:443 -servername __HOST__ 2>/dev/null | openssl x509)
 printf '%s\n' "$served" | openssl x509 -noout -issuer -ext subjectAltName
@@ -691,17 +685,19 @@ def origin_checks(text, host):
             and 'lifetime=ok' in text.splitlines() and 'installed=served' in text.splitlines())
 
 
-def public_verify(config, target):
+def public_verify(config, target, phone=None):
     """Verify through Cloudflare's public hostname, as a browser reaches it: the edge certificate (system trust), the
-    anonymous session, caching, a synthetic sign-in and sign-out, closed and unknown paths, the web app, the HTTP
-    redirect, the origin certificate and the origin's closed ports. Every failure is a named False, never a crash."""
+    anonymous session, caching, closed and unknown paths, the web app, the HTTP redirect, the origin certificate and the
+    origin's closed ports; with `phone`, sign_in_shape (labouffe accepts an OTP request for it). Every failure is a named
+    False, never a crash. Without `phone`, sign_in_shape is reported pending, not passed."""
     import http.client
     import ssl
-    import secrets as random
     from local_identity_client import LocalIdentityClient
     host = config['public_hostname']
     if not re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,}', host):
         raise CheckFailed('public_hostname_invalid')
+    if phone is not None and not SIGN_IN_PHONE.fullmatch(phone):
+        raise CheckFailed('sign_in_phone_invalid (ten digits)')
     context = ssl.create_default_context()
     results = {}
     started = time.monotonic()
@@ -745,19 +741,14 @@ def public_verify(config, target):
             results['web_assets'] = results['web_assets'] and code == 200 and (expected is None or expected in kind(headers))
         code, headers, _ = request('/', https=False)
         results['http_redirect'] = code in (301, 308) and headers.get('Location') == f'https://{host}/'
-        stage = 'sign_in'
-        phone = '9000' + str(random.randbelow(1_000_000)).zfill(6)
-        client = LocalIdentityClient(otp=lambda number: otp_for(target, number), origin=origin(config))
-        results['sign_in'] = bool(client.login(phone))
-        signed_in = dict(client.cookies)
-        client.logout()
-        # A revoked session must look exactly like random, never-issued cookies of the same names.
-        shapes = []
-        for cookies in (signed_in, {name: random.token_urlsafe(24) for name in signed_in}):
-            probe = LocalIdentityClient(otp=None, origin=origin(config))
-            probe.cookies = cookies
-            shapes.append({k: v for k, v in probe.session().items() if k != 'csrf'})
-        results['revoked_like_unknown'] = shapes[0] == shapes[1] and shapes[0].get('authenticated') is False
+        if phone:
+            stage = 'sign_in_shape'
+            results['sign_in_shape'] = False
+            client = LocalIdentityClient(otp=None, origin=origin(config))
+            current = client.session()
+            client.csrf = current.get('csrf') or ''
+            status, value = client.mutation('POST', '/api/v1/maps-session/otp', {'phone_number': phone})
+            results['sign_in_shape'] = status == 200 and value.get('sent') is True
     except (OSError, ValueError, RuntimeError, http.client.HTTPException, remote.RemoteError) as failure:
         remote.log('stack_verify', stage, secrets.token_hex(8), started, type(failure).__name__)
     for name in PUBLIC_CHECKS:
@@ -773,7 +764,108 @@ def public_verify(config, target):
     except remote.RemoteError:
         closed, opened, public = False, [], []
     results['origin_closed'] = closed
-    return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public)
+    return results, dict(public_origin=origin(config), opened_ports=opened, public_bindings=public,
+                         pending=[] if phone else ['sign_in_shape'])
+
+
+# Phase 10: the edge signs people in through labouffe's identity-maps listener. Each probe runs in the edge container's
+# network namespace (nsenter -n: the same routes, DNS and egress the edge has) with the host's OpenSSL, because the edge
+# image has no shell or TLS tool; it reads the edge's own installed files from its volume. One request goes through the
+# session, because under TLS 1.3 a server refuses a missing client certificate only after the client's handshake ends.
+# Only these marker lines leave the VM: never the session output, which carries certificates.
+IDENTITY_PROBE = r"""set -u
+edge=$(__COMPOSE__ ps -q edge)
+pid=$( [ -n "$edge" ] && docker inspect --format '{{.State.Pid}}' "$edge" || echo 0)
+case "$pid" in ''|0|*[!0-9]*) echo "probe edge_not_running"; exit 0 ;; esac
+dir=$(docker volume inspect --format '{{.Mountpoint}}' __PROJECT___edge_secrets)
+probe() {  # probe <label> [client certificate options]
+  label=$1; shift
+  out=$(printf 'GET / HTTP/1.1\r\nHost: __HOST__\r\nConnection: close\r\n\r\n' | timeout 20 nsenter -t "$pid" -n \
+        openssl s_client -connect __HOST__:__PORT__ __NAME__ -CAfile "$dir/identity-ca.pem" -verify_return_error -ign_eof "$@" 2>&1)
+  rc=$?
+  c=no; v=no; a=no
+  printf '%s\n' "$out" | grep -q '^CONNECTED(' && c=yes
+  printf '%s\n' "$out" | grep -q 'Verify return code: 0 (ok)' && v=yes
+  # Not anchored: OpenSSL ends the TLS 1.3 session ticket's hex dump without a newline, so the status line starts
+  # mid-line (seen against labouffe on 7 Dec 2026).
+  printf '%s\n' "$out" | grep -Eq 'HTTP/1\.[01] [0-9]{3} ' && a=yes
+  echo "probe $label connected=$c verified=$v answered=$a rc=$rc"
+}
+probe client -cert "$dir/edge-client.pem" -key "$dir/edge-client-key.pem"
+probe stranger
+"""
+# The stand-in identity (compose.local-identity.json) on the Maps VM: services, volumes, and private files that only it
+# used. Its containers and volumes stay behind when the overlay leaves the compose list; `reconcile --apply` removes them.
+STANDIN_SERVICES = ('identity', 'identity-database', 'identity-cache')
+STANDIN_VOLUMES = tuple(f'{PROJECT}_{name}' for name in ('identity_secrets', 'identity_database'))
+STANDIN_PATHS = (*(f'{SERVER_RUNTIME}/private/{name}' for name in (
+    'identity-server.pem', 'identity-server-key.pem', 'identity-server.p12', 'identity-trust.p12', 'identity-signing-key.pem',
+    'identity-verify-key.pem', 'identity_db_password', 'hmac_secret', 'auction_secret')), f'{SERVER_REPO}/Deployment')
+STANDIN_SCRIPT = r"""set -u
+docker ps -a --format '{{.Label "com.docker.compose.service"}} {{.ID}}' | while read -r service id; do
+  case " __SERVICES__ " in *" $service "*) echo "standin container $service $id" ;; esac
+done
+for v in __VOLUMES__; do docker volume inspect "$v" >/dev/null 2>&1 && echo "standin volume $v"; done
+for p in __PATHS__; do [ -e "$p" ] && echo "standin path $p"; done
+true
+"""
+
+
+def identity_probe_script(config):
+    settings = identity(config)
+    name = f"-verify_ip {settings['host']}" if re.fullmatch(r'[0-9.]+|[0-9a-fA-F:]+', settings['host']) \
+        else f"-servername {settings['host']} -verify_hostname {settings['host']}"
+    return (IDENTITY_PROBE.replace('__COMPOSE__', COMPOSE).replace('__PROJECT__', PROJECT).replace('__HOST__', settings['host'])
+            .replace('__PORT__', str(settings['port'])).replace('__NAME__', name))
+
+
+def standin_script():
+    return (STANDIN_SCRIPT.replace('__SERVICES__', ' '.join(STANDIN_SERVICES)).replace('__VOLUMES__', ' '.join(STANDIN_VOLUMES))
+            .replace('__PATHS__', ' '.join(STANDIN_PATHS)))
+
+
+def identity_checks(probe_text, standin_text):
+    """identity_reachable: with the edge's client certificate the labouffe server certificate verifies against the
+    configured CA and the listener answers HTTP. identity_refuses_strangers: without one, the same listener is reached
+    and answers nothing. no_standin: none of STANDIN_* is left on the VM."""
+    probes = {}
+    for line in probe_text.splitlines():
+        parts = line.split()
+        if len(parts) == 6 and parts[0] == 'probe':
+            probes[parts[1]] = dict(part.split('=', 1) for part in parts[2:])
+    client, stranger = probes.get('client', {}), probes.get('stranger', {})
+    leftovers = [line.split(' ', 1)[1] for line in standin_text.splitlines() if line.startswith('standin ')]
+    return ({'identity_reachable': client.get('connected') == 'yes' and client.get('verified') == 'yes' and client.get('answered') == 'yes',
+             'identity_refuses_strangers': stranger.get('connected') == 'yes' and stranger.get('answered') == 'no',
+             'no_standin': not leftovers and 'standin_unchecked' not in standin_text.splitlines()},
+            dict(identity_probe={k: v for k, v in probes.items()}, standin_leftovers=leftovers))
+
+
+def verify(config, target, phone=None):
+    """`stack.py verify`: the public origin, the map data and the labouffe identity checks."""
+    results, detail = public_verify(config, target, phone)
+    map_data(config)
+    results.update(map_verify(config, services(target)))
+    identity_results, identity_detail = identity_verify(config, target)
+    results.update(identity_results)
+    detail.update(identity_detail)
+    return results, detail
+
+
+def identity_verify(config, target):
+    """Phase 10 checks on the VM. A failed remote call is a named False for its checks, never a crash."""
+    started = time.monotonic()
+    try:
+        probe = remote.run(target, identity_probe_script(config), 'stack_verify', 'identity_probe', root=True, timeout=120)
+    except remote.RemoteError as failure:
+        remote.log('stack_verify', 'identity_probe', secrets.token_hex(8), started, failure.kind)
+        probe = ''
+    try:
+        standin = remote.run(target, standin_script(), 'stack_verify', 'standin', root=True)
+    except remote.RemoteError as failure:
+        remote.log('stack_verify', 'standin', secrets.token_hex(8), started, failure.kind)
+        standin = 'standin_unchecked'
+    return identity_checks(probe, standin)
 
 
 MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'glyphs', 'admission', 'attribution',
@@ -940,6 +1032,9 @@ def run_deploy(config, target, images, rollback, stages, started):
     results, detail = public_verify(config, target)
     checks.update(results)
     checks.update(map_verify(config, services(target)))
+    identity_results, identity_detail = identity_verify(config, target)
+    checks.update(identity_results)
+    detail.update(identity_detail)
     stages['verify'] = 'checked'
     after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
     return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, changed_paths=changed_paths, containers_before=before,
@@ -950,6 +1045,9 @@ def run_deploy(config, target, images, rollback, stages, started):
 def reconcile(target, images, apply=False):
     found = services(target)
     results, undeclared = operate.reconcile(found, expected_services(), image_checks(running_images(target), images))
+    leftovers = [line.split(' ', 1)[1] for line in remote.run(target, standin_script(), 'stack_reconcile', 'standin',
+                                                                 root=True).splitlines() if line.startswith('standin ')]
+    results['no_standin'] = not leftovers
     removed = []
     if apply and undeclared:
         # Undeclared services are not in the compose files, so they are found by the project's service label.
@@ -958,7 +1056,12 @@ def reconcile(target, images, apply=False):
                            for name in undeclared if re.fullmatch(r'[a-z0-9-]+', name))
         remote_compose(target, script, 'stack_reconcile', 'apply')
         removed = undeclared
-    return results, dict(undeclared=undeclared, removed=removed)
+    if apply and leftovers:
+        # After the containers: a volume in use cannot be removed. Only the fixed STANDIN_* names, never a pattern.
+        remote.run(target, f"docker volume rm --force {' '.join(STANDIN_VOLUMES)} >/dev/null; rm -rf {' '.join(STANDIN_PATHS)}",
+                   'stack_reconcile', 'remove_standin', root=True)
+        removed = removed + leftovers
+    return results, dict(undeclared=undeclared, standin_leftovers=leftovers, removed=removed)
 
 
 def prune(config, target, apply=False):
@@ -1032,6 +1135,7 @@ def reboot_check(config, target):
         time.sleep(15)
     results, _ = public_verify(config, target)
     results.update(map_verify(config, services(target)))
+    results.update(identity_verify(config, target)[0])
     results.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True)))
     checks = {'host_setup_check': host.returncode == 0, **status, **results}
     return checks
@@ -1053,13 +1157,14 @@ def receipt(kind, payload):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'otp', 'verify', 'secrets', 'deploy',
+    parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'verify', 'secrets', 'deploy',
                                            'reconcile', 'prune', 'backup', 'restore-check', 'reboot-check'])
     parser.add_argument('name', nargs='?', help='restore-check: a backup name (maps-<UTC>.dump) or latest')
     parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
     parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
     parser.add_argument('--local', action='store_true', help='backup: dump on the VM only, no upload; restore-check: a dump kept on the VM (drill only)')
-    parser.add_argument('--phone', help='otp: the synthetic number exactly as submitted (9000xxxxxx)')
+    parser.add_argument('--phone', help='verify: a ten-digit number the user named for sign_in_shape (a real SMS is sent); '
+                        'without it sign_in_shape is reported pending')
     parser.add_argument('--fixtures', type=Path, help='configure: a directory holding public-maps/ and map-assets/ '
                         '(default: the pinned owned synthetic fixtures); refused unless synthetic and not production-admitted')
     mode = parser.add_mutually_exclusive_group()
@@ -1128,14 +1233,11 @@ def main():
             remote.run(target, f'{COMPOSE} down --remove-orphans', 'stack_down', 'compose_down', timeout=300, root=True)
             print('stopped; volumes (databases, proxy certificates) kept')
             return 0
-        elif args.action == 'otp':
-            print(otp_for(target, args.phone) or 'no current code for that number; request one first')
-            return 0
         elif args.action == 'verify':
-            results, detail = public_verify(config, target)
-            map_data(config)
-            results.update(map_verify(config, services(target)))
+            results, detail = verify(config, target, args.phone)
             print(receipt('verify', dict(checks=results, **detail)))
+            for name in detail['pending']:
+                print(f'PENDING {name}')
         elif args.action == 'configure':
             if args.check or args.expect_noop:
                 map_data(config, args.fixtures)
