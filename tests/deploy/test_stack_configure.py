@@ -102,14 +102,18 @@ class LabouffeIdentity(unittest.TestCase):
         import hashlib
         self.assertEqual(hashlib.sha256((self.PUBLIC/public['verify_key_file']).read_bytes()).hexdigest(), settings['verify_key_sha256'])
 
-    def test_the_ca_is_public_and_not_ignored_by_git(self):
-        # .gitignore drops every *.pem; without its exception the CA would be missing from a commit and a fresh checkout
-        # would fail identity() with a missing file.
-        import subprocess
+    def test_the_ca_is_public_tracked_and_passes_the_repository_guard(self):
+        # An ignored CA would be missing from a fresh checkout and fail identity(). The repository guard refuses every
+        # *.pem path (foundation run 47763002756 failed on the first name), so the public certificate is a .crt.
+        import importlib.util, subprocess
         path = CONFIG['identity']['ca_file']
         self.assertEqual(subprocess.run(['git', '-C', str(ROOT), 'check-ignore', '-q', '--no-index', path]).returncode, 1)
         text = (ROOT/path).read_text()
         self.assertEqual(re.findall(r'-----BEGIN ([A-Z ]+)-----', text), ['CERTIFICATE'])
+        spec = importlib.util.spec_from_file_location('repository_guard', ROOT/'scripts/dev/repository_guard.py')
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        self.assertEqual(guard.scan_paths(ROOT, [path]), [])
 
     def test_the_edge_client_certificate_names_the_peer_labouffe_trusts(self):
         script = (ROOT/'scripts/deploy/internal_ca.sh').read_text()

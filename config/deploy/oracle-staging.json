@@ -67,7 +67,7 @@
     "authority": "https://labouffe.in/identity/maps",
     "audience": "maps.labouffe.in",
     "allowed_peer": "spiffe://maps.local/edge",
-    "ca_file": "deploy/identity/labouffe-maps-identity-ca.pem",
+    "ca_file": "deploy/identity/labouffe-maps-identity-ca.crt",
     "ca_sha256": "04d7ad7db0f3f4666a18c2cf4249fec761b19620432e2e7c81f7323b91fa1ad5",
     "signing_key_id": "labouffe-maps-20261207",
     "verify_key_sha256": "86398beb46445d1b3f3a81c592b6d173772b36cf99625e6671112af3462f8b71",

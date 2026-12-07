@@ -21,8 +21,6 @@ evidence/P01/source-probes/**/*.body
 *.tiff
 *.key
 *.pem
-# labouffe's identity server CA certificate (public, Oracle Phase 10); tracked so the edge's trust is reviewed in Git.
-!deploy/identity/labouffe-maps-identity-ca.pem
 
 # Human uploads are local intake; instructions and receipt checklists stay reviewable.
 **/HumanResponsibility/resources/**

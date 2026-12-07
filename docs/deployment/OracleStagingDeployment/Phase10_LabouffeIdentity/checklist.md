@@ -12,8 +12,8 @@ intended test), CP-098; new: CP-100, CP-101.
       The preflight showed the probe's `^HTTP` anchor missing OpenSSL's real output (CP-101 recurrence): fixed,
       test-first (fake now prints the real shape, seen red), mutation `answer_anchored_to_line_start` killed
       (`evidence/deploy/oracle-staging/mutations/phase10-anchor/`).
-- [x] Certificates exchanged: labouffe's server CA in `deploy/identity/labouffe-maps-identity-ca.pem` (SHA-256 recorded
-      in the `identity` block, refused if different; tracked despite the `*.pem` ignore); labouffe trusts
+- [x] Certificates exchanged: labouffe's server CA in `deploy/identity/labouffe-maps-identity-ca.crt` (SHA-256 recorded
+      in the `identity` block, refused if different; a `.crt` because the repository guard refuses every `*.pem` path); labouffe trusts
       `maps-internal-ca` and `spiffe://maps.local/edge`, which `internal_ca.sh` issues as edge-client.
 - [x] Code (7 Dec 2026, committed `55db62a5d`): edge adapter rendered from the `identity` block; stand-in removed from the server
       compose list, `up`, Vault, internal CA, host setup and `stack.py otp`; `expected_services` is 13 with its test;

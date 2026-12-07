@@ -43,7 +43,7 @@ Steps (yours, on labouffe and in its OCI account):
 ## Status on 7 December 2026 (agent, after the listener went live)
 
 Done: the identity-maps listener runs on labouffe (Deployment PRs #1, #2), the public material is in this repository
-(`deploy/identity/labouffe-maps-identity-ca.pem`, SHA-256 `04d7ad7d…1ad5`, and the `identity` block of
+(`deploy/identity/labouffe-maps-identity-ca.crt`, SHA-256 `04d7ad7d…1ad5`, and the `identity` block of
 `config/deploy/oracle-staging.json`), and the Maps code no longer runs the stand-in on the server (see `../plan.md`).
 Nothing is deployed yet.
 
@@ -62,7 +62,7 @@ After it opens the agent runs `ship.py`, `reconcile --apply` and `verify` (no fu
 edge certificate's URI `spiffe://maps.local/edge`. `internal_ca.sh` reissues the edge leaf yearly under the same CA, which
 needs nothing. If that CA is ever rotated (it is missing, its key no longer matches, or it nears expiry), labouffe must
 trust the new CA certificate first (`maps_identity.py --peer-ca`), or every sign-in fails. If labouffe rotates its server
-CA, the new public `identity-ca.pem` replaces `deploy/identity/labouffe-maps-identity-ca.pem` and its `ca_sha256`.
+CA, the new public `identity-ca.pem` replaces `deploy/identity/labouffe-maps-identity-ca.crt` and its `ca_sha256`.
 
 **Optional cleanup in the Maps OCI Vault:** `maps-identity-db-password`, `maps-hmac-secret` and `maps-auction-secret` are
 no longer read by anything; schedule their deletion if you want them gone (the agent does not delete Vault secrets).

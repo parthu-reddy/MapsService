@@ -25,7 +25,7 @@ in production. The stand-in stays only for local development, through `scripts/d
 ## Design in this repository (built 7 December 2026)
 
 - `config/deploy/oracle-staging.json` has an `identity` block: `url` (`https://140.245.234.137:8446`), `authority`,
-  `audience`, `allowed_peer`, `ca_file` (`deploy/identity/labouffe-maps-identity-ca.pem`, copied from labouffe's public
+  `audience`, `allowed_peer`, `ca_file` (`deploy/identity/labouffe-maps-identity-ca.crt`, copied from labouffe's public
   material) with its `ca_sha256`, and the labouffe `signing_key_id` / `verify_key_sha256` for provenance. Nothing in Maps
   reads the verification key: the edge asks labouffe and compares authority and audience (`internal/identity/java_client.go`).
 - `stack.identity()` refuses a CA copy whose SHA-256 differs and a URL with a path, user or no port. `adapter()` renders

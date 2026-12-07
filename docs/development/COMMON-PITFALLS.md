@@ -126,6 +126,7 @@ from prevention that still depends on following the instructions.
 | [CP-099](#cp-099-an-unbounded-wait-on-a-workflow-run-hangs-silently) | Host deployment | Ship with `scripts/deploy/ship.py`; never hand-chain `gh run list`/`watch`: gh matches only a full sha, and an unbounded wait hangs with no output. |
 | [CP-100](#cp-100-a-file-name-shared-by-two-owners-gets-overwritten-by-the-older-one) | Host deployment | Before a new source owns a runtime file, enumerate every writer of that name (and every check that compares it); remove the old writer in the same change. |
 | [CP-101](#cp-101-shell-text-built-inside-a-python-string-loses-its-escapes) | Testing / host deployment | Keep generated shell in raw strings or files; run the rendered script (bash -n plus a fake-binary run), never only inspect the Python source. |
+| [CP-102](#cp-102-a-skip-publish-deploy-ships-commits-foundation-ci-never-checked) | Host deployment / CI | Before `ship.py --skip-publish`, run `python3 scripts/dev/repository_guard.py` and the affected suites, or wait for foundation-checks on the commit; a browser check pinned to a server count needs a parity test. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5425,3 +5426,25 @@ Recurrence, same day: the fake `openssl` printed the HTTP status line at the sta
 newline and the status line starts mid-line, so `identity_reachable` would have failed on a healthy listener. Found by a
 read-only preflight from the VM before deploying. Shape a fake from captured real output (redacted), not from the
 expected format (CP-088), and run the real tool once before the first deploy that depends on its output.
+
+
+## CP-102: A skip-publish deploy ships commits foundation CI never checked
+
+Observed 7 Dec 2026 (Phase 10 and the map asset release). `ship.py --skip-publish` deployed `55db62a5d`, which added
+labouffe's CA as `deploy/identity/labouffe-maps-identity-ca.pem`. Only the next full `ship.py` ran foundation-checks
+(run 47763002756), and the repository guard failed on that path: it refuses every `*.pem`, whatever the content. The
+same day the user saw "Invalid map asset release." on staging: `1df027786` grew the bundle's glyph ranges (17 files to
+42), but the browser's `verifyAssets` still required exactly 17. No test compared the two lists, and the stack checks
+read the server's set, not the browser's.
+
+Prevention rules:
+
+- `--skip-publish` skips foundation-checks. Before it, run `python3 scripts/dev/repository_guard.py` and the affected
+  suites locally, or ship a commit whose foundation run already passed.
+- A public certificate tracked in Git is a `.crt`. `test_the_ca_is_public_tracked_and_passes_the_repository_guard`
+  runs the guard on the configured file (proved red on the `.pem` name).
+- A browser check derived from a server list names the same entries and has a parity test
+  (`TestBrowserRequiredAssetsMatch` ties `REQUIRED_ASSETS` in `load.ts` to `RequiredAssets()`; proved red by dropping
+  one glyph).
+
+Linked: CP-066, CP-088.

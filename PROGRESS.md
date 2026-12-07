@@ -4,7 +4,7 @@ The Maps server now signs in through labouffe's `identity-maps` listener (`https
 of the co-located stand-in. Commit `55db62a5d` on main, deployed 7 Dec 2026.
 
 - **Config:** `identity` block in `config/deploy/oracle-staging.json`; labouffe's public server CA copied to
-  `deploy/identity/labouffe-maps-identity-ca.pem` (SHA-256 `04d7ad7d…1ad5`, refused if it differs). The edge adapter is
+  `deploy/identity/labouffe-maps-identity-ca.crt` (SHA-256 `04d7ad7d…1ad5`, refused if it differs). The edge adapter is
   rendered from it; `configure` sends the CA.
 - **Stand-in removed from the server path:** compose list, `up`, Vault secrets, internal CA leaves/stores/signing key,
   Java on the host, `stack.py otp`; its containers, volumes and private files were removed by `reconcile --apply`.
