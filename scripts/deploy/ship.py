@@ -3,7 +3,7 @@
 publish-images, fast-forward to the pins commit it writes, run `stack.py deploy`, then read the live capabilities.
 
     python3 scripts/deploy/ship.py                 # ship origin/main
-    python3 scripts/deploy/ship.py --skip-publish  # the pins on origin/main are already current: deploy only
+    python3 scripts/deploy/ship.py --skip-publish  # pins already current: no publish, but foundation must still pass
 
 On 5 December 2026 a hand-written shell chain looked up the foundation run with `gh run list -c <short sha>`. gh matches
 only the full 40-hex sha, the lookup returned nothing forever and the chain waited four hours with no output. Here every
@@ -71,6 +71,33 @@ def runs(workflow, sha):
     assert SHA.fullmatch(sha), sha
     return json.loads(run(['gh', 'run', 'list', '-w', workflow, '--commit', sha, '-L', '20',
                            '--json', 'databaseId,status,conclusion,createdAt']) or '[]')
+
+
+# publish-images commits the pins as this author, touching only these paths (.github/workflows/publish-images.yml, the
+# `git add` before "Pin Maps images"). foundation-checks does not run on those commits.
+PINS_AUTHOR = 'github-actions[bot]@users.noreply.github.com'
+PINS_PATHS = ('config/toolchain/stack-images.json', 'config/deploy/national-search.json',
+              'config/technology/P02-candidates.json', 'internal/nationaltiles/planetiler_pin.go')
+PINS_WALK = 20
+
+
+def is_pins_commit(sha):
+    email, parent = (run(['git', 'log', '-1', '--format=%ae %P', sha]).split(' ') + [''])[:2]
+    paths = run(['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', sha]).splitlines()
+    pins = email == PINS_AUTHOR and paths and all(p.startswith('deploy/pins/') or p in PINS_PATHS for p in paths)
+    return pins, parent
+
+
+def tested_base(sha):
+    """The newest commit at or below `sha` that is not a publish-images pins commit: the one foundation-checks ran on."""
+    for _ in range(PINS_WALK):
+        pins, parent = is_pins_commit(sha)
+        if not pins:
+            return sha
+        if not SHA.fullmatch(parent):
+            raise Failed('bad_sha', sha)
+        sha = parent
+    raise Failed('pins_walk_exceeded', sha)
 
 
 def wait(workflow, sha, deadline, after=None, sleep=time.sleep, clock=time.monotonic):
@@ -141,7 +168,11 @@ def ship(skip_publish):
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], cwd=ROOT).returncode:
         raise Failed('local_ahead_of_origin', 'push first: publish-images builds origin/main only')
     sha = full_sha('origin/main')
-    if not skip_publish:
+    if skip_publish:
+        # 7 Dec 2026: a --skip-publish deploy shipped 55db62a5d, whose foundation run would have failed the repository
+        # guard; nothing had run it. Deploying now needs foundation to pass on the newest non-pins commit.
+        stage('foundation', wait, 'foundation.yml', tested_base(sha), FOUNDATION_DEADLINE)
+    else:
         stage('foundation', wait, 'foundation.yml', sha, FOUNDATION_DEADLINE)
         dispatched = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time()-5))
         stage('dispatch', run, ['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main'])

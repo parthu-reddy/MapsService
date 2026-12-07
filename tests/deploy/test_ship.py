@@ -121,6 +121,73 @@ class Run(unittest.TestCase):
         self.assertNotIn('502', str(caught.exception) + err.getvalue())
 
 
+def history(commits):
+    """A fake `ship.run` answering git log/diff-tree for {sha: (author_email, parent, [paths])}."""
+    def fake(argv, check=True):
+        sha = argv[-1]
+        email, parent, paths = commits[sha]
+        if argv[:2] == ['git', 'log']:
+            return f'{email} {parent}'
+        if argv[:2] == ['git', 'diff-tree']:
+            return '\n'.join(paths)
+        raise AssertionError(argv)
+    return fake
+
+
+BOT, HUMAN = ship.PINS_AUTHOR, 'parthu@example.invalid'
+PINS = ['deploy/pins/app.env', 'config/toolchain/stack-images.json', 'internal/nationaltiles/planetiler_pin.go']
+A, B, C, D = ('a'*40, 'b'*40, 'c'*40, 'd'*40)
+
+
+class TestedBase(unittest.TestCase):
+    """--skip-publish deploys origin/main without foundation-checks unless ship asks for them. Foundation does not run on
+    publish-images' own pins commits, so the commit whose CI must pass is the newest one that is not such a commit."""
+
+    def base(self, commits, head):
+        with mock.patch.object(ship, 'run', history(commits)):
+            return ship.tested_base(head)
+
+    def test_pins_commits_by_the_workflow_are_skipped(self):
+        self.assertEqual(self.base({A: (BOT, B, PINS), B: (BOT, C, PINS), C: (HUMAN, D, ['scripts/deploy/ship.py'])}, A), C)
+
+    def test_a_human_commit_is_its_own_base(self):
+        self.assertEqual(self.base({A: (HUMAN, B, ['apps/web/src/map-assets/load.ts'])}, A), A)
+
+    def test_a_bot_commit_touching_anything_else_is_not_skipped(self):
+        self.assertEqual(self.base({A: (BOT, B, PINS + ['scripts/deploy/stack.py'])}, A), A)
+
+    def test_a_human_commit_touching_only_pins_is_not_skipped(self):
+        self.assertEqual(self.base({A: (HUMAN, B, PINS)}, A), A)
+
+
+class SkipPublish(unittest.TestCase):
+    def test_skip_publish_waits_for_foundation_on_the_tested_base_before_deploying(self):
+        order = []
+        with mock.patch.object(ship, 'run', lambda argv, check=True: order.append(argv[:2]) or ''), \
+                mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
+                mock.patch.object(ship, 'full_sha', return_value=A), \
+                mock.patch.object(ship, 'tested_base', return_value=C), \
+                mock.patch.object(ship, 'wait', side_effect=lambda w, s, d: order.append(('wait', w, s))) as waited, \
+                mock.patch.object(ship, 'capabilities', return_value={}):
+            ship.ship(skip_publish=True)
+        self.assertIn(('wait', 'foundation.yml', C), order)
+        self.assertLess(order.index(('wait', 'foundation.yml', C)), order.index(['git', 'merge']))
+        waited.assert_called_once()
+
+    def test_a_failed_foundation_run_stops_the_deploy(self):
+        deploys = []
+        with mock.patch.object(ship, 'run', lambda argv, check=True: ''), \
+                mock.patch.object(ship.subprocess, 'run', side_effect=lambda argv, **k: deploys.append(argv) or
+                                  ship.subprocess.CompletedProcess(argv, 0)), \
+                mock.patch.object(ship, 'full_sha', return_value=A), \
+                mock.patch.object(ship, 'tested_base', return_value=C), \
+                mock.patch.object(ship, 'wait', side_effect=ship.Failed('foundation_failed', '1')):
+            with self.assertRaises(ship.Failed) as caught:
+                ship.ship(skip_publish=True)
+        self.assertEqual(caught.exception.kind, 'foundation_failed')
+        self.assertFalse([argv for argv in deploys if 'stack.py' in ' '.join(map(str, argv))])
+
+
 class Capabilities(unittest.TestCase):
     def test_every_required_capability_must_be_available(self):
         # The live shape of 6 December 2026: capabilities sit under `features`.

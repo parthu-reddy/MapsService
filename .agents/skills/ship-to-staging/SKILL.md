@@ -17,7 +17,8 @@ It resolves the full commit sha, waits for `foundation-checks` (deadline 25 min)
 unless `features.postal/routing/search` are `available` in `https://maps.labouffe.in/api/v1/capabilities`. Every stage
 logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 
-- Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`.
+- Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It still waits for
+  foundation-checks to pass on the newest commit that is not a publish-images pins commit, and refuses to deploy otherwise.
 - Run it in the background; it takes 15–20 minutes. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
 
 ## On failure
