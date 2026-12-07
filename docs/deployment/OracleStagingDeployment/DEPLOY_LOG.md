@@ -41,3 +41,6 @@ One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from ever
 | 20261206T071814Z | `0094088d0f4ca2c4` | ok | `evidence/deploy/oracle-staging/stack/20261206T072315Z-deploy.json` |
 | 20261206T092940Z | `0094088d0f4ca2c4` | ok | `evidence/deploy/oracle-staging/stack/20261206T093430Z-deploy.json` |
 | 20261206T104142Z | `306ef6720c7d72cf` | FAILED | `evidence/deploy/oracle-staging/stack/20261206T104700Z-deploy.json` |
+| 20261206T113218Z | `640e754ab5cdb6e9` | ok | `evidence/deploy/oracle-staging/stack/20261206T113739Z-deploy.json` |
+| 20261207T042222Z | `4d177bd27cb58931` | FAILED | `evidence/deploy/oracle-staging/stack/20261207T042622Z-deploy.json` |
+| 20261207T042952Z | `4d177bd27cb58931` | ok | `evidence/deploy/oracle-staging/stack/20261207T043350Z-deploy.json` |
