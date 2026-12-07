@@ -74,6 +74,52 @@ class Wait(unittest.TestCase):
         run_id, _ = self.call([[old], [old, new]], after='2026-12-06T03:59:00Z')
         self.assertEqual(run_id, 2)
 
+    def test_a_failed_poll_is_retried_not_fatal(self):
+        # 7 Dec 2026: one failed `gh run list` while publish-images 47765037117 was running ended the ship; the run
+        # itself went on to succeed.
+        done = [{'databaseId': 5, 'status': 'completed', 'conclusion': 'success', 'createdAt': '2026-12-07T06:35:57Z'}]
+        clock, calls = Clock(), []
+
+        def flaky(argv, check=True):
+            calls.append(argv)
+            if len(calls) <= ship.POLL_FAILURES:
+                raise ship.Failed('command_failed', 'gh run list')
+            return json.dumps(done)
+        with mock.patch.object(ship, 'run', flaky):
+            self.assertEqual(ship.wait('publish-images.yml', SHA, 600, None, clock.sleep, clock), 5)
+        self.assertEqual(len(calls), ship.POLL_FAILURES+1)
+
+    def test_polls_that_keep_failing_end_as_unobservable(self):
+        clock = Clock()
+
+        def broken(argv, check=True):
+            raise ship.Failed('command_failed', 'gh run list')
+        with mock.patch.object(ship, 'run', broken):
+            with self.assertRaises(ship.Failed) as caught:
+                ship.wait('publish-images.yml', SHA, 600, None, clock.sleep, clock)
+        self.assertEqual(caught.exception.kind, 'publish_images_unobservable')
+        self.assertEqual(clock.now, ship.POLL*ship.POLL_FAILURES)
+
+
+class Run(unittest.TestCase):
+    def test_a_failed_command_keeps_its_stderr_privately_and_logs_only_the_path(self):
+        import tempfile, io, contextlib, os, stat
+        failed = ship.subprocess.CompletedProcess(['gh'], 1, stdout='', stderr='HTTP 502: Bad Gateway (api.github.com)\n')
+        with tempfile.TemporaryDirectory() as temp, \
+                mock.patch.object(ship.remote, 'STDERR_DIR', Path(temp)/'remote-stderr'), \
+                mock.patch.object(ship.remote, 'ROOT', Path(temp)), \
+                mock.patch.object(ship.subprocess, 'run', return_value=failed):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(ship.Failed) as caught:
+                ship.run(['gh', 'run', 'list', '--json', 'x'])
+            record = json.loads(err.getvalue().strip().splitlines()[-1])
+            kept = Path(temp)/record['stderr_path']
+            self.assertEqual(kept.read_text(), 'HTTP 502: Bad Gateway (api.github.com)\n')
+            self.assertEqual(stat.S_IMODE(os.stat(kept).st_mode), 0o600)
+        self.assertEqual((record['operation'], record['stage'], record['error_kind']), ('ship', 'gh_run', 'command_failed'))
+        self.assertEqual(caught.exception.kind, 'command_failed')
+        self.assertNotIn('502', str(caught.exception) + err.getvalue())
+
 
 class Capabilities(unittest.TestCase):
     def test_every_required_capability_must_be_available(self):

@@ -35,6 +35,9 @@ POLL = 20
 FOUNDATION_DEADLINE = 25*60
 PUBLISH_DEADLINE = 30*60
 APPEAR_DEADLINE = 3*60
+# Consecutive failed `gh run list` polls tolerated before a wait gives up as unobservable (each is logged with its kept
+# stderr). One failure ended a ship on 7 Dec 2026 while the publish run it watched went on to succeed.
+POLL_FAILURES = 3
 
 
 class Failed(Exception):
@@ -44,8 +47,14 @@ class Failed(Exception):
 
 
 def run(argv, check=True):
+    """Run a local git/gh command; return stdout. On failure the stderr tail goes to a 0600 file (remote.keep_stderr) and
+    only its path is logged: on 7 Dec 2026 a failed `gh run list` left no cause at all."""
+    run_id, started = secrets.token_hex(8), time.monotonic()
     result = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
     if check and result.returncode:
+        step = '_'.join(argv[:2])
+        kept = remote.keep_stderr('ship', step, run_id, result.stderr.encode()) if result.stderr else None
+        remote.log('ship', step, run_id, started, 'command_failed', kept)
         raise Failed('command_failed', ' '.join(argv[:3]))
     return result.stdout.strip()
 
@@ -66,11 +75,20 @@ def runs(workflow, sha):
 
 def wait(workflow, sha, deadline, after=None, sleep=time.sleep, clock=time.monotonic):
     """Block until the newest `workflow` run for `sha` (created after `after`, an ISO time) completes; return its id.
-    Raises Failed('<workflow>_missing'|'<workflow>_timeout'|'<workflow>_failed')."""
+    Raises Failed('<workflow>_missing'|'<workflow>_timeout'|'<workflow>_failed'|'<workflow>_unobservable')."""
     name = workflow.split('.')[0].replace('-', '_')
-    start = clock()
+    start, failures = clock(), 0
     while True:
-        found = [r for r in runs(workflow, sha) if after is None or r['createdAt'] > after]
+        try:
+            listed = runs(workflow, sha)
+        except Failed as failure:
+            failures += 1
+            if failure.kind != 'command_failed' or failures > POLL_FAILURES:
+                raise Failed(f'{name}_unobservable', f'{failures} failed polls') from failure
+            sleep(POLL)
+            continue
+        failures = 0
+        found = [r for r in listed if after is None or r['createdAt'] > after]
         found.sort(key=lambda r: r['createdAt'])
         if found and found[-1]['status'] == 'completed':
             if found[-1]['conclusion'] != 'success':
