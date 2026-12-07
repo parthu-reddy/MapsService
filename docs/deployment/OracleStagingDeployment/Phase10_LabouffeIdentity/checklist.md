@@ -15,7 +15,7 @@ intended test), CP-098; new: CP-100, CP-101.
 - [x] Certificates exchanged: labouffe's server CA in `deploy/identity/labouffe-maps-identity-ca.pem` (SHA-256 recorded
       in the `identity` block, refused if different; tracked despite the `*.pem` ignore); labouffe trusts
       `maps-internal-ca` and `spiffe://maps.local/edge`, which `internal_ca.sh` issues as edge-client.
-- [x] Code (7 Dec 2026, uncommitted): edge adapter rendered from the `identity` block; stand-in removed from the server
+- [x] Code (7 Dec 2026, committed `55db62a5d`): edge adapter rendered from the `identity` block; stand-in removed from the server
       compose list, `up`, Vault, internal CA, host setup and `stack.py otp`; `expected_services` is 13 with its test;
       `identity_reachable`, `identity_refuses_strangers`, `no_standin` in verify/deploy/reboot-check; `sign_in_shape` with
       `verify --phone`, otherwise PENDING; `reconcile --apply` removes stand-in containers, volumes and private files.
@@ -24,8 +24,15 @@ intended test), CP-098; new: CP-100, CP-101.
       `tests/deploy/mutations/phase10.json`: 25/25 killed on their intended tests (receipts
       `evidence/deploy/oracle-staging/mutations/phase10/` for 21, and `phase10-rerun/` for the 4 rewritten after the
       first run showed 2 survivors and 1 weak mutation). The gitignore guard was seen red with the exception removed.
-- [ ] Deploy after H10b: user asks to commit; `python3 scripts/deploy/ship.py --skip-publish` (no image changes);
-      `python3 scripts/deploy/stack.py reconcile --apply`; `stack.py verify` with the three identity checks green; the
-      wrong-port guard proof from `validation.md` fails `identity_reachable` with `connected=no`.
+- [x] Deployed 7 Dec 2026 (commit `55db62a5d`, user: "Yes, commit and deploy"). `ship.py --skip-publish` run 1 exited 1:
+      deploy receipt `20261207T042622Z-deploy.json` (SHA-256 `e5820296…64bf`) had `identity_reachable` and
+      `identity_refuses_strangers` green, new config live, no rollback, and failed only `no_standin`,
+      `no_unexpected_services` and `image:identity*` on the still-running stand-in. This is expected: the first deploy
+      cannot pass until `reconcile --apply` runs. Then `stack.py reconcile --apply` removed 3 containers, 2 volumes
+      and 9 paths; a read-only `reconcile` re-run showed `standin_leftovers: []`, rc 0. `stack.py verify` rc 0
+      (`20261207T042856Z-verify.json`, SHA-256 `da79ee5a…93dc`): the three identity checks green, `PENDING sign_in_shape`.
+      Wrong-port proof (8447): `identity_reachable` and `identity_refuses_strangers` false, `connected=no` rc 124.
+      `ship.py --skip-publish` run 2 exited 0: `20261207T043350Z-deploy.json` (SHA-256 `9d99d00d…aee2`) 69/69 checks,
+      probe client answered, stranger refused, capabilities postal, routing and search true.
 - [ ] `sign_in_shape` with a number the user names (H10c, optional).
 - [ ] User signs in with their own labouffe account through `https://maps.labouffe.in` (user observation).
