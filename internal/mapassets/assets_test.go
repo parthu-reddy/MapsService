@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -314,5 +315,26 @@ func TestBundleMissingAGlyphRangeIsRefused(t *testing.T) {
 	}
 	if _, err := New(c); err == nil {
 		t.Fatal("a bundle missing glyphs/256-511.pbf was accepted")
+	}
+}
+
+// The browser refuses a release whose index differs from its REQUIRED_ASSETS (apps/web/src/map-assets/load.ts); a count
+// it hard-coded went stale when the glyph ranges grew, and staging showed "Invalid map asset release." (7 Dec 2026).
+func TestBrowserRequiredAssetsMatch(t *testing.T) {
+	raw, err := os.ReadFile("../../apps/web/src/map-assets/load.ts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := regexp.MustCompile(`(?s)export const REQUIRED_ASSETS: readonly string\[\] = \[(.*?)\];`).FindSubmatch(raw)
+	if block == nil {
+		t.Fatal("REQUIRED_ASSETS not found in load.ts")
+	}
+	var got []string
+	for _, m := range regexp.MustCompile(`"([^"]+)"`).FindAllSubmatch(block[1], -1) {
+		got = append(got, string(m[1]))
+	}
+	want := RequiredAssets()
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("browser REQUIRED_ASSETS %d %v, server RequiredAssets %d %v", len(got), got, len(want), want)
 	}
 }
