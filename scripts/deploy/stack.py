@@ -662,8 +662,31 @@ def exposure(target, config):
     return closed, opened, public
 
 
-PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'unknown_api_404', 'web_index', 'web_assets', 'http_redirect',
-                 *(f'closed:{path}' for path in CLOSED_PATHS))
+PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'unknown_api_404', 'web_index', 'web_assets', 'web_sign_in',
+                 'http_redirect', *(f'closed:{path}' for path in CLOSED_PATHS))
+# Vite lists a lazy chunk's files in the entry bundle's __vite__mapDeps (captured from the live bundle, 10 Dec 2026).
+SIGN_IN_CHUNK = re.compile(rb'"assets/(Sheet-[A-Za-z0-9_-]+)\.(js|css)"')
+# labouffe's shared sign-in (@labouffe/ui): its scoped root attribute, its copy, and its reset scoped to that root.
+SIGN_IN_ROOT, SIGN_IN_COPY = b'data-lb-ui', b'Send One-Time OTP'
+SIGN_IN_SCOPE = re.compile(rb'@scope\s*\(\[data-lb-ui\]\)')
+
+
+def sign_in_served(bundles, fetch):
+    """web_sign_in: the served app lazily loads labouffe's shared sign-in screen (@labouffe/ui, pinned in
+    apps/web/labouffe-ui.pin.json) and its stylesheet, with the reset scoped to the screen. A deploy that serves the
+    old Maps form, a stale bundle or a missing chunk fails here by name."""
+    found = {}
+    for body in bundles:
+        for match in SIGN_IN_CHUNK.finditer(body):
+            found.setdefault(match[2], match[0].decode().strip('"'))
+    if set(found) != {b'js', b'css'}:
+        return False
+    code, headers, script = fetch('/' + found[b'js'])
+    if code != 200 or 'javascript' not in (headers.get('Content-Type') or '') or SIGN_IN_ROOT not in script \
+            or SIGN_IN_COPY not in script:
+        return False
+    code, headers, style = fetch('/' + found[b'css'])
+    return code == 200 and 'text/css' in (headers.get('Content-Type') or '') and SIGN_IN_SCOPE.search(style) is not None
 # The edge accepts exactly ten digits (internal/identity/java_relay.go). A real number, so a real SMS: only one the user
 # names for the check (`verify --phone`). It is never logged or written to a receipt.
 SIGN_IN_PHONE = re.compile(r'[0-9]{10}')
@@ -735,10 +758,14 @@ def public_verify(config, target, phone=None):
         assets = sorted(set(re.findall(rb'(?:src|href)="(/assets/[^"]+)"', page)))
         mime = {'.js': 'javascript', '.css': 'text/css'}
         results['web_assets'] = bool(assets)
+        bundles = []
         for asset in assets:
-            code, headers, _ = request(asset.decode())
+            code, headers, body = request(asset.decode())
             expected = mime.get(Path(asset.decode()).suffix)
             results['web_assets'] = results['web_assets'] and code == 200 and (expected is None or expected in kind(headers))
+            if asset.endswith(b'.js'):
+                bundles.append(body)
+        results['web_sign_in'] = sign_in_served(bundles, request)
         code, headers, _ = request('/', https=False)
         results['http_redirect'] = code in (301, 308) and headers.get('Location') == f'https://{host}/'
         if phone:

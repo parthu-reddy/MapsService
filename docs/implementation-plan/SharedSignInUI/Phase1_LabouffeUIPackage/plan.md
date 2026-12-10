@@ -103,7 +103,8 @@ pinned commit) and CP-086 (a review-clone commit that is never pushed is lost).
 
 - The UIRedesign gates 2, 4 and 5 hard-code the old file paths, so three of their checks fail after the
   move even though the code is unchanged. They live in `RandomDocuments`, outside the four authorized
-  repositories. `uiredesign-gates-paths.patch` updates the paths; with it applied to a scratch copy all five
-  gates match the baseline line for line. Applying it needs the user's OK (follow-up).
+  repositories. The fix landed there as RandomDocuments `5131cdd` ("fix(gates): scan the @labouffe/ui
+  package"). It covers the whole package rather than three paths, so the narrower patch prepared here was
+  deleted. On merged FoodDeliveryAppUI `dadcace`, all five gates pass (18/18, 15/15, 13/13, 13/13 and 16/16).
 - `npm run build` stops at `generate:api`, which needs sibling OpenAPI specs that this clone does not
   have. That is the environment, not this change. `npx vite build` is the local build check.

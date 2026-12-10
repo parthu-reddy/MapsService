@@ -444,11 +444,19 @@ class FakeConnection:
 class PublicVerify(unittest.TestCase):
     HOST = 'maps.labouffe.in'
     SESSION = json.dumps({'available': True, 'authenticated': False}).encode()
+    # Shaped from the live bundle (10 Dec 2026): Vite lists the lazy sign-in chunk's files in __vite__mapDeps, and the
+    # minified stylesheet writes the scope without a space.
+    APP = (b'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Sheet-vLV60kkC.js",'
+           b'"assets/Sheet-0-VJSSk0.css"])))=>i.map(i=>d[i]);')
+    SHEET = b'(0,x.jsx)(m.div,{"data-lb-ui":``,children:"Send One-Time OTP"})'
+    SHEET_CSS = b'@layer base{@scope([data-lb-ui]){:scope{line-height:1.5}}}'
 
     def routes(self, override=None):
         routes = {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'DYNAMIC'}, self.SESSION),
                   ('https', '/'): (200, {'content-type': 'text/html'}, b'<script src="/assets/app-1.js"></script>'),
-                  ('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b''),
+                  ('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, self.APP),
+                  ('https', '/assets/Sheet-vLV60kkC.js'): (200, {'content-type': 'text/javascript'}, self.SHEET),
+                  ('https', '/assets/Sheet-0-VJSSk0.css'): (200, {'content-type': 'text/css'}, self.SHEET_CSS),
                   ('http', '/'): (301, {'location': f'https://{self.HOST}/'}, b'')}
         routes.update(override or {})
         return routes
@@ -479,12 +487,29 @@ class PublicVerify(unittest.TestCase):
             'private_not_cached': {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'HIT'}, self.SESSION)},
             'http_redirect': {('http', '/'): (302, {'location': f'https://{self.HOST}/'}, b'')},
             'closed:/healthz': {('https', '/healthz'): (200, {'content-type': 'text/plain'}, b'ok')},
-            'web_assets': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/html'}, b'')},
+            'web_assets': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/html'}, self.APP)},
         }
         for name, override in faults.items():
             with self.subTest(name):
                 results = self.verify(self.routes(override))
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
+
+    def test_each_shared_sign_in_fault_fails_only_web_sign_in(self):
+        sheet, css = ('https', '/assets/Sheet-vLV60kkC.js'), ('https', '/assets/Sheet-0-VJSSk0.css')
+        faults = {
+            'the bundle has no lazy sign-in chunk (old inline form)': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b'const a=1;')},
+            'the chunk names only its script': {('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, b'm.f=["assets/Sheet-vLV60kkC.js"]')},
+            'the chunk is missing': {sheet: (404, {'content-type': 'text/html'}, b'')},
+            'the chunk is served as HTML (SPA fallback)': {sheet: (200, {'content-type': 'text/html'}, self.SHEET)},
+            'the chunk lacks the shared root': {sheet: (200, {'content-type': 'text/javascript'}, b'"Send One-Time OTP"')},
+            'the chunk lacks the shared copy': {sheet: (200, {'content-type': 'text/javascript'}, b'{"data-lb-ui":``,children:"Send code"}')},
+            'the stylesheet is missing': {css: (404, {'content-type': 'text/html'}, b'')},
+            'the reset is not scoped to the screen': {css: (200, {'content-type': 'text/css'}, b'@layer base{*{margin:0}}')},
+        }
+        for name, override in faults.items():
+            with self.subTest(name):
+                results = self.verify(self.routes(override))
+                self.assertEqual([n for n, ok in results.items() if not ok], ['web_sign_in'])
 
     def test_unreachable_edge_and_origin_are_named_failures_not_a_crash(self):
         # On 1 December a stopped gateway made verify die with a TLS-handshake traceback and no receipt.

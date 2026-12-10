@@ -12,4 +12,9 @@
 - [x] `mistakes_and_improvements.md` recorded for Phases 1 to 3. CP-103 and CP-104 added to COMMON-PITFALLS.
 - [x] PR #7 merged as `dadcacea7a7f0831e59ee04c5d0caa915cbc3ef7` (on `origin/main`). The merge also includes `1bb0a71`, which only adds `Input.test.tsx`. Re-pinned to `dadcace`; digest `37b82f8d…` (it differs from `beaaaf58…` only through the stamped `labouffeUiCommit`). Rebuilt, then `npm ci`; `check` verified.
 - [x] On the final pin: `tests/map` 84/84; `tests/foundation` OK; `tests/deploy` 214 OK (2 skipped); web build; `tests/e2e` typecheck; `repository_guard`; validators phase1 (against the merged tree), phase2 and phase3 all pass.
-- [ ] Follow-up, needs the user's OK: apply `Phase1_LabouffeUIPackage/uiredesign-gates-paths.patch` in RandomDocuments.
+- [x] UIRedesign gates: the user asked on 10 December 2026 to apply the gate patch. RandomDocuments `main` already held `5131cdd`, a fuller fix (the gates scan the package itself). The narrower patch was not applied and has been deleted. On the `Food Delivery.nosync/FoodDeliveryAppUI` checkout at merged `dadcace`, `validate_phase1` to `validate_phase4` pass (18/18, 15/15, 13/13, 13/13). `validate_phase5` 16/16, which includes labouffe's typecheck, lint and full test run.
+- [x] The live check is now automated: `stack.py` `public_verify` has a `web_sign_in` check. It runs on every `deploy` and `verify`, so the manual browser check above need not be repeated. It requires that:
+  - the served entry bundle lists the lazy `Sheet-*.js` and `Sheet-*.css` chunk;
+  - the script serves as JavaScript, with `data-lb-ui` and "Send One-Time OTP";
+  - the stylesheet serves as CSS, with `@scope([data-lb-ui])`.
+  The fixture is shaped from the captured live bytes. Eight faults each fail only `web_sign_in`, and removing any one guard turns its test red. `stack.py verify` against https://maps.labouffe.in exits 0, with `web_sign_in` ok. The rendered behaviours are already automated in `maps_session` E2E: opening, 375px containment, no OTP before submit, cancel, and session replacement.

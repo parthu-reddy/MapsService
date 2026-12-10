@@ -16,8 +16,8 @@ Recorded 10 December 2026, from events observed while doing the work.
 4. **`.gitignore` ignores `*.mjs`.** `scripts/scope-preflight.mjs` was not staged. The repository's existing
    build scripts are tracked by force-add, so this one was too. Check the staged list against the intended
    new files before committing.
-5. **The UIRedesign gates hard-code file paths.** Three of their checks fail after any move. The path patch is
-   prepared, but it lives in RandomDocuments, outside the authorised repositories.
+5. **The UIRedesign gates hard-code file paths.** Three of their checks fail after any move. The fix
+   landed in RandomDocuments as `5131cdd`: the gates now scan the package itself, not fixed paths.
 
 ## Improvements kept
 
