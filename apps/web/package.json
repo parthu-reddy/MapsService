@@ -15,6 +15,7 @@
     "contract:generate": "node ../../scripts/dev/generate_api_types.mjs"
   },
   "dependencies": {
+    "@fontsource/plus-jakarta-sans": "5.3.1",
     "@labouffe/ui": "file:.labouffe-ui",
     "lucide-react": "0.546.0",
     "maplibre-gl": "6.15.0",

@@ -106,8 +106,10 @@ test('retry sign out recovers relay proof after cancelling a new sign-in',async(
  expect(state.proofCalls).toBe(1);expect(state.logoutCalls).toBe(2);
 });
 
-test('the sign-in sheet fits a phone-width screen without sideways scrolling',async({page,context})=>{
- await fixture(context);await page.setViewportSize({width:375,height:740});await page.goto(origin+base);
+test('the sign-in sheet fits a phone-width screen, in labouffe\'s typeface served by Maps',async({page,context})=>{
+ await fixture(context);await page.setViewportSize({width:375,height:740});
+ const fonts:string[]=[];page.on('request',r=>{if(r.resourceType()==='font')fonts.push(r.url());});
+ await page.goto(origin+base);
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
  for(const target of [page.getByLabel(PHONE,{exact:true}),page.getByRole('button',{name:SEND,exact:true}),page.getByRole('button',{name:'Cancel',exact:true})]){
   const box=await target.boundingBox();expect(box).not.toBeNull();
@@ -115,4 +117,9 @@ test('the sign-in sheet fits a phone-width screen without sideways scrolling',as
  }
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(0);
+ const send=page.getByRole('button',{name:SEND,exact:true});
+ expect(await send.evaluate(e=>getComputedStyle(e).fontFamily)).toMatch(/^"?Plus Jakarta Sans"?,/);
+ await expect.poll(()=>page.evaluate(()=>[...document.fonts].some(f=>f.family.replace(/"/g,'')==='Plus Jakarta Sans'&&f.status==='loaded'))).toBe(true);
+ expect(fonts.length).toBeGreaterThan(0);
+ for(const url of fonts)expect(url.startsWith('data:')||new URL(url).origin===new URL(origin).origin).toBe(true);
 });

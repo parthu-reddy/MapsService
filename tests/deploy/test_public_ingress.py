@@ -449,7 +449,11 @@ class PublicVerify(unittest.TestCase):
     APP = (b'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Sheet-vLV60kkC.js",'
            b'"assets/Sheet-0-VJSSk0.css"])))=>i.map(i=>d[i]);')
     SHEET = b'(0,x.jsx)(m.div,{"data-lb-ui":``,children:"Send One-Time OTP"})'
-    SHEET_CSS = b'@layer base{@scope([data-lb-ui]){:scope{line-height:1.5}}}'
+    SHEET_CSS = (b'@font-face{font-family:Plus Jakarta Sans;font-style:normal;font-display:swap;font-weight:400;'
+                 b'src:url(/assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2)format("woff2"),'
+                 b'url(/assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff)format("woff")}'
+                 b'@layer base{@scope([data-lb-ui]){:scope{line-height:1.5}}}')
+    FONT = '/assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2'
 
     def routes(self, override=None):
         routes = {('https', '/api/v1/maps-session/session'): (200, {'content-type': 'application/json', 'cf-cache-status': 'DYNAMIC'}, self.SESSION),
@@ -457,6 +461,7 @@ class PublicVerify(unittest.TestCase):
                   ('https', '/assets/app-1.js'): (200, {'content-type': 'text/javascript'}, self.APP),
                   ('https', '/assets/Sheet-vLV60kkC.js'): (200, {'content-type': 'text/javascript'}, self.SHEET),
                   ('https', '/assets/Sheet-0-VJSSk0.css'): (200, {'content-type': 'text/css'}, self.SHEET_CSS),
+                  ('https', self.FONT): (200, {'content-type': 'font/woff2'}, b'wOF2\x00\x01'),
                   ('http', '/'): (301, {'location': f'https://{self.HOST}/'}, b'')}
         routes.update(override or {})
         return routes
@@ -504,7 +509,11 @@ class PublicVerify(unittest.TestCase):
             'the chunk lacks the shared root': {sheet: (200, {'content-type': 'text/javascript'}, b'"Send One-Time OTP"')},
             'the chunk lacks the shared copy': {sheet: (200, {'content-type': 'text/javascript'}, b'{"data-lb-ui":``,children:"Send code"}')},
             'the stylesheet is missing': {css: (404, {'content-type': 'text/html'}, b'')},
-            'the reset is not scoped to the screen': {css: (200, {'content-type': 'text/css'}, b'@layer base{*{margin:0}}')},
+            'the reset is not scoped to the screen': {css: (200, {'content-type': 'text/css'}, self.SHEET_CSS.replace(b'@scope([data-lb-ui])', b'*'))},
+            'the stylesheet links no bundled font': {css: (200, {'content-type': 'text/css'}, self.SHEET_CSS.replace(b'.woff2)', b'.ttf)'))},
+            'the font is served with the wrong type': {('https', self.FONT): (200, {'content-type': 'application/octet-stream'}, b'wOF2\x00\x01')},
+            'the font is missing': {('https', self.FONT): (404, {'content-type': 'font/woff2'}, b'wOF2\x00\x01')},
+            'the font is not woff2': {('https', self.FONT): (200, {'content-type': 'font/woff2'}, b'<!doctype html>')},
         }
         for name, override in faults.items():
             with self.subTest(name):

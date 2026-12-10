@@ -669,12 +669,15 @@ SIGN_IN_CHUNK = re.compile(rb'"assets/(Sheet-[A-Za-z0-9_-]+)\.(js|css)"')
 # labouffe's shared sign-in (@labouffe/ui): its scoped root attribute, its copy, and its reset scoped to that root.
 SIGN_IN_ROOT, SIGN_IN_COPY = b'data-lb-ui', b'Send One-Time OTP'
 SIGN_IN_SCOPE = re.compile(rb'@scope\s*\(\[data-lb-ui\]\)')
+# labouffe's typeface, bundled with Maps (@fontsource/plus-jakarta-sans): the Latin regular face the stylesheet links.
+SIGN_IN_FONT = re.compile(rb'url\((/assets/plus-jakarta-sans-latin-400-normal-[A-Za-z0-9_-]+\.woff2)\)')
 
 
 def sign_in_served(bundles, fetch):
     """web_sign_in: the served app lazily loads labouffe's shared sign-in screen (@labouffe/ui, pinned in
-    apps/web/labouffe-ui.pin.json) and its stylesheet, with the reset scoped to the screen. A deploy that serves the
-    old Maps form, a stale bundle or a missing chunk fails here by name."""
+    apps/web/labouffe-ui.pin.json) and its stylesheet, with the reset scoped to the screen and labouffe's typeface
+    served from Maps itself. A deploy that serves the old Maps form, a stale bundle, a missing chunk or a font that
+    falls back to the app's HTML fails here by name."""
     found = {}
     for body in bundles:
         for match in SIGN_IN_CHUNK.finditer(body):
@@ -686,7 +689,12 @@ def sign_in_served(bundles, fetch):
             or SIGN_IN_COPY not in script:
         return False
     code, headers, style = fetch('/' + found[b'css'])
-    return code == 200 and 'text/css' in (headers.get('Content-Type') or '') and SIGN_IN_SCOPE.search(style) is not None
+    font = SIGN_IN_FONT.search(style)
+    if code != 200 or 'text/css' not in (headers.get('Content-Type') or '') or SIGN_IN_SCOPE.search(style) is None \
+            or font is None:
+        return False
+    code, headers, face = fetch(font[1].decode())
+    return code == 200 and 'font/woff2' in (headers.get('Content-Type') or '') and face.startswith(b'wOF2')
 # The edge accepts exactly ten digits (internal/identity/java_relay.go). A real number, so a real SMS: only one the user
 # names for the check (`verify --phone`). It is never logged or written to a receipt.
 SIGN_IN_PHONE = re.compile(r'[0-9]{10}')

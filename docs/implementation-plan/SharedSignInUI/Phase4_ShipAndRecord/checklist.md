@@ -18,3 +18,9 @@
   - the script serves as JavaScript, with `data-lb-ui` and "Send One-Time OTP";
   - the stylesheet serves as CSS, with `@scope([data-lb-ui])`.
   The fixture is shaped from the captured live bytes. Eight faults each fail only `web_sign_in`, and removing any one guard turns its test red. `stack.py verify` against https://maps.labouffe.in exits 0, with `web_sign_in` ok. The rendered behaviours are already automated in `maps_session` E2E: opening, 375px containment, no OTP before submit, cancel, and session replacement.
+- [x] labouffe's typeface, bundled with Maps (user decision, 10 December 2026: "bundle the font with Maps and deploy"). Before this, the sheet fell back to the system font, because Maps never loaded Plus Jakarta Sans.
+  - `@fontsource/plus-jakarta-sans` 5.3.1 (OFL-1.1) is pinned exactly in `apps/web`.
+  - `signin/Sheet.tsx` imports weights 400, 500, 700 and 800. The screen uses 400, 500, 700 and 900; the family stops at 800, which renders 900.
+  - The faces ship only in the lazy sign-in chunk; the main stylesheet's hash is unchanged. All font requests stay on Maps' own origin, never Google Fonts.
+  - `web_sign_in` now also requires the stylesheet to link the Latin 400 woff2, served with status 200 as `font/woff2` with `wOF2` bytes. Each guard was seen failing on its own fault.
+  - The `maps_session` 375px browser test now also asserts that the button's font is Plus Jakarta Sans, that a face of it loads, and that every font request is same-origin. With the imports removed, it failed: no face loaded within 7 s. With them, the full `maps_session` run passed 25/25 (`evidence/integration/java-identity/browser/20261210T165101.594001Z`).
