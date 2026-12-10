@@ -66,7 +66,7 @@ export class SessionController {
     continue;
    }
    if(response.status===409&&value.code==='SESSION_LIMIT'&&Array.isArray(value.sessions)&&value.sessions.length<=16)return value as {code:'SESSION_LIMIT';sessions:{id:string;device:string;os:string;browser:string}[]};
-   if(!response.ok||operation==='otp'&&value.sent!==true||operation==='login'&&value.signed_in!==true)throw Error(response.status===429?'Too many attempts. Try again later.':'Sign-in could not be confirmed. Request a new code and try again.');
+   if(!response.ok||operation==='otp'&&value.sent!==true||operation==='login'&&value.signed_in!==true)throw Error(response.status===429?'Too many attempts. Try again later.':'Sign-in could not be confirmed. Resend the code and try again.');
    if(operation==='login'){await persistSignOutIntent(false);this.signOutIntent=false;this.signingIn=false;location.assign(import.meta.env.BASE_URL);}
    return null;
   }throw Error('Sign-in could not be confirmed. Try again.');}finally{clearTimeout(timer);}

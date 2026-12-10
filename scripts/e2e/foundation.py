@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the isolated foundation UI inventory using the existing pinned E2E stack."""
 from pathlib import Path
-import argparse,datetime,hashlib,json,os,signal,socket,subprocess,time,urllib.request
+import argparse,datetime,hashlib,json,os,signal,socket,subprocess,sys,time,urllib.request
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
@@ -23,7 +23,7 @@ def main():
            *list((pkg/'foundation').glob('*.ts')),ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/toolchain/foundation.json',
            *list((ROOT/'internal').rglob('*.go')),*list((ROOT/'cmd').rglob('*.go')),
            *[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()],
-           *[ROOT/'apps/web'/p for p in ['package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html']],
+           *[ROOT/'apps/web'/p for p in ['package.json','package-lock.json','vite.config.ts','tsconfig.json','index.html','labouffe-ui.pin.json','.npmrc']],
            pkg/'package.json',pkg/'package-lock.json']
     inputs={str(p.relative_to(ROOT)):sha(p) for p in files}
     report=dict(run_id=rid,started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=commands,errors=errors,
@@ -61,6 +61,7 @@ def main():
         call('browser-install',['node',cli,'install',*engines],timeout=240)
         report['browser_package_version']=declared
         report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text())
+        call('labouffe-ui-build',[sys.executable,ROOT/'scripts/dev/labouffe_ui.py','build'],timeout=900)
         call('web-locked-install',['npm','--prefix','apps/web','ci','--ignore-scripts','--no-audit','--no-fund'])
         edge=runtime/'maps-edge';call('edge-build',[go,'build','-trimpath','-buildvcs=false','-o',edge,'./cmd/maps-edge'])
         with socket.socket() as listener:listener.bind(('127.0.0.1',0));port=listener.getsockname()[1]

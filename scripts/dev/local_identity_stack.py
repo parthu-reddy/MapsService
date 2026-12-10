@@ -153,6 +153,8 @@ def web(origin=None):
         if release:effective['VITE_PUBLIC_MAP_RELEASE']=release
     env=RUNTIME/'compose.env'
     if env.exists() and 'MAPS_TERRAIN_CONFIG=/run/maps/terrain/config.json' in env.read_text().splitlines():effective['VITE_TERRAIN_CAPABILITIES']='/terrain/capabilities.json'
+    # The shared labouffe sign-in (@labouffe/ui) must be the pinned build, installed: never bundle a stale copy.
+    run(sys.executable,ROOT/'scripts/dev/labouffe_ui.py','check')
     run('node_modules/.bin/vite','build','--outDir',RUNTIME/'web','--emptyOutDir',cwd=ROOT/'apps/web',env=effective)
 
 
@@ -275,7 +277,7 @@ def up(args):
     if shutil.which('docker') is None or subprocess.run(['docker', 'info'], capture_output=True).returncode:
         raise SystemExit('Docker is not running; start it and try again')
     if not (ROOT/'apps/web/node_modules/.bin/vite').exists():
-        raise SystemExit('apps/web dependencies are missing; run `npm --prefix apps/web ci --ignore-scripts`')
+        raise SystemExit('apps/web dependencies are missing; run `python3 scripts/dev/labouffe_ui.py build` then `npm --prefix apps/web ci --ignore-scripts`')
     repo = workspace(args.workspace)
     arch = {'arm64': 'arm64', 'aarch64': 'arm64', 'x86_64': 'amd64', 'amd64': 'amd64'}[os.uname().machine]
     if arch != 'arm64':

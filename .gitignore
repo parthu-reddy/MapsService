@@ -28,6 +28,7 @@ evidence/P01/source-probes/**/*.body
 
 # Application output and local runtime configuration.
 apps/web/dist/
+/apps/web/.labouffe-ui/
 bin/
 coverage/
 *.test

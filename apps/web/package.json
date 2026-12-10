@@ -15,7 +15,10 @@
     "contract:generate": "node ../../scripts/dev/generate_api_types.mjs"
   },
   "dependencies": {
+    "@labouffe/ui": "file:.labouffe-ui",
+    "lucide-react": "0.546.0",
     "maplibre-gl": "6.15.0",
+    "motion": "12.42.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "terra-draw": "1.38.0",

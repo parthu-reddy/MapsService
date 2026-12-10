@@ -56,19 +56,21 @@ export async function terrainAdmission(enabled:boolean){
  const image=await command(['inspect','--format','{{.Image}}',container('database')]);
  await command(['run','--rm','--network','none','--user','0','--label','maps.local.feature=terrain-fault','--mount','type=volume,src='+volume+',dst=/target','--entrypoint','/bin/sh',image,'-c',enabled?'test -e /target/terrain/config.off && mv /target/terrain/config.off /target/terrain/config.json':'test ! -e /target/terrain/config.off && mv /target/terrain/config.json /target/terrain/config.off']);
 }
+// Labels of the shared labouffe sign-in screen (@labouffe/ui), which Maps renders.
+export const PHONE_LABEL='PHONE NUMBER',CODE_LABEL='ENTER SECURE CODE';
 export async function signIn(page:Page,phoneNumber=phone){
  if(!/^9000[0-9]{6}$/.test(phoneNumber))throw Error('Owned synthetic phone required');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await page.getByLabel('Phone number',{exact:true}).fill(phoneNumber);
- await page.getByRole('button',{name:'Send code',exact:true}).click();
- await expect(page.getByLabel('Verification code',{exact:true})).toBeVisible();
+ await page.getByLabel(PHONE_LABEL,{exact:true}).fill(phoneNumber);
+ await page.getByRole('button',{name:'Send One-Time OTP',exact:true}).click();
+ await expect(page.getByLabel(CODE_LABEL,{exact:true})).toBeVisible();
  let code=await command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
  if(!/^[0-9]{6}$/.test(code))throw Error('Owned synthetic code unavailable');
  try{
-  await page.getByLabel('Verification code',{exact:true}).fill(code);code='';
-  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByLabel(CODE_LABEL,{exact:true}).fill(code);code='';
+  await page.getByRole('button',{name:'Verify & Secure Log In',exact:true}).click();
  }catch{throw Error('Rendered synthetic sign-in submission failed');}
- finally{code='';const field=page.getByLabel('Verification code',{exact:true});if(await field.count())await field.fill('').catch(()=>{});}
+ finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});}
  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
 }
 export async function session(context:BrowserContext){

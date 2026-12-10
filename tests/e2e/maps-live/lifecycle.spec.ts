@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout} from './fixtures';
+import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout,PHONE_LABEL,CODE_LABEL} from './fixtures';
 test('real Java sign-in saves and reloads a private area then clears access across tabs',async({page,context},info)=>{
  await fixtureOwner();
  const audit:{operation:string;status:number}[]=[];let subject='',granted=false,other:Page|undefined,terrainWithdrawn=false,terrainCredentials=false;let terrainPNG=0;
@@ -220,8 +220,8 @@ test('real Java sign-in saves and reloads a private area then clears access acro
 
  }finally{
   if(terrainWithdrawn)await terrainAdmission(true);
-  const field=page.getByLabel('Verification code',{exact:true});if(await field.count())await field.fill('').catch(()=>{});
-  await page.screenshot({path:info.outputPath('final-masked.png'),mask:[page.getByLabel('Phone number',{exact:true}),page.getByLabel('Verification code',{exact:true})],animations:'disabled'}).catch(()=>{});
+  const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});
+  await page.screenshot({path:info.outputPath('final-masked.png'),mask:[page.getByLabel(PHONE_LABEL,{exact:true}),page.getByLabel(CODE_LABEL,{exact:true})],animations:'disabled'}).catch(()=>{});
   await writeFile(info.outputPath('safe-http-statuses.json'),JSON.stringify(audit,null,2));
   await other?.close();
   // Keep immutable domain/audit history until the owned fixture DB is removed.
@@ -324,8 +324,8 @@ test('real native directions save exact private paths and road notes through Jav
   await page.getByRole('button',{name:'Sign out',exact:true}).click();await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
   for(const p of ['saved-routes/'+id,'roads/sections/'+section,'inspection/road-sections/'+section+'/1'])expect((await context.request.get(origin+'/api/v1/'+p)).status()).toBe(401);
  }finally{
-  const field=page.getByLabel('Verification code',{exact:true});if(await field.count())await field.fill('').catch(()=>{});
-  await page.screenshot({path:info.outputPath('routing-final-masked.png'),mask:[page.getByLabel('Phone number',{exact:true}),page.getByLabel('Verification code',{exact:true})],animations:'disabled'}).catch(()=>{});
+  const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});
+  await page.screenshot({path:info.outputPath('routing-final-masked.png'),mask:[page.getByLabel(PHONE_LABEL,{exact:true}),page.getByLabel(CODE_LABEL,{exact:true})],animations:'disabled'}).catch(()=>{});
   await writeFile(info.outputPath('safe-routing-statuses.json'),JSON.stringify(audit,null,2));
   try{await logout(context);}finally{if(granted&&uuid.test(subject))await sql(`DELETE FROM routing.resource_grants WHERE resource_id='${road}' AND issuer='${authority}' AND subject='${subject}'; UPDATE routing.actor_authorities SET approved=false,active=false,epoch=epoch+1 WHERE issuer='${authority}' AND subject='${subject}';`);}
  }

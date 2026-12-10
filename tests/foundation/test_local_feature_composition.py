@@ -56,9 +56,15 @@ class LocalFeatureComposition(unittest.TestCase):
             tile=origin+'/public/'+hashlib.sha256(snapshot).hexdigest()+'/basemap.json'
             (root/'public-maps/public.json').write_text(json.dumps({'public_url':origin+'/'}));(root/'map-assets/assets.json').write_text(json.dumps({'public_url':origin+'/','tilejson':tile}))
             (root/'compose.env').write_text('MAPS_TERRAIN_CONFIG=/run/maps/terrain/config.json\n')
-            captured=[]
-            def run(*args,**kwargs):captured.append(kwargs['env']);return ''
+            captured=[];commands=[]
+            def run(*args,**kwargs):
+                commands.append([str(a) for a in args])
+                if 'env' in kwargs:captured.append(kwargs['env'])
+                return ''
             with patch.object(stack,'run',side_effect=run),contextlib.redirect_stdout(io.StringIO()):stack.web()
+            # The pinned shared sign-in package is verified before vite bundles it.
+            self.assertEqual([c[1:] for c in commands[:1]],[[str(ROOT/'scripts/dev/labouffe_ui.py'),'check']])
+            self.assertEqual(commands[1][0],'node_modules/.bin/vite')
             self.assertEqual(captured[0].get('VITE_TERRAIN_CAPABILITIES'),'/terrain/capabilities.json','Configured terrain omitted from served web build')
             release=hashlib.sha256(bundle+('\n'+tile+'\n'+origin+'/').encode()).hexdigest()
             self.assertEqual(captured[0].get('VITE_PUBLIC_MAP_RELEASE'),origin+'/assets/'+release+'/release.json')

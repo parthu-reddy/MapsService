@@ -37,31 +37,36 @@ async function fixture(context:BrowserContext){
  });
  return state;
 }
-async function signIn(page:import('@playwright/test').Page){
+// The sign-in screen is labouffe's own (@labouffe/ui); these are its labels.
+const PHONE='PHONE NUMBER',CODE='ENTER SECURE CODE',SEND='Send One-Time OTP',VERIFY='Verify & Secure Log In';
+async function requestCode(page:import('@playwright/test').Page){
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await page.getByLabel('Phone number').fill('9000000001');await page.getByRole('button',{name:'Send code',exact:true}).click();
- await page.getByLabel('Verification code').fill('123456');await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Sign in'})).toBeVisible();
+ await page.getByLabel(PHONE,{exact:true}).fill('9000000001');await page.getByRole('button',{name:SEND,exact:true}).click();
+}
+async function signIn(page:import('@playwright/test').Page){
+ await requestCode(page);
+ await page.getByLabel(CODE,{exact:true}).fill('123456');await page.getByRole('button',{name:VERIFY,exact:true}).click();
 }
 test('in-context OTP and explicit session replacement expose no credential',async({page,context})=>{
  const state=await fixture(context);state.limit=true;await page.goto(origin+base);
- await signIn(page);await expect(page.getByText('Your active session limit',{exact:false})).toBeVisible();
- await page.getByLabel('Session to sign out').selectOption('22222222-2222-4222-8222-222222222222');
- await page.getByRole('button',{name:'Continue',exact:true}).click();await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ await signIn(page);await expect(page.getByText('Session Limit Reached',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/^Replace Other browser\b/}).click();await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
  expect(state.loginBodies).toHaveLength(2);expect(state.loginBodies[1].replace_session_id).toBe('22222222-2222-4222-8222-222222222222');
  const storage=await page.evaluate(()=>({url:location.href,local:{...localStorage},session:{...sessionStorage}}));
  expect(storage.url).toBe(origin+base);expect(storage.local).toEqual({});expect(storage.session).toEqual({});
- await expect(page.getByLabel('Verification code')).toHaveCount(0);
+ await expect(page.getByLabel(CODE,{exact:true})).toHaveCount(0);
 });
 
 test('requesting a new code renews an expired pre-login binding',async({page,context})=>{
  const state=await fixture(context);await page.goto(origin+base);
- await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await page.getByLabel('Phone number').fill('9000000001');await page.getByRole('button',{name:'Send code',exact:true}).click();
- await expect(page.getByLabel('Verification code')).toBeVisible();
+ await requestCode(page);
+ await expect(page.getByLabel(CODE,{exact:true})).toBeVisible();
  state.loginBinding='r'.repeat(43);
- await page.getByRole('button',{name:'Request a new code',exact:true}).click();
- await page.getByRole('button',{name:'Send code',exact:true}).click();
- await expect(page.getByLabel('Verification code')).toBeVisible();
+ // One action: the shared screen's resend renews the binding, then requests the code with it.
+ await page.getByRole('button',{name:'Resend SMS Code',exact:true}).click();
+ await expect(page.getByLabel(CODE,{exact:true})).toBeVisible();
+ await expect(page.getByRole('dialog',{name:'Sign in'}).getByRole('alert')).toHaveCount(0);
  expect(state.sessionCalls).toBeGreaterThanOrEqual(3);
  expect(state.loginBodies).toEqual([]);
 });
@@ -92,10 +97,22 @@ test('retry sign out recovers relay proof after cancelling a new sign-in',async(
  await expect(page.getByText('Server sign out could not be confirmed',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Check account',exact:true}).click();
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
- await expect(page.getByLabel('Phone number')).toBeVisible();
+ await expect(page.getByLabel(PHONE,{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Sign in'})).toHaveCount(0);
  state.upstream=true;
  await page.getByRole('button',{name:'Retry sign out',exact:true}).click();
  await expect(page.getByText('Signed out. Private content is hidden.',{exact:true})).toBeVisible();
  expect(state.proofCalls).toBe(1);expect(state.logoutCalls).toBe(2);
+});
+
+test('the sign-in sheet fits a phone-width screen without sideways scrolling',async({page,context})=>{
+ await fixture(context);await page.setViewportSize({width:375,height:740});await page.goto(origin+base);
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ for(const target of [page.getByLabel(PHONE,{exact:true}),page.getByRole('button',{name:SEND,exact:true}),page.getByRole('button',{name:'Cancel',exact:true})]){
+  const box=await target.boundingBox();expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(375);
+ }
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ expect(overflow).toBeLessThanOrEqual(0);
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rendered Maps OTP/logout UI with controlled HTTP responses; no authority/DB acceptance claim."""
-import argparse,datetime,hashlib,json,os,re,secrets,select,signal,socket,subprocess,sys,tempfile,time,urllib.parse
+import argparse,datetime,hashlib,json,os,re,secrets,select,signal,socket,subprocess,sys,tempfile,time,urllib.parse,urllib.request,urllib.error
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
@@ -83,6 +83,22 @@ def main():
     else:raise RuntimeError('Owned ordinary Quick Tunnel did not become ready')
     if env['MAPS_SESSION_TRUSTED_HTTPS']!='1':raise RuntimeError('Owned ordinary Quick Tunnel stopped before readiness')
     commands.append(dict(name='owned-ordinary-quick-tunnel',registered=True,email_gate=False))
+    # Registration precedes public DNS for a new Quick Tunnel name; browsers started earlier fail with
+    # ERR_NAME_NOT_RESOLVED or a first-navigation timeout. Wait (bounded) until the origin serves the app.
+    probe=env['MAPS_SESSION_ORIGIN']+args.base;started=time.monotonic();last='none';attempts=0
+    while True:
+     attempts+=1
+     try:
+      with urllib.request.urlopen(probe,timeout=5) as response:
+       if response.status==200:break
+       last='http_'+str(response.status)
+     except urllib.error.HTTPError as error:last='http_'+str(error.code)
+     except (urllib.error.URLError,OSError) as error:last=type(getattr(error,'reason',error)).__name__
+     if time.monotonic()-started>90:
+      commands.append(dict(name='quick-tunnel-origin-ready',ready=False,attempts=attempts,last_error_kind=last,elapsed_ms=round((time.monotonic()-started)*1000)))
+      raise RuntimeError('Owned Quick Tunnel origin did not serve the app within 90 s')
+     time.sleep(1)
+    commands.append(dict(name='quick-tunnel-origin-ready',ready=True,attempts=attempts,last_error_kind=last,elapsed_ms=round((time.monotonic()-started)*1000)))
    call('browser-types',['node',pkg/'node_modules/typescript/bin/tsc','--project',pkg/'tsconfig.json'],pkg)
    argv=['node',pkg/'node_modules/@playwright/test/cli.js','test','--config','maps-live.config.ts' if args.live_stack else 'maps-session.config.ts']
    for project in args.project or []:argv+=['--project',project]

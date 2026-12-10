@@ -127,6 +127,8 @@ from prevention that still depends on following the instructions.
 | [CP-100](#cp-100-a-file-name-shared-by-two-owners-gets-overwritten-by-the-older-one) | Host deployment | Before a new source owns a runtime file, enumerate every writer of that name (and every check that compares it); remove the old writer in the same change. |
 | [CP-101](#cp-101-shell-text-built-inside-a-python-string-loses-its-escapes) | Testing / host deployment | Keep generated shell in raw strings or files; run the rendered script (bash -n plus a fake-binary run), never only inspect the Python source. |
 | [CP-102](#cp-102-a-skip-publish-deploy-ships-commits-foundation-ci-never-checked) | Host deployment / CI | Before `ship.py --skip-publish`, run `python3 scripts/dev/repository_guard.py` and the affected suites, or wait for foundation-checks on the commit; a browser check pinned to a server count needs a parity test. |
+| [CP-103](#cp-103-a-shared-ui-package-installed-on-its-own-duplicates-react) | Shared UI packages | Build a workspace package with its repository's root lockfile; never `npm install` inside it. A consumer installs a copy (`install-links=true`) and checks its digest. |
+| [CP-104](#cp-104-unlayered-host-css-and-shared-utility-names-collide) | Shared UI packages / CSS | Before embedding a Tailwind package in a host, compare the two class, custom-property and `@keyframes` sets programmatically and scope host element rules; a shared name is a defect even when today's screen looks right. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5448,3 +5450,48 @@ Prevention rules:
   one glyph).
 
 Linked: CP-066, CP-088.
+
+
+## CP-103: A shared UI package installed on its own duplicates React
+
+Observed 7 Dec 2026 (SharedSignInUI Phase 1, FoodDeliveryAppUI `packages/labouffe-ui`). An `npm install` inside the new
+package gave it its own `node_modules` with a second React and csstype. labouffe's full vitest run then failed 802 of
+1790 tests (invalid hook calls), and `tsc` failed in `StatCard` on mismatched `CSSProperties`. Nothing in the package
+itself was wrong.
+
+Prevention rules:
+
+- A package inside an app repository has no lockfile or devDependencies of its own. It builds with the root toolchain:
+  `npm ci` at the root, then `npm --prefix packages/<name> run build`. Runtime libraries are `peerDependencies`.
+- The consumer (Maps) installs a built copy, not a link (`install-links=true`, `file:.labouffe-ui`), and
+  `labouffe_ui.py check` compares both the build and the installed copy with the pinned digest before every web build
+  (`tests/foundation/test_labouffe_ui.py`, proved red on a drifted copy and on a symlink).
+- Compare the full vitest outcome test by test with the baseline (`scripts/testing/vitest_outcomes.py`), with moved
+  files mapped one by one: directory-prefix mappings also matched files that stayed put (CP-063).
+
+Linked: CP-063, CP-075.
+
+
+## CP-104: Unlayered host CSS and shared utility names collide
+
+Observed 10 Dec 2026 (SharedSignInUI Phase 3). Maps' `style.css` declared `.grid{position:absolute;inset:0;…}` for a
+decorative background. The shared session-limit modal's close button uses Tailwind's `grid` utility. Maps' rule is
+unlayered, so it beats the package's layered utilities and would have turned the close button into a full-panel
+background. The first sign-in screens looked right because the modal only opens at the session limit. Maps' global
+element rules (`button{min-height:44px}`, `h2`, `p`) had the same reach.
+
+Prevention rules:
+
+- `shared_signin_ui.py phase3` compares the package's compiled class names, custom properties and `@keyframes` with
+  every Maps stylesheet and `className`, and requires Maps element rules to sit under `:where(.app)`. Each check was
+  proved red with a planted rule.
+- The package's preflight is wrapped in `@scope ([data-lb-ui])` and its overlay portals to `<body>`, so neither side's
+  resets reach the other.
+- Rename the host's class rather than adding specificity to beat the package.
+
+Linked: CP-103.
+
+Recurrence note (harness, same day): `scripts/e2e/maps_session.py` started browsers as soon as cloudflared logged a
+registered connection. Four runs were then lost to `ERR_NAME_NOT_RESOLVED` or first-navigation timeouts on the new
+Quick Tunnel name. The runner now waits, for at most 90 s, until the origin serves HTTP 200. On the next run it waited 77 s
+through `gaierror`, then the suite passed 25/25.
