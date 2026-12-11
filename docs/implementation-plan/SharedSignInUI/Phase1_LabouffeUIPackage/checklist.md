@@ -14,5 +14,5 @@
 - [x] Rerun: typecheck 0, lint 0, `npx vite build` 0. `vitest_outcomes.py` against the baseline: all 1786 baseline keys pass, none missing (7 moved test files mapped by `--moved`). New: 2 boundary tests and 4 SignInSheet tests; the package suite passes 47 of 47.
 - [x] `UIRedesign` gates: 3 path-only failures, explained in the plan; the proposed patch makes all five match the baseline.
 - [x] Package build twice: `dist` holds JS, d.ts and `labouffe-ui.css`; both builds give dist digest `98c10a7e…`.
-- [ ] Commit with a detailed body, push `codex/maps-production-integration`, open the PR and add the top-level comment.
-- [ ] Record `mistakes_and_improvements.md`.
+- [x] Commit with a detailed body, push `codex/maps-production-integration`, open the PR and add the top-level comment. FoodDeliveryAppUI PR #7 was merged as `dadcace` on 10 December 2026.
+- [x] Record `mistakes_and_improvements.md` (updated 10 December 2026 with the gate fix `5131cdd`).

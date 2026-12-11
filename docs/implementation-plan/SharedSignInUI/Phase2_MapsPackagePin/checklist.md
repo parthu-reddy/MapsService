@@ -10,4 +10,4 @@
 - [x] `scripts/e2e/foundation.py` builds the package before its locked install, and hashes the pin and `.npmrc` as inputs. `local_identity_stack.web()` runs `labouffe_ui.py check` before vite. When that call was removed, `test_local_feature_composition` went red. The missing-dependencies message now names the build step.
 - [x] `tests/foundation/test_labouffe_ui.py`: 11 tests (digest, pin validation, assembly, check), with no network. Five planted defects each fail their own test.
 - [x] `shared_signin_ui.py phase2` passes all 9 checks. `repository_guard.py` passes. The full `tests/foundation` suite passes (100 tests).
-- [ ] Unverified until the first hosted foundation run: whether `CHECKOUT_TOKEN` can read FoodDeliveryAppUI, and whether the Linux build gives the same digest as macOS.
+- [x] Verified by foundation run 48522191188 on `8540b3ba8` (10 December 2026): `CHECKOUT_TOKEN` reads FoodDeliveryAppUI, and the Linux build gives the same digest as macOS, `37b82f8d…`.

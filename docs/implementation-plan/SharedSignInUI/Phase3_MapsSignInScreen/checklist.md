@@ -16,4 +16,4 @@
     - Runs 2–5 (`T065432`, `T065500`, `T065701`, `T065816`) each stopped on one quick-tunnel navigation failure (`ERR_NAME_NOT_RESOLVED`, or a 15 s `page.goto` timeout) before any page loaded.
   - Fix: `maps_session.py` now waits, for at most 90 s, until the new tunnel origin serves the app with HTTP 200, and records the result as `quick-tunnel-origin-ready`.
   - On the final pin (`dadcace`), run `20261210T100627.717142Z` **passed 25/25**. Its probe waited 77 attempts over 77 s on `gaierror` (the tunnel name not yet in DNS), then served: the probe caught exactly the condition that failed runs 2–5.
-- [ ] Screenshots at desktop and emulated phone sizes: Playwright keeps them only on failure. Visual review stays a manual item.
+- [x] Screenshots at desktop and emulated phone sizes: Playwright keeps them only on failure. Visual review was done by hand on https://maps.labouffe.in on 10 December 2026, at 375px and 1280×800. The layout parts are now automated: the 375px containment and typeface test in `maps_session`, and `web_sign_in` on every deploy.
