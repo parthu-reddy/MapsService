@@ -1,0 +1,89 @@
+{
+  "status": "preflight_valid",
+  "batch_complete": false,
+  "targets": [
+    {
+      "scenario_id": "P15-T007",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P12-T029",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P15-T002",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P14-T004",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P14-T005",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P14-T006",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P14-T017",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P15-T008",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    },
+    {
+      "scenario_id": "P15-T023",
+      "status": "ready_for_implementation",
+      "remaining_work": [
+        "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ]
+    }
+  ],
+  "acceptance_passes_added": 0,
+  "counts": {
+    "current_passed": 481,
+    "new_passed": 142,
+    "remaining": 26
+  },
+  "net_acceptance_count_change": 0,
+  "scope": "Delivery control only. Original canonical evidence and prerequisites determine acceptance; no status is mutated.",
+  "production_ready": false,
+  "operation": "acceptance_batch",
+  "stage": "preflight",
+  "run_id": "c5cbcfd8a9d0d58824fa2e38fc70e68b",
+  "duration_seconds": 0.011080292002588976,
+  "error_kind": "none"
+}

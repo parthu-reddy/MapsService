@@ -7,6 +7,7 @@ import json
 import os
 import secrets
 import subprocess
+import argparse
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,6 +17,10 @@ def sha(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--image', help='run this local PostGIS image instead of the OCIR pin (when the registry refuses '
+                        'this machine); recorded as database_image_override, so the run never stands for the pin')
+    args = parser.parse_args()
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     run = ROOT/'evidence/P03/database-runs'/rid
     runtime = ROOT/'.tools/P03/database'/rid
@@ -76,11 +81,13 @@ def main():
         compose['networks']={'data':{'internal':True,'labels':{'mapsservice.p03.run':rid}}}
         compose['volumes']['database']['labels']={'mapsservice.p03.run':rid}
         (run/'compose.json').write_text(json.dumps(compose,indent=2)+'\n')
-        (runtime/'compose.env').write_text('MAPS_RUNTIME_DIR='+str(runtime)+'\nMAPS_POSTGIS_IMAGE='+pins['postgis']+'\n')
+        (runtime/'compose.env').write_text('MAPS_RUNTIME_DIR='+str(runtime)+'\nMAPS_POSTGIS_IMAGE='+(args.image or pins['postgis'])+'\n')
         call('build-integration',[go,'test','-tags','integration','-c','-o',str(runtime/'database.test'),'./internal/platform/database'],timeout=120)
         call('build-cli',[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/'maps-db'),'./cmd/maps-db'],timeout=120)
         report['binary_sha256']={name:sha(runtime/name) for name in ['database.test','maps-db']}
         report['database_image_pin']=pins['postgis']
+        if args.image:
+            report['database_image_override']=args.image
         started=True
         call('start-database',base+['up','--detach','--wait','--wait-timeout','70'],timeout=100)
         client_image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']

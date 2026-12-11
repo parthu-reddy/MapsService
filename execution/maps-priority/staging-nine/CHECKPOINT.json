@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "batch_id": "maps-staging-nine",
+  "status": "unfinished",
+  "updated_at_utc": "2026-12-11T13:15:00Z",
+  "ledger": {
+    "current_passed": 481,
+    "remaining": 26,
+    "net_change": 0
+  },
+  "targets": {
+    "P15-T007": {
+      "state": "fix_ready_not_deployed",
+      "last_run": "runs/P15-T007/20261211T125639Z/report.json",
+      "next": "Commit the bootstrap/image change to main, publish images and deploy to staging (ship-to-staging), then rerun harness/boundary.py and record the receipt."
+    },
+    "P15-T002": {
+      "state": "not_started",
+      "next": "Inventory the staging pinned digests and SBOMs; rescan with scripts/security/supply_chain.py; record per-image findings."
+    },
+    "P12-T029": {
+      "state": "not_started",
+      "next": "Point the existing compatibility/workflow Playwright suites at staging in Chromium, Firefox and WebKit."
+    },
+    "P14-T004": {
+      "state": "waiting",
+      "waits_on": "H28-LOAD"
+    },
+    "P14-T005": {
+      "state": "waiting",
+      "waits_on": "H28-LOAD"
+    },
+    "P14-T006": {
+      "state": "waiting",
+      "waits_on": "H28-LOAD"
+    },
+    "P14-T017": {
+      "state": "waiting",
+      "waits_on": "H28-LOAD"
+    },
+    "P15-T008": {
+      "state": "waiting",
+      "waits_on": "user adopts TELEMETRY-RETENTION-POLICY-DRAFT.md"
+    },
+    "P15-T023": {
+      "state": "waiting",
+      "waits_on": "user adopts PUBLICATION-MODERATION-POLICY-DRAFT.md"
+    }
+  },
+  "decisions": "execution/maps-priority/staging-nine/DECISIONS.md"
+}

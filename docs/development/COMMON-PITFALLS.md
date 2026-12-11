@@ -129,6 +129,7 @@ from prevention that still depends on following the instructions.
 | [CP-102](#cp-102-a-skip-publish-deploy-ships-commits-foundation-ci-never-checked) | Host deployment / CI | Before `ship.py --skip-publish`, run `python3 scripts/dev/repository_guard.py` and the affected suites, or wait for foundation-checks on the commit; a browser check pinned to a server count needs a parity test. |
 | [CP-103](#cp-103-a-shared-ui-package-installed-on-its-own-duplicates-react) | Shared UI packages | Build a workspace package with its repository's root lockfile; never `npm install` inside it. A consumer installs a copy (`install-links=true`) and checks its digest. |
 | [CP-104](#cp-104-unlayered-host-css-and-shared-utility-names-collide) | Shared UI packages / CSS | Before embedding a Tailwind package in a host, compare the two class, custom-property and `@keyframes` sets programmatically and scope host element rules; a shared name is a defect even when today's screen looks right. |
+| [CP-105](#cp-105-a-path-probe-through-a-spa-fallback-gets-200-html) | Public boundary probes | Classify a 200 by comparing its bytes with `/`; a proxy that normalises dot segments and an SPA `try_files` fallback answer every unknown path with the index. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -4682,6 +4683,12 @@ Prevention rules:
 - A blanked cursor can hide paged data. Follow every cursor and compare the items on each page.
 - A comparison oracle needs a planted defect that turns it red (here a stray read grant), seen after the blanking.
 
+**Recurrence, P15-T007 staging boundary probe, 11 December 2026**
+([record](../../execution/maps-priority/staging-nine/DECISIONS.md)): forged-header and role-query variants of anonymous
+private reads differed from the baseline at identical lengths. Maps' error envelope carries `request_id`; the gateway's
+Spring default 404 (trailing-slash paths) carries `timestamp` and `requestId`. Two identical calls differed the same way.
+Those three fields are now blanked by name, and ten planted defects in `harness/test_boundary.py` turn the verdict red.
+
 ## CP-066: A killed mutation must fail on the assertion it targets
 
 **Nine-resilience shared heavy admission, 26 November 2026** ([handoff](../../execution/maps-priority/nine-resilience/HANDOFF.md)):
@@ -5495,3 +5502,21 @@ Recurrence note (harness, same day): `scripts/e2e/maps_session.py` started brows
 registered connection. Four runs were then lost to `ERR_NAME_NOT_RESOLVED` or first-navigation timeouts on the new
 Quick Tunnel name. The runner now waits, for at most 90 s, until the origin serves HTTP 200. On the next run it waited 77 s
 through `gaierror`, then the suite passed 25/25.
+
+
+## CP-105: A path probe through an SPA fallback gets 200 HTML
+
+**P15-T007 staging boundary probe, 11 December 2026**
+([record](../../execution/maps-priority/staging-nine/DECISIONS.md)): `/public/<revision>/../catalog` and its
+`%2e%2e` form answered 200 `text/html`, which the first verdict read as the public service serving a catalogue. Caddy
+had normalised the dot segments to `/catalog`, which matches no gateway route and falls through `try_files` to the SPA
+`index.html` (same SHA-256 and 400 bytes as `/`). The enumeration check already applied this rule; the revision-variant
+check did not.
+
+Prevention rules:
+
+- Fetch `/` first and record its hash. Classify any 200 `text/html` with that hash as the SPA fallback, never as a
+  reachable service, in every probe family, not only the first one written.
+- Keep the first run that misread it (`runs/P15-T007/20261211T124639Z`) and plant a served variant in a unit test to
+  see the corrected check go red.
+

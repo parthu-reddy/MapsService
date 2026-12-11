@@ -29,6 +29,13 @@ END
 $bootstrap$;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
+-- Maps uses postgis only. PostGIS images also install the topology and tiger geocoder extensions, whose tables are
+-- readable by PUBLIC, so every capability role could read them (P15-T007 staging probe, 11 December 2026).
+DROP EXTENSION IF EXISTS postgis_tiger_geocoder;
+DROP EXTENSION IF EXISTS postgis_topology;
+DROP EXTENSION IF EXISTS fuzzystrmatch;
+-- Their home schemas are not extension members; RESTRICT refuses if anything else was put in them.
+DROP SCHEMA IF EXISTS topology, tiger, tiger_data RESTRICT;
 GRANT USAGE ON SCHEMA public TO maps_migrator, maps_spatial, maps_routing, maps_martin, maps_ingest;
 GRANT USAGE ON SCHEMA ingest TO maps_ingest;
 GRANT USAGE ON SCHEMA spatial TO maps_spatial;

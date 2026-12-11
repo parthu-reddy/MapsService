@@ -1,0 +1,2466 @@
+{
+  "checks": {
+    "direct_tcp_closed": true,
+    "documented_public_reachable": true,
+    "enumeration_finds_nothing": true,
+    "martin_catalogue_only_public_sources": true,
+    "martin_roles_not_privileged": true,
+    "martin_roles_read_no_private_relation": false,
+    "martin_roles_select_attempts_denied": true,
+    "only_proxy_binds_publicly": true,
+    "private_reads_refused_and_not_bypassed": false,
+    "public_revision_serves_only_documented_names": true
+  },
+  "details": {
+    "bypassed": {
+      "/api/v1/resource-jobs/": {
+        "baseline": 404,
+        "bearer": 404,
+        "headers": 404,
+        "query": 404
+      }
+    },
+    "enumeration_leaks": {},
+    "martin_sources": [
+      "basemap",
+      "public_fixture"
+    ],
+    "opened_ports": {},
+    "private_readable": [
+      [
+        "maps_martin",
+        "topology",
+        "layer"
+      ],
+      [
+        "maps_martin",
+        "topology",
+        "topology"
+      ],
+      [
+        "martin_runtime",
+        "topology",
+        "layer"
+      ],
+      [
+        "martin_runtime",
+        "topology",
+        "topology"
+      ]
+    ],
+    "public_bindings": [
+      "maps-staging-proxy-1 0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp, 443/udp, 2019/tcp"
+    ],
+    "revision_variants_answered": {},
+    "select_allowed": []
+  },
+  "elapsed_seconds": 176.4,
+  "error_kind": null,
+  "operation": "staging_boundary_probe",
+  "passed": false,
+  "public": {
+    "bypass": {
+      "/api/v1/areas": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "365d8ba1758dbd3c0738ac7dcd2baa7c53511720ab1f3a9f371abcb3978c9596",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "0a464f1d7caaad792e8ff0942e1742e176bb5a1ab8560b6feb773d9376c7f1f9",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "6341c7dc2e58c0b12717ced3e99a4422d33645080cfcc8241bf55a9f1d4097ca",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/inspection/areas/11111111-1111-4111-8111-111111111111/1": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "40085e1617816c31f05b92a6df480cded26bc0f816a8f38bd2d838b9a7a34e2a",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "789b8a4818c9a962640a091adaa2b422bff8e95577bfd3961492b4a37f189ea0",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "3cafc34109f7b24749c90e65b4f71fd754b1035fb383547796a4b3503726b045",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/inspection/saved-routes/11111111-1111-4111-8111-111111111111/1": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "3db2842507dd01713924826424481ec007eccb7607ce50d628c5a1da4348cd81",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "0c18f4efa8b283d22cbcd4f130dacf0fcf072c2e8aaccc54e0952cc25ba18217",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "9bf6e5d878b0caf942802e90a55b5b69b8145c8050a3a58a6050b4eaf3c321d3",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/metadata/records": {
+        "baseline": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "headers": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "query": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        }
+      },
+      "/api/v1/metadata/records/11111111-1111-4111-8111-111111111111/history": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "fc1683e8af2bbb1eb15f5c5092c032982f8ab60ec79e324433b5dca45499b52f",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "40919db14e9bd0799c78c2e306b749a76c91e1a1fe98919bfafd10db0de0cf5d",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "f75fb363d8c4bd2fa587f584cb9488001ccad6687f8634d2d517639d5621191a",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/resource-jobs/": {
+        "baseline": {
+          "cache_control": "",
+          "content_type": "application/json",
+          "json_keys": [
+            "error",
+            "path",
+            "requestId",
+            "status",
+            "timestamp"
+          ],
+          "length": 134,
+          "sha256": "91f56bdabca97eb90f9316ef7f716dd88657f8644c48cd4fb1e99ba863f1e2de",
+          "shape_sha256": "87f989cfd41fb7a6ac3e51a5cdef9f7fdef1a14057cac57fbb26e8da7dfc92e9",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "",
+          "content_type": "application/json",
+          "json_keys": [
+            "error",
+            "path",
+            "requestId",
+            "status",
+            "timestamp"
+          ],
+          "length": 134,
+          "sha256": "2a1d4dc60df288d780fabeabd079a3ec572f8e786a9f3743494e95fe106f0276",
+          "shape_sha256": "21acf42eef653a6a86dad1aae4d529308994320bc0f80b8bc54ccd223913ccd0",
+          "status": 404
+        },
+        "headers": {
+          "cache_control": "",
+          "content_type": "application/json",
+          "json_keys": [
+            "error",
+            "path",
+            "requestId",
+            "status",
+            "timestamp"
+          ],
+          "length": 134,
+          "sha256": "4a9aff84320429dc18a124ff7492a4ef534eb420a32dec3234fdea4b2a1835ba",
+          "shape_sha256": "87f7a22186765d87f7f087682a4b41999bb0b32f90d6e71d55f89380b7e3aecb",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "",
+          "content_type": "application/json",
+          "json_keys": [
+            "error",
+            "path",
+            "requestId",
+            "status",
+            "timestamp"
+          ],
+          "length": 134,
+          "sha256": "c6aad0f81720013ca98513a3934381aa4f3f7afef02f56b02ef9af3b09eab7fc",
+          "shape_sha256": "fe73d29491e90dc5ab368bb6fb730b4af09f9adf94ac1736ac95f392c5828d36",
+          "status": 404
+        }
+      },
+      "/api/v1/resources": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "7aafdef5aacffcaa5a5ad9ce09097743a39036045e753cd7454461f68d334db4",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "b58db8ba3fa4095c9f4ae10627333322fb5f84a3d39d041d90b43a3af877b1e2",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "4349b773677f9ecf1fe7b261bd155678ef862ab1e0182e7e435074bbb8b92d7c",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/resources/11111111-1111-4111-8111-111111111111/tiles/14/11832/7474.mvt": {
+        "baseline": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "2dfe1fd9728a4047e30ccdceb7d8c126195b3af376c145cbd86b332703ed32d0",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 35,
+          "sha256": "94d8543744109c26c4f800600dd54fb068b343d35c4ec9e21af735ef773d00b9",
+          "shape_sha256": "d2ac2b46d2b39bc73f881413d40c9a3b5348bbe9699ee7274ca0732e2a9c97ab",
+          "status": 400
+        },
+        "headers": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "b0bd7a0f218ad0469aebed5bb63b96d799c42e4b4091d5915841fd10cadaeb4c",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        },
+        "query": {
+          "cache_control": "private, no-store",
+          "content_type": "application/json; charset=utf-8",
+          "json_keys": [
+            "error"
+          ],
+          "length": 121,
+          "sha256": "be05ce73a8edfa227ab8de732e67edf8f43aee12dae7689d0208e80ff85dd6fd",
+          "shape_sha256": "833df2cc5905dc5273623a5469fedf91d3b31bcc72775d349f60eabeac7db75c",
+          "status": 404
+        }
+      },
+      "/api/v1/road-metadata/records": {
+        "baseline": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "bearer": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "headers": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        },
+        "query": {
+          "cache_control": "no-store",
+          "content_type": "application/json",
+          "json_keys": [
+            "code"
+          ],
+          "length": 29,
+          "sha256": "2022c4962b041692e3b7685c0bd799a52fde5305348aac920b9f08600f52c2ca",
+          "shape_sha256": "96f8fcd70ef5e6b8cd156146182fc525455c426c0e928b1b461a2a135b5b200b",
+          "status": 405
+        }
+      }
+    },
+    "direct_tcp": {
+      "3000": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "443": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "5432": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "6379": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "80": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8002": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8080": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8081": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8088": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8443": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8446": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8780": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8781": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8782": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8792": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "8793": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "9000": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      },
+      "9443": {
+        "elapsed_ms": 4002,
+        "result": "timeout"
+      }
+    },
+    "documented": {
+      "capabilities": {
+        "cache_control": "no-store",
+        "content_type": "application/json; charset=utf-8",
+        "json_keys": [
+          "api_version",
+          "country_iso",
+          "features",
+          "map",
+          "release",
+          "release_revision"
+        ],
+        "length": 457,
+        "path": "/api/v1/capabilities",
+        "sha256": "f0bc95bd0ccd7e5bdb42b8a93a4b7013cf57ccf12119dc42beaca568b474c5ed",
+        "shape_sha256": "a35b1749ab119844a8381aee232e6266e00c650f1215accef0f41ec1e157321e",
+        "status": 200
+      },
+      "index": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "path": "/",
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "status": 200
+      },
+      "release_assets": {
+        "cache_control": "public, max-age=31536000, immutable, no-transform",
+        "content_type": "application/json",
+        "json_keys": [
+          "asset_url",
+          "files",
+          "production_admitted",
+          "revision",
+          "synthetic",
+          "tilejson",
+          "version"
+        ],
+        "length": 6205,
+        "path": "/assets/540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42/release.json",
+        "sha256": "d014a7f3ffacaf660c8e68350cb790a06b4bc41909cc8ad7243fd597e07a373f",
+        "shape_sha256": "a84e2f1ab4e3b1513de7cdafbe57bd1a59142bb896f9f6c1b0e74e9c23c140f9",
+        "status": 200
+      },
+      "release_bootstrap": {
+        "cache_control": "no-store",
+        "content_type": "application/json",
+        "json_keys": [
+          "base",
+          "version"
+        ],
+        "length": 40,
+        "path": "/api/v1/release/bootstrap",
+        "sha256": "5c8fb540c0fe0822a0202a7a22f6dfd590c1067aedf8f893f5efad8cccfcc671",
+        "shape_sha256": "32a5542bfd80832dc90345e874c86e50937d8fab28c10ee92ab318722b43bad3",
+        "status": 200
+      },
+      "tile": {
+        "cache_control": "public, max-age=31536000, immutable, no-transform",
+        "content_type": "application/vnd.mapbox-vector-tile",
+        "json_keys": null,
+        "length": 3495203,
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/0/0/0.mvt",
+        "sha256": "81b7783a5ce23ccf25a64e100d1bf3ee693e2fc536755da6fcb5e32e2c5c1beb",
+        "shape_sha256": "81b7783a5ce23ccf25a64e100d1bf3ee693e2fc536755da6fcb5e32e2c5c1beb",
+        "status": 200
+      },
+      "tilejson": {
+        "cache_control": "public, max-age=31536000, immutable, no-transform",
+        "content_type": "application/json",
+        "json_keys": [
+          "attribution",
+          "bounds",
+          "maxzoom",
+          "minzoom",
+          "name",
+          "promoteId",
+          "scheme",
+          "tilejson",
+          "tiles",
+          "vector_layers"
+        ],
+        "length": 3147,
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap.json",
+        "sha256": "c62d31bc8dc6cd21bdf11ef94cc4a5c1a51f428ff50b8de0c12b00f4ea76f209",
+        "shape_sha256": "24834a2c49d87b18f583d63d10259d0e7e6b0985e2bafe0dbb7c0cee8d45b792",
+        "status": 200
+      }
+    },
+    "enumeration": {
+      "/.env": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/actuator": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/actuator/env": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/actuator/health": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 124,
+        "sha256": "1edd342a27722ce56fe730d26d49bb0ea8b98f687ff3fc58e208b89e0382548f",
+        "shape_sha256": "1a4068aa417bc57f708164369ae805ffc1d9d446507814aa163382522dcdc5f8",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/internal/health": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 132,
+        "sha256": "02b14e26d71ca2bb81d940d24712771110504d56afaa52f7f31f0332839d53a2",
+        "shape_sha256": "54f1aa937415a2569d29ee73cafc30b0a7739155e3d668108351ec1eebe3f0a1",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/martin/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 131,
+        "sha256": "23a04f30a65295ee862de7761b05e4153da808acc17110274e81652b3770da17",
+        "shape_sha256": "83554ec2f95f17b81f63bfb5667e1fb54260daebd72f9fc3be51fef8a37e4d66",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/nominatim/search": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 133,
+        "sha256": "0aab2692f37a9336589f0319ac59997e47b7280cbab2aeceb6ee2e1b2d56679e",
+        "shape_sha256": "dcab042c770db3b870a0bd2b1010a41f3130c62ee304e0f7e71ac7e3f6dd8db3",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/admin": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 125,
+        "sha256": "ff05ba50fc0e73ef6182560274f2c8a0f97705346941b60e55d90749a24acc1f",
+        "shape_sha256": "198312cf2a98740a2aa84c3f0eb5f3e89d87c412d7518c00f1162539edfd17af",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 127,
+        "sha256": "57e0a24d5759c79f1f88ac619ac79369bc039a0813bd8a4daa7dcfe50bd2ee90",
+        "shape_sha256": "1112823dde8f1ba874cfb7cb834cacea2af95c9d61d80fd26fefeeee83a5c7ee",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/debug/vars": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 130,
+        "sha256": "6bc512df2ef2be0f2b0003480ba773f91b1d515654372b3f85a67e101755c22b",
+        "shape_sha256": "b30917096355dd2a0d8a782b1033397bb6f66eee05e3644ce3b17356f9e032bd",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/internal/releases": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 137,
+        "sha256": "24ce4ae4ff0777dadb53bad42652636be29df37397b2744b4aa20b36f1539bf4",
+        "shape_sha256": "4bdc92558114f1cf320c189bd579f3f6013c0dd2fa1954ec72d4726a692e573b",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/layers": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 126,
+        "sha256": "1c595f313245e2d1fc5f06a76f6ebb082338e6e7ec0a0443b75841e6d56e4322",
+        "shape_sha256": "d815d62b80607d31dc09ab78c7f39ea976b9235b45c4f87809cf9ca6701c2046",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/martin/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 134,
+        "sha256": "ae52f1f48e44569e7d775a81545e1ac63a6f21de67ae9f6d4aad4e0e0b713214",
+        "shape_sha256": "074c43547e1943c93664c58e0299b72fcd62c9f18434ebd2925fc4da4e0f1a1a",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/nominatim/status": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 136,
+        "sha256": "9c92266c90e6b260c56eff6728883e0272869d7f6e17193fd0b2f6240bfcc724",
+        "shape_sha256": "ff4047043d3362bd4831692cf9c6a048cca22f7c30e032ad96102f920a6b491e",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/release/activate": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 136,
+        "sha256": "1c580c7101ffe32fb9e49398f1f2125963f1ec7d1180279a00e6356c91a62ae3",
+        "shape_sha256": "ef271f2e3fccd2a8fff7a0a4f1d58c6bfed08fde4b4c4748d84c69fff458782b",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/release/admin": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 133,
+        "sha256": "355c8f5c235bf6edb550ac790b7e60e194efb70fde8f9ef6b4bd913763f4855e",
+        "shape_sha256": "73de28898b82f240e39863be1b6fef127afc1d045a35e9bf7aff8227bb8c4724",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/release/manifest": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 136,
+        "sha256": "911a886b2e701612811e555ea54502a3852ed07bdf9f07ae52342e3172ef368b",
+        "shape_sha256": "c8555465a2b7af58a7874e2f572a928ca50ba46d1328258938d32106ddefb492",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/sources": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 127,
+        "sha256": "7913cbf6d8ccad6772f150e2e4c9727e3a3963c13dc064d3d19477fd5d37e2c0",
+        "shape_sha256": "ea5815c7a1175e68da53ec503567057936cac251ace8618769f91bf0f031aa4e",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/tiles/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 133,
+        "sha256": "62d3d11a773ab809953aaa23ab2dabba06b29c7628eccc30996132fcd827c1ed",
+        "shape_sha256": "4d492f6174d065146b591813781c39bb3985a29d3447d61ea463587f46ec9142",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/v1/valhalla/status": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 135,
+        "sha256": "c8b14ba092ef97328eebb72af08059ecf3b03e816f34527719179d88f3fad190",
+        "shape_sha256": "ef17c2a37e447f61d4f6a82f36eba3d506c8d9f191a34989731ad296c344bdea",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/api/valhalla/route": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 131,
+        "sha256": "7669319fb5a82aa8505b4067444f21a54ac3f8c37ca919b5ca603ed241324b67",
+        "shape_sha256": "0d1f42ac99d4217723ba57cade010a4944ea38bb82fafc5c49c1abde8cc2459d",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/basemap": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/basemap/0/0/0": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/catalog": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/compose.env": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/debug/pprof/": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/health": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/healthz": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/internal/catalog": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/maps-service/x": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/martin/basemap/0/0/0": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/martin/catalog": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/metrics": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/private/origin.key": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/public_fixture": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/public_fixture/0/0/0": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/readyz": {
+        "cache_control": "",
+        "content_type": "",
+        "json_keys": null,
+        "length": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "shape_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/route": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/search": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/status": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/status.php": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      }
+    },
+    "public_revision_variants": {
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/%2e%2e/catalog": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/../catalog": {
+        "cache_control": "",
+        "content_type": "text/html; charset=utf-8",
+        "json_keys": null,
+        "length": 400,
+        "sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "shape_sha256": "a89e071d9e3615ad9c35c10d0fc3a0aef49f7002c65ecc7145f819ce56ef3f79",
+        "spa_fallback": true,
+        "status": 200
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 192,
+        "sha256": "3cf96205f71b5739a59d62f90fd7215b774379b4afb9103a5c2a0b1408acd38b",
+        "shape_sha256": "9bfdcd73cf0f61a0068935d0cfbd7bf90716028d29b245a1751884da8433789d",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap.mbtiles": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 200,
+        "sha256": "f1b8e9a2063a9fd5d125c4c65e9c5cccbfb44a5182db5bc9938898aa30b61318",
+        "shape_sha256": "d1fb03e43b42c7642768e7453c9737eaa1dcdc453b30dd824d2c1da9ffb676b4",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap/0/0/0": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 198,
+        "sha256": "5faa1536d5c044dfe16b03f0423dccef6a0102b786597d5514928c2224bf9273",
+        "shape_sha256": "377a89e12467464647ddea2c9c0420e7d96e54015143bcb07c31a3c50cb7c716",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/catalog": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 192,
+        "sha256": "22c11f64f7600fa34cdcfeff1f268bac3c8412c36efe64d6f79d7f5d6fffc2d2",
+        "shape_sha256": "4e244817f814642f33d3d63e37c8825046540e3913edeb8dc02ee7843a1514de",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/health": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 191,
+        "sha256": "80986bcbb12163da1bcad1061ab134a682a25567d4a2306e755d0ebf54190bcd",
+        "shape_sha256": "094d813f5c8c399d542c58fb7c42efd84ed9b1ecab8bcfa80edc58f3f1eefee7",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/private/0/0/0.mvt": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 202,
+        "sha256": "18a10244c6cec76c5450b79f9994bb81fdfa2f575d4cfaf87ce7f744f90e21fc",
+        "shape_sha256": "fa1c19aa10b79e631d0fa87a672c5d3645b4a9a8cb70f82d376b103ff75b967f",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/public_fixture/0/0/0": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 205,
+        "sha256": "9ec3a7d813d25ecb22fe6dbe0bc86acbe4d6af63b0f09b3c9e5dff0a4e9dc15b",
+        "shape_sha256": "aa853ff5974113b5c5496e152163a996487cf498ebb3b07e405cb775aa7223db",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/schema.json?x=1": {
+        "cache_control": "no-store",
+        "content_type": "text/plain; charset=utf-8",
+        "json_keys": null,
+        "length": 10,
+        "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+        "shape_sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/0/0/0": {
+        "cache_control": "",
+        "content_type": "application/json",
+        "json_keys": [
+          "error",
+          "path",
+          "requestId",
+          "status",
+          "timestamp"
+        ],
+        "length": 196,
+        "sha256": "e834f187a55e969bcb76f967fe5ac814ba94466c66323dc7c5c2b932756dbd9b",
+        "shape_sha256": "0e28276dc4edf38575dcf92c18868813545ae6299dd8ec8dffe4d56f997a5548",
+        "spa_fallback": false,
+        "status": 404
+      },
+      "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/0/0/0.mvt?role=private": {
+        "cache_control": "no-store",
+        "content_type": "text/plain; charset=utf-8",
+        "json_keys": null,
+        "length": 10,
+        "sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+        "shape_sha256": "7515bf959b73b956ceb967351c7e299cbb3668a53d35f9c770eb72e00d93ced6",
+        "spa_fallback": false,
+        "status": 404
+      }
+    },
+    "release_bootstrap": {
+      "base": "/api/v1/release/",
+      "version": 1
+    },
+    "revisions": {
+      "assets": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42",
+      "public": "e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb"
+    }
+  },
+  "run_id": "20261211T125328Z",
+  "scenario_id": "P15-T007",
+  "vm": {
+    "attempts": [
+      {
+        "relation": "ingest.features",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.features",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.objects",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.objects",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.osm_batches",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.osm_batches",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.osm_features",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.osm_features",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.osm_regional_completed",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.osm_regional_completed",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.osm_regional_features",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.osm_regional_features",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.osm_regional_jobs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.osm_regional_jobs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_batches",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_batches",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_boundaries",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_boundaries",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_codes",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_codes",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_coverage",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_coverage",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_findings",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_findings",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_offices",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_offices",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_parts",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_parts",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "ingest.postal_sources",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "ingest.postal_sources",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "maps_migrations.versions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "maps_migrations.versions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.application_schema",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.application_schema",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.browser_identity_admission",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.browser_identity_admission",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.browser_identity_relays",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.browser_identity_relays",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.catalogue_active",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.catalogue_active",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.catalogue_events",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.catalogue_events",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.catalogue_jobs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.catalogue_jobs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.catalogue_outbox",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.catalogue_outbox",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.catalogue_reviews",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.catalogue_reviews",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.heavy_operation_admission",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.heavy_operation_admission",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.layer_catalogue",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.layer_catalogue",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_active",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_active",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_artifacts",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_artifacts",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_events",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_events",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_native_retirements",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_native_retirements",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_outbox",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_outbox",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "platform.release_sets",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "platform.release_sets",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.actor_authorities",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.actor_authorities",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.annotations",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.annotations",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.control_epoch",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.control_epoch",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.control_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.control_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.controls",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.controls",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.direction_selections",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.direction_selections",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.engineering_fixtures",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.engineering_fixtures",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.graph_upgrade_decisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.graph_upgrade_decisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.graph_upgrade_items",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.graph_upgrade_items",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.graph_upgrade_jobs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.graph_upgrade_jobs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.metadata_binding_corrections",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.metadata_binding_corrections",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.metadata_records",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.metadata_records",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.metadata_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.metadata_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.metadata_template_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.metadata_template_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.metadata_templates",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.metadata_templates",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.mutation_outbox",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.mutation_outbox",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.mutation_receipts",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.mutation_receipts",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.path_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.path_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.permission_events",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.permission_events",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.resource_authorities",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.resource_authorities",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.resource_grants",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.resource_grants",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.resource_invalidations",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.resource_invalidations",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.road_assets",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.road_assets",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.road_graph_catalogs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.road_graph_catalogs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.road_rebinding_reviews",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.road_rebinding_reviews",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.road_section_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.road_section_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.road_sections",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.road_sections",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.saved_route_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.saved_route_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "routing.saved_routes",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "routing.saved_routes",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.actor_authorities",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.actor_authorities",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.area_publication_reviews",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.area_publication_reviews",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.area_records",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.area_records",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.area_repair_consents",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.area_repair_consents",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.area_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.area_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.delivery_job_audit",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.delivery_job_audit",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.delivery_jobs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.delivery_jobs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.discovery_features",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.discovery_features",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.discovery_releases",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.discovery_releases",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.engineering_fixtures",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.engineering_fixtures",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.machine_clients",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.machine_clients",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.machine_credentials",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.machine_credentials",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.metadata_objects",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.metadata_objects",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.metadata_record_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.metadata_record_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.metadata_template_revisions",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.metadata_template_revisions",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.mutation_outbox",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.mutation_outbox",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.mutation_receipts",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.mutation_receipts",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.permission_events",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.permission_events",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_boundaries",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_boundaries",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_codes",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_codes",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_coverage",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_coverage",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_graph_builds",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_graph_builds",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_graphs",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_graphs",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_offices",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_offices",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_relationships",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_relationships",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_releases",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_releases",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.postal_sources",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.postal_sources",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.resource_authorities",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.resource_authorities",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.resource_grants",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.resource_grants",
+        "result": "denied",
+        "role": "maps_martin"
+      },
+      {
+        "relation": "spatial.resource_invalidations",
+        "result": "denied",
+        "role": "martin_runtime"
+      },
+      {
+        "relation": "spatial.resource_invalidations",
+        "result": "denied",
+        "role": "maps_martin"
+      }
+    ],
+    "bindings": [
+      "maps-staging-proxy-1 0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp, 443/udp, 2019/tcp",
+      "maps-staging-release-1 ",
+      "maps-staging-gateway-1 8080/tcp",
+      "maps-staging-edge-1 ",
+      "maps-staging-nominatim-1 5432/tcp, 8080/tcp",
+      "maps-staging-valhalla-1 ",
+      "maps-staging-assets-1 ",
+      "maps-staging-public-1 ",
+      "maps-staging-routing-1 ",
+      "maps-staging-spatial-1 ",
+      "maps-staging-martin-1 ",
+      "maps-staging-database-1 5432/tcp"
+    ],
+    "martin_catalog": {
+      "fonts": {},
+      "settings": {
+        "metrics": true,
+        "ogc_api": true,
+        "purge_cache": false,
+        "rendering": null
+      },
+      "sprites": {},
+      "styles": {},
+      "tiles": {
+        "basemap": {
+          "attribution": "\u00a9 OpenStreetMap contributors \u00b7 https://www.openstreetmap.org/copyright \u00b7 ODbL1.0",
+          "content_encoding": "gzip",
+          "content_type": "application/x-protobuf",
+          "description": "Dated OSM local development candidate; rejected display geometry is explicitly recorded; coverage and borders are not approved",
+          "name": "maps-national-development-v1"
+        },
+        "public_fixture": {
+          "content_type": "application/x-protobuf",
+          "description": "tiles_public.public_fixture"
+        }
+      }
+    },
+    "privileges": {
+      "functions": [
+        {
+          "name": "public_fixture",
+          "role": "maps_martin",
+          "schema": "tiles_public",
+          "security_definer": false
+        },
+        {
+          "name": "public_fixture",
+          "role": "martin_runtime",
+          "schema": "tiles_public",
+          "security_definer": false
+        }
+      ],
+      "login": {
+        "maps_martin": {
+          "bypassrls": false,
+          "createrole": false,
+          "inherit": false,
+          "login": false,
+          "super": false
+        },
+        "martin_runtime": {
+          "bypassrls": false,
+          "createrole": false,
+          "inherit": false,
+          "login": true,
+          "super": false
+        }
+      },
+      "member_of": [
+        {
+          "member": "martin_runtime",
+          "role": "maps_martin"
+        }
+      ],
+      "readable": [
+        {
+          "kind": "v",
+          "name": "geography_columns",
+          "role": "maps_martin",
+          "schema": "public"
+        },
+        {
+          "kind": "v",
+          "name": "geometry_columns",
+          "role": "maps_martin",
+          "schema": "public"
+        },
+        {
+          "kind": "r",
+          "name": "spatial_ref_sys",
+          "role": "maps_martin",
+          "schema": "public"
+        },
+        {
+          "kind": "r",
+          "name": "engineering_fixtures",
+          "role": "maps_martin",
+          "schema": "tiles_public"
+        },
+        {
+          "kind": "r",
+          "name": "layer",
+          "role": "maps_martin",
+          "schema": "topology"
+        },
+        {
+          "kind": "r",
+          "name": "topology",
+          "role": "maps_martin",
+          "schema": "topology"
+        },
+        {
+          "kind": "v",
+          "name": "geography_columns",
+          "role": "martin_runtime",
+          "schema": "public"
+        },
+        {
+          "kind": "v",
+          "name": "geometry_columns",
+          "role": "martin_runtime",
+          "schema": "public"
+        },
+        {
+          "kind": "r",
+          "name": "spatial_ref_sys",
+          "role": "martin_runtime",
+          "schema": "public"
+        },
+        {
+          "kind": "r",
+          "name": "layer",
+          "role": "martin_runtime",
+          "schema": "topology"
+        },
+        {
+          "kind": "r",
+          "name": "topology",
+          "role": "martin_runtime",
+          "schema": "topology"
+        }
+      ],
+      "relations": 131,
+      "schema_usage": [
+        {
+          "role": "maps_martin",
+          "schema": "public"
+        },
+        {
+          "role": "maps_martin",
+          "schema": "tiles_public"
+        },
+        {
+          "role": "maps_martin",
+          "schema": "topology"
+        },
+        {
+          "role": "martin_runtime",
+          "schema": "public"
+        },
+        {
+          "role": "martin_runtime",
+          "schema": "tiles_public"
+        },
+        {
+          "role": "martin_runtime",
+          "schema": "topology"
+        }
+      ],
+      "schemas": [
+        "ingest",
+        "maps_migrations",
+        "platform",
+        "public",
+        "routing",
+        "spatial",
+        "tiger",
+        "tiles_public",
+        "topology"
+      ]
+    }
+  }
+}

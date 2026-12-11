@@ -1,0 +1,1339 @@
+{
+  "schema_version": 1,
+  "batch_id": "maps-staging-nine",
+  "status": "in_progress",
+  "ledger_path": "execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json",
+  "tracker_path": "docs/implementation-plan/PLAN-TRACKER.json",
+  "baseline_ledger": {
+    "path": "execution/maps-priority/staging-nine/BASELINE-LEDGER.json",
+    "sha256": "b194220177a47d8a520c9aa62aa70be3362a2080be10399700843f8c2c2cb256"
+  },
+  "baseline_counts": {
+    "current_passed": 481,
+    "new_passed": 142,
+    "remaining": 26
+  },
+  "baseline_main": "7d88cbd36ba4be86765f9b85c3e6d7119d8060c4",
+  "previous_batch": {
+    "plan": "execution/maps-priority/compressed-bodies/PLAN.json",
+    "checkpoint": "execution/maps-priority/compressed-bodies/CHECKPOINT.json",
+    "active_plan_before_this_batch": "execution/CURRENT-BATCH.json",
+    "active_batch_id": "maps-compressed-bodies",
+    "active_plan_sha256": "c7cc3141ac20e9956ebe68d91bfa724a6cea241b1e3d10b8e711789e17f51190"
+  },
+  "verification": {
+    "heavy_concurrency": 1,
+    "shared_gates": "once_after_related_changes"
+  },
+  "review": "execution/maps-priority/staging-nine/DECISIONS.md",
+  "dependency_disposition": {
+    "staging": "Oracle staging (Phases 1-12) is deployed with national search, postal and routing, which the 3 Dec 'keep open until real staging exists' decision for P15-T007 and P12-T029 waited on. No source, data-rights or production admission is inferred.",
+    "user_inputs": [
+      "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+      "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+      "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption)."
+    ],
+    "untrusted_manifests": "Untracked evidence/P1x/*/manifest.json files dated 12 Nov 2026 claim 'passed' for open procedures (e.g. P15-T002 with command 'supply_chain.py --help'). They are not ledger receipts and are not reused as proof.",
+    "not_selected": "P14-T007 (8-hour soak) is the next load target after this batch. P14-T018/T020/T021/T023 and P15-T011/T020/T025/T026/T030/T001 depend on P14-W06. P15-T020 also needs the deferred expiry alert. P11-T008/T009 and XC-T026 are parked; P15-T031 and XC-T020 'Not now'; P13-T011 waits for final validation."
+  },
+  "targets": [
+    {
+      "scenario_id": "P15-T007",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_maps_stage",
+      "original_procedure": {
+        "id": "P15-T007",
+        "phase_id": "P15",
+        "title": "Public tile and private source direct-access boundary",
+        "category": "security",
+        "requirement_ids": [
+          "R01",
+          "R14",
+          "R23",
+          "R33"
+        ],
+        "requested_feature_ids": [
+          "U01",
+          "U05",
+          "U30",
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Ingress/network/service DB grants and Martin public sources are deployed to staging."
+        ],
+        "steps": [
+          "Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network."
+        ],
+        "expected": [
+          "Only documented public interfaces are reachable and public read role cannot access private tables.",
+          "Hidden internal service URLs or role query parameters cannot bypass first-party ACLs."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T007/manifest.json",
+          "Planned: evidence/P15/P15-T007/network-boundary-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b3b5f677df9052209eb61bb4f6a53cbc06d061d38c1b897404791d8cc1834c1b",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Shared representation/revocation/machine/public-source isolation is covered in fixtures; complete the original actual product/cache/replica/direct-access variants with current Java identity.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Ingress/network/service DB grants and Martin public sources are deployed to staging.",
+          "criterion_sha256": "8af44d69d09fe29bf2fcb24e05d069352f576859251c9d619f40dc118beea240",
+          "classification": "staging_deployed",
+          "production_entry_point": "Oracle staging (maps.labouffe.in, deploy/compose.production.json, scripts/deploy/stack.py)",
+          "planned_test": "harness/boundary.py inventory: compose services, Caddy routes, DB roles/grants, Martin sources",
+          "independent_expected_outcome": "The deployed staging stack has ingress, service DB grants and Martin public sources; their inventory is recorded from the VM.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Ingress/network/service DB grants and Martin public sources are deployed to staging."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network.",
+          "criterion_sha256": "da0bb6f5a41524d0fd4bcadbbebcf3aaab14a57885c847f54a3dccaf50d35053",
+          "classification": "staging_public_network",
+          "production_entry_point": "Caddy + Cloudflare ingress; ApiGateway maps profile; Martin catalogue",
+          "planned_test": "harness/boundary.py probe: direct TCP to every server port, /catalog and private source names, internal service paths, role/query bypass parameters, database role attempts",
+          "independent_expected_outcome": "Every attempt from the public network is recorded with its answer.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Attempt direct database/cache/engine/private Martin-source access and catalogue enumeration from public network."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Only documented public interfaces are reachable and public read role cannot access private tables.",
+          "criterion_sha256": "2da46b908e69970026b191fcdb40edd5b8c7458a682492ccb8e5f444ab354de9",
+          "classification": "staging_public_network",
+          "production_entry_point": "Caddy route allowlist; PostGIS grants for the Martin read role",
+          "planned_test": "harness/boundary.py assertions",
+          "independent_expected_outcome": "Only documented public paths answer; the Martin public read role is refused SELECT on every private table.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Only documented public interfaces are reachable and public read role cannot access private tables."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Hidden internal service URLs or role query parameters cannot bypass first-party ACLs.",
+          "criterion_sha256": "a21a356b6ba739a3888badbb2a199e62b371f7a4f994aaae5755324d665d2e4b",
+          "classification": "staging_public_network",
+          "production_entry_point": "ApiGateway route classification; edge ACL",
+          "planned_test": "harness/boundary.py bypass assertions",
+          "independent_expected_outcome": "Internal URLs, role query parameters and forged headers answer like an unknown resource or are refused; no private row is returned.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/identity/session_integration_test.go::TestNativeSessionRecovery",
+            "internal/publicmaps/native_integration_test.go::TestNativeMartinPublicCatalogue",
+            "internal/publicmaps/native_integration_test.go::TestNativePublicMapSQL"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Hidden internal service URLs or role query parameters cannot bypass first-party ACLs."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [],
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P12-T029",
+      "owner": "OG25",
+      "ledger_status": "browser_product_review_pending",
+      "original_procedure": {
+        "id": "P12-T029",
+        "phase_id": "P12",
+        "title": "Chromium Firefox WebKit workflow compatibility",
+        "category": "compatibility",
+        "requirement_ids": [
+          "R30",
+          "R33",
+          "R34"
+        ],
+        "requested_feature_ids": [
+          "U11",
+          "U23",
+          "U34",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P12-W05",
+          "P12-W06"
+        ],
+        "preconditions": [
+          "Pinned browser builds, permitted independent origin and real-dependency staging exist."
+        ],
+        "steps": [
+          "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+        ],
+        "expected": [
+          "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+          "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+        ],
+        "evidence": [
+          "Planned: evidence/P12/P12-T029/manifest.json",
+          "Planned: evidence/P12/P12-T029/cross-browser-e2e-matrix.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "2a4ad950e894b08e17e12b0d29cde6b4ad2b6cae94f17b7adba5beb04f14e27e",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P12-W05": [
+          "P12-W01"
+        ],
+        "P12-W06": [
+          "P12-W01",
+          "P12-W02",
+          "P12-W03",
+          "P12-W04",
+          "P12-W05",
+          "P10-W07",
+          "P07-W06"
+        ]
+      },
+      "candidate_proofs": [
+        "evidence/P12/P12-W05/manifest.json"
+      ],
+      "inherited_gap": "Desktop/emulated public fixtures do not prove physical Android/iPhone/GPS/touch/assistive behavior or full protected-product workflows.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Pinned browser builds, permitted independent origin and real-dependency staging exist.",
+          "criterion_sha256": "6a470d70ed6b6b10d674852028bf08258e73d7f0265cdb04dd89b40eb2b8cacb",
+          "classification": "staging_deployed",
+          "production_entry_point": "Pinned Playwright browsers (tests/e2e), maps.labouffe.in, an independent second origin",
+          "planned_test": "harness/browsers.py preflight: pinned browser builds, origin, staging release",
+          "independent_expected_outcome": "Chromium, Firefox and WebKit builds are the pinned ones; the staging origin serves the current release.",
+          "existing_coverage": [
+            "tests/e2e/compatibility/client.spec.ts::keyboard public selection PIN route validation save export and deterministic modal focus",
+            "tests/e2e/compatibility/client.spec.ts::high DPR viewport orientation resize and style preserve selection and unsaved draft",
+            "tests/e2e/compatibility/client.spec.ts::location clear fences a delayed fix and exposes uncertainty on an accepted one",
+            "tests/e2e/compatibility/client.spec.ts::permission revocation removes a location and rejects late callbacks",
+            "tests/e2e/compatibility/client.spec.ts::real graphics context loss restore and repeated retry retain route results and area draft",
+            "tests/e2e/compatibility/client.spec.ts::unsupported graphics leaves textual search import save and retry available",
+            "tests/e2e/compatibility/client.spec.ts::reduced motion forced colours and large layout retain labels focus and touch targets",
+            "tests/e2e/independent/client.spec.ts::bounded viewport stress converges after delayed and cancelled tile work",
+            "tests/e2e/independent/client.spec.ts::unsupported WebGL has accessible guidance and retains coordinate input",
+            "tests/e2e/independent/client.spec.ts::native WebGL context loss recovers through Retry without losing form or view"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Pinned browser builds, permitted independent origin and real-dependency staging exist."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading.",
+          "criterion_sha256": "1c439ea0d5eb07f794c3256a7d6a5ea9ca0c86be13701bcee7337cae4d6d313d",
+          "classification": "staging_browser",
+          "production_entry_point": "apps/web against staging",
+          "planned_test": "Existing compatibility/workflow Playwright suites pointed at staging, all three engines",
+          "independent_expected_outcome": "Public and editor workflows including downloads, private overlays, styles, copy link and conditional asset loading run in each engine.",
+          "existing_coverage": [
+            "tests/e2e/compatibility/client.spec.ts::keyboard public selection PIN route validation save export and deterministic modal focus",
+            "tests/e2e/compatibility/client.spec.ts::high DPR viewport orientation resize and style preserve selection and unsaved draft",
+            "tests/e2e/compatibility/client.spec.ts::location clear fences a delayed fix and exposes uncertainty on an accepted one",
+            "tests/e2e/compatibility/client.spec.ts::permission revocation removes a location and rejects late callbacks",
+            "tests/e2e/compatibility/client.spec.ts::real graphics context loss restore and repeated retry retain route results and area draft",
+            "tests/e2e/compatibility/client.spec.ts::unsupported graphics leaves textual search import save and retry available",
+            "tests/e2e/compatibility/client.spec.ts::reduced motion forced colours and large layout retain labels focus and touch targets",
+            "tests/e2e/independent/client.spec.ts::bounded viewport stress converges after delayed and cancelled tile work",
+            "tests/e2e/independent/client.spec.ts::unsupported WebGL has accessible guidance and retains coordinate input",
+            "tests/e2e/independent/client.spec.ts::native WebGL context loss recovers through Retry without losing form or view"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Run full public/editor workflows including downloads, private overlays, styles, copy link and conditional asset loading."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Each supported browser passes the same data/ACL assertions or a compatibility gate remains open.",
+          "criterion_sha256": "d00ac5d8b21d940a59f207543f879dde8917ae4eafdb3e3db6b05cd201d5b4a5",
+          "classification": "staging_browser",
+          "production_entry_point": "apps/web; edge ACL",
+          "planned_test": "Per-engine matrix with identical data/ACL assertions",
+          "independent_expected_outcome": "Each engine passes the same assertions, or the engine's gate stays open with its first failure retained.",
+          "existing_coverage": [
+            "tests/e2e/compatibility/client.spec.ts::keyboard public selection PIN route validation save export and deterministic modal focus",
+            "tests/e2e/compatibility/client.spec.ts::high DPR viewport orientation resize and style preserve selection and unsaved draft",
+            "tests/e2e/compatibility/client.spec.ts::location clear fences a delayed fix and exposes uncertainty on an accepted one",
+            "tests/e2e/compatibility/client.spec.ts::permission revocation removes a location and rejects late callbacks",
+            "tests/e2e/compatibility/client.spec.ts::real graphics context loss restore and repeated retry retain route results and area draft",
+            "tests/e2e/compatibility/client.spec.ts::unsupported graphics leaves textual search import save and retry available",
+            "tests/e2e/compatibility/client.spec.ts::reduced motion forced colours and large layout retain labels focus and touch targets",
+            "tests/e2e/independent/client.spec.ts::bounded viewport stress converges after delayed and cancelled tile work",
+            "tests/e2e/independent/client.spec.ts::unsupported WebGL has accessible guidance and retains coordinate input",
+            "tests/e2e/independent/client.spec.ts::native WebGL context loss recovers through Retry without losing form or view"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Each supported browser passes the same data/ACL assertions or a compatibility gate remains open."
+          ]
+        },
+        "expected:1": {
+          "criterion": "A headless screenshot alone cannot certify real-mobile GPU/performance acceptance.",
+          "criterion_sha256": "3d9d601cf4af7d5ae07821d5ccf423a669367b367e3ceb2bbe9eab72df1f95b4",
+          "classification": "scope_statement",
+          "production_entry_point": "n/a",
+          "planned_test": "Matrix scope field",
+          "independent_expected_outcome": "The record states that headless runs do not certify real-mobile GPU/performance.",
+          "existing_coverage": [
+            "tests/e2e/compatibility/client.spec.ts::keyboard public selection PIN route validation save export and deterministic modal focus",
+            "tests/e2e/compatibility/client.spec.ts::high DPR viewport orientation resize and style preserve selection and unsaved draft",
+            "tests/e2e/compatibility/client.spec.ts::location clear fences a delayed fix and exposes uncertainty on an accepted one",
+            "tests/e2e/compatibility/client.spec.ts::permission revocation removes a location and rejects late callbacks",
+            "tests/e2e/compatibility/client.spec.ts::real graphics context loss restore and repeated retry retain route results and area draft",
+            "tests/e2e/compatibility/client.spec.ts::unsupported graphics leaves textual search import save and retry available",
+            "tests/e2e/compatibility/client.spec.ts::reduced motion forced colours and large layout retain labels focus and touch targets",
+            "tests/e2e/independent/client.spec.ts::bounded viewport stress converges after delayed and cancelled tile work",
+            "tests/e2e/independent/client.spec.ts::unsupported WebGL has accessible guidance and retains coordinate input",
+            "tests/e2e/independent/client.spec.ts::native WebGL context loss recovers through Retry without losing form or view"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: A headless screenshot alone cannot certify real-mobile GPU/performance acceptance."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [],
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T002",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_integrated_acceptance",
+      "original_procedure": {
+        "id": "P15-T002",
+        "phase_id": "P15",
+        "title": "Threat model and dependency supply chain gate",
+        "category": "security",
+        "requirement_ids": [
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U46"
+        ],
+        "work_package_ids": [
+          "P15-W01"
+        ],
+        "preconditions": [
+          "Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist."
+        ],
+        "steps": [
+          "Review vulnerability/licence/support status and authenticated/private/public trust boundaries."
+        ],
+        "expected": [
+          "Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy.",
+          "Production images are immutable digests with tested architecture support; no floating latest tag is accepted."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T002/manifest.json",
+          "Planned: evidence/P15/P15-T002/security-supply-chain-dossier.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "8aa89e069deb539133daa26fbdffe9bd9fa9f2a651f949f54bf5929c0c07ef39",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Final deployed threat/dependency/penetration and every exposed derivative/path matrix remain unexecuted after P12-W06; isolated shared tests cannot close the launch gate.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist.",
+          "criterion_sha256": "eb73e5de6a80d1984ca2fa8d4e4247bb2015ea7bf482832e93f71e3402312dad",
+          "classification": "ci_and_staging",
+          "production_entry_point": "config/toolchain/stack-images.json pins; publish-images workflow SBOMs; scripts/security/supply_chain.py",
+          "planned_test": "harness/supply.py inventory of the pinned staging digests and their SBOMs",
+          "independent_expected_outcome": "Every running staging image is a pinned digest with an SBOM; the exposed data-flow inventory exists.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Pinned images/toolchains/dependency SBOM and exposed data-flow inventory exist."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Review vulnerability/licence/support status and authenticated/private/public trust boundaries.",
+          "criterion_sha256": "b156e81d76ca857275c0d468f761dcc437f961325aa596cda62347910f8733b6",
+          "classification": "ci_and_staging",
+          "production_entry_point": "scripts/security/supply_chain.py and ci_scan.py",
+          "planned_test": "Rescan the currently pinned images; licence/support review; trust-boundary review incl. Java IdentityService/ApiGateway dependencies",
+          "independent_expected_outcome": "Findings, licences, support status and trust boundaries are recorded per image.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Review vulnerability/licence/support status and authenticated/private/public trust boundaries."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy.",
+          "criterion_sha256": "2aff6499b21ce9aadc98a21b890a3ec54b2447aa4b9e3748534428bb3a4e188f",
+          "classification": "ci_and_staging",
+          "production_entry_point": "supply-chain gate",
+          "planned_test": "harness/supply.py gate",
+          "independent_expected_outcome": "No unresolved critical/high finding; closes only if actually resolved (3 Dec: never by waiver).",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Mandatory unresolved critical/high security issues block launch unless explicitly owned under adopted exception policy."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Production images are immutable digests with tested architecture support; no floating latest tag is accepted.",
+          "criterion_sha256": "27ff03e90c0fbd433bc1e5df271b57593ab9fade0952892ade5fae38b9a2747f",
+          "classification": "ci_and_staging",
+          "production_entry_point": "stack.py image checks",
+          "planned_test": "harness/supply.py digest/architecture check",
+          "independent_expected_outcome": "Every running image is an immutable digest whose architecture is tested on the VM; no floating tag.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing"
+          ],
+          "waits_on": null,
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Production images are immutable digests with tested architecture support; no floating latest tag is accepted."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [],
+      "remaining_work": [
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T004",
+      "owner": "OG28",
+      "ledger_status": "environment_procedure_review_pending",
+      "original_procedure": {
+        "id": "P14-T004",
+        "phase_id": "P14",
+        "title": "Original five-hundred-rps mixed smoke",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R25"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
+        ],
+        "steps": [
+          "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
+        ],
+        "expected": [
+          "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
+          "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T004/manifest.json",
+          "Planned: evidence/P14/P14-T004/500rps-smoke-report.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "bb84c31e22dc1af176bb591fae81c6c30cbf545335e84f95d7e781e45529bf14",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds.",
+          "criterion_sha256": "b5ef80691bca47726a5f00b2ec2fbab59bdaef83cc92f50b06d632042d321b95",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py smoke mix 425 tiles / 50 postal / 20 routes / 5 writes per second for 60 s",
+          "independent_expected_outcome": "The declared mix is generated exactly.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Declared source mixture is 425 tiles/50 postal/20 routes/5 authenticated writes per second for 60 seconds."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations.",
+          "criterion_sha256": "207c3d4ee3a9136497d18cd01d74d15bbee104d68acd081a4a6db94b8874806c",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py smoke against the origin",
+          "independent_expected_outcome": "Open-arrival 500 rps against staging with dropped iterations recorded.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Execute open-arrival-rate 500-rps smoke against actual staging dependencies and record dropped iterations."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness.",
+          "criterion_sha256": "11484e3b94f2575d281aa961e12354ba9d0716ef60b6b793feb46d4f80ba721f",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py report",
+          "independent_expected_outcome": "Exact mix, achieved/attempted rate, errors and sampled data/ACL correctness are reported.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Report the exact mix, total achieved/attempted rates, errors and sampled data/ACL correctness."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix.",
+          "criterion_sha256": "49c182d91fbad8dd31dc05784fa55da0155aa5ebe1b972ab0856e9fdbaf975a1",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py report",
+          "independent_expected_outcome": "Zero-5xx condition assessed honestly; no soak/availability claim.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Source zero-5xx smoke condition is assessed honestly; this run alone does not prove soak/availability or every other mix."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443."
+      ],
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T005",
+      "owner": "OG28",
+      "ledger_status": "environment_procedure_review_pending",
+      "original_procedure": {
+        "id": "P14-T005",
+        "phase_id": "P14",
+        "title": "Thirty-minute rated mixed load",
+        "category": "performance",
+        "requirement_ids": [
+          "R22",
+          "R23"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W01",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Rated tier, dynamic operation mixture and representative India release are adopted."
+        ],
+        "steps": [
+          "Run 30 minutes after recorded warmup with distinct actors and broad geography."
+        ],
+        "expected": [
+          "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
+          "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T005/manifest.json",
+          "Planned: evidence/P14/P14-T005/rated-load-histograms.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "b9462c86aa387b82aef2d4d5822c3ee29d4481062a7c306898bee1b7c80ebf3f",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P14-W01": [
+          "P12-W06",
+          "P13-W06"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Rated tier, dynamic operation mixture and representative India release are adopted.",
+          "criterion_sha256": "31412d3ca942747fc9baae0a3b8f9df978952e3d5ae72aadc468b6efc920764c",
+          "classification": "staging_load",
+          "production_entry_point": "config/operator/production-workload.v1.json; national release on staging",
+          "planned_test": "harness/load.py rated preflight",
+          "independent_expected_outcome": "The rated tier, dynamic mix and India release are the adopted ones.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Rated tier, dynamic operation mixture and representative India release are adopted."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Run 30 minutes after recorded warmup with distinct actors and broad geography.",
+          "criterion_sha256": "b3937d79ce211f5107ecaa9cef10342a57e011b7c9c43324eead41a3ed4c09ea",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py rated: warmup then 30 minutes, distinct actors, broad geography",
+          "independent_expected_outcome": "The run is recorded end to end.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Run 30 minutes after recorded warmup with distinct actors and broad geography."
+          ]
+        },
+        "expected:0": {
+          "criterion": "p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed.",
+          "criterion_sha256": "b07e6e8ea334e85c30700fcf10d9a488666912b8a05db25f1c17b991356bc880",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py per-endpoint report",
+          "independent_expected_outcome": "p50/p95/p99/max and 4xx/429/5xx/timeouts per endpoint against the adopted budgets.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: p50/p95/p99/max and 4xx/429/5xx/timeouts are recorded per endpoint; adopted latency/error budgets pass or remain failed."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures.",
+          "criterion_sha256": "e3807389740ad066b38da6b02991cf7abcaaa09fe7d063854066f9ed392e8426",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py capacity statement",
+          "independent_expected_outcome": "Hardware/data limits block the capacity rating explicitly; no tiny-fixture substitute.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Missing India-sized data/hardware/workload agreement blocks capacity rating rather than substituting tiny fixtures."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443."
+      ],
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T006",
+      "owner": "OG28",
+      "ledger_status": "environment_procedure_review_pending",
+      "original_procedure": {
+        "id": "P14-T006",
+        "phase_id": "P14",
+        "title": "Step stress saturation backpressure and recovery",
+        "category": "recovery",
+        "requirement_ids": [
+          "R22",
+          "R23",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U44",
+          "U45"
+        ],
+        "work_package_ids": [
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Baseline rated workload and safe test-environment limits are frozen."
+        ],
+        "steps": [
+          "Increase open arrival rate to saturation, hold briefly and return to baseline."
+        ],
+        "expected": [
+          "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
+          "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T006/manifest.json",
+          "Planned: evidence/P14/P14-T006/step-stress-recovery.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "7d9d6834167cf4636237a6101fc2ee536704fb76d7d383a0da8a6072055e4dad",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "No rated-load/step-stress/eight-hour soak or final device/network/deployment workload has been accepted; freeze the scenario preconditions and run the exact measurement after feature/tuning/source/operator gates.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Baseline rated workload and safe test-environment limits are frozen.",
+          "criterion_sha256": "393500ca5b312e1ac2d8b60f4b51e45ad6931d80e4125c7dd13001aa6c42be49",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "Baseline from the P14-T005 run; test-environment limits frozen",
+          "independent_expected_outcome": "Baseline and safe limits are recorded before stress.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Baseline rated workload and safe test-environment limits are frozen."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Increase open arrival rate to saturation, hold briefly and return to baseline.",
+          "criterion_sha256": "341421f5a8c60aba56885b796e62db38d9aafa85293077e5825d3acf8da83c41",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py stress: step to saturation, hold, return to baseline",
+          "independent_expected_outcome": "The full ramp is recorded.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Increase open arrival rate to saturation, hold briefly and return to baseline."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit.",
+          "criterion_sha256": "8d54775fc977365f230915cc2753356d3347aa73993ad6140edce92f0e65859b",
+          "classification": "staging_load",
+          "production_entry_point": "edge/gateway admission limits",
+          "planned_test": "harness/load.py stress assertions",
+          "independent_expected_outcome": "Queues, in-flight and connections stay bounded; 429/backpressure is explicit.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Queue/in-flight/connection limits stay bounded and 429/backpressure is explicit."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed.",
+          "criterion_sha256": "0fc66710b3ebe7bf6fddf16ff7ac20e6f2e4cece7156a38388f1465dcc533a79",
+          "classification": "staging_load",
+          "production_entry_point": "edge/gateway admission limits",
+          "planned_test": "harness/load.py recovery assertions",
+          "independent_expected_outcome": "Latency/resources return to baseline within budget; no acknowledged write lost, no private response mixed.",
+          "existing_coverage": [],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Latency/resource usage recovers to adopted baseline within recorded budget; no acknowledged write lost or private response mixed."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443."
+      ],
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P14-T017",
+      "owner": "OG28",
+      "ledger_status": "environment_procedure_review_pending",
+      "original_procedure": {
+        "id": "P14-T017",
+        "phase_id": "P14",
+        "title": "Cache failure and stampede do not overwhelm database",
+        "category": "recovery",
+        "requirement_ids": [
+          "R09",
+          "R22",
+          "R24"
+        ],
+        "requested_feature_ids": [
+          "U20",
+          "U44"
+        ],
+        "work_package_ids": [
+          "P14-W02",
+          "P14-W03"
+        ],
+        "preconditions": [
+          "Fallback limits and rate-limited refill strategy are frozen; cache can fail."
+        ],
+        "steps": [
+          "Drop cache and synchronise many hotspot misses during rated traffic."
+        ],
+        "expected": [
+          "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
+          "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
+        ],
+        "evidence": [
+          "Planned: evidence/P14/P14-T017/manifest.json",
+          "Planned: evidence/P14/P14-T017/cache-stampede-drill.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "6744e785a8ea46f560d75e1595f86f38c8195d87637538148784da95473861ba",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P14-W02": [
+          "P14-W01"
+        ],
+        "P14-W03": [
+          "P14-W02",
+          "P14-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Shared authority/pool/quota/bounds assertions are reusable correctness oracles; rated mixed actor/load/DB/fallback conditions are not executed and cannot be inferred from unit ceilings.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Fallback limits and rate-limited refill strategy are frozen; cache can fail.",
+          "criterion_sha256": "6fa9f844598c70ddce3149bb55818b658564e51ba1b97e81da648980693a8be3",
+          "classification": "staging_load",
+          "production_entry_point": "edge/gateway cache and fallback limits",
+          "planned_test": "harness/load.py cache preflight",
+          "independent_expected_outcome": "Fallback limits and refill strategy are frozen; the cache can be failed.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/routing/analysis_test.go::TestAnalysisMatrixOrderNullProofAndRepeatedOccurrences",
+            "internal/routing/analysis_test.go::TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork"
+          ],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Fallback limits and rate-limited refill strategy are frozen; cache can fail."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Drop cache and synchronise many hotspot misses during rated traffic.",
+          "criterion_sha256": "1c6689313c85cc901ba394e73b9110d41a4680d4b7dd8ce3f2365fdc603cf5a1",
+          "classification": "staging_load",
+          "production_entry_point": "scripts/performance/open-arrival.mjs + mixed-public-load.mjs, config/operator/production-workload.v1.json, driven by harness/load.py",
+          "planned_test": "harness/load.py stampede: drop cache, synchronised hotspot misses during rated traffic",
+          "independent_expected_outcome": "The drill is recorded.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/routing/analysis_test.go::TestAnalysisMatrixOrderNullProofAndRepeatedOccurrences",
+            "internal/routing/analysis_test.go::TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork"
+          ],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Drop cache and synchronise many hotspot misses during rated traffic."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Equivalent answers remain correct within admission capacity; excess work is shed explicitly.",
+          "criterion_sha256": "1d4115de5195104223446bc2bdd738972c69b5fdfdfef408dd5efbbdd0de04d7",
+          "classification": "staging_load",
+          "production_entry_point": "edge admission",
+          "planned_test": "harness/load.py stampede assertions",
+          "independent_expected_outcome": "Answers stay correct within capacity; excess is shed explicitly.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/routing/analysis_test.go::TestAnalysisMatrixOrderNullProofAndRepeatedOccurrences",
+            "internal/routing/analysis_test.go::TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork"
+          ],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Equivalent answers remain correct within admission capacity; excess work is shed explicitly."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing.",
+          "criterion_sha256": "da24e3edd7d9cb30c93e33c0bef13eed027d1bfb03a81de40c002c29f63a82d5",
+          "classification": "staging_load",
+          "production_entry_point": "PostGIS connection limits; cache keys",
+          "planned_test": "harness/load.py DB and cache assertions",
+          "independent_expected_outcome": "Connection/retry flood cannot collapse the DB; no stale private/public cache mixing.",
+          "existing_coverage": [
+            "internal/identity/delivery_integration_test.go::TestNativeRepresentationPermissions",
+            "internal/platform/httpapi/controls_test.go::TestControlsStreamingBodyBoundaries",
+            "internal/platform/httpapi/controls_test.go::TestControlsCorsAndPreauthRejection",
+            "internal/platform/httpapi/controls_test.go::TestControlsRealQuotaResetAndSpoofing",
+            "internal/routing/analysis_test.go::TestAnalysisMatrixOrderNullProofAndRepeatedOccurrences",
+            "internal/routing/analysis_test.go::TestAnalysisStrictRequestsAndBudgetBeforeDependencyWork"
+          ],
+          "waits_on": "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Connection/retry flood cannot collapse DB and recovery avoids stale private/public cache mixing."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443."
+      ],
+      "remaining_work": [
+        "Waits on H28-LOAD (OG28 HumanResponsibility): temporary OCI ingress rule for the operator Mac /32 on 443.",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T008",
+      "owner": "OG29",
+      "ledger_status": "waiting_for_integrated_acceptance",
+      "original_procedure": {
+        "id": "P15-T008",
+        "phase_id": "P15",
+        "title": "Telemetry secrets and location retention audit",
+        "category": "security",
+        "requirement_ids": [
+          "R20",
+          "R24",
+          "R28"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U34",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W01",
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Production log/trace/metric retention/access policy is adopted."
+        ],
+        "steps": [
+          "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+        ],
+        "expected": [
+          "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+          "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T008/manifest.json",
+          "Planned: evidence/P15/P15-T008/privacy-telemetry-audit.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "34016207785a1cd35fa2f7fb7178b966ad70827e1e6ec9ff2cc8cb7d7b686cdc",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W01": [
+          "P12-W06"
+        ],
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Go local telemetry privacy/cardinality assertions are implemented; review all current Java/Go server/worker outputs, actual retained diagnostic access/expiry and deployed policy before final privacy signoff.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-DEM-SOURCE",
+        "G-POSTAL-SOURCE",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Production log/trace/metric retention/access policy is adopted.",
+          "criterion_sha256": "9f91641a88dceafbb166ac09c049d5b39e1576373ffb84a57d60acdd843da1bb",
+          "classification": "user_decision",
+          "production_entry_point": "docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md",
+          "planned_test": "Adoption recorded in INPUT-DECISIONS.md",
+          "independent_expected_outcome": "The policy is adopted by the user.",
+          "existing_coverage": [
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryNativeHTTPPrivacy",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryPanicCancellationAndResponseSemantics",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryConcurrentCardinality"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Production log/trace/metric retention/access policy is adopted."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export.",
+          "criterion_sha256": "26dbcd7cdc2b95d2452e13e12df8c23acfa4ab0755a25fbbbe1dfb9acf1fa543",
+          "classification": "staging_deployed",
+          "production_entry_point": "edge/gateway/identity structured logs, metrics",
+          "planned_test": "harness/telemetry.py: private routes/addresses/metadata and induced errors, then scan normal output and export",
+          "independent_expected_outcome": "All normal telemetry for the exercised requests is captured.",
+          "existing_coverage": [
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryNativeHTTPPrivacy",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryPanicCancellationAndResponseSemantics",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryConcurrentCardinality"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Exercise private routes/addresses/metadata and induced errors; inspect normal telemetry and export."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output.",
+          "criterion_sha256": "2b1698ffe27607332459e5b1b9fd407a6e94c5889a2cf13939a035ee1792ed17",
+          "classification": "staging_deployed",
+          "production_entry_point": "internal/platform telemetry redaction",
+          "planned_test": "harness/telemetry.py redaction scan",
+          "independent_expected_outcome": "No token, raw private coordinate, address or arbitrary metadata in ordinary output.",
+          "existing_coverage": [
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryNativeHTTPPrivacy",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryPanicCancellationAndResponseSemantics",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryConcurrentCardinality"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Tokens, raw private coordinates/traces, addresses and arbitrary metadata are redacted from ordinary output."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy.",
+          "criterion_sha256": "334f0826472345021fe0b1fa931c69a0ca82f596049444d63607ed412eac6dee",
+          "classification": "staging_deployed",
+          "production_entry_point": "metrics labels; diagnostic retention",
+          "planned_test": "harness/telemetry.py label and retention checks",
+          "independent_expected_outcome": "Bounded non-sensitive labels; retained diagnostics follow the adopted access/expiry policy.",
+          "existing_coverage": [
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryNativeHTTPPrivacy",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryPanicCancellationAndResponseSemantics",
+            "internal/platform/httpapi/telemetry_test.go::TestTelemetryConcurrentCardinality"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Metric labels are bounded/non-sensitive; retained diagnostic exceptions follow explicit access/expiry policy."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption)."
+      ],
+      "remaining_work": [
+        "Waits on the user adopting docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    },
+    {
+      "scenario_id": "P15-T023",
+      "owner": "OG31",
+      "ledger_status": "waiting_for_integrated_acceptance",
+      "original_procedure": {
+        "id": "P15-T023",
+        "phase_id": "P15",
+        "title": "User metadata publication moderation correction and retention",
+        "category": "data_quality",
+        "requirement_ids": [
+          "R14",
+          "R20",
+          "R29"
+        ],
+        "requested_feature_ids": [
+          "U28",
+          "U29",
+          "U30",
+          "U49",
+          "U50"
+        ],
+        "work_package_ids": [
+          "P15-W04"
+        ],
+        "preconditions": [
+          "Operator has adopted publication/retention/moderation policy with separate editor/publisher roles."
+        ],
+        "steps": [
+          "Publish/correct/report/withdraw authorised records; test retention/deletion and disputes."
+        ],
+        "expected": [
+          "Policy is implemented consistently across current projections/history/audit/backups under adopted rules.",
+          "Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate."
+        ],
+        "evidence": [
+          "Planned: evidence/P15/P15-T023/manifest.json",
+          "Planned: evidence/P15/P15-T023/metadata-policy-acceptance.json"
+        ],
+        "status": "planned",
+        "applicability": "core"
+      },
+      "original_procedure_sha256": "608b513e451c93772eabf398185071062f147efbbbcf58550a5632d625fc20d3",
+      "original_procedure_file_sha256_note": "Canonical compact JSON SHA-256; the verbatim object is retained above.",
+      "dependencies": {
+        "P15-W04": [
+          "P01-W05",
+          "P07-W05",
+          "P09-W06",
+          "P10-W06",
+          "P11-W04"
+        ]
+      },
+      "candidate_proofs": [],
+      "inherited_gap": "Fixture publication rules do not resolve actual moderation/privacy/correction/retention/backups policy or its Java product enforcement.",
+      "transitive_external_gates": [
+        "G-COVERAGE-SOURCE",
+        "G-DATA-RIGHTS",
+        "G-POSTAL-SOURCE",
+        "G-PUBLICATION-RETENTION",
+        "G-SEARCH-DATA"
+      ],
+      "acceptance_mapping": {
+        "preconditions:0": {
+          "criterion": "Operator has adopted publication/retention/moderation policy with separate editor/publisher roles.",
+          "criterion_sha256": "7e5e16b478132fc946e93af31820fa8e315380760f0497ee60e4b72d6d692a21",
+          "classification": "user_decision",
+          "production_entry_point": "docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md",
+          "planned_test": "Adoption recorded in INPUT-DECISIONS.md",
+          "independent_expected_outcome": "The policy is adopted with separate editor and publisher roles.",
+          "existing_coverage": [
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery",
+            "internal/catalogue/native_integration_test.go::TestNativeCatalogue"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Operator has adopted publication/retention/moderation policy with separate editor/publisher roles."
+          ]
+        },
+        "steps:0": {
+          "criterion": "Publish/correct/report/withdraw authorised records; test retention/deletion and disputes.",
+          "criterion_sha256": "0f61df334082a717a625d487f2aaa7861a79a102e54951a31594dbed6cc0a4b7",
+          "classification": "staging_deployed",
+          "production_entry_point": "metadata publication/correction/withdrawal APIs",
+          "planned_test": "harness/moderation.py: publish, correct, report, withdraw, retention/deletion, dispute",
+          "independent_expected_outcome": "Each operation is exercised with the adopted roles.",
+          "existing_coverage": [
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery",
+            "internal/catalogue/native_integration_test.go::TestNativeCatalogue"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Publish/correct/report/withdraw authorised records; test retention/deletion and disputes."
+          ]
+        },
+        "expected:0": {
+          "criterion": "Policy is implemented consistently across current projections/history/audit/backups under adopted rules.",
+          "criterion_sha256": "b498745affb9fb4faf57e9249e40ff18b6cd2626549681a17d09f9e68d54e424",
+          "classification": "staging_deployed",
+          "production_entry_point": "projections, history, audit, backups",
+          "planned_test": "harness/moderation.py consistency checks",
+          "independent_expected_outcome": "The policy holds across current projections, history, audit and backups.",
+          "existing_coverage": [
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery",
+            "internal/catalogue/native_integration_test.go::TestNativeCatalogue"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Policy is implemented consistently across current projections/history/audit/backups under adopted rules."
+          ]
+        },
+        "expected:1": {
+          "criterion": "Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate.",
+          "criterion_sha256": "5c1baa542382b4755c38b9d5bd09df0eb51ba4248c964bb35580ed5e7dd98e72",
+          "classification": "staging_deployed",
+          "production_entry_point": "metadata labels",
+          "planned_test": "harness/moderation.py label checks",
+          "independent_expected_outcome": "Editor-entered records are never labelled official or verified; unresolved policy blocks publication.",
+          "existing_coverage": [
+            "internal/metadata/native_integration_test.go::TestNativeMetadata",
+            "internal/metadata/native_integration_test.go::TestNativeMetadataRecovery",
+            "internal/catalogue/native_integration_test.go::TestNativeCatalogue"
+          ],
+          "waits_on": "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+          "remaining_checks": [
+            "Run against Oracle staging and record the observations: Unsourced/editor-entered record is not falsely labelled official or verified; unresolved policy blocks publication gate."
+          ]
+        }
+      },
+      "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
+      "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
+      "full_scenario_passed": false,
+      "waits_on": [
+        "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption)."
+      ],
+      "remaining_work": [
+        "Waits on the user adopting docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md (3 Dec decision: runs only after adoption).",
+        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+      ],
+      "implementation_scope": [
+        "execution/maps-priority/staging-nine/harness/",
+        "product fixes the runs expose"
+      ],
+      "supporting_reports": []
+    }
+  ]
+}

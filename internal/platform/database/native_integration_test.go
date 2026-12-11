@@ -81,6 +81,16 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		if _, err := cli("operator", "bootstrap", false); err != nil {
 			t.Fatal(err)
 		}
+		// The PostGIS image installs topology and the tiger geocoder, whose tables PUBLIC can read; bootstrap leaves
+		// only what Maps uses (P15-T007).
+		if got := scalar(t, `SELECT string_agg(extname, ',' ORDER BY extname) FROM pg_extension`); got != "plpgsql,postgis" {
+			t.Fatalf("extensions after bootstrap = %s, want plpgsql,postgis", got)
+		}
+		for _, schema := range []string{"topology", "tiger", "tiger_data"} {
+			if scalar(t, `SELECT count(*)::text FROM pg_namespace WHERE nspname = '`+schema+`'`) != "0" {
+				t.Fatalf("schema %s survived bootstrap", schema)
+			}
+		}
 		// Login identities are independent from capability roles and are never used
 		// with operator credentials for permission probes.
 		for _, name := range []string{"migrator", "spatial", "routing", "martin"} {

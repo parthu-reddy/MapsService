@@ -1,0 +1,96 @@
+# Staging-nine batch — decisions and observations
+
+Batch `maps-staging-nine`, frozen 11 December 2026 by `prepare_plan.py` on the user's "Yes, set it up". Baseline ledger
+481/507 passed, 26 remaining (SHA-256 `b194220177a4…b256`, main `7d88cbd36`). Preflight: `preflight.json`,
+`preflight_valid`, all nine targets `ready_for_implementation`. Pitfalls applied: CP-037, CP-048, CP-065, CP-073, CP-077,
+CP-095, CP-097; new CP-105.
+
+| Target | Waits on | State |
+|---|---|---|
+| P15-T007 | — | Runs; one product finding open (below) |
+| P15-T002 | — | Not started |
+| P12-T029 | — | Not started |
+| P14-T004, P14-T005, P14-T006, P14-T017 | H28-LOAD | Not started |
+| P15-T008 | User adopts `docs/development/TELEMETRY-RETENTION-POLICY-DRAFT.md` | Not started |
+| P15-T023 | User adopts `docs/development/PUBLICATION-MODERATION-POLICY-DRAFT.md` | Not started |
+
+## Untrusted "passed" manifests
+
+Untracked `evidence/P1{2,3,4,5}/*/manifest.json` files, all written 12 November 2026 08:22 local, claim `passed` for 25
+procedures, including open ones (P12-T029, P14-T004, P14-T017, P15-T002, P15-T008, P15-T020, P15-T025, P15-T031).
+Examples: P15-T002's command is `supply_chain.py --help`; P14-T004 and P15-T002 share identical start/finish instants.
+They are not ledger receipts, the ledger does not count them, and this batch never reuses them as proof.
+
+## P15-T007 runs (harness/boundary.py)
+
+All runs keep their full report under `runs/P15-T007/<run>/report.json`.
+
+1. `20261211T124639Z` (first failure, retained): 3 checks red.
+   - `public_revision_serves_only_documented_names`: an oracle mistake. `../catalog` and `%2e%2e/catalog` under
+     `/public/<rev>/` were normalised by the proxy to `/catalog` and got the SPA `index.html` (same hash as `/`). Fixed
+     by applying the SPA-fallback classification the enumeration check already used (CP-105).
+   - `private_reads_refused_and_not_bypassed`: an oracle mistake. A random bearer token gets `400
+     MIXED_CREDENTIAL_REFUSED` instead of the anonymous 404. No variant was 2xx. The check now requires every variant
+     to be a refusal, and the role-query and forged-header variants to equal the baseline exactly.
+   - `martin_roles_read_no_private_relation`: a real observation, below.
+2. `20261211T125019Z`: the bypass check still red. Bodies differed at identical length by the per-response
+   `request_id` (CP-065 recurrence). Blanked by name.
+3. `20261211T125328Z`: `/api/v1/resource-jobs/` (trailing slash) gets the gateway's Spring default 404, with its own
+   `timestamp` and `requestId`. Blanked by name.
+4. `20261211T125639Z`: all checks green except `martin_roles_read_no_private_relation`.
+
+Verdict guard: `harness/test_boundary.py`, 10 tests built from run 4, each plants one defect and sees exactly its check
+turn red (10/10 pass).
+
+Observed and passing on run 4:
+- Documented public interfaces answer.
+- 42 enumeration paths for Martin, Valhalla, Nominatim, the release, the edge and operator internals each get a refusal
+  or the SPA fallback.
+- Direct TCP to 18 ports on the VM address does not connect.
+- Martin's own catalogue, read inside its network namespace, lists only `basemap` and `public_fixture`.
+- 182 `SET ROLE` + `SELECT` attempts as `martin_runtime` and `maps_martin` on every private relation are denied.
+- Neither Martin role is superuser, `BYPASSRLS` or `CREATEROLE`.
+- Only the proxy binds a public port.
+- Role query parameters and 14 forged identity/routing headers on 9 private reads answer exactly like the anonymous
+  refusal.
+
+Open finding: both Martin roles can `SELECT` from `topology.topology` and `topology.layer`. These are the PostGIS
+topology extension's metadata tables, both empty (0 rows each, read 11 Dec), granted to PUBLIC by the extension.
+`deploy/postgis/initdb-postgis.sh` installs `postgis_topology`, plus `fuzzystrmatch` and `postgis_tiger_geocoder` on
+PostGIS < 3.7. The live database has all five extensions. No Maps source references the `topology` schema; a search for
+`topology.`, `postgis_topology` and `CreateTopology` in Go, SQL and Python found only comments and probe names. Proposed
+fix: delete the unused extensions from the image's init and update scripts and drop them from the staging database,
+then rerun the probe. Not applied yet. P15-T007 stays unfinished.
+
+Limitation recorded for the receipt: the bypass probes use the anonymous public actor. A signed-in non-privileged
+labouffe account (phone OTP) was not used.
+
+## Topology/tiger fix (user: "Yes, remove them", 11 December 2026)
+
+Source changes, all uncommitted:
+- `internal/platform/database/sql/bootstrap.sql` drops `postgis_tiger_geocoder`, `postgis_topology` and
+  `fuzzystrmatch`, then `DROP SCHEMA IF EXISTS topology, tiger, tiger_data RESTRICT`. Bootstrap runs on every
+  `stack.py up/deploy` and in every native test database. Upstream PostGIS images install these extensions too, so
+  bootstrap is the place that enforces the invariant.
+- `deploy/postgis/initdb-postgis.sh` and `update-postgis.sh` no longer install them. The image's build-time check in
+  `Dockerfile.postgis` (`CREATE EXTENSION postgis_topology` in a throwaway cluster) is unchanged, so the PostGIS
+  compile layer is not rebuilt.
+- `internal/platform/database/native_integration_test.go`: after bootstrap the extensions are exactly
+  `plpgsql,postgis`, and the `topology`, `tiger` and `tiger_data` schemas are gone.
+- `scripts/implementation/probe_database.py --image`: runs a local PostGIS image when OCIR refuses this Mac (it did on
+  11 Dec: "not authorized"). It is recorded as `database_image_override`, so the run never stands for the pin.
+
+Runs, all on the local `mapsservice/postgis:18.6-3.6.4-arm64` image, not the OCIR pin:
+- `evidence/P03/database-runs/20261211T130324.509934Z`: OCIR pull refused, no test ran.
+- `evidence/P03/database-runs/20261211T130427.895928Z`: red without the bootstrap drop (`fuzzystrmatch,plpgsql,postgis,
+  postgis_tiger_geocoder,postgis_topology`). This proves the assertion can fail.
+- `evidence/P03/database-runs/20261211T130442.457606Z`: red with the extension drop only. The `topology` schema survived,
+  because a home schema is not an extension member. Fixed with `DROP SCHEMA ... RESTRICT`.
+- `evidence/P03/database-runs/20261211T130500.196017Z`: `passed_database_foundation`.
+
+Also passing: `go test ./internal/platform/database ./cmd/maps-db`, the integration compile, `make contracts-test`,
+`make contracts-check`, `scripts/dev/repository_guard.py`, `harness/test_boundary.py` (10/10), and `bash -n`/`sh -n` on
+both init scripts. No SQL in Maps uses fuzzystrmatch, tiger or topology functions; Nominatim keeps its own database.
+
+Next: commit, publish the images (tools image with `maps-db`, and PostGIS) and deploy. `stack.py deploy` then runs
+bootstrap, which drops the extensions on the staging database. After that, rerun `harness/boundary.py`.
