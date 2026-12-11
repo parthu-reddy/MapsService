@@ -30,10 +30,10 @@
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/valhalla.txt"
     },
     "planetiler": {
-      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:b3a58dff66d3b77d2339f021849b6befd557748c",
+      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:ead05f992b22285c58e4c5e10f001f5512fd2500",
       "source": "deploy/pins/planetiler.env (deploy/Dockerfile.planetiler: Planetiler 0.11.1 with parquet-jackson 1.18.2)",
       "platforms": {
-        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:b3a58dff66d3b77d2339f021849b6befd557748c@sha256:732fcec7275b3463bed5c22bdc4007c632f275d4aaab09613684f8299b906ec8"
+        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:ead05f992b22285c58e4c5e10f001f5512fd2500@sha256:483cc1ceeab6120aba7c7963e97ec7864db8b819744a82473cac491c46240cab"
       }
     }
   },
