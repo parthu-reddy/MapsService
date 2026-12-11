@@ -5456,6 +5456,13 @@ Prevention rules:
   (`TestBrowserRequiredAssetsMatch` ties `REQUIRED_ASSETS` in `load.ts` to `RequiredAssets()`; proved red by dropping
   one glyph).
 
+**Recurrence, 11 December 2026 (P15-T007 PostGIS extension fix):** a full `ship.py` stopped at foundation-checks run
+48802895308, so nothing shipped. `0dda1f7c8` changed both `deploy/postgis` init scripts, but
+`test_registry.PostgisInputs.test_init_scripts_are_the_bytes_p02_recorded` still pinned their old SHA-256. The local
+checks before the commit covered Go, the contracts and the repository guard, but not the CI `deploy` stage. Run
+`python3 scripts/dev/ci.py` (all 17 stages) before pushing anything that ships; it passed after the fix (`ead05f992`,
+`evidence/P03/ci-runs/20261211T143922.798101Z`).
+
 Linked: CP-066, CP-088.
 
 

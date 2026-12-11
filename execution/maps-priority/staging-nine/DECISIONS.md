@@ -94,3 +94,29 @@ both init scripts. No SQL in Maps uses fuzzystrmatch, tiger or topology function
 
 Next: commit, publish the images (tools image with `maps-db`, and PostGIS) and deploy. `stack.py deploy` then runs
 bootstrap, which drops the extensions on the staging database. After that, rerun `harness/boundary.py`.
+
+## Ship and P15-T007 pass (user: "Yes, commit and ship", 11 December 2026)
+
+- `0dda1f7c8` (fix and batch records) pushed. The first `ship.py` stopped at foundation-checks run 48802895308:
+  `test_registry.PostgisInputs.test_init_scripts_are_the_bytes_p02_recorded` still pinned the old init-script hashes.
+  Nothing was published or deployed. Recorded as a CP-102 recurrence.
+- `ead05f992` updated the two hashes. No other file recorded them. Local `scripts/dev/ci.py` passed all 17 stages
+  (`evidence/P03/ci-runs/20261211T143922.798101Z`).
+- Second `ship.py` exited 0: foundation, publish-images run 48806897209, pins commit `b3ba82ad6`, deploy receipt
+  `evidence/deploy/oracle-staging/stack/20261211T150414Z-deploy.json` (8 images pulled, every verify check ok). The
+  capabilities response reports postal, routing and search available.
+- Read-only query on the staging `maps` database: extensions `plpgsql,postgis`; no `topology`, `tiger` or `tiger_data`
+  schema.
+- `harness/boundary.py` run `20261211T150441Z`: all 10 checks pass, including
+  `martin_roles_read_no_private_relation`.
+- `record.py P15-T007 runs/P15-T007/20261211T150441Z` wrote `evidence/P15/P15-T007/manifest.json` (passes
+  `audit_manifest`) and `network-boundary-report.json`. It marked the ledger row passed (482 passed / 25 remaining)
+  and updated `execution/STATE.json`, `PLAN.json` and the OG29 checklist and validation. `acceptance_batch.py --finish`
+  lists P15-T007 `passed` and exits 2 because other targets remain.
+- Mistake: while I reformatted `PLAN.json`, a one-liner opened the file for writing before reading it and emptied it.
+  I restored it from `HEAD` and reapplied the P15-T007 target update. The finish check then validated it.
+
+Original criteria vs run: the preconditions are the deploy receipt plus the VM inventory; the step is the public probe
+families plus the VM role attempts; `expected:0` is covered by the documented, enumeration, direct-TCP, Martin-catalogue
+and role checks; `expected:1` by the revision-variant and query, header and bearer bypass checks. Limitation: the
+anonymous actor only.

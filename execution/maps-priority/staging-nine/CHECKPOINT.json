@@ -2,17 +2,17 @@
   "schema_version": 1,
   "batch_id": "maps-staging-nine",
   "status": "unfinished",
-  "updated_at_utc": "2026-12-11T13:15:00Z",
+  "updated_at_utc": "2026-12-11T15:30:00Z",
   "ledger": {
-    "current_passed": 481,
-    "remaining": 26,
-    "net_change": 0
+    "current_passed": 482,
+    "remaining": 25,
+    "net_change": 1
   },
   "targets": {
     "P15-T007": {
-      "state": "fix_ready_not_deployed",
-      "last_run": "runs/P15-T007/20261211T125639Z/report.json",
-      "next": "Commit the bootstrap/image change to main, publish images and deploy to staging (ship-to-staging), then rerun harness/boundary.py and record the receipt."
+      "state": "passed",
+      "last_run": "runs/P15-T007/20261211T150441Z/report.json",
+      "receipt": "evidence/P15/P15-T007/manifest.json"
     },
     "P15-T002": {
       "state": "not_started",

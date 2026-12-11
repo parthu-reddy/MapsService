@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 481,
-  "new_passed": 142,
-  "remaining": 26,
+  "current_passed": 482,
+  "new_passed": 143,
+  "remaining": 25,
   "production_ready": false,
   "rows": [
     {
@@ -9569,7 +9569,7 @@
       "title": "Public tile and private source direct-access boundary",
       "owner": "OG29",
       "group": "java_combined",
-      "status": "waiting_for_maps_stage",
+      "status": "passed",
       "original_procedure": {
         "id": "P15-T007",
         "phase_id": "P15",
@@ -9630,8 +9630,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Current tracker maps completion review has unlock_identity=false. Combined Java/Go acceptance is required; historical fixed-principal/OIDC proofs do not close it.",
-      "verified_receipt": null
+      "decision": "Staging probe run 20261211T150441Z: documented public paths answer, enumeration and /public/<rev>/ variants serve nothing undocumented, 18 direct TCP ports are closed, Martin lists only basemap and public_fixture, martin_runtime/maps_martin read no private relation and are refused every SELECT, only the proxy binds publicly, and query/header/bearer bypass variants of private reads match the anonymous refusal. First found topology tables readable; fixed by dropping unused PostGIS extensions (0dda1f7c8, deployed via pins b3ba82ad6).",
+      "verified_receipt": "evidence/P15/P15-T007/manifest.json"
     },
     {
       "scenario_id": "P15-T008",
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-03T08:16:25.145113+00:00",
+  "updated_at_utc": "2026-12-11T15:08:50.198530+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

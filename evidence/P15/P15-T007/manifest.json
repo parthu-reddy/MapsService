@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "P15-T007",
+  "status": "passed",
+  "scope": "Original procedure executed against Oracle staging (maps.labouffe.in) from the public network and, for database grants and Martin sources, on the VM. Not production acceptance.",
+  "command": [
+    "python3",
+    "execution/maps-priority/staging-nine/harness/boundary.py"
+  ],
+  "started_at_utc": "2026-12-11T15:04:41+00:00",
+  "finished_at_utc": "2026-12-11T15:07:32.100000+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/staging-nine/harness/boundary.py": "0fd81a47a25ce27f5021b8543f9eba4dee338b2d7822f92ac8cf9e7a8e9a1281",
+    "execution/maps-priority/staging-nine/harness/test_boundary.py": "373fa171b16106f0a2ab5cd33416144bc4b71b96a6df371b05d59441bbacae75",
+    "internal/platform/database/sql/bootstrap.sql": "44ca8baad16641943cdbc3ee067e9817d25f9660c7764fea2d1fe948bddefd2a",
+    "deploy/compose.production.json": "ba139f75511a5750d330fcd33973b39a5a38e06e785d047d30e75816e96d617b",
+    "deploy/pins/postgis.env": "957ce250c1a056f2528cfac3a4a051230b0518141a5e5dd626fe74eac492c23f",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/caddy.env": "4b1d0b0aac318d1fcfbe13a6bbfd62e17155c18205730f575315f667aaf58f40",
+    "deploy/pins/gateway.env": "a7a8f47a6e2d75d098d9296e30bbe296d5b10522fcfad9b4c880a8bfc134e37b",
+    "deploy/pins/app.env": "9e5075a824f6ffe175caea07573c8dd9476a2f00b8e4a929a0ac2e661d2c4259",
+    "deploy/pins/tools.env": "4cbccc07b92fa627426443660ef0e0d74ab0814d20af467d2739fe9ef0b4ebd4",
+    "evidence/deploy/oracle-staging/stack/20261211T150414Z-deploy.json": "cd3e562e28c30042c10efc071140eab14a82cdd28f611d770f964f377cd7aa8c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T007/network-boundary-report.json",
+      "sha256": "8b65ca02698b04f2870e0ab06ed97119bfe94ecee767b0f460fe7bc6d1cfec20"
+    },
+    {
+      "path": "execution/maps-priority/staging-nine/runs/P15-T007/20261211T150441Z/report.json",
+      "sha256": "8b65ca02698b04f2870e0ab06ed97119bfe94ecee767b0f460fe7bc6d1cfec20"
+    }
+  ],
+  "limitations": [
+    "Bypass variants use the anonymous public actor; a signed-in non-privileged labouffe actor needs a real phone OTP and was not exercised.",
+    "Direct TCP probes cover the ports listed in harness/boundary.py DIRECT_PORTS from one public vantage point.",
+    "Staging only; production_ready stays false."
+  ]
+}

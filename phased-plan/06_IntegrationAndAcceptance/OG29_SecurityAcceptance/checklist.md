@@ -23,7 +23,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P15-T004` — Cookie CSRF CORS logout and session fixation; execute all variants.
 - [x] `P15-T005` — Private resource path matrix includes every derivative; execute all variants. **Passed 26 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T005/p15-t005-derivatives/manifest.json), [decisions](../../../execution/maps-priority/p15-t005-derivatives/DECISIONS.md). `production_ready=false`.
 - [x] `P15-T006` — Injection stored content archive and URL import attacks; execute all variants.
-- [ ] `P15-T007` — Public tile and private source direct-access boundary; execute all variants.
+- [x] `P15-T007` — Public tile and private source direct-access boundary; execute all variants. **Passed on staging** — [receipt](../../../evidence/P15/P15-T007/manifest.json).
 - [ ] `P15-T008` — Telemetry secrets and location retention audit; execute all variants.
 - [x] `P15-T024` — Independent client hosting and machine credential lifecycle; execute all variants. **Passed 27 November 2026** on the owned Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P15/scenarios/P15-T024/release-admin/manifest.json). `production_ready=false`.
 - [x] `XC-T001` — Revoked private overlay with warm shared URL; execute all variants.

@@ -158,7 +158,7 @@ No acceptance-count increase is claimed.
 <a id="p15-t007"></a>
 ### P15-T007 — Public tile and private source direct-access boundary
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R01, R14, R23, R33, U01, U05, U30, U46.
+**Status:** passed on staging, run 20261211T150441Z ([receipt](../../../evidence/P15/P15-T007/manifest.json)). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R01, R14, R23, R33, U01, U05, U30, U46.
 
 **Preconditions**
 
