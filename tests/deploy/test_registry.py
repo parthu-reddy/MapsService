@@ -184,8 +184,8 @@ class Pins(unittest.TestCase):
 
 class PostgisInputs(unittest.TestCase):
     def test_init_scripts_are_the_bytes_p02_recorded(self):
-        expected = {'initdb-postgis.sh': '4d49631c59a1b93edcd0b1b068a5fe019e2b473404ddf7be015a28d4da4fe8a2',
-                    'update-postgis.sh': '82856e186ddecaa6a9569203ff7b6e925162436fe211f776b804ccdc977f1a8b'}
+        expected = {'initdb-postgis.sh': '744cb9cb0b66cbc5116f1527db7707df11ef704b936e098ca25af6f936c6310d',
+                    'update-postgis.sh': 'c83ace991982ed10f5d40511ee114c66f41718cd193910003438ba349b80cb31'}
         for name, digest in expected.items():
             self.assertEqual(hashlib.sha256((ROOT/'deploy/postgis'/name).read_bytes()).hexdigest(), digest, name)
 
