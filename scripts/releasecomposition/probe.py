@@ -125,7 +125,7 @@ def main():
     out.mkdir(parents=True)
     runtime.mkdir(parents=True)
     install_cancellation()
-    go = ROOT / ".tools/go/go1.27.3-darwin-arm64/go/bin/go"
+    go = ROOT / ".tools/go/go1.27.5-darwin-arm64/go/bin/go"
     env = dict(os.environ, GOTOOLCHAIN="local", GOTELEMETRY="off", GOFLAGS="-mod=readonly",
                GOPATH=str(ROOT / ".tools/go-path"), GOCACHE=str(ROOT / ".tools/go-cache"), GOMAXPROCS="2")
     native_env = dict(env, CGO_ENABLED="0", GOOS="linux", GOARCH="arm64")
@@ -282,7 +282,7 @@ def main():
                         observe(path)
             for name in ['apps/web/package.json', 'apps/web/package-lock.json', 'apps/web/vite.config.ts', 'apps/web/tsconfig.json', 'apps/web/index.html', 'scripts/dev/maplibre-assets.mjs', 'tests/e2e/package.json', 'tests/e2e/package-lock.json', 'tests/e2e/playwright.config.ts', 'tests/e2e/release-workspace-live.config.ts']:
                 observe(ROOT / name)
-            for name, argv, expected in [('go-version', [go, 'version'], 'go1.27.3'), ('node-version', ['node', '--version'], 'v24.16.0'), ('npm-version', ['npm', '--version'], '11.13.0')]:
+            for name, argv, expected in [('go-version', [go, 'version'], 'go1.27.5'), ('node-version', ['node', '--version'], 'v24.16.0'), ('npm-version', ['npm', '--version'], '11.13.0')]:
                 stdout, _ = call(name, argv)
                 if expected not in stdout:
                     raise ValueError('pinned tool mismatch ' + name)

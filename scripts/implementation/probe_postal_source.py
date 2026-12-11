@@ -27,7 +27,7 @@ def main():
     out.mkdir(parents=True)
     runtime = ROOT/'.tools/P04/postal-source'/rid
     runtime.mkdir(parents=True)
-    go = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+    go = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
     inputs = [Path(__file__), go, ROOT/'go.mod', ROOT/'go.sum', ROOT/'config/data-source-selection.json',

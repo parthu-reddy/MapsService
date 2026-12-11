@@ -219,7 +219,8 @@ class DerivedImages(unittest.TestCase):
     FILES = {'Dockerfile.postgis': 'apk upgrade --no-cache', 'Dockerfile.proxy': 'apk upgrade --no-cache',
              'Dockerfile.cache': 'apk upgrade --no-cache', 'Dockerfile.identity-cache': 'apk upgrade --no-cache',
              'Dockerfile.search': 'apt-get -y --no-install-recommends upgrade',
-             'Dockerfile.planetiler': 'apt-get -y --no-install-recommends upgrade'}
+             'Dockerfile.planetiler': 'apt-get -y --no-install-recommends upgrade',
+             'Dockerfile.valhalla': 'apt-get -y --no-install-recommends upgrade'}
 
     def test_every_base_is_digest_pinned_and_updated(self):
         for name, upgrade in self.FILES.items():
@@ -232,6 +233,12 @@ class DerivedImages(unittest.TestCase):
                 self.assertIn(upgrade, text)
                 workflow = (ROOT/'.github/workflows/publish-images.yml').read_text()
                 self.assertIn(f'file: deploy/{name}\n', workflow)
+
+    def test_valhalla_builds_on_the_upstream_image_the_local_probes_run(self):
+        text = (ROOT/'deploy/Dockerfile.valhalla').read_text()
+        upstream = json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
+        self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M), [upstream])
+        self.assertNotIn('USER', text)  # upstream's runtime user is kept
 
     def test_planetiler_takes_the_fixed_parquet_jackson_by_checksum_and_drops_the_old_one(self):
         text = (ROOT/'deploy/Dockerfile.planetiler').read_text()

@@ -120,3 +120,49 @@ Original criteria vs run: the preconditions are the deploy receipt plus the VM i
 families plus the VM role attempts; `expected:0` is covered by the documented, enumeration, direct-TCP, Martin-catalogue
 and role checks; `expected:1` by the revision-variant and query, header and bearer bypass checks. Limitation: the
 anonymous actor only.
+
+## P15-T002 supply chain (user: "Go ahead with P15-T002 and P12-T029", 11 December 2026)
+
+Reused the exact-current scan instead of rescanning: supply-chain-scan run 48808301185 ran on pins `b3ba82ad6` (the
+current staging deploy) and failed. Its artifact holds the SBOMs and Grype output for all 14 images and 7 lock files.
+Blocking findings (mandatory high, or unknown severity), each with its fix:
+
+| Image(s) | Finding | Fix (source) |
+|---|---|---|
+| app, assets, public, release, tools | stdlib go1.27.3: GO-2026-7037/7038/7039/7049/7051/7052 | Go SDK go1.27.5 (`scripts/dev/bump_go.py --to go1.27.5`, 138 live files) |
+| caddy | stdlib go1.26.11 + x/net v0.62.0 (7051/7052) | builder golang:1.27.5-alpine3.24, x/net v0.64.0 (needs x/crypto v0.60.0); the build asserts all three |
+| postgis | gosu built with go1.26.11; sqlite-libs 3.54.1-r0 CVE-2026-119586 (high) | gosu builder golang:1.27.5; sqlite-libs 3.55.0-r0 from edge (OSV: last affected 3.54.1). Ends the 4 Dec "keep reported until fixed" decision |
+| planetiler | /usr/bin/pebble built with go1.27.3 | deleted: the entrypoint runs java directly and nothing in Maps uses pebble |
+| valhalla | glibc 2.39-0ubuntu8.12 CVE-2026-136270, dbus 4ubuntu4.1 CVE-2026-143951 (high) | no longer mirrored as-is: `deploy/Dockerfile.valhalla` applies Ubuntu updates; new publish-images job |
+| gateway | glibc 2.35-0ubuntu3.18 CVE-2026-136270 (high), libsqlite3-0 0.8 | ApiGateway PR #9 `9efd9ae` (runtime apt upgrade); pinned in `deploy/java-integration.json` |
+
+Local verification:
+- `bump_go.py --check` is green, and goes red on a planted stale reference (`tests/foundation/test_bump_go.py`, 3 tests).
+- Go 1.27.5 is installed by `scripts/technology/bootstrap_go.py`.
+- Full `scripts/dev/ci.py` passed 17/17 stages (`evidence/P03/ci-runs/20261211T154112.090326Z`).
+- Local arm64 builds:
+  - proxy: the in-build version checks pass;
+  - valhalla: libc6 2.39-0ubuntu8.13, dbus 1.14.10-4ubuntu4.2;
+  - gateway: libc6 2.35-0ubuntu3.19, libsqlite3-0 0.10, user spring, JVM starts;
+  - postgis: only the edge sqlite step was tested in isolation (musl unchanged).
+- New test `test_valhalla_builds_on_the_upstream_image_the_local_probes_run`, seen red on a wrong digest.
+
+Remaining for P15-T002: commit, then publish and deploy. The supply-chain-scan run that follows publish-images must report
+`launch_eligible: true` on the new pins. Then record the dossier: per-image findings, licences and support, the trust
+boundaries, the running digests and architecture from the VM. Medium and low findings stay reported; they are not waived.
+
+## P12-T029 browser compatibility: blocked on a signed-in staging actor
+
+Evidence: `runs/P12-T029/20261211T154525Z/observations.json`.
+- The public map renders on staging, but slowly (about 20 s; 0.4–1.3 s per asset). One load stalled.
+- `editing` is never set true by the edge. The original workflows (save, download, private overlays) need a signed-in
+  user.
+- Staging sign-in is a labouffe phone OTP. The seeded Dev customer was approved on 7 December for one check only.
+- The existing suites assert synthetic fixture ids, so staging needs data-adapted variants. That is agent work, once
+  an actor is allowed.
+
+Recorded as a `blocker` on the target (`acceptance_batch.py --finish` reports `blocked_unfinished`).
+
+Mistake: `record.py` updated `PLAN.json` but not `execution/CURRENT-BATCH.json`. `prepare_plan.py` writes the same plan to
+both, and the finish check reads the second, so the committed P15-T007 target update never reached it. `record.py` now
+writes both, and the files were re-synced.

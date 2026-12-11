@@ -10,7 +10,7 @@ from go_closure import project_inputs
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--roads-report',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args();out=a.output.resolve();out.relative_to(ROOT/'evidence');out.mkdir(parents=True,exist_ok=False);install_cancellation();started=time.monotonic();commands=[];errors=[];children=[]
- go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),MAPS_E2E_RUN_DIR=str(out/'browser'))
+ go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go';env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),MAPS_E2E_RUN_DIR=str(out/'browser'))
  sources=[Path(__file__),ROOT/'tests/e2e/freshness.config.ts',ROOT/'tests/e2e/work-dashboard/freshness.spec.ts',ROOT/'tests/e2e/package-lock.json',ROOT/'tests/e2e/package.json',ROOT/'tests/e2e/playwright.config.ts',*project_inputs(ROOT,str(go),env,['./cmd/maps-work-dashboard'])];inputs={str(p.relative_to(ROOT)):sha(p) for p in sources};artifacts=[]
  def ref(p):return dict(path=str(p.relative_to(ROOT)),sha256=sha(p))
  def call(name,argv,timeout=60):

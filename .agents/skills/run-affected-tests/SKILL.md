@@ -10,7 +10,7 @@ description: Run the tests affected by a change: Python unittest suites, Go pack
 python3 -m unittest discover -s tests/deploy               # or one module: python3 -m unittest tests.deploy.test_ship
 
 # Go, with the repo's pinned toolchain
-GO=.tools/go/go1.27.3-darwin-arm64/go/bin/go
+GO=.tools/go/go1.27.5-darwin-arm64/go/bin/go
 GOTOOLCHAIN=local GOCACHE=$PWD/.tools/go-cache GOPATH=$PWD/.tools/go-path GOFLAGS=-mod=readonly $GO test ./internal/<pkg>/...
 
 # Contract gates

@@ -7,7 +7,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P03/foundation-runs'/rid;run.mkdir(parents=True)
  runtime=ROOT/'.tools/P03'/rid;runtime.mkdir(parents=True);env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');cmds=[];errors=[];started=datetime.datetime.now(datetime.timezone.utc).isoformat();volume='maps-p03-sentinel-'+secrets.token_hex(5);label='mapsservice.p03.run='+rid;created=False
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');cmds=[];errors=[];started=datetime.datetime.now(datetime.timezone.utc).isoformat();volume='maps-p03-sentinel-'+secrets.token_hex(5);label='mapsservice.p03.run='+rid;created=False
  report={'run_id':rid,'started_at_utc':started,'scope':'Local first-party HTTP scaffold, typed contract/client/build and idempotent Git bootstrap preservation. No complete map, database lifecycle, source admission, full P03 or production acceptance.','commands':cmds,'errors':errors}
  def command(name,argv,cwd=ROOT,command_env=None,required=True,timeout=90):
   try:p=subprocess.run(argv,cwd=cwd,env=command_env or env,text=True,capture_output=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode

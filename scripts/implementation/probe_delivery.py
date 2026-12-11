@@ -17,7 +17,7 @@ def main():
     dsns={k:f'postgres://'+('maps_bootstrap' if k=='operator' else 'permission_'+k)+':'+v+f'@127.0.0.1:{dp}/maps?sslmode=disable' for k,v in passwords.items()}
     material.update(operator_dsn=dsns['operator'],spatial_dsn=dsns['spatial'],denied_dsns={k:dsns[k] for k in ['martin','ingest','routing']})
     (runtime/'fixture.json').write_text(json.dumps(material));(runtime/'database-password').write_text(passwords['operator']);(runtime/'database-password').chmod(0o444)
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),MAPS_IDENTITY_FIXTURE=str(runtime/'fixture.json'))
     names={k:'maps-delivery-'+k+'-'+secrets.token_hex(5) for k in ['provider','database']};started=[]
     files=[Path(__file__),ROOT/'scripts/implementation/identity_fixture.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/identity/toolchain.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/contracts/permissions.v1.json',ROOT/'config/contracts/delivery.v1.json',ROOT/'docs/development/DELIVERY-AUTHORIZATION.md']

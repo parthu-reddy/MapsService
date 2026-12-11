@@ -125,7 +125,7 @@
   "old": "case !synthetic && productionAdmitted && source == OSMIndiaSHA256:",
   "new": "case !synthetic && productionAdmitted:",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/mapsource"
   ],
@@ -137,7 +137,7 @@
   "old": "if !admitted || national &&",
   "new": "if !admitted && false || national &&",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/publicmaps"
   ],
@@ -149,7 +149,7 @@
   "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tbody, status",
   "new": "\t\t\t\tif true {\n\t\t\t\t\tbody, status",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/publicmaps"
   ],
@@ -161,7 +161,7 @@
   "old": "tilejson[\"name\"], tilejson[\"attribution\"] = \"India OpenStreetMap basemap\", mapsource.Attribution",
   "new": "tilejson[\"name\"] = \"India OpenStreetMap basemap\"",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/publicmaps"
   ],
@@ -173,7 +173,7 @@
   "old": "\"synthetic\": !national, \"production_admitted\": national",
   "new": "\"synthetic\": !national || true, \"production_admitted\": national && false",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/mapassets"
   ],
@@ -185,7 +185,7 @@
   "old": "\tif !admitted {\n\t\treturn \"\", nil, errors.New(\"assets manifest not admitted\")",
   "new": "\tif !admitted && false {\n\t\treturn \"\", nil, errors.New(\"assets manifest not admitted\")",
   "command": [
-   ".tools/go/go1.27.3-darwin-arm64/go/bin/go",
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",
    "./internal/mapassets"
   ],

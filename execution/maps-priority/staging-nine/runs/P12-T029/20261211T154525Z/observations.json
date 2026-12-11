@@ -1,0 +1,49 @@
+{
+  "scenario_id": "P12-T029",
+  "origin": "https://maps.labouffe.in",
+  "status": "blocked_unfinished",
+  "capabilities": {
+    "editing": {
+      "available": false,
+      "reason": "DATA_RELEASE_UNAVAILABLE"
+    },
+    "map": {
+      "available": false,
+      "reason": "DATA_RELEASE_UNAVAILABLE"
+    },
+    "postal": {
+      "available": true,
+      "reason": "RELEASE_ACTIVE"
+    },
+    "routing": {
+      "available": true,
+      "reason": "RELEASE_ACTIVE"
+    },
+    "search": {
+      "available": true,
+      "reason": "RELEASE_ACTIVE"
+    },
+    "terrain": {
+      "available": false,
+      "reason": "DATA_RELEASE_UNAVAILABLE"
+    }
+  },
+  "observed": [
+    "Public map renders in Chromium (built-in browser): status \"Streets map ready.\" after ~20 s; verifyAssets fetches ~40 files at 0.4-1.3 s each through Cloudflare. One earlier load stalled (curl of glyphs/0-255.pbf timed out at 20 s once, then answered in 1.1-1.9 s six times).",
+    "editing capability is never set true by internal/edge/handler.go capabilities(); editor/area features depend on a signed-in session.",
+    "Existing suites tests/e2e/compatibility/client.spec.ts and tests/e2e/workflows/*.spec.ts assert synthetic fixture data (PIN 123456, osm:way:1, osm:node:9102, recorded native-directions replay) and save areas/private paths as a signed-in user; MAPS_ASSET_CLIENT/MAPS_ASSET_ORIGIN point at an owned local stack.",
+    "Staging sign-in needs a labouffe phone OTP. The only recorded test path is the seeded Dev customer ******0417 via the Dev OTP lookup, which the user approved on 7 Dec 2026 for one live check only (Phase10 checklist)."
+  ],
+  "blocker": {
+    "reason": "Signed-in staging actor not authorised for automated browser runs; the private-overlay, save/download and editor workflow criteria need one.",
+    "affected_criteria": [
+      "steps:0",
+      "expected:0"
+    ],
+    "needs_from_user": "Permission to use the seeded Dev test account (or another named test account) through the Dev OTP lookup for repeated automated Playwright runs against maps.labouffe.in."
+  },
+  "agent_work_remaining": [
+    "Staging-data variants of the compatibility/workflow assertions (real India data instead of synthetic fixture ids)",
+    "Run Chromium, Firefox, WebKit and record the per-engine matrix"
+  ]
+}

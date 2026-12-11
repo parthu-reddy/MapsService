@@ -78,7 +78,7 @@ def main():
   b=bounds(f['geometry']['coordinates'])
   if b[0]<=77.66 and b[2]>=77.55 and b[1]<=13.04 and b[3]>=12.92:features.append(f)
  sample=postal/'sample.geojson';sample.write_text(json.dumps(dict(type='FeatureCollection',features=features),separators=(',',':'))+'\n')
- go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';binary=out/'postal-source';run('postal-compile',[go,'build','-o',binary,'./cmd/maps-postal-source']);raw=run('postal-adapter',[binary,'--directory',ROOT/office['path'],'--directory-sha256',office['sha256'],'--sample',sample,'--sample-sha256',sha(sample)]);(postal/'adapter.json').write_bytes(raw)
+ go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go';binary=out/'postal-source';run('postal-compile',[go,'build','-o',binary,'./cmd/maps-postal-source']);raw=run('postal-adapter',[binary,'--directory',ROOT/office['path'],'--directory-sha256',office['sha256'],'--sample',sample,'--sample-sha256',sha(sample)]);(postal/'adapter.json').write_bytes(raw)
  oracle=json.load(open(ROOT/'evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json'))
  canaries=[dict(version='auto-smoke-v1',locations=[dict(lon=p[0],lat=p[1]) for p in [r['start'],r['end']]],use_highways=1,min_metres=r['expected_min'],max_metres=r['expected_max']) for r in oracle['routes']]
  files={str(p.relative_to(out)):sha(p) for folder in ['source','graph','search','assets','postal','tiles'] for p in (out/folder).rglob('*') if p.is_file()}

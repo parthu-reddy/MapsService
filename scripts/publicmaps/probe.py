@@ -34,7 +34,7 @@ def main():
     with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]
     passwords={n:secrets.token_hex(32) for n in ['operator','martin']}
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2')
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     report=dict(status='failed',started_at_utc=now(),commands=[],http=[],errors=[],cases_passed=[],production_ready=False,
         scope='Tiny synthetic public hosting native integration: actual Go, Martin, PostgreSQL/PostGIS and trusted local HTTPS. No rendered journey, actual-source admission, active release, full scenario or production acceptance.')
     inputs=[Path(__file__),ROOT/'scripts/publicmaps/pack.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',

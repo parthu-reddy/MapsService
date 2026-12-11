@@ -49,7 +49,7 @@ def main():
     call('plan',[sys.executable,'phased-plan/tools/validate_plan.py'])
     call('contracts',['make','contracts-check'])
     call('execution',[sys.executable,'tools/validate_execution.py','--write-report'])
-    fmt=call('gofmt',[str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/gofmt'),'-l','cmd/maps-basemap-prepare'])
+    fmt=call('gofmt',[str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/gofmt'),'-l','cmd/maps-basemap-prepare'])
     staged=call('staged',['git','diff','--cached','--name-only'])
     if fmt.strip() or staged.strip():errors.append('unexpected format/staging output')
     baseline=ROOT/'evidence/P06/baseline/20261020T043450.867958Z'

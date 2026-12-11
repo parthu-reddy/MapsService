@@ -26,7 +26,7 @@ def main():
             p=private/(name+'_dsn');pending=p.with_suffix('.pending');pending.write_text('postgres://'+user+':'+password+'@'+host+':5432/maps?sslmode=disable\n');pending.chmod(0o400);pending.replace(p)
     dsns('database');(private/'password').write_text(passwords['operator']);(private/'password').chmod(0o444)
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=1')
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis']
     report=dict(status='running',errors=[],started_at_utc=now(),commands=commands,policy=dict(synchronous_commit='remote_apply',synchronous_standby_names='FIRST 1 (maps_owned_standby)',acknowledged_loss_limit=0,application_deadline_seconds=5,automatic_retries=0,original_rpo_limit_seconds=900),production_ready=False,scope='Owned local primary/streaming standby and actual Maps area keyed writes; fixed current fixture principals, not Java identity, deployed HA or whole-environment recovery.')
     def redacted(s):
         for password in passwords.values():s=s.replace(password,'[REDACTED]')

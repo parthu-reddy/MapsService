@@ -18,7 +18,7 @@ def main():
  from go_closure import project_inputs
  files += [ROOT/'.tools/regional/bengaluru/v1/manifest.json']+[ROOT/'.tools/regional/bengaluru/v1/assets'/n for n in ['glyphs/0-255.pbf','sprites/poi.png','sprites/poi.json','sprites/poi@2x.png','sprites/poi@2x.json']]
  env['MAPS_POOL_NATIVE_ASSETS']=str(ROOT/'.tools/regional/bengaluru/v1/assets')
- files += project_inputs(ROOT,ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)
+ files += project_inputs(ROOT,ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
  for n in inputs:
   p=out/'inputs'/(n+'.snapshot');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/n).read_bytes())
@@ -28,9 +28,9 @@ def main():
   return p
  child=None;log=None;install_cancellation()
  try:
-  go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+  go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
   call('go-version',[go,'version']);call('node-version',['node','--version']);call('npm-version',['npm','--version'])
-  for name,value in [('go-version','go1.27.3'),('node-version','v24.16.0'),('npm-version','11.13.0')]:
+  for name,value in [('go-version','go1.27.5'),('node-version','v24.16.0'),('npm-version','11.13.0')]:
    if value not in (out/(name+'.stdout')).read_text():raise ValueError('Pinned toolchain mismatch '+name)
   pkg=ROOT/'apps/web';e2e=ROOT/'tests/e2e'
   for folder in [pkg,e2e]:

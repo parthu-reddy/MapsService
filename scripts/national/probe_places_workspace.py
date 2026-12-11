@@ -46,7 +46,7 @@ def main():
         if config['regional'].get('country_search'):raise ValueError('separate_country_geocoder_already_configured')
         for port in (8850,8860):
             with socket.socket() as sock:sock.bind(('127.0.0.1',port))
-        command('compile_candidate',[ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go','build','-o',runtime/'maps-release','./cmd/maps-release'])
+        command('compile_candidate',[ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go','build','-o',runtime/'maps-release','./cmd/maps-release'])
         command('build_root_web',['npm','--prefix','apps/web','run','build','--','--outDir',runtime/'web'])
         path=runtime/'config.json';path.write_text(json.dumps(config,indent=2)+'\n')
         log=(receipt/'application.log').open('wb');child=subprocess.Popen([str(runtime/'maps-release')],cwd=ROOT,env=dict(env,MAPS_RELEASE_CONFIG=str(path)),stdout=log,stderr=log,start_new_session=True)

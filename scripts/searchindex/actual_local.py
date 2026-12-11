@@ -66,7 +66,7 @@ def main():
     names, app, bridges = [], None, []
     network_created = False
     started = time.monotonic()
-    go = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+    go = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOMAXPROCS='2', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
     report = dict(status='running', started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),

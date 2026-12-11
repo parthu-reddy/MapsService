@@ -45,7 +45,7 @@ def main():
     env['VITE_MAPS_AUTH_MODE'] = 'oidc-fixture'
     if args.workflows:
         env['VITE_MAPS_RESOURCE_OBSERVER'] = 'owned-test'
-    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     commands, errors = [], []
     started = client_started = False
     report = dict(run_id=rid, started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),

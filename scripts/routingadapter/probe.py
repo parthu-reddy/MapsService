@@ -7,7 +7,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P09/adapter-runs'/stamp;runtime=ROOT/'.tools/P09/adapter'/stamp
  run.mkdir(parents=True);runtime.mkdir(parents=True);results=run/'results';results.mkdir();prefix='maps-route-'+secrets.token_hex(5);label='mapsservice.route.run='+stamp;network=prefix+'-net';owned=[]
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
  image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
  paths=[Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'contracts/openapi/routing-candidate-v1.json',ROOT/'scripts/routingadapter/check-schema.mjs',ROOT/'apps/web/package-lock.json']
  for folder in ['internal/routinggraph','internal/routing','internal/platform/httpapi','internal/platform/server','cmd/maps-graph']:paths.extend((ROOT/folder).rglob('*.go'))

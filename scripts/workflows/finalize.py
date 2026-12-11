@@ -12,7 +12,7 @@ def write(p,d):p.write_text(json.dumps(d,indent=2)+'\n')
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--baseline',type=Path,required=True);a=ap.parse_args();baseline=a.baseline.resolve()
  rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P12/workflow-final-checks'/rid;run.mkdir(parents=True);runtime=ROOT/'.tools/P12/workflow-final'/rid;runtime.mkdir(parents=True)
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')};env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env={k:v for k,v in os.environ.items() if not k.startswith('MAPS_')};env.update(GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly')
  commands=[];errors=[];observations=[];install_cancellation()
  state=json.loads((ROOT/'execution/STATE.json').read_text());cp=json.loads((ROOT/'execution/CHECKPOINT.json').read_text());state['workflow_final_evidence']=cp['workflow_final_evidence']=str((run/'report.json').relative_to(ROOT));write(ROOT/'execution/STATE.json',state);write(ROOT/'execution/CHECKPOINT.json',cp);write(run/'report.json',dict(status='in_progress'))
  files=[Path(__file__),ROOT/'execution/STATE.json',ROOT/'execution/CHECKPOINT.json',ROOT/'docs/implementation-plan/PLAN-TRACKER.json',ROOT/'PROGRESS.md',ROOT/'README.md',ROOT/'phased-plan/README.md',ROOT/'docs/implementation-plan/13-MAPS-FIRST-EXECUTION.md',*list((ROOT/'phased-plan/06_IntegrationAndAcceptance/OG24_IntegratedUserJourneys').glob('*.md'))]

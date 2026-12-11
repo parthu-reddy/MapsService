@@ -38,23 +38,23 @@
     }
   },
   "go": {
-    "version": "go1.27.3",
-    "metadata_evidence": "evidence/acceptance/supply-chain/20261101T115457.815110Z/go1.27.3-release.json",
+    "version": "go1.27.5",
+    "metadata_evidence": "evidence/acceptance/supply-chain/20261211T152620.114994Z/go1.27.5-release.json",
     "archives": {
       "darwin/arm64": {
-        "filename": "go1.27.3.darwin-arm64.tar.gz",
-        "sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2",
-        "size": 68196737
+        "filename": "go1.27.5.darwin-arm64.tar.gz",
+        "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+        "size": 68324942
       },
       "linux/amd64": {
-        "filename": "go1.27.3.linux-amd64.tar.gz",
-        "sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
-        "size": 70588678
+        "filename": "go1.27.5.linux-amd64.tar.gz",
+        "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+        "size": 70771336
       },
       "linux/arm64": {
-        "filename": "go1.27.3.linux-arm64.tar.gz",
-        "sha256": "a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49",
-        "size": 67076044
+        "filename": "go1.27.5.linux-arm64.tar.gz",
+        "sha256": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
+        "size": 67208130
       }
     }
   },

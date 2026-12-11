@@ -10,7 +10,7 @@ def start(root, run, runtime, image, project, rid, call, owned):
     graphs.mkdir()
     label = 'mapsservice.p13.rebinding.run=' + rid
     graph_host = runtime / 'maps-graph-host'
-    go = root / '.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+    go = root / '.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     call('graph-host-build', [str(go), 'build', '-trimpath', '-buildvcs=false', '-o', str(graph_host), './cmd/maps-graph'])
 
     def container(name, memory='512m', network='none'):

@@ -27,7 +27,7 @@ def main():
  if state['work_packages']['P13-W01']['status']!='in_progress' or state['work_packages']['P13-W01']['maps_implementation']['status']!='verified' or cp['current_task_id']!='P13-W01':errors.append('Maps-only state mismatch')
  import os
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
- argv=[str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'),'list','-deps','./cmd/maps-edge','./cmd/maps-spatial','./cmd/maps-routing']
+ argv=[str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'),'list','-deps','./cmd/maps-edge','./cmd/maps-spatial','./cmd/maps-routing']
  p=subprocess.run(argv,cwd=ROOT,env=env,text=True,capture_output=True,timeout=60);(out/'default-service-imports.stdout').write_text(p.stdout);(out/'default-service-imports.stderr').write_text(p.stderr);commands.append(dict(name='default-service-import-isolation',argv=argv,exit_code=p.returncode))
  if p.returncode or 'mapsservice.local/maps/internal/releases' in p.stdout.splitlines():errors.append('Release domain reachable from default services')
  count=0

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  rid=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/'evidence/P02/routing-adapter'/rid;run.mkdir(parents=True);runtime=ROOT/'.tools/P02'/rid;runtime.mkdir(parents=True);module=ROOT/'experiments/P02/routing';pins=json.loads((ROOT/'config/technology/P02-candidates.json').read_text());image=pins['images']['valhalla']['platforms']['linux/arm64'];prefix='maps-routing-'+secrets.token_hex(5);network=prefix+'-net';label='mapsservice.p02.run='+rid;resources=[];commands=[];errors=[]
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'))
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'))
  report={'run_id':rid,'started_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'commands':commands,'errors':errors,'scope':'Actual Go adapter against tiny self-authored pinned native-arm64 graphs. No app endpoint, real-source data rights, whole P02 or production acceptance.','image':image,'runtime_directory':str(runtime.relative_to(ROOT)),'production_ready':False}
  def call(name,args,cwd=ROOT,command_env=None,timeout=90,required=True):
   try:p=subprocess.run(args,cwd=cwd,env=command_env or env,capture_output=True,text=True,timeout=timeout);out,err,code=p.stdout,p.stderr,p.returncode

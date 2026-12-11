@@ -17,7 +17,7 @@ def main():
  runtime=ROOT/'.tools/P04/osm-staging'/rid;private=runtime/'private';private.mkdir(parents=True,mode=0o700);fixture=out/'fixtures';fixture.mkdir()
  project='maps-osm-stage-'+secrets.token_hex(5);client=project+'-client';label='mapsservice.osm-stage.run';started=False;client_started=False
  passwords={n:secrets.token_hex(32) for n in ['operator','ingest']}
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='4')
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='4')
  for k in list(env):
   if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
  paths=[Path(__file__),ROOT/'Makefile',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/osm-staging-budget.json',ROOT/'config/toolchain/stack-images.json',ROOT/'deploy/compose.json',ROOT/'scripts/implementation/fixture_diagnostics.py',ROOT/'docs/development/OSM-STAGING.md']

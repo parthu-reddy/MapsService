@@ -24,7 +24,7 @@ def sha(path):
 
 
 def main():
-    go = str(ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go = str(ROOT / '.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     jobs = {
         'focused': ([go, 'test', '-race', '-count=1', '-timeout=75s', './internal/releasestartup', './internal/releasegraph', './internal/routing', './internal/catalogue', './internal/graphupgrade', './internal/enginejobs'], 110),
         'catalogue': (['python3','scripts/catalogue/probe.py','--engine-plan'], 300),

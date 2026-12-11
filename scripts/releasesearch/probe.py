@@ -49,7 +49,7 @@ def main():
     results = out/'results'
     results.mkdir(mode=0o777)
     results.chmod(0o777)
-    go = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+    go = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'), GOMAXPROCS='2')
     native = dict(env, GOOS='linux', GOARCH='arm64', CGO_ENABLED='0')

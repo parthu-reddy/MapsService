@@ -6,7 +6,7 @@ import argparse,datetime as dt,hashlib,json,os,secrets,signal,socket,subprocess,
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import install_cancellation,run as owned_run
-GO=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+GO=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def main():

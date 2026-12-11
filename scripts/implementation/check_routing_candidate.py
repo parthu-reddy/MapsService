@@ -4,7 +4,7 @@ from pathlib import Path
 import datetime,hashlib,json,os,subprocess
 ROOT=Path(__file__).resolve().parents[2]
 def main():
- run=ROOT/'evidence/P02/routing-unit'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);module=ROOT/'experiments/P02/routing';go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'));commands=[];events=[]
+ run=ROOT/'evidence/P02/routing-unit'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);module=ROOT/'experiments/P02/routing';go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'));commands=[];events=[]
  for name,argv in [('tests',[go,'test','-race','-count=1','-timeout=30s','-json','./...']),('vet',[go,'vet','./...'])]:
   p=subprocess.run(argv,cwd=module,env=env,capture_output=True,text=True,timeout=60);(run/(name+'.stdout')).write_text(p.stdout);(run/(name+'.stderr')).write_text(p.stderr);commands.append({'name':name,'argv':argv,'exit_code':p.returncode})
   if name=='tests':events=[json.loads(l) for l in p.stdout.splitlines() if l.startswith('{')]

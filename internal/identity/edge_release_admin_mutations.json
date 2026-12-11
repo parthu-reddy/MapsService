@@ -5,7 +5,7 @@
     "old": "if body.Action != \"cancel\" && body.Action != \"restart\" {",
     "new": "if false {",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -20,7 +20,7 @@
     "old": "if body.Decision != \"admit\" && body.Decision != \"reject\" {",
     "new": "if false {",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -35,7 +35,7 @@
     "old": "\t\tif body.Operation != \"publish\" && body.Operation != \"revert\" {\n\t\t\treturn nil, \"switch\", releases.ErrInput",
     "new": "\t\tif false {\n\t\t\treturn nil, \"switch\", releases.ErrInput",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -50,7 +50,7 @@
     "old": "\t\tif body.Operation != \"publish\" && body.Operation != \"revert\" {\n\t\t\treturn nil, \"catalogue_switch\", catalogue.ErrInput",
     "new": "\t\tif false {\n\t\t\treturn nil, \"catalogue_switch\", catalogue.ErrInput",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -65,7 +65,7 @@
     "old": "return auth.GuardBody(http.HandlerFunc(",
     "new": "return func(h http.Handler, _ int64) http.Handler { return h }(http.HandlerFunc(",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -80,7 +80,7 @@
     "old": "if httpapi.RejectQuery(w, r) {",
     "new": "if false {",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -95,7 +95,7 @@
     "old": "if err != nil || media != \"application/json\" {",
     "new": "if err != nil || media == \"\" {",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -110,7 +110,7 @@
     "old": "command(ReleaseManifestBytes,",
     "new": "command(ReleaseManifestBytes+1,",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -125,7 +125,7 @@
     "old": "mux.Handle(route, auth.Guard(reads))",
     "new": "mux.Handle(route, auth.Wrap(reads))",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -140,7 +140,7 @@
     "old": "d.DisallowUnknownFields()",
     "new": "",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",
@@ -155,7 +155,7 @@
     "old": "d.DisallowUnknownFields()",
     "new": "",
     "command": [
-      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.3-darwin-arm64/go/bin/go",
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
       "-count=1",
       "./internal/identity",

@@ -46,7 +46,7 @@ def public_summary(commands, errors, complete):
          'error_codes':sorted(set(errors))}
 def main():
  install_cancellation()
- run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
+ run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
  sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','-m','unittest','discover','-s','tests/foundation','-v'],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','-m','unittest','discover','-s','tests/maintenance','-v'],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')]]
  generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
  public_errors=[]
@@ -77,7 +77,7 @@ def main():
    errors.append('CI gate failed: '+STAGES[i]+'; logs retained for command '+str(i));public_errors.append('GATE_FAILED')
   print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'index':i,'exit_code':code,'timed_out':timed_out}),flush=True)
   if i<3:
-   expected=['go1.27.3','v24.16.0','11.13.0'][i]
+   expected=['go1.27.5','v24.16.0','11.13.0'][i]
    if expected not in out.strip().split():
     errors.append('Toolchain version differs: '+STAGES[i]);public_errors.append('TOOLCHAIN_MISMATCH')
   publish()

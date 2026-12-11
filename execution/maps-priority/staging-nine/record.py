@@ -117,6 +117,7 @@ def main(sid, run_dir):
     target['supporting_reports'] = [{'path': str(copied), 'sha256': sha(copied)}]
     target['remaining_work'] = ['Recorded original acceptance in ' + str(manifest_path) + '.']
     dump(plan_path, plan)
+    dump('execution/CURRENT-BATCH.json', plan)  # prepare_plan.py writes the same plan to both; acceptance_batch.py reads this one
 
     checklist, validation = ROOT/row['checklist_path'], ROOT/row['validation_path']
     old = '- [ ] `' + sid + '` —'

@@ -1,6 +1,6 @@
 {
   "scope": "Initial reproducible engineering foundation; final P02 engine/editor decisions remain open",
-  "go": "go1.27.3",
+  "go": "go1.27.5",
   "node": "v24.16.0",
   "npm": "11.13.0",
   "go_toolchain_policy": "GOTOOLCHAIN=local, GOTELEMETRY=off; project SDK with verified archive checksum",

@@ -31,7 +31,7 @@ def main():
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Synthetic immutable quality/quarantine/repair-review, WGS84 metrics, display lineage and stratified drift only. No UI, admitted baseline, actual-source review, staging, publication, rights or production capacity.',production_ready=False)
     paths=[Path(__file__),ROOT/'tools/source_intake.py',ROOT/'contracts/schemas/source-manifest.schema.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']

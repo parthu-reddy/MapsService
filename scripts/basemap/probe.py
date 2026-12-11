@@ -38,7 +38,7 @@ def main():
     report['inputs_sha256'] = {str(p.relative_to(ROOT)):sha(p) for p in inputs if p.is_file()}
     report['original_source_sha256'] = {name:sha(ROOT/name) for name in ['Self-Hosted Maps Server Prompt.md','maps-deep-research-report.md']}
     env = dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2')
-    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'); cli = runtime/'maps-basemap-prepare'
+    go = str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'); cli = runtime/'maps-basemap-prepare'
     sys.path.insert(0,str(ROOT/'scripts/testing'))
     from go_closure import project_inputs
     inputs += [ROOT/'scripts/dev/owned_process.py',*project_inputs(ROOT,go,env,['./internal/ingestion','./cmd/maps-basemap-prepare'],report)]

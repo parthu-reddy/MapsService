@@ -26,7 +26,7 @@ def main():
   (out/(name+'.stdout')).write_text(stdout);(out/(name+'.stderr')).write_text(stderr);d['commands'].append(dict(name=name,argv=argv,exit_code=code));print(json.dumps(dict(check=name,exit_code=code)),flush=True)
   if code:d['errors'].append(name+' failed; retained evidence')
   return code
- go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+ go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
  for binary in ['maps-routing','maps-edge']:
   code=call('build-'+binary,[go,'build','-trimpath','-buildvcs=false','-o',str(runtime/binary),'./cmd/'+binary],120)
   if code:continue

@@ -15,13 +15,13 @@ def main():
  files=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'config/toolchain/stack-images.json']+[p for folder in ['internal/releasepool','internal/releases','internal/routinggraph'] for p in (ROOT/folder).glob('*.go')]
  sys.path.insert(0,str(ROOT/'scripts/testing'))
  from go_closure import project_inputs
- files=sorted(set(files+project_inputs(ROOT,ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)))
+ files=sorted(set(files+project_inputs(ROOT,ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go',env,['./internal/releasepool'],report)))
  inputs={str(p.relative_to(ROOT)):sha(p) for p in files};report['inputs_sha256']=inputs
  for migration in (ROOT/'internal/platform/database/sql/migrations').glob('*.sql'):
   inputs[str(migration.relative_to(ROOT))]=sha(migration)
  for n in inputs:
   p=out/'inputs'/(n+'.snapshot');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/n).read_bytes())
- go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go';prefix='maps-release-pools-'+secrets.token_hex(5);label='mapsservice.p13.pools.run='+rid;network=prefix+'-net';owned=[];db_secret=runtime/'database-password'
+ go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go';prefix='maps-release-pools-'+secrets.token_hex(5);label='mapsservice.p13.pools.run='+rid;network=prefix+'-net';owned=[];db_secret=runtime/'database-password'
  def call(name,argv,timeout=120,custom=None,required=True):
   p=owned_run([str(x) for x in argv],cwd=ROOT,env=custom or env,timeout=timeout);(out/(name+'.stdout')).write_text(p.stdout);(out/(name+'.stderr')).write_text(p.stderr);report['commands'].append(dict(name=name,argv=[str(x) for x in argv],exit_code=p.returncode))
   if p.returncode and required:raise ValueError(name+' failed')

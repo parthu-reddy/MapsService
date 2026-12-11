@@ -35,7 +35,7 @@ def main():
     key=private/'backup-key';key.write_bytes(secrets.token_bytes(32));key.chmod(0o600)
     wrong=private/'wrong-key';wrong.write_bytes(secrets.token_bytes(32));wrong.chmod(0o600)
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=1')
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis'];commands=[]
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');image=json.loads((ROOT/'config/toolchain/stack-images.json').read_text())['postgis'];commands=[]
     report=dict(status='running',started_at_utc=now(),commands=commands,errors=[],scope='Actual owned native PostgreSQL physical backup, authenticated encrypted object restore, PITR and corrupt/missing-WAL fallback on real Maps domain records. Protected serving remains unmounted; no Java, source, production or whole-unit recovery acceptance.',production_ready=False)
     def call(name,argv,timeout=90,expected=0,cwd=ROOT):
         started=time.monotonic();row=dict(name=name,argv=list(map(str,argv)),operation='physical_recovery',stage=name,run_id=run.name,started_at_utc=now());commands.append(row)

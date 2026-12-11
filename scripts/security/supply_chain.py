@@ -139,7 +139,7 @@ def main():
                 scan=dict(subject=subject['id'],subject_sha256=subject['sha256'],status='complete' if not code and auditcode in [0,1] else 'unavailable',vulnerabilities=vulnerabilities,evidence_sha256=sha(out/(name+'-audit.stdout')))
             except (ValueError,AssertionError,KeyError,TypeError):scan=dict(subject=subject['id'],status='unavailable')
             report['scans'].append(scan)
-        go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+        go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
         raw,code=call('go-modules',[go,'list','-m','-json','all']);decoder=json.JSONDecoder();modules=[]
         while raw.strip():
             part,end=decoder.raw_decode(raw.lstrip());raw=raw.lstrip()[end:]

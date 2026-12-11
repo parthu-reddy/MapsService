@@ -21,7 +21,7 @@ def main():
     run=args.output.resolve();run.relative_to(ROOT);run.mkdir(parents=True,exist_ok=False)
     runtime=ROOT/'.tools/performance'/run.name;runtime.mkdir(parents=True,exist_ok=False)
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PERFORMANCE_EVIDENCE=str(run/'load'))
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');commands=[];children=[];container=None
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');commands=[];children=[];container=None
     report=dict(status='running',started_at_utc=now(),commands=commands,errors=[],production_ready=False,scope='P14-T002 real rendered local PMTiles accounting and P14-T008 actual isolated HTTP stall/generator validation. No rated Maps workload, Java, source, full unit or production acceptance.')
     def call(name,argv,timeout=120):
         started=time.monotonic();row=dict(name=name,argv=list(map(str,argv)),operation='performance_probe',stage=name,run_id=run.name,started_at_utc=now());commands.append(row)
@@ -53,7 +53,7 @@ def main():
         target=run/'sources'/(str(path.relative_to(ROOT))+'.snapshot');target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
     try:
         report['versions']={name:call(name,argv).strip() for name,argv in [('node-version',['node','--version']),('go-version',[go,'version'])]}
-        if report['versions']['node-version']!='v24.16.0' or 'go1.27.3' not in report['versions']['go-version']:raise ValueError('tool_pin')
+        if report['versions']['node-version']!='v24.16.0' or 'go1.27.5' not in report['versions']['go-version']:raise ValueError('tool_pin')
         for name,base,expected in [('playwright',ROOT/'tests/e2e/node_modules/@playwright/test','1.64.1'),('maplibre',ROOT/'apps/web/node_modules/maplibre-gl','6.15.0')]:
             pkg=base/'package.json'
             if json.loads(pkg.read_text())['version']!=expected:raise ValueError('package_pin')

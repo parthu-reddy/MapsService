@@ -347,7 +347,7 @@ def main():
     parser.add_argument('--port', type=int, default=8443, help='local HTTPS port')
     parser.add_argument('--phone', help='for otp: the number, exactly as it was submitted')
     parser.add_argument('--java-home', type=Path, default=Path(os.environ.get('JAVA_HOME', '/opt/homebrew/opt/openjdk@21')))
-    parser.add_argument('--go', type=Path, default=Path(shutil.which('go') or ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'))
+    parser.add_argument('--go', type=Path, default=Path(shutil.which('go') or ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'))
     args = parser.parse_args()
     if args.action == 'otp' and not args.phone:
         parser.error('otp needs --phone')

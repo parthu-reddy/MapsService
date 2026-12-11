@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.5'
           cache: false
       - name: Build the Maps binaries (flags as scripts/dev/local_identity_stack.py go_environment)
         env:
@@ -449,6 +449,46 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/planetiler:${{ github.sha }}
 
+  # Valhalla 3.9.3 with Ubuntu's security updates (deploy/Dockerfile.valhalla); mirrored unchanged until 11 December 2026.
+  valhalla:
+    needs: gate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      valhalla: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.valhalla
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/valhalla:${{ github.sha }}
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.valhalla
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/valhalla:${{ github.sha }}
+
   gateway:
     needs: gate
     runs-on: ubuntu-24.04-arm
@@ -513,7 +553,7 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/gateway:${{ needs.gate.outputs.gateway }}
 
-  # Upstream images copied by digest into maps/, so the server pulls from one registry. Both scan without critical or
+  # Upstream images copied by digest into maps/, so the server pulls from one registry. Martin scans without critical or
   # high findings as published; images that lag their distribution's security updates are built above instead.
   mirrors:
     needs: gate
@@ -523,9 +563,6 @@ jobs:
       martin: ${{ steps.mirror.outputs.martin }}
       martin_tag: ${{ steps.mirror.outputs.martin_tag }}
       martin_source: ${{ steps.mirror.outputs.martin_source }}
-      valhalla: ${{ steps.mirror.outputs.valhalla }}
-      valhalla_tag: ${{ steps.mirror.outputs.valhalla_tag }}
-      valhalla_source: ${{ steps.mirror.outputs.valhalla_source }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -541,8 +578,7 @@ jobs:
         run: |
           set -euo pipefail
           martin=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['martin']['platforms']['linux/arm64'])")
-          valhalla=$(python3 -c "import json;print(json.load(open('config/technology/P02-candidates.json'))['images']['valhalla']['platforms']['linux/arm64'])")
-          for name in martin valhalla; do
+          for name in martin; do
             source=${!name}
             upstream=${source##*@sha256:}
             tag="upstream-${upstream:0:12}"
@@ -556,7 +592,7 @@ jobs:
           done
 
   pins:
-    needs: [gate, app, postgis, proxy, cache, identitycache, search, planetiler, gateway, mirrors]
+    needs: [gate, app, postgis, proxy, cache, identitycache, search, planetiler, valhalla, gateway, mirrors]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -582,9 +618,7 @@ jobs:
           MARTIN_TAG: ${{ needs.mirrors.outputs.martin_tag }}
           MARTIN_SOURCE: ${{ needs.mirrors.outputs.martin_source }}
           RELEASE: ${{ needs.app.outputs.release }}
-          VALHALLA: ${{ needs.mirrors.outputs.valhalla }}
-          VALHALLA_TAG: ${{ needs.mirrors.outputs.valhalla_tag }}
-          VALHALLA_SOURCE: ${{ needs.mirrors.outputs.valhalla_source }}
+          VALHALLA: ${{ needs.valhalla.outputs.valhalla }}
           NOMINATIM: ${{ needs.search.outputs.nominatim }}
           PLANETILER: ${{ needs.planetiler.outputs.planetiler }}
         run: |
@@ -610,7 +644,7 @@ jobs:
             write assets "$SHA" "$ASSETS" "MapsService@$SHA deploy/publicmaps/Dockerfile.assets"
             write martin "$MARTIN_TAG" "$MARTIN" "$MARTIN_SOURCE"
             write release "$SHA" "$RELEASE" "MapsService@$SHA deploy/Dockerfile.release"
-            write valhalla "$VALHALLA_TAG" "$VALHALLA" "$VALHALLA_SOURCE"
+            write valhalla "$SHA" "$VALHALLA" "MapsService@$SHA deploy/Dockerfile.valhalla"
             write nominatim "$SHA" "$NOMINATIM" "MapsService@$SHA deploy/Dockerfile.search"
             write planetiler "$SHA" "$PLANETILER" "MapsService@$SHA deploy/Dockerfile.planetiler"
             python3 scripts/deploy/pins.py --check

@@ -39,7 +39,7 @@ def main():
     try:
         assert (data.get('status') == 'passed' or str(data.get('outcome','')).startswith('passed_')) and not data['errors'], 'runtime_report_not_passed'
         field, name = TARGETS[args.package]
-        go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+        go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
         env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOOS='linux', GOARCH='arm64', CGO_ENABLED='0', GOMAXPROCS='2', GOFLAGS='-mod=readonly -p=2', GOCACHE=str(ROOT / '.tools/go-cache'), GOPATH=str(ROOT / '.tools/go-path'))
         current_inputs = {path: sha(ROOT / path) for path in data['inputs_sha256']}
         # New files in a non-owning dependency's test closure must be included
@@ -55,7 +55,7 @@ def main():
             assert sha(source) == wanted, 'historical_source_mismatch'
             result['changed_external_tests'][path] = dict(historical_source=str(source.relative_to(ROOT)), sha256=wanted, current_sha256=sha(ROOT / path))
         assert result['changed_external_tests'], 'no_external_test_drift'
-        command = [str(ROOT / '.tools/go/go1.27.3-darwin-arm64/go/bin/go'), 'test', '-tags', 'integration', '-c', '-o', str(output / name), './internal/' + args.package]
+        command = [str(ROOT / '.tools/go/go1.27.5-darwin-arm64/go/bin/go'), 'test', '-tags', 'integration', '-c', '-o', str(output / name), './internal/' + args.package]
         started = time.monotonic()
         process = subprocess.run(command, env=env, cwd=ROOT, capture_output=True, text=True, timeout=120)
         (output / 'stdout').write_text(process.stdout)

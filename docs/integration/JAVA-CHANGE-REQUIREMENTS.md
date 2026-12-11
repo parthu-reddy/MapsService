@@ -2,6 +2,21 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Gateway runtime image lags Ubuntu's security updates — 11 December 2026
+
+MapsService's supply-chain-scan run 48808301185 (on pins `b3ba82ad6`) found CVE-2026-136270 (high: libc6, libc-bin and
+locales 2.35-0ubuntu3.18, fixed in 3.19) and CVE-2026-119586 (libsqlite3-0 3.37.2-2ubuntu0.8, fixed in 0.10) on
+maps/gateway. This blocks the Maps launch gate, P15-T002.
+
+- Cause, read in source and the image: ApiGateway's `Dockerfile` runtime stage is `eclipse-temurin:21-jre-jammy` with no
+  package update. The tag's current arm64 image (index `sha256:a1f29068…05e9c`) still ships those versions.
+- Fix: [ApiGateway PR #9](https://github.com/parthu-reddy/ApiGateway/pull/9), commit `9efd9ae`. The runtime stage runs
+  `apt-get -y --no-install-recommends upgrade` before the `spring` user is created. The same Dockerfile builds labouffe's
+  image, so this goes through Java review rather than straight to main.
+- Tested: a local linux/arm64 build has libc6 and locales 2.35-0ubuntu3.19 and libsqlite3-0 3.37.2-2ubuntu0.10. It runs as
+  `spring` with OpenJDK 21.0.13.1. `deploy/java-integration.json` pins `9efd9ae`; publish-images builds and tests the real
+  jar from it.
+
 ## Gateway refused 25 of the 28 glyph ranges — 6 December 2026
 
 MapsService 1df02778 made the map bundle carry every glyph range its three pinned Noto fonts cover (28, up from 3). After

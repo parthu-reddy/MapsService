@@ -337,7 +337,7 @@ exit "$first"
         (out/'policy.json').write_text(json.dumps(policy,sort_keys=True)+'\n')
         report['candidate_oracle']=json.loads((PREREQUISITE.parent/'fixture/oracle.json').read_text())
         observe(PREREQUISITE.parent/'fixture/oracle.json'); observe(PREREQUISITE.parent/'fixture/policy.json')
-        go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+        go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
         for path in [Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/implementation/fixture_diagnostics.py',go,ROOT/'go.mod',ROOT/'go.sum',*project_inputs(ROOT,go,env,['./cmd/maps-engine-build'],report)]: observe(path)
         call('build',[go,'build','-trimpath','-buildvcs=false','-o',runtime/'maps-engine-build','./cmd/maps-engine-build'],custom=dict(env,GOOS='linux',GOARCH='arm64',CGO_ENABLED='0'))
         report['binary_sha256']=sha(runtime/'maps-engine-build')

@@ -34,7 +34,7 @@ def main():
     report = dict(status='in_progress', started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(), engine_image=IMAGE,
                   inputs_sha256={str(p.relative_to(ROOT)): sha(p) for p in paths}, commands=[], cases_passed=[], errors=[],
                   scope='Native arm64 inactive synthetic Nominatim import/snapshot/restore/readiness lifecycle. No public API, admission, actual India coverage, relevance, advanced prefix or production acceptance.', production_ready=False)
-    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly', GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'))
 
     def call(name, argv, required=True, timeout=90, custom=None):

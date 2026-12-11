@@ -33,7 +33,7 @@ def main():
              GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'))
     for k in list(env):
         if k.startswith(('MAPS_','COMPOSE_')):env.pop(k)
-    go=str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     report=dict(started_at_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),commands=[],errors=[],
                 scope='Actual Go atomic graph builder and postal read model against capped native PostGIS on frozen synthetic topology and independent GeographicLib metre oracles. No rendered journey, source admission, India coverage, rights, active publication or capacity claim.',production_ready=False)
     paths=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/postalgraph/fixtures.py',ROOT/'config/contracts/geospatial.v1.json',ROOT/'go.mod',ROOT/'go.sum',ROOT/'deploy/compose.json',ROOT/'config/toolchain/stack-images.json',ROOT/'config/technology/P02-candidates.json']

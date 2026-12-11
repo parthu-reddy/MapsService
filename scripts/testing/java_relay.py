@@ -4,7 +4,7 @@ import argparse,datetime,json,os,secrets,socket,subprocess,tempfile,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--go',type=Path,default=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go');parser.add_argument('--output',type=Path);args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--go',type=Path,default=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');parser.add_argument('--output',type=Path);args=parser.parse_args()
  run=args.output or ROOT/'evidence/integration/java-identity/postgres'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True,exist_ok=False)
  name='maps-java-relay-'+secrets.token_hex(6);password=secrets.token_hex(32);runtime_password=secrets.token_hex(32);started=False;commands=[];status='failed'
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOFLAGS='-mod=readonly -p=2')

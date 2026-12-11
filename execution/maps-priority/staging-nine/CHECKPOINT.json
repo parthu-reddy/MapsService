@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch_id": "maps-staging-nine",
   "status": "unfinished",
-  "updated_at_utc": "2026-12-11T15:30:00Z",
+  "updated_at_utc": "2026-12-11T16:00:00Z",
   "ledger": {
     "current_passed": 482,
     "remaining": 25,
@@ -15,12 +15,14 @@
       "receipt": "evidence/P15/P15-T007/manifest.json"
     },
     "P15-T002": {
-      "state": "not_started",
-      "next": "Inventory the staging pinned digests and SBOMs; rescan with scripts/security/supply_chain.py; record per-image findings."
+      "state": "fix_ready_not_deployed",
+      "scan": "supply-chain-scan run 48808301185 (pins b3ba82ad6) failed",
+      "next": "Commit the Go 1.27.5 / image fixes, ship (publish-images + deploy), confirm the following supply-chain-scan is launch_eligible, then record the dossier and receipt."
     },
     "P12-T029": {
-      "state": "not_started",
-      "next": "Point the existing compatibility/workflow Playwright suites at staging in Chromium, Firefox and WebKit."
+      "state": "blocked",
+      "evidence": "runs/P12-T029/20261211T154525Z/observations.json",
+      "waits_on": "user: allow a named staging test account for automated browser runs"
     },
     "P14-T004": {
       "state": "waiting",

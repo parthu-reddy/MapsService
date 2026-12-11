@@ -20,7 +20,7 @@ def main():
  out=a.output.resolve();out.relative_to(ROOT/'evidence');out.mkdir(parents=True,exist_ok=False);start=time.monotonic();files=ObservedFiles(ROOT)
  report=dict(status='failed',operation='dem_feasibility_review',stage='verify',run_id=out.name,started_at_utc=dt.datetime.now(dt.timezone.utc).isoformat(),errors=[],commands=[],inputs_sha256={},production_ready=False,source_admitted=False)
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS='2',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOFLAGS='-mod=readonly -p=2')
- go=ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+ go=ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
  def observe(p):
   p=p.resolve();n=str(p.relative_to(ROOT));report['inputs_sha256'][n]=files.sha(n)
   q=out/'sources'/(n+'.snapshot');q.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,q)

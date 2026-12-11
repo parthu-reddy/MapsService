@@ -14,7 +14,7 @@ def main():
  if bool(a.compose)!=bool(a.baseline):ap.error('--compose and --baseline are required together')
  out=ROOT/'evidence/P10/saved-edit-native-matrix'/dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out.mkdir(parents=True)
  env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOFLAGS='-mod=readonly',GOPATH=str(ROOT/'.tools/go-path'),GOCACHE=str(ROOT/'.tools/go-cache'),GOOS='linux',GOARCH='arm64',CGO_ENABLED='0')
- closure_report={};paths=project_inputs(ROOT,ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go',env,['./internal/routing','./cmd/maps-db'],closure_report)
+ closure_report={};paths=project_inputs(ROOT,ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go',env,['./internal/routing','./cmd/maps-db'],closure_report)
  before={str(p.relative_to(ROOT)):sha(p) for p in paths};before[str(Path(__file__).resolve().relative_to(ROOT))]=sha(Path(__file__))
  if a.compose:
   parent=a.compose.resolve();d=json.loads(parent.read_text());baseline=json.loads((a.baseline/'report.json').read_text())

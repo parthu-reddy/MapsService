@@ -26,7 +26,7 @@ def main():
     inputs = {str(p.relative_to(ROOT)): sha(p) for p in files}
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOMAXPROCS='2',
                GOPATH=str(ROOT/'.tools/go-path'), GOCACHE=str(ROOT/'.tools/go-cache'), GOFLAGS='-mod=readonly')
-    go = str(ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go')
+    go = str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
     commands, errors = [], []
     install_cancellation()
     started = dt.datetime.now(dt.timezone.utc)

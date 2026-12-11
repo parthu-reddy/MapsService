@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import stack_build  # noqa: E402
 
-GO = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+GO = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
 OUT = ROOT/'.tools/deploy/oracle-staging/national'
 MAPLIBRE = ROOT/'apps/web/node_modules/maplibre-gl/dist'
 PAGE = """<!doctype html><meta charset=utf-8><title>India basemap check</title>

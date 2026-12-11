@@ -9,17 +9,18 @@
 # the PostGIS version Maps uses, with the same optional components (GDAL raster, SFCGAL, protobuf, topology). Alpine's
 # fixed packages are applied first, the build dependencies are removed, and a throwaway cluster proves every extension
 # Maps creates loads at 3.6.4 before the layer is committed.
-# PROJ and GDAL need SQLite. Alpine 3.24 ships 3.53.4, which has high advisories fixed in 3.54.0 (CVE-2026-119373,
-# -119374, -119379); only the single sqlite-libs 3.54.1-r0 package is taken from Alpine edge (signed by Alpine's keys;
-# it depends only on the musl soname, and the build fails if musl would change). Edge drops superseded versions, so a
-# later build fails loudly at this line rather than taking another version. CVE-2026-119586 (SQLite "through 3.54.1",
-# the latest release) is in the sqlite3 shell's .recover output; this image has no sqlite3 shell, but no release fixes
-# it, so the gate keeps reporting it until one does (docs/development/INPUT-DECISIONS.md, 4 December 2026).
+# PROJ and GDAL need SQLite. CVE-2026-119586 affects SQLite through 3.54.1 (Alpine 3.24's current package); 3.55.0 is
+# the first release outside it (OSV last_affected 3.54.1, checked 11 December 2026), so the single sqlite-libs
+# 3.55.0-r0 package is taken from Alpine edge (signed by Alpine's keys; it depends only on the musl soname, and the
+# build fails if musl would change). This follows the 4 December decision to keep that finding reported until a fixed
+# release exists (docs/development/INPUT-DECISIONS.md). Edge drops superseded versions, so a later build fails loudly at
+# this line rather than taking another version. gosu is rebuilt with Go 1.27.5, which fixes the standard library's
+# GO-2026-7037/7038/7039/7049/7051/7052 (supply-chain-scan run 48808301185).
 # PostgreSQL 18.7 fixes 38 high advisories in 18.6, which the Debian image ran unflagged (Debian's tracker did not list
 # them for its package on 4 December 2026).
 # A data directory initialised by the glibc (Debian) image is not reused: musl collates differently, so text indexes
 # from it would be wrong. A fresh volume is initialised by this image.
-FROM docker.io/library/golang:1.26-alpine3.24@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS gosu
+FROM docker.io/library/golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS gosu
 ADD --keep-git-dir=false https://github.com/tianon/gosu.git#29b939aa5bd4dc588af765b8248f6e39150d2565 /src
 WORKDIR /src
 RUN CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly go build -trimpath -ldflags '-s -w' -o /gosu . \
@@ -47,7 +48,7 @@ RUN set -eux; \
     apk add --no-cache --virtual .postgis-rundeps \
         gdal geos gmp proj sfcgal json-c libstdc++ pcre2 protobuf-c ca-certificates; \
     musl_before="$(apk info -v musl)"; \
-    apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main 'sqlite-libs=3.54.1-r0'; \
+    apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main 'sqlite-libs=3.55.0-r0'; \
     [ "$(apk info -v musl)" = "${musl_before}" ]; \
     cd /; \
     rm -rf /usr/src/postgis; \

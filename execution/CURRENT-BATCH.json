@@ -173,13 +173,18 @@
       "full_scenario_passed": false,
       "waits_on": [],
       "remaining_work": [
-        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+        "Recorded original acceptance in evidence/P15/P15-T007/manifest.json."
       ],
       "implementation_scope": [
         "execution/maps-priority/staging-nine/harness/",
         "product fixes the runs expose"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/P15-T007/network-boundary-report.json",
+          "sha256": "8b65ca02698b04f2870e0ab06ed97119bfe94ecee767b0f460fe7bc6d1cfec20"
+        }
+      ]
     },
     {
       "scenario_id": "P12-T029",
@@ -352,13 +357,22 @@
       "full_scenario_passed": false,
       "waits_on": [],
       "remaining_work": [
-        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+        "User: allow a named staging test account (e.g. the seeded Dev customer via the Dev OTP lookup) for repeated automated runs.",
+        "Agent: staging-data variants of the compatibility/workflow assertions; run Chromium, Firefox and WebKit; record the per-engine matrix and receipt."
       ],
       "implementation_scope": [
         "execution/maps-priority/staging-nine/harness/",
         "product fixes the runs expose"
       ],
-      "supporting_reports": []
+      "supporting_reports": [],
+      "blocker": {
+        "reason": "A signed-in staging actor is not authorised for automated browser runs; the private-overlay, save/download and editor workflow criteria need one (staging sign-in is a labouffe phone OTP).",
+        "affected_criteria": [
+          "steps:0",
+          "expected:0"
+        ],
+        "evidence_path": "execution/maps-priority/staging-nine/runs/P12-T029/20261211T154525Z/observations.json"
+      }
     },
     {
       "scenario_id": "P15-T002",

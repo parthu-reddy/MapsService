@@ -44,7 +44,7 @@ def main():
     env = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly',
                GOCACHE=str(ROOT/'.tools/go-cache'), GOPATH=str(ROOT/'.tools/go-path'),
                MAPS_TELEMETRY_EVIDENCE=str(run))
-    go = ROOT/'.tools/go/go1.27.3-darwin-arm64/go/bin/go'
+    go = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     commands, errors, cases, processes, handles = [], [], [], [], []
     volume = 'maps-telemetry-'+secrets.token_hex(6)
     label = 'mapsservice.p03.telemetry'

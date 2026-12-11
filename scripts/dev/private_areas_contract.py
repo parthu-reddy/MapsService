@@ -32,7 +32,7 @@ def main():
   if a.mutate_edge_mount:
    old='if repo == nil {';assert edge_original.count(old)==1;edge_source.write_text(edge_original.replace(old,'if true {'));edge_mutant=True
   stage='build-native-contract'
-  go=Path(os.environ.get('GOROOT',ROOT/'.tools/go/go1.27.3-darwin-arm64/go'))/'bin/go'
+  go=Path(os.environ.get('GOROOT',ROOT/'.tools/go/go1.27.5-darwin-arm64/go'))/'bin/go'
   env={'GOTOOLCHAIN':'local','GOTELEMETRY':'off','GOPROXY':'off','GOFLAGS':'-mod=readonly -p=2','GOMAXPROCS':'2','CGO_ENABLED':'0','GOOS':'linux','GOARCH':'arm64','GOCACHE':str(ROOT/'.tools/go-cache'),'GOMODCACHE':os.environ.get('GOMODCACHE',str(ROOT/'.tools/go-path/pkg/mod'))}
   sys.path.insert(0,str(ROOT/'scripts/testing'))
   from go_closure import project_inputs
