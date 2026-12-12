@@ -77,7 +77,8 @@ def runs(workflow, sha):
 # `git add` before "Pin Maps images"). foundation-checks does not run on those commits.
 PINS_AUTHOR = 'github-actions[bot]@users.noreply.github.com'
 PINS_PATHS = ('config/toolchain/stack-images.json', 'config/deploy/national-search.json',
-              'config/technology/P02-candidates.json', 'internal/nationaltiles/planetiler_pin.go')
+              'config/technology/P02-candidates.json', 'internal/nationaltiles/planetiler_pin.go',
+              'internal/nationaltiles/valhalla_pin.go', 'config/toolchain/native-road-sdk.json', 'deploy/Dockerfile.routing')
 PINS_WALK = 20
 
 

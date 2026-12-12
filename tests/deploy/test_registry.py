@@ -26,6 +26,8 @@ import registry_login  # noqa: E402
 import stack  # noqa: E402
 
 WORKFLOW = ROOT/'.github/workflows/publish-images.yml'
+# Built at runtime so this file does not itself name the image test_no_live_file_runs_the_upstream_valhalla_image bans.
+UPSTREAM_VALHALLA = 'ghcr.io/' + 'valhalla/valhalla'
 DIGEST = 'sha256:' + 'ab' * 32
 
 
@@ -234,11 +236,35 @@ class DerivedImages(unittest.TestCase):
                 workflow = (ROOT/'.github/workflows/publish-images.yml').read_text()
                 self.assertIn(f'file: deploy/{name}\n', workflow)
 
-    def test_valhalla_builds_on_the_upstream_image_the_local_probes_run(self):
+    def test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build(self):
         text = (ROOT/'deploy/Dockerfile.valhalla').read_text()
-        upstream = json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']
-        self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M), [upstream])
+        self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M),
+                         [UPSTREAM_VALHALLA+':3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d'])
         self.assertNotIn('USER', text)  # upstream's runtime user is kept
+        job = WORKFLOW.read_text().split('\n  valhalla:\n', 1)[1].split('\n  gateway:\n', 1)[0]
+        self.assertEqual(job.count('platforms: linux/arm64,linux/amd64\n'), 2)
+        self.assertIn('uses: docker/setup-qemu-action@', job)
+        # The identity graphs, saved routes and road-inventory seals record: one value, upstream 3.9.3, never run.
+        identity = re.search(r'^const EngineImage = "([^"]+)"$', (ROOT/'internal/routinggraph/bundle.go').read_text(), re.M)[1]
+        sdk = json.loads(pins.NATIVE_ROAD_SDK.read_text())
+        self.assertEqual(sdk['engine_identity'], identity)
+        self.assertTrue(identity.startswith(UPSTREAM_VALHALLA+':3.9.3@sha256:'))
+        # Everything that runs Valhalla runs the pin.
+        pinned = pins.reference('valhalla', pins.load()[0]['valhalla'])
+        self.assertEqual(sdk['image'], pinned)
+        self.assertEqual(json.loads(pins.CANDIDATES.read_text())['images']['valhalla']['platforms'],
+                         {'linux/amd64': pinned, 'linux/arm64': pinned})
+        self.assertEqual(pins.ROUTING_DOCKERFILE.read_text().splitlines()[0], f'FROM {pinned}')
+
+    def test_no_live_file_runs_the_upstream_valhalla_image(self):
+        # Only the identity holders, the pin's own base and the frozen operator policies (which the national routing
+        # build now refuses, as it refuses the old basemap policies) may name upstream Valhalla.
+        allowed = {'internal/routinggraph/bundle.go', 'config/toolchain/native-road-sdk.json', 'deploy/Dockerfile.valhalla',
+                   'config/operator/national-routing.local.policy.json',
+                   'config/operator/national-routing.local.stage-isolated.policy.json'}
+        historical = ('evidence/', 'execution/', 'docs/', 'phased-plan/', 'PROGRESS.md')
+        named = subprocess.run(['git', 'grep', '-l', UPSTREAM_VALHALLA], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        self.assertEqual(sorted(path for path in named if not path.startswith(historical) and path not in allowed), [])
 
     def test_planetiler_takes_the_fixed_parquet_jackson_by_checksum_and_drops_the_old_one(self):
         text = (ROOT/'deploy/Dockerfile.planetiler').read_text()
@@ -263,51 +289,62 @@ class SyncReferences(unittest.TestCase):
             (folder/'pins').mkdir()
             for name in pins.IMAGES:
                 (folder/'pins'/f'{name}.env').write_text(pin_text(name, digest='sha256:'+hashlib.sha256(name.encode()).hexdigest()))
-            stack_path, search_path = folder/'stack.json', folder/'search.json'
-            candidates_path, go_path = folder/'candidates.json', folder/'planetiler_pin.go'
-            stack_path.write_text(json.dumps({'scope': 's', 'postgis': 'old', 'gateway': 'old', 'cache': 'old', 'postgis_platform': 'linux/arm64'}))
-            search_path.write_text(json.dumps({'engine_image': 'old', 'engine_version': '5.3.2'}))
-            candidates_path.write_text(json.dumps({'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
-                'tag_reference': 'old', 'source': 's', 'platforms': {'linux/arm64': 'old', 'linux/amd64': 'old'}}}}))
-            go_path.write_text('old')
-            sync = lambda: pins.sync_references(folder/'pins', stack_path, search_path, candidates_path, go_path)
+            paths = {key: folder/path.name for key, path in pins.SYNCED.items()}
+            paths['stack'].write_text(json.dumps({'scope': 's', 'postgis': 'old', 'gateway': 'old', 'cache': 'old', 'postgis_platform': 'linux/arm64'}))
+            paths['search'].write_text(json.dumps({'engine_image': 'old', 'engine_version': '5.3.2'}))
+            paths['candidates'].write_text(json.dumps({'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
+                'tag_reference': 'old', 'source': 's', 'platforms': {'linux/arm64': 'old', 'linux/amd64': 'old'}}, 'valhalla': {
+                'tag_reference': 'old', 'source': 'v', 'platforms': {'linux/arm64': 'old'}}}}))
+            paths['planetiler_go'].write_text('old')
+            paths['valhalla_go'].write_text('old')
+            paths['road_sdk'].write_text(json.dumps({'version': 1, 'image': 'old', 'engine_identity': 'id'}))
+            paths['routing_dockerfile'].write_text('FROM old\nCOPY a /a\n')
+            sync = lambda: pins.sync_references(folder/'pins', paths)
             sync()
             found, _ = pins.load(folder/'pins')
-            stack_images, search = json.loads(stack_path.read_text()), json.loads(search_path.read_text())
-            planetiler = pins.reference('planetiler', found['planetiler'])
-            self.assertEqual(json.loads(candidates_path.read_text()), {'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
-                'tag_reference': planetiler.rsplit('@', 1)[0], 'source': 's', 'platforms': {'linux/arm64': planetiler}}}})
-            self.assertEqual(go_path.read_text(), pins.planetiler_go(planetiler))
-            self.assertIn(f'const PlanetilerImage = "{planetiler}"\n', go_path.read_text())
+            stack_images, search = json.loads(paths['stack'].read_text()), json.loads(paths['search'].read_text())
+            planetiler, valhalla = (pins.reference(name, found[name]) for name in ('planetiler', 'valhalla'))
+            self.assertEqual(json.loads(paths['candidates'].read_text()), {'images': {'martin': {'tag_reference': 'm'}, 'planetiler': {
+                'tag_reference': planetiler.rsplit('@', 1)[0], 'source': 's', 'platforms': {'linux/arm64': planetiler}}, 'valhalla': {
+                'tag_reference': valhalla.rsplit('@', 1)[0], 'source': 'v', 'platforms': {'linux/amd64': valhalla, 'linux/arm64': valhalla}}}})
+            self.assertEqual(paths['planetiler_go'].read_text(), pins.generated_go('planetiler', planetiler))
+            self.assertIn(f'const PlanetilerImage = "{planetiler}"\n', paths['planetiler_go'].read_text())
+            self.assertIn(f'const ValhallaImage = "{valhalla}"\n', paths['valhalla_go'].read_text())
+            self.assertEqual(json.loads(paths['road_sdk'].read_text()), {'version': 1, 'image': valhalla, 'engine_identity': 'id'})
+            self.assertEqual(paths['routing_dockerfile'].read_text(), f'FROM {valhalla}\nCOPY a /a\n')
             self.assertEqual({k: stack_images[k] for k in ('postgis', 'gateway', 'cache')},
                              {key: pins.reference(name, found[name]) for key, name in pins.STACK_PINS.items()})
             self.assertEqual(stack_images['gateway'], pins.reference('caddy', found['caddy']))
             self.assertEqual(stack_images['postgis_platform'], 'linux/arm64')
             self.assertEqual(search, {'engine_image': pins.reference('nominatim', found['nominatim']), 'engine_version': '5.3.2'})
-            # An incomplete pin set changes nothing.
-            (folder/'pins'/'cache.env').unlink()
-            before = [path.read_text() for path in (stack_path, search_path, candidates_path, go_path)]
+            # An incomplete pin set, or a Dockerfile whose first line is not its FROM, changes nothing.
+            before = {key: path.read_text() for key, path in paths.items()}
+            paths['routing_dockerfile'].write_text('# x\nFROM old\n')
+            before['routing_dockerfile'] = paths['routing_dockerfile'].read_text()
             with self.assertRaises(pins.PinError):
                 sync()
-            self.assertEqual([path.read_text() for path in (stack_path, search_path, candidates_path, go_path)], before)
+            self.assertEqual({key: path.read_text() for key, path in paths.items()}, before)
+            (folder/'pins'/'cache.env').unlink()
+            with self.assertRaises(pins.PinError):
+                sync()
+            self.assertEqual({key: path.read_text() for key, path in paths.items()}, before)
 
     def test_checked_in_references_are_exactly_the_current_pins(self):
         # Publishing deletes every unpinned Maps image, so a reference that drifts from deploy/pins names a deleted image.
-        paths = [pins.STACK_IMAGES, pins.NATIONAL_SEARCH, pins.CANDIDATES, pins.PLANETILER_GO]
         with tempfile.TemporaryDirectory() as raw:
-            copies = [Path(raw)/path.name for path in paths]
-            for path, copy in zip(paths, copies):
-                copy.write_text(path.read_text())
-            pins.sync_references(pins.PINS, *copies)
-            for path, copy in zip(paths, copies):
-                self.assertEqual(copy.read_text(), path.read_text(), f'{path.relative_to(ROOT)} is not the current pin; '
+            copies = {key: Path(raw)/path.name for key, path in pins.SYNCED.items()}
+            for key, path in pins.SYNCED.items():
+                copies[key].write_text(path.read_text())
+            pins.sync_references(pins.PINS, copies)
+            for key, path in pins.SYNCED.items():
+                self.assertEqual(copies[key].read_text(), path.read_text(), f'{path.relative_to(ROOT)} is not the current pin; '
                                  'run python3 scripts/deploy/pins.py --sync-references')
 
     def test_the_pins_job_syncs_and_commits_the_references(self):
         text = (ROOT/'.github/workflows/publish-images.yml').read_text()
         self.assertIn('python3 scripts/deploy/pins.py --check\n            python3 scripts/deploy/pins.py --sync-references\n', text)
-        self.assertIn('git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json '
-                      'config/technology/P02-candidates.json internal/nationaltiles/planetiler_pin.go\n', text)
+        synced = ' '.join(str(path.relative_to(ROOT)) for path in pins.SYNCED.values())
+        self.assertIn(f'git add deploy/pins {synced}\n', text)
 
 
 class RegistryLogin(unittest.TestCase):

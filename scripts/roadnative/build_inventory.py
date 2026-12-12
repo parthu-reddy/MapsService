@@ -9,7 +9,7 @@ def sha(p):
  with p.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def main():
  install_cancellation();rid=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');out=ROOT/'evidence/P10/native-sdk-build'/rid;runtime=ROOT/'.tools/P10/native-sdk'/rid;out.mkdir(parents=True);runtime.mkdir(parents=True);lock=ROOT/'config/toolchain/native-road-sdk.json';config=json.loads(lock.read_text());source=ROOT/'tools/native-road-inventory/main.cc';name='maps-native-sdk-'+secrets.token_hex(5);started=time.monotonic();owned=False
- report=dict(status='running',image=config['image'],runtime_directory=str(runtime.relative_to(ROOT)),source_sha256=sha(source),commands=[],errors=[],scope=config['scope'])
+ report=dict(status='running',image=config['image'],engine_identity=config['engine_identity'],runtime_directory=str(runtime.relative_to(ROOT)),source_sha256=sha(source),commands=[],errors=[],scope=config['scope'])
  def save(): (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  save()
  try:

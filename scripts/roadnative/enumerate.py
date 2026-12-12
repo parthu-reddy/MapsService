@@ -18,7 +18,7 @@ def main():
  try:
   graph=a.graph.resolve();graph.relative_to(ROOT);receipt=a.tool_receipt.resolve();receipt.relative_to(ROOT);tool=json.loads(receipt.read_text());manifest=json.loads((graph/'manifest.json').read_text());binary=ROOT/tool['runtime_directory']/'native-road-inventory'
   if tool.get('status')!='passed' or tool.get('exit_code')!=0 or sha(binary)!=tool['outputs_sha256']['native-road-inventory'] or sha(ROOT/'tools/native-road-inventory/main.cc')!=tool['source_sha256']:raise ValueError('pinned_tool_receipt_mismatch')
-  if manifest.get('production_admitted') is not False or manifest['engine_image']!=tool['image'] or manifest['bytes']>32*1024*1024 or len(manifest['files_sha256'])>64:raise ValueError('graph_policy_mismatch')
+  if manifest.get('production_admitted') is not False or manifest['engine_image']!=tool['engine_identity'] or manifest['bytes']>32*1024*1024 or len(manifest['files_sha256'])>64:raise ValueError('graph_policy_mismatch')
   inputs={str(receipt.relative_to(ROOT)):sha(receipt),str(binary.relative_to(ROOT)):sha(binary),str((graph/'manifest.json').relative_to(ROOT)):sha(graph/'manifest.json'),'tools/native-road-inventory/main.cc':sha(ROOT/'tools/native-road-inventory/main.cc'),str(Path(__file__).relative_to(ROOT)):sha(Path(__file__))}
   for n,h in manifest['files_sha256'].items():
    p=(graph/n).resolve();p.relative_to(graph)
@@ -33,7 +33,7 @@ def main():
   doc=json.loads(p.stdout)
   if len(p.stdout.encode())>1048576 or doc['version']!=1 or doc['engine_version']!='3.9.1' or doc['edge_count']!=len(doc['edges']) or not 0<doc['edge_count']<=1024 or not 0<doc['tiles']<=64 or not 0<doc['vertices']<=8192:raise ValueError('native_inventory_contract')
   if any(sha(ROOT/n)!=h for n,h in inputs.items()):raise ValueError('input_drift')
-  seal=dict(Graph=manifest['graph_release'],SourceSHA256=manifest['source_sha256'],ToolSHA256=sha(binary),OutputSHA256=sha(out/'inventory.json'),EngineImage=tool['image']);(out/'seal.json').write_text(json.dumps(seal,indent=2)+'\n')
+  seal=dict(Graph=manifest['graph_release'],SourceSHA256=manifest['source_sha256'],ToolSHA256=sha(binary),OutputSHA256=sha(out/'inventory.json'),EngineImage=tool['engine_identity']);(out/'seal.json').write_text(json.dumps(seal,indent=2)+'\n')
   report.update(status='passed',inputs_sha256=inputs,graph_directory=str(graph.relative_to(ROOT)),inventory='inventory.json',seal='seal.json',edge_count=doc['edge_count'],vertices=doc['vertices'],tiles=doc['tiles'])
  except BaseException as error:report.update(status='failed');report['errors'].append(str(error) if isinstance(error,ValueError) else type(error).__name__)
  finally:

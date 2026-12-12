@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/dev'))
 from owned_process import run, install_cancellation
 
-IMAGE = 'ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf'
+IMAGE = json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']  # the published, scanned pin
 DIGEST = re.compile(r'^[a-f0-9]{64}$')
 TILE = re.compile(r'^tiles/[012](?:/[0-9]{3}){2,3}\.gph$')
 PROFILES = {'auto', 'truck', 'bicycle', 'pedestrian'}

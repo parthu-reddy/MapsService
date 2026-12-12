@@ -18,6 +18,12 @@ import (
 )
 
 const Version = "routing-graph-v1"
+
+// EngineImage names the Valhalla engine build a graph is for: upstream 3.9.3 (linux/arm64). It is an identity, never
+// an image to run: graph releases, saved routes, profile candidates and road-inventory seals record it. Everything that
+// runs Valhalla runs the published, scanned pin (deploy/pins/valhalla.env), which is this build with Ubuntu's security
+// updates and the same Valhalla binaries, so the pin can move with every publish without invalidating any graph.
+// config/toolchain/native-road-sdk.json engine_identity repeats it (tests/deploy/test_registry.py ties the two).
 const EngineImage = "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
 
 // EngineVersion is what EngineImage reports as /status "version". The readiness check compares against it, so a pin

@@ -21,13 +21,12 @@
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/martin.txt"
     },
     "valhalla": {
-      "tag_reference": "ghcr.io/valhalla/valhalla:3.9.3",
-      "index_digest": "sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d",
+      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:7f5a7eed965d7dd5a23684b1807b3a0436f9fc10",
+      "source": "deploy/pins/valhalla.env (deploy/Dockerfile.valhalla: Valhalla 3.9.3 with Ubuntu security updates, linux/arm64 and linux/amd64)",
       "platforms": {
-        "linux/amd64": "ghcr.io/valhalla/valhalla:3.9.3@sha256:09474155aa81dbda1b6bfa7bd32917040dcdf5c7a9a9a6322915fe4703ae19c2",
-        "linux/arm64": "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf"
-      },
-      "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/valhalla.txt"
+        "linux/amd64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:7f5a7eed965d7dd5a23684b1807b3a0436f9fc10@sha256:2f96206d0cde3e9702d50d2e8244bfc2e8a0675c9d8ee4b16e9fb63c2a705299",
+        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:7f5a7eed965d7dd5a23684b1807b3a0436f9fc10@sha256:2f96206d0cde3e9702d50d2e8244bfc2e8a0675c9d8ee4b16e9fb63c2a705299"
+      }
     },
     "planetiler": {
       "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:7f5a7eed965d7dd5a23684b1807b3a0436f9fc10",

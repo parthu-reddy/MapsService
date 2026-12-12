@@ -1,10 +1,12 @@
-# Maps routing engine (Valhalla 3.9.3) for linux/arm64, built by .github/workflows/publish-images.yml and pinned as
-# deploy/pins/valhalla.env. Until 11 December 2026 the upstream image was mirrored unchanged; supply-chain-scan run
-# 48808301185 then found high advisories fixed in Ubuntu 24.04's updates (glibc 2.39-0ubuntu8.13 for CVE-2026-136270,
-# dbus 1.14.10-4ubuntu4.2 for CVE-2026-143951), so those updates are applied here as for the search image. Valhalla
-# itself stays upstream's build. The base is the same digest config/technology/P02-candidates.json names for valhalla,
-# which the local probes run (tests/deploy/test_registry.py ties the two).
-FROM ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf
+# The only Valhalla anything runs (the server, the local stack, the probes and the national routing build), for linux/arm64
+# and linux/amd64, built by .github/workflows/publish-images.yml and pinned as deploy/pins/valhalla.env; pins.py
+# --sync-references points every runtime reference at that pin. Until 11 December 2026 the upstream image was mirrored
+# unchanged; supply-chain-scan run 48808301185 then found high advisories fixed in Ubuntu 24.04's updates (glibc
+# 2.39-0ubuntu8.13 for CVE-2026-136270, dbus 1.14.10-4ubuntu4.2 for CVE-2026-143951), so those updates are applied here
+# as for the search image. Valhalla itself stays upstream's build. The base is upstream 3.9.3's multi-platform index,
+# whose linux/arm64 member (sha256:d9b50084...) is the engine identity routinggraph.EngineImage records
+# (checked with docker buildx imagetools inspect on 12 December 2026; amd64 member sha256:09474155...).
+FROM ghcr.io/valhalla/valhalla:3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d
 RUN set -eu; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \

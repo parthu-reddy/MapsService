@@ -1,4 +1,4 @@
-FROM ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf
+FROM hyd.ocir.io/axboggo7hxqm/maps/valhalla:7f5a7eed965d7dd5a23684b1807b3a0436f9fc10@sha256:2f96206d0cde3e9702d50d2e8244bfc2e8a0675c9d8ee4b16e9fb63c2a705299
 COPY maps-graph /maps-graph
 COPY maps-probe /maps-probe
 USER 65532:65532

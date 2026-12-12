@@ -215,5 +215,12 @@ class Capabilities(unittest.TestCase):
         self.assertEqual(seen, [ship.USER_AGENT])  # never the default Python-urllib agent Cloudflare refuses
         self.assertEqual((caught.exception.kind, str(caught.exception)), ('capabilities_http', 'capabilities_http: 403'))
 
+class PinsPaths(unittest.TestCase):
+    def test_a_pins_commit_may_touch_exactly_the_files_pins_syncs(self):
+        import pins
+        root = Path(__file__).resolve().parents[2]
+        self.assertEqual(ship.PINS_PATHS, tuple(str(path.relative_to(root)) for path in pins.SYNCED.values()))
+
+
 if __name__ == '__main__':
     unittest.main()

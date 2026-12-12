@@ -166,3 +166,26 @@ Recorded as a `blocker` on the target (`acceptance_batch.py --finish` reports `b
 Mistake: `record.py` updated `PLAN.json` but not `execution/CURRENT-BATCH.json`. `prepare_plan.py` writes the same plan to
 both, and the finish check reads the second, so the committed P15-T007 target update never reached it. `record.py` now
 writes both, and the files were re-synced.
+
+## P15-T002 after the first deploy: one Valhalla image (12 December 2026)
+
+Shipped `7f5a7eed9` (foundation 48898042960, publish 48898982022, pins `f5edd377`). Deploy receipt:
+`evidence/deploy/oracle-staging/stack/20261211T234725Z-deploy.json`. Every staging image scanned free of high, critical
+and unknown findings. Supply-chain-scan run 48900081381 still failed on `upstream:valhalla` CVE-2026-136270 and
+CVE-2026-143951: probes, CI tools and the national routing scripts still ran the unpatched upstream image (CP-106).
+
+User decisions: one Valhalla image ("Yes, one Valhalla image"), with runtime and identity split ("Yes, split them").
+- Runtime: the published pin, built for linux/arm64 and linux/amd64 on upstream's index digest `cf618cca…`.
+  `pins.py --sync-references` now writes the P02 valhalla entry (both platforms), `native-road-sdk.json` `image`,
+  `deploy/Dockerfile.routing` FROM and the generated `internal/nationaltiles/valhalla_pin.go`. The two national scripts
+  read P02.
+- Identity: `routinggraph.EngineImage` and `native-road-sdk.json` `engine_identity` stay upstream 3.9.3 arm64
+  `d9b50084…`, so the deployed graph and saved routes stay valid. `enumerate.py` checks and seals against
+  `engine_identity`.
+- The `national-routing` operator policies still name upstream. The national routing build now refuses them, as it
+  refuses the old basemap policies, so they need refreshing before the next national routing build.
+
+Not verified locally:
+- Local Docker is not authorised to pull Maps OCIR images (the Planetiler pin is refused too), so local Valhalla
+  probes need a pull-only registry login first.
+- The native SDK's pinned `-dev` package versions have not been rebuilt against the patched image.

@@ -5527,3 +5527,24 @@ Prevention rules:
 - Keep the first run that misread it (`runs/P15-T007/20261211T124639Z`) and plant a served variant in a unit test to
   see the corrected check go red.
 
+## CP-106: Patching a mirrored image leaves its upstream running elsewhere
+
+**P15-T002 supply-chain fix, 12 December 2026**
+([record](../../execution/maps-priority/staging-nine/DECISIONS.md)): Valhalla went from a mirrored upstream image to a
+built one with Ubuntu's security updates. Staging and the new pin then scanned clean, but supply-chain-scan run
+48900081381 still failed. `ci_scan.image_inventory` only treats an upstream reference as covered when a pin *is* it or
+mirrors it. The P02 entry the ~55 probes read, both national routing scripts, `Dockerfile.routing`, the native road SDK
+and the national routing build's Go constant still named and ran the unpatched upstream digest. That same digest was
+also the routing engine's *identity*, recorded in graph releases, saved routes and road-inventory seals.
+
+Prevention rules:
+
+- When an image stops being a mirror, list every reference to the old digest with `git grep` and sort each one: does it
+  run a container, or is it only an identity? Point every runtime reference at the pin through
+  `pins.py --sync-references` (`SYNCED`); never hand-edit a reference to a moving pin.
+- Keep an identity separate from the runtime image. A pin changes with every publish, so a graph identity tied to it
+  would invalidate the deployed graph and every saved route on each Maps commit.
+- Build the pin for every platform a consumer runs (probes use amd64 too) and base it on the upstream multi-platform
+  index, not one member.
+- `test_no_live_file_runs_the_upstream_valhalla_image` bans the upstream name outside the identity holders. It was seen
+  red with the old digest put back in `serve_routing.py` and `Dockerfile.routing`.
