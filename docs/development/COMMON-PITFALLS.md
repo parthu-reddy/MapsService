@@ -5548,3 +5548,17 @@ Prevention rules:
   index, not one member.
 - `test_no_live_file_runs_the_upstream_valhalla_image` bans the upstream name outside the identity holders. It was seen
   red with the old digest put back in `serve_routing.py` and `Dockerfile.routing`.
+
+## CP-107: A ship invalidates every staging receipt that hashes deploy/pins
+
+**Staging-nine batch, 12 December 2026**
+([record](../../execution/maps-priority/staging-nine/DECISIONS.md)): the P15-T007 receipt listed `deploy/pins/*.env`
+among its inputs. The two ships for P15-T002 rewrote those pins, so `acceptance_batch.py --finish` failed with
+`invalid_delivery_contract` (digest mismatch). That is correct: the receipt described images staging no longer runs.
+
+Prevention rules:
+
+- After every ship, run `acceptance_batch.py --finish` before recording anything else. A digest mismatch on pins means
+  the staging claim must be re-run on the new images; never edit the receipt's hashes.
+- Re-record with `record.py <id> <run> --refresh` (no count change), in dependency order. A receipt whose inputs include
+  another receipt (P15-T002 includes P15-T007's) is refreshed from a run made after that receipt was refreshed.

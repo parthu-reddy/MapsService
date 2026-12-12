@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "P15-T002",
+  "status": "passed",
+  "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
+  "command": [
+    "python3",
+    "execution/maps-priority/staging-nine/harness/supply.py",
+    "--scan-run",
+    "48920427293",
+    "--deploy-receipt",
+    "evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json"
+  ],
+  "started_at_utc": "2026-12-12T03:02:14+00:00",
+  "finished_at_utc": "2026-12-12T03:04:45.600000+00:00",
+  "inputs_sha256": {
+    "execution/maps-priority/staging-nine/harness/supply.py": "965aec3d54699e80a3ca8693f424cc20ef20c10a15e9b6cff295c336b0659415",
+    "execution/maps-priority/staging-nine/harness/test_supply.py": "8c7110189553c69b4fef0af08c0f5987152113faa0e8cd9857913e1cde240611",
+    "deploy/compose.production.json": "ba139f75511a5750d330fcd33973b39a5a38e06e785d047d30e75816e96d617b",
+    "scripts/security/ci_scan.py": "bce08acfbec0d6a5113cd55932d00ff9ae5b34840326bcb53d230a628aebc16a",
+    "scripts/security/supply_chain.py": "49d6448d74996f2db6e0586ab26b4e9b0795af2c94d702494eed70dfd4417c85",
+    "evidence/P15/P15-T007/manifest.json": "862e3de4409d5118cfabcae14080d0dfc2f2542b93a9043def087f51c8c1d8f0",
+    "deploy/pins/app.env": "97e2bdfbdcf17b5ac0555c92eba29449b5d7fe03e8cc56079b7a83c4239262c3",
+    "deploy/pins/assets.env": "35f5efbb21e606f6d101df83ec80e04cfd1fac4b322dc6a83debba8c547aac2c",
+    "deploy/pins/cache.env": "7ee5b1f48e18bc6c348faf895928a39281e1fd90b914cd1fd2c7aa9faab048a5",
+    "deploy/pins/caddy.env": "0488723fc127331482872a6efcc89d36fd69b11e92e6d383aa47f1748528c402",
+    "deploy/pins/gateway.env": "880abcd62b519df4c42f16cb5cf7290312c72e0cd1a98db46cccee1c165c131f",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/nominatim.env": "3fc93937353a24f6da90fdfe049956520f470ee1e02302439078984a5a79b9d6",
+    "deploy/pins/planetiler.env": "eab9aaa8056e69782c09e5ea430ea370babfd5d84e81cef5e8b3b2819dc4c3a5",
+    "deploy/pins/postgis.env": "479992245bada7da906b7745cb2fe0f957341b154e2edb78d31466983f1d2014",
+    "deploy/pins/public.env": "630de7b961f8ee8cc457af6a4006ea934cc152dc6ac03b3e3b500e5e82ad4bf3",
+    "deploy/pins/redis.env": "39a0d3b20cd1d3d606db85ca4a7a87115144f4d0e498bbf8dd3f6a3278c37573",
+    "deploy/pins/release.env": "acb28462dd669247365990fd1944fab0ab55474c0b2d4ba07d4395fb450e7e9c",
+    "deploy/pins/tools.env": "fab2c0077c49ba9811c88c0108ea16bed3a2b5d51ee955e3ec431c89bdceca63",
+    "deploy/pins/valhalla.env": "318065e5150a3b7cb722ed36cc23447df56fa7e6e708119bc21cbea663a560a8",
+    "evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json": "d78bd13aa1aaac87360f99eadc89487ac6f6c28e52a88c3fbfdce3fb5c651c8f"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P15/P15-T002/supply-chain-review-report.json",
+      "sha256": "d5ca3f515f0c4d7243689879c51d16d57f29809038b2350794b3803356c73e84"
+    },
+    {
+      "path": "evidence/P15/P15-T002/security-supply-chain-dossier.json",
+      "sha256": "8f1f5521512da0f3de1be69ce23a7ab651b6dc143cfa11f12e2e4d3a5fc05633"
+    },
+    {
+      "path": "execution/maps-priority/staging-nine/runs/P15-T002/20261212T030214Z/report.json",
+      "sha256": "d5ca3f515f0c4d7243689879c51d16d57f29809038b2350794b3803356c73e84"
+    }
+  ],
+  "limitations": [
+    "Medium, low and negligible findings stay reported per image (dossier); they are not waived and do not block.",
+    "Licences: Go modules Syft leaves unlabelled were classified from their own licence files; the remaining unresolved packages (mostly gateway and Planetiler Java archives) are listed per image in the dossier.",
+    "Support dates come from endoflife.date and the Martin GitHub releases on the run date; gateway Ubuntu 22.04 ends 2027-06-01 and Martin 2.1.0 is available.",
+    "Trust boundaries are the deployed compose plus the P15-T007 receipt; a signed-in labouffe actor was not used.",
+    "Staging only; production_ready stays false."
+  ]
+}

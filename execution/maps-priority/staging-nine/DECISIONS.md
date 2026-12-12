@@ -189,3 +189,45 @@ Not verified locally:
 - Local Docker is not authorised to pull Maps OCIR images (the Planetiler pin is refused too), so local Valhalla
   probes need a pull-only registry login first.
 - The native SDK's pinned `-dev` package versions have not been rebuilt against the patched image.
+
+## P15-T002 passed on staging (12 December 2026)
+
+Shipped `18d2225b6`: foundation run 48918058439, publish run 48918774727, pins `96e1db41c`, deploy receipt
+`evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json`. Supply-chain-scan run 48920427293 is
+`launch_eligible: true` with no reasons and no exceptions.
+
+New harness `harness/supply.py`, with 9 unit tests in `harness/test_supply.py`. Each rule was seen red with its defect
+planted. It checks:
+- the scan covers exactly the committed pins;
+- every running container is its pinned digest on linux/arm64;
+- the deploy receipt;
+- the live capabilities;
+- each image's licences: Go modules Syft leaves unlabelled are classified from their own licence files;
+- each image's support: OS and runtime cycles from endoflife.date; Martin on Wolfi against its GitHub release line;
+- the compose trust boundaries, plus the P15-T007 receipt.
+
+Runs:
+- `20261212T024901Z` passed, but it treated Wolfi as supported with no evidence. The rule was tightened, and that run is
+  kept and not used.
+- `20261212T025235Z` passed and was recorded.
+- `20261212T025836Z` passed and was used for the refresh below.
+- `20261212T030214Z` passed and is the current receipt. The harness then stopped keeping the scan's ~50 MB of SBOMs
+  in the run folder; it keeps only `scan-report.json`, and the workflow run holds the rest. Earlier runs were trimmed
+  the same way.
+
+Ledger: 483/507 passed, 24 remaining.
+
+Observations, none blocking:
+- Gateway runs Ubuntu 22.04, which ends 2027-06-01.
+- Martin 2.1.0 is available (pinned 2.0.0, same major line).
+- Gateway and Planetiler Java archives keep unresolved licence metadata, listed in the dossier.
+- Medium and low findings stay reported per image.
+- In the app, tools, public, assets and release images, every binary after `maps-edge` reports `+dirty`. The app job
+  builds into `out/` inside the checkout, and `out/` is not git-ignored, so Go's VCS stamp sees untracked files. The
+  source is still the exact commit.
+
+Refresh: two ships moved `deploy/pins`, so the P15-T007 receipt's input hashes no longer matched and
+`acceptance_batch.py --finish` reported `invalid_delivery_contract`. P15-T007 was re-run on current staging
+(`runs/P15-T007/20261212T025540Z`, 10/10). The new `record.py --refresh` re-records an already passed target with no
+count change. P15-T002 was refreshed after it, because its inputs include the P15-T007 receipt. The finish check now
+exits 2: P12-T029 is blocked and six targets are waiting.

@@ -182,7 +182,7 @@
       "supporting_reports": [
         {
           "path": "evidence/P15/P15-T007/network-boundary-report.json",
-          "sha256": "8b65ca02698b04f2870e0ab06ed97119bfe94ecee767b0f460fe7bc6d1cfec20"
+          "sha256": "40b8322cd38b77d11305e1f2be10c6d11016745d42265dcd4be91eb440303e35"
         }
       ]
     },
@@ -504,13 +504,22 @@
       "full_scenario_passed": false,
       "waits_on": [],
       "remaining_work": [
-        "Run the complete original procedure against Oracle staging and record a receipt that passes the ledger audit."
+        "Recorded original acceptance in evidence/P15/P15-T002/manifest.json."
       ],
       "implementation_scope": [
         "execution/maps-priority/staging-nine/harness/",
         "product fixes the runs expose"
       ],
-      "supporting_reports": []
+      "supporting_reports": [
+        {
+          "path": "evidence/P15/P15-T002/supply-chain-review-report.json",
+          "sha256": "d5ca3f515f0c4d7243689879c51d16d57f29809038b2350794b3803356c73e84"
+        },
+        {
+          "path": "evidence/P15/P15-T002/security-supply-chain-dossier.json",
+          "sha256": "8f1f5521512da0f3de1be69ce23a7ab651b6dc143cfa11f12e2e4d3a5fc05633"
+        }
+      ]
     },
     {
       "scenario_id": "P14-T004",

@@ -2,22 +2,24 @@
   "schema_version": 1,
   "batch_id": "maps-staging-nine",
   "status": "unfinished",
-  "updated_at_utc": "2026-12-11T16:00:00Z",
+  "updated_at_utc": "2026-12-12T03:05:00Z",
   "ledger": {
-    "current_passed": 482,
-    "remaining": 25,
-    "net_change": 1
+    "current_passed": 483,
+    "remaining": 24,
+    "net_change": 2
   },
   "targets": {
     "P15-T007": {
       "state": "passed",
-      "last_run": "runs/P15-T007/20261211T150441Z/report.json",
-      "receipt": "evidence/P15/P15-T007/manifest.json"
+      "last_run": "runs/P15-T007/20261212T025540Z/report.json",
+      "receipt": "evidence/P15/P15-T007/manifest.json",
+      "refreshed": "Re-run on pins 96e1db41c after two ships moved deploy/pins; receipt re-recorded with record.py --refresh."
     },
     "P15-T002": {
-      "state": "fix_ready_not_deployed",
-      "scan": "supply-chain-scan run 48808301185 (pins b3ba82ad6) failed",
-      "next": "Commit the Go 1.27.5 / image fixes, ship (publish-images + deploy), confirm the following supply-chain-scan is launch_eligible, then record the dossier and receipt."
+      "state": "passed",
+      "last_run": "runs/P15-T002/20261212T030214Z/report.json",
+      "receipt": "evidence/P15/P15-T002/manifest.json",
+      "scan": "supply-chain-scan run 48920427293 (pins 96e1db41c) launch_eligible true"
     },
     "P12-T029": {
       "state": "blocked",

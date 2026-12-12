@@ -35,7 +35,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p15-t002"></a>
 ### P15-T002 — Threat model and dependency supply chain gate
 
-**Status:** planned / not run. **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R23, U46.
+**Status:** passed on staging, run 20261212T025235Z ([receipt](../../../evidence/P15/P15-T002/manifest.json)). **Category:** security. **Stable milestone:** P15. **Work:** P15-W01. **Coverage:** R23, U46.
 
 **Independent continuation, 1 November 2026:** non-Java dependency/SDK fixes,
 current advisory inventories, eight unchanged input-surface boundaries and the

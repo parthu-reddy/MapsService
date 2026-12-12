@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Record one staging-nine target as passed from a retained passing run.
 
-Usage: python3 execution/maps-priority/staging-nine/record.py P15-T007 runs/P15-T007/<run_id>
+Usage: python3 execution/maps-priority/staging-nine/record.py <P15-T007|P15-T002> runs/<id>/<run_id>
 
 Writes the canonical receipt (audited by review_maps_core.audit_manifest), then updates the ledger row and counts,
 execution/STATE.json, the batch plan target, and the owning checklist/validation entries together. Refuses a run that
 did not pass, a target that is already passed, and counts that disagree before or after.
+
+--refresh re-records an already passed target from a newer passing run when its receipt's inputs moved (a ship changes
+deploy/pins): it rewrites the receipt, the row's decision and STATE, and changes no count or checklist.
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,7 +23,9 @@ from review_maps_core import Files, audit_manifest  # noqa: E402
 TARGETS = {
     'P15-T007': dict(
         evidence='evidence/P15/P15-T007',
+        command=['python3', 'execution/maps-priority/staging-nine/harness/boundary.py'],
         report_name='network-boundary-report.json',
+        extra_artifacts=[],
         scope=('Original procedure executed against Oracle staging (maps.labouffe.in) from the public network and, for '
                'database grants and Martin sources, on the VM. Not production acceptance.'),
         decision=('Staging probe run {run}: documented public paths answer, enumeration and /public/<rev>/ variants '
@@ -35,11 +40,42 @@ TARGETS = {
                 'deploy/compose.production.json',
                 'deploy/pins/postgis.env', 'deploy/pins/martin.env', 'deploy/pins/caddy.env',
                 'deploy/pins/gateway.env', 'deploy/pins/app.env', 'deploy/pins/tools.env'],
-        deploy_receipt='evidence/deploy/oracle-staging/stack/20261211T150414Z-deploy.json',
+        deploy_receipt='evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json',
         limitations=[
             'Bypass variants use the anonymous public actor; a signed-in non-privileged labouffe actor needs a real '
             'phone OTP and was not exercised.',
             'Direct TCP probes cover the ports listed in harness/boundary.py DIRECT_PORTS from one public vantage point.',
+            'Staging only; production_ready stays false.'],
+    ),
+    'P15-T002': dict(
+        evidence='evidence/P15/P15-T002',
+        command=['python3', 'execution/maps-priority/staging-nine/harness/supply.py', '--scan-run', '48920427293',
+                 '--deploy-receipt', 'evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json'],
+        report_name='supply-chain-review-report.json',
+        extra_artifacts=['security-supply-chain-dossier.json'],
+        scope=('Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan '
+               'run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image '
+               'licence and support review, and the production compose trust boundaries. Not production acceptance.'),
+        decision=('Staging review run {run}: supply-chain-scan 48920427293 is launch eligible with no critical, high or '
+                  'unknown finding and no exception; all 13 containers run their pinned digest on linux/arm64; no '
+                  'floating tag; no denied licence; every image OS and runtime is in support (Martin 2.0.0 on its newest '
+                  'major line); only the proxy publishes ports and app/data are internal. First fixed the blocking '
+                  'findings (Go 1.27.5, Caddy, PostGIS sqlite, Planetiler pebble, Valhalla and gateway Ubuntu updates, '
+                  'one Valhalla image), deployed via pins {pins}.'),
+        inputs=['execution/maps-priority/staging-nine/harness/supply.py',
+                'execution/maps-priority/staging-nine/harness/test_supply.py',
+                'deploy/compose.production.json', 'scripts/security/ci_scan.py', 'scripts/security/supply_chain.py',
+                'evidence/P15/P15-T007/manifest.json'] + [f'deploy/pins/{n}.env' for n in (
+                    'app', 'assets', 'cache', 'caddy', 'gateway', 'martin', 'nominatim', 'planetiler', 'postgis', 'public',
+                    'redis', 'release', 'tools', 'valhalla')],
+        deploy_receipt='evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json',
+        limitations=[
+            'Medium, low and negligible findings stay reported per image (dossier); they are not waived and do not block.',
+            'Licences: Go modules Syft leaves unlabelled were classified from their own licence files; the remaining '
+            'unresolved packages (mostly gateway and Planetiler Java archives) are listed per image in the dossier.',
+            'Support dates come from endoflife.date and the Martin GitHub releases on the run date; gateway Ubuntu 22.04 '
+            'ends 2027-06-01 and Martin 2.1.0 is available.',
+            'Trust boundaries are the deployed compose plus the P15-T007 receipt; a signed-in labouffe actor was not used.',
             'Staging only; production_ready stays false.'],
     ),
 }
@@ -64,7 +100,9 @@ def counts_agree(ledger):
             and ledger['remaining'] == ledger['delivery_target'] - passed)
 
 
-def main(sid, run_dir):
+def main(sid, run_dir, *flags):
+    refresh = flags == ('--refresh',)
+    assert flags in ((), ('--refresh',)), 'unknown flag'
     spec = TARGETS[sid]
     run = BATCH/run_dir
     report = json.loads((run/'report.json').read_text())
@@ -76,23 +114,27 @@ def main(sid, run_dir):
     ledger = load(ledger_path)
     assert counts_agree(ledger), 'ledger counts disagree before recording'
     row = next(r for r in ledger['rows'] if r['scenario_id'] == sid)
-    assert row['status'] != 'passed', 'already passed'
+    assert (row['status'] == 'passed') == refresh, 'already passed (use --refresh)' if not refresh else 'not passed yet'
 
     pins = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     evidence = Path(spec['evidence'])
     copied = evidence/spec['report_name']
     (ROOT/evidence).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(run/'report.json', ROOT/copied)
+    extras = []
+    for name in spec['extra_artifacts']:
+        shutil.copyfile(run/name, ROOT/evidence/name)
+        extras.append(evidence/name)
     start = datetime.strptime(report['run_id'], '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
     finish = start + timedelta(seconds=report['elapsed_seconds'])
     run_rel = str((run/'report.json').relative_to(ROOT))
     manifest_path = evidence/'manifest.json'
     manifest = {
         'schema_version': 1, 'id': sid, 'status': 'passed', 'scope': spec['scope'],
-        'command': ['python3', 'execution/maps-priority/staging-nine/harness/boundary.py'],
+        'command': spec['command'],
         'started_at_utc': start.isoformat(), 'finished_at_utc': finish.isoformat(),
         'inputs_sha256': {p: sha(p) for p in spec['inputs'] + [spec['deploy_receipt']]},
-        'artifacts': [{'path': str(copied), 'sha256': sha(copied)}, {'path': run_rel, 'sha256': sha(run_rel)}],
+        'artifacts': [{'path': str(p), 'sha256': sha(p)} for p in [copied] + extras] + [{'path': run_rel, 'sha256': sha(run_rel)}],
         'limitations': spec['limitations'],
     }
     dump(manifest_path, manifest)
@@ -101,9 +143,10 @@ def main(sid, run_dir):
 
     decision = spec['decision'].format(run=report['run_id'], pins=pins[:9])
     row.update(status='passed', decision=decision, verified_receipt=str(manifest_path))
-    ledger['current_passed'] += 1
-    ledger['new_passed'] += 1
-    ledger['remaining'] -= 1
+    if not refresh:
+        ledger['current_passed'] += 1
+        ledger['new_passed'] += 1
+        ledger['remaining'] -= 1
     ledger['updated_at_utc'] = datetime.now(timezone.utc).isoformat()
     assert counts_agree(ledger), 'ledger counts disagree after recording'
     dump(ledger_path, ledger)
@@ -114,11 +157,14 @@ def main(sid, run_dir):
     dump('execution/STATE.json', state)
 
     target = next(t for t in plan['targets'] if t['scenario_id'] == sid)
-    target['supporting_reports'] = [{'path': str(copied), 'sha256': sha(copied)}]
+    target['supporting_reports'] = [{'path': str(p), 'sha256': sha(p)} for p in [copied] + extras]
     target['remaining_work'] = ['Recorded original acceptance in ' + str(manifest_path) + '.']
     dump(plan_path, plan)
     dump('execution/CURRENT-BATCH.json', plan)  # prepare_plan.py writes the same plan to both; acceptance_batch.py reads this one
 
+    if refresh:
+        print(json.dumps({'refreshed': sid, 'run': report['run_id'], 'receipt': str(manifest_path)}))
+        return
     checklist, validation = ROOT/row['checklist_path'], ROOT/row['validation_path']
     old = '- [ ] `' + sid + '` —'
     text = checklist.read_text()

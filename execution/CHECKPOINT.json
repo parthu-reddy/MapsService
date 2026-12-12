@@ -14,7 +14,7 @@
     "G-DATA-RIGHTS"
   ],
   "active_release": null,
-  "next_safe_action": "Batch maps-staging-nine (11 Dec 2026): P15-T007 passed on staging (482/507); P15-T002 and P12-T029 next; P14-T004/T005/T006/T017 wait on H28-LOAD; P15-T008/P15-T023 wait on policy adoption. See execution/maps-priority/staging-nine/CHECKPOINT.json.",
+  "next_safe_action": "Batch maps-staging-nine (12 Dec 2026): P15-T007 and P15-T002 passed on staging (483/507); P12-T029 blocked on a staging test account; P14-T004/T005/T006/T017 wait on H28-LOAD; P15-T008/P15-T023 wait on policy adoption. See execution/maps-priority/staging-nine/CHECKPOINT.json.",
   "active_resources": [
     {
       "kind": "local_engineering_preview",
