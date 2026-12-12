@@ -2,52 +2,52 @@
   "schema_version": 1,
   "id": "P15-T002",
   "status": "passed",
-  "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
+  "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48975710978 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
   "command": [
     "python3",
     "execution/maps-priority/staging-nine/harness/supply.py",
     "--scan-run",
-    "48920427293",
+    "48975710978",
     "--deploy-receipt",
-    "evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json"
+    "evidence/deploy/oracle-staging/stack/20261212T124946Z-deploy.json"
   ],
-  "started_at_utc": "2026-12-12T03:02:14+00:00",
-  "finished_at_utc": "2026-12-12T03:04:45.600000+00:00",
+  "started_at_utc": "2026-12-12T12:53:43+00:00",
+  "finished_at_utc": "2026-12-12T12:56:19.500000+00:00",
   "inputs_sha256": {
     "execution/maps-priority/staging-nine/harness/supply.py": "965aec3d54699e80a3ca8693f424cc20ef20c10a15e9b6cff295c336b0659415",
     "execution/maps-priority/staging-nine/harness/test_supply.py": "8c7110189553c69b4fef0af08c0f5987152113faa0e8cd9857913e1cde240611",
     "deploy/compose.production.json": "ba139f75511a5750d330fcd33973b39a5a38e06e785d047d30e75816e96d617b",
     "scripts/security/ci_scan.py": "bce08acfbec0d6a5113cd55932d00ff9ae5b34840326bcb53d230a628aebc16a",
     "scripts/security/supply_chain.py": "49d6448d74996f2db6e0586ab26b4e9b0795af2c94d702494eed70dfd4417c85",
-    "evidence/P15/P15-T007/manifest.json": "862e3de4409d5118cfabcae14080d0dfc2f2542b93a9043def087f51c8c1d8f0",
-    "deploy/pins/app.env": "97e2bdfbdcf17b5ac0555c92eba29449b5d7fe03e8cc56079b7a83c4239262c3",
-    "deploy/pins/assets.env": "35f5efbb21e606f6d101df83ec80e04cfd1fac4b322dc6a83debba8c547aac2c",
-    "deploy/pins/cache.env": "7ee5b1f48e18bc6c348faf895928a39281e1fd90b914cd1fd2c7aa9faab048a5",
-    "deploy/pins/caddy.env": "0488723fc127331482872a6efcc89d36fd69b11e92e6d383aa47f1748528c402",
-    "deploy/pins/gateway.env": "880abcd62b519df4c42f16cb5cf7290312c72e0cd1a98db46cccee1c165c131f",
+    "evidence/P15/P15-T007/manifest.json": "cf3476fe60260a090fc33643c8738571a2845aedd2797e13fcdb21a0688da450",
+    "deploy/pins/app.env": "9c836f39abd9ad5b55590b5b0c2848bf1827b1cb139e6b18912df88948e97163",
+    "deploy/pins/assets.env": "a133cd9ff86e73b97cdae63ee6d7ce87a30208c32c78786f88ab7dd09a980ec6",
+    "deploy/pins/cache.env": "fe25581bf588f11ce39170ee4b74731a5364008d8d8e4c55c49400d8eb7460c7",
+    "deploy/pins/caddy.env": "0d2460b7c756ac9c16b268de3aeec54ece0d8d9079df2c56dd04533d10e99ad2",
+    "deploy/pins/gateway.env": "3e6c60c7e41e9daed3e8ea1c90c11ebd326373bc3e412a88f460199ea55b8f9c",
     "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
-    "deploy/pins/nominatim.env": "3fc93937353a24f6da90fdfe049956520f470ee1e02302439078984a5a79b9d6",
-    "deploy/pins/planetiler.env": "eab9aaa8056e69782c09e5ea430ea370babfd5d84e81cef5e8b3b2819dc4c3a5",
-    "deploy/pins/postgis.env": "479992245bada7da906b7745cb2fe0f957341b154e2edb78d31466983f1d2014",
-    "deploy/pins/public.env": "630de7b961f8ee8cc457af6a4006ea934cc152dc6ac03b3e3b500e5e82ad4bf3",
-    "deploy/pins/redis.env": "39a0d3b20cd1d3d606db85ca4a7a87115144f4d0e498bbf8dd3f6a3278c37573",
-    "deploy/pins/release.env": "acb28462dd669247365990fd1944fab0ab55474c0b2d4ba07d4395fb450e7e9c",
-    "deploy/pins/tools.env": "fab2c0077c49ba9811c88c0108ea16bed3a2b5d51ee955e3ec431c89bdceca63",
-    "deploy/pins/valhalla.env": "318065e5150a3b7cb722ed36cc23447df56fa7e6e708119bc21cbea663a560a8",
-    "evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json": "d78bd13aa1aaac87360f99eadc89487ac6f6c28e52a88c3fbfdce3fb5c651c8f"
+    "deploy/pins/nominatim.env": "3c6d6360c122aa633d0e5b43888e60b9072bf122273505b403d426ed0bd2a436",
+    "deploy/pins/planetiler.env": "1d01e872d28fb67ba1e5e99da0fa2b8c697c714c2b25a350aabed7d7ba45b20c",
+    "deploy/pins/postgis.env": "424b247fb0f85940b3e8dc7814ad4dc8c1c85416a8a3ae27591af175507e8312",
+    "deploy/pins/public.env": "ae852576b82d019f5650ba6dfdbcea6af2ca6c7039e67ff5e1efef10c0b88130",
+    "deploy/pins/redis.env": "ec1832c43b79e1dc29eeb6fa9361055998f3fc61b6ab6d75fe153e325ecfb082",
+    "deploy/pins/release.env": "46cc9ae0904ffc4508fc222af48960501681f1f6cd2c2013d13699371ff4f3c1",
+    "deploy/pins/tools.env": "5a33cdc97f920ca35d1e60559e6c91021cfbfc4c7b3422de9d36340635cb91a3",
+    "deploy/pins/valhalla.env": "a3ca340c1db91bcd6c91174b34506850a0be16e1fa713d042132cea226dd7926",
+    "evidence/deploy/oracle-staging/stack/20261212T124946Z-deploy.json": "a824dd03d47f15f20ab10bee2fefc33dc5d710fca18a9805d6610b0b5246548a"
   },
   "artifacts": [
     {
       "path": "evidence/P15/P15-T002/supply-chain-review-report.json",
-      "sha256": "d5ca3f515f0c4d7243689879c51d16d57f29809038b2350794b3803356c73e84"
+      "sha256": "bcd88342bf9b452cc99d51e06b2d3f5c9caaaced99659c85ce5180f549978327"
     },
     {
       "path": "evidence/P15/P15-T002/security-supply-chain-dossier.json",
-      "sha256": "8f1f5521512da0f3de1be69ce23a7ab651b6dc143cfa11f12e2e4d3a5fc05633"
+      "sha256": "ca0e6aa6e08b9f936df59e34d25b955b5f7bea82c2e95d56ec69dc59827fd826"
     },
     {
-      "path": "execution/maps-priority/staging-nine/runs/P15-T002/20261212T030214Z/report.json",
-      "sha256": "d5ca3f515f0c4d7243689879c51d16d57f29809038b2350794b3803356c73e84"
+      "path": "execution/maps-priority/staging-nine/runs/P15-T002/20261212T125343Z/report.json",
+      "sha256": "bcd88342bf9b452cc99d51e06b2d3f5c9caaaced99659c85ce5180f549978327"
     }
   ],
   "limitations": [

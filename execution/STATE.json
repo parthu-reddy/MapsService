@@ -44688,31 +44688,43 @@
       "status": "passed",
       "evidence_path": "evidence/P15/P15-T007/manifest.json",
       "scope": "Original procedure executed against Oracle staging (maps.labouffe.in) from the public network and, for database grants and Martin sources, on the VM. Not production acceptance.",
-      "run_id": "20261212T025540Z",
+      "run_id": "20261212T125044Z",
       "previous_state": {
         "status": "passed",
         "evidence_path": "evidence/P15/P15-T007/manifest.json",
         "scope": "Original procedure executed against Oracle staging (maps.labouffe.in) from the public network and, for database grants and Martin sources, on the VM. Not production acceptance.",
-        "run_id": "20261211T150441Z",
-        "previous_state": null
+        "run_id": "20261212T025540Z",
+        "previous_state": {
+          "status": "passed",
+          "evidence_path": "evidence/P15/P15-T007/manifest.json",
+          "scope": "Original procedure executed against Oracle staging (maps.labouffe.in) from the public network and, for database grants and Martin sources, on the VM. Not production acceptance.",
+          "run_id": "20261211T150441Z",
+          "previous_state": null
+        }
       }
     },
     "P15-T002": {
       "status": "passed",
       "evidence_path": "evidence/P15/P15-T002/manifest.json",
-      "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
-      "run_id": "20261212T030214Z",
+      "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48975710978 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
+      "run_id": "20261212T125343Z",
       "previous_state": {
         "status": "passed",
         "evidence_path": "evidence/P15/P15-T002/manifest.json",
         "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
-        "run_id": "20261212T025836Z",
+        "run_id": "20261212T030214Z",
         "previous_state": {
           "status": "passed",
           "evidence_path": "evidence/P15/P15-T002/manifest.json",
           "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
-          "run_id": "20261212T025235Z",
-          "previous_state": null
+          "run_id": "20261212T025836Z",
+          "previous_state": {
+            "status": "passed",
+            "evidence_path": "evidence/P15/P15-T002/manifest.json",
+            "scope": "Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image licence and support review, and the production compose trust boundaries. Not production acceptance.",
+            "run_id": "20261212T025235Z",
+            "previous_state": null
+          }
         }
       }
     }

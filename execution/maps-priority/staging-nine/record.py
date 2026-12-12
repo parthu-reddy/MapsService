@@ -19,6 +19,10 @@ BATCH = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT/'scripts/implementation'))
 from review_maps_core import Files, audit_manifest  # noqa: E402
 
+# The deployed stack and its supply-chain scan; both change after every ship (CP-107).
+DEPLOY_RECEIPT = 'evidence/deploy/oracle-staging/stack/20261212T124946Z-deploy.json'
+SCAN_RUN = '48975710978'
+
 # Per target: the receipt scope, decision, inputs that define what ran, and limitations of the run.
 TARGETS = {
     'P15-T007': dict(
@@ -40,7 +44,7 @@ TARGETS = {
                 'deploy/compose.production.json',
                 'deploy/pins/postgis.env', 'deploy/pins/martin.env', 'deploy/pins/caddy.env',
                 'deploy/pins/gateway.env', 'deploy/pins/app.env', 'deploy/pins/tools.env'],
-        deploy_receipt='evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json',
+        deploy_receipt=DEPLOY_RECEIPT,
         limitations=[
             'Bypass variants use the anonymous public actor; a signed-in non-privileged labouffe actor needs a real '
             'phone OTP and was not exercised.',
@@ -49,14 +53,14 @@ TARGETS = {
     ),
     'P15-T002': dict(
         evidence='evidence/P15/P15-T002',
-        command=['python3', 'execution/maps-priority/staging-nine/harness/supply.py', '--scan-run', '48920427293',
-                 '--deploy-receipt', 'evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json'],
+        command=['python3', 'execution/maps-priority/staging-nine/harness/supply.py', '--scan-run', SCAN_RUN,
+                 '--deploy-receipt', DEPLOY_RECEIPT],
         report_name='supply-chain-review-report.json',
         extra_artifacts=['security-supply-chain-dossier.json'],
         scope=('Original procedure executed against the images Oracle staging (maps.labouffe.in) runs: supply-chain-scan '
-               'run 48920427293 on the deployed pins, every container digest and platform read on the VM, per-image '
+               'run ' + SCAN_RUN + ' on the deployed pins, every container digest and platform read on the VM, per-image '
                'licence and support review, and the production compose trust boundaries. Not production acceptance.'),
-        decision=('Staging review run {run}: supply-chain-scan 48920427293 is launch eligible with no critical, high or '
+        decision=('Staging review run {run}: supply-chain-scan ' + SCAN_RUN + ' is launch eligible with no critical, high or '
                   'unknown finding and no exception; all 13 containers run their pinned digest on linux/arm64; no '
                   'floating tag; no denied licence; every image OS and runtime is in support (Martin 2.0.0 on its newest '
                   'major line); only the proxy publishes ports and app/data are internal. First fixed the blocking '
@@ -68,7 +72,7 @@ TARGETS = {
                 'evidence/P15/P15-T007/manifest.json'] + [f'deploy/pins/{n}.env' for n in (
                     'app', 'assets', 'cache', 'caddy', 'gateway', 'martin', 'nominatim', 'planetiler', 'postgis', 'public',
                     'redis', 'release', 'tools', 'valhalla')],
-        deploy_receipt='evidence/deploy/oracle-staging/stack/20261212T024342Z-deploy.json',
+        deploy_receipt=DEPLOY_RECEIPT,
         limitations=[
             'Medium, low and negligible findings stay reported per image (dossier); they are not waived and do not block.',
             'Licences: Go modules Syft leaves unlabelled were classified from their own licence files; the remaining '
