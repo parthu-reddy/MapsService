@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import build_provenance  # noqa: E402
 import ocir_cleanup  # noqa: E402
 import operate  # noqa: E402
 import pins  # noqa: E402
@@ -115,6 +117,73 @@ class Workflow(unittest.TestCase):
             'OCIR_USERNAME': '${{ secrets.OCIR_USERNAME }}',
             'OCIR_TOKEN': '${{ secrets.OCIR_TOKEN }}',
         })
+
+
+class BuildProvenance(unittest.TestCase):
+    """The app job builds every image binary into out/ inside the checkout. Go stamps each binary with the checkout's
+    revision and vcs.modified, and untracked files count, so all but the first binary came out +dirty until out/ was
+    ignored. build_provenance.py stops the job on such a binary; these tests build real ones the same way."""
+    # The pinned local toolchain, or the one setup-go puts on PATH in foundation-checks.
+    PINNED_GO = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
+    GO = PINNED_GO if PINNED_GO.exists() else Path(shutil.which('go') or PINNED_GO)
+
+    def test_the_app_job_checks_every_binary_after_the_last_build(self):
+        job = load_workflow()['jobs']['app']
+        run = next(step['run'] for step in job['steps'] if 'go build' in step.get('run', ''))
+        lines = [line.strip() for line in run.splitlines() if line.strip() and not line.strip().startswith('#')]
+        self.assertEqual(lines[-1], 'python3 scripts/deploy/build_provenance.py --revision "$GITHUB_SHA" out/*/*')
+        self.assertTrue(all(line.startswith(('mkdir', 'for name', 'go build')) for line in lines[:-1]), lines)
+        self.assertTrue(all(' -o out/' in line or ' -o "out/' in line for line in lines if 'go build' in line))
+
+    def test_the_build_folder_is_ignored(self):
+        out = subprocess.run(['git', 'check-ignore', '--no-index', 'out/app/maps-edge'], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+
+    def build_two(self, ignore):
+        if not self.GO.exists():
+            self.skipTest('pinned Go toolchain not installed')
+        repo = Path(self.enterContext(tempfile.TemporaryDirectory(prefix='provenance-')))
+        git = lambda *a: subprocess.run(['git', '-c', 'user.email=t@t', '-c', 'user.name=t', *a], cwd=repo,
+                                        check=True, capture_output=True, text=True).stdout.strip()
+        git('init', '-q')
+        (repo/'go.mod').write_text('module probe\ngo 1.27\n')
+        (repo/'main.go').write_text('package main\n\nfunc main() {}\n')
+        if ignore:
+            (repo/'.gitignore').write_text('/out/\n')
+        git('add', '.')
+        git('commit', '-qm', 'probe')
+        env = {**os.environ, 'GOTOOLCHAIN': 'local', 'GOFLAGS': '-mod=readonly', 'GOTELEMETRY': 'off',
+               'GOCACHE': str(ROOT/'.tools/go-cache')}
+        (repo/'out/app').mkdir(parents=True)
+        for name in ('first', 'second'):
+            subprocess.run([str(self.GO), 'build', '-trimpath', '-o', f'out/app/{name}', '.'], cwd=repo, env=env, check=True)
+        return git('rev-parse', 'HEAD'), [str(repo/'out/app/first'), str(repo/'out/app/second')]
+
+    def check(self, revision, binaries):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = build_provenance.main(['--go', str(self.GO), '--revision', revision, *binaries])
+        return code, output.getvalue()
+
+    def test_ignored_build_folder_gives_clean_binaries_of_the_commit(self):
+        revision, binaries = self.build_two(ignore=True)
+        self.assertEqual(self.check(revision, binaries)[0], 0)
+
+    def test_untracked_output_marks_later_binaries_dirty_and_fails(self):
+        revision, binaries = self.build_two(ignore=False)
+        code, output = self.check(revision, binaries)
+        self.assertEqual(code, 1)
+        self.assertIn('first: clean build', output)  # built before any output existed
+        self.assertIn("second: vcs.modified='true'", output)
+
+    def test_another_revision_fails(self):
+        _, binaries = self.build_two(ignore=True)
+        code, output = self.check('0' * 40, binaries[:1])
+        self.assertEqual(code, 1)
+        self.assertIn('is not ' + repr('0' * 40), output)
+
+    def test_binary_without_git_info_fails(self):
+        self.assertEqual(build_provenance.problems({}, 'a' * 40)[0], 'no git build info')
 
 
 class Pins(unittest.TestCase):

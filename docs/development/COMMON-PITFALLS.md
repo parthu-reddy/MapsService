@@ -5562,3 +5562,19 @@ Prevention rules:
   the staging claim must be re-run on the new images; never edit the receipt's hashes.
 - Re-record with `record.py <id> <run> --refresh` (no count change), in dependency order. A receipt whose inputs include
   another receipt (P15-T002 includes P15-T007's) is refreshed from a run made after that receipt was refreshed.
+
+## CP-108: Building into the checkout stamps every later Go binary +dirty
+
+**P15-T002 follow-up, 12 December 2026**: the supply-chain review saw `vcs.modified=true` on every binary the
+publish-images app job built after `maps-edge`. The job writes binaries to `out/` inside the checkout, `out/` was not
+ignored, and Go counts untracked files as a modified tree. The source was still the exact commit, but the binaries
+could not show it. Reproduced with the pinned Go: in a clean repository the first build into `out/` is clean and the
+second is modified.
+
+Prevention rules:
+
+- Build output inside a checkout goes in an ignored folder (`/out/` in `.gitignore`); local builds use a temp folder.
+- `scripts/deploy/build_provenance.py --revision "$GITHUB_SHA" out/*/*` ends the app build step and stops the job on a
+  binary that is modified, has no git info, or names another commit. `BuildProvenance` in `tests/deploy/test_registry.py`
+  builds real binaries both ways; each test was seen red with its defect planted (ignore rule removed, workflow line
+  removed, modified or revision check disabled).

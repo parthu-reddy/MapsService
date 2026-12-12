@@ -28,6 +28,8 @@ evidence/P01/source-probes/**/*.body
 
 # Application output and local runtime configuration.
 apps/web/dist/
+# publish-images builds the image binaries here; untracked files would stamp them +dirty.
+/out/
 /apps/web/.labouffe-ui/
 bin/
 coverage/
