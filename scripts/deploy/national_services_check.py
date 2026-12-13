@@ -38,11 +38,30 @@ PIN_SAMPLE, PLACE_SAMPLE = 36, 30
 ROUTE_TOLERANCE = 0.005
 # Three of the 29 October source samples (auto profile, the browser's car), besides the interstate route.
 ROUTE_SAMPLES = ('chennai_auto', 'kolkata_auto', 'mumbai_auto')
-LIMITS = dict(release_memory_mib=1024, valhalla_memory_mib=1536, nominatim_memory_mib=3072, host_available_mib=4096)
+COMPOSE = ROOT/'deploy/compose.production.json'
+HOST_AVAILABLE_MIB = 4096
+# Route latency on the VM through Caddy on loopback (routing-speed Phase 3): the browser's car profile on the four city
+# corpus cases and a 1.7 km Bengaluru pair. Budgets are the frozen P13-T011 route budget
+# (evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json): p95 300 ms, p99 800 ms at 5 routes/s.
+LATENCY_CASES = ('chennai_auto', 'delhi_auto', 'kolkata_auto', 'mumbai_auto')
+LATENCY_SHORT = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
+LATENCY = dict(warmup=5, sequential=60, paced=60, rate=5.0, p95_ms=300, p99_ms=800)
 SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
 CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search',
           'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'release_headers', 'capabilities', 'attribution',
-          'limits', 'artifacts', 'memory', 'restarts')
+          'limits', 'route_latency', 'artifacts', 'memory', 'restarts')
+
+
+def memory_limits_mib():
+    """Each checked service's peak must stay inside its own compose memory limit; read here so the two never drift."""
+    services = json.loads(COMPOSE.read_text())['services']
+    limits = {}
+    for name in ('release', 'valhalla', 'nominatim'):
+        value = services[name]['mem_limit']
+        if not value.endswith('m') or not value[:-1].isdigit():
+            raise SystemExit(f'compose {name} mem_limit is not whole MiB')
+        limits[name] = int(value[:-1])
+    return limits
 
 
 def stamp():
@@ -192,7 +211,7 @@ class Client:
             return status, None
 
 
-def public_checks(origin, config, results, details):
+def public_checks(origin, config, results, details, carry=None):
     client = Client(origin)
     status, boot = client.request('/api/v1/release/bootstrap', service=False)
     base = origin + '/api/v1/release/'
@@ -310,6 +329,9 @@ def public_checks(origin, config, results, details):
             # The receipt rounds these short samples to whole metres, so compare at that resolution too.
             ok = ok and got is not None and abs(round(got) - recorded[name]) <= max(recorded[name] * ROUTE_TOLERANCE, 0.5)
         results['route_interstate'] = ok
+        if carry is not None:
+            carry['latency_bodies'] = latency_bodies(corpus, graph)
+            carry['latency_path'] = urllib.parse.urlsplit(services['graph'] + 'directions').path
         # The browser re-validates every route (directions.ts checkDirections). Run that exact checker on the live
         # interstate answer, so a field the browser refuses fails here and not in a user's tab.
         accepted = None
@@ -408,6 +430,102 @@ out "available_mib=$(free -m | awk '/^Mem:/{print $7}')"
 """
 
 
+def latency_bodies(corpus, graph):
+    pins = dict(profile='car', graph_release=graph['graph_release'], coverage_snapshot=graph['coverage_snapshot'],
+                profile_gate=graph['profile_gate'], exclude_ferries=True, alternatives=False, routing_scope='country_development')
+    cases = [('bengaluru_short', LATENCY_SHORT)] + [(name, corpus[name]['locations']) for name in LATENCY_CASES]
+    return [dict(name=name, body=dict(locations=locations, **pins)) for name, locations in cases]
+
+
+def percentile(values, share):
+    """Nearest-rank percentile."""
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(share * len(ordered)) - 1)]
+
+
+def evaluate_latency(samples, budget=LATENCY):
+    """samples: [{phase, name, status, ms, route_id}] from the VM probe. Passes only when every answer is 200 with the
+    same route identity as that case's first answer and each phase meets the p95/p99 budget with its full sample count."""
+    first, summary, ok = {}, {}, True
+    for sample in samples:
+        if sample['status'] != 200 or not sample.get('route_id') or sample.get('error'):
+            ok = False
+        elif first.setdefault(sample['name'], sample['route_id']) != sample['route_id']:
+            ok = False
+    for phase in ('sequential', 'paced'):
+        times = [s['ms'] for s in samples if s['phase'] == phase]
+        if len(times) != budget[phase]:
+            summary[phase] = dict(samples=len(times))
+            ok = False
+            continue
+        p95, p99 = percentile(times, .95), percentile(times, .99)
+        summary[phase] = dict(samples=len(times), p50_ms=round(percentile(times, .5), 1), p95_ms=round(p95, 1), p99_ms=round(p99, 1),
+                              max_ms=round(max(times), 1))
+        ok = ok and p95 <= budget['p95_ms'] and p99 <= budget['p99_ms']
+    summary['statuses'] = dict(collections.Counter(str(s['status']) for s in samples))
+    summary['errors'] = dict(collections.Counter(s['error'] for s in samples if s.get('error')))
+    summary['changed_answers'] = sum(1 for s in samples if s.get('route_id') and first.get(s['name']) != s['route_id'])
+    return ok, summary
+
+
+# Runs on the VM: each request goes to Caddy on loopback with the public hostname's SNI, so TLS, Caddy, the gateway policy
+# and the release service are on the path but the operator's network is not. Caddy serves a Cloudflare Origin CA
+# certificate, which public trust does not cover: the probe trusts exactly the certificate origin_certificate.py
+# installed (stack.py origin_strict proves it is the served one), with the host name still checked. Prints one
+# `latency=<json>` line.
+LATENCY_PROBE = r'''
+import base64, json, socket, ssl, sys, threading, time, http.client
+spec = json.loads(base64.b64decode(sys.argv[1]))
+host, path, budget = spec['host'], spec['path'], spec['budget']
+context = ssl.create_default_context(cafile=spec['origin_certificate'])
+context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
+class Loopback(http.client.HTTPSConnection):
+    def connect(self):
+        self.sock = context.wrap_socket(socket.create_connection(('127.0.0.1', 443), timeout=30), server_hostname=host)
+def call(case, phase, out):
+    body = json.dumps(case['body']).encode()
+    started = time.perf_counter()
+    status, route, error = 0, None, None
+    try:
+        connection = Loopback(host, timeout=30)
+        connection.request('POST', path, body, {'Content-Type': 'application/json', 'Accept': 'application/json', 'Host': host,
+                                                'User-Agent': 'maps-national-services-check/1'})
+        response = connection.getresponse()
+        raw, status = response.read(), response.status
+        connection.close()
+        if status == 200:
+            route = json.loads(raw)['routes'][0]['id']
+    except Exception as failure:  # the class name only; never the message, which can carry addresses
+        error = type(failure).__name__
+    out.append(dict(phase=phase, name=case['name'], status=status, ms=(time.perf_counter() - started) * 1000, route_id=route, error=error))
+cases, samples = spec['cases'], []
+for i in range(budget['warmup']):
+    call(cases[i % len(cases)], 'warmup', [])
+for i in range(budget['sequential']):
+    call(cases[i % len(cases)], 'sequential', samples)
+threads, start = [], time.perf_counter()
+for i in range(budget['paced']):
+    time.sleep(max(0, start + i / budget['rate'] - time.perf_counter()))
+    thread = threading.Thread(target=call, args=(cases[i % len(cases)], 'paced', samples))
+    thread.start()
+    threads.append(thread)
+for thread in threads:
+    thread.join()
+print('latency=' + json.dumps(samples))
+'''
+
+
+def latency_checks(results, details, bodies, path, host):
+    import base64
+    import remote
+    from stack import SERVER_RUNTIME
+    spec = dict(host=host, path=path, budget=LATENCY, cases=bodies, origin_certificate=SERVER_RUNTIME + '/private/origin.crt')
+    script = "python3 - '" + base64.b64encode(json.dumps(spec).encode()).decode() + "' <<'PY'\n" + LATENCY_PROBE + "\nPY\n"
+    out = remote.run(remote.load_target(), script, 'national_check', 'route_latency', timeout=300, root=True)
+    line = next(line for line in out.split('\n') if line.startswith('latency='))
+    results['route_latency'], details['route_latency'] = evaluate_latency(json.loads(line.split('=', 1)[1]))
+
+
 def remote_checks(results, details, manifest_text):
     import remote
     target = remote.load_target()
@@ -418,19 +536,19 @@ def remote_checks(results, details, manifest_text):
     lines = dict(line.split('=', 1) for line in remote.run(target, REMOTE.replace('__MANIFEST__', path), 'national_check', 'probe',
                                                             timeout=900, root=True).split('\n') if '=' in line)
     results['artifacts'] = manifest_text is not None and lines.get('artifacts_bad') == '0'
-    memory, restarts = True, True
+    memory, restarts, limits = True, True, memory_limits_mib()
     for service in ('release', 'valhalla', 'nominatim'):
         value = lines.get(service, 'absent')
         if value == 'absent':
             memory = restarts = False
             continue
         peak, count = (part.split(':', 1)[1] for part in value.split())
-        memory = memory and peak.isdigit() and int(peak) <= LIMITS[f'{service}_memory_mib'] << 20
+        memory = memory and peak.isdigit() and int(peak) <= limits[service] << 20
         restarts = restarts and count == '0'
         details[service] = dict(peak_mib=round(int(peak) / 1048576, 1) if peak.isdigit() else None, restarts=count)
     available = lines.get('available_mib', '0')
     details['host_available_mib'] = int(available) if available.isdigit() else None
-    results['memory'] = memory and available.isdigit() and int(available) >= LIMITS['host_available_mib']
+    results['memory'] = memory and available.isdigit() and int(available) >= HOST_AVAILABLE_MIB
     results['restarts'] = restarts
     details['artifacts'] = lines.get('artifacts_bad')
 
@@ -442,10 +560,16 @@ def main():
     args = parser.parse_args()
     config = json.loads(CONFIG.read_text())
     results, details, started = dict.fromkeys(CHECKS, False), {}, time.monotonic()
+    carry = {}
     try:
-        public_checks(args.origin.rstrip('/'), config, results, details)
+        public_checks(args.origin.rstrip('/'), config, results, details, carry)
     except Exception as error:  # every failure stays a named False; the kind is recorded, never a value
         details['public_error'] = type(error).__name__
+    if not args.no_remote and carry.get('latency_bodies'):
+        try:
+            latency_checks(results, details, carry['latency_bodies'], carry['latency_path'], urllib.parse.urlsplit(args.origin).hostname)
+        except Exception as error:
+            details['latency_error'] = getattr(error, 'kind', type(error).__name__)
     if not args.no_remote:
         try:
             manifest = None

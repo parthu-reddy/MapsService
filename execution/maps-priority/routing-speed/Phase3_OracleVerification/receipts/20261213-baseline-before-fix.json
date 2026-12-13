@@ -1,0 +1,11 @@
+{
+  "what": "route_latency probe (scripts/deploy/national_services_check.py latency_checks) on the Oracle VM against staging before the routing-speed changes; deployed pins d03c34fd9",
+  "measured_utc": "2026-12-13",
+  "route_latency": false,
+  "sequential": {"samples": 60, "p50_ms": 183.7, "p95_ms": 1119.3, "p99_ms": 1127.7, "max_ms": 1127.7},
+  "paced": {"samples": 60, "p50_ms": 152.0, "p95_ms": 1073.7, "p99_ms": 1227.6, "max_ms": 1227.6},
+  "statuses": {"200": 81, "429": 39},
+  "errors": {},
+  "changed_answers": 0,
+  "note": "Fast answers are 429 ROUTING_BUSY refusals; the 200 answers take about 1.1 s each (four engine rounds per request at a 64 MiB tile cache)."
+}

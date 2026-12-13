@@ -68,7 +68,7 @@ func (l Lease) guardedProfileRouteReady(ctx context.Context, points []Point, opt
 	}
 	all := []ProfileEdge{}
 	for _, leg := range route.Legs {
-		edges, e := l.inspectProfilePath(ctx, leg, opt, !ready)
+		edges, e := l.inspectProfilePath(ctx, leg, opt, !ready, !ready)
 		if e != nil {
 			return ProfileRoute{}, nil, e
 		}

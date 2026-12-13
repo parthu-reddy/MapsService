@@ -202,5 +202,26 @@ class ReleaseConfig(unittest.TestCase):
                                                   manifest_sha256=sealed))
 
 
+
+class ValhallaEngine(unittest.TestCase):
+    """The release service runs CountryEngineSlots engine operations at once; Valhalla needs a worker thread and a
+    CPU for each, and memory for the 1 GiB shared tile cache (scripts/national/valhalla_serving.py)."""
+
+    def test_engine_threads_cpus_and_memory_match_the_release_service(self):
+        import re
+        go = (ROOT/'internal/routinggraph/regional.go').read_text()
+        slots = re.search(r'^const CountryEngineSlots = (\d+)$', go, re.M)
+        self.assertIsNotNone(slots)
+        slots = int(slots.group(1))
+        valhalla = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['valhalla']
+        self.assertEqual(valhalla['entrypoint'], ['valhalla_service'])
+        self.assertEqual(valhalla['command'], ['/runtime/valhalla.json', str(slots)])
+        self.assertGreaterEqual(valhalla['cpus'], slots)
+        memory = re.fullmatch(r'(\d+)m', valhalla['mem_limit'])
+        self.assertIsNotNone(memory)
+        # The cache plus two threads' reserved labels measured 257 MiB warm on the VM; keep the cache inside the limit.
+        self.assertGreaterEqual(int(memory.group(1)) << 20, 2 * (1 << 30))
+
+
 if __name__ == '__main__':
     unittest.main()

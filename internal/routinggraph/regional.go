@@ -11,6 +11,11 @@ import (
 	"time"
 )
 
+// CountryEngineSlots is how many engine operations a country pool runs at once.
+// It equals the Valhalla worker threads in deploy/compose.production.json
+// (tests/deploy/test_national_services.py ties the two).
+const CountryEngineSlots = 2
+
 // RegionalDevelopment is explicitly separate from the synthetic legality gate.
 // The trusted local host verifies the sealed regional source/graph inventory.
 // Canaries prove this development composition only, never production legality.
@@ -46,7 +51,13 @@ func newSourceDevelopment(ctx context.Context, engine, graph string, smoke Profi
 	transport.MaxConnsPerHost = 1
 	transport.MaxIdleConnsPerHost = 1
 	transport.ResponseHeaderTimeout = 3 * time.Second
-	p := &Pool{manifest: Manifest{Release: graph, ProfileSHA: hex.EncodeToString(h[:])}, profile: smoke, base: engine, client: &http.Client{Transport: transport, Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, gate: make(chan struct{}, 1), regionalVerify: verify, regionalAccess: access}
+	slots := 1
+	if policy != nil {
+		slots = CountryEngineSlots
+		transport.MaxConnsPerHost = slots
+		transport.MaxIdleConnsPerHost = slots
+	}
+	p := &Pool{manifest: Manifest{Release: graph, ProfileSHA: hex.EncodeToString(h[:])}, profile: smoke, base: engine, client: &http.Client{Transport: transport, Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, gate: make(chan struct{}, slots), regionalVerify: verify, regionalAccess: access}
 	p.sourcePolicy = policy
 	if policy != nil {
 		p.countryBudget = true

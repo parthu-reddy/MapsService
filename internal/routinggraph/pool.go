@@ -29,22 +29,54 @@ type Pool struct {
 	countryBudget  bool
 	sourcePolicy   func(context.Context, string, string) (string, bool)
 	checkWaiters   atomic.Int64
+	slotWaiters    atomic.Int64
 }
 
+// SlotWait bounds how long a country route or path trace waits for an engine slot
+// before answering ErrBusy (429 ROUTING_BUSY). Other pools refuse a busy slot at once.
+const SlotWait = 250 * time.Millisecond
+
+// acquire takes an engine slot for one route or trace operation.
+func (p *Pool) acquire(ctx context.Context) bool {
+	select {
+	case p.gate <- struct{}{}:
+		return true
+	default:
+	}
+	if !p.countryBudget {
+		return false
+	}
+	p.slotWaiters.Add(1)
+	defer p.slotWaiters.Add(-1)
+	timer := time.NewTimer(SlotWait)
+	defer timer.Stop()
+	select {
+	case p.gate <- struct{}{}:
+		return true
+	case <-timer.C:
+		return false
+	case <-ctx.Done():
+		return false
+	}
+}
+func (p *Pool) release() { <-p.gate }
+
 // QueueSnapshot measures the process-owned admission boundary. Pending checks
-// are waiting for the one engine slot; other route operations reject a busy
-// slot rather than enqueue. It does not describe Valhalla's internal stages.
+// wait for an engine slot; country routes and traces wait at most SlotWait
+// (WaitingOperations); other operations reject a busy slot rather than enqueue.
+// It does not describe Valhalla's internal stages.
 type QueueSnapshot struct {
-	Capacity      int   `json:"capacity"`
-	InFlight      int   `json:"in_flight"`
-	PendingChecks int64 `json:"pending_checks"`
+	Capacity          int   `json:"capacity"`
+	InFlight          int   `json:"in_flight"`
+	PendingChecks     int64 `json:"pending_checks"`
+	WaitingOperations int64 `json:"waiting_operations"`
 }
 
 func (p *Pool) QueueSnapshot() QueueSnapshot {
 	if p == nil {
 		return QueueSnapshot{}
 	}
-	return QueueSnapshot{Capacity: cap(p.gate), InFlight: len(p.gate), PendingChecks: p.checkWaiters.Load()}
+	return QueueSnapshot{Capacity: cap(p.gate), InFlight: len(p.gate), PendingChecks: p.checkWaiters.Load(), WaitingOperations: p.slotWaiters.Load()}
 }
 
 type Lease struct {

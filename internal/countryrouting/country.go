@@ -20,6 +20,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"mapsservice.local/maps/internal/routinggraph"
 )
@@ -50,7 +52,16 @@ type Graph struct {
 	access                                     *os.File
 	pins                                       []filePin
 	rows                                       int64
+	// A passed file sweep is reused for at most stableReuse (stable).
+	now      func() time.Time
+	sweep    sync.Mutex
+	passedAt time.Time
 }
+
+// stableReuse bounds how stale a passed sweep of the pinned files may be. The graph
+// is a read-only mount replaced only by a deploy; a per-call sweep of every tile
+// cost ~40 ms on each engine call (routing-speed Phase 2).
+const stableReuse = time.Second
 
 // engineHost accepts loopback or a single-label container service name (the
 // engine runs beside the release service on a private compose network).
@@ -106,6 +117,7 @@ func readPin(ctx context.Context, name, want string, limit int64) (*os.File, os.
 	}
 	return f, after, nil
 }
+
 // pinned reports whether the QA proof names an input file of this base name with
 // exactly this hash. The proof records where the file was when it was checked;
 // the file's identity is its hash, wherever it is served from.
@@ -118,16 +130,76 @@ func pinned(inputs map[string]string, base, sha string) bool {
 	return false
 }
 
+// ServingCacheBytes is Valhalla's serving tile cache. The pinned build recipe keeps
+// its 64 MiB build-time cap; on the Oracle VM a 1.7 km route took ~100 ms with that
+// cache and ~23 ms with 1 GiB (routing-speed Phase 1), so serving overrides it.
+const ServingCacheBytes = 1 << 30
+
+// DeriveServing is the only accepted serving document: the pinned build recipe with
+// exactly these overrides. scripts/national/valhalla_serving.py derives the same
+// document; testdata/valhalla-{native,serving}.json pins both implementations.
+func DeriveServing(nativeRaw []byte) (map[string]any, error) {
+	var original map[string]any
+	if json.Unmarshal(nativeRaw, &original) != nil {
+		return nil, ErrInvalid
+	}
+	limits, ok := original["service_limits"].(map[string]any)
+	if !ok {
+		return nil, ErrInvalid
+	}
+	status, ok := limits["status"].(map[string]any)
+	if !ok || status["allow_verbose"] != false {
+		return nil, ErrInvalid
+	}
+	status["allow_verbose"] = true
+	thor, ok := original["thor"].(map[string]any)
+	if !ok || thor["clear_reserved_memory"] != false {
+		return nil, ErrInvalid
+	}
+	thor["clear_reserved_memory"] = true
+	for _, field := range []string{"max_reserved_labels_count_astar", "max_reserved_labels_count_bidir_astar", "max_reserved_labels_count_dijkstras", "max_reserved_labels_count_bidir_dijkstras"} {
+		if _, ok := thor[field].(float64); !ok {
+			return nil, ErrInvalid
+		}
+		thor[field] = float64(100000)
+	}
+	mjolnir, ok := original["mjolnir"].(map[string]any)
+	if !ok || mjolnir["global_synchronized_cache"] != false {
+		return nil, ErrInvalid
+	}
+	if _, ok := mjolnir["max_cache_size"].(float64); !ok {
+		return nil, ErrInvalid
+	}
+	// Worker threads share one cache instead of holding one each.
+	mjolnir["max_cache_size"] = float64(ServingCacheBytes)
+	mjolnir["global_synchronized_cache"] = true
+	return original, nil
+}
+
+// stable proves every pinned file is still the one hashed at Open. Concurrent
+// callers share one sweep; a passed sweep is reused for stableReuse; a failure is
+// never reused, and once failed every later call sweeps again.
 func (g *Graph) stable(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
+	now := time.Now
+	if g.now != nil {
+		now = g.now
+	}
+	g.sweep.Lock()
+	defer g.sweep.Unlock()
+	if at := now(); !g.passedAt.IsZero() && !at.Before(g.passedAt) && at.Sub(g.passedAt) < stableReuse {
+		return nil
+	}
+	g.passedAt = time.Time{}
 	for _, p := range g.pins {
 		info, e := os.Lstat(p.name)
 		if e != nil || (info.Mode().IsRegular() != p.info.Mode().IsRegular() || info.IsDir() != p.info.IsDir()) || !os.SameFile(p.info, info) || p.info.Size() != info.Size() || !p.info.ModTime().Equal(info.ModTime()) {
 			return ErrInvalid
 		}
 	}
+	g.passedAt = now()
 	return nil
 }
 func (g *Graph) lookup(ctx context.Context, way, profile string) (string, bool) {
@@ -216,31 +288,9 @@ func Open(ctx context.Context, c Config) (g *Graph, err error) {
 	g.pins = append(g.pins, filePin{c.ServingFile, servingAt})
 	servingRaw, _ := io.ReadAll(serving)
 	serving.Close()
-	var original, derived map[string]any
-	if json.Unmarshal(nativeRaw, &original) != nil || json.Unmarshal(servingRaw, &derived) != nil {
-		return g, ErrInvalid
-	}
-	limits, ok := original["service_limits"].(map[string]any)
-	if !ok {
-		return g, ErrInvalid
-	}
-	status, ok := limits["status"].(map[string]any)
-	if !ok || status["allow_verbose"] != false {
-		return g, ErrInvalid
-	}
-	status["allow_verbose"] = true
-	thor, ok := original["thor"].(map[string]any)
-	if !ok || thor["clear_reserved_memory"] != false {
-		return g, ErrInvalid
-	}
-	thor["clear_reserved_memory"] = true
-	for _, field := range []string{"max_reserved_labels_count_astar", "max_reserved_labels_count_bidir_astar", "max_reserved_labels_count_dijkstras", "max_reserved_labels_count_bidir_dijkstras"} {
-		if _, ok := thor[field].(float64); !ok {
-			return g, ErrInvalid
-		}
-		thor[field] = float64(100000)
-	}
-	if !reflect.DeepEqual(original, derived) {
+	expected, e := DeriveServing(nativeRaw)
+	var derived map[string]any
+	if e != nil || json.Unmarshal(servingRaw, &derived) != nil || !reflect.DeepEqual(expected, derived) {
 		return g, ErrInvalid
 	}
 

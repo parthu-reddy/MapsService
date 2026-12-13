@@ -279,15 +279,19 @@ type ProfileEdge struct {
 // JSON uint64 IDs stay decimal strings; no rounded fractions or durable road
 // binding claim is made. There is never a map_snap fallback.
 func (l Lease) InspectProfilePath(parent context.Context, leg Leg, options ProfileOptions) ([]ProfileEdge, error) {
-	return l.inspectProfilePath(parent, leg, options, true)
+	return l.inspectProfilePath(parent, leg, options, true, true)
 }
-func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options ProfileOptions, check bool) ([]ProfileEdge, error) {
+
+// inspectProfilePath walks one leg through the engine. check runs the readiness
+// proof first; a caller that already holds one for this request passes false.
+// chunk splits long country legs at native trace limits (inspectCountryChunks).
+func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options ProfileOptions, check, chunk bool) ([]ProfileEdge, error) {
 	costing, mode, _, controls, e := options.native()
 	if e != nil || len(leg.Geometry) < 2 || len(leg.Geometry) > l.vertexLimit() {
 		return nil, ErrInput
 	}
-	if l.pool.countryBudget && check && len(leg.Geometry) > 2 {
-		return l.inspectCountryChunks(parent, leg, options)
+	if l.pool.countryBudget && chunk && len(leg.Geometry) > 2 {
+		return l.inspectCountryChunks(parent, leg, options, check)
 	}
 	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(3*time.Second))
 	defer cancel()
@@ -296,12 +300,10 @@ func (l Lease) inspectProfilePath(parent context.Context, leg Leg, options Profi
 			return nil, e
 		}
 	}
-	select {
-	case l.pool.gate <- struct{}{}:
-		defer func() { <-l.pool.gate }()
-	default:
+	if !l.pool.acquire(ctx) {
 		return nil, ErrBusy
 	}
+	defer l.pool.release()
 	shape := make([]map[string]float64, len(leg.Geometry))
 	for i, p := range leg.Geometry {
 		shape[i] = map[string]float64{"lon": p[0], "lat": p[1]}

@@ -5,10 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestOriginalWayPolicyLookupModesMissingAndStableIdentity(t *testing.T) {
@@ -36,7 +39,8 @@ func TestOriginalWayPolicyLookupModesMissingAndStableIdentity(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer f.Close()
-	g := &Graph{access: f, rows: 3, pins: []filePin{{p, at}}}
+	clock := time.Unix(1_800_000_000, 0)
+	g := &Graph{access: f, rows: 3, pins: []filePin{{p, at}}, now: func() time.Time { return clock }}
 	for _, c := range []struct {
 		way, mode, want string
 		exists          bool
@@ -57,8 +61,30 @@ func TestOriginalWayPolicyLookupModesMissingAndStableIdentity(t *testing.T) {
 	other := p + ".next"
 	_ = os.WriteFile(other, raw, 0600)
 	_ = os.Rename(other, p)
+	// A passed sweep is reused for under one second, never longer.
+	clock = clock.Add(time.Second - time.Nanosecond)
+	if g.stable(context.Background()) != nil {
+		t.Fatal("passed sweep not reused within the bound")
+	}
+	clock = clock.Add(time.Nanosecond)
 	if g.stable(context.Background()) == nil {
-		t.Fatal("replaced original accepted")
+		t.Fatal("replaced original accepted after the reuse bound")
+	}
+	// A failure is never reused: every later call sweeps and fails again.
+	if g.stable(context.Background()) == nil {
+		t.Fatal("failed sweep reused as a pass")
+	}
+	// A clock that steps backwards cannot extend a pass.
+	current, _ := os.Lstat(p)
+	g2 := &Graph{pins: []filePin{{p, current}}, now: func() time.Time { return clock }}
+	if g2.stable(context.Background()) != nil {
+		t.Fatal("current file refused")
+	}
+	_ = os.WriteFile(other, raw, 0600)
+	_ = os.Rename(other, p)
+	clock = clock.Add(-time.Millisecond)
+	if g2.stable(context.Background()) == nil {
+		t.Fatal("pass extended by a clock that stepped backwards")
 	}
 }
 func TestPinnedCountryFileHashRoleAndCanonicalPaths(t *testing.T) {
@@ -107,5 +133,52 @@ func TestEngineHostAndRelocatedQAInputs(t *testing.T) {
 	inputs := map[string]string{"/Users/someone/graph/build.json": h, "/Users/someone/corpus.json": strings.Repeat("b", 64)}
 	if !pinned(inputs, "build.json", h) || pinned(inputs, "build.json", strings.Repeat("b", 64)) || pinned(inputs, "corpus.json", h) || !pinned(inputs, "corpus.json", strings.Repeat("b", 64)) {
 		t.Fatal("QA inputs must match by base name and hash")
+	}
+}
+
+// testdata/valhalla-native.json is the pinned national graph's build recipe; the
+// expected serving document is shared with scripts/national/valhalla_serving.py.
+func TestServingDerivationMatchesSharedFixtureAndRefusesOtherDocuments(t *testing.T) {
+	native, err := os.ReadFile("testdata/valhalla-native.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expectedRaw, err := os.ReadFile("testdata/valhalla-serving.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var expected map[string]any
+	if json.Unmarshal(expectedRaw, &expected) != nil {
+		t.Fatal("fixture")
+	}
+	got, err := DeriveServing(native)
+	if err != nil || !reflect.DeepEqual(got, expected) {
+		t.Fatalf("derived serving differs from the shared fixture: %v", err)
+	}
+	m := got["mjolnir"].(map[string]any)
+	if m["max_cache_size"] != float64(1<<30) || m["global_synchronized_cache"] != true {
+		t.Fatalf("serving cache %v %v", m["max_cache_size"], m["global_synchronized_cache"])
+	}
+	// The build recipe keeps its own 64 MiB cap; only serving changes.
+	var original map[string]any
+	_ = json.Unmarshal(native, &original)
+	if original["mjolnir"].(map[string]any)["max_cache_size"] != float64(64<<20) {
+		t.Fatal("fixture is not the pinned build recipe")
+	}
+	for name, mutate := range map[string]func(map[string]any){
+		"already synchronized": func(d map[string]any) { d["mjolnir"].(map[string]any)["global_synchronized_cache"] = true },
+		"no cache limit":       func(d map[string]any) { delete(d["mjolnir"].(map[string]any), "max_cache_size") },
+		"no mjolnir":           func(d map[string]any) { delete(d, "mjolnir") },
+		"verbose already on": func(d map[string]any) {
+			d["service_limits"].(map[string]any)["status"].(map[string]any)["allow_verbose"] = true
+		},
+	} {
+		var doc map[string]any
+		_ = json.Unmarshal(native, &doc)
+		mutate(doc)
+		raw, _ := json.Marshal(doc)
+		if _, err := DeriveServing(raw); err != ErrInvalid {
+			t.Fatalf("%s: accepted", name)
+		}
 	}
 }

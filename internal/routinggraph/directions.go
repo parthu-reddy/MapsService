@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"errors"
+	"log/slog"
 	"math"
 	"strconv"
 	"strings"
@@ -35,7 +36,7 @@ func (g *ProfileGate) Directions(parent context.Context, l Lease, points []Point
 func (l Lease) directions(parent context.Context, points []Point, opt ProfileOptions) ([]Direction, error) {
 	return l.directionsConfigured(parent, points, opt, true)
 }
-func (l Lease) directionsConfigured(parent context.Context, points []Point, opt ProfileOptions, alternatives bool) ([]Direction, error) {
+func (l Lease) directionsConfigured(parent context.Context, points []Point, opt ProfileOptions, alternatives bool) (out []Direction, err error) {
 	costing, mode, kind, controls, e := opt.native()
 	if e != nil || len(points) < 2 || len(points) > RouteLocationLimit {
 		return nil, ErrInput
@@ -52,9 +53,58 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	}
 	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(4*time.Second))
 	defer cancel()
+	started, attempts := time.Now(), 0
+	if l.pool.countryBudget {
+		defer func() { logCountryDirections(started, attempts, len(opt.sourceAvoid), err) }()
+	}
+	// One readiness proof covers every engine call of this request, including
+	// source-policy retries. Each engine response is still verified against the
+	// pinned graph (profileCallMedia).
 	if _, e = l.Check(ctx); e != nil {
 		return nil, e
 	}
+	native := nativeRoute{costing: costing, mode: mode, kind: kind, controls: controls}
+	for {
+		attempts++
+		out, denied, e := l.directionsAttempt(ctx, points, opt, native, alternatives)
+		if denied == nil {
+			return out, e
+		}
+		// Valhalla does not know the original-source access policy. A country route
+		// that used denied ways is searched again without them, at most three times
+		// and 64 avoided edges, after which the denial is the answer.
+		if !l.pool.countryBudget || opt.sourceAttempts >= 3 {
+			return nil, ErrRouteAccess
+		}
+		added := false
+		for _, id := range denied.edges {
+			found := false
+			for _, old := range opt.sourceAvoid {
+				if id == old {
+					found = true
+				}
+			}
+			if !found {
+				opt.sourceAvoid = append(opt.sourceAvoid, id)
+				added = true
+			}
+		}
+		if !added || len(opt.sourceAvoid) > 64 {
+			return nil, ErrRouteAccess
+		}
+		opt.sourceAttempts++
+		alternatives = false
+	}
+}
+
+type nativeRoute struct {
+	costing, mode, kind string
+	controls            map[string]any
+}
+
+// directionsAttempt runs one native search and checks every returned path. A
+// path that uses denied ways returns them in denied for the caller to avoid.
+func (l Lease) directionsAttempt(ctx context.Context, points []Point, opt ProfileOptions, native nativeRoute, alternatives bool) ([]Direction, *sourceAccessError, error) {
 	locations := make([]map[string]any, len(points))
 	for i, p := range points {
 		locations[i] = map[string]any{"lon": p.Lon, "lat": p.Lat, "type": "break", "radius": 50, "search_cutoff": 50, "minimum_reachability": 0}
@@ -63,99 +113,104 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	if len(points) == 2 && alternatives {
 		alternates = 2
 	}
-	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{costing: controls}, "alternates": alternates})
+	body, _ := json.Marshal(map[string]any{"locations": locations, "costing": native.costing, "units": "kilometers", "language": "en-US", "shape_format": "polyline6", "costing_options": map[string]any{native.costing: native.controls}, "alternates": alternates})
 	media := "application/json"
+	var e error
 	if opt.policy != nil {
 		body, e = controlledRequest(l.GraphRelease, points, opt, alternates)
 		if e != nil {
-			return nil, e
+			return nil, nil, e
 		}
 		media = "application/x-protobuf"
 	}
 	if len(opt.sourceAvoid) > 0 {
 		body, e = sourceAvoidRequest(points, opt)
 		if e != nil {
-			return nil, e
+			return nil, nil, e
 		}
 		media = "application/x-protobuf"
 	}
-	var raw []byte
-	select {
-	case l.pool.gate <- struct{}{}:
-		raw, e = l.profileCallMedia(ctx, "/route", body, media)
-		<-l.pool.gate
-	default:
-		return nil, ErrBusy
+	if !l.pool.acquire(ctx) {
+		return nil, nil, ErrBusy
 	}
+	raw, e := l.profileCallMedia(ctx, "/route", body, media)
+	l.pool.release()
 	if e != nil {
 		// Once trusted source policy rejected a native path, a failed search
 		// without those edges is an access refusal. Preserve that cause for
 		// callers instead of reporting ordinary disconnected coverage.
 		if len(opt.sourceAvoid) > 0 && errors.Is(e, ErrNoRoute) {
-			return nil, ErrRouteAccess
+			return nil, nil, ErrRouteAccess
 		}
-		return nil, e
+		return nil, nil, e
 	}
 	var doc struct {
 		Trip       json.RawMessage   `json:"trip"`
 		Alternates []json.RawMessage `json:"alternates"`
 	}
 	if json.Unmarshal(raw, &doc) != nil || len(doc.Trip) == 0 || len(doc.Alternates) > alternates {
-		return nil, ErrResponse
+		return nil, nil, ErrResponse
 	}
 	candidates := append([]json.RawMessage{raw}, doc.Alternates...)
 	release, _ := opt.Release(l.GraphRelease)
 	out := make([]Direction, 0, len(candidates))
 	seen := map[string]bool{}
 	for _, candidate := range candidates {
-		route, ferry, modes, err := parseProfileCandidateLimit(candidate, points, mode, kind, l.vertexLimit())
+		route, ferry, modes, err := parseProfileCandidateLimit(candidate, points, native.mode, native.kind, l.vertexLimit())
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if opt.ExcludeFerries && ferry {
-			return nil, ErrRouteAccess
+			return nil, nil, ErrRouteAccess
 		}
 		walks, err := l.directionAccess(ctx, route, opt)
 		if err != nil {
 			var denied *sourceAccessError
-			if l.pool.countryBudget && opt.sourceAttempts < 3 && errors.As(err, &denied) {
-				added := false
-				for _, id := range denied.edges {
-					found := false
-					for _, old := range opt.sourceAvoid {
-						if id == old {
-							found = true
-						}
-					}
-					if !found {
-						opt.sourceAvoid = append(opt.sourceAvoid, id)
-						added = true
-					}
-				}
-				if added && len(opt.sourceAvoid) <= 64 {
-					opt.sourceAttempts++
-					return l.directionsConfigured(ctx, points, opt, false)
-				}
+			if errors.As(err, &denied) {
+				return nil, denied, err
 			}
-			return nil, err
+			return nil, nil, err
 		}
 		// Duplicated native paths are protocol errors, not extra choices.
 		path, _ := json.Marshal(walks)
 		if seen[string(path)] {
-			return nil, ErrResponse
+			return nil, nil, ErrResponse
 		}
 		seen[string(path)] = true
 		route.GraphRelease, route.ProfileRelease = l.GraphRelease, release
 		route.Profile, route.ETAModel = opt.Profile, "static_model"
 		route.Requested = append([]Point(nil), points...)
-		d := Direction{ProfileRoute: ProfileRoute{Route: route, NativeMode: mode, NativeType: kind, UsesFerry: ferry, ManeuverModes: modes}, EdgeWalks: walks}
+		d := Direction{ProfileRoute: ProfileRoute{Route: route, NativeMode: native.mode, NativeType: native.kind, UsesFerry: ferry, ManeuverModes: modes}, EdgeWalks: walks}
 		identity, _ := json.Marshal(d)
 		sum := sha256.Sum256(identity)
 		d.ID = "sha256:" + hex.EncodeToString(sum[:])
 		d.ComputedAt = time.Now().UTC().Format(time.RFC3339Nano)
 		out = append(out, d)
 	}
-	return out, nil
+	return out, nil, nil
+}
+
+// logCountryDirections records one line per country directions request. It names
+// counts and a finite cause only: no coordinates, way or edge identifiers.
+func logCountryDirections(started time.Time, attempts, avoided int, err error) {
+	kind := "none"
+	switch {
+	case err == nil:
+	case errors.Is(err, ErrRouteAccess):
+		kind = "route_access"
+	case errors.Is(err, ErrBusy):
+		kind = "busy"
+	case errors.Is(err, ErrNoRoute):
+		kind = "no_route"
+	case errors.Is(err, ErrUnavailable), errors.Is(err, ErrStale):
+		kind = "unavailable"
+	case errors.Is(err, ErrInput), errors.Is(err, ErrLocationsTooClose), errors.Is(err, ErrNoNearbyRoad), errors.Is(err, ErrTooComplex):
+		kind = "input"
+	default:
+		kind = "engine_response"
+	}
+	slog.Info("country_directions", "operation", "country_directions", "stage", "response", "attempts", attempts,
+		"avoided_edges", avoided, "duration_seconds", time.Since(started).Seconds(), "error_kind", kind)
 }
 
 // Keep the W04 source guard for every alternative, including destination-only
@@ -217,7 +272,8 @@ func (l Lease) directionAccess(ctx context.Context, route Route, opt ProfileOpti
 	out := make([][]ProfileEdge, len(route.Legs))
 	var deniedAcrossLegs []uint64
 	for i, leg := range route.Legs {
-		edges, e := l.InspectProfilePath(ctx, leg, opt)
+		// The request's readiness proof already covers this inspection.
+		edges, e := l.inspectProfilePath(ctx, leg, opt, false, true)
 		if errors.Is(e, ErrResponse) {
 			return nil, ErrDirectionPath
 		}

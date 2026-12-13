@@ -6,7 +6,7 @@
     "build_sha256": "179f1262be30c7032d5f1e6e2b9299188439dce8bb35e0d075c0829ab5cf4503",
     "graph_manifest_sha256": "b6c7b69855d3c40aae1926734fc55bce30c1b3f5685909e3bb1482beeecfc653",
     "serving_file": ".tools/national/india-routing/runtime/valhalla-serving.json",
-    "serving_sha256": "2118c943322c9ccdd8311899de4aa1198fd115a4db5a787e805098b2d690b97e",
+    "serving_sha256": "cd8f1749ed54389fd8b9058adc8d1a88fc0925536d76765071d9d004c8c1f4a0",
     "access_file": ".tools/national/india-routing/source-access-v2/index.bin",
     "access_sha256": "eae9fb58f789b8bcf805e41fd26efed795d0d471249f47bd8f31473ea9c3c23e",
     "qa_file": "evidence/P04/national-routing/20261206-valhalla-3.9.3/route-qa/report.json",

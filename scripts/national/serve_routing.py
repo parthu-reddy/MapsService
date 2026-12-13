@@ -5,6 +5,8 @@ import argparse,datetime as dt,fcntl,hashlib,json,os,secrets,sys,time,urllib.req
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run,install_cancellation
+sys.path.insert(0,str(ROOT/'scripts/national'))
+import valhalla_serving
 IMAGE=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['valhalla']['platforms']['linux/arm64']  # the published, scanned pin
 def sha(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -30,9 +32,7 @@ def main():
    if sha(graph/'build.json')!='179f1262be30c7032d5f1e6e2b9299188439dce8bb35e0d075c0829ab5cf4503':raise ValueError('GRAPH_PIN_CHANGED')
    access_receipt=json.loads(access.with_suffix('.report.json').read_text())
    if access_receipt.get('status')!='passed' or sha(access)!=access_receipt['sha256']:raise ValueError('SOURCE_INDEX_CHANGED')
-   serving=json.loads((graph/'valhalla.json').read_text());serving['service_limits']['status']['allow_verbose']=True;serving['thor']['clear_reserved_memory']=True
-   for field in ['max_reserved_labels_count_astar','max_reserved_labels_count_bidir_astar','max_reserved_labels_count_dijkstras','max_reserved_labels_count_bidir_dijkstras']:serving['thor'][field]=100000
-   serving_file=runtime/'valhalla-serving.json';write_if_changed(serving_file,json.dumps(serving,indent=2)+'\n')
+   serving_file=runtime/'valhalla-serving.json';valhalla_serving.write(graph,serving_file)
    config={'serving_file':str(serving_file),'serving_sha256':sha(serving_file),'directory':str(graph),'build_sha256':sha(graph/'build.json'),'access_file':str(access),'access_sha256':sha(access),'qa_file':str(qa),'qa_sha256':sha(qa),'corpus_file':str(corpus),'corpus_sha256':sha(corpus),'engine_url':'http://127.0.0.1:8832'}
    write_if_changed(runtime/'config.json',json.dumps(config,indent=2)+'\n')
    if inspect.returncode==0:

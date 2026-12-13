@@ -28,11 +28,13 @@ func segmentMetres(a, b [2]float64) float64 {
 
 // Native trace limits are independent of route length. Check continuous chunks
 // then merge boundary fragments before any whole-leg source-access decisions.
-func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt ProfileOptions) ([]ProfileEdge, error) {
+func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt ProfileOptions, check bool) ([]ProfileEdge, error) {
 	ctx, cancel := context.WithTimeout(parent, 18*time.Second)
 	defer cancel()
-	if _, e := l.Check(ctx); e != nil {
-		return nil, e
+	if check {
+		if _, e := l.Check(ctx); e != nil {
+			return nil, e
+		}
 	}
 	points := make([][2]float64, 0, len(leg.Geometry))
 	for _, p := range leg.Geometry {
@@ -46,7 +48,7 @@ func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt Profile
 	appendChunk := func(end int) error {
 		chunk := leg
 		chunk.Geometry = points[start : end+1]
-		edges, e := l.inspectProfilePath(ctx, chunk, opt, false)
+		edges, e := l.inspectProfilePath(ctx, chunk, opt, false, false)
 		if e != nil {
 			return e
 		}

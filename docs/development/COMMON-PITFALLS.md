@@ -5578,3 +5578,26 @@ Prevention rules:
   binary that is modified, has no git info, or names another commit. `BuildProvenance` in `tests/deploy/test_registry.py`
   builds real binaries both ways; each test was seen red with its defect planted (ignore rule removed, workflow line
   removed, modified or revision check disabled).
+
+## CP-109: Serving inherits build-time engine limits, and per-call checks multiply by retries
+
+**Routing speed, 13 December 2026** (`execution/maps-priority/routing-speed/`): a 1.7 km Bengaluru car route took 1.24 s
+on staging while Valhalla answered the same route in ~100 ms. Two causes, both found by measurement on the Oracle VM:
+
+- The serving config was the graph's build recipe plus overrides, so it kept the build's 64 MiB tile cache. With
+  1 GiB the same route took ~23 ms (same image and graph, temporary container on the VM).
+- The release service ran its full readiness proof (pinned-file sweep, `/status`, canary `/route`) before every engine
+  call, and source-policy retries re-ran it: four rounds per request. One engine slot that refused rather than waited
+  turned 5 routes/s into 39 of 120 answers `429 ROUTING_BUSY` (`route_latency` baseline receipt).
+
+Prevention rules:
+
+- Derive serving config from the build recipe in one place per language, both tested against one shared fixture
+  (`internal/countryrouting/testdata/valhalla-{native,serving}.json`); name each serving override and why.
+- Run a readiness proof once per request, not per engine call; verify each engine response instead. Reuse a passed file
+  sweep for a bounded time only (1 s), never a failed one.
+- Engine slots equal engine threads, tied by a test (`tests/deploy/test_national_services.py ValhallaEngine`).
+- A check's limits are read from the file that sets them (compose `mem_limit`), never copied. A test that reads the
+  constant it verifies cannot fail when the constant changes: assert the literal.
+- Measure route latency on the VM through Caddy (`national_services_check.py` `route_latency`, frozen P13-T011 budget),
+  not from the operator's network, and keep the baseline before changing anything.

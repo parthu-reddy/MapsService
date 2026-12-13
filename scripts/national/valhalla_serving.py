@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Derive the Valhalla serving configuration from the pinned national graph's build recipe.
+
+    python3 scripts/national/valhalla_serving.py write   # writes .tools/national/india-routing/runtime/valhalla-serving.json
+
+The serving file is the build recipe with exactly the overrides below; the release service refuses any other file
+(internal/countryrouting DeriveServing). Both implementations are pinned by
+internal/countryrouting/testdata/valhalla-{native,serving}.json. `write` starts no container and prints the new file's
+SHA-256, which config/deploy/national-services.json pins as routing.serving_sha256.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GRAPH = ROOT/'.tools/national/india-routing/20261206T-valhalla-3.9.3'
+SERVING = ROOT/'.tools/national/india-routing/runtime/valhalla-serving.json'
+# Measured on the Oracle VM (execution/maps-priority/routing-speed): ~100 ms per short route with the build recipe's
+# 64 MiB cache, ~23 ms with 1 GiB. Must equal internal/countryrouting ServingCacheBytes.
+SERVING_CACHE_BYTES = 1 << 30
+LABEL_FIELDS = ('max_reserved_labels_count_astar', 'max_reserved_labels_count_bidir_astar',
+                'max_reserved_labels_count_dijkstras', 'max_reserved_labels_count_bidir_dijkstras')
+
+
+class ServingError(ValueError):
+    pass
+
+
+def derive(native):
+    """Return the serving document for a build recipe; refuse a recipe the release service would refuse."""
+    serving = copy.deepcopy(native)
+    try:
+        status = serving['service_limits']['status']
+        thor = serving['thor']
+        mjolnir = serving['mjolnir']
+    except (KeyError, TypeError):
+        raise ServingError('build recipe lacks service_limits.status, thor or mjolnir') from None
+    if status.get('allow_verbose') is not False or thor.get('clear_reserved_memory') is not False \
+            or mjolnir.get('global_synchronized_cache') is not False:
+        raise ServingError('build recipe already carries a serving override')
+    if any(type(thor.get(field)) not in (int, float) for field in LABEL_FIELDS) \
+            or type(mjolnir.get('max_cache_size')) not in (int, float):
+        raise ServingError('build recipe lacks a numeric label or cache limit')
+    status['allow_verbose'] = True
+    thor['clear_reserved_memory'] = True
+    for field in LABEL_FIELDS:
+        thor[field] = 100000
+    mjolnir['max_cache_size'] = SERVING_CACHE_BYTES
+    mjolnir['global_synchronized_cache'] = True
+    return serving
+
+
+def render(serving):
+    return json.dumps(serving, indent=2) + '\n'
+
+
+def write(graph=GRAPH, out=SERVING):
+    raw = render(derive(json.loads((graph/'valhalla.json').read_text())))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not out.exists() or out.read_text() != raw:
+        out.write_text(raw)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=('write',))
+    parser.parse_args(argv)
+    print(json.dumps(dict(serving_file=str(SERVING.relative_to(ROOT)), serving_sha256=write())))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
