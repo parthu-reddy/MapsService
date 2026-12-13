@@ -5628,3 +5628,24 @@ Prevention rules:
 - Push nothing to MapsService main between starting a ship and its deploy receipt. Commit locally and push afterwards.
 - If it happens anyway, check the publish run. If it succeeded and wrote a pins commit, deploy with
   `ship.py --skip-publish`. If its gate refused, wait for foundation on the new head and run a plain `ship.py` again.
+
+## CP-112: Load split across clients must keep one schedule, and tests must use the real lengths
+
+**P13-T011 on Oracle, 13 December 2026:** the frozen workload is one generator at 205/s with one route every 200 ms.
+To stay inside the gateway's per-client budget it was split into 5 shards, each on its own clock. Each shard's route
+then sat at a random phase fixed for the whole stage, and colliding routes queued for the 2 engine slots. Route p95
+moved by up to 50% between stages with no candidate present, which read as build interference (runs 20261213T072055Z,
+20261213T091106Z). A per-second sampler showed no resource moving; per-shard medians against route phases showed the
+cause. With the shards partitioning the single schedule from one VM start instant, interference was +8% and +2%
+(run 20261213T092829Z). The first full run then stopped: the generator's 1800 s cap refused the 1810 s baseline
+(1800 s plus warm-up), which a test calling the generator with a 1 ms duration never exercised.
+
+Prevention rules:
+
+- Splitting one open-arrival workload across clients: partition the single schedule (offer g goes to client
+  g mod n, at g/rate from one shared start instant) so the combined arrivals equal the original. A test compares the
+  clients' offers with the single generator's.
+- Before attributing a latency difference between stages to the change under test, sample host and per-container
+  resources beside every stage and compare a control stage without the change. Compare per-client medians as well.
+- A cross-component test validates the configurations at the lengths the controller really runs, never with the
+  duration overridden.

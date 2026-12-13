@@ -85,12 +85,20 @@ test('staging mode reaches HTTPS loopback with the public name and checks each k
  // A container network service name (as Caddy's is on the stack network) is accepted and still checks the host name.
  const named=await mixedLoad({...f.config,connect:{...f.config.connect,address:'localhost'}},{durationMs:200});
  assert.equal(named.status,'passed');assert.ok(named.completed>0);
- // Five shards together offer the frozen workload, each its share, with actors numbered across shards.
- const shards=await Promise.all([0,1,2,3,4].map(index=>mixedLoad({...f.config,rps:41,actors:5,shard:{index,count:5}},{})));
+ // Five shards from one start instant offer exactly the single generator's schedule: the same offers at the same times with
+ // the same kind, tile and actor, so routes stay 200 ms apart across shards instead of at each shard's own random phase.
+ const single=[];await mixedLoad(f.config,{onRow:r=>single.push(r)});
+ const at=Date.now()+400,rows=[];
+ const shards=await Promise.all([0,1,2,3,4].map(index=>mixedLoad({...f.config,rps:41,actors:5,shard:{index,count:5,startAtEpochMs:at}},{onRow:r=>rows.push(r)})));
  assert.ok(shards.every(s=>s.status==='passed'&&s.completed===41&&s.native_routes===1&&s.logical_actors===5));
- for(const bad of [{shard:{index:0,count:5}},{rps:41,actors:5,shard:{index:5,count:5}},{rps:41,actors:5,shard:{index:0,count:2}},{rps:82,actors:10,shard:{index:0,count:5}}])
+ const key=r=>JSON.stringify([r.scheduled_ms,r.kind,r.tile_xyz??null,r.logical_actor]);
+ assert.deepEqual(rows.map(key).sort(),single.map(key).sort());
+ assert.deepEqual(rows.filter(r=>r.kind==='route').map(r=>Math.round(r.scheduled_ms)).sort((a,b)=>a-b),[0,200,400,600,800]);
+ assert.equal(new Set(shards.map(s=>s.started_at_utc.slice(0,19))).size,1,'every shard starts at the shared instant');
+ for(const bad of [{shard:{index:0,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:5,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:0,count:2,startAtEpochMs:at}},{rps:82,actors:10,shard:{index:0,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:0,count:5}}])
   await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/);
- await assert.rejects(mixedLoad({...f.config,origin:'http://127.0.0.1:1/',connect:undefined,rps:41,actors:5,shard:{index:0,count:5}},{durationMs:200}),/invalid_shard/);
+ await assert.rejects(mixedLoad({...f.config,origin:'http://127.0.0.1:1/',connect:undefined,rps:41,actors:5,shard:{index:0,count:5,startAtEpochMs:at}},{durationMs:200}),/invalid_shard/);
+ await assert.rejects(mixedLoad({...f.config,rps:41,actors:5,shard:{index:0,count:5,startAtEpochMs:Date.now()-1}},{durationMs:200}),/shard_start_missed/);
  const wrong=await mixedLoad({...f.config,tileRelease:'d'.repeat(64)},{durationMs:200});
  assert.equal(wrong.status,'failed');
 });

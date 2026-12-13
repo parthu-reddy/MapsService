@@ -18,11 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GRAPH = ROOT/'.tools/national/india-routing/20261206T-valhalla-3.9.3'
 SERVING = ROOT/'.tools/national/india-routing/runtime/valhalla-serving.json'
-# Per worker thread, never synchronized: a synchronized cache crashed valhalla_service 3.9.3 under concurrent routes
-# (double free, P13-T011 run 20261213T061511Z). Measured on the Oracle VM (execution/maps-priority/routing-speed):
-# ~100 ms per short route with the build recipe's 64 MiB cache, ~23 ms with 1 GiB. Must equal
-# internal/countryrouting ServingCacheBytes.
-SERVING_CACHE_BYTES = 1 << 29
+# Per graph reader, never synchronized: a synchronized cache crashed valhalla_service 3.9.3 under concurrent routes
+# (double free, P13-T011 run 20261213T061511Z). Each worker thread holds two readers (loki and thor), so two threads
+# hold four caches. Measured on the Oracle VM (execution/maps-priority/routing-speed): ~100 ms per short route with the
+# build recipe's 64 MiB cache, ~23 ms with 1 GiB. Must equal internal/countryrouting ServingCacheBytes.
+SERVING_CACHE_BYTES = 1 << 28
 LABEL_FIELDS = ('max_reserved_labels_count_astar', 'max_reserved_labels_count_bidir_astar',
                 'max_reserved_labels_count_dijkstras', 'max_reserved_labels_count_bidir_dijkstras')
 

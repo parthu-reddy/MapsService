@@ -219,11 +219,24 @@ class ValhallaEngine(unittest.TestCase):
         self.assertGreaterEqual(valhalla['cpus'], slots)
         memory = re.fullmatch(r'(\d+)m', valhalla['mem_limit'])
         self.assertIsNotNone(memory)
-        # Every thread fills its own cache (never synchronized: that crashed 3.9.3), so slots x cache must fit with room
-        # for the threads' reserved labels and the process (measured 257 MiB warm on the VM): at least 1 GiB spare.
-        cache = re.search(r'^const ServingCacheBytes = 1 << (\d+)$', (ROOT/'internal/countryrouting/country.go').read_text(), re.M)
+        # Every graph reader fills its own cache (never synchronized: that crashed 3.9.3), and each thread holds a reader in
+        # its loki and its thor stage, so slots x readers x cache must fit with room for the searches' working memory and
+        # the process: at least 1 GiB spare (two long national routes peaked at 1.91 GiB with 4 x 512 MiB caches).
+        country = (ROOT/'internal/countryrouting/country.go').read_text()
+        cache = re.search(r'^const ServingCacheBytes = 1 << (\d+)$', country, re.M)
+        readers = re.search(r'^const ReadersPerEngineThread = (\d+)$', country, re.M)
         self.assertIsNotNone(cache)
-        self.assertGreaterEqual(int(memory.group(1)) << 20, slots * (1 << int(cache.group(1))) + (1 << 30))
+        self.assertIsNotNone(readers)
+        self.assertGreaterEqual(int(readers.group(1)), 2, 'valhalla_service gives every worker thread a loki and a thor graph reader')
+        self.assertGreaterEqual(int(memory.group(1)) << 20, slots * int(readers.group(1)) * (1 << int(cache.group(1))) + (1 << 30))
+
+    def test_freed_search_memory_is_reused_not_returned_to_the_kernel(self):
+        """Each search frees its per-tile edge status and label arrays. glibc returning that memory to the kernel made
+        every route fault in ~25 MiB of fresh pages (6,367 faults, 91 ms CPU against 64 ms; P13-T011 O3), a state that
+        depended on heap history. Fixed thresholds keep it in the process."""
+        valhalla = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['valhalla']
+        tunables = dict(item.split('=', 1) for item in valhalla['environment']['GLIBC_TUNABLES'].split(':'))
+        self.assertEqual(tunables, {'glibc.malloc.trim_threshold': str(128 << 20), 'glibc.malloc.mmap_threshold': str(32 << 20)})
 
 
 if __name__ == '__main__':

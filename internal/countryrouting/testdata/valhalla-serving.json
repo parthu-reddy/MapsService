@@ -5,7 +5,7 @@
     "file_name": "/output/valhalla.log"
   },
   "mjolnir": {
-    "max_cache_size": 536870912,
+    "max_cache_size": 268435456,
     "id_table_size": 32000000,
     "use_lru_mem_cache": false,
     "lru_mem_cache_hard_control": false,

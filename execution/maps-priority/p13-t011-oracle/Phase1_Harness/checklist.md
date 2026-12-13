@@ -17,4 +17,9 @@
 - [x] Run 20261213T065928Z: zero restarts, every post-readiness request correct; first-10 s ramp → D6.
 - [x] Run 20261213T072055Z: every stage correct, absolute budgets pass; interference fails (route p95 +52% / +44%),
       engine-side slowdown of unknown cause outlasting the build. Investigate before Phase 2.
+- [x] Resource sampler beside every stage (host CPU/steal/memory, per-container CPU, throttling, faults); run
+      20261213T091106Z showed no resource moved and recovery without a candidate was as slow → cause was the shards'
+      independent clocks (D7). Shards now partition the single schedule from one VM start instant.
+- [x] Run 20261213T092829Z: every assertion except the bounded baseline's duration and rate passes (route +8% / +2%,
+      map +9% / +16%). Phase 1 complete; Phase 2 full rated run started.
 - [ ] mistakes_and_improvements.md after Phase 2.

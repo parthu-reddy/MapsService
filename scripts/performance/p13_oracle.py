@@ -53,12 +53,16 @@ LABEL = 'maps.p13-oracle'
 # own container on the stack's ingress network reaching Caddy as a separate peer. The limiter is unchanged.
 PLACEMENT = dict(shards=5, generator_cpus='0.2', generator_memory='128m', generator_pids=64, generator_network='maps-staging_ingress',
                  proxy='proxy', candidate_cpus='1', candidate_memory='768m', candidate_pids=128, exhausted_scratch='16m',
-                 readiness_seconds=30, loaded_seconds=120, warmup_seconds=10, candidate_cpu_shares=2, candidate_blkio_weight=10)
+                 readiness_seconds=30, loaded_seconds=120, warmup_seconds=10, candidate_cpu_shares=2, candidate_blkio_weight=10,
+                 start_lead_seconds=20)
 # D6: every stage starts fresh generator processes, whose first seconds open new TLS connections (run 20261213T065928Z:
 # the first 10 s of every stage was slow, baseline included, with no build running). Each stage therefore runs
 # warmup_seconds longer and starts measuring after that warm-up. Every warm-up request must still be correct; only
 # latency excludes it. The candidate starts after the warm-up and runs at the lowest CPU and disk priority on top of its
 # quotas.
+# D7: the shards together offer exactly the single generator's schedule from one start instant on the VM's clock
+# (start_lead_seconds after the configs are written), so routes stay 200 ms apart. Run 20261213T091106Z showed shards on
+# their own clocks put routes at random phases fixed for a whole stage, which alone moved route p95 by up to 50%.
 SHORT_ROUTE = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
 CENTRE_TILE = (14, 11740, 7600)  # Bengaluru, the staging map's opening view
 
@@ -253,6 +257,108 @@ print('release=' + body['release'])
 '''
 
 
+# Runs on the VM beside every stage (sh, as root): once a second, the host CPU line, memory available and page cache, and
+# every container's CPU use, CFS throttling, major faults and memory from its cgroup. A container's name is printed the first
+# time its id is seen. Diagnostic evidence only (run 20261213T072055Z: route latency rose during and after candidate builds
+# for a cause not visible in the generator or engine logs); it changes no assertion.
+SAMPLER = r"""out=$1
+end=$(( $(date +%s) + $2 ))
+seen=' '
+: > "$out"
+while [ "$(date +%s)" -lt "$end" ]; do
+  {
+    echo "t $(date +%s.%N)"
+    head -1 /proc/stat
+    awk '/^(MemAvailable|Cached):/{printf "%s %s ", $1, $2} END{print ""}' /proc/meminfo | sed 's/^/m /'
+    for d in /sys/fs/cgroup/system.slice/docker-*.scope; do
+      [ -d "$d" ] || continue
+      id=${d##*/docker-}; id=${id%.scope}
+      case "$seen" in *" $id "*) ;; *) seen="$seen$id "; echo "n $id $(docker inspect -f '{{.Name}}' "$id" 2>/dev/null)";; esac
+      echo "c $id $(awk '$1~/^(usage_usec|throttled_usec|nr_throttled)$/{printf "%s=%s ", $1, $2}' "$d/cpu.stat" 2>/dev/null)$(awk '$1~/^(pgmajfault|file)$/{printf "%s=%s ", $1, $2}' "$d/memory.stat" 2>/dev/null)current=$(cat "$d/memory.current" 2>/dev/null)"
+    done
+  } >> "$out" 2>/dev/null
+  sleep 1
+done
+"""
+
+
+def role(name):
+    """A container's role from its name: the compose service, the generator or the candidate."""
+    name = name.lstrip('/')
+    if name.startswith('p13-gen-'):
+        return 'generator'
+    if name.startswith('p13-cand-'):
+        return 'candidate'
+    if name.startswith('maps-staging-'):
+        return name[len('maps-staging-'):].rsplit('-', 1)[0]
+    return 'other'
+
+
+def resources(text, windows=None):
+    """Per-second deltas from SAMPLER output → host and per-role summaries. windows: {label: (start epoch, end epoch)};
+    each window gets its own summary beside the whole stage's ('all'). Never reads addresses: the sampler prints none."""
+    names, samples, current = {}, [], None
+    for line in text.splitlines():
+        kind, _, rest = line.partition(' ')
+        if kind == 't':
+            current = dict(t=float(rest), roles={})
+            samples.append(current)
+        elif current is None:
+            continue
+        elif kind == 'cpu':
+            current['cpu'] = [int(x) for x in rest.split()]
+        elif kind == 'm':
+            parts = rest.split()
+            current['mem'] = {parts[i].rstrip(':'): int(parts[i + 1]) * 1024 for i in range(0, len(parts) - 1, 2)}
+        elif kind == 'n':
+            cid, _, name = rest.partition(' ')
+            names[cid] = role(name)
+        elif kind == 'c':
+            cid, _, fields = rest.partition(' ')
+            values = dict(f.split('=', 1) for f in fields.split() if '=' in f and f.split('=', 1)[1].isdigit())
+            bucket = current['roles'].setdefault(names.get(cid, 'other'), {})
+            for key, value in values.items():
+                bucket[key] = bucket.get(key, 0) + int(value)
+    rows = []
+    for before, after in zip(samples, samples[1:]):
+        if 'cpu' not in before or 'cpu' not in after:
+            continue
+        seconds = after['t'] - before['t']
+        delta = [b - a for a, b in zip(before['cpu'], after['cpu'])]
+        total = sum(delta[:8]) or 1
+        row = dict(t=after['t'], busy_pct=100 * (total - delta[3] - delta[4]) / total, iowait_pct=100 * delta[4] / total,
+                   steal_pct=100 * delta[7] / total, mem_available=after.get('mem', {}).get('MemAvailable'),
+                   cached=after.get('mem', {}).get('Cached'), roles={})
+        for name, now in after['roles'].items():
+            was = before['roles'].get(name)
+            if not was:
+                continue
+            row['roles'][name] = dict(cores=max(0, now.get('usage_usec', 0) - was.get('usage_usec', 0)) / 1e6 / seconds,
+                                      throttled_ms_per_s=max(0, now.get('throttled_usec', 0) - was.get('throttled_usec', 0)) / 1e3 / seconds,
+                                      major_faults=max(0, now.get('pgmajfault', 0) - was.get('pgmajfault', 0)),
+                                      memory=now.get('current'), file=now.get('file'))
+        rows.append(row)
+
+    def summary(selected):
+        if not selected:
+            return None
+        stat = lambda values: dict(mean=round(sum(values) / len(values), 3), max=round(max(values), 3)) if values else None  # noqa: E731
+        out = dict(samples=len(selected), host={k: stat([r[k] for r in selected]) for k in ('busy_pct', 'iowait_pct', 'steal_pct')},
+                   mem_available_min=min((r['mem_available'] for r in selected if r['mem_available'] is not None), default=None),
+                   cached_min=min((r['cached'] for r in selected if r['cached'] is not None), default=None), roles={})
+        for name in sorted({n for r in selected for n in r['roles']}):
+            values = [r['roles'][name] for r in selected if name in r['roles']]
+            out['roles'][name] = dict(cores=stat([v['cores'] for v in values]), throttled_ms_per_s=stat([v['throttled_ms_per_s'] for v in values]),
+                                      major_faults=sum(v['major_faults'] for v in values),
+                                      file_min=min((v['file'] for v in values if v['file'] is not None), default=None),
+                                      file_max=max((v['file'] for v in values if v['file'] is not None), default=None))
+        return out
+    result = dict(all=summary(rows))
+    for label, (start, end) in (windows or {}).items():
+        result[label] = summary([r for r in rows if start < r['t'] <= end])
+    return result
+
+
 def generator_script(run, stage, seconds):
     """The stage's shards run together; each is its own client of Caddy on the ingress network (D3)."""
     names = [f'p13-gen-{run.id.lower()}-{stage}-{k}' for k in range(PLACEMENT['shards'])]
@@ -332,7 +438,7 @@ def candidate_facts(run, stage, exhausted, window, line):
     return out
 
 
-def config(policy, ready, stage, seconds, run_id, ca):
+def config(policy, ready, stage, seconds, run_id, ca, start_at_ms):
     """One shard's share of the frozen workload: the shards together offer the policy's rate from its actors (D3)."""
     cycle = ['route'] + ['map'] * 40
     shards, rate = PLACEMENT['shards'], policy['logical_tile_rps'] + policy['route_rps']
@@ -340,7 +446,7 @@ def config(policy, ready, stage, seconds, run_id, ca):
         raise RuntimeError('workload_not_divisible_into_shards')
     base, index = stage.rsplit('-', 1)
     return dict(origin='https://' + json.loads(STAGING.read_text())['public_hostname'] + '/', connect=dict(address=PLACEMENT['proxy'], ca=ca),
-                stage=base, shard=dict(index=int(index), count=shards), runId=run_id, seconds=seconds, rps=rate // shards, actors=policy['logical_actors'] // shards,
+                stage=base, shard=dict(index=int(index), count=shards, startAtEpochMs=start_at_ms), runId=run_id, seconds=seconds, rps=rate // shards, actors=policy['logical_actors'] // shards,
                 maxInFlight=policy['maximum_in_flight'] // shards, timeoutMs=policy['request_timeout_seconds'] * 1000, maxLagMs=policy['max_dispatch_lag_ms'],
                 cycle=cycle, tiles=ready['tiles'], routePath=ready['route_path'], routeBody=ready['route_body'],
                 expectedRoute=ready['expected_route'], release=ready['route_release'], tileRelease=ready['tile_release'])
@@ -385,7 +491,7 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as folder:
             engine = Path(folder)/'maps-engine-build'
             report['engine_build_sha256'] = build_engine(engine)
-            files = {'node': (NODE, 0o555), 'maps-engine-build': (engine, 0o555), 'policy.json': (FIXTURE/'fixture/policy.json', 0o444),
+            files = {'node': (NODE, 0o555), 'maps-engine-build': (engine, 0o555), 'sampler.sh': (SAMPLER.encode(), 0o555), 'policy.json': (FIXTURE/'fixture/policy.json', 0o444),
                      'runner/mixed-public-load.mjs': (ROOT/'scripts/performance/mixed-public-load.mjs', 0o444),
                      'runner/open-arrival.mjs': (ROOT/'scripts/performance/open-arrival.mjs', 0o444)}
             for path in sorted((FIXTURE/'prepared').rglob('*')):
@@ -410,15 +516,25 @@ def main(argv=None):
 
         def load(name, seconds, candidate=None):
             shards = [f'{name}-{k}' for k in range(PLACEMENT['shards'])]
-            run.upload({f'config-{shard}.json': (json.dumps(config(policy, ready, shard, seconds + PLACEMENT['warmup_seconds'], run_id, ca)).encode(), 0o444) for shard in shards},
+            at = int(run.sh('date +%s%3N', name + '_clock').strip()) + PLACEMENT['start_lead_seconds'] * 1000  # D7: one instant for every shard
+            run.upload({f'config-{shard}.json': (json.dumps(config(policy, ready, shard, seconds + PLACEMENT['warmup_seconds'], run_id, ca, at)).encode(), 0o444) for shard in shards},
                        name + '_config')
             _, gen = generator_script(run, name, seconds + PLACEMENT['warmup_seconds'])
-            if candidate is None:
-                run.sh(gen, name, timeout=seconds + 300)
-            else:  # the candidate starts 5 s into the measured window, after the generators' warm-up
-                _, cand = candidate
-                script = f'set -u\ninstall -d -m 0777 {run.dir}/results\n(\n{gen}) &\ngen=$!\nsleep {PLACEMENT['warmup_seconds'] + 5}\n(\n{cand}) > {run.dir}/results/{name}-candidate.txt 2>&1\nwait $gen\n'
-                run.sh(script, name, timeout=seconds + 900)
+            body = gen if candidate is None else \
+                f"(\n{gen}) &\ngen=$!\nsleep $(awk -v now=$(date +%s%3N) 'BEGIN{{printf \"%.3f\", ({at + (PLACEMENT['warmup_seconds'] + 5) * 1000} - now) / 1000}}')\n(\n{candidate[1]}) > {run.dir}/results/{name}-candidate.txt 2>&1\nwait $gen\n"
+            # the candidate starts 5 s into the measured window, after the generators' warm-up; the sampler runs beside the stage
+            script = (f"set -u\ninstall -d -m 0777 {run.dir}/results\n"
+                      f"sh {run.dir}/sampler.sh {run.dir}/results/{name}-samples.txt {seconds + PLACEMENT['warmup_seconds'] + PLACEMENT['start_lead_seconds'] + 900} &\nsampler=$!\n"
+                      f"(\n{body}) &\nmain=$!\nwait $main\nkill $sampler 2>/dev/null\nwait $sampler 2>/dev/null\ngzip -f {run.dir}/results/{name}-samples.txt\n")
+            run.sh(script, name, timeout=seconds + PLACEMENT['start_lead_seconds'] + (300 if candidate is None else 900))
+            start = at / 1000
+            windows = dict(warmup=(start, start + PLACEMENT['warmup_seconds']), measured=(start + PLACEMENT['warmup_seconds'], math.inf))
+            if candidate is not None:
+                facts = dict(kv.split('=', 1) for kv in run.fetch(f'results/{name}-candidate.txt', name).decode().split() if kv.startswith(('start=', 'end=')))
+                windows.update(candidate=(float(facts['start']), float(facts['end'])), after_candidate=(float(facts['end']), math.inf))
+            samples = run.fetch(f'results/{name}-samples.txt.gz', name)
+            (out/f'{name}-samples.txt.gz').write_bytes(samples)
+            report.setdefault('resources', {})[name] = resources(gzip.decompress(samples).decode(), windows)
             summaries, rows = [], []
             for shard in shards:  # the shard's own output first, so a shard that never started still names why
                 for stream in ('stdout', 'stderr'):

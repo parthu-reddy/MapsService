@@ -105,7 +105,7 @@ class Scripts(unittest.TestCase):
     def test_generator_config_keeps_the_frozen_workload(self):
         ready = dict(tiles=[dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, xyz=[14, i, 0]) for i in range(29)],
                      route_path='/api/v1/release/v1/sets/x/graph/directions', route_body={}, expected_route={}, route_release='r', tile_release=None)
-        cfg = oracle.config(POLICY, ready, 'baseline-0', 1800, 'run', '-----BEGIN CERTIFICATE-----')
+        cfg = oracle.config(POLICY, ready, 'baseline-0', 1800, 'run', '-----BEGIN CERTIFICATE-----', 1765600000000)
         shards = oracle.PLACEMENT['shards']
         self.assertEqual((cfg['rps'] * shards, cfg['actors'] * shards, cfg['timeoutMs'], cfg['maxLagMs']), (205, 25, 2000, 250))
         self.assertLessEqual(cfg['maxInFlight'] * shards, 512)
@@ -113,16 +113,19 @@ class Scripts(unittest.TestCase):
         self.assertEqual(cfg['cycle'], ['route'] + ['map'] * 40)
         self.assertEqual(cfg['rps'] % len(cfg['cycle']), 0)
         self.assertEqual(cfg['connect']['address'], 'proxy')
-        self.assertEqual((cfg['stage'], cfg['shard']), ('baseline', dict(index=0, count=5)))
+        self.assertEqual((cfg['stage'], cfg['shard']), ('baseline', dict(index=0, count=5, startAtEpochMs=1765600000000)))
 
     def test_the_generator_accepts_every_shard_configuration_the_controller_writes(self):
         """The generator validates its own workload; a shard it refuses would fail on the VM before any request."""
         ready = dict(tiles=[dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, xyz=[14, i, 0]) for i in range(29)],
                      route_path='/api/v1/release/v1/sets/x/graph/directions', route_body={}, expected_route={}, route_release='r', tile_release=None)
-        configs = [oracle.config(POLICY, ready, f'{stage}-{k}', 60, 'run', '-----BEGIN CERTIFICATE-----x')
-                   for stage in ('readiness', 'baseline', 'healthy', 'exhausted', 'recovery') for k in range(oracle.PLACEMENT['shards'])]
+        # each stage at the length the controller runs it: the policy's own duration plus the warm-up
+        seconds = dict(readiness=oracle.PLACEMENT['readiness_seconds'], baseline=POLICY['baseline_seconds'], healthy=oracle.PLACEMENT['loaded_seconds'],
+                       exhausted=oracle.PLACEMENT['loaded_seconds'], recovery=POLICY['recovery_seconds'])
+        configs = [oracle.config(POLICY, ready, f'{stage}-{k}', seconds[stage] + oracle.PLACEMENT['warmup_seconds'], 'run', '-----BEGIN CERTIFICATE-----x', 1765600000000)
+                   for stage in seconds for k in range(oracle.PLACEMENT['shards'])]
         script = ("import {mixedLoad} from %s;const configs=JSON.parse(process.argv[1]);let refused=0;"
-                  "for(const c of configs){try{await mixedLoad(c,{durationMs:1,signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}}"
+                  "for(const c of configs){try{await mixedLoad(c,{signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}}"
                   "console.log('refused='+refused);") % json.dumps((ROOT/'scripts/performance/mixed-public-load.mjs').as_uri())
         done = subprocess.run(['node', '--input-type=module', '-e', script, json.dumps(configs)], capture_output=True, text=True, timeout=120)
         self.assertIn('refused=0', done.stdout, done.stdout + done.stderr)
@@ -161,6 +164,49 @@ class Merge(unittest.TestCase):
         self.assertEqual(oracle.merge([self.shard(20)] * 4 + [None], rows[:80])['status'], 'failed')
         self.assertEqual(oracle.merge([self.shard(20)] * 5, rows[:99])['status'], 'failed', 'a lost response row')
 
+
+class Resources(unittest.TestCase):
+    """The sampler's text → per-second host and per-role figures, so a slow stage names the resource that moved."""
+    V, G = 'a' * 64, 'b' * 64
+
+    def text(self):
+        def tick(t, cpu, valhalla_usage, throttled, faults, gen_usage, extra=''):
+            return (f't {t}\ncpu  {cpu}\nm MemAvailable: 1000 Cached: 500 \n' + extra +
+                    f'c {self.V} usage_usec={valhalla_usage} throttled_usec={throttled} nr_throttled=1 pgmajfault={faults} file=4096 current=8192\n'
+                    f'c {self.G} usage_usec={gen_usage} throttled_usec=0 nr_throttled=0 pgmajfault=0 file=0 current=10\n')
+        names = f'n {self.V} /maps-staging-valhalla-1\nn {self.G} /p13-gen-20261213t072055z-healthy-0\n'
+        return (tick('100.0', '100 0 100 700 0 0 0 100 0 0', 1_000_000, 0, 0, 0, names)
+                + tick('101.0', '200 0 200 1300 100 0 0 200 0 0', 2_500_000, 20_000, 3, 200_000)
+                + tick('102.0', '300 0 300 2000 100 0 0 300 0 0', 3_000_000, 20_000, 3, 400_000))
+
+    def test_deltas_name_each_role_and_the_host(self):
+        out = oracle.resources(self.text(), dict(first=(100.0, 101.0)))
+        first = out['first']
+        self.assertEqual(first['samples'], 1)
+        self.assertEqual(first['host']['steal_pct']['mean'], 10.0)
+        self.assertEqual(first['host']['iowait_pct']['mean'], 10.0)
+        self.assertEqual(first['host']['busy_pct']['mean'], 30.0)
+        self.assertEqual(first['roles']['valhalla']['cores']['mean'], 1.5)
+        self.assertEqual(first['roles']['valhalla']['throttled_ms_per_s']['mean'], 20.0)
+        self.assertEqual(first['roles']['valhalla']['major_faults'], 3)
+        self.assertEqual(first['roles']['generator']['cores']['mean'], 0.2)
+        self.assertEqual(first['mem_available_min'], 1000 * 1024)
+        self.assertEqual(out['all']['samples'], 2)
+        self.assertEqual(out['all']['roles']['valhalla']['cores']['max'], 1.5)
+        self.assertEqual(out['all']['roles']['valhalla']['throttled_ms_per_s']['mean'], 10.0)
+
+    def test_roles_and_an_empty_window(self):
+        self.assertEqual([oracle.role(n) for n in ('/maps-staging-valhalla-1', '/maps-staging-public-api-2', '/p13-cand-x-healthy', '/p13-gen-x-b-0', '/x')],
+                         ['valhalla', 'public-api', 'candidate', 'generator', 'other'])
+        self.assertIsNone(oracle.resources(self.text(), dict(none=(500.0, 600.0)))['none'])
+        self.assertIsNone(oracle.resources('')['all'])
+
+    def test_the_sampler_is_valid_sh_and_runs_beside_every_stage(self):
+        done = subprocess.run(['sh', '-n'], input=oracle.SAMPLER, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        source = (ROOT/'scripts/performance/p13_oracle.py').read_text()
+        self.assertIn("'sampler.sh': (SAMPLER.encode(), 0o555)", source)
+        self.assertIn('sampler.sh {run.dir}/results/{name}-samples.txt', source)
 
 if __name__ == '__main__':
     unittest.main()

@@ -25,7 +25,7 @@ class Derivation(unittest.TestCase):
 
     def test_only_the_serving_overrides_differ_from_the_build_recipe(self):
         serving = valhalla_serving.derive(self.native)
-        self.assertEqual(serving['mjolnir']['max_cache_size'], 1 << 29)
+        self.assertEqual(serving['mjolnir']['max_cache_size'], 1 << 28)
         self.assertIs(serving['mjolnir']['global_synchronized_cache'], False, 'a synchronized cache crashed 3.9.3 under concurrency')
         self.assertEqual(self.native['mjolnir']['max_cache_size'], 64 << 20)  # the build recipe keeps its cap
         stripped = copy.deepcopy(serving)

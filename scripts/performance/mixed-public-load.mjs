@@ -38,20 +38,26 @@ function normalized(b){const d=JSON.parse(b);delete d.save_selection;for(const r
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
  const origin=new URL(c.origin),mode=originMode(c),tilePrefix=mode==='staging'?'/public/':'/api/v1/release/v1/sets/';
- // One of c.shard.count equal clients offering the frozen 205/s from 25 actors together (staging only: the gateway budgets
- // each client separately). Each shard offers exactly its share and numbers its actors after the shards before it.
+ // One of c.shard.count clients that together offer exactly the single generator's schedule (staging only: the gateway
+ // budgets each client separately). Shard k sends global offers g = k, k+count, k+2*count, ... at g/205 s from one shared
+ // start instant (startAtEpochMs, the same host clock for every shard); kind, tile and actor follow g as the single
+ // generator's would, so routes stay evenly spaced 200 ms apart across the shards. Independent shard clocks instead put
+ // the shards' routes at random phases fixed for a whole stage (run 20261213T091106Z: colliding routes queued for the
+ // engine slots, moving route p95 between stages by up to 50% with no candidate present).
  const shard=c.shard??{index:0,count:1};
- if(c.shard!==undefined&&(mode!=='staging'||!Number.isInteger(shard.count)||shard.count!==5||!Number.isInteger(shard.index)||shard.index<0||shard.index>=shard.count))throw Error('invalid_shard');
+ if(c.shard!==undefined&&(mode!=='staging'||!Number.isInteger(shard.count)||shard.count!==5||!Number.isInteger(shard.index)||shard.index<0||shard.index>=shard.count||!Number.isSafeInteger(shard.startAtEpochMs)||shard.startAtEpochMs<=0))throw Error('invalid_shard');
  if(!mode||
     !['readiness','baseline','healthy','exhausted','recovery','owned-test'].includes(c.stage)||typeof c.runId!=='string'||!/^[a-zA-Z0-9.-]{1,80}$/.test(c.runId)||
-    c.rps!==205/shard.count||c.actors!==25/shard.count||(!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512)||c.timeoutMs!==2000||c.maxLagMs!==250||!Number.isInteger(durationMs)||durationMs<1||durationMs>1800000||
+    c.rps!==205/shard.count||c.actors!==25/shard.count||(!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512)||c.timeoutMs!==2000||c.maxLagMs!==250||!Number.isInteger(durationMs)||durationMs<1||durationMs>1800000+60000||
     c.cycle.length!==41||c.cycle[0]!=='route'||c.cycle.slice(1).some(x=>x!=='map')||c.tiles.length!==29)throw Error('invalid_mixed_workload');
+ // The cap is the frozen 1800 s baseline plus at most 60 s of the controller's warm-up (P13 D6), which latency excludes.
  for(const t of c.tiles){if(!t.path.startsWith(tilePrefix)||!t.path.endsWith('.mvt')||!/^[a-f0-9]{64}$/.test(t.sha256)||t.path.includes('?'))throw Error('invalid_owned_tile');}
  if(!c.routePath.startsWith('/api/v1/release/v1/sets/')||!c.routePath.endsWith('/directions'))throw Error('invalid_owned_route');
  // Staging tiles come from the public asset service, which carries its own release header (or none): c.tileRelease.
  if(mode==='staging'&&!(c.tileRelease===null||typeof c.tileRelease==='string'))throw Error('invalid_tile_release');
  if(c.stopOnFailure!==undefined&&typeof c.stopOnFailure!=='boolean')throw Error('invalid_failure_stop');
  const request=transport(c,mode);
+ if(c.shard!==undefined){const wait=shard.startAtEpochMs-Date.now();if(wait<0)throw Error('shard_start_missed');await delay(wait,undefined,{signal}).catch(()=>{});while(Date.now()<shard.startAtEpochMs&&!signal?.aborted)await delay(1);}
  const startedAt=new Date().toISOString(),start=performance.now(),cpuStart=process.cpuUsage(),loopStart=performance.eventLoopUtilization(),loopDelay=monitorEventLoopDelay({resolution:10});loopDelay.enable();
  const count=Math.ceil(c.rps*durationMs/1000),pending=new Set(),latency={map:[],route:[]},counts={map:0,route:0},actors=new Set(),writer={rows:0,total_ms:0,max_ms:0,failures:0};let offered=0,completed=0,failed=0,unsent=0,maxPending=0,lastProgress=start,stoppedAfterFailure=false,firstFailure=null;
  // Fixed-size numeric aggregates. ELU measures event-loop activity, not CPU;
@@ -82,12 +88,12 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  }
  for(let id=0;id<count;id++){
   if(signal?.aborted)break;
-  const scheduled=id*1000/c.rps;
+  const offer=shard.index+id*shard.count,scheduled=offer*1000/(c.rps*shard.count);
   while(start+scheduled>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+scheduled-performance.now()),undefined,{signal});}catch{}}
   if(signal?.aborted)break;
-  const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id,kind:c.cycle[id%c.cycle.length],logical_actor:shard.index*c.actors+id%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
+  const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id,kind:c.cycle[offer%c.cycle.length],logical_actor:offer%(c.actors*shard.count),scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
   if(row.dispatch_lag_ms>c.maxLagMs||pending.size>=c.maxInFlight){row.correct=false;row.unsent=true;row.error_kind=row.dispatch_lag_ms>c.maxLagMs?'unsent_generator_late':'unsent_capacity';unsent++;recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}
-  else{const tile=row.kind==='map'?c.tiles[id%c.tiles.length]:null;if(tile)row.tile_xyz=tile.xyz;const task=send(row,tile);pending.add(task);maxPending=Math.max(maxPending,pending.size);task.finally(()=>pending.delete(task));}
+  else{const tile=row.kind==='map'?c.tiles[offer%c.tiles.length]:null;if(tile)row.tile_xyz=tile.xyz;const task=send(row,tile);pending.add(task);maxPending=Math.max(maxPending,pending.size);task.finally(()=>pending.delete(task));}
   if(performance.now()-lastProgress>=30000){await c.progress?.({operation:'build_serving_isolation',stage:c.stage,run_id:c.runId,elapsed_seconds:(performance.now()-start)/1000,offered,completed,pending:pending.size,failed,unsent,error_kind:failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics()});lastProgress=performance.now();}
  }
  await Promise.all(pending);

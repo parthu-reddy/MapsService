@@ -130,14 +130,20 @@ func pinned(inputs map[string]string, base, sha string) bool {
 	return false
 }
 
-// ServingCacheBytes is each Valhalla worker thread's own tile cache. The pinned build
+// ServingCacheBytes is the tile cache of each Valhalla graph reader. The pinned build
 // recipe keeps its 64 MiB build-time cap; on the Oracle VM a 1.7 km route took ~100 ms
 // with that cache and ~23 ms with 1 GiB (routing-speed Phase 1), so serving overrides it.
 // The cache is never synchronized across threads: with global_synchronized_cache on,
 // valhalla_service 3.9.3 aborted with "double free or corruption" 40 times under
-// concurrent routes on Oracle (P13-T011 run 20261213T061511Z). Two threads with their
-// own 512 MiB keep the 1 GiB total inside the engine's 2 GiB limit.
-const ServingCacheBytes = 1 << 29
+// concurrent routes on Oracle (P13-T011 run 20261213T061511Z). Every worker thread holds
+// two readers, one in its loki stage and one in its thor stage (ReadersPerEngineThread),
+// so two threads hold four caches: 4 x 256 MiB = 1 GiB inside the engine's 2 GiB limit.
+// At 512 MiB each, two long national routes took the engine to a 1.91 GiB peak.
+const ServingCacheBytes = 1 << 28
+
+// ReadersPerEngineThread is the graph readers (each with its own cache) one
+// valhalla_service worker thread holds: loki and thor.
+const ReadersPerEngineThread = 2
 
 // DeriveServing is the only accepted serving document: the pinned build recipe with
 // exactly these overrides. scripts/national/valhalla_serving.py derives the same

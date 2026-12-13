@@ -96,3 +96,104 @@ per-slice timing and the release service's `country_directions` durations for th
 - Candidates to test, in order: host memory pressure or page-cache eviction of graph tiles when the candidate image
   starts (measure `free` and the valhalla container's major faults across a window), then CPU steal on the shared VM
   (`/proc/stat` steal before and after).
+
+## D7 — shards share one schedule from one start instant (13 December 2026)
+
+**Observed:** bounded run 20261213T091106Z, with the new per-second resource sampler beside every stage
+(`resources` in report.json, raw `<stage>-samples.txt.gz`):
+- The candidate does not explain the slowdown. Recovery, with no candidate at all, had route p95 208 ms and readiness
+  235 ms, against 138 ms in baseline; exhausted, with its candidate, had 160 ms.
+- No resource moved with latency: zero CFS throttling for every serving container, steal under 1% on average, host
+  about 45% busy on 4 CPUs, no major faults, the release service's 361 MiB access index fully resident with no refaults.
+  Valhalla used 0.33 cores in every stage.
+- The release service's own `country_directions` durations follow the client's numbers within about 5 ms, so the time
+  is spent in the release service and the engine. Each route holds one of 2 engine slots for its readiness check
+  (`/status` and a canary route), then makes 4 attempts (`attempts=4 avoided_edges=21`: 3 retries avoiding denied
+  edges), each a `/route` call and path traces.
+- The cause is the generator's arrival pattern. Since D3, each of the 5 shards ran its own clock, so each shard's one
+  route per second sat at a random phase fixed for the whole stage. Latency follows how closely those phases cluster:
+  in readiness all 5 fell within about 60 ms and every shard's route p50 was 182–200 ms; in healthy the one isolated
+  shard had 86 ms and the 4 clustered shards 116–145 ms; in run 20261213T072055Z recovery, with every gap at least
+  45 ms, all shards had 82–97 ms. Colliding routes queue for the 2 engine slots.
+
+**Decision:** the frozen policy is one generator offering 205/s, which spaces routes evenly 200 ms apart. The shards
+now partition exactly that schedule: shard k sends global offers k, k+5, k+10, … at g/205 s from one start instant
+(`shard.startAtEpochMs`, read from the VM's clock and set 20 s ahead), with kind, tile and actor taken from the global
+offer number. A generator test checks the 5 shards' offers equal the single generator's, routes 200 ms apart, and a
+missed start fails visibly (`shard_start_missed`). The candidate start and the sampler windows are timed from the same
+instant. This restores the frozen workload; it does not ease any budget.
+
+**Production finding (O2, not changed here):** route latency is sensitive to concurrent routes because every request
+spends engine-slot time on a readiness canary and rediscovers the same denied edges over 3 retries. With random
+public arrivals, collisions will happen. Caching the readiness proof briefly (as the graph `stable` check already
+does) and reusing denied edges found for the same request shape would cut engine calls per route; both need their own
+design and tests. The per-request canary is the larger and simpler win.
+
+**Result after D7 (bounded run 20261213T092829Z):** every stage fully correct, zero restarts, every absolute budget and
+both interference bounds pass. Route p95: baseline 108.2, healthy 117.0 (+8%), exhausted 110.4 (+2%), recovery
+107.4 ms. Map p95: 8.0, 8.7 (+9%), 9.3 (+16%), 7.6 ms. Per-shard route medians 81–85 ms in every stage. Only the
+bounded baseline's duration and rate fail, as expected. Candidates as before (healthy built in 12.7 s; exhausted
+refused ENGINE_CHECKPOINT_FAILED, 0 scratch left, exits 1 1, nothing sealed). The full rated run is next (Phase 2).
+
+**Full run 20261213T094311Z (first attempt):** stopped at baseline. The generator refused all 5 baseline shards
+(`workload_or_evidence_unavailable`): its duration cap was exactly 1800 s, and D6 makes the baseline stage 1810 s. The
+cross-language test missed it because it overrode the duration with 1 ms. Fixed: the cap is 1800 s plus at most 60 s of
+warm-up, and the test now gives the generator every stage at the length the controller runs it (planting the old cap
+refuses the 5 baseline shards). Nothing else changed before the rerun.
+
+**Full run 20261213T094627Z (after the cap fix):** 23 of 25 assertions pass, with no errors and cleanup removed:
+- Every stage is fully correct (371 050 baseline offers over 1800.0 s, all 25 actors, rows equal offers in every stage).
+- Every absolute budget passes, the healthy candidate built in 12.4 s, and the exhausted one was refused visibly with
+  nothing sealed.
+- Active data is unchanged, and no serving container restarted.
+- Both interference bounds fail on route p95: healthy 138.0 and exhausted 137.3 ms against 107.9 ms baseline (+28%).
+  Map is within bound (9.1 and 9.3 against 8.1 ms).
+
+The candidate is not the cause:
+- Baseline was flat for all 30 minutes (route p50/p95 per minute 82–84/103–110 ms).
+- From the healthy stage on, routes ran at about 107/133 ms, recovery included (133.3 ms with no candidate).
+- Valhalla's CPU stepped from 0.335 to about 0.41 cores at the start of the healthy stage's load, before its
+  candidate started. Routes sent in that stage's seconds 2–14, before any candidate existed, had p50 118 and p95 157 ms,
+  against 84 and 112 ms in the same seconds of baseline.
+- The state then held through exhausted and recovery.
+- Release, gateway and proxy CPU did not move, and there was no throttling or steal.
+- In the two shorter runs (091106Z, 092829Z) Valhalla stayed at 0.33 cores in every stage.
+
+**Open (O3):** after the 30-minute baseline, Valhalla entered a state costing about 25% more CPU per route, and it
+persisted. Its cause is unknown. Candidates to test: the engine's per-thread tile cache or allocator state after
+sustained load (D5 changed the cache), and the minutes between stages (the controller fetches and compresses about
+371 000 rows on the VM). The interference assertion cannot pass while serving latency shifts without a candidate.
+It is not eased.
+
+## D8 — Valhalla's cache budget counts both readers per thread; freed search memory stays in the process (13 December 2026)
+
+**Observed** (probe `scripts/performance/valhalla_state.py`, evidence under `evidence/P13/P13-T011/valhalla-state/`):
+- The costly state persisted after about 40 minutes idle: 78.6–91.2 ms of Valhalla CPU and 6,367 page faults per short
+  route.
+- `perf` attributed the top 10% of Valhalla's time to the kernel's `ptep_clear_flush`, reached through write faults
+  (`do_wp_page → wp_page_copy`) from `EdgeStatus::GetPtr` and `SetDestination`. Every route was faulting in about
+  25 MiB of fresh zero pages.
+- After a plain restart: 64 ms and about 55–95 faults per route.
+- Valhalla's source (3.5.1 and master): every search allocates its per-tile edge-status arrays fresh and frees them at
+  the end. With `clear_reserved_memory` it also frees and reallocates its label vectors. Whether that memory comes back
+  from the heap or as fresh kernel pages depends on glibc's trim and dynamic mmap thresholds, which follow heap history.
+  That matches a state that switched once and persisted.
+- A long national route (Delhi → Bengaluru, 2.9 s, refused for access after 3 attempts) took Valhalla from 480 MiB to
+  1.68 GiB. A second (Mumbai → Kolkata) peaked it at 1.91 GiB of its 2 GiB limit.
+- valhalla_service gives every worker thread a graph reader in its loki stage and its thor stage, each with its own
+  cache. D5's 2 × 512 MiB was really 4 × 512 MiB = 2 GiB. **D5's memory test was wrong**: it counted one cache per
+  thread.
+
+**Decision:**
+- `ServingCacheBytes` (and the Python deriver) is 256 MiB per reader, with `ReadersPerEngineThread = 2`, so 4 caches
+  take 1 GiB. The deploy test now requires slots × readers × cache + 1 GiB ≤ the engine limit; planting 512 MiB fails it.
+- Valhalla runs with `GLIBC_TUNABLES=glibc.malloc.trim_threshold=134217728:glibc.malloc.mmap_threshold=33554432`.
+  Fixed thresholds stop the dynamic adjustment, keep each search's arrays (all under 32 MiB) on the heap, and keep up
+  to 128 MiB of freed top memory per arena for reuse. A deploy test pins the value; removing it fails.
+- `clear_reserved_memory` stays on: the 100,000-label cap bounds memory, and with the tunables the reallocation reuses
+  heap memory.
+- New serving document sha256 `85171d9e…`, in the testdata and `config/deploy/national-services.json`.
+
+**Verify after the ship:**
+- The probe shows the tunables in the live process, and faults per route stay low after long routes.
+- Then the full rated run.

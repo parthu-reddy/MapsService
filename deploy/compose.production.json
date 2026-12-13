@@ -482,6 +482,9 @@
       },
       "read_only": true,
       "image": "${MAPS_VALHALLA_IMAGE:?pinned Valhalla required}",
+      "environment": {
+        "GLIBC_TUNABLES": "glibc.malloc.trim_threshold=134217728:glibc.malloc.mmap_threshold=33554432"
+      },
       "profiles": [
         "map-data"
       ],
