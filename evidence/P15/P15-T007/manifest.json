@@ -7,29 +7,29 @@
     "python3",
     "execution/maps-priority/staging-nine/harness/boundary.py"
   ],
-  "started_at_utc": "2026-12-13T14:46:55+00:00",
-  "finished_at_utc": "2026-12-13T14:49:45+00:00",
+  "started_at_utc": "2026-12-13T15:55:10+00:00",
+  "finished_at_utc": "2026-12-13T15:57:26.800000+00:00",
   "inputs_sha256": {
     "execution/maps-priority/staging-nine/harness/boundary.py": "0fd81a47a25ce27f5021b8543f9eba4dee338b2d7822f92ac8cf9e7a8e9a1281",
     "execution/maps-priority/staging-nine/harness/test_boundary.py": "373fa171b16106f0a2ab5cd33416144bc4b71b96a6df371b05d59441bbacae75",
     "internal/platform/database/sql/bootstrap.sql": "44ca8baad16641943cdbc3ee067e9817d25f9660c7764fea2d1fe948bddefd2a",
     "deploy/compose.production.json": "33593aabb974af8a53c4ee2ce51a7bb69fe2d762a8ebe322a67eb20f049b450f",
-    "deploy/pins/postgis.env": "1200a1621fbd0fc4d304a657bb531c1597467ea6c6eecce11165f4a1ce15e72e",
+    "deploy/pins/postgis.env": "33798f148329cce84aeac95bdfa54a1b0d5aa6ffd6e3bbc8cb2b4fddcfaf6110",
     "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
-    "deploy/pins/caddy.env": "37af0e64aedc43ecea60c2413cfad065ce561fd8ceeb35490a4f257eafcd4bec",
-    "deploy/pins/gateway.env": "bec6b9b8d315500621bdc430458b753b9a2113f2118a944cac45be16fc52d462",
-    "deploy/pins/app.env": "8c1baabb455f2352e4d0066edb604cd461526ba52e570f2107001a9d04f6f339",
-    "deploy/pins/tools.env": "36e297bc5180d44029c12f6c3649be249405b9bb53cf3923d0b4c1f13db738d2",
-    "evidence/deploy/oracle-staging/stack/20261213T140304Z-deploy.json": "8b9da3fc0ac0559074a2d145fc803f88759a9750b808031255dbe1ecb0b1c235"
+    "deploy/pins/caddy.env": "ad2df6e1d96c52afb48362f8da6f5d34873ccae8ed06093582fc8b00ef9ff26a",
+    "deploy/pins/gateway.env": "d77aba12251ebea80152b080af08d6f2cee341ed4b4975d01b35f72a9d8339c3",
+    "deploy/pins/app.env": "0c5769ee56f20aad21880a127430fa24f5a71bc0e60341f43bb9383a726fc38e",
+    "deploy/pins/tools.env": "fc860ed12a90a2bc7ebc2a51e419ffb831a9809f9ecc192962becbb25be6eb20",
+    "evidence/deploy/oracle-staging/stack/20261213T155225Z-deploy.json": "5ee4f6f6783610fcd7c0a0c3d2d6a5b74d03fb44718e5bd6a06836e00f442659"
   },
   "artifacts": [
     {
       "path": "evidence/P15/P15-T007/network-boundary-report.json",
-      "sha256": "d889f63bbd505b3048655d2ce04fbfb2387c8b14085c9c743eb5c4df9e65f003"
+      "sha256": "47f293ca7c5d2c8c4dfe6068a72f1ca8390657a673d450525e5e38cb632674d5"
     },
     {
-      "path": "execution/maps-priority/staging-nine/runs/P15-T007/20261213T144655Z/report.json",
-      "sha256": "d889f63bbd505b3048655d2ce04fbfb2387c8b14085c9c743eb5c4df9e65f003"
+      "path": "execution/maps-priority/staging-nine/runs/P15-T007/20261213T155510Z/report.json",
+      "sha256": "47f293ca7c5d2c8c4dfe6068a72f1ca8390657a673d450525e5e38cb632674d5"
     }
   ],
   "limitations": [

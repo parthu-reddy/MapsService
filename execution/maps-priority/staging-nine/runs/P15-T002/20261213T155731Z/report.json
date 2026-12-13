@@ -1,0 +1,159 @@
+{
+  "scenario_id": "P15-T002",
+  "operation": "staging_supply_chain_review",
+  "run_id": "20261213T155731Z",
+  "passed": true,
+  "error_kind": null,
+  "checks": {
+    "pre:scan_is_the_pins_running_here": true,
+    "pre:every_running_image_has_an_sbom": true,
+    "pre:data_flow_inventory_exists": true,
+    "step:findings_recorded_per_image": true,
+    "step:no_denied_licence": true,
+    "step:every_image_has_supported_components": true,
+    "step:trust_boundaries_hold": true,
+    "expected:no_mandatory_finding": true,
+    "expected:running_images_are_pinned_digests_on_arm64": true,
+    "expected:no_floating_tag": true,
+    "expected:deployed_stack_verified": true,
+    "expected:architecture_serves_live_capabilities": true
+  },
+  "details": {
+    "scan": {
+      "run": "49129906381",
+      "head_sha": "abc7d2f9ce49ccf06fc24870ff5d52f1896b7359",
+      "event": "workflow_run",
+      "launch_eligible": true,
+      "reasons": [],
+      "report_sha256": "a8e0fd5c6e6a5e36ccf86117612de53b2a275ea2ff22041817bdf3f83866cb58",
+      "not_scanned": [
+        {
+          "id": "upstream:postgis",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/postgis:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:3b08d73e8bca44a35e93182a08d6cc9bf610e1e3bc6c0224d7fe1d95a886c6e0",
+          "reason": "the published pin image:postgis, scanned there"
+        },
+        {
+          "id": "upstream:gateway",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/caddy:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:2336777d7442df2a24d4765aa123027a4c74444c5142f317218c7e38363d437f",
+          "reason": "the published pin image:caddy, scanned there"
+        },
+        {
+          "id": "upstream:cache",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/cache:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:b3fbdf06a936f9631a6d290bf6afcafdc811e2a709baecb6abcf60b4fcc2b114",
+          "reason": "the published pin image:cache, scanned there"
+        },
+        {
+          "id": "upstream:martin",
+          "reference": "ghcr.io/maplibre/martin:2.0.0@sha256:9659eacbf8b5f5c0dcba6f011dd79d05d3e0cb6d32134202f43af5d8cb25b86d",
+          "reason": "mirrored by a deploy/pins image, scanned there"
+        },
+        {
+          "id": "upstream:valhalla",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:ec7e3f106b4af34546997bc2f1b788c6a8b96eaab0131fe0ec71be6bf8a5e37e",
+          "reason": "the published pin image:valhalla, scanned there"
+        },
+        {
+          "id": "upstream:planetiler",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:a8c8ecdb2238fe8180bdd62a6d64da6b7665491eb35d411b75445a91f98d137d",
+          "reason": "the published pin image:planetiler, scanned there"
+        },
+        {
+          "id": "upstream:search",
+          "reference": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:9d0cf7b3fd6110abc10e5d61797378275385ba8da1d92554b37a7baaf5717ee0",
+          "reason": "the published pin image:nominatim, scanned there"
+        }
+      ]
+    },
+    "running": {
+      "assets": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/assets:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:aef580bbfe15fbafe449c469f9823c15a236e90fe958bac00082556597d3255b",
+        "matches": true
+      },
+      "database": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/postgis:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:3b08d73e8bca44a35e93182a08d6cc9bf610e1e3bc6c0224d7fe1d95a886c6e0",
+        "matches": true
+      },
+      "edge": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/app:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:9c54e02ee08f36d282bca1b36db8ee66dc0cce5e941e974571cbcd5e7d776a03",
+        "matches": true
+      },
+      "gateway": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/gateway:9efd9aeedfae2d956332ac9a7809ce8922ba4e8d@sha256:6e7fe44cd05f30914e1c97f021c3d44095bae1a0a1807c671f661916e0433b98",
+        "matches": true
+      },
+      "martin": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/martin:upstream-9659eacbf8b5@sha256:209f3e0e78368a84cd40f0abc8f9f1e802baad29715d059184849628241764d5",
+        "matches": true
+      },
+      "nominatim": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:9d0cf7b3fd6110abc10e5d61797378275385ba8da1d92554b37a7baaf5717ee0",
+        "matches": true
+      },
+      "proxy": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/caddy:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:2336777d7442df2a24d4765aa123027a4c74444c5142f317218c7e38363d437f",
+        "matches": true
+      },
+      "public": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/public:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:fa0a45fb58ed84b16eed0c27ce7994aea842377488519848c6c96023b9fba8ac",
+        "matches": true
+      },
+      "release": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/release:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:53292c0112675a4d0dff9c99f0b5298cc6bc12b396eb1ae14fba337ca7f5afcd",
+        "matches": true
+      },
+      "routing": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/app:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:9c54e02ee08f36d282bca1b36db8ee66dc0cce5e941e974571cbcd5e7d776a03",
+        "matches": true
+      },
+      "secrets-init": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/postgis:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:3b08d73e8bca44a35e93182a08d6cc9bf610e1e3bc6c0224d7fe1d95a886c6e0",
+        "matches": true
+      },
+      "spatial": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/app:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:9c54e02ee08f36d282bca1b36db8ee66dc0cce5e941e974571cbcd5e7d776a03",
+        "matches": true
+      },
+      "valhalla": {
+        "platform": "linux/arm64",
+        "pinned": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:ee5dcd48c0e25c377b20a34cb486305c65db079c@sha256:ec7e3f106b4af34546997bc2f1b788c6a8b96eaab0131fe0ec71be6bf8a5e37e",
+        "matches": true
+      }
+    },
+    "deploy_receipt": "evidence/deploy/oracle-staging/stack/20261213T155225Z-deploy.json",
+    "capabilities": {
+      "editing": false,
+      "map": false,
+      "postal": true,
+      "routing": true,
+      "search": true,
+      "terrain": false
+    },
+    "trust_boundary_checks": {
+      "only_proxy_publishes_ports": true,
+      "app_and_data_networks_internal": true,
+      "database_only_on_data": true,
+      "only_edge_reaches_identity": true,
+      "proxy_reaches_only_the_gateway": true,
+      "data_network_members": true
+    },
+    "go_licences_resolved": 165,
+    "go_licences_unresolved": [
+      "github.com/zeebo/blake3@v0.2.4",
+      "mapsservice.local/maps@v0.0.0-20261213152003-ee5dcd48c0e2"
+    ],
+    "today": "2026-12-13"
+  },
+  "elapsed_seconds": 426.5
+}

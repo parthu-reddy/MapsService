@@ -279,3 +279,19 @@ Tests: `TestCountryReadinessProofIsSharedBriefly`, `TestRepeatedCountryRouteStar
 Not fixed here: the first time any route is asked for, it still pays its retries. The lasting fix is to build the
 original-source access policy into the Valhalla graph, so Valhalla never returns denied ways. That needs a national
 graph rebuild.
+
+**After D10 shipped** (pins `abc7d2f9c`, deploy `20261213T155225Z`, 70/70). The probe (`valhalla_state.py`, 60 routes
+at 5/s, the same probe and settings as after D8) gave:
+
+| | after D8 (settled) | after D10 (settled) |
+|---|---|---|
+| Valhalla CPU per route | 65.0 ms | 17.7 ms (−73%) |
+| Route p50 / p95 | 126.5 / 147.2 ms | 72.5 / 95.5 ms |
+| Page faults per route | 50–73 | 49–50 |
+
+No failures and no restart. The release log over the 180 probe routes:
+- 1 route took 4 attempts (the first ask).
+- 179 took 1 attempt from the remembered state (`avoid_reused=true`), with the same 21 avoided edges.
+- 150 reused a readiness proof; 30 ran a fresh check, about one per second.
+
+Evidence: `evidence/P13/P13-T011/valhalla-state/20261213T1552*.json` and the two settle probes after it.
