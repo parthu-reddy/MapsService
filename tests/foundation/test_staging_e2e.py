@@ -42,7 +42,8 @@ class Runner(unittest.TestCase):
         import tempfile
         for stats, code, want in (({'expected': 2}, 0, 0), ({'expected': 1, 'unexpected': 1}, 1, 2), ({'expected': 2}, 1, 2), ({'skipped': 2}, 0, 2)):
             with tempfile.TemporaryDirectory() as folder, mock.patch.object(staging, 'RUNS', Path(folder)), \
-                    mock.patch.object(staging.subprocess, 'run', side_effect=fake), mock.patch('builtins.print'):
+                    mock.patch.object(staging.subprocess, 'run', side_effect=fake), mock.patch('builtins.print'), \
+                    mock.patch.object(staging, 'browser_package', return_value=('1.64.1', {})):  # CI has no tests/e2e/node_modules
                 self.assertEqual(staging.main(['--origin', 'https://maps.example.in']), want)
                 report = json.loads(next(Path(folder).glob('*/report.json')).read_text())
                 self.assertEqual(report['passed'], want == 0)
