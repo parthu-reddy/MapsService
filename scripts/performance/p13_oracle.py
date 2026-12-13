@@ -53,7 +53,12 @@ LABEL = 'maps.p13-oracle'
 # own container on the stack's ingress network reaching Caddy as a separate peer. The limiter is unchanged.
 PLACEMENT = dict(shards=5, generator_cpus='0.2', generator_memory='128m', generator_pids=64, generator_network='maps-staging_ingress',
                  proxy='proxy', candidate_cpus='1', candidate_memory='768m', candidate_pids=128, exhausted_scratch='16m',
-                 readiness_seconds=30, loaded_seconds=120)
+                 readiness_seconds=30, loaded_seconds=120, warmup_seconds=10, candidate_cpu_shares=2, candidate_blkio_weight=10)
+# D6: every stage starts fresh generator processes, whose first seconds open new TLS connections (run 20261213T065928Z:
+# the first 10 s of every stage was slow, baseline included, with no build running). Each stage therefore runs
+# warmup_seconds longer and starts measuring after that warm-up. Every warm-up request must still be correct; only
+# latency excludes it. The candidate starts after the warm-up and runs at the lowest CPU and disk priority on top of its
+# quotas.
 SHORT_ROUTE = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
 CENTRE_TILE = (14, 11740, 7600)  # Bengaluru, the staging map's opening view
 
@@ -107,6 +112,8 @@ def evaluate(policy, stages, candidate, before, after):
     a['exhausted_within_memory_quota'] = exhausted.get('memory_peak_bytes', math.inf) <= exhausted.get('memory_limit_bytes', 0)
     a['active_release_unchanged'] = bool(before.get('release')) and before.get('release') == after.get('release')
     a['user_tables_unchanged'] = bool(before.get('tables')) and before.get('tables') == after.get('tables')
+    # Serving stayed up: the same containers, none restarted or recreated (restart count and start time unchanged).
+    a['serving_never_restarted'] = bool(before.get('containers')) and before.get('containers') == after.get('containers')
     return all(a.values()), a
 
 
@@ -116,17 +123,19 @@ def rank(values, p):
     return ordered[math.ceil(len(ordered) * p) - 1] if ordered else None
 
 
-def merge(summaries, rows):
-    """One stage from its shards: counts add, percentiles come from every shard's response rows together."""
+def merge(summaries, rows, warmup_ms=0):
+    """One stage from its shards: counts add (warm-up included, so every request must be correct), percentiles come from
+    every shard's rows scheduled after the warm-up (D6)."""
     latency = {'map': [], 'route': []}
     for row in rows:
-        latency[row['kind']].append(row['offered_elapsed_ms'])
+        if row['scheduled_ms'] >= warmup_ms:
+            latency[row['kind']].append(row['offered_elapsed_ms'])
     complete = len(summaries) == PLACEMENT['shards'] and all(summaries)
     total = lambda key: sum((s or {}).get(key) or 0 for s in summaries)  # noqa: E731
     firsts = [s.get('first_failure') for s in summaries if s and s.get('first_failure')]
     return dict(status='passed' if complete and all(s.get('status') == 'passed' for s in summaries) and len(rows) == total('completed') else 'failed',
                 shards=len(summaries), offered=total('offered'), completed=total('completed'), failed=total('failed'), unsent=total('unsent'),
-                rows=len(rows), elapsed_seconds=min(((s or {}).get('elapsed_seconds') or 0) for s in summaries) if summaries else 0,
+                rows=len(rows), elapsed_seconds=(min(((s or {}).get('elapsed_seconds') or 0) for s in summaries) - warmup_ms / 1000) if summaries else 0,
                 p95_ms={k: rank(v, .95) for k, v in latency.items()}, p99_ms={k: rank(v, .99) for k, v in latency.items()},
                 logical_tiles=total('logical_tiles'), native_routes=total('native_routes'), logical_actors=total('logical_actors'),
                 max_in_flight=total('max_in_flight'), error_kind=next((s.get('error_kind') for s in summaries if s and s.get('error_kind') != 'none'), 'none'),
@@ -217,15 +226,18 @@ ACTIVE_DATA = r'''set -eu
 db=$(docker ps -q --filter label=com.docker.compose.project=maps-staging --filter label=com.docker.compose.service=database | head -1)
 user=$(docker exec "$db" printenv POSTGRES_USER)
 tables=$(docker exec "$db" psql -X -At -U "$user" -d maps -c "select format('select %L||''=''||count(*) from %I.%I', schemaname||'.'||relname, schemaname, relname) from pg_stat_user_tables order by 1" | paste -sd ';' -)
+echo "restarts=$(docker ps -q --filter label=com.docker.compose.project=maps-staging | xargs docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}:{{.RestartCount}}:{{.State.StartedAt}}' | sort | paste -sd ',' -)"
 echo "tables=$(docker exec "$db" psql -X -At -U "$user" -d maps -c "$tables" | paste -sd ',' -)"
 '''
 
 
 def active_data(run, stage, host):
-    tables = dict(item.split('=', 1) for item in run.sh(ACTIVE_DATA, stage).split('tables=', 1)[1].strip().split(',') if '=' in item)
+    text = run.sh(ACTIVE_DATA, stage)
+    tables = dict(item.split('=', 1) for item in text.split('tables=', 1)[1].strip().split(',') if '=' in item)
+    restarts = dict(item.split(':', 1) for item in text.split('restarts=', 1)[1].split('\n', 1)[0].strip().split(',') if ':' in item)
     spec = base64.b64encode(json.dumps(dict(host=host)).encode()).decode()
     release = run.sh(f"python3 - '{spec}' <<'PY'\n" + CONTEXT_RELEASE + "\nPY\n", stage + '_release')
-    return dict(tables=tables, release=release.split('release=', 1)[1].strip())
+    return dict(tables=tables, release=release.split('release=', 1)[1].strip(), containers=restarts)
 
 
 CONTEXT_RELEASE = r'''
@@ -287,6 +299,7 @@ cd {run.dir}
 install -d -m 0777 proof jobs-{stage}
 start=$(date +%s.%N)
 docker run --name {name} --label {LABEL}={run.id} --network none --read-only --cpus {PLACEMENT['candidate_cpus']} \\
+  --cpu-shares {PLACEMENT['candidate_cpu_shares']} --blkio-weight {PLACEMENT['candidate_blkio_weight']} \\
   --memory {PLACEMENT['candidate_memory']} --memory-swap {PLACEMENT['candidate_memory']} --pids-limit {PLACEMENT['candidate_pids']} \\
   --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m {jobs} \\
   --mount type=bind,src={run.dir}/maps-engine-build,dst=/maps-engine-build,readonly \\
@@ -397,14 +410,14 @@ def main(argv=None):
 
         def load(name, seconds, candidate=None):
             shards = [f'{name}-{k}' for k in range(PLACEMENT['shards'])]
-            run.upload({f'config-{shard}.json': (json.dumps(config(policy, ready, shard, seconds, run_id, ca)).encode(), 0o444) for shard in shards},
+            run.upload({f'config-{shard}.json': (json.dumps(config(policy, ready, shard, seconds + PLACEMENT['warmup_seconds'], run_id, ca)).encode(), 0o444) for shard in shards},
                        name + '_config')
-            _, gen = generator_script(run, name, seconds)
+            _, gen = generator_script(run, name, seconds + PLACEMENT['warmup_seconds'])
             if candidate is None:
                 run.sh(gen, name, timeout=seconds + 300)
-            else:  # the candidate starts once the generator has been running for 5 s, inside the same loaded window
+            else:  # the candidate starts 5 s into the measured window, after the generators' warm-up
                 _, cand = candidate
-                script = f'set -u\ninstall -d -m 0777 {run.dir}/results\n(\n{gen}) &\ngen=$!\nsleep 5\n(\n{cand}) > {run.dir}/results/{name}-candidate.txt 2>&1\nwait $gen\n'
+                script = f'set -u\ninstall -d -m 0777 {run.dir}/results\n(\n{gen}) &\ngen=$!\nsleep {PLACEMENT['warmup_seconds'] + 5}\n(\n{cand}) > {run.dir}/results/{name}-candidate.txt 2>&1\nwait $gen\n'
                 run.sh(script, name, timeout=seconds + 900)
             summaries, rows = [], []
             for shard in shards:  # the shard's own output first, so a shard that never started still names why
@@ -417,7 +430,7 @@ def main(argv=None):
                 (out/f'{shard}-responses.jsonl.gz').write_bytes(compressed)
                 rows += [json.loads(line) for line in gzip.decompress(compressed).splitlines() if line]
                 (out/f'{shard}-generator-host-config.json').write_bytes(run.fetch(f'results/{shard}-host-config.json', name))
-            report['stages'][name] = summary = merge(summaries, rows)
+            report['stages'][name] = summary = merge(summaries, rows, PLACEMENT['warmup_seconds'] * 1000)
             log(name, run_id, run.started, None if summary.get('status') == 'passed' else 'offered_work_failed', status=summary.get('status'))
             return summary
 

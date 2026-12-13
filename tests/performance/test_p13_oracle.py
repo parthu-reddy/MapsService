@@ -26,7 +26,7 @@ def passing():
     candidate = dict(healthy=dict(exit=0, result_status='built', memory_peak_bytes=400 << 20, memory_limit_bytes=768 << 20, within_loaded_window=True),
                      exhausted=dict(first_status='rejected', first_code='ENGINE_DISK_FULL', retry_status='rejected', exits=[1, 1], sealed=False,
                                     scratch_available_bytes_min=0, memory_peak_bytes=100 << 20, memory_limit_bytes=768 << 20, within_loaded_window=True))
-    data = dict(release='r1', tables={'public.saved_routes': '3'})
+    data = dict(release='r1', tables={'public.saved_routes': '3'}, containers={'valhalla': '0:2026-12-13T06:12:00Z', 'release': '0:2026-12-13T06:12:00Z'})
     return stages, candidate, data, copy.deepcopy(data)
 
 
@@ -54,6 +54,7 @@ class Evaluate(unittest.TestCase):
             'failed_candidate_never_sealed': lambda s, c, b, a: c['exhausted'].update(sealed=True),
             'active_release_unchanged': lambda s, c, b, a: a.update(release='r2'),
             'user_tables_unchanged': lambda s, c, b, a: a['tables'].update({'public.saved_routes': '4'}),
+            'serving_never_restarted': lambda s, c, b, a: a['containers'].update(valhalla='1:2026-12-13T06:15:51Z'),
         }
         for name, change in cases.items():
             run = passing()
@@ -94,6 +95,9 @@ class Scripts(unittest.TestCase):
             for part in ('--network none', '--cpus 1', '--memory 768m', '--memory-swap 768m', '--pids-limit 128', '--read-only'):
                 self.assertIn(part, script)
         self.assertIn('--tmpfs /jobs:rw,size=16m', exhausted)
+        for script in (healthy, exhausted):  # serving always wins the CPU and disk over the candidate
+            self.assertIn('--cpu-shares 2 ', script)
+            self.assertIn('--blkio-weight 10 ', script)
         self.assertNotIn('size=16m', healthy)
         self.assertEqual(exhausted.count('--resume'), 1)
         self.assertNotIn('--resume', healthy)
@@ -130,7 +134,7 @@ class Merge(unittest.TestCase):
                     logical_tiles=offered - offered // 41, native_routes=offered // 41, logical_actors=5, max_in_flight=4, error_kind='none')
 
     def test_percentiles_come_from_all_rows_and_counts_add(self):
-        rows = [dict(kind='map', offered_elapsed_ms=float(v)) for v in range(1, 101)] + [dict(kind='route', offered_elapsed_ms=float(v)) for v in (5, 9)]
+        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=float(v)) for v in range(1, 101)] + [dict(kind='route', scheduled_ms=0.0, offered_elapsed_ms=float(v)) for v in (5, 9)]
         summaries = [self.shard(20)] * 4 + [self.shard(22)]
         merged = oracle.merge(summaries, rows)
         self.assertEqual((merged['offered'], merged['completed'], merged['rows'], merged['logical_actors']), (102, 102, 102, 25))
@@ -139,8 +143,19 @@ class Merge(unittest.TestCase):
         self.assertEqual(merged['elapsed_seconds'], 121.0, 'the shortest shard')
         self.assertEqual(merged['status'], 'passed')
 
+    def test_warm_up_is_left_out_of_latency_but_not_out_of_correctness(self):
+        rows = [dict(kind='map', scheduled_ms=float(i), offered_elapsed_ms=2000.0) for i in range(0, 10000, 100)] + \
+               [dict(kind='map', scheduled_ms=10000.0 + i, offered_elapsed_ms=5.0) for i in range(100)]
+        summaries = [self.shard(40)] * 5
+        merged = oracle.merge(summaries, rows, warmup_ms=10000)
+        self.assertEqual((merged['p95_ms']['map'], merged['p99_ms']['map']), (5.0, 5.0))
+        self.assertEqual(merged['elapsed_seconds'], 120.0 + 40 % 3 - 10)
+        self.assertEqual(oracle.merge(summaries, rows)['p95_ms']['map'], 2000.0)
+        failed = oracle.merge([self.shard(40, failed=1, status='failed')] + [self.shard(40)] * 4, rows, warmup_ms=10000)
+        self.assertEqual((failed['status'], failed['failed']), ('failed', 1), 'a warm-up failure still fails the stage')
+
     def test_a_failed_missing_or_short_shard_fails_the_stage(self):
-        rows = [dict(kind='map', offered_elapsed_ms=1.0)] * 100
+        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=1.0)] * 100
         self.assertEqual(oracle.merge([self.shard(20)] * 4 + [self.shard(20, status='failed')], rows)['status'], 'failed')
         self.assertEqual(oracle.merge([self.shard(25)] * 4, rows)['status'], 'failed')
         self.assertEqual(oracle.merge([self.shard(20)] * 4 + [None], rows[:80])['status'], 'failed')

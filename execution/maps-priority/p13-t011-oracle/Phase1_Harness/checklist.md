@@ -10,5 +10,11 @@
       (peak 349 MiB of 768); exhausted refused ENGINE_CHECKPOINT_FAILED, 0 bytes scratch left, exits 1 1, nothing
       sealed. Load failed for 3 reasons, each fixed: gateway per-client 429 (D3, 5 shards); route set id varied per
       request (D4, `routing.SetID`); active release read the wrong field (`release`).
-- [ ] Bounded run after the D4 ship (0c76889ff), then Phase 2.
+- [x] Run 20261213T061330Z: every shard refused by the generator's own validation → explicit shard field and a
+      cross-language test (71b47632c).
+- [x] Run 20261213T061511Z: Valhalla aborted 40× (double free) under concurrent routes → D5 per-thread cache
+      (71b47632c, shipped as pins 40ad449a5). Restart assertion added.
+- [x] Run 20261213T065928Z: zero restarts, every post-readiness request correct; first-10 s ramp → D6.
+- [x] Run 20261213T072055Z: every stage correct, absolute budgets pass; interference fails (route p95 +52% / +44%),
+      engine-side slowdown of unknown cause outlasting the build. Investigate before Phase 2.
 - [ ] mistakes_and_improvements.md after Phase 2.
