@@ -216,10 +216,31 @@ settled at 50–73 faults and about 65 ms of CPU per short route.
 
 ## D9 — the gateway gets 2 CPUs (13 December 2026)
 
-**Decision:** the gateway's compose `cpus` goes from 1 to 2. It is a limit, not a reservation. With 2 CPUs the JVM
-picks G1 and gets room to compile while serving. `tests/deploy/test_operate.py` GatewayCapacity requires at least 2
+**Decision:** the gateway's compose `cpus` goes from 1 to 2. It is a limit, not a reservation. The second CPU gives the
+JIT compiler and GC threads room to run while requests are served. `tests/deploy/test_operate.py` GatewayCapacity requires at least 2
 (planting 1 fails it). Not chosen:
 - A post-deploy warm-up request burst: real traffic would still meet a cold JVM after any restart.
 - `-XX:TieredStopAtLevel=1`: it lowers steady-state speed.
 
 **Verify:** ship, then start the full run within minutes of the deploy, as this one did. Readiness must pass cold.
+
+**Correction (after the ship, pins cbba0d6b9):** the statement that 2 CPUs would make the JVM pick G1 was wrong. The
+live gateway shows `cpu.max 200000 100000` and still `UseSerialGC = true`, `CICompilerCount = 2`. The JVM's
+server-class rule also needs about 1792 MiB of memory, and the gateway has 896 MiB. The change still removes the
+throttling seen in run 20261213T120407Z, which is what the full run started minutes after this deploy tests.
+
+**Full run 20261213T140345Z — all 25 assertions pass** (pins cbba0d6b9, deploy 20261213T140304Z, started about
+3 minutes after the gateway was recreated):
+- Readiness: 8 200 requests, all correct. During its warm-up the gateway used up to 1.62 cores (mean 1.14,
+  throttled 19 ms/s against 1 361 ms/s at the 1-CPU cap), so D9 is confirmed cold.
+- Baseline: 1800.0 s, 371 050 offers (≥ 369 000), 25 actors, every row correct. Route p95/p99 107.4/119.8 ms, map
+  7.8/11.4 ms.
+- Interference: healthy route 113.1 (+5%) and map 8.7 (+12%); exhausted route 110.4 (+3%) and map 8.2 (+5%). Bound
+  +20%.
+- Recovery: route 105.9 ms, map 7.4 ms.
+- Candidates: healthy built in 12.7 s within quota. Exhausted refused ENGINE_CHECKPOINT_FAILED with 0 scratch left,
+  exits 1 1, the `--resume` retry rejected, and nothing sealed.
+- Active release and every user table unchanged; no serving container restarted; cleanup removed everything.
+
+Scope: Oracle staging at the frozen v8 workload and budgets, with the VM placement (D1) and shards (D3, D7). Not a
+production capacity rating (`capacity_rated` false).
