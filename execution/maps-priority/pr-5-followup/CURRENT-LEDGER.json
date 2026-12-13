@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 483,
-  "new_passed": 144,
-  "remaining": 24,
+  "current_passed": 484,
+  "new_passed": 145,
+  "remaining": 23,
   "production_ready": false,
   "rows": [
     {
@@ -6551,7 +6551,7 @@
       "title": "Build disk memory and worker limits protect serving",
       "owner": "OG07",
       "group": "deployment_workload_recovery",
-      "status": "procedure_unfinished",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T011",
         "phase_id": "P13",
@@ -6610,8 +6610,8 @@
       ],
       "checklist_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/checklist.md",
       "validation_path": "phased-plan/03_DataAndReleaseEngineering/OG07_UpdatesAndCompatibleRollback/validation.md",
-      "decision": "LocalfixtureoriginalhasnoJava/sourceblocker. Currentactualratedloadfailslatency/backpressure/arrivalcriteria;completebaselineandbuild-servinginterference/recoverynotdemonstrated. Exactcauseunresolved; no priorfailureorcomponentpasspromoted. Testwindow/hostavailabilityquestionpending.",
-      "verified_receipt": null,
+      "decision": "Oracle staging run 20261213T140345Z: all 25 assertions pass and re-derive from raw rows. Readiness 8200 and baseline 371050 offers (1800 s) all correct; route/map p95 baseline 107.4/7.8 ms, healthy +5%/+12%, exhausted +3%/+5% (bound +20%). Healthy candidate built within quota; exhausted refused ENGINE_CHECKPOINT_FAILED with 0 scratch, exits 1 1, retry rejected, nothing sealed; active release and user tables unchanged; no serving restart. Fixed on the way: Valhalla crash, cache budget and memory churn, gateway cold start (D5, D8, D9).",
+      "verified_receipt": "evidence/P13/P13-T011/manifest.json",
       "supporting_build_isolation_review": "evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json",
       "production_workload_policy": "config/operator/production-workload.v1.json",
       "remaining_original_assertions": [
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-13T14:55:50.213035+00:00",
+  "updated_at_utc": "2026-12-13T15:00:36.311916+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

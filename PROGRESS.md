@@ -1,3 +1,33 @@
+## P13-T011 passes on Oracle staging; routing engine and gateway fixed — 13 December 2026
+
+Ledger **484/507 passed, 23 remaining** (+1): **P13-T011** (build limits protect serving), closed by the original
+procedure on Oracle staging in run `20261213T140345Z`, started 3 minutes after a fresh deploy. All 25 assertions pass
+and re-derive from the raw response rows
+([receipt](evidence/P13/P13-T011/manifest.json), [decisions](execution/maps-priority/p13-t011-oracle/DECISIONS.md)).
+
+- **Load:**
+  - 1800 s baseline of 371 050 requests, all correct.
+  - Route/map p95 107.4/7.8 ms.
+  - With a candidate build: +5%/+12% healthy and +3%/+5% exhausted, against a +20% bound.
+  - Recovery 105.9/7.4 ms.
+- **Candidates:**
+  - The healthy build finished within quota.
+  - The exhausted build was refused visibly, its retry was refused, and nothing was sealed.
+  - Active data unchanged; no serving restart.
+- **Production fixes found by the run, all deployed (pins `cbba0d6b9`):**
+  - **Valhalla crash** under concurrent routes (D5).
+  - **Valhalla memory:** caches counted per reader (4 x 256 MiB), and fixed glibc thresholds stop the per-route
+    page faulting that made routes 25% costlier after sustained load (D8).
+  - **Gateway CPU:** 2 CPUs, so the first load after a deploy no longer fails while the JVM warms up (D9; the likely
+    cause of the post-deploy 504, O1).
+  - **Route set ids** are content-based (D4).
+- **Harness:** a resource sampler runs beside every stage; the load shards partition one schedule (D7);
+  `scripts/performance/valhalla_state.py` probes the engine's cost per route.
+- **Still open:** O2 (per-route readiness canary and repeated denied-edge retries cost engine time under bursts).
+- **P15:** P15-T007 and P15-T002 refreshed for deploy `20261213T140304Z`.
+
+`production_ready=false`.
+
 ## Oracle Phase 10: staging signs in through labouffe (deployed) — 7 December 2026
 
 The Maps server now signs in through labouffe's `identity-maps` listener (`https://140.245.234.137:8446`, mTLS) instead

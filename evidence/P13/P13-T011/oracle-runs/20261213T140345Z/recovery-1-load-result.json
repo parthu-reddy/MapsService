@@ -1,0 +1,86 @@
+{
+  "stage": "recovery",
+  "started_at_utc": "2026-12-13T14:44:45.353Z",
+  "stopped_after_observed_failure": false,
+  "elapsed_seconds": 70.001233606,
+  "offered": 2870,
+  "completed": 2870,
+  "failed": 0,
+  "unsent": 0,
+  "unoffered_after_cancellation": 0,
+  "max_in_flight": 6,
+  "p95_ms": {
+    "map": 6.985459731709852,
+    "route": 106.40615499999694
+  },
+  "p99_ms": {
+    "map": 10.181260365850903,
+    "route": 168.63057599999956
+  },
+  "logical_tiles": 2800,
+  "native_routes": 70,
+  "logical_actors": 5,
+  "status": "passed",
+  "error_kind": "none",
+  "diagnostics": {
+    "elapsed_ms": 70022.040783,
+    "event_loop": {
+      "samples": 6890,
+      "p95_ms": 10.788863,
+      "p99_ms": 11.116543,
+      "max_ms": 76.152831,
+      "active_ms": 3447.4280749857026,
+      "idle_ms": 66574.449267,
+      "utilization": 0.04923358535716659
+    },
+    "cpu_user_us": 3003224,
+    "cpu_system_us": 652203,
+    "writer": {
+      "rows": 2870,
+      "total_ms": 284.34220800016556,
+      "max_ms": 67.10614099999657,
+      "failures": 0
+    }
+  },
+  "first_failure": null,
+  "capacity_rated": false,
+  "production_ready": false,
+  "generator_resources": {
+    "cpu": {
+      "user": 3067746,
+      "system": 678679
+    },
+    "process": {
+      "userCPUTime": 3067785,
+      "systemCPUTime": 678679,
+      "maxRSS": 72072,
+      "sharedMemorySize": 0,
+      "unsharedDataSize": 0,
+      "unsharedStackSize": 0,
+      "minorPageFault": 10515,
+      "majorPageFault": 0,
+      "swappedOut": 0,
+      "fsRead": 0,
+      "fsWrite": 3272,
+      "ipcSent": 0,
+      "ipcReceived": 0,
+      "signalsCount": 0,
+      "voluntaryContextSwitches": 19807,
+      "involuntaryContextSwitches": 1307
+    },
+    "memory": {
+      "rss": 73801728,
+      "heapTotal": 16658432,
+      "heapUsed": 14574000,
+      "external": 2608424,
+      "arrayBuffers": 61609
+    },
+    "cgroup": {
+      "cpu.stat": "usage_usec 3748618\nuser_usec 3068758\nsystem_usec 679860\ncore_sched.force_idle_usec 0\nnr_periods 707\nnr_throttled 7\nthrottled_usec 517770\nnr_bursts 0\nburst_usec 0\n",
+      "cpu.pressure": "some avg10=0.00 avg60=0.11 avg300=0.06 total=389943\nfull avg10=0.00 avg60=0.09 avg300=0.04 total=363732\n",
+      "memory.peak": "30633984\n",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
+    }
+  }
+}

@@ -430,7 +430,7 @@ browser/product/source and all original procedures below remain open.
 <a id="p13-t011"></a>
 ### P13-T011 — Build disk memory and worker limits protect serving
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R22, R23, R24, R32, U44, U46, U48.
+**Status:** passed on staging, run 20261213T140345Z ([receipt](../../../evidence/P13/P13-T011/manifest.json)). **Category:** performance. **Stable milestone:** P13. **Work:** P13-W02. **Coverage:** R22, R23, R24, R32, U44, U46, U48.
 
 **Local engineering continuation, 1 November 2026:** actual candidate scratch exhaustion and400native-host map/route reads pass, with all55user tables and active release unchanged. [Diagnostic criteria review](../../../evidence/acceptance/build-isolation/20261101T110324.734768Z/review-current/report.json) explicitly leaves original rated-traffic/adopted-interference assertions unfinished. Full original status above is unchanged; no local diagnostic is promoted to acceptance.
 

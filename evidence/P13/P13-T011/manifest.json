@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "id": "P13-T011",
+  "status": "passed",
+  "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): heavy candidate builds with explicit CPU, memory, process and scratch quotas, healthy and exhausted, during concurrent rated public browsing and routing at the frozen v8 workload, with an 1800 s baseline and recovery. Not production acceptance.",
+  "command": [
+    "python3",
+    "scripts/performance/p13_oracle.py"
+  ],
+  "started_at_utc": "2026-12-13T14:03:45+00:00",
+  "finished_at_utc": "2026-12-13T14:46:32.200000+00:00",
+  "inputs_sha256": {
+    "scripts/performance/p13_oracle.py": "283b2991cdd7248cfe711dabbd7f3ab71312e273d6a8907e435f5a84e6e2635f",
+    "tests/performance/test_p13_oracle.py": "c3e504bb069a80a49187a9c0e355f34dece0ff3a4ce8ecbaa1af9350a6b8c35e",
+    "scripts/performance/mixed-public-load.mjs": "2ff337e9ed1e753910c8e62259ac99ea05ee7834e044b970901d17f5976b32d3",
+    "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "tests/performance/mixed-public-load.test.mjs": "4b284312001478790a9a144fab9b3e1f8fc1addf5027890b27a110fddca27045",
+    "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json": "c8cd0e49dc84ac9619fe6f0503fff7b619a706ee55d1e469b1c9f71193113827",
+    "execution/maps-priority/p13-t011-oracle/DECISIONS.md": "3e35b83c596d2d9201c1898fa6b562e8c1dee212ca987a9a6f21317a0004fd8f",
+    "execution/maps-priority/p13-t011-oracle/record.py": "b1277e8fa0ac765e085d0057fc85a33f5b14395533491a6c038c26870ae2bbdf",
+    "deploy/compose.production.json": "33593aabb974af8a53c4ee2ce51a7bb69fe2d762a8ebe322a67eb20f049b450f",
+    "config/deploy/national-services.json": "479279f424e606b0ac82b8e6d5d90b51361db6aa119fd85844bb4ab900db8441",
+    "internal/countryrouting/country.go": "d893dc2af6099bec02fb7d0986b86994a3fe2a3183cf0d308fb926bcdfc6b981",
+    "deploy/pins/app.env": "8c1baabb455f2352e4d0066edb604cd461526ba52e570f2107001a9d04f6f339",
+    "deploy/pins/gateway.env": "bec6b9b8d315500621bdc430458b753b9a2113f2118a944cac45be16fc52d462",
+    "deploy/pins/release.env": "7a97d7b1fde00134cac0b1e84c4dec257284fb306e66edc56a47540cef5e7542",
+    "deploy/pins/valhalla.env": "9f46dd348f5dc229610a0062eda49844503c42f1391afc96160c05a9d463d95f",
+    "deploy/pins/caddy.env": "37af0e64aedc43ecea60c2413cfad065ce561fd8ceeb35490a4f257eafcd4bec",
+    "deploy/pins/postgis.env": "1200a1621fbd0fc4d304a657bb531c1597467ea6c6eecce11165f4a1ce15e72e",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/public.env": "cdb07dc6ac6b5a7702966e0c95c19ac6be8a5748f5fc2b8473adc244213c7e9d"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P13/P13-T011/build-isolation-metrics.json",
+      "sha256": "c1b939ce4b85cf332cc7cbcd9a913d32319a6f0b15dce9a4a0ae9ac6c3aa1d48"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-0-generator-host-config.json",
+      "sha256": "82e3b9b92c8a55033a7497ed0b4eb4cc4358482e6d09a83b06f48c0d79c2f9c3"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-0-load-result.json",
+      "sha256": "ff09152d5bc6b6e7b88e18f6c7f49eead9a6e4c5121602e28461a6bb9cf3527d"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-0-stdout.txt",
+      "sha256": "b05e6d1dabc9d79e8adef7ea61565cc8f82accedc24d29ab0ade5ef760a4ee50"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-1-generator-host-config.json",
+      "sha256": "39394bb6601def76d63fcfd3a7bc93f51a27f625ba9da792629b1ff1c570c4c5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-1-load-result.json",
+      "sha256": "db9d605bb5fe7ee8dbdfd58f1181743fb1f9ba1c5dd6237f21e4607ad6ae2b3c"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-1-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-1-stdout.txt",
+      "sha256": "751ba83638feb7350e2d8d0f0ff6c4cd201b1b2b6d8e491c212130fe586db832"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-2-generator-host-config.json",
+      "sha256": "a5e80926781ebdde1dbee379f80e1ddad4d6c93ef4ac26908b66e21e758d43ae"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-2-load-result.json",
+      "sha256": "69e869394d5dd9cf5bad726cc62f65112be708238ad70f654fb0f028f17b1b68"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-2-stdout.txt",
+      "sha256": "dbb372bbe70a6d79eb6c1dfb5a5c29dfe666708fe666f7b93550bd1f848b3727"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-3-generator-host-config.json",
+      "sha256": "c40199a9dc91d645df81e1d18735aa69e77ac827fb7bf883474b1942ab7410f0"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-3-load-result.json",
+      "sha256": "af7b23404aace2de569d5f34986f684c4376bc982ee88fb01018401ceb395ebb"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-3-stdout.txt",
+      "sha256": "0b7e2c933edfff76f96a86b31fcd2e5f6ae33692c947a029102f5da7e87e1b09"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-4-generator-host-config.json",
+      "sha256": "dfbd9b5c370fba6bfc342f557e0f0cfd837140cc5f6dcd07a9453c17226b3587"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-4-load-result.json",
+      "sha256": "63e58e18afbd58654990ccf25e05e39f411a512bbfe5ef9e7dcd9addc680bc4b"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-4-stdout.txt",
+      "sha256": "e5a4dc24e02b43eea5ed20ee8e74de4e345048998684f21e6f57f9afd8d31927"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/baseline-samples.txt.gz",
+      "sha256": "099e7748e455dd9526a82d4abaab652d1535f4d65296111e47fe1515c750013a"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-disk.txt",
+      "sha256": "84532e1fe7eecaad67869667581744d8332c123fa7ed5bdb39b9e7043ed2f6d0"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-exits.txt",
+      "sha256": "3f11ad6bbc7ecca0b2416b713dee77f1a635c00aaeaa946e14cde1c2bfae56d5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-first.json",
+      "sha256": "08434544065073d9dcf055fc8f00a649c9b19daa67b838d92498ca0639e1b0bf"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-first.log",
+      "sha256": "0fde9c32f325ae97f9eb33812f7048151d50daa517a2b82ddada4987f346a275"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-host-config.json",
+      "sha256": "54c60b91baf6c6cfe524ed4c08b67ff9a15d26c60229b8b1b3a6df18910c1a50"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-retry.json",
+      "sha256": "94e6267e3e8b25a45945261a91505acc9a8cd81e718a052d0f4fc16e01985b67"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-exhausted-retry.log",
+      "sha256": "3e6ba56c90317c874109d196dbbb28106e72e79c9abd0e0aa54f936f90399a0e"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-healthy-disk.txt",
+      "sha256": "24c2d116544f2a2008fd03fb0bd91be96c20ecdadb1dd34f7dc53a1dd9b67fa9"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-healthy-first.json",
+      "sha256": "6b37cadfe6d4c94af60139016ecac2ac96908b1f5d7446516176b649d3ca73ab"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-healthy-first.log",
+      "sha256": "94f8090a7f5ffaebc592ab20d8607a2541d6c43064fb3df42d0ec569c826dc9a"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/candidate-healthy-host-config.json",
+      "sha256": "db3dcc1f4ccfc62e9d8bc636e549ecfd1ce9918042170312303c7c4b301a9996"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-0-generator-host-config.json",
+      "sha256": "5cdd12caf3450fa3600dcacc21b3f6a41af4768160bbf5207fae42b2a748175b"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-0-load-result.json",
+      "sha256": "d58de98863a89bf72d67c159f15e4f71dc3f44dfae6598eee32ba43477c13281"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-0-stdout.txt",
+      "sha256": "dc2b9172c3cadecdddb1d914a8b16616aacd3c53017994a075ca56da35a22803"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-1-generator-host-config.json",
+      "sha256": "13a15823989f507627e6e4554b282adb33c1bb437066637ff766c37003e47b81"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-1-load-result.json",
+      "sha256": "9c6af166f547a79201ee91caf1e837cc282f533c11e24f99eb9d59758bc8c058"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-1-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-1-stdout.txt",
+      "sha256": "0a8da90a6dfc95fcdb851aa1fb8d7180c4f039ed13439d925648d719fde12653"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-2-generator-host-config.json",
+      "sha256": "230f4454e2a496e452e86110d1482db5c651cd192ae35c8e2e724c98786091d1"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-2-load-result.json",
+      "sha256": "31b71a13d4b35953979eb6d46a2fc5aad9bd3943e747f302a4bd174464104139"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-2-stdout.txt",
+      "sha256": "6834c81749f7c5b5587223df9584befb3ea960e1aea78a27856a9af01b6bb0e5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-3-generator-host-config.json",
+      "sha256": "b613a66c18f15a0fdc392bc0ad480fb1dae9dfa54e1f53439406ba73ecac10de"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-3-load-result.json",
+      "sha256": "be7ebc58db07917f46e8a8054d220cb418228f1bf955918fa19439cc4b9c79db"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-3-stdout.txt",
+      "sha256": "b6068d1e0d7d7ca1cfd319e6543f2ea4e141f72b3d6c78839077041756085a70"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-4-generator-host-config.json",
+      "sha256": "bf789e192a39dce7b9625b21f7b29a0b8682aec39f56ced2f9c2e5501556c64c"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-4-load-result.json",
+      "sha256": "a36c83cd27afb61e7a8f48a0e83114217c6f66c9a3a3078c4d3e1eddc653e466"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-4-stdout.txt",
+      "sha256": "23fee207de2a089c3711d8cdcf2d317cbb1334593641452f02a73888cb32037f"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/exhausted-samples.txt.gz",
+      "sha256": "63a3915a40ccb07702024faf83ebb9f7928cb28e3db81ee1a7cd95924855a1f9"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-0-generator-host-config.json",
+      "sha256": "5bb9d6515879ac29445f58b11f1033c8ff8d884c84aa53b55b1bc034b567a52e"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-0-load-result.json",
+      "sha256": "0f28e02d762385a12c2ee87978a4b38b51e9de667e7b1b3b8407b1a3a2acc907"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-0-stdout.txt",
+      "sha256": "54a97fb1dbe6b9d4452b8ca3d777ded7a2f74cf4e63c00589545816a5430b69d"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-1-generator-host-config.json",
+      "sha256": "cabe0883edd72dcb6b8d220b10ceef963e9eeb84ffefd28d3e0402a0182bd406"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-1-load-result.json",
+      "sha256": "cdcd067535ee863195906b5d21fff5fffb7e0a4812676a3b662c91ee82b98380"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-1-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-1-stdout.txt",
+      "sha256": "a76663a65b604b137f0c730801f35ad03a613034a431f2d47b0dd1f5de20d6ce"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-2-generator-host-config.json",
+      "sha256": "9a843200cc449d92276c94191b6442cc2bcf562dd732ce20b7769271ef73898a"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-2-load-result.json",
+      "sha256": "26496b8b1e89cf564615c9e2a5a71ebcba7ccf298cad5a0bc225d59cfa3fc143"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-2-stdout.txt",
+      "sha256": "62be9799747afa9040fb274cd4ebac3ee11a207563cad18e98fa800ab9c46c94"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-3-generator-host-config.json",
+      "sha256": "8cbddfa23ef4954457212df21ff0ceb2a9c6a9cb2a256a8ecec0e9355c2b2f88"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-3-load-result.json",
+      "sha256": "898b91daa622aa3432cc2fbb5ea47b6ef5aebacb75ead0fdbe18961c5f0aae26"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-3-stdout.txt",
+      "sha256": "dba463bb56d64799e46b77b538cfbe16bc10df105c6fc0ca111b433b0ef6ed37"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-4-generator-host-config.json",
+      "sha256": "ec25232d3fc8c73cc247a019b74219279adfc4238e028bd4ea42b1920417cca9"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-4-load-result.json",
+      "sha256": "e806468f87255242b26263e7dfe92f5686e7a4d2768fadb55e169eab56ecc604"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-4-stdout.txt",
+      "sha256": "d68a11b1b0ea82b81646a79b2e4c032ed17c0395d405ac2fed364e54630f0a41"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/healthy-samples.txt.gz",
+      "sha256": "1d2156bb4082dd1b9b4b102476ac50a406421d4366a6452b373621cac0c7c0c7"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-0-generator-host-config.json",
+      "sha256": "e2ffb4d7434341f0989704095b97be4b785b90ef3fab044522a09c18a9cffe8c"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-0-load-result.json",
+      "sha256": "0dee60dd1b681578021c2fedad357a6cf4cec8e0dbbd07bc2f0d898dfa52153e"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-0-stdout.txt",
+      "sha256": "c0bb2772bac397ce023e794797a677529f416e075d9f9ca73c165582cf61ae54"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-1-generator-host-config.json",
+      "sha256": "e5c4bf207dd5c2ca5ccc67955108849607c311d0645493f5ab9825d175af875a"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-1-load-result.json",
+      "sha256": "de4383c9f8cc12be83d1f9befe0b227cbe73a25cb03c3f640a92a67df0a33653"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-1-stderr.txt",
+      "sha256": "60423931856d5699292860738fc8a355021d336441d20ae070b26c1b0ccc3f52"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-1-stdout.txt",
+      "sha256": "1c6053bc5fda397d0278fc0a5bba3055aa1724d35ceab78b30e4c1620a840b65"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-2-generator-host-config.json",
+      "sha256": "c379a148c6f544d74840d6f80cbfa6bdcce9dbb09ea590bb136182e57437720f"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-2-load-result.json",
+      "sha256": "f0540c617e738ff0f19c28fc560cb64da6a9edf13b37f25efd9ee403c9e058e5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-2-stdout.txt",
+      "sha256": "f6a3bcc69232009d118492a6b433d9b00553cd9735c57f735880aca7c739f924"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-3-generator-host-config.json",
+      "sha256": "f3fa038fb0cd01a2fa91309805785188717007c9d00f5cbcfff9af519b7648b9"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-3-load-result.json",
+      "sha256": "123f1011f928b25ad7aaf4e4124ddfd0850e78df0eb07476124539bc54098039"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-3-stdout.txt",
+      "sha256": "f724ef6d68f1d42d99d66a2aa4e58f8eed3e311b6d7445c7b4c94b661e638e3f"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-4-generator-host-config.json",
+      "sha256": "9691adc25b137984104bf3b9399f4a048db8b8c6e2ea45e8a1e28ccf8ff76cee"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-4-load-result.json",
+      "sha256": "90607b48b9fddc519e06b0de20a7d4cdb963253ae7e5c4587b43aa941fe9a87f"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-4-stdout.txt",
+      "sha256": "0c48c9adb58b9cdb28b768d0128231127294bed57df43ca503ad17e4c7530a43"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/readiness-samples.txt.gz",
+      "sha256": "3a07c05c70cb8f5568ce66169bb0eaf55d7ae9634aca7dac67e2fa9477b84cf5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-0-generator-host-config.json",
+      "sha256": "e7bdc60df879a723c5519f93415b86e4ad57e71079f8dc228f0fec88f9e01374"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-0-load-result.json",
+      "sha256": "e55844f88eb0df47f7a8eafcac4a2d1ddfc2056ca50c0e8c19229ecf3d34e989"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-0-stdout.txt",
+      "sha256": "783c34e96e1580cead5d5101e5f7e369d656152751c46a69792994a8d9601f0c"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-1-generator-host-config.json",
+      "sha256": "efed46a210543bfdca1daadc372e6084b6294c8774ee04b7275c503e4a8f636a"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-1-load-result.json",
+      "sha256": "33e398e269bb000ff85f8d11d43610efd1771fd004c66c5ff6d767c109a24fea"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-1-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-1-stdout.txt",
+      "sha256": "f26ef13690afdc6e93ffc55fc0c59df9f0d3282a7c77cda9bd9ba24eefb4d148"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-2-generator-host-config.json",
+      "sha256": "6e31c911a8b6ad910f79e97f42d59ef435d252702a4800a3958f46428dc46887"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-2-load-result.json",
+      "sha256": "5ce473299d4b92fd60babf93b57cdc8d62ce7d33d31d50b500c25d06147e6bf4"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-2-stdout.txt",
+      "sha256": "94ce501eb38b49587fdfa7474c93aa7b63a4b028c4f595d4f56e528d050e70c5"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-3-generator-host-config.json",
+      "sha256": "685c502d38e24fb20dbee564f93b4fb3042a52cfed236709566226ca8b61b0bb"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-3-load-result.json",
+      "sha256": "6ad6a5e3b8f8924dc659505e839a9c3729de4d15fdcd23be0ac46dc3ef6bb9a8"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-3-stdout.txt",
+      "sha256": "f185297ad46af01495bd44ddf6ef46dd21aead7e34f3ff49bd483a2075760dda"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-4-generator-host-config.json",
+      "sha256": "c154e442af434e3f83f7726abf8bcb154711ec5020151fe567a50a176c70a0a9"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-4-load-result.json",
+      "sha256": "2ee634db61048b7a3650e3bf21f5d7d9fd9fc4e7b0d3314ed932d4d774e3a79d"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-4-stdout.txt",
+      "sha256": "3fd8a0c03cd91b8564411d8fbada05fe230774cf0d0748a7c62368dd32ec5be0"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/recovery-samples.txt.gz",
+      "sha256": "793cc3edca898412321608256924e583f19d0d63f75935451ab5910c3354233c"
+    },
+    {
+      "path": "evidence/P13/P13-T011/oracle-runs/20261213T140345Z/report.json",
+      "sha256": "e86afce5167d5015cdfeef4c311a905f39e8db18ea3861685f23a91ec9822dbc"
+    }
+  ],
+  "limitations": [
+    "Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM: the frozen v8 workload and budgets with the VM placement (D1) and 5 load clients partitioning the single 205/s schedule from one start instant (D3, D7). Not a production capacity rating; capacity_rated and production_ready stay false.",
+    "The candidate is the P04 engine fixture with its pinned Valhalla image, not a national build.",
+    "Each stage measures latency after a 10 s warm-up (D6); every warm-up request still had to be correct.",
+    "Response rows (33 MB) are retained locally and bound by SHA-256 in build-isolation-metrics.json; the committed run files are the controller report, per-shard summaries, candidate proof and resource samples."
+  ]
+}

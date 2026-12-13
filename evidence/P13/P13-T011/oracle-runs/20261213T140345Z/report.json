@@ -1,0 +1,4418 @@
+{
+  "after": {
+    "containers": {
+      "assets": "0:2026-12-13T14:00:49.154271771Z",
+      "database": "0:2026-12-13T14:00:20.732161892Z",
+      "edge": "0:2026-12-13T14:00:52.152597544Z",
+      "gateway": "0:2026-12-13T14:00:52.330995283Z",
+      "martin": "0:2026-12-13T14:00:27.496871373Z",
+      "nominatim": "0:2026-12-13T14:00:48.813126615Z",
+      "proxy": "0:2026-12-13T14:01:03.090446311Z",
+      "public": "0:2026-12-13T14:00:48.675202177Z",
+      "release": "0:2026-12-13T14:00:54.475004351Z",
+      "routing": "0:2026-12-13T14:00:48.968902478Z",
+      "spatial": "0:2026-12-13T14:00:48.394509571Z",
+      "valhalla": "0:2026-12-13T14:00:48.552385857Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "1",
+      "platform.browser_identity_relays": "1",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "0",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "0",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "0",
+      "spatial.postal_sources": "0",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "assertions": {
+    "active_release_unchanged": true,
+    "baseline_absolute_latency": true,
+    "baseline_all_offered_work_correct": true,
+    "baseline_duration": true,
+    "baseline_rate": true,
+    "exhausted_absolute_latency": true,
+    "exhausted_all_offered_work_correct": true,
+    "exhausted_candidate_refused_visibly": true,
+    "exhausted_interference_within_bound": true,
+    "exhausted_window_at_least_minimum": true,
+    "exhausted_within_memory_quota": true,
+    "exhaustion_actually_reached": true,
+    "failed_candidate_never_sealed": true,
+    "healthy_absolute_latency": true,
+    "healthy_all_offered_work_correct": true,
+    "healthy_candidate_built_within_quota": true,
+    "healthy_interference_within_bound": true,
+    "healthy_window_at_least_minimum": true,
+    "no_unbounded_retry": true,
+    "readiness_all_offered_work_correct": true,
+    "recovery_absolute_latency": true,
+    "recovery_all_offered_work_correct": true,
+    "recovery_duration": true,
+    "serving_never_restarted": true,
+    "user_tables_unchanged": true
+  },
+  "asset_release": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42",
+  "baseline_seconds": 1800,
+  "before": {
+    "containers": {
+      "assets": "0:2026-12-13T14:00:49.154271771Z",
+      "database": "0:2026-12-13T14:00:20.732161892Z",
+      "edge": "0:2026-12-13T14:00:52.152597544Z",
+      "gateway": "0:2026-12-13T14:00:52.330995283Z",
+      "martin": "0:2026-12-13T14:00:27.496871373Z",
+      "nominatim": "0:2026-12-13T14:00:48.813126615Z",
+      "proxy": "0:2026-12-13T14:01:03.090446311Z",
+      "public": "0:2026-12-13T14:00:48.675202177Z",
+      "release": "0:2026-12-13T14:00:54.475004351Z",
+      "routing": "0:2026-12-13T14:00:48.968902478Z",
+      "spatial": "0:2026-12-13T14:00:48.394509571Z",
+      "valhalla": "0:2026-12-13T14:00:48.552385857Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "1",
+      "platform.browser_identity_relays": "1",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "0",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "0",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "0",
+      "spatial.postal_sources": "0",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "candidate": {
+    "exhausted": {
+      "duration_seconds": 6.575396299362183,
+      "exit": 1,
+      "exits": [
+        1,
+        1
+      ],
+      "first_code": "ENGINE_CHECKPOINT_FAILED",
+      "first_status": "rejected",
+      "memory_limit_bytes": 805306368,
+      "memory_peak_bytes": 139612160,
+      "retry_status": "rejected",
+      "scratch_available_bytes_min": 0,
+      "sealed": false,
+      "within_loaded_window": true
+    },
+    "healthy": {
+      "duration_seconds": 12.676364183425903,
+      "exit": 0,
+      "memory_limit_bytes": 805306368,
+      "memory_peak_bytes": 337608704,
+      "result_status": "built",
+      "within_loaded_window": true
+    }
+  },
+  "candidate_image": "ghcr.io/valhalla/valhalla:3.9.1@sha256:abd5743085e7ba902cbce443e788ac76830252ae63f8cff2f6f7c63c31b912e4",
+  "capacity_rated": false,
+  "cleanup": "removed",
+  "decisions": "execution/maps-priority/p13-t011-oracle/DECISIONS.md",
+  "elapsed_seconds": 2567.2,
+  "engine_build_sha256": "d47afa313a686b1fc2df6e3965bf2f5cd9d2dfdc9d8397c598a7ddbcdd2c1bc5",
+  "engineering_only": false,
+  "errors": [],
+  "expected": {
+    "route_release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "route_sha256": "d64da88879a41665049d40ddd4005dcfe2632e78b9c0822f91e83a5594f943f1",
+    "tile_release": null,
+    "tiles": [
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11737/7597.mvt",
+        "sha256": "3426a6e11793c38bb9928aa13488ed3e5127c7d9d48867fb37787e61207a9044",
+        "xyz": [
+          14,
+          11737,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11738/7597.mvt",
+        "sha256": "220bf93a8da1d8c4415b7d0a44d41f1c38c51ffcb40ec49a39ac058ed39d051c",
+        "xyz": [
+          14,
+          11738,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11739/7597.mvt",
+        "sha256": "8ebda9f181cd433140e5e295f2ee5d3f5bc9bc95debf989925a34db1c885f948",
+        "xyz": [
+          14,
+          11739,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11740/7597.mvt",
+        "sha256": "74480d50e5b939f731a7695434a54264d54cd9acaac838a2760211035b144e90",
+        "xyz": [
+          14,
+          11740,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11741/7597.mvt",
+        "sha256": "696f6a6a845a6024b51113d640216dd8326c7dbe1366aeeffa5bd7c03f761317",
+        "xyz": [
+          14,
+          11741,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11742/7597.mvt",
+        "sha256": "d6c3573785ec755c32bfd59e78026b8b89f7397aa72cc0f31eefc9abbca8ffe2",
+        "xyz": [
+          14,
+          11742,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11743/7597.mvt",
+        "sha256": "f04b3c12d4271102fb3f4a7e03a81f534267770e5d6e401c7fa55810cd80dc95",
+        "xyz": [
+          14,
+          11743,
+          7597
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11737/7598.mvt",
+        "sha256": "bec9582cba37cbe74afc59cefa42e2dd02a57d389f39caecb1f925cf94ae6e11",
+        "xyz": [
+          14,
+          11737,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11738/7598.mvt",
+        "sha256": "63828dea155b139db0d3dd78b6c5ad58621406e5755c10df7040758484208a76",
+        "xyz": [
+          14,
+          11738,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11739/7598.mvt",
+        "sha256": "1b729297e957eb97e252d0e541e5faa7b0d0a734ceb39c16462add07830ec8f9",
+        "xyz": [
+          14,
+          11739,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11740/7598.mvt",
+        "sha256": "e591c1b132655aa17c146b7db08972260b325b64caaf0ca421442a1f9d505b4f",
+        "xyz": [
+          14,
+          11740,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11741/7598.mvt",
+        "sha256": "54ea3dbcefbdc9b86c4654519f407918b88de30fd33b9c6b83ba68496ac1eeb6",
+        "xyz": [
+          14,
+          11741,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11742/7598.mvt",
+        "sha256": "5861ba3befdb7ce69349d02d74033fefc7442c81fbb197f1e5625ba29fa51bde",
+        "xyz": [
+          14,
+          11742,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11743/7598.mvt",
+        "sha256": "721649017d0bbdade39c4a762d626f219849ffe0bb8f421cc4ff1ea974b6313a",
+        "xyz": [
+          14,
+          11743,
+          7598
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11737/7599.mvt",
+        "sha256": "03c2fcce76fba9be7815205f23165113f1ab35be52e2a7f2c1bdea6fc8610734",
+        "xyz": [
+          14,
+          11737,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11738/7599.mvt",
+        "sha256": "b6f3ff2984cee13cf613d653b339fa6ad115c0687e351a6ae1e667cbdc41ed7b",
+        "xyz": [
+          14,
+          11738,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11739/7599.mvt",
+        "sha256": "468c544a2ffa1aa271d465660d32e76ad89dd5bee950506cbec38980f374084c",
+        "xyz": [
+          14,
+          11739,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11740/7599.mvt",
+        "sha256": "b27f36f08fb966f2684499f7603608a9760a63555185ce8067a11437f6ad20c0",
+        "xyz": [
+          14,
+          11740,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11741/7599.mvt",
+        "sha256": "173fcd06c79994237dd66fa3407f00fdd7ff50c334e18e20da539922e7c487c0",
+        "xyz": [
+          14,
+          11741,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11742/7599.mvt",
+        "sha256": "7517cea3caacc8aa07b9176b9d22527f421d26816520d91ac6df710532ab3dc4",
+        "xyz": [
+          14,
+          11742,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11743/7599.mvt",
+        "sha256": "84e27827cc7432d94a7c10ed043ec16936a2e6a7e7da2b6d6305a71781d7bd59",
+        "xyz": [
+          14,
+          11743,
+          7599
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11737/7600.mvt",
+        "sha256": "1a36dd87c044e0f51aeff8d090b67511b7cf5ab3edc5c1f78ee5d8c7a17a0842",
+        "xyz": [
+          14,
+          11737,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11738/7600.mvt",
+        "sha256": "47d897a5942777f579881cbe40e23d2b03eed077e536c40d274679d7f63f6675",
+        "xyz": [
+          14,
+          11738,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11739/7600.mvt",
+        "sha256": "74a467c9614a1d3d14daa66b3abd4b998e4669850e65a9b217450d46ae906e01",
+        "xyz": [
+          14,
+          11739,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11740/7600.mvt",
+        "sha256": "605938c705b19e94549aff93051de7e92d3f1d796cd8a6b1e8288e183b604d3e",
+        "xyz": [
+          14,
+          11740,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11741/7600.mvt",
+        "sha256": "a1df2a2f25eb59df3fddc02d2aa74be0c3eb175491376dba9da55ef973bd18de",
+        "xyz": [
+          14,
+          11741,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11742/7600.mvt",
+        "sha256": "ef2b51fc7fa0ea627d7f582cc0570e7c3af7c38fc484f34d4de9fbb7f83524ca",
+        "xyz": [
+          14,
+          11742,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11743/7600.mvt",
+        "sha256": "12e8dacd332c43513a2131e7431b1f64506bbb38132ec652cd92e8fcb26d8e4d",
+        "xyz": [
+          14,
+          11743,
+          7600
+        ]
+      },
+      {
+        "path": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11737/7601.mvt",
+        "sha256": "996e7b9dcedbe3f7cc1285858616f44c713e1285599db03b9d63e02b47343c61",
+        "xyz": [
+          14,
+          11737,
+          7601
+        ]
+      }
+    ]
+  },
+  "generator_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+  "inputs_sha256": {
+    "maps-engine-build": "d47afa313a686b1fc2df6e3965bf2f5cd9d2dfdc9d8397c598a7ddbcdd2c1bc5",
+    "node": "3a988781edde7f1c76751f771cf402e0866fb4a81fbcd0852a2ce2f5bd2ccd37",
+    "policy.json": "d8904e276d041588a2f2f8344c8bdb6f0b86874d544bc2440518045e6fab7cb2",
+    "prepared/budget.json": "72f6d62cbcb47d8f51de3570620e186cedf9702f75f9d5f22ac79ece4babc2f5",
+    "prepared/build-inputs.json": "a9af9ffe5c2f9e8cc86488938a92401b040684b3634b78ec61488ef87ab432b9",
+    "prepared/checkpoint.json": "54364da9c5ea17995b61e3c422e95cf50f5a9839840e74854f88cfb38179a079",
+    "prepared/node.ids": "ff1da1eb77759c38459cf54e4db0550bcc3b673a73ee576f9b9a9a3f61766ed1",
+    "prepared/references.bin": "56372d5a74621e2fae1d50bf4812941b0cd951c59e67c813b4ca9b22aa2805cd",
+    "prepared/relation.ids": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepared/source-manifest.json": "0c639109cccead4f47306c209035b11b579ca2f6c98c883d433f44f1842b110c",
+    "prepared/source.osm.pbf": "e3b51dd1fb4f8fd821c0b1599ae5773cc7e6661cc877c6f9174f8c3daec56dd9",
+    "prepared/way.ids": "ccdd917e2da073a7984b80d57359f4f8c7f9c72dfb44344fde2b67e886b73713",
+    "prepared/worker.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runner/mixed-public-load.mjs": "2ff337e9ed1e753910c8e62259ac99ea05ee7834e044b970901d17f5976b32d3",
+    "runner/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "sampler.sh": "b32b3e55999261e31f66c83696a0c8b1e0c9b73fc027740f48ede61a2c736072"
+  },
+  "passed": true,
+  "placement": {
+    "candidate_blkio_weight": 10,
+    "candidate_cpu_shares": 2,
+    "candidate_cpus": "1",
+    "candidate_memory": "768m",
+    "candidate_pids": 128,
+    "exhausted_scratch": "16m",
+    "generator_cpus": "0.2",
+    "generator_memory": "128m",
+    "generator_network": "maps-staging_ingress",
+    "generator_pids": 64,
+    "loaded_seconds": 120,
+    "proxy": "proxy",
+    "readiness_seconds": 30,
+    "shards": 5,
+    "start_lead_seconds": 20,
+    "warmup_seconds": 10
+  },
+  "policy": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json",
+  "policy_sha256": "c8cd0e49dc84ac9619fe6f0503fff7b619a706ee55d1e469b1c9f71193113827",
+  "procedure": "P13-T011",
+  "production_ready": false,
+  "resources": {
+    "baseline": {
+      "all": {
+        "cached_min": 20331040768,
+        "host": {
+          "busy_pct": {
+            "max": 78.959,
+            "mean": 43.003
+          },
+          "iowait_pct": {
+            "max": 0.941,
+            "mean": 0.019
+          },
+          "steal_pct": {
+            "max": 2.244,
+            "mean": 0.109
+          }
+        },
+        "mem_available_min": 22678245376,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.074,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34058240,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.01,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 1.133,
+              "mean": 0.386
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 1.49,
+              "mean": 0.001
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.43,
+              "mean": 0.204
+            },
+            "file_max": 213114880,
+            "file_min": 36864,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 510.0,
+              "mean": 6.042
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.103,
+              "mean": 0.076
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.113,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.15,
+              "mean": 0.124
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 13.141,
+              "mean": 0.008
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.309,
+              "mean": 0.261
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.127,
+              "mean": 0.092
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.389,
+              "mean": 0.329
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 1664
+      },
+      "measured": {
+        "cached_min": 20331040768,
+        "host": {
+          "busy_pct": {
+            "max": 78.959,
+            "mean": 43.258
+          },
+          "iowait_pct": {
+            "max": 0.941,
+            "mean": 0.018
+          },
+          "steal_pct": {
+            "max": 0.926,
+            "mean": 0.108
+          }
+        },
+        "mem_available_min": 22678245376,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.074,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34058240,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.01,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 1.133,
+              "mean": 0.388
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 1.49,
+              "mean": 0.001
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.367,
+              "mean": 0.205
+            },
+            "file_max": 213114880,
+            "file_min": 1245184,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 510.0,
+              "mean": 5.839
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.103,
+              "mean": 0.077
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.113,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.143,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.309,
+              "mean": 0.263
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.127,
+              "mean": 0.093
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.388,
+              "mean": 0.332
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 1640
+      },
+      "warmup": {
+        "cached_min": 20346769408,
+        "host": {
+          "busy_pct": {
+            "max": 67.421,
+            "mean": 55.14
+          },
+          "iowait_pct": {
+            "max": 0.46,
+            "mean": 0.051
+          },
+          "steal_pct": {
+            "max": 0.46,
+            "mean": 0.154
+          }
+        },
+        "mem_available_min": 22785720320,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.05,
+              "mean": 0.015
+            },
+            "file_max": 34058240,
+            "file_min": 34058240,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.981,
+              "mean": 0.792
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.43,
+              "mean": 0.341
+            },
+            "file_max": 1118208,
+            "file_min": 65536,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 346.095,
+              "mean": 52.446
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.098,
+              "mean": 0.078
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.109,
+              "mean": 0.014
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.15,
+              "mean": 0.131
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 13.141,
+              "mean": 1.46
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.287,
+              "mean": 0.251
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.088
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.007
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.389,
+              "mean": 0.312
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 9
+      }
+    },
+    "exhausted": {
+      "after_candidate": {
+        "cached_min": 20137480192,
+        "host": {
+          "busy_pct": {
+            "max": 57.834,
+            "mean": 43.473
+          },
+          "iowait_pct": {
+            "max": 2.069,
+            "mean": 0.046
+          },
+          "steal_pct": {
+            "max": 1.379,
+            "mean": 0.125
+          }
+        },
+        "mem_available_min": 22613532672,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.003,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.437,
+              "mean": 0.366
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.447,
+              "mean": 0.233
+            },
+            "file_max": 15347712,
+            "file_min": 2621440,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 624.137,
+              "mean": 11.737
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.076
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.133,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.286,
+              "mean": 0.262
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.127,
+              "mean": 0.091
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.025,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.507,
+              "mean": 0.331
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 100
+      },
+      "all": {
+        "cached_min": 20133113856,
+        "host": {
+          "busy_pct": {
+            "max": 73.303,
+            "mean": 40.601
+          },
+          "iowait_pct": {
+            "max": 2.069,
+            "mean": 0.055
+          },
+          "steal_pct": {
+            "max": 2.24,
+            "mean": 0.136
+          }
+        },
+        "mem_available_min": 22519705600,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.003,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.022,
+              "mean": 0.982
+            },
+            "file_max": 18087936,
+            "file_min": 1323008,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 421.423,
+              "mean": 351.064
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.437,
+              "mean": 0.324
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.559,
+              "mean": 0.219
+            },
+            "file_max": 15347712,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 966.642,
+              "mean": 16.599
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.068
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.228,
+              "mean": 0.111
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 54.722,
+              "mean": 0.405
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.288,
+              "mean": 0.231
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.127,
+              "mean": 0.081
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.025,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.507,
+              "mean": 0.293
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 135
+      },
+      "candidate": {
+        "cached_min": 20133113856,
+        "host": {
+          "busy_pct": {
+            "max": 73.303,
+            "mean": 67.963
+          },
+          "iowait_pct": {
+            "max": 1.157,
+            "mean": 0.193
+          },
+          "steal_pct": {
+            "max": 1.157,
+            "mean": 0.306
+          }
+        },
+        "mem_available_min": 22519705600,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.022,
+              "mean": 0.982
+            },
+            "file_max": 18087936,
+            "file_min": 1323008,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 421.423,
+              "mean": 351.064
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.046,
+              "mean": 0.015
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.42,
+              "mean": 0.375
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.278,
+              "mean": 0.255
+            },
+            "file_max": 2486272,
+            "file_min": 1830912,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.09,
+              "mean": 0.077
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.038
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.14,
+              "mean": 0.134
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.288,
+              "mean": 0.272
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.093
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.011
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.011
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.364,
+              "mean": 0.342
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 6
+      },
+      "measured": {
+        "cached_min": 20133113856,
+        "host": {
+          "busy_pct": {
+            "max": 73.303,
+            "mean": 44.846
+          },
+          "iowait_pct": {
+            "max": 2.069,
+            "mean": 0.052
+          },
+          "steal_pct": {
+            "max": 1.379,
+            "mean": 0.134
+          }
+        },
+        "mem_available_min": 22519705600,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.003,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.022,
+              "mean": 0.982
+            },
+            "file_max": 18087936,
+            "file_min": 1323008,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 421.423,
+              "mean": 351.064
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.437,
+              "mean": 0.366
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.447,
+              "mean": 0.237
+            },
+            "file_max": 15347712,
+            "file_min": 1310720,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 624.137,
+              "mean": 11.386
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.076
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.024
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.14,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.288,
+              "mean": 0.262
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.127,
+              "mean": 0.092
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.025,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.027,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.507,
+              "mean": 0.332
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 110
+      },
+      "warmup": {
+        "cached_min": 20137332736,
+        "host": {
+          "busy_pct": {
+            "max": 57.471,
+            "mean": 43.307
+          },
+          "iowait_pct": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "steal_pct": {
+            "max": 0.231,
+            "mean": 0.069
+          }
+        },
+        "mem_available_min": 22683213824,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.049,
+              "mean": 0.018
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.397,
+              "mean": 0.334
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.559,
+              "mean": 0.323
+            },
+            "file_max": 1187840,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 966.642,
+              "mean": 96.664
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.071
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.107,
+              "mean": 0.033
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.228,
+              "mean": 0.124
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 54.722,
+              "mean": 5.472
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.278,
+              "mean": 0.235
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.123,
+              "mean": 0.085
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.009
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.009
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.384,
+              "mean": 0.303
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 10
+      }
+    },
+    "healthy": {
+      "after_candidate": {
+        "cached_min": 20134666240,
+        "host": {
+          "busy_pct": {
+            "max": 50.0,
+            "mean": 43.508
+          },
+          "iowait_pct": {
+            "max": 1.839,
+            "mean": 0.044
+          },
+          "steal_pct": {
+            "max": 0.92,
+            "mean": 0.132
+          }
+        },
+        "mem_available_min": 22588497920,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.41,
+              "mean": 0.367
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.505,
+              "mean": 0.233
+            },
+            "file_max": 15077376,
+            "file_min": 3166208,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 826.441,
+              "mean": 15.276
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.099,
+              "mean": 0.076
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.113,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.133,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.298,
+              "mean": 0.263
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.129,
+              "mean": 0.092
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.381,
+              "mean": 0.33
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 94
+      },
+      "all": {
+        "cached_min": 20134424576,
+        "host": {
+          "busy_pct": {
+            "max": 75.492,
+            "mean": 42.224
+          },
+          "iowait_pct": {
+            "max": 2.915,
+            "mean": 0.103
+          },
+          "steal_pct": {
+            "max": 4.26,
+            "mean": 0.223
+          }
+        },
+        "mem_available_min": 22488100864,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.014,
+              "mean": 0.963
+            },
+            "file_max": 144384000,
+            "file_min": 1703936,
+            "major_faults": 1,
+            "throttled_ms_per_s": {
+              "max": 482.317,
+              "mean": 253.497
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.551,
+              "mean": 0.327
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.638,
+              "mean": 0.219
+            },
+            "file_max": 15077376,
+            "file_min": 40960,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 1182.542,
+              "mean": 19.735
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.106,
+              "mean": 0.068
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.113,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.214,
+              "mean": 0.112
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 42.621,
+              "mean": 0.316
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.298,
+              "mean": 0.233
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.129,
+              "mean": 0.081
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 1.656,
+              "mean": 0.31
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 1244.996,
+              "mean": 14.257
+            }
+          }
+        },
+        "samples": 135
+      },
+      "candidate": {
+        "cached_min": 20134424576,
+        "host": {
+          "busy_pct": {
+            "max": 75.492,
+            "mean": 68.888
+          },
+          "iowait_pct": {
+            "max": 2.915,
+            "mean": 0.65
+          },
+          "steal_pct": {
+            "max": 4.26,
+            "mean": 1.065
+          }
+        },
+        "mem_available_min": 22488100864,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.014,
+              "mean": 0.963
+            },
+            "file_max": 144384000,
+            "file_min": 1703936,
+            "major_faults": 1,
+            "throttled_ms_per_s": {
+              "max": 482.317,
+              "mean": 253.497
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.046,
+              "mean": 0.019
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.004,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.41,
+              "mean": 0.381
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.275,
+              "mean": 0.249
+            },
+            "file_max": 3035136,
+            "file_min": 1851392,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.106,
+              "mean": 0.08
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.106,
+              "mean": 0.029
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.143,
+              "mean": 0.135
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.297,
+              "mean": 0.277
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.096
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.007
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.38,
+              "mean": 0.341
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 12
+      },
+      "measured": {
+        "cached_min": 20134424576,
+        "host": {
+          "busy_pct": {
+            "max": 75.492,
+            "mean": 46.331
+          },
+          "iowait_pct": {
+            "max": 2.915,
+            "mean": 0.109
+          },
+          "steal_pct": {
+            "max": 4.26,
+            "mean": 0.231
+          }
+        },
+        "mem_available_min": 22488100864,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "candidate": {
+            "cores": {
+              "max": 1.014,
+              "mean": 0.963
+            },
+            "file_max": 144384000,
+            "file_min": 1703936,
+            "major_faults": 1,
+            "throttled_ms_per_s": {
+              "max": 482.317,
+              "mean": 253.497
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.051,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.008,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.41,
+              "mean": 0.369
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.505,
+              "mean": 0.238
+            },
+            "file_max": 15077376,
+            "file_min": 1331200,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 826.441,
+              "mean": 13.232
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.106,
+              "mean": 0.077
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.113,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.143,
+              "mean": 0.126
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.298,
+              "mean": 0.265
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.129,
+              "mean": 0.092
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.381,
+              "mean": 0.331
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 110
+      },
+      "warmup": {
+        "cached_min": 20287582208,
+        "host": {
+          "busy_pct": {
+            "max": 58.605,
+            "mean": 46.906
+          },
+          "iowait_pct": {
+            "max": 0.694,
+            "mean": 0.077
+          },
+          "steal_pct": {
+            "max": 0.463,
+            "mean": 0.155
+          }
+        },
+        "mem_available_min": 22693535744,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.045,
+              "mean": 0.015
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.551,
+              "mean": 0.39
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.638,
+              "mean": 0.352
+            },
+            "file_max": 1200128,
+            "file_min": 172032,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 1182.542,
+              "mean": 131.394
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.092,
+              "mean": 0.074
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.107,
+              "mean": 0.026
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.214,
+              "mean": 0.136
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 42.621,
+              "mean": 4.736
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.269,
+              "mean": 0.26
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.106,
+              "mean": 0.094
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.007
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.01
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.376,
+              "mean": 0.332
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 9
+      }
+    },
+    "readiness": {
+      "all": {
+        "cached_min": 20342255616,
+        "host": {
+          "busy_pct": {
+            "max": 87.472,
+            "mean": 46.765
+          },
+          "iowait_pct": {
+            "max": 2.277,
+            "mean": 0.163
+          },
+          "steal_pct": {
+            "max": 2.11,
+            "mean": 0.193
+          }
+        },
+        "mem_available_min": 22696652800,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.055,
+              "mean": 0.016
+            },
+            "file_max": 34058240,
+            "file_min": 34009088,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.003,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 1.62,
+              "mean": 0.671
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 76.124,
+              "mean": 3.521
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.772,
+              "mean": 0.206
+            },
+            "file_max": 4755456,
+            "file_min": 40960,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 885.596,
+              "mean": 23.188
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.102,
+              "mean": 0.058
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.024
+            },
+            "file_max": 58454016,
+            "file_min": 58454016,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.298,
+              "mean": 0.096
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 39.11,
+              "mean": 0.738
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.319,
+              "mean": 0.203
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 11.673,
+              "mean": 0.22
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.115,
+              "mean": 0.065
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.024,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.391,
+              "mean": 0.232
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 53
+      },
+      "measured": {
+        "cached_min": 20344029184,
+        "host": {
+          "busy_pct": {
+            "max": 81.136,
+            "mean": 61.888
+          },
+          "iowait_pct": {
+            "max": 1.835,
+            "mean": 0.09
+          },
+          "steal_pct": {
+            "max": 1.147,
+            "mean": 0.188
+          }
+        },
+        "mem_available_min": 22696652800,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.053,
+              "mean": 0.016
+            },
+            "file_max": 34058240,
+            "file_min": 34009088,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.002,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 1.206,
+              "mean": 0.901
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 16.845,
+              "mean": 0.602
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.423,
+              "mean": 0.26
+            },
+            "file_max": 4755456,
+            "file_min": 1351680,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 154.525,
+              "mean": 10.999
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.101,
+              "mean": 0.079
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.025
+            },
+            "file_max": 58454016,
+            "file_min": 58454016,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.146,
+              "mean": 0.131
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.31,
+              "mean": 0.288
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.111,
+              "mean": 0.091
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.388,
+              "mean": 0.327
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 28
+      },
+      "warmup": {
+        "cached_min": 20342419456,
+        "host": {
+          "busy_pct": {
+            "max": 87.472,
+            "mean": 69.009
+          },
+          "iowait_pct": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "steal_pct": {
+            "max": 0.23,
+            "mean": 0.127
+          }
+        },
+        "mem_available_min": 22785056768,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.042,
+              "mean": 0.015
+            },
+            "file_max": 34009088,
+            "file_min": 34009088,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 1.62,
+              "mean": 1.14
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 76.124,
+              "mean": 18.865
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.772,
+              "mean": 0.385
+            },
+            "file_max": 1224704,
+            "file_min": 163840,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 885.596,
+              "mean": 98.4
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.102,
+              "mean": 0.081
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.11,
+              "mean": 0.026
+            },
+            "file_max": 58454016,
+            "file_min": 58454016,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.298,
+              "mean": 0.16
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 39.11,
+              "mean": 4.346
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.319,
+              "mean": 0.298
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 11.673,
+              "mean": 1.297
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.115,
+              "mean": 0.098
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.024,
+              "mean": 0.01
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.007
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.391,
+              "mean": 0.342
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 9
+      }
+    },
+    "recovery": {
+      "all": {
+        "cached_min": 20141924352,
+        "host": {
+          "busy_pct": {
+            "max": 50.0,
+            "mean": 36.902
+          },
+          "iowait_pct": {
+            "max": 1.157,
+            "mean": 0.051
+          },
+          "steal_pct": {
+            "max": 2.135,
+            "mean": 0.136
+          }
+        },
+        "mem_available_min": 22651199488,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.05,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.002,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.422,
+              "mean": 0.296
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.391,
+              "mean": 0.205
+            },
+            "file_max": 8232960,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 557.98,
+              "mean": 15.912
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.063
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.109,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.134,
+              "mean": 0.102
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.11,
+              "mean": 0.001
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.276,
+              "mean": 0.206
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.126,
+              "mean": 0.074
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.024,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.382,
+              "mean": 0.266
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 80
+      },
+      "measured": {
+        "cached_min": 20143562752,
+        "host": {
+          "busy_pct": {
+            "max": 50.0,
+            "mean": 43.709
+          },
+          "iowait_pct": {
+            "max": 1.157,
+            "mean": 0.041
+          },
+          "steal_pct": {
+            "max": 0.926,
+            "mean": 0.128
+          }
+        },
+        "mem_available_min": 22651199488,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.05,
+              "mean": 0.016
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.002,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.422,
+              "mean": 0.367
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.378,
+              "mean": 0.237
+            },
+            "file_max": 8232960,
+            "file_min": 1212416,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 198.024,
+              "mean": 7.465
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.097,
+              "mean": 0.077
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.025
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.134,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.276,
+              "mean": 0.256
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.126,
+              "mean": 0.092
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.023,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.024,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.382,
+              "mean": 0.33
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 56
+      },
+      "warmup": {
+        "cached_min": 20142002176,
+        "host": {
+          "busy_pct": {
+            "max": 50.0,
+            "mean": 43.07
+          },
+          "iowait_pct": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "steal_pct": {
+            "max": 0.231,
+            "mean": 0.102
+          }
+        },
+        "mem_available_min": 22689964032,
+        "roles": {
+          "assets": {
+            "cores": {
+              "max": 0.0,
+              "mean": 0.0
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "database": {
+            "cores": {
+              "max": 0.042,
+              "mean": 0.015
+            },
+            "file_max": 34062336,
+            "file_min": 34062336,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "edge": {
+            "cores": {
+              "max": 0.001,
+              "mean": 0.001
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "gateway": {
+            "cores": {
+              "max": 0.38,
+              "mean": 0.336
+            },
+            "file_max": 6479872,
+            "file_min": 6479872,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "generator": {
+            "cores": {
+              "max": 0.391,
+              "mean": 0.329
+            },
+            "file_max": 1077248,
+            "file_min": 45056,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 557.98,
+              "mean": 92.282
+            }
+          },
+          "martin": {
+            "cores": {
+              "max": 0.094,
+              "mean": 0.07
+            },
+            "file_max": 20307968,
+            "file_min": 20307968,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "nominatim": {
+            "cores": {
+              "max": 0.109,
+              "mean": 0.026
+            },
+            "file_max": 58466304,
+            "file_min": 58466304,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "proxy": {
+            "cores": {
+              "max": 0.133,
+              "mean": 0.125
+            },
+            "file_max": 16384,
+            "file_min": 16384,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.11,
+              "mean": 0.012
+            }
+          },
+          "public": {
+            "cores": {
+              "max": 0.269,
+              "mean": 0.235
+            },
+            "file_max": 4096,
+            "file_min": 4096,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "release": {
+            "cores": {
+              "max": 0.108,
+              "mean": 0.086
+            },
+            "file_max": 540528640,
+            "file_min": 540528640,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "routing": {
+            "cores": {
+              "max": 0.022,
+              "mean": 0.01
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "spatial": {
+            "cores": {
+              "max": 0.024,
+              "mean": 0.008
+            },
+            "file_max": 0,
+            "file_min": 0,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          },
+          "valhalla": {
+            "cores": {
+              "max": 0.357,
+              "mean": 0.301
+            },
+            "file_max": 8192,
+            "file_min": 8192,
+            "major_faults": 0,
+            "throttled_ms_per_s": {
+              "max": 0.0,
+              "mean": 0.0
+            }
+          }
+        },
+        "samples": 9
+      }
+    }
+  },
+  "run_id": "20261213T140345Z",
+  "stages": {
+    "baseline": {
+      "completed": 371050,
+      "elapsed_seconds": 1800.000074791,
+      "error_kind": "none",
+      "failed": 0,
+      "first_failure": null,
+      "logical_actors": 25,
+      "logical_tiles": 362000,
+      "max_in_flight": 32,
+      "native_routes": 9050,
+      "offered": 371050,
+      "p95_ms": {
+        "map": 7.808178317034617,
+        "route": 107.37495699999272
+      },
+      "p99_ms": {
+        "map": 11.426429390267003,
+        "route": 119.77254599984735
+      },
+      "rows": 371050,
+      "shards": 5,
+      "status": "passed",
+      "unsent": 0
+    },
+    "exhausted": {
+      "completed": 26650,
+      "elapsed_seconds": 120.00053362099999,
+      "error_kind": "none",
+      "failed": 0,
+      "first_failure": null,
+      "logical_actors": 25,
+      "logical_tiles": 26000,
+      "max_in_flight": 43,
+      "native_routes": 650,
+      "offered": 26650,
+      "p95_ms": {
+        "map": 8.195922073180554,
+        "route": 110.4217789999966
+      },
+      "p99_ms": {
+        "map": 11.828064707317026,
+        "route": 126.2458829999996
+      },
+      "rows": 26650,
+      "shards": 5,
+      "status": "passed",
+      "unsent": 0
+    },
+    "healthy": {
+      "completed": 26650,
+      "elapsed_seconds": 120.001005867,
+      "error_kind": "none",
+      "failed": 0,
+      "first_failure": null,
+      "logical_actors": 25,
+      "logical_tiles": 26000,
+      "max_in_flight": 42,
+      "native_routes": 650,
+      "offered": 26650,
+      "p95_ms": {
+        "map": 8.737110731704888,
+        "route": 113.09550800001307
+      },
+      "p99_ms": {
+        "map": 13.36200385365737,
+        "route": 133.03145600000425
+      },
+      "rows": 26650,
+      "shards": 5,
+      "status": "passed",
+      "unsent": 0
+    },
+    "readiness": {
+      "completed": 8200,
+      "elapsed_seconds": 30.000458341999995,
+      "error_kind": "none",
+      "failed": 0,
+      "first_failure": null,
+      "logical_actors": 25,
+      "logical_tiles": 8000,
+      "max_in_flight": 96,
+      "native_routes": 200,
+      "offered": 8200,
+      "p95_ms": {
+        "map": 17.671872634147803,
+        "route": 132.01976999999897
+      },
+      "p99_ms": {
+        "map": 38.02038160975462,
+        "route": 157.46598399999857
+      },
+      "rows": 8200,
+      "shards": 5,
+      "status": "passed",
+      "unsent": 0
+    },
+    "recovery": {
+      "completed": 14350,
+      "elapsed_seconds": 60.000787922,
+      "error_kind": "none",
+      "failed": 0,
+      "first_failure": null,
+      "logical_actors": 25,
+      "logical_tiles": 14000,
+      "max_in_flight": 28,
+      "native_routes": 350,
+      "offered": 14350,
+      "p95_ms": {
+        "map": 7.4004810975602595,
+        "route": 105.90075600000273
+      },
+      "p99_ms": {
+        "map": 10.335448121950321,
+        "route": 120.85887099999673
+      },
+      "rows": 14350,
+      "shards": 5,
+      "status": "passed",
+      "unsent": 0
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{"attempt":0,"code":"","elapsed_seconds":0.000384644,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"input"}
+{"attempt":0,"code":"","elapsed_seconds":0.013789464,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"engine_identity"}
+{"attempt":0,"code":"","elapsed_seconds":0.023334924,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"checkpoint_verify"}
+{"attempt":1,"code":"","elapsed_seconds":0.035045567,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"configuration"}
+{"attempt":1,"code":"","elapsed_seconds":0.257768182,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"native_build"}
+{"attempt":1,"code":"","elapsed_seconds":0.26138002,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"native_execution"}
+{"attempt":1,"code":"","elapsed_seconds":12.155744858,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"build_verify"}
+{"attempt":1,"code":"","elapsed_seconds":12.233564394,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"build_checkpoint"}
+{"attempt":1,"code":"","elapsed_seconds":12.233603154,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"completion_verify"}
+{"attempt":1,"code":"","elapsed_seconds":12.298408993,"error_kind":"none","operation":"native_engine_build","run_id":"6d49112b382e6451e5da884f458949b9","stage":"completion"}

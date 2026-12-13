@@ -1,0 +1,2 @@
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/sda1      48277495808 8838758400 39421960192  19% /jobs

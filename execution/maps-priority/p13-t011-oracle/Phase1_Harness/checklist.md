@@ -22,4 +22,4 @@
       independent clocks (D7). Shards now partition the single schedule from one VM start instant.
 - [x] Run 20261213T092829Z: every assertion except the bounded baseline's duration and rate passes (route +8% / +2%,
       map +9% / +16%). Phase 1 complete; Phase 2 full rated run started.
-- [ ] mistakes_and_improvements.md after Phase 2.
+- [x] mistakes_and_improvements.md after Phase 2 (../mistakes_and_improvements.md).

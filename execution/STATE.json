@@ -44763,6 +44763,13 @@
           }
         }
       }
+    },
+    "P13-T011": {
+      "status": "passed",
+      "evidence_path": "evidence/P13/P13-T011/manifest.json",
+      "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): heavy candidate builds with explicit CPU, memory, process and scratch quotas, healthy and exhausted, during concurrent rated public browsing and routing at the frozen v8 workload, with an 1800 s baseline and recovery. Not production acceptance.",
+      "run_id": "20261213T140345Z",
+      "previous_state": null
     }
   },
   "external_gates": {

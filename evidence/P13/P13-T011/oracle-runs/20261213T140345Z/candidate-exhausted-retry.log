@@ -1,0 +1,4 @@
+{"attempt":0,"code":"","elapsed_seconds":0.000264322,"error_kind":"none","operation":"native_engine_build","run_id":"b3d2681930f7c065257739013aad18f8","stage":"input"}
+{"attempt":0,"code":"","elapsed_seconds":0.032604101,"error_kind":"none","operation":"native_engine_build","run_id":"b3d2681930f7c065257739013aad18f8","stage":"engine_identity"}
+{"attempt":0,"code":"","elapsed_seconds":0.037490112,"error_kind":"none","operation":"native_engine_build","run_id":"b3d2681930f7c065257739013aad18f8","stage":"checkpoint_verify"}
+{"attempt":0,"code":"ENGINE_CHECKPOINT_FAILED","elapsed_seconds":0.037897316,"error_kind":"refused","operation":"native_engine_build","run_id":"b3d2681930f7c065257739013aad18f8","stage":"checkpoint_verify"}

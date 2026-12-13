@@ -255,7 +255,7 @@ Canonical/final status: execution `native_graph_upgrade` /
 - [x] `P13-T008` — Freshness clocks source acquired and active time differ; execute all variants.
 - [x] `P13-T009` — Source count and geographic changes require explanation; execute all variants.
 - [x] `P13-T010` — Interrupted build resumes only its inactive staging; execute all variants.
-- [ ] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants.
+- [x] `P13-T011` — Build disk memory and worker limits protect serving; execute all variants. **Passed on staging** — [receipt](../../../evidence/P13/P13-T011/manifest.json).
 - [x] `P13-T012` — Blue green switch drains old graph pool safely; execute all variants.
 - [x] `P13-T013` — Old browser sessions retain versioned map assets; execute all variants.
 - [ ] `P13-T014` — Client and API compatibility window is enforced; execute all variants.

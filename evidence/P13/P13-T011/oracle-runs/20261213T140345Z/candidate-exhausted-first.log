@@ -1,0 +1,7 @@
+{"attempt":0,"code":"","elapsed_seconds":0.000239362,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"input"}
+{"attempt":0,"code":"","elapsed_seconds":0.017496743,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"engine_identity"}
+{"attempt":0,"code":"","elapsed_seconds":0.023781169,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"checkpoint_verify"}
+{"attempt":1,"code":"","elapsed_seconds":0.024039132,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"configuration"}
+{"attempt":1,"code":"","elapsed_seconds":0.145966848,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"native_build"}
+{"attempt":1,"code":"","elapsed_seconds":0.147466784,"error_kind":"none","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"native_execution"}
+{"attempt":1,"code":"ENGINE_CHECKPOINT_FAILED","elapsed_seconds":6.053910222,"error_kind":"refused","operation":"native_engine_build","run_id":"ed560383f47a4e31f0b649e812a2ae77","stage":"native_execution"}
