@@ -9245,7 +9245,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Staging review run 20261212T125343Z: supply-chain-scan 48975710978 is launch eligible with no critical, high or unknown finding and no exception; all 13 containers run their pinned digest on linux/arm64; no floating tag; no denied licence; every image OS and runtime is in support (Martin 2.0.0 on its newest major line); only the proxy publishes ports and app/data are internal. First fixed the blocking findings (Go 1.27.5, Caddy, PostGIS sqlite, Planetiler pebble, Valhalla and gateway Ubuntu updates, one Valhalla image), deployed via pins d03c34fd9.",
+      "decision": "Staging review run 20261213T051239Z: supply-chain-scan 49069252015 is launch eligible with no critical, high or unknown finding and no exception; all 13 containers run their pinned digest on linux/arm64; no floating tag; no denied licence; every image OS and runtime is in support (Martin 2.0.0 on its newest major line); only the proxy publishes ports and app/data are internal. First fixed the blocking findings (Go 1.27.5, Caddy, PostGIS sqlite, Planetiler pebble, Valhalla and gateway Ubuntu updates, one Valhalla image), deployed via pins 58853f92f.",
       "verified_receipt": "evidence/P15/P15-T002/manifest.json",
       "supporting_security_review": {
         "path": "evidence/acceptance/supply-chain/20261101T115457.815110Z/completed-inventory/report.json",
@@ -9630,7 +9630,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG29_SecurityAcceptance/validation.md",
-      "decision": "Staging probe run 20261212T125044Z: documented public paths answer, enumeration and /public/<rev>/ variants serve nothing undocumented, 18 direct TCP ports are closed, Martin lists only basemap and public_fixture, martin_runtime/maps_martin read no private relation and are refused every SELECT, only the proxy binds publicly, and query/header/bearer bypass variants of private reads match the anonymous refusal. First found topology tables readable; fixed by dropping unused PostGIS extensions (0dda1f7c8, deployed via pins d03c34fd9).",
+      "decision": "Staging probe run 20261213T051018Z: documented public paths answer, enumeration and /public/<rev>/ variants serve nothing undocumented, 18 direct TCP ports are closed, Martin lists only basemap and public_fixture, martin_runtime/maps_martin read no private relation and are refused every SELECT, only the proxy binds publicly, and query/header/bearer bypass variants of private reads match the anonymous refusal. First found topology tables readable; fixed by dropping unused PostGIS extensions (0dda1f7c8, deployed via pins 58853f92f).",
       "verified_receipt": "evidence/P15/P15-T007/manifest.json"
     },
     {
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-12T12:56:25.116653+00:00",
+  "updated_at_utc": "2026-12-13T05:19:44.080771+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

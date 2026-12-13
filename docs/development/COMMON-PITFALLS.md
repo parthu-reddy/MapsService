@@ -5601,3 +5601,16 @@ Prevention rules:
   constant it verifies cannot fail when the constant changes: assert the literal.
 - Measure route latency on the VM through Caddy (`national_services_check.py` `route_latency`, frozen P13-T011 budget),
   not from the operator's network, and keep the baseline before changing anything.
+
+## CP-110: A test that reads ignored files passes locally and fails CI
+
+**Routing speed ship, 13 December 2026**: foundation-checks run 49066294902 failed on 08318eb58 because a new test read
+the frozen P13-T011 policy under `evidence/` (git-ignored), and another new test reached `tests/e2e/node_modules`
+through the runner's `main()`. Both passed on this machine, where those files exist.
+
+Prevention rules:
+
+- Before pushing new tests, run the CI suites from a clean checkout of the commit (`git worktree add --detach <scratch>
+  HEAD`, then `tests/foundation`, `scripts/dev/unittest_outcomes.py tests/deploy` and the touched Go packages).
+- A test input that is an authority (a frozen policy) is tracked, force-added if it lives under `evidence/`; a local
+  convenience (installed packages, retained graphs) is mocked or the test skips with a stated reason.

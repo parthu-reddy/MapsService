@@ -1,10 +1,10 @@
 {
   "scenario_id": "P15-T002",
-  "run_id": "20261212T125343Z",
+  "run_id": "20261213T051239Z",
   "images": {
     "image:app": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/app:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:6550e3c84aee88538f477a970bee18fae63e13ab1f18ffbcf07511a181bcfe61",
-      "image_sha256": "sha256:6c4dd841ed14a3b4f4ac5fd3fd08bd4fdf4afb0bd1b9b718a630f9e1a3c84273",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/app:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:6f1edb032ee5eebfb0fb8d1456174d42ed908fe1c05fcfbaab55bbfb801cc561",
+      "image_sha256": "sha256:0113280651c83277c2b1b51aba2692e737fcce8cdf7aa2e0e0f824b421208362",
       "architecture": "arm64",
       "sbom_packages": 31,
       "findings_by_severity": {},
@@ -15,10 +15,10 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6",
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6",
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6",
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6"
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da",
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da",
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da",
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da"
       ],
       "support": [
         {
@@ -33,8 +33,8 @@
       ]
     },
     "image:gateway": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/gateway:9efd9aeedfae2d956332ac9a7809ce8922ba4e8d@sha256:cf94c7a54fe52178146c52edd0866d66e91558613ab5a435de496a7936ed6ed0",
-      "image_sha256": "sha256:307e8a80765e647ba017c7715fc3b98e032c1f22d4874830e845465d83eb3076",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/gateway:9efd9aeedfae2d956332ac9a7809ce8922ba4e8d@sha256:0c7c6483c0e3aae53815cfd8ec168cdc95ebc5df8305a26a92a62d457363b024",
+      "image_sha256": "sha256:c41e3eed74ea3f45a54bfb9a437123292003d0579aacfc80ddf9a4c8206c1b0e",
       "architecture": "arm64",
       "sbom_packages": 350,
       "findings_by_severity": {
@@ -263,8 +263,8 @@
       ]
     },
     "image:postgis": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/postgis:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:63b001f0c0712f9af1c3176271475604184f7d9fed09e64ea247f1f5bf44a9d4",
-      "image_sha256": "sha256:3d3f359ce4ea15cab6e0c542b192b08ae75a5bd654820468f8928f25eb3da31b",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/postgis:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:70ab6def4be323aec37a5f8888e7b808e928e6d82b1c6551c8f109bea2453cb5",
+      "image_sha256": "sha256:9c84d5d1d88c7c0d51a84b4937c72d4323c6171a90d417848134cd90f0f8e4aa",
       "architecture": "arm64",
       "sbom_packages": 105,
       "findings_by_severity": {
@@ -313,7 +313,7 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "apk:.postgis-rundeps@20261212.123015",
+        "apk:.postgis-rundeps@20261213.044420",
         "apk:.postgresql-rundeps@20261118.213148",
         "binary:postgresql@18.7",
         "go-module:github.com/tianon/gosu@UNKNOWN"
@@ -340,8 +340,8 @@
       ]
     },
     "image:caddy": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/caddy:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:1bd922d06a89181c55b142019e21bae0b04f5e26819ad6d61231a02b74b34fda",
-      "image_sha256": "sha256:f10cbfb1502107bd7ead6530d2181469db9ae0544cc674614b85840c90b3b930",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/caddy:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:15557b1f510790ba7769f4371eedbe196c6e2f95b23493991f8f94cbbf88ca20",
+      "image_sha256": "sha256:6b546092b8467fa9e7768e8aaeb8a74c5044e6bbdd8a47c0b103cd3504e0161c",
       "architecture": "arm64",
       "sbom_packages": 194,
       "findings_by_severity": {
@@ -391,8 +391,8 @@
       ]
     },
     "image:redis": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/redis:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:9a46aea63b25cc8a6f1233959d754754e00e8c38854656be8a68282e3708305e",
-      "image_sha256": "sha256:cbf1499000d95dfd4cfbac0eb1d09eda6e7e6fe7728874d40263a781b7d8a4c8",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/redis:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:ad9da41dd1ec827b5c4658a21748bbe7a36a45c554150c46c6d8a43ac791a550",
+      "image_sha256": "sha256:8625b015d616d42ec5cd332f8b9aa6572a693d97187febe5104cbce37d378c35",
       "architecture": "arm64",
       "sbom_packages": 24,
       "findings_by_severity": {
@@ -429,8 +429,8 @@
       ]
     },
     "image:public": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/public:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:f33f048866a90f1da0d8443612e9cd553a406c1f0c5c9672c0ac4dae80d3ef62",
-      "image_sha256": "sha256:a7d80a50576edd9a34e350cefea2c104148d57fda14425c6e5a1173b1d6725c7",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/public:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:9ad0dce2d5a78918da67d21ac513c1a230fd040f94b67e5cc1e22ec8d7506bb2",
+      "image_sha256": "sha256:2288812e44d0720a52e93efd4f38c8b59808ee48e6f6cce63ffbcec56b282149",
       "architecture": "arm64",
       "sbom_packages": 7,
       "findings_by_severity": {},
@@ -440,7 +440,7 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6"
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da"
       ],
       "support": [
         {
@@ -455,8 +455,8 @@
       ]
     },
     "image:assets": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/assets:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:4e4e45dbd9112ca02d8042c5793165b9d1056321bfffd8a1d3a2a24f53c7621e",
-      "image_sha256": "sha256:aee0bf6334d37cb5be924adedf0ba0e7eacaeeb060bb024b7146e917460cb9f1",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/assets:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:2538cd4de4da00f47d809478bfdbf05263cf3ae0a1a978d7559598073b1ec795",
+      "image_sha256": "sha256:b5abeffa8dcbb301f79d79a207209b83bf8778cbfa330089bd465795e47905a5",
       "architecture": "arm64",
       "sbom_packages": 2,
       "findings_by_severity": {},
@@ -465,7 +465,7 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6"
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da"
       ],
       "support": [
         {
@@ -502,14 +502,14 @@
           "eol": false,
           "superseded": false,
           "latest": "2.1.0",
-          "response_sha256": "67c86fc8ca9fb8a9be5554a20ccbcde587da37b64d7497a85f5accb1ea85b948",
+          "response_sha256": "3cda4f8252ef4e07f8941de41979f2dbb5923d93b93032015a420e3dffc2c1cb",
           "supported": true
         }
       ]
     },
     "image:release": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/release:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:98a72724951cb177227840682a494da458d743a6969f19d3287c414f2baba1a9",
-      "image_sha256": "sha256:d9aec32b2ed74c60b983df43de87f159ba82b4a919b09690d7b0c365b78223c2",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/release:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:62ad8f6e9fbf614e895b71078d31b6c21ad4a14339e82ccb6b06f270f480f801",
+      "image_sha256": "sha256:5119021e443b3292c09aa4fadc9bb346f20df116a8359aa5b9bfcffdfffc4ebf",
       "architecture": "arm64",
       "sbom_packages": 9,
       "findings_by_severity": {},
@@ -519,7 +519,7 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6"
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da"
       ],
       "support": [
         {
@@ -534,8 +534,8 @@
       ]
     },
     "image:valhalla": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:62ca8e7c2dfecd896d2d98b51cde3ec55593463f5cf1636c2c839f62370c523a",
-      "image_sha256": "sha256:68adc16ce3253f250b9251219c9e8c4fb60ce31002263f78b9579737a82c40f9",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:907cfbe08023ac69d836a4c277e455d4befc070479391c7d395619baca2f46e5",
+      "image_sha256": "sha256:d6672bfcce9a8e3fc4776ad8ef17772c6714e60796df3167cd5145b563a4ba31",
       "architecture": "arm64",
       "sbom_packages": 224,
       "findings_by_severity": {
@@ -754,8 +754,8 @@
       ]
     },
     "image:nominatim": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:e57b05eae564b32627f88ff8d781eeab48a3997e116a89bcf531dac5627af91f",
-      "image_sha256": "sha256:67a34567f56d914887272c139f0ac372b47e9a5b836132e7cf406f3bcba379dc",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:e4f15e838d5fe6c217859bd692fdd9c0f1b45e790f100386b2c8a461eaff0e2d",
+      "image_sha256": "sha256:1171e3d916ce207df94ca539cae389d470889ff46d30266aa729819ea843c873",
       "architecture": "arm64",
       "sbom_packages": 336,
       "findings_by_severity": {
@@ -1046,8 +1046,8 @@
       ]
     },
     "image:tools": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/tools:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:25c1ecd660613c54edaa3be60bd42b8091e7d958b0856a047ba8472f56c42459",
-      "image_sha256": "sha256:acf803603f40c5748972fa122badcb63c60b2cc915713dac4fad915b5faa5244",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/tools:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:e008392917af080ed9a5014571af48f9eb6d32ce6e73cd20f4a093b4c7cb4ac6",
+      "image_sha256": "sha256:73c4db1be4367b69553b7e6c5bac137e2b41162d8e151d7dfff53ed9080e9b2b",
       "architecture": "arm64",
       "sbom_packages": 9,
       "findings_by_severity": {},
@@ -1057,7 +1057,7 @@
       },
       "denied_licences": [],
       "unresolved_licences": [
-        "go-module:mapsservice.local/maps@v0.0.0-20261212122025-b5b92d9f5cf6"
+        "go-module:mapsservice.local/maps@v0.0.0-20261213043048-d0607bcdb0da"
       ],
       "support": [
         {
@@ -1072,8 +1072,8 @@
       ]
     },
     "image:cache": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/cache:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:9839d80eac80fa2e7b6cf6d77f31b8efbd30a63bb0d06fece1c33f4fb7eda69f",
-      "image_sha256": "sha256:d13a7ca46d97f244bdc3fa0c14dc1e09fb615dda3778f3ada4db7e58680e86e9",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/cache:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:b0920664036c213e6eda8f27e14ff937517a09f3812ed08bedfc742ee2c0952e",
+      "image_sha256": "sha256:f625778576608d638109c5bb6471383336be6653c49859e4712bc2e1afb23e25",
       "architecture": "arm64",
       "sbom_packages": 24,
       "findings_by_severity": {
@@ -1107,8 +1107,8 @@
       ]
     },
     "image:planetiler": {
-      "reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:b5b92d9f5cf62ead7ccee89bb42eed75e2fa0e56@sha256:357f1d18fa21b4ee0b4cdda19f9b1a4b677e284f2a1eb3b6a3e1365cec0bdc0c",
-      "image_sha256": "sha256:f47da385cf0221f9121d9e67b31abd35cb54341cc29ebf650401eb942ca4c6c0",
+      "reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:d0607bcdb0da83354d96b188df8595d96c2f563f@sha256:8f96a935cdcddc7ac97e550487d247cb1f5033f8a45313716a0b0350e32bed4d",
+      "image_sha256": "sha256:5e1bcd9f588e0833853d70a2fa9dfdcc81b360c60844ca65ac64b9802c1f1af1",
       "architecture": "arm64",
       "sbom_packages": 262,
       "findings_by_severity": {
@@ -1457,7 +1457,7 @@
     "authenticated": "edge: labouffe identity over mutual TLS (identity_egress); private reads need a labouffe principal (P15-T007 receipt)",
     "private": "app and data are internal networks; database only on data",
     "java": {
-      "gateway": "hyd.ocir.io/axboggo7hxqm/maps/gateway:9efd9aeedfae2d956332ac9a7809ce8922ba4e8d@sha256:cf94c7a54fe52178146c52edd0866d66e91558613ab5a435de496a7936ed6ed0",
+      "gateway": "hyd.ocir.io/axboggo7hxqm/maps/gateway:9efd9aeedfae2d956332ac9a7809ce8922ba4e8d@sha256:0c7c6483c0e3aae53815cfd8ec168cdc95ebc5df8305a26a92a62d457363b024",
       "identity_service": "labouffe-owned, outside Maps images; reached only by edge"
     }
   },
