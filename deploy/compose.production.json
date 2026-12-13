@@ -85,7 +85,7 @@
       "read_only": true,
       "image": "${MAPS_GATEWAY_IMAGE:?pinned gateway required}",
       "mem_limit": "896m",
-      "cpus": 1,
+      "cpus": 2,
       "networks": [
         "ingress",
         "app"

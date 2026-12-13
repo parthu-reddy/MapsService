@@ -427,5 +427,13 @@ class Restore(unittest.TestCase):
                 stack.restore_check({}, bad, local=True)
 
 
+class GatewayCapacity(unittest.TestCase):
+    def test_the_gateway_jvm_gets_two_cpus(self):
+        """With a 1-CPU cap the JVM picks the single-threaded Serial GC and 2 JIT threads that share that CPU with requests.
+        Minutes after a deploy recreated it, the cold gateway hit its cap under the rated 205 requests/s (0.96 cores,
+        1.36 s throttled per second) and failed 780 requests in 14 s (P13-T011 run 20261213T120407Z, decision D9)."""
+        gateway = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['gateway']
+        self.assertGreaterEqual(gateway['cpus'], 2)
+
 if __name__ == '__main__':
     unittest.main()

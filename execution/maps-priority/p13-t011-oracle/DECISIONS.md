@@ -197,3 +197,29 @@ It is not eased.
 **Verify after the ship:**
 - The probe shows the tunables in the live process, and faults per route stay low after long routes.
 - Then the full rated run.
+
+**After D8 shipped** (pins 30a590f43, deploy 20261213T120159Z): `valhalla_state.py` showed the tunables live and the
+cache at 256 MiB. After the same two long routes, peak memory was 1.58 GiB (was 1.91), with no OOM kill, and Valhalla
+settled at 50–73 faults and about 65 ms of CPU per short route.
+
+**Full run 20261213T120407Z:** 24 of 25 assertions pass.
+- Interference passes: route p95 healthy 114.6 and exhausted 110.8 against 109.1 ms baseline (+5%, +2%); map 9.1 and
+  9.7 against 8.8 ms (+3%, +10%).
+- Valhalla used 0.33 cores in every stage. The 1800 s baseline offered 371 050 requests, every one correct.
+- Candidates behaved as required, active data is unchanged, and nothing restarted.
+- **Readiness failed:** 780 of 8 200 requests, all in the first 14 s (707 map timeouts, 36 map 500s, 7 map 502s,
+  19 route timeouts), then none. The run started about 5 minutes after the deploy recreated every container. In those
+  seconds the Java gateway used 0.96 cores against its 1-CPU cap and was throttled 1.36 s per second. With one CPU the
+  JVM picked the Serial GC and 2 JIT compiler threads, which competed with requests for that CPU during warm-up.
+- This is a production defect, not a harness artefact. The first public traffic after every deploy meets a cold
+  gateway. It is the likely cause of O1, the single 504 in the first check after a deploy.
+
+## D9 — the gateway gets 2 CPUs (13 December 2026)
+
+**Decision:** the gateway's compose `cpus` goes from 1 to 2. It is a limit, not a reservation. With 2 CPUs the JVM
+picks G1 and gets room to compile while serving. `tests/deploy/test_operate.py` GatewayCapacity requires at least 2
+(planting 1 fails it). Not chosen:
+- A post-deploy warm-up request burst: real traffic would still meet a cold JVM after any restart.
+- `-XX:TieredStopAtLevel=1`: it lowers steady-state speed.
+
+**Verify:** ship, then start the full run within minutes of the deploy, as this one did. Readiness must pass cold.
