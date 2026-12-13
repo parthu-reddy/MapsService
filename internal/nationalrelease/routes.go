@@ -1,7 +1,6 @@
 package nationalrelease
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -98,7 +97,6 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		rs[i].CoverageValidated = true
 	}
 	set := routing.DirectionSet{Routes: rs, CoverageSnapshot: coverage, CoverageSourceRelease: g.coverage, ProfileGate: gate, AlternativesSupported: false}
-	identity, _ := json.Marshal(set)
-	set.ID = "sha256:" + sum(identity)
+	set.ID = routing.SetID(set)
 	reply(w, set)
 }

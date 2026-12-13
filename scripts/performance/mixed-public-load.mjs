@@ -7,20 +7,47 @@ import {createWriteStream} from 'node:fs';
 import {once} from 'node:events';
 import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
+import https from 'node:https';
 import {histogram} from './open-arrival.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
+// Two measurement origins. Local fixtures: plain HTTP on the owned serving container's loopback. Oracle staging:
+// HTTPS to Caddy on the VM's loopback with the public host name (SNI and Host), trusting exactly the installed Cloudflare
+// Origin CA certificate (c.connect.ca, PEM text); the host name is still checked.
+// c.connect.address is loopback or one container network service name (Caddy's, so each generator is its own client).
+function originMode(c){
+ const o=new URL(c.origin);
+ if(o.username||o.password||o.pathname!=='/'||o.search||o.hash)return null;
+ if(o.protocol==='http:'&&o.hostname==='127.0.0.1'&&c.connect===undefined)return 'loopback';
+ if(o.protocol==='https:'&&/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(o.hostname)&&!o.port&&(c.connect?.address==='127.0.0.1'||/^[a-z][a-z0-9-]{0,62}$/.test(c.connect?.address??''))&&(c.connect.port===undefined||Number.isInteger(c.connect.port)&&c.connect.port>0&&c.connect.port<65536)&&typeof c.connect.ca==='string'&&c.connect.ca.includes('BEGIN CERTIFICATE'))return 'staging';
+ return null;
+}
+// One response shape for both modes: status, header lookup and an async-iterable body.
+function transport(c,mode){
+ if(mode==='loopback')return async(url,init)=>{const r=await fetch(url,init);return {status:r.status,header:n=>r.headers.get(n),body:r.body};};
+ const host=new URL(c.origin).hostname;
+ const agent=new https.Agent({keepAlive:true,maxSockets:c.maxInFlight,ca:c.connect.ca,allowPartialTrustChain:true,servername:host});
+ return(url,init)=>new Promise((resolve,reject)=>{
+  const request=https.request({host:c.connect.address,port:c.connect.port??443,servername:host,path:url.pathname,method:init.method,agent,signal:init.signal,
+   headers:{Host:host,'User-Agent':'maps-p13-t011-load/1',...(init.headers??{}),...(init.body?{'Content-Length':Buffer.byteLength(init.body)}:{})}},
+   response=>resolve({status:response.statusCode,header:n=>{const v=response.headers[n.toLowerCase()];return v===undefined?null:String(v);},body:response}));
+  request.on('error',reject);request.end(init.body);
+ });
+}
 function normalized(b){const d=JSON.parse(b);delete d.save_selection;for(const r of d.routes??[])delete r.computed_at_utc;return d;}
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
- const origin=new URL(c.origin);
- if(origin.protocol!=='http:'||origin.hostname!=='127.0.0.1'||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash||
+ const origin=new URL(c.origin),mode=originMode(c),tilePrefix=mode==='staging'?'/public/':'/api/v1/release/v1/sets/';
+ if(!mode||
     !['readiness','baseline','healthy','exhausted','recovery','owned-test'].includes(c.stage)||typeof c.runId!=='string'||!/^[a-zA-Z0-9.-]{1,80}$/.test(c.runId)||
     c.rps!==205||c.actors!==25||(!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512)||c.timeoutMs!==2000||c.maxLagMs!==250||!Number.isInteger(durationMs)||durationMs<1||durationMs>1800000||
     c.cycle.length!==41||c.cycle[0]!=='route'||c.cycle.slice(1).some(x=>x!=='map')||c.tiles.length!==29)throw Error('invalid_mixed_workload');
- for(const t of c.tiles){if(!t.path.startsWith('/api/v1/release/v1/sets/')||!t.path.endsWith('.mvt')||!/^[a-f0-9]{64}$/.test(t.sha256)||t.path.includes('?'))throw Error('invalid_owned_tile');}
+ for(const t of c.tiles){if(!t.path.startsWith(tilePrefix)||!t.path.endsWith('.mvt')||!/^[a-f0-9]{64}$/.test(t.sha256)||t.path.includes('?'))throw Error('invalid_owned_tile');}
  if(!c.routePath.startsWith('/api/v1/release/v1/sets/')||!c.routePath.endsWith('/directions'))throw Error('invalid_owned_route');
+ // Staging tiles come from the public asset service, which carries its own release header (or none): c.tileRelease.
+ if(mode==='staging'&&!(c.tileRelease===null||typeof c.tileRelease==='string'))throw Error('invalid_tile_release');
  if(c.stopOnFailure!==undefined&&typeof c.stopOnFailure!=='boolean')throw Error('invalid_failure_stop');
+ const request=transport(c,mode);
  const startedAt=new Date().toISOString(),start=performance.now(),cpuStart=process.cpuUsage(),loopStart=performance.eventLoopUtilization(),loopDelay=monitorEventLoopDelay({resolution:10});loopDelay.enable();
  const count=Math.ceil(c.rps*durationMs/1000),pending=new Set(),latency={map:[],route:[]},counts={map:0,route:0},actors=new Set(),writer={rows:0,total_ms:0,max_ms:0,failures:0};let offered=0,completed=0,failed=0,unsent=0,maxPending=0,lastProgress=start,stoppedAfterFailure=false,firstFailure=null;
  // Fixed-size numeric aggregates. ELU measures event-loop activity, not CPU;
@@ -33,15 +60,15 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   const begin=performance.now(),deadline=AbortSignal.timeout(c.timeoutMs);
   const requestSignal=signal?AbortSignal.any([signal,deadline]):deadline;row.dispatch_lag_ms=begin-start-row.scheduled_ms;
   try{
-   const response=await fetch(new URL(tile?.path??c.routePath,origin),{method:row.kind==='route'?'POST':'GET',body:row.kind==='route'?JSON.stringify(c.routeBody):undefined,headers:row.kind==='route'?{'Content-Type':'application/json'}:undefined,signal:requestSignal,credentials:'omit',redirect:'error',cache:'no-store'});
+   const response=await request(new URL(tile?.path??c.routePath,origin),{method:row.kind==='route'?'POST':'GET',body:row.kind==='route'?JSON.stringify(c.routeBody):undefined,headers:row.kind==='route'?{'Content-Type':'application/json'}:undefined,signal:requestSignal,credentials:'omit',redirect:'error',cache:'no-store'});
    row.headers_ms=performance.now()-begin;
-   row.status=response.status;row.release=response.headers.get('x-maps-release');row.request_id=response.headers.get('x-request-id')?.match(/^[a-f0-9]{32}$/)?.[0]??null;
+   row.status=response.status;row.release=response.header('x-maps-release');row.request_id=response.header('x-request-id')?.match(/^[a-f0-9]{32}$/)?.[0]??null;
    const bodyStart=performance.now();
    const chunks=[];let bytes=0;
    for await(const chunk of response.body){bytes+=chunk.byteLength;if(bytes>2**21)throw Error('response_limit');chunks.push(chunk);}
    row.body_ms=performance.now()-bodyStart;const verifyStart=performance.now();
    const raw=Buffer.concat(chunks);row.body_sha256=digest(raw);row.bytes=bytes;
-   row.correct=row.status===200&&row.release===c.release&&(row.kind==='map'?row.body_sha256===tile.sha256:isDeepStrictEqual(normalized(raw),c.expectedRoute));
+   row.correct=row.status===200&&row.release===(row.kind==='map'&&mode==='staging'?c.tileRelease:c.release)&&(row.kind==='map'?row.body_sha256===tile.sha256:isDeepStrictEqual(normalized(raw),c.expectedRoute));
    row.error_kind=row.correct?'none':'response_contract';
    row.verification_ms=performance.now()-verifyStart;
   }catch{row.correct=false;row.error_kind=signal?.aborted?'cancelled':deadline.aborted?'timeout':'transport_or_response_limit';}

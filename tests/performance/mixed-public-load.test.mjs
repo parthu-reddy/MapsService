@@ -59,3 +59,39 @@ test('deadline-sized generator retains sub-deadline stalls without invented unse
  try{f.config.maxInFlight=512;const r=await mixedLoad(f.config,{onRow:async row=>rows.push(row)});assert.equal(r.status,'passed');assert.equal(r.offered,205);assert.equal(r.completed,205);assert.equal(r.unsent,0);assert.equal(r.failed,0);assert.ok(r.max_in_flight>64&&r.max_in_flight<=512);assert.ok(rows.every(row=>row.correct&&row.elapsed_ms>=400&&row.elapsed_ms<2000));assert.equal(f.received.length,205);}
  finally{await f.close();}
 });
+
+// Distinct transport: Oracle staging is reached over HTTPS on loopback with the public host name, trusting exactly the
+// installed origin certificate. Tiles carry the asset service's own release header.
+async function staging(t,{certificateFor='maps.example.test'}={}){
+ const {mkdtemp,readFile}=await import('node:fs/promises'),os=await import('node:os'),path=await import('node:path'),https=await import('node:https');
+ const dir=await mkdtemp(path.join(os.tmpdir(),'maps-load-tls-'));
+ await promisify(execFile)('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN='+certificateFor,'-addext','subjectAltName=DNS:'+certificateFor,'-keyout',path.join(dir,'key.pem'),'-out',path.join(dir,'cert.pem')]);
+ const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),seen=[];
+ const tileRelease='b'.repeat(64),server=https.createServer({cert,key},(req,res)=>{seen.push({host:req.headers.host,sni:req.socket.servername,path:req.url});
+  if(req.method==='POST'){res.setHeader('X-Maps-Release',release);res.end(JSON.stringify({routes:[{computed_at_utc:'x',legs:[{coordinates:[[77,12],[77.1,12]]}]}]}));}
+  else{res.setHeader('X-Maps-Release',tileRelease);res.end(body);}});
+ server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+ t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
+ const pub=`/public/${'c'.repeat(64)}/tiles/`;
+ const config={origin:'https://maps.example.test/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},tileRelease,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],tiles:Array.from({length:29},(_,i)=>({path:pub+`14/${i}/0.mvt`,sha256:hash,xyz:[14,i,0]})),routePath:base+'graph/directions',routeBody:{profile:'car'},expectedRoute:{routes:[{legs:[{coordinates:[[77,12],[77.1,12]]}]}]},release};
+ return {config,seen};
+}
+test('staging mode reaches HTTPS loopback with the public name and checks each kind of release header',async t=>{
+ const f=await staging(t);
+ const r=await mixedLoad(f.config,{});
+ assert.equal(r.status,'passed');assert.equal(r.completed,205);assert.equal(r.native_routes,5);
+ assert.ok(f.seen.every(s=>s.host==='maps.example.test'&&s.sni==='maps.example.test'));
+ assert.ok(f.seen.some(s=>s.path.startsWith('/public/')));
+ // A container network service name (as Caddy's is on the stack network) is accepted and still checks the host name.
+ const named=await mixedLoad({...f.config,connect:{...f.config.connect,address:'localhost'}},{durationMs:200});
+ assert.equal(named.status,'passed');assert.ok(named.completed>0);
+ const wrong=await mixedLoad({...f.config,tileRelease:'d'.repeat(64)},{durationMs:200});
+ assert.equal(wrong.status,'failed');
+});
+test('staging mode refuses a certificate for another name and invalid staging configuration',async t=>{
+ const f=await staging(t,{certificateFor:'other.example.test'});
+ const r=await mixedLoad(f.config,{durationMs:200});
+ assert.equal(r.status,'failed');assert.equal(r.first_failure.error_kind,'transport_or_response_limit');
+ for(const bad of [{connect:undefined},{connect:{...f.config.connect,address:'10.0.0.1'}},{connect:{...f.config.connect,address:'proxy.example.com'}},{connect:{...f.config.connect,address:'Proxy'}},{connect:{...f.config.connect,ca:'none'}},{tileRelease:undefined},{origin:'https://maps.example.test:8443/'},{tiles:f.config.tiles.map(x=>({...x,path:x.path.replace('/public/','/other/')}))}])
+  await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/);
+});

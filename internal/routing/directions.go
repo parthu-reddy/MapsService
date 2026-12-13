@@ -25,6 +25,18 @@ type DirectionSet struct {
 	ControlPolicy         *ControlContext          `json:"control_policy,omitempty"`
 }
 
+// SetID names a direction set by its content: the route ids, coverage and profile gate. Computation time and the
+// save token never participate, so the same answer always has the same id (every set producer uses this).
+func SetID(set DirectionSet) string {
+	ids := make([]string, len(set.Routes))
+	for i, r := range set.Routes {
+		ids[i] = r.ID
+	}
+	raw, _ := json.Marshal([]any{ids, set.CoverageSnapshot, set.CoverageSourceRelease, set.ProfileGate})
+	sum := sha256.Sum256(raw)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
 type ControlContext struct {
 	Fingerprint   string                     `json:"fingerprint"`
 	Epoch         int64                      `json:"epoch"`
@@ -285,13 +297,7 @@ func directionsConfigured(pool *routinggraph.Pool, coverage *Coverage, profiles 
 		for i := range out.Routes {
 			out.Routes[i].CoverageValidated = true
 		}
-		ids := make([]string, len(out.Routes))
-		for i, r := range out.Routes {
-			ids[i] = r.ID
-		}
-		raw, _ := json.Marshal([]any{ids, out.CoverageSnapshot, out.CoverageSourceRelease, out.ProfileGate})
-		sum := sha256.Sum256(raw)
-		out.ID = "sha256:" + hex.EncodeToString(sum[:])
+		out.ID = SetID(out)
 		if publish != nil {
 			published := publish(r.Context(), out, options)
 			out.SaveSelection = published.Token

@@ -1,0 +1,137 @@
+"""P13-T011 Oracle controller (scripts/performance/p13_oracle.py): every original assertion is evaluated from the run's
+own numbers, and the VM scripts carry the placement quotas."""
+import copy
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location('p13_oracle', ROOT/'scripts/performance/p13_oracle.py')
+oracle = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(oracle)
+POLICY = json.loads((ROOT/'evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json').read_text())
+
+
+def stage(seconds, map_p95=10.0, route_p95=60.0, **extra):
+    offered = 205 * seconds
+    return dict(status='passed', offered=offered, completed=offered, failed=0, unsent=0, elapsed_seconds=seconds,
+                p95_ms=dict(map=map_p95, route=route_p95), p99_ms=dict(map=map_p95 * 2, route=route_p95 * 2),
+                logical_tiles=200 * seconds, native_routes=5 * seconds, logical_actors=25, **extra)
+
+
+def passing():
+    stages = dict(readiness=stage(30), baseline=stage(1800), healthy=stage(120, 11.0, 70.0), exhausted=stage(120, 11.5, 70.0), recovery=stage(60))
+    candidate = dict(healthy=dict(exit=0, result_status='built', memory_peak_bytes=400 << 20, memory_limit_bytes=768 << 20, within_loaded_window=True),
+                     exhausted=dict(first_status='rejected', first_code='ENGINE_DISK_FULL', retry_status='rejected', exits=[1, 1], sealed=False,
+                                    scratch_available_bytes_min=0, memory_peak_bytes=100 << 20, memory_limit_bytes=768 << 20, within_loaded_window=True))
+    data = dict(release='r1', tables={'public.saved_routes': '3'})
+    return stages, candidate, data, copy.deepcopy(data)
+
+
+class Evaluate(unittest.TestCase):
+    def test_a_complete_run_passes_every_named_assertion(self):
+        ok, assertions = oracle.evaluate(POLICY, *passing())
+        self.assertTrue(ok, [k for k, v in assertions.items() if not v])
+        for name in ('baseline_duration', 'healthy_interference_within_bound', 'exhaustion_actually_reached', 'no_unbounded_retry',
+                     'failed_candidate_never_sealed', 'active_release_unchanged', 'user_tables_unchanged'):
+            self.assertIn(name, assertions)
+
+    def test_each_original_failure_fails_its_own_assertion(self):
+        cases = {
+            'baseline_all_offered_work_correct': lambda s, c, b, a: s['baseline'].update(unsent=1),
+            'baseline_absolute_latency': lambda s, c, b, a: s['baseline']['p95_ms'].update(route=301.0),
+            'baseline_duration': lambda s, c, b, a: s['baseline'].update(elapsed_seconds=1799.0),
+            'healthy_interference_within_bound': lambda s, c, b, a: s['healthy']['p95_ms'].update(map=12.1),
+            'exhausted_interference_within_bound': lambda s, c, b, a: s['exhausted']['p95_ms'].update(route=72.1),
+            'exhausted_window_at_least_minimum': lambda s, c, b, a: s['exhausted'].update(elapsed_seconds=59.0),
+            'recovery_all_offered_work_correct': lambda s, c, b, a: s['recovery'].update(failed=1),
+            'healthy_candidate_built_within_quota': lambda s, c, b, a: c['healthy'].update(memory_peak_bytes=769 << 20),
+            'exhausted_candidate_refused_visibly': lambda s, c, b, a: c['exhausted'].update(first_status='built'),
+            'exhaustion_actually_reached': lambda s, c, b, a: c['exhausted'].update(scratch_available_bytes_min=4096),
+            'no_unbounded_retry': lambda s, c, b, a: c['exhausted'].update(exits=[1, 0]),
+            'failed_candidate_never_sealed': lambda s, c, b, a: c['exhausted'].update(sealed=True),
+            'active_release_unchanged': lambda s, c, b, a: a.update(release='r2'),
+            'user_tables_unchanged': lambda s, c, b, a: a['tables'].update({'public.saved_routes': '4'}),
+        }
+        for name, change in cases.items():
+            run = passing()
+            change(*run)
+            ok, assertions = oracle.evaluate(POLICY, *run)
+            self.assertFalse(ok, name)
+            self.assertFalse(assertions[name], name)
+
+    def test_a_missing_stage_or_empty_data_never_passes(self):
+        stages, candidate, before, after = passing()
+        del stages['recovery']
+        self.assertFalse(oracle.evaluate(POLICY, stages, candidate, before, after)[0])
+        stages, candidate, _, _ = passing()
+        self.assertFalse(oracle.evaluate(POLICY, stages, candidate, dict(release='', tables={}), dict(release='', tables={}))[0])
+
+
+class Scripts(unittest.TestCase):
+    def setUp(self):
+        self.run = type('R', (), dict(id='20261213T050000Z', dir='/opt/maps/p13-t011/20261213T050000Z'))()
+
+    def test_each_generator_shard_is_a_capped_client_on_the_ingress_network(self):
+        names, script = oracle.generator_script(self.run, 'baseline', 1800)
+        self.assertEqual(len(names), 5)
+        self.assertEqual(script.count('docker run '), 5)
+        self.assertEqual(script.count('--network maps-staging_ingress'), 5)
+        self.assertNotIn('--network host', script)
+        for part in ('--cpus 0.2', '--memory 128m', '--memory-swap 128m', '--pids-limit 64', '--read-only', '--cap-drop ALL',
+                     oracle.GENERATOR_IMAGE, f'--label {oracle.LABEL}={self.run.id}'):
+            self.assertEqual(script.count(part), 5, part)
+        for k in range(5):
+            self.assertIn(f'config-baseline-{k}.json', script)
+        self.assertLess(script.index('\nwait\n'), script.index('docker inspect'))
+
+    def test_candidate_is_quota_bound_offline_and_exhaustion_uses_a_small_scratch_and_one_resume(self):
+        _, healthy = oracle.candidate_script(self.run, 'healthy', False, 'img@sha256:x')
+        _, exhausted = oracle.candidate_script(self.run, 'exhausted', True, 'img@sha256:x')
+        for script in (healthy, exhausted):
+            for part in ('--network none', '--cpus 1', '--memory 768m', '--memory-swap 768m', '--pids-limit 128', '--read-only'):
+                self.assertIn(part, script)
+        self.assertIn('--tmpfs /jobs:rw,size=16m', exhausted)
+        self.assertNotIn('size=16m', healthy)
+        self.assertEqual(exhausted.count('--resume'), 1)
+        self.assertNotIn('--resume', healthy)
+
+    def test_generator_config_keeps_the_frozen_workload(self):
+        ready = dict(tiles=[dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, xyz=[14, i, 0]) for i in range(29)],
+                     route_path='/api/v1/release/v1/sets/x/graph/directions', route_body={}, expected_route={}, route_release='r', tile_release=None)
+        cfg = oracle.config(POLICY, ready, 'baseline-0', 1800, 'run', '-----BEGIN CERTIFICATE-----')
+        shards = oracle.PLACEMENT['shards']
+        self.assertEqual((cfg['rps'] * shards, cfg['actors'] * shards, cfg['timeoutMs'], cfg['maxLagMs']), (205, 25, 2000, 250))
+        self.assertLessEqual(cfg['maxInFlight'] * shards, 512)
+        self.assertLessEqual(cfg['rps'], 100, 'one shard must stay inside the gateway per-client budget')
+        self.assertEqual(cfg['cycle'], ['route'] + ['map'] * 40)
+        self.assertEqual(cfg['rps'] % len(cfg['cycle']), 0)
+        self.assertEqual(cfg['connect']['address'], 'proxy')
+
+
+class Merge(unittest.TestCase):
+    def shard(self, offered, failed=0, status='passed'):
+        return dict(status=status, offered=offered, completed=offered, failed=failed, unsent=0, elapsed_seconds=120.0 + offered % 3,
+                    logical_tiles=offered - offered // 41, native_routes=offered // 41, logical_actors=5, max_in_flight=4, error_kind='none')
+
+    def test_percentiles_come_from_all_rows_and_counts_add(self):
+        rows = [dict(kind='map', offered_elapsed_ms=float(v)) for v in range(1, 101)] + [dict(kind='route', offered_elapsed_ms=float(v)) for v in (5, 9)]
+        summaries = [self.shard(20)] * 4 + [self.shard(22)]
+        merged = oracle.merge(summaries, rows)
+        self.assertEqual((merged['offered'], merged['completed'], merged['rows'], merged['logical_actors']), (102, 102, 102, 25))
+        self.assertEqual(merged['p95_ms'], dict(map=95.0, route=9.0))
+        self.assertEqual(merged['p99_ms'], dict(map=99.0, route=9.0))
+        self.assertEqual(merged['elapsed_seconds'], 121.0, 'the shortest shard')
+        self.assertEqual(merged['status'], 'passed')
+
+    def test_a_failed_missing_or_short_shard_fails_the_stage(self):
+        rows = [dict(kind='map', offered_elapsed_ms=1.0)] * 100
+        self.assertEqual(oracle.merge([self.shard(20)] * 4 + [self.shard(20, status='failed')], rows)['status'], 'failed')
+        self.assertEqual(oracle.merge([self.shard(25)] * 4, rows)['status'], 'failed')
+        self.assertEqual(oracle.merge([self.shard(20)] * 4 + [None], rows[:80])['status'], 'failed')
+        self.assertEqual(oracle.merge([self.shard(20)] * 5, rows[:99])['status'], 'failed', 'a lost response row')
+
+
+if __name__ == '__main__':
+    unittest.main()

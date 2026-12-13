@@ -1,7 +1,6 @@
 package regionalmap
 
 import (
-	"encoding/json"
 	"errors"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/routing"
@@ -100,7 +99,6 @@ func (s *server) route(w http.ResponseWriter, r *http.Request) {
 		rs[i].CoverageValidated = true
 	}
 	set := routing.DirectionSet{Routes: rs, CoverageSnapshot: coverage, CoverageSourceRelease: CoverageID, ProfileGate: gate, AlternativesSupported: false}
-	identity, _ := json.Marshal(set)
-	set.ID = "sha256:" + hash(identity)
+	set.ID = routing.SetID(set)
 	reply(w, set)
 }
