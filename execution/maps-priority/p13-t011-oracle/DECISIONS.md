@@ -42,3 +42,11 @@ The ordinary directions handler already hashed only route ids, coverage, source 
 **Decision (production-correctness):** add one `routing.SetID`, used by all three producers. An AST guard in
 `internal/routing/set_id_test.go` fails any `DirectionSet` producer that does not use it. P13-T011's expected-answer
 check (D2) then compares the whole answer, including the set id, with no extra normalization.
+
+## Open observations (not decided, recorded for the user)
+
+- **O1 — a place search answered 504 in the first full check after a deploy.** National check 20261213T050714Z
+  (osm 9097126317) ran about 6 minutes after the deploy. The same pair (place_search + release_headers) failed once on
+  2026-12-06, also right after a deploy. Both reruns passed. The release service logged no failure in that minute, and
+  the check goes through Cloudflare, so the 504's origin (Cloudflare, gateway or search) is unknown. Next step: record
+  the response's `Server`/`CF-Ray` and the gateway's request id in the check on any 5xx, so the first recurrence names its hop.

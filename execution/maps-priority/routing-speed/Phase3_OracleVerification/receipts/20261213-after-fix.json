@@ -1,0 +1,61 @@
+{
+  "recorded_utc": "2026-12-13",
+  "commit": "d0607bcdb",
+  "pins_commit": "58853f92f",
+  "deploy_receipt": "evidence/deploy/oracle-staging/stack/20261213T050314Z-deploy.json",
+  "national_check": {
+    "path": "evidence/deploy/oracle-staging/national/20261213T051004Z-check.json",
+    "sha256": "d68b30aed33cc690d009b7918583cb44f56cc74e05e98cf24e337a61b3c1407d",
+    "passed": true,
+    "route_latency": {
+      "changed_answers": 0,
+      "errors": {},
+      "paced": {
+        "max_ms": 152.7,
+        "p50_ms": 60.9,
+        "p95_ms": 147.0,
+        "p99_ms": 152.7,
+        "samples": 60
+      },
+      "sequential": {
+        "max_ms": 151.5,
+        "p50_ms": 60.6,
+        "p95_ms": 128.2,
+        "p99_ms": 151.5,
+        "samples": 60
+      },
+      "statuses": {
+        "200": 120
+      }
+    }
+  },
+  "first_attempt": {
+    "path": "evidence/deploy/oracle-staging/national/20261213T050714Z-check.json",
+    "sha256": "fb0fe1da23bb363ddf085bafa6e81a1115cef9d63bec0e5a39f30e23bd32c766",
+    "passed": false,
+    "failed": [
+      "place_search",
+      "release_headers"
+    ],
+    "place_search_misses": [
+      "9097126317:504"
+    ],
+    "note": "First full check after the ship: place_search had one 504 (9097126317) and release_headers failed; same pair failed once on 2026-12-06 then passed on rerun. Kept as a first failure; the rerun 20261213T051004Z passed every check."
+  },
+  "staging_e2e": {
+    "path": "evidence/deploy/oracle-staging/e2e/20261213T050418Z/report.json",
+    "sha256": "569b298ad388a835ad13a4f750d93e5da4467ee791745dff56fd5240f3908365",
+    "passed": true,
+    "counts": {
+      "expected": 2,
+      "flaky": 0,
+      "skipped": 0,
+      "unexpected": 0
+    }
+  },
+  "baseline_before": "receipts/20261213-baseline-before-fix.json",
+  "budget": {
+    "p95_ms": 300,
+    "p99_ms": 800
+  }
+}
