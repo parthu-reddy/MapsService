@@ -123,7 +123,7 @@ offer number. A generator test checks the 5 shards' offers equal the single gene
 missed start fails visibly (`shard_start_missed`). The candidate start and the sampler windows are timed from the same
 instant. This restores the frozen workload; it does not ease any budget.
 
-**Production finding (O2, not changed here):** route latency is sensitive to concurrent routes because every request
+**Production finding (O2; addressed by D10):** route latency is sensitive to concurrent routes because every request
 spends engine-slot time on a readiness canary and rediscovers the same denied edges over 3 retries. With random
 public arrivals, collisions will happen. Caching the readiness proof briefly (as the graph `stable` check already
 does) and reusing denied edges found for the same request shape would cut engine calls per route; both need their own
@@ -244,3 +244,38 @@ throttling seen in run 20261213T120407Z, which is what the full run started minu
 
 Scope: Oracle staging at the frozen v8 workload and budgets, with the VM placement (D1) and shards (D3, D7). Not a
 production capacity rating (`capacity_rated` false).
+
+## D10 — O2: share the readiness proof briefly; repeated routes skip known retries (13 December 2026)
+
+Measured from the release log on Oracle (10,901 country routes since the 14:01 deploy): every route took 4
+attempts with 21 avoided edges. Each one also ran its own readiness check, a canary route through Valhalla. So one
+user route cost 5 searches and 4 path traces: a canary, then 3 searches that Valhalla answered over source-denied ways,
+then the allowed one.
+
+Changes (`internal/routinggraph`):
+
+- **Readiness:** a country pool answers checks from one successful proof for `CheckReuse` = 1 s from when that check
+  started. Concurrent callers share one check. A failed check is never reused. Every engine response is still
+  verified against the pinned graph (`profileCallMedia`).
+- **Source-denied retries:** a country pool remembers where a request's retries ended (`source_avoid_memo.go`:
+  avoided edges and retry count, at most 1,024 requests). The key is the exact request: graph, points, profile,
+  vehicle, ferry exclusion and alternatives. A repeat sends the same search as the last retry, once. Every returned
+  edge is still checked against the source policy. Refusals and engine failures are not remembered. Requests with
+  routing controls are never remembered.
+- **Logging:** `country_directions` logs `readiness_reused` and `avoid_reused`.
+
+Tests: `TestCountryReadinessProofIsSharedBriefly`, `TestRepeatedCountryRouteStartsFromKnownAvoid`,
+`TestRememberedAvoidKeepsTheRetryContract`, `TestAvoidMemoIsBounded`. Nine planted defects each went red:
+- inclusive window
+- reused failure
+- no single flight
+- a waiter ignoring its context
+- alternatives kept on a remembered start
+- ferries dropped from the key
+- memo aliasing
+- an off-by-one bound
+- remembered failures
+
+Not fixed here: the first time any route is asked for, it still pays its retries. The lasting fix is to build the
+original-source access policy into the Valhalla graph, so Valhalla never returns denied ways. That needs a national
+graph rebuild.

@@ -53,21 +53,35 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 	}
 	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(4*time.Second))
 	defer cancel()
-	started, attempts := time.Now(), 0
+	started, attempts, readinessReused, avoidReused := time.Now(), 0, false, false
 	if l.pool.countryBudget {
-		defer func() { logCountryDirections(started, attempts, len(opt.sourceAvoid), err) }()
+		defer func() {
+			logCountryDirections(started, attempts, len(opt.sourceAvoid), readinessReused, avoidReused, err)
+		}()
 	}
 	// One readiness proof covers every engine call of this request, including
-	// source-policy retries. Each engine response is still verified against the
-	// pinned graph (profileCallMedia).
-	if _, e = l.Check(ctx); e != nil {
+	// source-policy retries; a country pool shares it for CheckReuse. Each engine
+	// response is still verified against the pinned graph (profileCallMedia).
+	if _, readinessReused, e = l.checkShared(ctx); e != nil {
 		return nil, e
+	}
+	// A repeated country request starts where the previous one's source-policy
+	// retries ended, so it does not rediscover the same denied edges.
+	key := ""
+	if l.pool.countryBudget && opt.policy == nil && len(opt.sourceAvoid) == 0 {
+		key = avoidKey(l.GraphRelease, points, opt, alternatives)
+		if s, ok := l.pool.knownAvoid(key); ok {
+			opt.sourceAvoid, opt.sourceAttempts, alternatives, avoidReused = s.edges, s.attempts, false, true
+		}
 	}
 	native := nativeRoute{costing: costing, mode: mode, kind: kind, controls: controls}
 	for {
 		attempts++
 		out, denied, e := l.directionsAttempt(ctx, points, opt, native, alternatives)
 		if denied == nil {
+			if e == nil && key != "" && opt.sourceAttempts > 0 {
+				l.pool.rememberAvoid(key, avoidState{edges: opt.sourceAvoid, attempts: opt.sourceAttempts})
+			}
 			return out, e
 		}
 		// Valhalla does not know the original-source access policy. A country route
@@ -192,7 +206,7 @@ func (l Lease) directionsAttempt(ctx context.Context, points []Point, opt Profil
 
 // logCountryDirections records one line per country directions request. It names
 // counts and a finite cause only: no coordinates, way or edge identifiers.
-func logCountryDirections(started time.Time, attempts, avoided int, err error) {
+func logCountryDirections(started time.Time, attempts, avoided int, readinessReused, avoidReused bool, err error) {
 	kind := "none"
 	switch {
 	case err == nil:
@@ -210,7 +224,7 @@ func logCountryDirections(started time.Time, attempts, avoided int, err error) {
 		kind = "engine_response"
 	}
 	slog.Info("country_directions", "operation", "country_directions", "stage", "response", "attempts", attempts,
-		"avoided_edges", avoided, "duration_seconds", time.Since(started).Seconds(), "error_kind", kind)
+		"avoided_edges", avoided, "readiness_reused", readinessReused, "avoid_reused", avoidReused, "duration_seconds", time.Since(started).Seconds(), "error_kind", kind)
 }
 
 // Keep the W04 source guard for every alternative, including destination-only

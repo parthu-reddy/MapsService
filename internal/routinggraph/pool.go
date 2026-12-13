@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -30,6 +31,31 @@ type Pool struct {
 	sourcePolicy   func(context.Context, string, string) (string, bool)
 	checkWaiters   atomic.Int64
 	slotWaiters    atomic.Int64
+	// Country pools share one readiness proof for CheckReuse and remember the
+	// source-denied edges of repeated requests (source_avoid_memo.go).
+	now        func() time.Time
+	checkMu    sync.Mutex
+	checkedAt  time.Time
+	checkProof Proof
+	checking   chan struct{}
+	avoidMu    sync.Mutex
+	avoidMemo  map[string]avoidState
+	avoidOrder []string
+}
+
+// CheckReuse is how long one successful country readiness proof (artifact
+// integrity, engine version and tiles, canary route) answers later checks of
+// the pool, measured from when that check started. Every engine response is
+// still verified against the pinned graph (profileCallMedia), and a failed
+// check is never reused. Without it each route paid a canary search: at the
+// rated 5 routes/s that was a fifth of all engine searches (P13-T011 O2).
+const CheckReuse = time.Second
+
+func (p *Pool) clock() time.Time {
+	if p.now != nil {
+		return p.now()
+	}
+	return time.Now()
 }
 
 // SlotWait bounds how long a country route or path trace waits for an engine slot
@@ -149,7 +175,56 @@ func (p *Pool) request(ctx context.Context, endpoint string, body []byte, out an
 	}
 	return nil
 }
-func (l Lease) Check(parent context.Context) (proof Proof, err error) {
+func (l Lease) Check(parent context.Context) (Proof, error) {
+	proof, _, err := l.checkShared(parent)
+	return proof, err
+}
+
+// checkShared answers a country pool's check from a proof younger than
+// CheckReuse, or runs one check that concurrent callers wait for. reused
+// reports whether no new check ran for this caller.
+func (l Lease) checkShared(parent context.Context) (proof Proof, reused bool, err error) {
+	p := l.pool
+	if p == nil || !p.countryBudget {
+		proof, err = l.check(parent)
+		return proof, false, err
+	}
+	if l.GraphRelease != p.manifest.Release || l.ProfileRelease != "sha256:"+p.manifest.ProfileSHA {
+		return Proof{}, false, ErrStale
+	}
+	for {
+		p.checkMu.Lock()
+		if !p.checkedAt.IsZero() && p.clock().Sub(p.checkedAt) < CheckReuse {
+			proof = p.checkProof
+			p.checkMu.Unlock()
+			return proof, true, nil
+		}
+		if wait := p.checking; wait != nil {
+			p.checkMu.Unlock()
+			select {
+			case <-wait:
+				continue
+			case <-parent.Done():
+				return Proof{}, false, ErrUnavailable
+			}
+		}
+		done := make(chan struct{})
+		p.checking = done
+		p.checkMu.Unlock()
+		started := p.clock()
+		proof, err = l.check(parent)
+		p.checkMu.Lock()
+		p.checking = nil
+		if err == nil {
+			p.checkedAt, p.checkProof = started, proof
+		}
+		p.checkMu.Unlock()
+		close(done)
+		return proof, false, err
+	}
+}
+
+func (l Lease) check(parent context.Context) (proof Proof, err error) {
 	started := time.Now()
 	stage := "lease"
 	defer func() {

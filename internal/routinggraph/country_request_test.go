@@ -24,7 +24,12 @@ type countryEngine struct {
 	status, canary, routes, traces atomic.Int32
 	inFlight, maxInFlight          atomic.Int32
 	traceWays                      []int
-	hold                           chan struct{}
+	hold, holdStatus               chan struct{}
+	mu                             sync.Mutex
+	routeBodies                    [][]byte
+	// protobufFails answers searches with exclusions "no route"; protobufAlternate
+	// adds an alternate to them that was not asked for.
+	protobufFails, protobufAlternate atomic.Bool
 }
 
 func (f *countryEngine) serve(t *testing.T) *httptest.Server {
@@ -34,6 +39,9 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 		switch {
 		case r.URL.Path == "/status":
 			f.status.Add(1)
+			if f.holdStatus != nil {
+				<-f.holdStatus
+			}
 			_, _ = w.Write([]byte(`{"version":"` + EngineVersion + `","has_tiles":true}`))
 		case r.URL.Path == "/trace_attributes":
 			n := int(f.traces.Add(1)) - 1
@@ -43,6 +51,9 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 			f.canary.Add(1)
 			_, _ = w.Write([]byte(body))
 		case r.URL.Path == "/route":
+			f.mu.Lock()
+			f.routeBodies = append(f.routeBodies, append([]byte(r.Header.Get("Content-Type")+"\n"), raw...))
+			f.mu.Unlock()
 			f.routes.Add(1)
 			now := f.inFlight.Add(1)
 			for {
@@ -55,7 +66,16 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 				<-f.hold
 			}
 			f.inFlight.Add(-1)
-			_, _ = w.Write([]byte(body))
+			protobuf := r.Header.Get("Content-Type") == "application/x-protobuf"
+			switch {
+			case protobuf && f.protobufFails.Load():
+				w.WriteHeader(400)
+				_, _ = w.Write([]byte(`{"error_code":442}`))
+			case protobuf && f.protobufAlternate.Load():
+				_, _ = w.Write([]byte(strings.Replace(body, `{"trip":`, `{"alternates":[`+body+`],"trip":`, 1)))
+			default:
+				_, _ = w.Write([]byte(body))
+			}
 		default:
 			t.Errorf("unexpected engine call %s", r.URL.Path)
 			w.WriteHeader(404)
@@ -89,6 +109,8 @@ func countryPool(t *testing.T, f *countryEngine, verify func(context.Context) er
 		t.Fatal(e)
 	}
 	t.Cleanup(r.Close)
+	// Forget the construction check so each test sees its own requests' checks.
+	r.pool.checkedAt = time.Time{}
 	f.status.Store(0)
 	f.canary.Store(0)
 	return r
@@ -225,11 +247,187 @@ func TestCountryDirectionsLogsAttemptsWithoutLocations(t *testing.T) {
 			t.Fatal("log carries a location or edge identity")
 		}
 	}
-	if line == nil || line["attempts"] != float64(2) || line["avoided_edges"] != float64(1) || line["error_kind"] != "none" || line["stage"] != "response" {
+	if line == nil || line["attempts"] != float64(2) || line["avoided_edges"] != float64(1) || line["error_kind"] != "none" || line["stage"] != "response" ||
+		line["readiness_reused"] != false || line["avoid_reused"] != false {
 		t.Fatalf("country_directions log %v", line)
 	}
 	if d, ok := line["duration_seconds"].(float64); !ok || d < 0 {
 		t.Fatalf("duration %v", line["duration_seconds"])
+	}
+}
+
+// A country pool answers checks from one proof for CheckReuse after it
+// started, shares one check between concurrent callers and never reuses a
+// failed check.
+func TestCountryReadinessProofIsSharedBriefly(t *testing.T) {
+	var verified atomic.Int32
+	var failing atomic.Bool
+	f := &countryEngine{traceWays: []int{3}}
+	r := countryPool(t, f, func(context.Context) error {
+		verified.Add(1)
+		if failing.Load() {
+			return errors.New("artifact changed")
+		}
+		return nil
+	})
+	now := time.Unix(1_800_000_000, 0)
+	var clock sync.Mutex
+	r.pool.now = func() time.Time { clock.Lock(); defer clock.Unlock(); return now }
+	advance := func(d time.Duration) { clock.Lock(); now = now.Add(d); clock.Unlock() }
+	check := func() (bool, error) { _, reused, e := r.lease.checkShared(context.Background()); return reused, e }
+
+	if reused, e := check(); e != nil || reused || f.status.Load() != 1 || f.canary.Load() != 1 {
+		t.Fatal("first check", reused, e, f.status.Load(), f.canary.Load())
+	}
+	advance(CheckReuse - time.Millisecond)
+	if reused, e := check(); e != nil || !reused || f.status.Load() != 1 {
+		t.Fatal("proof not reused inside the window", reused, e, f.status.Load())
+	}
+	advance(time.Millisecond)
+	if reused, e := check(); e != nil || reused || f.status.Load() != 2 || f.canary.Load() != 2 {
+		t.Fatal("proof reused at the window's end", reused, e, f.status.Load())
+	}
+
+	advance(CheckReuse)
+	failing.Store(true)
+	verified.Store(0)
+	for i := 1; i <= 2; i++ {
+		if _, e := check(); !errors.Is(e, ErrUnavailable) || verified.Load() != int32(i) {
+			t.Fatal("failed check reused or not refused", e, verified.Load())
+		}
+	}
+	failing.Store(false)
+	if reused, e := check(); e != nil || reused || f.status.Load() != 3 {
+		t.Fatal("recovered check", reused, e, f.status.Load())
+	}
+
+	// Five concurrent callers after the window share one engine check.
+	// Held engine calls are released even when an assertion fails first.
+	hold := func() func() {
+		f.holdStatus = make(chan struct{})
+		var once sync.Once
+		release := func() { once.Do(func() { close(f.holdStatus) }) }
+		t.Cleanup(release)
+		return release
+	}
+	advance(CheckReuse)
+	release := hold()
+	results := make(chan error, 5)
+	for i := 0; i < 5; i++ {
+		go func() { _, e := check(); results <- e }()
+	}
+	waitFor(t, func() bool { return f.status.Load() >= 4 })
+	time.Sleep(20 * time.Millisecond)
+	release()
+	for i := 0; i < 5; i++ {
+		if e := <-results; e != nil {
+			t.Fatal("shared check failed", e)
+		}
+	}
+	if f.status.Load() != 4 || f.canary.Load() != 4 {
+		t.Fatalf("concurrent callers ran %d checks", f.status.Load()-3)
+	}
+	// A caller whose context ends while another caller's check runs is refused.
+	advance(CheckReuse)
+	release = hold()
+	go func() { _, e := check(); results <- e }()
+	waitFor(t, func() bool { return f.status.Load() == 5 })
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if _, _, e := r.lease.checkShared(ctx); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("waiter outlived its context", e)
+	}
+	release()
+	if e := <-results; e != nil {
+		t.Fatal(e)
+	}
+}
+
+// A repeated country request sends the exact native search the previous
+// request's retries ended with, once, and gets the same route.
+func TestRepeatedCountryRouteStartsFromKnownAvoid(t *testing.T) {
+	var buf bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
+	defer slog.SetDefault(previous)
+	f := &countryEngine{traceWays: []int{1, 2, 3}}
+	r := countryPool(t, f, func(context.Context) error { return nil })
+	first, e := r.Directions(context.Background(), routePoints, ProfileOptions{Profile: "car"})
+	if e != nil || f.routes.Load() != 3 {
+		t.Fatal("first request", e, f.routes.Load())
+	}
+	buf.Reset()
+	second, e := r.Directions(context.Background(), routePoints, ProfileOptions{Profile: "car"})
+	if e != nil || f.routes.Load() != 4 || f.traces.Load() != 4 || len(second) != 1 || second[0].ID != first[0].ID || second[0].EdgeWalks[0][0].Way != "3" {
+		t.Fatal("repeat did not start from the known avoid state", e, f.routes.Load(), f.traces.Load())
+	}
+	if !bytes.Equal(f.routeBodies[3], f.routeBodies[2]) || !bytes.HasPrefix(f.routeBodies[3], []byte("application/x-protobuf\n")) {
+		t.Fatal("repeat's native search differs from the last retry")
+	}
+	var line map[string]any
+	_ = json.Unmarshal(bytes.TrimSpace(buf.Bytes()), &line)
+	if line["attempts"] != float64(1) || line["avoided_edges"] != float64(2) || line["avoid_reused"] != true || line["readiness_reused"] != true {
+		t.Fatalf("repeat log %v", line)
+	}
+	// Other points, profile options or a truck vehicle are separate requests.
+	other := []Point{routePoints[0], {Lon: routePoints[1].Lon + .001, Lat: routePoints[1].Lat}}
+	if avoidKey("g", routePoints, ProfileOptions{Profile: "car"}, false) == avoidKey("g", other, ProfileOptions{Profile: "car"}, false) ||
+		avoidKey("g", routePoints, ProfileOptions{Profile: "car"}, false) == avoidKey("g", routePoints, ProfileOptions{Profile: "car", ExcludeFerries: true}, false) ||
+		avoidKey("g", routePoints, ProfileOptions{Profile: "car"}, false) == avoidKey("g", routePoints, ProfileOptions{Profile: "car"}, true) ||
+		avoidKey("g", routePoints, ProfileOptions{Profile: "car"}, false) == avoidKey("h", routePoints, ProfileOptions{Profile: "car"}, false) {
+		t.Fatal("distinct requests share an avoid key")
+	}
+	r.Directions(context.Background(), other, ProfileOptions{Profile: "car"})
+	if !bytes.HasPrefix(f.routeBodies[4], []byte("application/json\n")) {
+		t.Fatal("a different request started with remembered exclusions")
+	}
+	// A refused request is not remembered.
+	f2 := &countryEngine{traceWays: []int{1, 2, 1, 2}}
+	r2 := countryPool(t, f2, func(context.Context) error { return nil })
+	for i := 0; i < 2; i++ {
+		if _, e := r2.Directions(context.Background(), routePoints, ProfileOptions{Profile: "car"}); !errors.Is(e, ErrRouteAccess) {
+			t.Fatal(e)
+		}
+	}
+	// The second request starts with no exclusions: its first search is JSON.
+	if len(r2.pool.avoidMemo) != 0 || !bytes.HasPrefix(f2.routeBodies[3], []byte("application/json\n")) {
+		t.Fatal("refusal remembered", len(r2.pool.avoidMemo), f2.routes.Load())
+	}
+}
+
+// A remembered start keeps the retries' contract: one route, no alternates, and
+// a request that ends in an engine refusal is not remembered.
+func TestRememberedAvoidKeepsTheRetryContract(t *testing.T) {
+	f := &countryEngine{traceWays: []int{3}}
+	r := countryPool(t, f, func(context.Context) error { return nil })
+	opt := ProfileOptions{Profile: "car"}
+	r.pool.rememberAvoid(avoidKey(r.lease.GraphRelease, routePoints, opt, true), avoidState{edges: []uint64{9007199254740001}, attempts: 1})
+	f.protobufAlternate.Store(true)
+	// Refused at the response check, before any path is traced.
+	if out, e := r.lease.directions(context.Background(), routePoints, opt); !errors.Is(e, ErrResponse) || f.routes.Load() != 1 || f.traces.Load() != 0 {
+		t.Fatal("remembered start accepted an alternate the retry never asks for", len(out), e, f.traces.Load())
+	}
+
+	f2 := &countryEngine{traceWays: []int{1, 3}}
+	r2 := countryPool(t, f2, func(context.Context) error { return nil })
+	f2.protobufFails.Store(true)
+	if _, e := r2.Directions(context.Background(), routePoints, opt); !errors.Is(e, ErrRouteAccess) || len(r2.pool.avoidMemo) != 0 {
+		t.Fatal("refused retry remembered", e, len(r2.pool.avoidMemo))
+	}
+}
+
+func TestAvoidMemoIsBounded(t *testing.T) {
+	p := &Pool{}
+	for i := 0; i <= AvoidMemoEntries; i++ {
+		p.rememberAvoid(fmt.Sprint(i), avoidState{edges: []uint64{uint64(i + 1)}, attempts: 1})
+	}
+	if _, ok := p.knownAvoid("0"); ok || len(p.avoidMemo) != AvoidMemoEntries || len(p.avoidOrder) != AvoidMemoEntries {
+		t.Fatal("memo not bounded", len(p.avoidMemo))
+	}
+	s, _ := p.knownAvoid("1")
+	s.edges[0] = 99
+	if again, _ := p.knownAvoid("1"); again.edges[0] != 2 {
+		t.Fatal("caller can change the remembered state")
 	}
 }
 
