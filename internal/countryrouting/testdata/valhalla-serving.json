@@ -5,7 +5,7 @@
     "file_name": "/output/valhalla.log"
   },
   "mjolnir": {
-    "max_cache_size": 1073741824,
+    "max_cache_size": 536870912,
     "id_table_size": 32000000,
     "use_lru_mem_cache": false,
     "lru_mem_cache_hard_control": false,
@@ -30,7 +30,7 @@
     "include_pedestrian": true,
     "include_driving": true,
     "import_bike_share_stations": false,
-    "global_synchronized_cache": true,
+    "global_synchronized_cache": false,
     "max_concurrent_reader_users": 1,
     "reclassify_links": true,
     "pedestrian_areas": false,

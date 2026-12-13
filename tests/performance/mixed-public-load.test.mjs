@@ -85,6 +85,12 @@ test('staging mode reaches HTTPS loopback with the public name and checks each k
  // A container network service name (as Caddy's is on the stack network) is accepted and still checks the host name.
  const named=await mixedLoad({...f.config,connect:{...f.config.connect,address:'localhost'}},{durationMs:200});
  assert.equal(named.status,'passed');assert.ok(named.completed>0);
+ // Five shards together offer the frozen workload, each its share, with actors numbered across shards.
+ const shards=await Promise.all([0,1,2,3,4].map(index=>mixedLoad({...f.config,rps:41,actors:5,shard:{index,count:5}},{})));
+ assert.ok(shards.every(s=>s.status==='passed'&&s.completed===41&&s.native_routes===1&&s.logical_actors===5));
+ for(const bad of [{shard:{index:0,count:5}},{rps:41,actors:5,shard:{index:5,count:5}},{rps:41,actors:5,shard:{index:0,count:2}},{rps:82,actors:10,shard:{index:0,count:5}}])
+  await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/);
+ await assert.rejects(mixedLoad({...f.config,origin:'http://127.0.0.1:1/',connect:undefined,rps:41,actors:5,shard:{index:0,count:5}},{durationMs:200}),/invalid_shard/);
  const wrong=await mixedLoad({...f.config,tileRelease:'d'.repeat(64)},{durationMs:200});
  assert.equal(wrong.status,'failed');
 });

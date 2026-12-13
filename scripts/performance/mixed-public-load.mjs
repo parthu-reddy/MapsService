@@ -38,9 +38,13 @@ function normalized(b){const d=JSON.parse(b);delete d.save_selection;for(const r
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
  const origin=new URL(c.origin),mode=originMode(c),tilePrefix=mode==='staging'?'/public/':'/api/v1/release/v1/sets/';
+ // One of c.shard.count equal clients offering the frozen 205/s from 25 actors together (staging only: the gateway budgets
+ // each client separately). Each shard offers exactly its share and numbers its actors after the shards before it.
+ const shard=c.shard??{index:0,count:1};
+ if(c.shard!==undefined&&(mode!=='staging'||!Number.isInteger(shard.count)||shard.count!==5||!Number.isInteger(shard.index)||shard.index<0||shard.index>=shard.count))throw Error('invalid_shard');
  if(!mode||
     !['readiness','baseline','healthy','exhausted','recovery','owned-test'].includes(c.stage)||typeof c.runId!=='string'||!/^[a-zA-Z0-9.-]{1,80}$/.test(c.runId)||
-    c.rps!==205||c.actors!==25||(!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512)||c.timeoutMs!==2000||c.maxLagMs!==250||!Number.isInteger(durationMs)||durationMs<1||durationMs>1800000||
+    c.rps!==205/shard.count||c.actors!==25/shard.count||(!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512)||c.timeoutMs!==2000||c.maxLagMs!==250||!Number.isInteger(durationMs)||durationMs<1||durationMs>1800000||
     c.cycle.length!==41||c.cycle[0]!=='route'||c.cycle.slice(1).some(x=>x!=='map')||c.tiles.length!==29)throw Error('invalid_mixed_workload');
  for(const t of c.tiles){if(!t.path.startsWith(tilePrefix)||!t.path.endsWith('.mvt')||!/^[a-f0-9]{64}$/.test(t.sha256)||t.path.includes('?'))throw Error('invalid_owned_tile');}
  if(!c.routePath.startsWith('/api/v1/release/v1/sets/')||!c.routePath.endsWith('/directions'))throw Error('invalid_owned_route');
@@ -81,7 +85,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   const scheduled=id*1000/c.rps;
   while(start+scheduled>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+scheduled-performance.now()),undefined,{signal});}catch{}}
   if(signal?.aborted)break;
-  const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id,kind:c.cycle[id%c.cycle.length],logical_actor:id%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
+  const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id,kind:c.cycle[id%c.cycle.length],logical_actor:shard.index*c.actors+id%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
   if(row.dispatch_lag_ms>c.maxLagMs||pending.size>=c.maxInFlight){row.correct=false;row.unsent=true;row.error_kind=row.dispatch_lag_ms>c.maxLagMs?'unsent_generator_late':'unsent_capacity';unsent++;recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}
   else{const tile=row.kind==='map'?c.tiles[id%c.tiles.length]:null;if(tile)row.tile_xyz=tile.xyz;const task=send(row,tile);pending.add(task);maxPending=Math.max(maxPending,pending.size);task.finally(()=>pending.delete(task));}
   if(performance.now()-lastProgress>=30000){await c.progress?.({operation:'build_serving_isolation',stage:c.stage,run_id:c.runId,elapsed_seconds:(performance.now()-start)/1000,offered,completed,pending:pending.size,failed,unsent,error_kind:failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics()});lastProgress=performance.now();}

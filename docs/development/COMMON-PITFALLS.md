@@ -5614,3 +5614,17 @@ Prevention rules:
   HEAD`, then `tests/foundation`, `scripts/dev/unittest_outcomes.py tests/deploy` and the touched Go packages).
 - A test input that is an authority (a frozen policy) is tracked, force-added if it lives under `evidence/`; a local
   convenience (installed packages, retained graphs) is mocked or the test skips with a stated reason.
+
+## CP-111: Pushing to main while a ship is in flight moves the commit it publishes
+
+**Routing speed ship, 13 December 2026:** `ship.py` records origin/main's sha at its start, waits for foundation, then
+dispatches publish-images with `--ref main` and waits for a run on the recorded sha. A docs-only commit (0ceaa6504)
+was pushed during the foundation wait for 0c76889ff. The publish run then built the newer commit, and its gate refused
+because that commit's foundation run had not finished yet (gate 05:46:30Z, foundation success 05:47:36Z). Nothing was
+published, and the waiter reported `publish_images_missing`.
+
+Prevention rules:
+
+- Push nothing to MapsService main between starting a ship and its deploy receipt. Commit locally and push afterwards.
+- If it happens anyway, check the publish run. If it succeeded and wrote a pins commit, deploy with
+  `ship.py --skip-publish`. If its gate refused, wait for foundation on the new head and run a plain `ship.py` again.

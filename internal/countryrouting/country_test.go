@@ -156,7 +156,7 @@ func TestServingDerivationMatchesSharedFixtureAndRefusesOtherDocuments(t *testin
 		t.Fatalf("derived serving differs from the shared fixture: %v", err)
 	}
 	m := got["mjolnir"].(map[string]any)
-	if m["max_cache_size"] != float64(1<<30) || m["global_synchronized_cache"] != true {
+	if m["max_cache_size"] != float64(1<<29) || m["global_synchronized_cache"] != false {
 		t.Fatalf("serving cache %v %v", m["max_cache_size"], m["global_synchronized_cache"])
 	}
 	// The build recipe keeps its own 64 MiB cap; only serving changes.

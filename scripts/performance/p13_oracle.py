@@ -325,8 +325,9 @@ def config(policy, ready, stage, seconds, run_id, ca):
     shards, rate = PLACEMENT['shards'], policy['logical_tile_rps'] + policy['route_rps']
     if rate % shards or policy['logical_actors'] % shards or (rate // shards) % len(cycle):
         raise RuntimeError('workload_not_divisible_into_shards')
+    base, index = stage.rsplit('-', 1)
     return dict(origin='https://' + json.loads(STAGING.read_text())['public_hostname'] + '/', connect=dict(address=PLACEMENT['proxy'], ca=ca),
-                stage=stage, runId=run_id, seconds=seconds, rps=rate // shards, actors=policy['logical_actors'] // shards,
+                stage=base, shard=dict(index=int(index), count=shards), runId=run_id, seconds=seconds, rps=rate // shards, actors=policy['logical_actors'] // shards,
                 maxInFlight=policy['maximum_in_flight'] // shards, timeoutMs=policy['request_timeout_seconds'] * 1000, maxLagMs=policy['max_dispatch_lag_ms'],
                 cycle=cycle, tiles=ready['tiles'], routePath=ready['route_path'], routeBody=ready['route_body'],
                 expectedRoute=ready['expected_route'], release=ready['route_release'], tileRelease=ready['tile_release'])
@@ -406,7 +407,9 @@ def main(argv=None):
                 script = f'set -u\ninstall -d -m 0777 {run.dir}/results\n(\n{gen}) &\ngen=$!\nsleep 5\n(\n{cand}) > {run.dir}/results/{name}-candidate.txt 2>&1\nwait $gen\n'
                 run.sh(script, name, timeout=seconds + 900)
             summaries, rows = [], []
-            for shard in shards:
+            for shard in shards:  # the shard's own output first, so a shard that never started still names why
+                for stream in ('stdout', 'stderr'):
+                    (out/f'{shard}-{stream}.txt').write_bytes(run.fetch(f'results/{shard}-{stream}.txt', name))
                 raw = run.fetch(f'results/{shard}-load-result.json', name)
                 summaries.append(json.loads(raw) if raw else None)
                 (out/f'{shard}-load-result.json').write_bytes(raw)

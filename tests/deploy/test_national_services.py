@@ -205,7 +205,7 @@ class ReleaseConfig(unittest.TestCase):
 
 class ValhallaEngine(unittest.TestCase):
     """The release service runs CountryEngineSlots engine operations at once; Valhalla needs a worker thread and a
-    CPU for each, and memory for the 1 GiB shared tile cache (scripts/national/valhalla_serving.py)."""
+    CPU for each, and memory for each thread's own tile cache (scripts/national/valhalla_serving.py)."""
 
     def test_engine_threads_cpus_and_memory_match_the_release_service(self):
         import re
@@ -219,8 +219,11 @@ class ValhallaEngine(unittest.TestCase):
         self.assertGreaterEqual(valhalla['cpus'], slots)
         memory = re.fullmatch(r'(\d+)m', valhalla['mem_limit'])
         self.assertIsNotNone(memory)
-        # The cache plus two threads' reserved labels measured 257 MiB warm on the VM; keep the cache inside the limit.
-        self.assertGreaterEqual(int(memory.group(1)) << 20, 2 * (1 << 30))
+        # Every thread fills its own cache (never synchronized: that crashed 3.9.3), so slots x cache must fit with room
+        # for the threads' reserved labels and the process (measured 257 MiB warm on the VM): at least 1 GiB spare.
+        cache = re.search(r'^const ServingCacheBytes = 1 << (\d+)$', (ROOT/'internal/countryrouting/country.go').read_text(), re.M)
+        self.assertIsNotNone(cache)
+        self.assertGreaterEqual(int(memory.group(1)) << 20, slots * (1 << int(cache.group(1))) + (1 << 30))
 
 
 if __name__ == '__main__':

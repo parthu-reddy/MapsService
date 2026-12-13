@@ -3,6 +3,7 @@ own numbers, and the VM scripts carry the placement quotas."""
 import copy
 import importlib.util
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -108,6 +109,19 @@ class Scripts(unittest.TestCase):
         self.assertEqual(cfg['cycle'], ['route'] + ['map'] * 40)
         self.assertEqual(cfg['rps'] % len(cfg['cycle']), 0)
         self.assertEqual(cfg['connect']['address'], 'proxy')
+        self.assertEqual((cfg['stage'], cfg['shard']), ('baseline', dict(index=0, count=5)))
+
+    def test_the_generator_accepts_every_shard_configuration_the_controller_writes(self):
+        """The generator validates its own workload; a shard it refuses would fail on the VM before any request."""
+        ready = dict(tiles=[dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, xyz=[14, i, 0]) for i in range(29)],
+                     route_path='/api/v1/release/v1/sets/x/graph/directions', route_body={}, expected_route={}, route_release='r', tile_release=None)
+        configs = [oracle.config(POLICY, ready, f'{stage}-{k}', 60, 'run', '-----BEGIN CERTIFICATE-----x')
+                   for stage in ('readiness', 'baseline', 'healthy', 'exhausted', 'recovery') for k in range(oracle.PLACEMENT['shards'])]
+        script = ("import {mixedLoad} from %s;const configs=JSON.parse(process.argv[1]);let refused=0;"
+                  "for(const c of configs){try{await mixedLoad(c,{durationMs:1,signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}}"
+                  "console.log('refused='+refused);") % json.dumps((ROOT/'scripts/performance/mixed-public-load.mjs').as_uri())
+        done = subprocess.run(['node', '--input-type=module', '-e', script, json.dumps(configs)], capture_output=True, text=True, timeout=120)
+        self.assertIn('refused=0', done.stdout, done.stdout + done.stderr)
 
 
 class Merge(unittest.TestCase):
