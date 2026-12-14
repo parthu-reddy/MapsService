@@ -20,8 +20,8 @@ sys.path.insert(0, str(ROOT/'scripts/implementation'))
 from review_maps_core import Files, audit_manifest  # noqa: E402
 
 # The deployed stack and its supply-chain scan; both change after every ship (CP-107).
-DEPLOY_RECEIPT = 'evidence/deploy/oracle-staging/stack/20261213T155225Z-deploy.json'
-SCAN_RUN = '49129906381'
+DEPLOY_RECEIPT = 'evidence/deploy/oracle-staging/stack/20261214T030420Z-deploy.json'
+SCAN_RUN = '49202142561'
 
 # Per target: the receipt scope, decision, inputs that define what ran, and limitations of the run.
 TARGETS = {

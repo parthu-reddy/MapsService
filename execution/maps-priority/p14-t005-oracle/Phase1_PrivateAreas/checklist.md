@@ -19,10 +19,15 @@
 - [x] `private_features_check.py` with its redactor test (a DSN password never printed); wired into `stack.py verify`.
       `tests/deploy/test_private_features_check.py` runs the VM script against a fake `docker`. 21 Python/VM
       defects killed (`evidence/P14-T005/phase1-mutations/py-20261214T020334Z`, `py-20261214T021626Z`).
-- [ ] Run CI from a clean worktree (CP-110). Ship; load coverage on the VM; verify goes green.
+- [x] Run CI from a clean worktree (CP-110). Ship; load coverage on the VM; verify goes green.
       - [x] Clean detached worktree of HEAD plus only this phase's files: foundation 108 OK, deploy 262 OK, touched Go
             packages OK, repository guard clean (14 Dec 2026).
       - [x] Coverage loaded and checked on the VM before the ship: 425 cells, hashes equal, 36/36 PINs covered,
             startup read 118 ms (`evidence/deploy/area-coverage/20261214T021414Z-load.json`, `20261214T021448Z-check.json`).
-      - [ ] Commit (awaiting the user), ship, `stack.py verify` green with the `private:*` checks, P15 receipts refreshed.
-- [ ] `mistakes_and_improvements.md` once the phase is done.
+      - [x] Full `scripts/dev/ci.py` passed (`evidence/P03/ci-runs/20261214T021954.652694Z`; the earlier failure was
+            CP-113). Commit 173438ebb (user approved), shipped by publish-images 49200166781 with pins afed52329
+            (`evidence/deploy/oracle-staging/stack/20261214T030420Z-deploy.json`). `stack.py verify` green, all six
+            `private:*` checks passing; only `sign_in_shape` pending, since it needs a phone
+            (`20261214T030640Z-verify.json`). P15-T007 run 20261214T030704Z and P15-T002 run 20261214T030935Z
+            (scan 49202142561) refreshed; `acceptance_batch --finish` exits 2 with no invalid evidence, ledger 484/507.
+- [x] `mistakes_and_improvements.md` once the phase is done.
