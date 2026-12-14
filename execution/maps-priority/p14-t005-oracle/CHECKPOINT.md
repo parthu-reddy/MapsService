@@ -19,6 +19,10 @@ Done:
 
 
 Open, for the user:
-- On 14 Dec 2026 an ad-hoc env probe printed the `martin_runtime` DSN password into the session transcript.
-  Recommended: rotate it (re-run the secret step so `stack.py` sets a new password). Not done.
+- The `martin_runtime` DSN password that an ad-hoc probe printed on 14 Dec 2026 was rotated the same day at the
+  user's request, with the new `scripts/deploy/rotate_secret.py`. Vault went from version 1 to version 2
+  (`evidence/deploy/oracle-staging/rotation/20261214T032351Z-rotate-maps-martin-password.json`). Deploy
+  20261214T032804Z applied it, and the check shows the runtime copy matches version 2 (`20261214T032816Z-check-…`).
+  Verify 20261214T033023Z is green, with every map/tile check passing through Martin on the new password.
+  Resolved.
 - The Martin DSN now uses `verify-full`, shipped in 173438ebb (resolved).
