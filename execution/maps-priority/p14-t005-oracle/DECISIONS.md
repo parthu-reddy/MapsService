@@ -43,3 +43,24 @@
   image. `scripts/areageometry/native_oracle.py` builds the linux/arm64 test binary locally and runs
   `TestNativeAreas` and `TestNativeAreaGeometry` against a throwaway pinned-PostGIS container on an internal network,
   removing everything on exit.
+- **D13 — Six load users, customers 481–486.** The load users are the Food Delivery DummyData generator's seeded
+  customers (`generate_users_dummy_data.py`: customer i has phone `800000` + i padded to 4 digits, i = 1..500). Six
+  users take 2 writes/s at 20 writes a minute each: half of D4's 40, a third of the relay's 60. They come from the top of
+  the range, away from the low numbers people use by hand (Phase 10's live check used another). The numbers are derived
+  on the VM and never stored or printed (`load_users_vm.phone`).
+- **D14 — Sign-in runs on the VM, through Caddy on loopback.** `load_users_vm.py` uses the same loopback HTTPS path as
+  P13's generator; the Dev OTP lookup goes to `https://labouffe.in`. Sessions live only on the VM, in
+  `/opt/maps/p14-t005/load-users/sessions.json` (0600 in a 0700 folder), for Phase 3's generator. The loopback is one
+  gateway client, so `sign-in` reuses a valid session, refreshes one near its idle expiry through
+  `/maps-session/activity`, and refuses a 15th sign-in in an hour (2 of the 30 tokens spare).
+- **D15 — Sessions report the idle expiry.** Measured 14 Dec 2026: right after login `/session` reports
+  `expires_at` 300 s ahead (the 5-minute idle clock, not the 15-minute absolute one), and domain requests do not move
+  it. Phase 3 must call `/maps-session/activity` (CSRF and exact Origin) at least every 3 minutes per user, and sign in
+  again before the 15-minute absolute expiry (`sign_in_due`, margin 120 s).
+- **D16 — Cleanup covers the foreign-key closure, checked on every run.** Cleanup deletes, children first, from every
+  table that reaches `spatial.resource_authorities` through foreign keys, bound to resources whose owner is a load
+  user. Before deleting it reads that closure from `pg_constraint` and refuses on any difference (`schema_drift`). The
+  first live smoke found `spatial.delivery_jobs` that way; it is now in the list (14 tables).
+- **D17 — The browser's relations check is a module.** CP-095 needs the browser's own validator on live answers, and
+  the relations page check was inline in `RelationsPanel.tsx`. It moved, unchanged, to `apps/web/src/map/relations.ts`
+  (`checkAnalysis`), which the panel and `scripts/performance/web_private_check.mjs` both import.

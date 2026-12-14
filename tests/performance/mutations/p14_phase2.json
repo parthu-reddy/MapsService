@@ -1,0 +1,275 @@
+[
+ {
+  "name": "cleanup_not_filtered_by_owner",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "f'WHERE owner_issuer={literal(issuer)} AND owner_subject IN ({listed});',",
+  "new": "f'WHERE owner_issuer={literal(issuer)};',",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_every_delete_is_bound_to_the_load_users_resources"
+ },
+ {
+  "name": "phone_in_sign_in_steps",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    steps.append(('otp', status))",
+  "new": "    steps.append(('otp ' + number, status))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_nothing_printed_holds_a_phone_otp_cookie_csrf_or_subject"
+ },
+ {
+  "name": "emit_without_secret_check",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    if any(value and value in text for value in forbidden):",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_emit_refuses_a_line_holding_a_secret"
+ },
+ {
+  "name": "driver_accepts_phone_in_vm_output",
+  "file": "scripts/performance/load_users.py",
+  "old": "    if any(number in text for number in phones(users)):\n        return dict(error_kind='secret_in_output')",
+  "new": "    if False:\n        return dict(error_kind='secret_in_output')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_driver_refuses_vm_output_and_receipts_holding_a_phone"
+ },
+ {
+  "name": "resign_after_expiry",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    return now >= expires_at - margin",
+  "new": "    return now >= expires_at",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_renewal_happens_before_expiry"
+ },
+ {
+  "name": "approve_overwrites_existing_actor",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "'ON CONFLICT (issuer,subject) DO NOTHING;\\n'",
+  "new": "'ON CONFLICT (issuer,subject) DO UPDATE SET role=excluded.role,approved=true,active=true;\\n'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_rows_are_editor_approved_active_and_never_overwrite_an_actor"
+ },
+ {
+  "name": "cleanup_accepts_foreign_subject",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    if foreign:\n        raise Failure('not_a_load_user')",
+  "new": "    if False:\n        raise Failure('not_a_load_user')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_a_subject_that_is_not_a_load_user_is_refused"
+ },
+ {
+  "name": "closure_guard_skipped",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    if closure != listed:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_schema_with_an_unlisted_dependent_table_is_refused"
+ },
+ {
+  "name": "session_limit_replaces_a_persons_session",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "if isinstance(s, dict) and s.get('device') == DEVICE and UUID.match",
+  "new": "if isinstance(s, dict) and UUID.match",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_session_limit_with_only_a_persons_sessions_is_refused"
+ },
+ {
+  "name": "smoke_skips_cleanup",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "        removed = cleanup(config, state)\n    bodies = scrub",
+  "new": "        removed = dict(ok=True, remaining={})\n    bodies = scrub",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_round_per_user_then_cleanup"
+ },
+ {
+  "name": "update_without_if_match",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "write(k, {'If-Match': a['etag']})",
+  "new": "write(k)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_round_per_user_then_cleanup"
+ },
+ {
+  "name": "rows_left_accepted",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "and all(n == 0 for n in remaining.values()) and deleted is not None",
+  "new": "and deleted is not None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_rows_left_behind_fail_the_cleanup"
+ },
+ {
+  "name": "acceptance_without_verdicts",
+  "file": "scripts/performance/load_users.py",
+  "old": "bool(verdicts) and all(verdicts.values())",
+  "new": "all(verdicts.values())",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_no_verdicts_is_not_acceptance"
+ },
+ {
+  "name": "checker_skips_relations_validator",
+  "file": "scripts/performance/web_private_check.mjs",
+  "old": "  try { checkAnalysis(value, candidates, null); console.log",
+  "new": "  try { console.log",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_each_kind_refuses_a_damaged_body"
+ },
+ {
+  "name": "browser_relations_accepts_unknown_relation",
+  "file": "apps/web/src/map/relations.ts",
+  "old": "!relations.has(row.relation)||",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_each_kind_refuses_a_damaged_body"
+ },
+ {
+  "name": "too_few_users_for_d4",
+  "file": "scripts/performance/load_users.py",
+  "old": "USERS = (481, 482, 483, 484, 485, 486)",
+  "new": "USERS = (481, 482, 483)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_users_keep_each_under_the_per_user_write_bound"
+ },
+ {
+  "name": "main_evaluates_popped_payload",
+  "file": "scripts/performance/load_users.py",
+  "old": "        passed, assertions = evaluate_smoke(payload, bodies, verdicts)",
+  "new": "        passed, assertions = evaluate_smoke(payload, payload.get('bodies') or {}, verdicts)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_main_evaluates_the_bodies_the_vm_returned"
+ },
+ {
+  "name": "receipt_overwrites_user_rows",
+  "file": "scripts/performance/load_users.py",
+  "old": "payload.update(passed=passed, load_users=list(USERS),",
+  "new": "payload.update(passed=passed, users=list(USERS),",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_main_evaluates_the_bodies_the_vm_returned"
+ },
+ {
+  "name": "cleanup_omits_delivery_jobs",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    ('spatial.delivery_jobs', 'resource_id IN (SELECT id FROM doomed)'),\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_children_are_deleted_before_their_parents"
+ },
+ {
+  "name": "near_expiry_skips_activity",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "    if sign_in_due(expires_at, now):\n        status, _, _ = edge.maps('POST', '/api/v1/maps-session/activity'",
+  "new": "    if sign_in_due(expires_at, now):\n        return None\n        status, _, _ = edge.maps('POST', '/api/v1/maps-session/activity'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_a_session_near_its_idle_expiry_is_refreshed_through_activity"
+ },
+ {
+  "name": "stale_session_kept_after_activity",
+  "file": "scripts/performance/load_users_vm.py",
+  "old": "        if not authenticated or subject != session.subject or sign_in_due(expires_at, now):",
+  "new": "        if not authenticated or subject != session.subject:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_load_users"
+  ],
+  "expect": "test_a_session_activity_cannot_save_is_signed_in_again"
+ }
+]

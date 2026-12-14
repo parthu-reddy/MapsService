@@ -2,10 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope,useSession} from '../Session';
 import {areaRequest,savedPage,savedSnapshot,type SavedArea} from '../areas/saved';
 import {boundedResponse} from '../areas/response';
-type Pair={id:string;relation:string;shared_border_m:number;distance_m:number|null;de9im:string;within_3m_diagnostic:boolean};
-type Analysis={crs:'EPSG:4326';algorithm_version:string;analysis_sha256:string;total_count:number;returned_count:number;next_cursor:string|null;results:Pair[]};
+import {checkAnalysis,type Analysis,type Pair} from './relations';
 class AnalysisFailure extends Error{}
-const relations=new Set(['IDENTICAL','CONTAINS','WITHIN','OVERLAP','EDGE_NEIGHBOUR','POINT_CONTACT','DISJOINT']);
 export function RelationsPanel(){
  const {session}=useSession(),[areas,setAreas]=useState<SavedArea[]>([]),[target,setTarget]=useState(''),[candidates,setCandidates]=useState<string[]>([]),[page,setPage]=useState<Analysis|null>(null),[rows,setRows]=useState<Pair[]>([]),[message,setMessage]=useState('Sign in and refresh areas to compare saved shapes.'),[busy,setBusy]=useState(false);
  const generation=useRef(0),abort=useRef<AbortController|null>(null),running=useRef(false),latest=useRef({areas,target,candidates,page});latest.current={areas,target,candidates,page};
@@ -36,8 +34,7 @@ export function RelationsPanel(){
     const ref=(area:SavedArea)=>({id:area.id,revision:area.revision});
     const response=await fetch(import.meta.env.BASE_URL+'api/v1/spatial/relations',{method:'POST',credentials:'same-origin',cache:'no-store',signal:combined,headers:{'Content-Type':'application/json','X-CSRF-Token':controller.mutationProof()},body:JSON.stringify({crs:'EPSG:4326',private_selection:{target:ref(targetArea),candidates:others.map(area=>ref(area!))},limit:16,...(previous?.next_cursor?{cursor:previous.next_cursor}:{})})});
     const raw=await boundedResponse(response,combined,1048576);if(!response.ok)throw new AnalysisFailure(response.status===404?'A selected area changed or is unavailable. Refresh areas.':response.status===403?'Current Maps approval is required.':'Analysis unavailable. Check access and try again.');
-    const value=JSON.parse(raw) as Analysis;
-    if(value.crs!=='EPSG:4326'||value.algorithm_version!=='postal-exact-wgs84-v1'||!/^[a-f0-9]{64}$/.test(value.analysis_sha256)||value.total_count!==others.length||!Array.isArray(value.results)||value.results.length!==value.returned_count||value.results.length>16||value.results.some(row=>!others.some(a=>a!.id===row.id)||!relations.has(row.relation)||!Number.isFinite(row.shared_border_m)||row.shared_border_m<0||row.distance_m!==null&&(!Number.isFinite(row.distance_m)||row.distance_m<0)||!/^[012FT*]{9}$/.test(row.de9im)||typeof row.within_3m_diagnostic!=='boolean')||value.next_cursor!==null&&(typeof value.next_cursor!=='string'||value.next_cursor.length>2048)||previous&&previous.analysis_sha256!==value.analysis_sha256)throw new AnalysisFailure('Invalid analysis response. Refresh areas.');
+    const parsed=JSON.parse(raw);let value:Analysis;try{value=checkAnalysis(parsed,others.map(area=>area!.id),previous);}catch{throw new AnalysisFailure('Invalid analysis response. Refresh areas.');}
     const all=[...previousRows,...value.results];if(new Set(all.map(row=>row.id)).size!==all.length||all.length>value.total_count||!value.next_cursor&&all.length!==value.total_count)throw new AnalysisFailure('Inconsistent analysis page. Analyze again.');
     if(token!==generation.current)return;setPage(value);setRows(all);setMessage('Compared '+all.length+' of '+value.total_count+' saved areas.');
    });

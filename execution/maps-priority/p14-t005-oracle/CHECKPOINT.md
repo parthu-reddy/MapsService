@@ -6,7 +6,13 @@ Coverage release `ae97d9b4-0c04-563a-80b4-0577c8c7e061` (425 cells, admitted) is
 receipts are refreshed (CP-107). Ledger unchanged at 484/507. Lessons are in
 `Phase1_PrivateAreas/mistakes_and_improvements.md` (new pitfall CP-113).
 
-Next: Phase 2 (Phase2_LoadUsers), in its checklist order.
+**Phase 2 is complete.** `scripts/performance/load_users.py sign-in|approve|smoke|cleanup`
+works on six seeded Dev customers (D13–D17). Smoke 20261214T034410Z passed on staging and cleaned up to 0. The six
+load users stay approved editors with no resources, and their sessions are on the VM for Phase 3. Lessons are in
+`Phase2_LoadUsers/mistakes_and_improvements.md`.
+
+Next: Phase 3 (Phase3_Generator). It must ping `/maps-session/activity` every 3 minutes per user (D15) and re-sign-in
+before the 15-minute expiry.
 
 Done:
 - User decisions recorded (README).
