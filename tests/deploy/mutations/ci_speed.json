@@ -89,5 +89,31 @@
    "tests.foundation.test_ci_diagnostics"
   ],
   "expect": "test_github_runner_uses_every_core_and_a_developer_machine_keeps_two"
+ },
+ {
+  "name": "ci_performance_names_no_tests",
+  "file": "scripts/dev/ci.py",
+  "old": "['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')]",
+  "new": "['python3','-m','unittest','discover','-s','tests/performance','-v']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics"
+  ],
+  "expect": "test_every_python_suite_records_its_test_outcomes_for_the_hosted_log"
+ },
+ {
+  "name": "p14_configs_as_one_argument",
+  "file": "tests/performance/test_p14_oracle.py",
+  "old": "out = node(script, stdin=json.dumps(configs))",
+  "new": "out = node(script, json.dumps(configs))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths"
  }
 ]

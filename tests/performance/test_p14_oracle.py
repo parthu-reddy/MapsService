@@ -28,8 +28,8 @@ GENERATOR = (ROOT/'scripts/performance/mixed-public-load.mjs').as_uri()
 CA = '-----BEGIN CERTIFICATE-----x'
 
 
-def node(script, *args):
-    done = subprocess.run(['node', '--input-type=module', '-e', script, *args], capture_output=True, text=True, timeout=300)
+def node(script, *args, stdin=None):
+    done = subprocess.run(['node', '--input-type=module', '-e', script, *args], input=stdin, capture_output=True, text=True, timeout=300)
     return done.stdout + done.stderr
 
 
@@ -91,13 +91,14 @@ class Workload(unittest.TestCase):
         public = oracle.cases(ready(), POSTAL)
         configs = [oracle.shard_config(public, ready(), stage, seconds + oracle.PLACEMENT['warmup_seconds'], 'run', CA, 1765600000000, k)
                    for stage, seconds in (('bounded', 150), ('rated', 1800)) for k in range(oracle.PLACEMENT['shards'])]
-        script = ("import {mixedLoad,assignment} from %s;const configs=JSON.parse(process.argv[1]);let refused=0;const seen={};"
+        # configs go on stdin: Linux caps one argument at 128 KiB (foundation-checks run 49230866846)
+        script = ("import {mixedLoad,assignment} from %s;import {readFileSync} from 'node:fs';const configs=JSON.parse(readFileSync(0,'utf8'));let refused=0;const seen={};"
                   "for(const c of configs){try{await mixedLoad(c,{signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}"
                   "const a=assignment(c.cycle,c.users,c.shard.count),n=Math.ceil(c.rps*c.seconds),s=seen[c.stage]??={count:n,mine:0,users:{},bad:0};let mine=0;"
                   "for(let g=0;g<n;g++){const x=a(g);if(x.shard!==c.shard.index)continue;mine++;if(x.user!==undefined){s.users[x.user]=c.shard.index;}}"
                   "s.mine+=mine;s.max=Math.max(s.max??0,mine/c.seconds);}"
                   "console.log('refused='+refused);console.log('seen='+JSON.stringify(seen));") % json.dumps(GENERATOR)
-        out = node(script, json.dumps(configs))
+        out = node(script, stdin=json.dumps(configs))
         self.assertIn('refused=0', out, out)
         seen = json.loads(out.split('seen=', 1)[1].splitlines()[0])
         for stage in ('bounded', 'rated'):

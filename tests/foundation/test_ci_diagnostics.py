@@ -53,3 +53,13 @@ class GoWorkersTest(unittest.TestCase):
         source=(Path(__file__).resolve().parents[2]/'scripts/dev/ci.py').read_text()
         self.assertIn("GOMAXPROCS=cores,",source)
         self.assertIn("GOFLAGS='-mod=readonly -p='+cores,",source)
+
+class UnittestStagesTest(unittest.TestCase):
+    def test_every_python_suite_records_its_test_outcomes_for_the_hosted_log(self):
+        # foundation-checks run 49230866846 failed foundation and performance without naming a test.
+        source=(Path(__file__).resolve().parents[2]/'scripts/dev/ci.py').read_text()
+        self.assertEqual(ci.UNITTEST_STAGES,('foundation','maintenance','deploy','performance'))
+        for stage in ci.UNITTEST_STAGES:
+            self.assertIn(stage,ci.STAGES)
+            self.assertIn(f"['python3','scripts/dev/unittest_outcomes.py','tests/{stage}',str(run/'{stage}-outcomes.json')]",source)
+        self.assertNotIn("'unittest','discover'",source)

@@ -44,6 +44,7 @@ def public_summary(commands, errors, complete):
                       'timed_out':c['timed_out'],'timeout_seconds':c['timeout_seconds'],'elapsed_seconds':c['elapsed_seconds'],'failed_tests':c.get('failed_tests',[])}
                      for i,c in enumerate(commands)],
          'error_codes':sorted(set(errors))}
+UNITTEST_STAGES=('foundation','maintenance','deploy','performance')
 def go_workers(environ,cpus):
  return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'
 def main():
@@ -51,7 +52,7 @@ def main():
  # Two Go workers keep a developer's machine responsive; GitHub's runner is ours alone, so it uses every core.
  cores=go_workers(os.environ,os.cpu_count())
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
- sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','-m','unittest','discover','-s','tests/foundation','-v'],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','-m','unittest','discover','-s','tests/maintenance','-v'],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','-m','unittest','discover','-s','tests/performance','-v'],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
+ sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
  generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
  public_errors=[]
  def publish(complete=False):
@@ -70,10 +71,12 @@ def main():
   except OSError:
    out,err,code='','CI executable unavailable',127
   (run/f'{i}.stdout').write_text(out);(run/f'{i}.stderr').write_text(err);commands.append({'argv':argv,'exit_code':code,'timed_out':timed_out,'timeout_seconds':budget,'elapsed_seconds':time.monotonic()-started})
-  if STAGES[i]=='deploy':
-   outcomes=safe_unittest_outcomes(run/'deploy-outcomes.json')
-   if code:commands[-1]['failed_tests']=[{'package':'tests/deploy','test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
-   print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
+  if STAGES[i] in UNITTEST_STAGES:
+   # Every Python suite names its failed test ids in the hosted log (foundation-checks run 49230866846 named none).
+   outcomes=safe_unittest_outcomes(run/f'{STAGES[i]}-outcomes.json')
+   if code:commands[-1]['failed_tests']=[{'package':'tests/'+STAGES[i],'test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
+   if STAGES[i]=='deploy':print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
+   elif code:print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
   if STAGES[i]=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)

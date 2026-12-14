@@ -127,10 +127,11 @@ class Scripts(unittest.TestCase):
                        exhausted=oracle.PLACEMENT['loaded_seconds'], recovery=POLICY['recovery_seconds'])
         configs = [oracle.config(POLICY, ready, f'{stage}-{k}', seconds[stage] + oracle.PLACEMENT['warmup_seconds'], 'run', '-----BEGIN CERTIFICATE-----x', 1765600000000)
                    for stage in seconds for k in range(oracle.PLACEMENT['shards'])]
-        script = ("import {mixedLoad} from %s;const configs=JSON.parse(process.argv[1]);let refused=0;"
+        # configs go on stdin: Linux caps one argument at 128 KiB (foundation-checks run 49230866846)
+        script = ("import {mixedLoad} from %s;import {readFileSync} from 'node:fs';const configs=JSON.parse(readFileSync(0,'utf8'));let refused=0;"
                   "for(const c of configs){try{await mixedLoad(c,{signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}}"
                   "console.log('refused='+refused);") % json.dumps((ROOT/'scripts/performance/mixed-public-load.mjs').as_uri())
-        done = subprocess.run(['node', '--input-type=module', '-e', script, json.dumps(configs)], capture_output=True, text=True, timeout=120)
+        done = subprocess.run(['node', '--input-type=module', '-e', script], input=json.dumps(configs), capture_output=True, text=True, timeout=120)
         self.assertIn('refused=0', done.stdout, done.stdout + done.stderr)
 
 
