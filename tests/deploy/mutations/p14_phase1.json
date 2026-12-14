@@ -1,0 +1,419 @@
+[
+  {
+    "name": "only_first_candidate_cell",
+    "file": "internal/areas/validation.go",
+    "old": "f AS (SELECT * FROM unnest($3::text[],$4::bytea[]) AS f(id,h))",
+    "new": "f AS (SELECT * FROM unnest($3::text[],$4::bytea[]) AS f(id,h) LIMIT 1)",
+    "command": [
+      "python3",
+      "scripts/areageometry/native_oracle.py"
+    ],
+    "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
+  },
+  {
+    "name": "coast_intersects_not_covers",
+    "file": "internal/areas/validation.go",
+    "old": "coalesce(public.ST_Covers(u.cov,g.g),false),public.ST_AsEWKB(g.g,'NDR')",
+    "new": "coalesce(public.ST_Intersects(u.cov,g.g),false),public.ST_AsEWKB(g.g,'NDR')",
+    "command": [
+      "python3",
+      "scripts/areageometry/native_oracle.py"
+    ],
+    "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
+  },
+  {
+    "name": "cell_hash_unchecked",
+    "file": "internal/areas/validation.go",
+    "old": "canonical IS NOT NULL AND sha256(public.ST_AsEWKB(canonical,'NDR'))=h",
+    "new": "canonical IS NOT NULL",
+    "command": [
+      "python3",
+      "scripts/areageometry/native_oracle.py"
+    ],
+    "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
+  },
+  {
+    "name": "kind_not_compared",
+    "file": "internal/areas/validation.go",
+    "old": "err != nil || found != kind ||",
+    "new": "err != nil ||",
+    "command": [
+      "python3",
+      "scripts/areageometry/native_oracle.py"
+    ],
+    "expect": "TestCoverageKindMustMatchConfig"
+  },
+  {
+    "name": "cell_bound_off_by_one",
+    "file": "internal/areas/validation.go",
+    "old": "len(cells) < 1 || len(cells) > CoverageCells ||",
+    "new": "len(cells) < 1 || len(cells) > CoverageCells+1 ||",
+    "command": [
+      "python3",
+      "scripts/areageometry/native_oracle.py"
+    ],
+    "expect": "TestCoverageCellBound"
+  },
+  {
+    "name": "candidates_drop_last_column",
+    "file": "internal/areas/validation.go",
+    "old": "if c.minX <= maxX && minX <= c.maxX",
+    "new": "if c.minX < maxX && minX <= c.maxX",
+    "command": [
+      ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-run",
+      "TestCoverageCellCandidates|TestPreflightBounds",
+      "./internal/areas"
+    ],
+    "expect": "TestCoverageCellCandidates"
+  },
+  {
+    "name": "preflight_bounds_skip_holes_parts",
+    "file": "internal/areas/geometry.go",
+    "old": "\t\t\t\tresult.minX, result.minY = math.Min(result.minX, p[0]), math.Min(result.minY, p[1])\n",
+    "new": "\t\t\t\tif pi == 0 {\n\t\t\t\t\tresult.minX, result.minY = math.Min(result.minX, p[0]), math.Min(result.minY, p[1])\n\t\t\t\t}\n",
+    "command": [
+      ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-run",
+      "TestCoverageCellCandidates|TestPreflightBounds",
+      "./internal/areas"
+    ],
+    "expect": "TestPreflightBounds"
+  },
+  {
+    "name": "redactor_disabled",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "    text = DSN_PASSWORD.sub(r'\\1[REDACTED]@', text)\n",
+    "new": "    return text\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_dsn_password_never_reaches_stdout_or_the_receipt"
+  },
+  {
+    "name": "config_file_mode_ignored",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "[ \"$cfg\" = \"$want\" ] && [ \"$meta\" = 65532:400 ] && rc=0",
+    "new": "[ \"$cfg\" = \"$want\" ] && rc=0",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_each_fault_fails_its_own_check"
+  },
+  {
+    "name": "dsn_any_tls_mode",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "@database:5432/maps\\?sslmode=verify-full\\&sslrootcert=/run/maps/database-ca.pem)",
+    "new": "@database:5432/maps\\?*)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_each_fault_fails_its_own_check"
+  },
+  {
+    "name": "startup_refusal_unread",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "grep -q private_area_startup_refused || rc=0",
+    "new": "true; rc=0",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_each_fault_fails_its_own_check"
+  },
+  {
+    "name": "martin_mode_unread",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "[ \"$mode\" = verify-full ] && [ \"$health\" = healthy ] && rc=0",
+    "new": "[ \"$health\" = healthy ] && rc=0",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_each_fault_fails_its_own_check"
+  },
+  {
+    "name": "coverage_hashes_unread",
+    "file": "scripts/deploy/private_features_check.py",
+    "old": "[ \"$got\" = '__KIND__ __CELLS__ __CELLS_LIST__' ] && rc=0",
+    "new": "[ \"${got%% *}\" = '__KIND__' ] && rc=0",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_each_fault_fails_its_own_check"
+  },
+  {
+    "name": "staging_env_without_areas",
+    "file": "scripts/deploy/stack.py",
+    "old": "        MAPS_PRIVATE_AREAS_CONFIG=AREAS_CONFIG,\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_staging_environment_turns_areas_on_and_compose_passes_it_to_the_edge"
+  },
+  {
+    "name": "areas_login_without_role",
+    "file": "scripts/deploy/stack.py",
+    "old": "GRANT maps_spatial TO areas_runtime;\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_areas_login_is_created_like_the_relay_login"
+  },
+  {
+    "name": "verify_without_private_checks",
+    "file": "scripts/deploy/stack.py",
+    "old": "    results.update({f'private:{name}': ok for name, ok in private_results.items()})\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_verify_carries_every_private_check"
+  },
+  {
+    "name": "secrets_without_release",
+    "file": "scripts/deploy/stack.py",
+    "old": "export MAPS_AREAS_COVERAGE_RELEASE={coverage['release_id']}\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_secrets_step_passes_the_coverage_release_and_checks_the_new_files"
+  },
+  {
+    "name": "areas_dsn_require",
+    "file": "scripts/deploy/vault_secrets.sh",
+    "old": "maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' \"$(cat \"$stage/areas_password\")\"",
+    "new": "maps?sslmode=require' \"$(cat \"$stage/areas_password\")\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_areas_dsn_and_config_name_the_coverage_release"
+  },
+  {
+    "name": "release_format_unchecked",
+    "file": "scripts/deploy/vault_secrets.sh",
+    "old": "  *) echo invalid_areas_coverage_release >&2; exit 1 ;;",
+    "new": "  *) ;;",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_areas_dsn_and_config_name_the_coverage_release"
+  },
+  {
+    "name": "martin_dsn_require",
+    "file": "scripts/deploy/vault_secrets.sh",
+    "old": "MAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=verify-full\\n",
+    "new": "MAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require\\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_martin_verifies_the_database_name_with_its_ca"
+  },
+  {
+    "name": "union_proof_ignored",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "union_equal=report.get('union_equal') == 'true', no_overlap=float(",
+    "new": "union_equal=True, no_overlap=float(",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_manifest_refuses_any_failed_proof"
+  },
+  {
+    "name": "cell_hash_not_rechecked",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "        if hashlib.sha256(bytes.fromhex(ewkb)).hexdigest() != digest:",
+    "new": "        if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_cells_are_parsed_with_hashes_bounds_and_order"
+  },
+  {
+    "name": "child_cut_unsnapped",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "public.ST_Intersection(w.geom,{child},{GRID})",
+    "new": "public.ST_Intersection(w.geom,{child})",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_build_sql_snaps_every_overlay_and_simplifies_nothing"
+  },
+  {
+    "name": "child_box_too_wide",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "f'{ROOT_X}+(({ix})+1)*({ROOT_SIZE}/2^({level}))",
+    "new": "f'{ROOT_X}+(({ix})+2)*({ROOT_SIZE}/2^({level}))",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_children_tile_their_parent_exactly_on_exact_binary_edges"
+  },
+  {
+    "name": "uncovered_pins_ignored",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "        and values.get('uncovered', None) == '',\n",
+    "new": "        ,\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_check_passes_only_on_the_manifest_values"
+  },
+  {
+    "name": "load_not_as_owner",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "SET LOCAL ROLE maps_migrator;\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_load_is_one_transaction_as_the_owner_role"
+  },
+  {
+    "name": "selftest_cells_not_split",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "INSERT INTO cells SELECT lvl,ix,iy,geom FROM work WHERE lvl=l AND l>={min_level} AND public.ST_NPoints(geom)<={max_points};",
+    "new": "INSERT INTO cells SELECT lvl,ix,iy,geom FROM work WHERE lvl=l AND l>={min_level};",
+    "command": [
+      "python3",
+      "scripts/deploy/area_coverage.py",
+      "selftest"
+    ],
+    "expect": "\"points_bounded\": false"
+  },
+  {
+    "name": "startup_hashing_unmeasured",
+    "file": "scripts/deploy/area_coverage.py",
+    "old": "        and values.get('startup_hash_bytes') == str(32 * document['cells']) and values.get('startup_bounds') == 'true'\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_private_features_check",
+      "tests.deploy.test_area_coverage",
+      "tests.deploy.test_public_ingress",
+      "tests.deploy.test_stack_configure"
+    ],
+    "expect": "test_startup_timing_uses_the_validators_query_and_limits"
+  }
+]

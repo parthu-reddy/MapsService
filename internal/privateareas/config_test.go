@@ -30,9 +30,19 @@ func TestPrivateAreaConfigurationIsStrictAndExplicit(t *testing.T) {
 	if err != nil || c.Version != 1 || c.Mode != "synthetic" {
 		t.Fatal("valid explicit synthetic configuration refused")
 	}
+	// The mode names the coverage release's source kind; both kinds load and
+	// the validator compares it with the release (TestCoverageKindMustMatchConfig).
+	if err = os.WriteFile(path, []byte(strings.Replace(raw, `"synthetic"`, `"admitted"`, 1)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if c, err = Load(path); err != nil || c.Mode != "admitted" {
+		t.Fatal("explicit admitted configuration refused")
+	}
 	for _, bad := range []string{
 		strings.Replace(raw, `"version":1`, `"version":1,"version":1`, 1),
 		strings.Replace(raw, `"synthetic"`, `"production"`, 1),
+		strings.Replace(raw, `"synthetic"`, `"Admitted"`, 1),
+		strings.Replace(raw, `"synthetic"`, `""`, 1),
 		strings.Replace(raw, `"synthetic"`, `"synthetic","recovery_complete":true`, 1),
 		strings.Replace(raw, `91000000-0000-4000-8000-000000000001`, `invalid`, 1),
 		strings.Replace(raw, `"database_file":"`, `"database_file":"relative/`, 1),

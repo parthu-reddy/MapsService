@@ -138,7 +138,7 @@ func TestApplicationHelper(t *testing.T) {
 	public, e := manager.Handler("/api/v1/release/")
 	must(t, e)
 	authority := access.Store{DB: db}
-	validator, e := areas.NewCandidateValidator(ctx, db, "98000000-0000-4000-8000-000000000001")
+	validator, e := areas.NewCandidateValidator(ctx, db, "98000000-0000-4000-8000-000000000001", "synthetic")
 	must(t, e)
 	repo := areas.Repository{Authority: authority, Validator: validator}
 	meta := metadata.SpatialStore{Authority: authority}

@@ -39,7 +39,7 @@ class Contracts(unittest.TestCase):
         for variable in ('MAPS_PUBLIC_IMAGE', 'MAPS_ASSETS_IMAGE', 'MAPS_MARTIN_IMAGE'):
             self.assertEqual(env[variable], IMAGES[variable])
         self.assertNotIn('MAPS_MARTIN_DSN', env)
-        self.assertIn('MAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require',
+        self.assertIn('MAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=verify-full',
                       (ROOT/'scripts/deploy/vault_secrets.sh').read_text())
 
     def test_public_origin_is_the_canonical_hostname(self):

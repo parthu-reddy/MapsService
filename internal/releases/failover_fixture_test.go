@@ -33,7 +33,7 @@ func failoverRepository(t *testing.T, ctx context.Context, phase string) areas.R
 		t.Fatal("owned spatial connection")
 	}
 	t.Cleanup(p.Close)
-	v, e := areas.NewCandidateValidator(ctx, p, "98000000-0000-4000-8000-000000000001")
+	v, e := areas.NewCandidateValidator(ctx, p, "98000000-0000-4000-8000-000000000001", "synthetic")
 	if e != nil {
 		t.Fatal("owned coverage validation")
 	}

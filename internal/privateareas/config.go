@@ -1,4 +1,5 @@
-// Package privateareas opens explicitly configured synthetic area dependencies.
+// Package privateareas opens explicitly configured area dependencies over one
+// postal coverage release whose source kind the configuration names.
 // It never creates a user, grant, dataset, schema or publication.
 package privateareas
 
@@ -31,7 +32,7 @@ type Config struct {
 var uuid = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
 
 func valid(c Config) bool {
-	return c.Version == 1 && c.Mode == "synthetic" && filepath.IsAbs(c.DatabaseFile) && filepath.Clean(c.DatabaseFile) == c.DatabaseFile && uuid.MatchString(c.CoverageRelease)
+	return c.Version == 1 && areas.CoverageKinds[c.Mode] && filepath.IsAbs(c.DatabaseFile) && filepath.Clean(c.DatabaseFile) == c.DatabaseFile && uuid.MatchString(c.CoverageRelease)
 }
 func Load(path string) (Config, error) {
 	var c Config
@@ -98,7 +99,7 @@ func Open(parent context.Context, c Config) (repo *areas.Repository, close func(
 		return nil, close, err
 	}
 	close = func() { geometryPool.Close(); pool.Close() }
-	validator, err := areas.NewCandidateValidator(ctx, geometryPool, c.CoverageRelease)
+	validator, err := areas.NewCandidateValidator(ctx, geometryPool, c.CoverageRelease, c.Mode)
 	if err != nil {
 		return nil, close, err
 	}

@@ -31,6 +31,8 @@ func geometryIssue(status int, code, field, reason string) error {
 type geometryInput struct {
 	raw                    []byte
 	parts, holes, vertices int
+	// The exact bounding box of every submitted position.
+	minX, minY, maxX, maxY float64
 }
 
 // preflight is deliberately linear and does no topology/repair. Decode already
@@ -58,7 +60,7 @@ func preflight(d Document) (geometryInput, error) {
 	if g.Type == "Polygon" {
 		parts = []any{coords}
 	}
-	result := geometryInput{raw: bytes.Clone(envelope["geometry"]), parts: len(parts)}
+	result := geometryInput{raw: bytes.Clone(envelope["geometry"]), parts: len(parts), minX: math.Inf(1), minY: math.Inf(1), maxX: math.Inf(-1), maxY: math.Inf(-1)}
 	invalid := func(field, reason string) (geometryInput, error) {
 		return geometryInput{}, geometryIssue(422, "INVALID_GEOMETRY", field, reason)
 	}
@@ -124,6 +126,8 @@ func preflight(d Document) (geometryInput, error) {
 					}
 					p[axis] = f
 				}
+				result.minX, result.minY = math.Min(result.minX, p[0]), math.Min(result.minY, p[1])
+				result.maxX, result.maxY = math.Max(result.maxX, p[0]), math.Max(result.maxY, p[1])
 				if vi == 0 {
 					first = p
 				} else if math.Abs(p[0]-previous[0]) > 180 {

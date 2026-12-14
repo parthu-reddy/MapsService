@@ -118,3 +118,39 @@ def run(target, script, operation, stage, timeout=300, input=None, root=False, r
         raise RemoteError(kind)
     log(operation, stage, run_id, started)
     return result.stdout.decode()
+
+
+def send_bytes(target, path, data, mode='0644', timeout=600):
+    """Write bytes to a root-owned file on the VM. run() executes its stdin as the script, so data goes over a plain ssh
+    `cat` into a temporary name that is renamed only when complete. path is a fixed server path, never user input."""
+    if not path.startswith('/') or "'" in path or '..' in path.split('/') or not mode.isdigit():
+        raise RemoteError('send_path_invalid')
+    folder = path.rsplit('/', 1)[0] or '/'
+    command = f"sudo -n sh -c 'install -d -m 0700 {folder} && cat > {path}.tmp && chmod {mode} {path}.tmp && mv {path}.tmp {path}'"
+    run_id, started = secrets.token_hex(8), time.monotonic()
+    try:
+        result = subprocess.run([*ssh_argv(target), command], input=data, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        log('remote_send', 'write', run_id, started, 'timeout')
+        raise RemoteError('timeout')
+    if result.returncode:
+        log('remote_send', 'write', run_id, started, 'ssh_unavailable' if result.returncode == 255 else 'remote_failed')
+        raise RemoteError('send_failed')
+    log('remote_send', 'write', run_id, started)
+
+
+def read_bytes(target, path, timeout=600):
+    """Read a root-readable file from the VM as raw bytes (run() decodes text). path is a fixed server path."""
+    if not path.startswith('/') or "'" in path or '..' in path.split('/'):
+        raise RemoteError('read_path_invalid')
+    run_id, started = secrets.token_hex(8), time.monotonic()
+    try:
+        result = subprocess.run([*ssh_argv(target), f"sudo -n cat '{path}'"], capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        log('remote_read', 'read', run_id, started, 'timeout')
+        raise RemoteError('timeout')
+    if result.returncode:
+        log('remote_read', 'read', run_id, started, 'ssh_unavailable' if result.returncode == 255 else 'remote_failed')
+        raise RemoteError('read_failed')
+    log('remote_read', 'read', run_id, started)
+    return result.stdout

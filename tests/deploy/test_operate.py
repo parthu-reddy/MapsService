@@ -14,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import operate  # noqa: E402
+import private_features_check  # noqa: E402
 import stack  # noqa: E402
 
 CONFIG = stack.load_config()
@@ -200,7 +201,8 @@ class IdentityChecksEverywhere(unittest.TestCase):
         return [mock.patch.object(stack, 'identity_verify', return_value=self.FAILED),
                 mock.patch.object(stack, 'public_verify', return_value=({'tls_edge': True}, {'pending': ['sign_in_shape']})),
                 mock.patch.object(stack, 'map_verify', return_value={'map:tile': True}),
-                mock.patch.object(stack, 'services', return_value={})]
+                mock.patch.object(stack, 'services', return_value={}),
+                mock.patch.object(private_features_check, 'run_checks', return_value=({'areas_config': True}, {}))]
 
     def test_deploy(self):
         with contextlib.ExitStack() as stack_:
@@ -228,7 +230,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
                 stack_.enter_context(patch)
             stack_.enter_context(mock.patch.object(stack, 'map_data'))
             results, detail = stack.verify(CONFIG, {}, None)
-        self.assertEqual(results, {'tls_edge': True, 'map:tile': True, **self.FAILED[0]})
+        self.assertEqual(results, {'tls_edge': True, 'map:tile': True, 'private:areas_config': True, **self.FAILED[0]})
         self.assertEqual(detail['pending'], ['sign_in_shape'])
 
     def test_reboot_check(self):

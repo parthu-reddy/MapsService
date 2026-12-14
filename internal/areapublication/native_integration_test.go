@@ -109,7 +109,7 @@ func TestNativeAreaPublication(t *testing.T) {
 	for _, c := range frozen.Coverage {
 		exec(`INSERT INTO spatial.postal_coverage VALUES($1,$2,$3,public.ST_Multi(public.ST_GeomFromGeoJSON($4::text)))`, coverage, c.ID, c.Purpose, string(c.Geometry))
 	}
-	v, e := areas.NewCandidateValidator(ctx, pool, coverage)
+	v, e := areas.NewCandidateValidator(ctx, pool, coverage, "synthetic")
 	if e != nil {
 		t.Fatal(e)
 	}

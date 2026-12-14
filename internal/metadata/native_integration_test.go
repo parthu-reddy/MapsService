@@ -118,7 +118,7 @@ func TestNativeMetadata(t *testing.T) {
 	exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'94000000-0000-4000-8000-000000000001',false,false)`, release)
 	exec(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','owned-metadata-coverage',repeat('b',64))`, release)
 	exec(`INSERT INTO spatial.postal_coverage VALUES($1,'metadata','product_supported',public.ST_Multi(public.ST_MakeEnvelope(75,10,80,15,4326)))`, release)
-	v, e := areas.NewCandidateValidator(ctx, pool, release)
+	v, e := areas.NewCandidateValidator(ctx, pool, release, "synthetic")
 	if e != nil {
 		t.Fatal(e)
 	}

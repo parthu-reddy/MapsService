@@ -473,7 +473,7 @@ func TestNativeSavedMapsRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer pool.Close()
-	validator, err := NewCandidateValidator(ctx, pool, "81000000-0000-4000-8000-000000000001")
+	validator, err := NewCandidateValidator(ctx, pool, "81000000-0000-4000-8000-000000000001", "synthetic")
 	if err != nil {
 		t.Fatal(err)
 	}

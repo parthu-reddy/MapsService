@@ -96,7 +96,7 @@ func TestNativeReleaseUserRollback(t *testing.T) {
 	execute(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'98000000-0000-4000-8000-000000000002',false,false)`, coverage)
 	execute(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','owned-upgrade-coverage',repeat('b',64))`, coverage)
 	execute(`INSERT INTO spatial.postal_coverage VALUES($1,'upgrade','product_supported',public.ST_Multi(public.ST_MakeEnvelope(75,10,80,15,4326)))`, coverage)
-	validator, e := areas.NewCandidateValidator(ctx, spatial, coverage)
+	validator, e := areas.NewCandidateValidator(ctx, spatial, coverage, "synthetic")
 	must(e)
 	repo := areas.Repository{Authority: auth, Validator: validator}
 	doc, e := areas.Decode(strings.NewReader(`{"name":"Created after upgrade","attributes":{"new_field":[false,0,null,"ಕನ್ನಡ"]},"geometry":{"type":"Polygon","coordinates":[[[76,11],[77,11],[77,12],[76,12],[76,11]]]}}`))

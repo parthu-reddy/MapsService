@@ -37,6 +37,11 @@ rm -rf /edge/terrain
 if [ -d /source/terrain ]; then
   place 65532 /edge terrain/config.json terrain/manifest.json terrain/raster.f32
 fi
+# Martin (65532) verifies the database's certificate with this CA (martin.national.yaml ssl_root_cert). Only the
+# production compose file mounts /martin.
+if [ -d /martin ]; then
+  place 65532 /martin database-ca.pem
+fi
 # 1000: the spring user created by the ApiGateway and IdentityService Dockerfiles.
 place 1000 /gateway gateway-client.p12 edge-ca.pem
 # 70: the postgres user of the database image (deploy/Dockerfile.postgis, postgres:*-alpine).

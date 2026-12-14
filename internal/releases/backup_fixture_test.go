@@ -103,7 +103,7 @@ func backupWrite(t *testing.T, ctx context.Context, admin *pgx.Conn, phase strin
 		t.Fatal("spatial connection")
 	}
 	defer pool.Close()
-	validator, e := areas.NewCandidateValidator(ctx, pool, "98000000-0000-4000-8000-000000000001")
+	validator, e := areas.NewCandidateValidator(ctx, pool, "98000000-0000-4000-8000-000000000001", "synthetic")
 	if e != nil {
 		t.Fatal("coverage")
 	}

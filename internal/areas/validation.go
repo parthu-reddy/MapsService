@@ -24,12 +24,30 @@ const validationPolicy = "area-v1:2d-wgs84:ogc-valid:explicit-closure:ccw-shells
 var coverageUUID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 var coverageSHA = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
-// Validator is an unmounted engineering composition with a frozen synthetic
-// product-coverage snapshot. It neither reads active pointers nor admits data.
+// CoverageCells bounds the product-coverage cells one validator freezes. Each
+// cell is already bounded by the schema (10,000 points), so the coverage a
+// validator can hold is bounded without holding any of it in memory.
+const CoverageCells = 4096
+
+// CoverageKinds are the postal release source kinds a configuration may name.
+var CoverageKinds = map[string]bool{"synthetic": true, "admitted": true}
+
+// coverageCell is a frozen product-coverage cell: its region, the SHA-256 of
+// its canonical NDR EWKB, and its bounding box as PostGIS reports it (equal to
+// or wider than the exact extent, so a bbox filter never misses a cell).
+type coverageCell struct {
+	id                     string
+	hash                   []byte
+	minX, minY, maxX, maxY float64
+}
+
+// Validator checks a geometry against a frozen product-coverage snapshot. The
+// snapshot is the ordered cell hashes; each validation re-reads only the cells
+// whose bounds meet the geometry and refuses unless they still hash the same.
 // Reuse one instance per composition: its two slots bound all validation work.
 type Validator struct {
 	db                                 *pgxpool.Pool
-	coverage                           []byte
+	cells                              []coverageCell
 	snapshot, release, coverageRelease string
 	slots                              chan struct{}
 }
@@ -86,15 +104,16 @@ func rollbackValidation(tx pgx.Tx) {
 	_ = tx.Rollback(ctx)
 }
 
-// NewCandidateValidator freezes canonical coverage and its source context in
-// one repeatable-read transaction. Missing context is never an outside result.
-func NewCandidateValidator(parent context.Context, db *pgxpool.Pool, release string) (*Validator, error) {
+// NewCandidateValidator freezes the coverage cell identities and source context
+// in one repeatable-read transaction. kind is the configured source kind and
+// must equal the release's. Missing context is never an outside result.
+func NewCandidateValidator(parent context.Context, db *pgxpool.Pool, release, kind string) (*Validator, error) {
 	started := time.Now()
 	unavailable := func(stage httpapi.DiagnosticStage, err error) (*Validator, error) {
 		httpapi.DependencyFailure(parent, stage, started, err)
 		return nil, issue(503, "COVERAGE_UNAVAILABLE")
 	}
-	if !coverageUUID.MatchString(release) {
+	if !coverageUUID.MatchString(release) || !CoverageKinds[kind] {
 		return unavailable(httpapi.ValidationConfiguration, nil)
 	}
 	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
@@ -104,25 +123,59 @@ func NewCandidateValidator(parent context.Context, db *pgxpool.Pool, release str
 		return nil, issue(503, "COVERAGE_UNAVAILABLE")
 	}
 	defer rollbackValidation(tx)
-	var kind, coverageRelease, sourceID, sourceSHA string
-	err = tx.QueryRow(ctx, `SELECT r.source_kind,r.coverage_release_id::text,s.source_id,s.source_sha256 FROM spatial.postal_releases r JOIN spatial.postal_sources s ON s.release_id=r.id AND s.role='coverage' WHERE r.id=$1 AND r.country_iso='IN'`, release).Scan(&kind, &coverageRelease, &sourceID, &sourceSHA)
-	if err != nil || kind != "synthetic" || !coverageUUID.MatchString(coverageRelease) || sourceID == "" || len(sourceID) > 256 || !coverageSHA.MatchString(sourceSHA) {
+	var found, coverageRelease, sourceID, sourceSHA string
+	err = tx.QueryRow(ctx, `SELECT r.source_kind,r.coverage_release_id::text,s.source_id,s.source_sha256 FROM spatial.postal_releases r JOIN spatial.postal_sources s ON s.release_id=r.id AND s.role='coverage' WHERE r.id=$1 AND r.country_iso='IN'`, release).Scan(&found, &coverageRelease, &sourceID, &sourceSHA)
+	if err != nil || found != kind || !coverageUUID.MatchString(coverageRelease) || sourceID == "" || len(sourceID) > 256 || !coverageSHA.MatchString(sourceSHA) {
 		return unavailable(httpapi.CoverageContext, err)
 	}
-	var regions, points int
-	err = tx.QueryRow(ctx, `SELECT count(*),coalesce(sum(public.ST_NPoints(canonical)),0) FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported'`, release).Scan(&regions, &points)
-	if err != nil || regions < 1 || regions > 64 || points < 4 || points > 10000 {
+	rows, err := tx.Query(ctx, `SELECT region_id,sha256(public.ST_AsEWKB(canonical,'NDR')),public.ST_XMin(canonical),public.ST_YMin(canonical),public.ST_XMax(canonical),public.ST_YMax(canonical) FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported' ORDER BY region_id LIMIT $2`, release, CoverageCells+1)
+	if err != nil {
 		return unavailable(httpapi.CoverageInventory, err)
 	}
-	var coverage []byte
-	var valid bool
-	err = tx.QueryRow(ctx, `WITH c AS (SELECT public.ST_UnaryUnion(public.ST_Collect(canonical ORDER BY region_id)) g FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported') SELECT coalesce(public.ST_IsValid(g) AND NOT public.ST_IsEmpty(g) AND public.ST_XMin(g)>=-180 AND public.ST_XMax(g)<=180 AND public.ST_YMin(g)>=-90 AND public.ST_YMax(g)<=90,false),public.ST_AsEWKB(g,'NDR') FROM c`, release).Scan(&valid, &coverage)
-	if err != nil || !valid || len(coverage) == 0 || len(coverage) > 1<<20 || ctx.Err() != nil {
-		return unavailable(httpapi.CoverageUnion, err)
+	cells := make([]coverageCell, 0, 64)
+	identity := []any{validationPolicy, release, coverageRelease, sourceID, sourceSHA}
+	for rows.Next() {
+		var c coverageCell
+		if err = rows.Scan(&c.id, &c.hash, &c.minX, &c.minY, &c.maxX, &c.maxY); err != nil {
+			break
+		}
+		if len(c.hash) != sha256.Size || !(c.minX >= -180 && c.minX <= c.maxX && c.maxX <= 180 && c.minY >= -90 && c.minY <= c.maxY && c.maxY <= 90) {
+			err = fmt.Errorf("invalid coverage cell")
+			break
+		}
+		cells = append(cells, c)
+		identity = append(identity, c.id, hex.EncodeToString(c.hash))
 	}
-	identity, _ := json.Marshal([]any{validationPolicy, release, coverageRelease, sourceID, sourceSHA, coverage})
-	h := sha256.Sum256(identity)
-	return &Validator{db: db, coverage: bytes.Clone(coverage), snapshot: "sha256:" + hex.EncodeToString(h[:]), release: release, coverageRelease: coverageRelease, slots: make(chan struct{}, 2)}, nil
+	rows.Close()
+	if err == nil {
+		err = rows.Err()
+	}
+	if err != nil || len(cells) < 1 || len(cells) > CoverageCells || ctx.Err() != nil {
+		return unavailable(httpapi.CoverageInventory, err)
+	}
+	encoded, _ := json.Marshal(identity)
+	h := sha256.Sum256(encoded)
+	return &Validator{db: db, cells: cells, snapshot: "sha256:" + hex.EncodeToString(h[:]), release: release, coverageRelease: coverageRelease, slots: make(chan struct{}, 2)}, nil
+}
+
+// cellCoverage defines u(same,cov) from $2 (release), $3 (candidate region IDs)
+// and $4 (their frozen hashes): same is false when a candidate cell is missing
+// or no longer hashes as frozen; cov collects the candidate cells. GEOS's
+// relate evaluates a collection of polygons as their union, so a geometry
+// across a seam is covered without dissolving the cells first
+// (TestAdmittedCoverageCoversAcrossCellSeams; a union step was seen redundant).
+const cellCoverage = `f AS (SELECT * FROM unnest($3::text[],$4::bytea[]) AS f(id,h)), c AS (SELECT f.h,p.canonical FROM f LEFT JOIN spatial.postal_coverage p ON p.release_id=$2 AND p.purpose='product_supported' AND p.region_id=f.id), u AS (SELECT coalesce(bool_and(canonical IS NOT NULL AND sha256(public.ST_AsEWKB(canonical,'NDR'))=h),true) same,public.ST_Collect(canonical) cov FROM c)`
+
+// candidates returns the frozen cells whose bounds meet the box, inclusively.
+// A cell that intersects the geometry always meets its bounding box.
+func (v *Validator) candidates(minX, minY, maxX, maxY float64) (ids []string, hashes [][]byte) {
+	ids, hashes = []string{}, [][]byte{}
+	for _, c := range v.cells {
+		if c.minX <= maxX && minX <= c.maxX && c.minY <= maxY && minY <= c.maxY {
+			ids, hashes = append(ids, c.id), append(hashes, c.hash)
+		}
+	}
+	return ids, hashes
 }
 
 // Validate validates the whole canonical geometry. It never clips, repairs,
@@ -140,7 +193,7 @@ func (v *Validator) Validate(parent context.Context, d Document) (Validation, er
 	if err != nil {
 		return Validation{}, err
 	}
-	if v == nil || v.db == nil || len(v.coverage) == 0 || v.slots == nil {
+	if v == nil || v.db == nil || len(v.cells) == 0 || v.slots == nil {
 		return Validation{}, validationUnavailable(parent, httpapi.ValidationConfiguration, started, nil)
 	}
 	if parent.Err() != nil {
@@ -176,12 +229,19 @@ func (v *Validator) Validate(parent context.Context, d Document) (Validation, er
 		}
 		return Validation{}, e
 	}
-	var covered bool
+	var cellsSame, covered bool
 	var ewkb []byte
 	var area, perimeter float64
-	err = tx.QueryRow(ctx, `WITH g AS (SELECT public.ST_ForcePolygonCCW(public.ST_SetSRID(public.ST_GeomFromGeoJSON($2::text),4326)) g), c AS (SELECT public.ST_GeomFromEWKB($1) c) SELECT public.ST_Covers(c,g),public.ST_AsEWKB(g,'NDR'),public.ST_Area(g::public.geography,true),public.ST_Perimeter(g::public.geography,true) FROM g,c`, v.coverage, string(input.raw)).Scan(&covered, &ewkb, &area, &perimeter)
+	ids, hashes := v.candidates(input.minX, input.minY, input.maxX, input.maxY)
+	// Only the frozen cells whose bounds meet the geometry are read, by primary
+	// key; each must still hash as frozen, or the snapshot is unavailable.
+	err = tx.QueryRow(ctx, `WITH g AS (SELECT public.ST_ForcePolygonCCW(public.ST_SetSRID(public.ST_GeomFromGeoJSON($1::text),4326)) g), `+cellCoverage+` SELECT u.same,coalesce(public.ST_Covers(u.cov,g.g),false),public.ST_AsEWKB(g.g,'NDR'),public.ST_Area(g.g::public.geography,true),public.ST_Perimeter(g.g::public.geography,true) FROM g,u`, string(input.raw), v.release, ids, hashes).Scan(&cellsSame, &covered, &ewkb, &area, &perimeter)
 	if err != nil || ctx.Err() != nil || !finitePositive(area) || !finitePositive(perimeter) {
 		return Validation{}, validationUnavailable(ctx, httpapi.GeometryMeasurement, started, err)
+	}
+	if !cellsSame {
+		httpapi.DependencyFailure(ctx, httpapi.CoverageUnion, started, nil)
+		return Validation{}, issue(503, "COVERAGE_UNAVAILABLE")
 	}
 	if !covered {
 		return Validation{}, geometryIssue(422, "OUT_OF_COVERAGE", "geometry", "Entire geometry must be covered by the selected product-coverage snapshot; no clipping was applied")

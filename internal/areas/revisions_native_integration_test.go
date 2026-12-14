@@ -126,7 +126,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 	exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'92000000-0000-4000-8000-000000000001',false,false)`, release)
 	exec(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','owned-revision-coverage',repeat('b',64))`, release)
 	exec(`INSERT INTO spatial.postal_coverage VALUES($1,'revision','product_supported',public.ST_Multi(public.ST_MakeEnvelope(75,10,80,15,4326)))`, release)
-	v, e := NewCandidateValidator(ctx, validationPool, release)
+	v, e := NewCandidateValidator(ctx, validationPool, release, "synthetic")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -583,7 +583,7 @@ func TestNativeAreaRevisions(t *testing.T) {
 		for _, c := range fixture.Coverage {
 			exec(`INSERT INTO spatial.postal_coverage VALUES($1,$2,$3,public.ST_Multi(public.ST_GeomFromGeoJSON($4::text)))`, release, c.ID, c.Purpose, string(c.Geometry))
 		}
-		validator, e := NewCandidateValidator(ctx, validationPool, release)
+		validator, e := NewCandidateValidator(ctx, validationPool, release, "synthetic")
 		if e != nil {
 			t.Fatal(e)
 		}

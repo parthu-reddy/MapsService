@@ -137,6 +137,7 @@ def environment(state, config, images):
         MAPS_PUBLIC_HOST=config['public_hostname'], MAPS_PUBLIC_ORIGIN=origin(config),
         MAPS_PROXY_HTTPS_BIND='0.0.0.0:443', MAPS_PROXY_HTTP_BIND='0.0.0.0:80',
         MAPS_CLOUDFLARE_RANGES=' '.join(cloudflare_ranges.pinned(config)),
+        MAPS_PRIVATE_AREAS_CONFIG=AREAS_CONFIG,
         **refs)
     return ''.join(f'{key}={value}\n' for key, value in values.items())
 
@@ -411,6 +412,22 @@ GRANT maps_relay TO relay_runtime;
 GRANT CONNECT ON DATABASE maps TO relay_runtime;
 SQL
 unset relay
+# The edge's signed-in areas connect as areas_runtime, which can only become maps_spatial (internal/privateareas sets
+# role=maps_spatial on every connection). Its password is the Vault value vault_secrets.sh writes into areas-dsn.
+areas=$(cat __RUNTIME__/private/areas_password)
+hex64 "$areas" || { echo bad_secret_format:areas_password >&2; exit 1; }
+$C exec -T database psql -X -q -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps >/dev/null <<SQL
+SET log_statement = 'none';
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'areas_runtime') THEN
+    CREATE ROLE areas_runtime LOGIN NOINHERIT;
+  END IF;
+END \$\$;
+ALTER ROLE areas_runtime PASSWORD '$areas';
+GRANT maps_spatial TO areas_runtime;
+GRANT CONNECT ON DATABASE maps TO areas_runtime;
+SQL
+unset areas
 # Martin reads only the public fixture function, through its own login role (Vault password, see vault_secrets.sh).
 martin=$(cat __RUNTIME__/private/martin_password)
 hex64 "$martin" || { echo bad_secret_format:martin_password >&2; exit 1; }
@@ -505,11 +522,25 @@ def diagnostics(target, label):
     return out.relative_to(ROOT)
 
 
+AREA_COVERAGE = ROOT/'config/deploy/area-coverage.json'  # scripts/deploy/area_coverage.py build writes it
+AREAS_CONFIG = '/run/maps/areas-config.json'  # the edge's path; vault_secrets.sh writes it, install-secrets.sh places it
+UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+
+
+def area_coverage():
+    """The coverage release and source kind the edge's areas config names (shell-safe by construction)."""
+    document = json.loads(AREA_COVERAGE.read_text())
+    if not UUID.match(document.get('release_id', '')) or document.get('source_kind') not in ('synthetic', 'admitted'):
+        raise CheckFailed('area_coverage_manifest_invalid')
+    return document
+
+
 def maintain_secrets(config, target, check=False):
     """Fetch Vault values and maintain VM-local certificates; checks return only names and safe metadata."""
     identifiers = {name: target.get(name) for name in ('maps_vault_ocid', 'maps_compartment_ocid', 'maps_key_ocid')}
     if not all(identifiers.values()):
         raise CheckFailed('vault_identifiers_missing')
+    coverage = area_coverage()
     script = f'''set -euo pipefail
 # Any other failing step names its line and exit code instead of a bare remote_failed (4 Dec 2026: the second fetch
 # of a deploy failed twice in a row while the same script passed on its own, with no cause left to read).
@@ -517,6 +548,8 @@ trap 'echo "failed: secrets_line_${{LINENO}}_rc_$?"; exit 0' ERR
 export MAPS_VAULT_OCID={identifiers['maps_vault_ocid']}
 export MAPS_COMPARTMENT_OCID={identifiers['maps_compartment_ocid']}
 export MAPS_KEY_OCID={identifiers['maps_key_ocid']}
+export MAPS_AREAS_COVERAGE_RELEASE={coverage['release_id']}
+export MAPS_AREAS_COVERAGE_KIND={coverage['source_kind']}
 if [ {str(check).lower()} = false ]; then
   # remote.run keeps no stderr, so each step names itself and its exit code on failure (3 Dec 2026: a bare
   # remote_failed at this stage cleared on rerun with no cause left to read).
@@ -526,7 +559,7 @@ if [ {str(check).lower()} = false ]; then
   [ "$rc" = 0 ] || {{ echo "failed: internal_ca_rc_$rc"; exit 0; }}
 fi
 bad=""
-for file in store_password relay_password client_key_secret martin_password relay-aes-key security-journal-key relay-dsn secrets.env; do
+for file in store_password relay_password client_key_secret martin_password areas_password relay-aes-key security-journal-key relay-dsn areas-dsn areas-config.json secrets.env; do
   [ -s {SERVER_RUNTIME}/private/$file ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/$file)" = 600:0 ] || bad="$bad bad_secret:$file"
 done
 [ -s {SERVER_RUNTIME}/private/database_password ] && [ "$(stat -c %a:%u {SERVER_RUNTIME}/private/database_password)" = 400:{POSTGRES_UID} ] || bad="$bad bad_secret:database_password"
@@ -877,13 +910,18 @@ def identity_checks(probe_text, standin_text):
 
 
 def verify(config, target, phone=None):
-    """`stack.py verify`: the public origin, the map data and the labouffe identity checks."""
+    """`stack.py verify`: the public origin, the map data, the labouffe identity checks and the signed-in areas."""
     results, detail = public_verify(config, target, phone)
     map_data(config)
     results.update(map_verify(config, services(target)))
     identity_results, identity_detail = identity_verify(config, target)
     results.update(identity_results)
     detail.update(identity_detail)
+    # P14-T005 Phase 1: signed-in areas, their coverage release and Martin's verified TLS (redacted detail only).
+    import private_features_check
+    private_results, private_detail = private_features_check.run_checks(config, target, area_coverage())
+    results.update({f'private:{name}': ok for name, ok in private_results.items()})
+    detail['private_features'] = private_detail
     return results, detail
 
 

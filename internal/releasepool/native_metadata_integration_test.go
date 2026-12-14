@@ -74,7 +74,7 @@ func seedCutoverMetadata(t *testing.T, ctx context.Context) (read func(*Lease, s
 	exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','synthetic',$1,$1,'94000000-0000-4000-8000-000000000001',false,false)`, coverage)
 	exec(`INSERT INTO spatial.postal_sources VALUES($1,'coverage','cutover-fixture',repeat('b',64))`, coverage)
 	exec(`INSERT INTO spatial.postal_coverage VALUES($1,'cutover','product_supported',public.ST_Multi(public.ST_MakeEnvelope(75,10,80,15,4326)))`, coverage)
-	validator, err := areas.NewCandidateValidator(ctx, db, coverage)
+	validator, err := areas.NewCandidateValidator(ctx, db, coverage, "synthetic")
 	must(err)
 	store := access.Store{DB: db}
 	repo := areas.Repository{Authority: store, Validator: validator}

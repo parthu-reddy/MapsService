@@ -42,6 +42,9 @@ OPENSSL = openssl3()
 NO_OPENSSL3 = 'these tests need OpenSSL 3, as the VM runs; on macOS install Homebrew openssl@3'
 
 
+AREAS_RELEASE = 'ae97d9b4-0c04-563a-80b4-0577c8c7e061'
+
+
 def b64(text):
     return base64.b64encode(text.encode()).decode()
 
@@ -88,7 +91,8 @@ esac
         (self.bin/'chown').chmod(0o755)
         self.env = {**os.environ, 'PATH': f"{self.bin}:{OPENSSL}:{os.environ['PATH']}", 'MAPS_VAULT_OCID': 'vault',
                     'MAPS_COMPARTMENT_OCID': 'compartment', 'MAPS_KEY_OCID': 'key', 'STATE': str(self.root/'created'),
-                    'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': '', 'CHOWN_LOG': str(self.root/'chown.log')}
+                    'PASSWORD_VALUE': HEX, 'RELAY_VALUE': base64.b64encode(RELAY_BYTES).decode(), 'ABSENT': '', 'CHOWN_LOG': str(self.root/'chown.log'),
+                    'MAPS_AREAS_COVERAGE_RELEASE': AREAS_RELEASE, 'MAPS_AREAS_COVERAGE_KIND': 'admitted'}
         self.private = self.root/'private'
 
     def tearDown(self):
@@ -173,12 +177,30 @@ esac
         self.assertEqual(self.run_fetch().returncode, 0)
         fetched = set((self.root/'created.fetched').read_text().split())
         self.assertEqual(fetched, {'maps-store-password', 'maps-database-password', 'maps-relay-password', 'maps-client-key-secret',
-                                   'maps-martin-password', 'maps-relay-aes-key', 'maps-security-journal-key'})
+                                   'maps-martin-password', 'maps-areas-password', 'maps-relay-aes-key', 'maps-security-journal-key'})
         names = {p.name for p in self.private.iterdir()}
         self.assertFalse(names & {'identity_db_password', 'hmac_secret', 'auction_secret'})
         exported = {line.split('=', 1)[0] for line in (self.private/'secrets.env').read_text().splitlines()}
         self.assertEqual(exported, {'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD', 'MAPS_GATEWAY_CLIENT_KEY_SECRET', 'MAPS_MARTIN_DSN'})
         self.assertEqual(exported, stack.SECRET_ENV)
+
+    def test_areas_dsn_and_config_name_the_coverage_release(self):
+        self.assertEqual(self.run_fetch().returncode, 0)
+        self.assertEqual((self.private/'areas-dsn').read_text(),
+                         f'postgres://areas_runtime:{HEX}@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem')
+        self.assertEqual(json.loads((self.private/'areas-config.json').read_text()),
+                         dict(version=1, mode='admitted', database_file='/run/maps/areas-dsn', coverage_release=AREAS_RELEASE))
+        for name in ('areas-dsn', 'areas-config.json', 'areas_password'):
+            self.assertEqual((self.private/name).stat().st_mode & 0o777, 0o600, name)
+        before = self.files()
+        for env, message in ((dict(MAPS_AREAS_COVERAGE_RELEASE=AREAS_RELEASE + "'"), 'invalid_areas_coverage_release'),
+                             (dict(MAPS_AREAS_COVERAGE_RELEASE=AREAS_RELEASE.upper()), 'invalid_areas_coverage_release'),
+                             (dict(MAPS_AREAS_COVERAGE_KIND='production'), 'invalid_areas_coverage_kind')):
+            with self.subTest(env=env):
+                failed = self.run_fetch(**env)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn(message, failed.stderr)
+                self.assertEqual(self.files(), before)
 
     def test_initial_lookup_lists_all_pages(self):
         script = (ROOT/'scripts/deploy/vault_secrets.sh').read_text()

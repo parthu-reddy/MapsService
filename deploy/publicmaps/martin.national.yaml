@@ -11,6 +11,8 @@ cache:
 web_ui: disable
 postgres:
   connection_string: ${MAPS_MARTIN_DSN}
+  # The DSN asks for sslmode=verify-full; this is the CA that signs the database's certificate (install-secrets.sh).
+  ssl_root_cert: /run/martin/database-ca.pem
   pool_size: 2
   auto_publish: false
   functions:

@@ -72,7 +72,7 @@ func seedRecoveryUser(t *testing.T, ctx context.Context, admin *pgx.Conn) func()
 		t.Fatal(e)
 	}
 	t.Cleanup(db.Close)
-	validator, e := areas.NewCandidateValidator(ctx, db, compositionReleaseID)
+	validator, e := areas.NewCandidateValidator(ctx, db, compositionReleaseID, "synthetic")
 	if e != nil {
 		t.Fatal(e)
 	}

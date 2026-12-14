@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"strings"
@@ -106,7 +107,7 @@ func TestNativeAreaGeometry(t *testing.T) {
 	for _, c := range fixture.Coverage {
 		exec(`INSERT INTO spatial.postal_coverage VALUES($1,$2,$3,public.ST_Multi(public.ST_GeomFromGeoJSON($4::text)))`, release, c.ID, c.Purpose, string(c.Geometry))
 	}
-	v, e := NewCandidateValidator(ctx, pool, release)
+	v, e := NewCandidateValidator(ctx, pool, release, "synthetic")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -283,51 +284,123 @@ func TestNativeAreaGeometry(t *testing.T) {
 			t.Fatal(e)
 		}
 		start = time.Now()
-		_, e = NewCandidateValidator(ctx, pool, release)
+		_, e = NewCandidateValidator(ctx, pool, release, "synthetic")
 		_ = lock.Rollback(ctx)
 		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
 		if time.Since(start) > 1600*time.Millisecond {
 			t.Fatal("lock timeout not bounded")
 		}
-		if _, e = NewCandidateValidator(ctx, pool, release); e != nil {
+		if _, e = NewCandidateValidator(ctx, pool, release, "synthetic"); e != nil {
 			t.Fatal("lock release did not recover", e)
 		}
-		exec(`UPDATE spatial.postal_releases SET source_kind='admitted' WHERE id=$1`, release)
-		_, e = NewCandidateValidator(ctx, pool, release)
-		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
-		exec(`UPDATE spatial.postal_releases SET source_kind='synthetic' WHERE id=$1`, release)
-		exec(`INSERT INTO spatial.postal_coverage SELECT $1,'budget-'||n,'product_supported',public.ST_Multi(public.ST_GeomFromGeoJSON($2::text)) FROM generate_series(1,61) n`, release, complexityGeometry("vertices", 5))
-		_, e = NewCandidateValidator(ctx, pool, release)
-		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
-		exec(`DELETE FROM spatial.postal_coverage WHERE release_id=$1 AND region_id LIKE 'budget-%'`, release)
-		exec(`INSERT INTO spatial.postal_coverage SELECT $1,'points-'||n,'product_supported',public.ST_Multi(public.ST_GeomFromGeoJSON($2::text)) FROM generate_series(1,3) n`, release, complexityGeometry("vertices", 4000))
-		_, e = NewCandidateValidator(ctx, pool, release)
-		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
-		exec(`DELETE FROM spatial.postal_coverage WHERE release_id=$1 AND region_id LIKE 'points-%'`, release)
 		if _, e = v.Validate(ctx, geometryDocument(t, string(good.Geometry()))); e != nil {
 			t.Fatal("SQL timeout/admission recovery", e)
 		}
 	})
 	t.Run("CoverageSnapshotSourceIdentityAndMissingContext", func(t *testing.T) {
 		for _, r := range []string{"", "81000000-0000-4000-8000-000000000099", release + "'"} {
-			_, e := NewCandidateValidator(ctx, pool, r)
+			_, e := NewCandidateValidator(ctx, pool, r, "synthetic")
 			requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
 		}
 		exec(`UPDATE spatial.postal_sources SET source_sha256=repeat('b',64) WHERE release_id=$1`, release)
-		changed, e := NewCandidateValidator(ctx, pool, release)
+		changed, e := NewCandidateValidator(ctx, pool, release, "synthetic")
 		if e != nil || changed.snapshot == v.snapshot {
 			t.Fatal("source hash absent from snapshot", e)
 		}
+		exec(`CREATE TEMP TABLE kept_coverage AS SELECT * FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported'`, release)
 		exec(`DELETE FROM spatial.postal_coverage WHERE release_id=$1 AND purpose='product_supported'`, release)
-		_, e = NewCandidateValidator(ctx, pool, release)
+		_, e = NewCandidateValidator(ctx, pool, release, "synthetic")
 		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
-		// The already frozen validator retains its exact coverage bytes, while
-		// newly constructed candidates refuse missing context.
+		// A frozen validator never answers from coverage other than its
+		// snapshot: a missing frozen cell is unavailable, never outside.
+		_, e = v.Validate(ctx, geometryDocument(t, string(good.Geometry())))
+		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
+		exec(`INSERT INTO spatial.postal_coverage SELECT * FROM kept_coverage`)
+		exec(`DROP TABLE kept_coverage`)
 		if _, e = v.Validate(ctx, geometryDocument(t, string(good.Geometry()))); e != nil {
-			t.Fatal("frozen coverage changed", e)
+			t.Fatal("restored frozen coverage refused", e)
 		}
 		exec(`DELETE FROM spatial.postal_sources WHERE release_id=$1 AND role='coverage'`, release)
-		_, e = NewCandidateValidator(ctx, pool, release)
+		_, e = NewCandidateValidator(ctx, pool, release, "synthetic")
+		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
+	})
+	// An admitted release cut into grid cells, as scripts/deploy/area_coverage.py
+	// builds it: a, b and c meet exactly on x=11 and y=11; c's north edge is a
+	// jagged coast with a notch down to (11.5,11.2).
+	const admitted = "81000000-0000-4000-8000-0000000000a1"
+	exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','admitted',$1,$1,$1,false,false)`, admitted)
+	exec(`INSERT INTO spatial.postal_sources(release_id,role,source_id,source_sha256) VALUES($1,'coverage','owned-admitted-cells-v1',repeat('c',64))`, admitted)
+	for id, cell := range map[string]string{
+		"z0/a": `{"type":"Polygon","coordinates":[[[10,10],[11,10],[11,11],[10,11],[10,10]]]}`,
+		"z0/b": `{"type":"Polygon","coordinates":[[[11,10],[12,10],[12,11],[11,11],[11,10]]]}`,
+		"z0/c": `{"type":"Polygon","coordinates":[[[10,11],[12,11],[12,11.6],[11.6,11.6],[11.5,11.2],[11.4,11.6],[10,11.6],[10,11]]]}`,
+	} {
+		exec(`INSERT INTO spatial.postal_coverage VALUES($1,$2,'product_supported',public.ST_Multi(public.ST_GeomFromGeoJSON($3::text)))`, admitted, id, cell)
+	}
+	box := func(x0, y0, x1, y1 float64) string {
+		return fmt.Sprintf(`{"type":"Polygon","coordinates":[[[%v,%v],[%v,%v],[%v,%v],[%v,%v],[%v,%v]]]}`, x0, y0, x1, y0, x1, y1, x0, y1, x0, y0)
+	}
+	t.Run("TestAdmittedCoverageCoversAcrossCellSeams", func(t *testing.T) {
+		cells, e := NewCandidateValidator(ctx, pool, admitted, "admitted")
+		if e != nil || len(cells.cells) != 3 {
+			t.Fatal("admitted cells refused", e)
+		}
+		for _, inside := range []string{
+			box(10.2, 10.2, 10.8, 10.8),  // one cell
+			box(10.5, 10.2, 11.5, 10.8),  // across the x=11 seam
+			box(10.5, 10.5, 11.5, 11.1),  // across the corner of a, b and c
+			box(10.2, 10.2, 11.8, 11.15), // every cell, just inside the coast's notch
+			box(10, 10, 12, 11),          // exactly the outline of a and b
+		} {
+			r, e := cells.Validate(ctx, geometryDocument(t, inside))
+			if e != nil || r.Summary().CoverageSnapshot != cells.snapshot || r.Summary().SourceRelease != admitted {
+				t.Fatal("covered geometry refused across cell seams", inside, e)
+			}
+		}
+		for _, outside := range []string{
+			box(11.45, 11.0, 11.55, 11.3), // straddles the coast at the notch
+			box(10.5, 11.5, 10.8, 11.7),   // straddles the coast's straight edge
+			box(11.9, 10.5, 12.1, 10.6),   // straddles the outer edge across a seam
+			box(20, 20, 21, 21),           // no candidate cell at all
+		} {
+			_, e := cells.Validate(ctx, geometryDocument(t, outside))
+			requireGeometryError(t, e, 422, "OUT_OF_COVERAGE")
+		}
+		// A changed candidate cell makes the frozen snapshot unavailable; a new
+		// validator gets a new snapshot identity from the ordered cell hashes.
+		exec(`UPDATE spatial.postal_coverage SET canonical=public.ST_Multi(public.ST_GeomFromGeoJSON($2::text)) WHERE release_id=$1 AND region_id='z0/b'`, admitted, box(11, 10, 12.5, 11))
+		_, e = cells.Validate(ctx, geometryDocument(t, box(10.5, 10.2, 11.5, 10.8)))
+		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
+		changed, e := NewCandidateValidator(ctx, pool, admitted, "admitted")
+		if e != nil || changed.snapshot == cells.snapshot {
+			t.Fatal("cell hash absent from snapshot identity", e)
+		}
+		exec(`UPDATE spatial.postal_coverage SET canonical=public.ST_Multi(public.ST_GeomFromGeoJSON($2::text)) WHERE release_id=$1 AND region_id='z0/b'`, admitted, box(11, 10, 12, 11))
+		if _, e = cells.Validate(ctx, geometryDocument(t, box(10.5, 10.2, 11.5, 10.8))); e != nil {
+			t.Fatal("restored cell refused", e)
+		}
+	})
+	t.Run("TestCoverageKindMustMatchConfig", func(t *testing.T) {
+		for _, c := range []struct{ release, kind string }{{admitted, "synthetic"}, {release, "admitted"}, {admitted, "production"}, {admitted, ""}} {
+			_, e := NewCandidateValidator(ctx, pool, c.release, c.kind)
+			requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
+		}
+		// The synthetic release lost its source row in the previous subtest.
+		if _, e := NewCandidateValidator(ctx, pool, admitted, "admitted"); e != nil {
+			t.Fatal("matching admitted kind refused", e)
+		}
+	})
+	t.Run("TestCoverageCellBound", func(t *testing.T) {
+		const bound = "81000000-0000-4000-8000-0000000000b1"
+		exec(`INSERT INTO spatial.postal_releases VALUES($1,'IN','admitted',$1,$1,$1,false,false)`, bound)
+		exec(`INSERT INTO spatial.postal_sources(release_id,role,source_id,source_sha256) VALUES($1,'coverage','owned-cell-bound-v1',repeat('d',64))`, bound)
+		exec(`INSERT INTO spatial.postal_coverage SELECT $1,'cell-'||lpad(n::text,4,'0'),'product_supported',public.ST_Multi(public.ST_MakeEnvelope(60+(n%64)*0.25,5+(n/64)*0.25,60.25+(n%64)*0.25,5.25+(n/64)*0.25,4326)) FROM generate_series(0,$2-1) n`, bound, CoverageCells)
+		at, e := NewCandidateValidator(ctx, pool, bound, "admitted")
+		if e != nil || len(at.cells) != CoverageCells {
+			t.Fatal("coverage at the cell bound refused", e)
+		}
+		exec(`INSERT INTO spatial.postal_coverage VALUES($1,'cell-over','product_supported',public.ST_Multi(public.ST_MakeEnvelope(80,30,80.25,30.25,4326)))`, bound)
+		_, e = NewCandidateValidator(ctx, pool, bound, "admitted")
 		requireGeometryError(t, e, 503, "COVERAGE_UNAVAILABLE")
 	})
 	t.Run("BoundedCapacityCancellationAndPoolRecovery", func(t *testing.T) {

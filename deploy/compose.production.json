@@ -16,6 +16,7 @@
         "edge_secrets:/edge",
         "gateway_secrets:/gateway",
         "database_tls:/database",
+        "martin_secrets:/martin",
         "security_journal:/journal"
       ]
     },
@@ -397,11 +398,15 @@
       },
       "volumes": [
         "${MAPS_REPO_ROOT}/deploy/publicmaps/martin.national.yaml:/martin.yaml:ro",
-        "${MAPS_BASEMAP_DIR:?basemap archive directory required}:/basemap:ro"
+        "${MAPS_BASEMAP_DIR:?basemap archive directory required}:/basemap:ro",
+        "martin_secrets:/run/martin:ro"
       ],
       "depends_on": {
         "database": {
           "condition": "service_healthy"
+        },
+        "secrets-init": {
+          "condition": "service_completed_successfully"
         }
       }
     },
@@ -650,7 +655,8 @@
     "edge_secrets": {},
     "gateway_secrets": {},
     "database_tls": {},
-    "security_journal": {}
+    "security_journal": {},
+    "martin_secrets": {}
   },
   "secrets": {
     "database_password": {

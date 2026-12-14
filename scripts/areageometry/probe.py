@@ -9,6 +9,9 @@ import secrets
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
+# Required subtests of TestNativeAreas and TestNativeAreaGeometry; native_oracle.py requires the same.
+SCHEMA_CASES = ['PrivateSnapshotOwnerTypedValuesAndAtomicAudit','RetryCanonicalBodyConflictAndActorOperationScope','ConcurrentSameKeyOneSnapshotAndReceipt','CurrentActorReplayDenialsAndGrantLedger','ImmutableSnapshotsPrivateSQLIsolationAndPublicationGuard','DeferredHeadMissingOwnerWrongKindAndRollback']
+GEOMETRY_CASES = ['CanonicalPartsHolesPrecisionAndIndependentMetrics','TopologyDiagnosticsNoRepairOrMutation','WholeCoverageHoleGapBoundaryIslandAndUnion','OrientationPolicyAndShapeIdentity','UsableInclusiveComplexityAndEarlyRefusal','NativeSQLTimeoutAndCoverageAdmissionBudgets','CoverageSnapshotSourceIdentityAndMissingContext','TestAdmittedCoverageCoversAcrossCellSeams','TestCoverageKindMustMatchConfig','TestCoverageCellBound','BoundedCapacityCancellationAndPoolRecovery','ReadOnlySQLAndNoPriorRevisionEffects']
 
 
 def sha(path):
@@ -96,12 +99,12 @@ def main():
         call('client-bounds-and-exit',['docker','inspect','--format','{{json .State}} memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}} pids={{.HostConfig.PidsLimit}}',client],required=False)
         if code:
             raise RuntimeError('Native integration failed; first attempt retained')
-        expected=['PrivateSnapshotOwnerTypedValuesAndAtomicAudit','RetryCanonicalBodyConflictAndActorOperationScope','ConcurrentSameKeyOneSnapshotAndReceipt','CurrentActorReplayDenialsAndGrantLedger','ImmutableSnapshotsPrivateSQLIsolationAndPublicationGuard','DeferredHeadMissingOwnerWrongKindAndRollback']
+        expected=SCHEMA_CASES
         output=(run/'native-integration.stdout').read_text()
         if any('--- PASS: TestNativeAreas/'+name+' (' not in output for name in expected):
             raise ValueError('Native integration returned without every required case passing')
         report['schema_regression_cases_passed']=expected
-        geometry_cases=['CanonicalPartsHolesPrecisionAndIndependentMetrics','TopologyDiagnosticsNoRepairOrMutation','WholeCoverageHoleGapBoundaryIslandAndUnion','OrientationPolicyAndShapeIdentity','UsableInclusiveComplexityAndEarlyRefusal','NativeSQLTimeoutAndCoverageAdmissionBudgets','CoverageSnapshotSourceIdentityAndMissingContext','BoundedCapacityCancellationAndPoolRecovery','ReadOnlySQLAndNoPriorRevisionEffects']
+        geometry_cases=GEOMETRY_CASES
         if any('--- PASS: TestNativeAreaGeometry/'+name+' (' not in output for name in geometry_cases):
             raise ValueError('Missing required geometry case')
         report['integration_cases_passed']=geometry_cases

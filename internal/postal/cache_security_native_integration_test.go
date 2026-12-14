@@ -47,7 +47,7 @@ func prepareCacheSecurity(t *testing.T, ctx context.Context, admin *pgx.Conn, po
 		}
 	}
 	authority := access.Store{DB: pool}
-	v, err := areas.NewCandidateValidator(ctx, pool, "00000000-0000-4000-8000-000000000701")
+	v, err := areas.NewCandidateValidator(ctx, pool, "00000000-0000-4000-8000-000000000701", "synthetic")
 	if err != nil {
 		t.Fatal(err)
 	}

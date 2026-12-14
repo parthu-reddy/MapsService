@@ -639,7 +639,7 @@ func privateSelectionContract(t *testing.T, ctx context.Context, config *pgxpool
 		t.Fatal(err)
 	}
 	defer validation.Close()
-	validator, err := areas.NewCandidateValidator(ctx, validation, release)
+	validator, err := areas.NewCandidateValidator(ctx, validation, release, "synthetic")
 	if err != nil {
 		t.Fatal(err)
 	}

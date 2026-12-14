@@ -353,7 +353,7 @@ func (f *liveEnrichmentFixture) verifyAreaIsolation(t *testing.T, ctx context.Co
 	if _, err := admin.Exec(ctx, `INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('urn:owned-live-selection','A','editor',true),('urn:owned-live-selection','B','editor',true)`); err != nil {
 		t.Fatal(err)
 	}
-	validator, err := areas.NewCandidateValidator(ctx, spatial, coverage)
+	validator, err := areas.NewCandidateValidator(ctx, spatial, coverage, "synthetic")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -74,9 +74,17 @@ func (s Repository) publication(parent context.Context, p access.Identity, id st
 			// Reuse the authority transaction and frozen current coverage. The immutable
 			// validation binding already proves topology/metrics; do not check out a
 			// second validator connection or repeat repair/topology work.
-			var covered bool
-			if err = tx.QueryRow(ctx, `SELECT public.ST_Covers(public.ST_GeomFromEWKB($3),canonical) FROM spatial.area_revisions WHERE area_id=$1 AND revision=$2 AND geometry_state='validated'`, id, prior, s.Validator.coverage).Scan(&covered); err != nil {
+			var minX, minY, maxX, maxY float64
+			if err = tx.QueryRow(ctx, `SELECT public.ST_XMin(canonical),public.ST_YMin(canonical),public.ST_XMax(canonical),public.ST_YMax(canonical) FROM spatial.area_revisions WHERE area_id=$1 AND revision=$2 AND geometry_state='validated'`, id, prior).Scan(&minX, &minY, &maxX, &maxY); err != nil {
 				return unavailable(err)
+			}
+			ids, hashes := s.Validator.candidates(minX, minY, maxX, maxY)
+			var cellsSame, covered bool
+			if err = tx.QueryRow(ctx, `WITH g AS (SELECT canonical g FROM spatial.area_revisions WHERE area_id=$1 AND revision=$5 AND geometry_state='validated'), `+cellCoverage+` SELECT u.same,coalesce(public.ST_Covers(u.cov,g.g),false) FROM g,u`, id, s.Validator.release, ids, hashes, prior).Scan(&cellsSame, &covered); err != nil {
+				return unavailable(err)
+			}
+			if !cellsSame {
+				return unavailable(nil)
 			}
 			if !covered {
 				return issue(422, "OUT_OF_COVERAGE")

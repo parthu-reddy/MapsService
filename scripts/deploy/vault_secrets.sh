@@ -5,6 +5,14 @@ umask 077
 : "${MAPS_VAULT_OCID:?set MAPS_VAULT_OCID}"
 : "${MAPS_COMPARTMENT_OCID:?set MAPS_COMPARTMENT_OCID}"
 : "${MAPS_KEY_OCID:?set MAPS_KEY_OCID}"
+# The signed-in areas feature reads one postal coverage release (config/deploy/area-coverage.json, passed by stack.py).
+: "${MAPS_AREAS_COVERAGE_RELEASE:?set MAPS_AREAS_COVERAGE_RELEASE}"
+: "${MAPS_AREAS_COVERAGE_KIND:?set MAPS_AREAS_COVERAGE_KIND}"
+case "$MAPS_AREAS_COVERAGE_RELEASE" in
+  [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+  *) echo invalid_areas_coverage_release >&2; exit 1 ;;
+esac
+case "$MAPS_AREAS_COVERAGE_KIND" in synthetic|admitted) ;; *) echo invalid_areas_coverage_kind >&2; exit 1 ;; esac
 ROOT=${1:-/opt/maps/runtime/private}
 mkdir -p "$ROOT"
 chmod 0700 "$ROOT"
@@ -48,7 +56,8 @@ for pair in \
   maps-database-password:database_password \
   maps-relay-password:relay_password \
   maps-client-key-secret:client_key_secret \
-  maps-martin-password:martin_password
+  maps-martin-password:martin_password \
+  maps-areas-password:areas_password
  do
   name=${pair%%:*}; file=${pair#*:}
   id=$(ensure "$name")
@@ -71,16 +80,20 @@ base64 -w0 < "$stage/relay-raw" | tr '+/' '-_' | tr -d '=\n' > "$stage/relay-aes
 rm -f "$stage/relay-raw"
 printf 'postgres://relay_runtime:%s@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' "$(cat "$stage/relay_password")" > "$stage/relay-dsn"
 chmod 0600 "$stage/relay-dsn"
+# The edge's signed-in areas: its own login (stack.py creates areas_runtime), verified TLS, and the coverage release.
+printf 'postgres://areas_runtime:%s@database:5432/maps?sslmode=verify-full&sslrootcert=/run/maps/database-ca.pem' "$(cat "$stage/areas_password")" > "$stage/areas-dsn"
+printf '{"version":1,"mode":"%s","database_file":"/run/maps/areas-dsn","coverage_release":"%s"}' "$MAPS_AREAS_COVERAGE_KIND" "$MAPS_AREAS_COVERAGE_RELEASE" > "$stage/areas-config.json"
+chmod 0600 "$stage/areas-dsn" "$stage/areas-config.json"
 chmod 0400 "$stage/database_password"
-for file in store_password database_password relay_password client_key_secret martin_password relay-aes-key security-journal-key relay-dsn; do
+for file in store_password database_password relay_password client_key_secret martin_password areas_password relay-aes-key security-journal-key relay-dsn areas-dsn areas-config.json; do
   if [ -f "$ROOT/$file" ] && cmp -s "$stage/$file" "$ROOT/$file"; then :; else mv "$stage/$file" "$ROOT/$file"; fi
 done
 # Owner and mode go on the installed file: an unchanged value is not moved, so a stage-only chown never reaches it
 # (5 December 2026: the uid change 999 -> 70 left the existing file owned by 999 and stack.py secrets --check failed).
 chmod 0400 "$ROOT/database_password"
 chown 70:0 "$ROOT/database_password"  # postgres in deploy/Dockerfile.postgis (Alpine)
-# Martin connects to the database with TLS required (the database serves ssl=on).
-printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=require\n' \
+# Martin verifies the database's certificate and name: verify-full here, its CA in martin.national.yaml (ssl_root_cert).
+printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=verify-full\n' \
   "$(cat "$ROOT/store_password")" "$(cat "$ROOT/client_key_secret")" "$(cat "$ROOT/martin_password")" > "$stage/secrets.env"
 chmod 0600 "$stage/secrets.env"
 if [ -f "$ROOT/secrets.env" ] && cmp -s "$stage/secrets.env" "$ROOT/secrets.env"; then :; else mv "$stage/secrets.env" "$ROOT/secrets.env"; fi
