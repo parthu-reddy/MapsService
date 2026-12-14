@@ -2,8 +2,8 @@
  {
   "name": "cancel_leaves_worker_commands",
   "file": "scripts/dev/owned_process.py",
-  "old": "        for pid in list(LIVE):\n            try: os.killpg(pid, signal.SIGTERM)\n            except ProcessLookupError: pass\n",
-  "new": "",
+  "old": "            for pid in list(LIVE):\n                try: os.killpg(pid, signal.SIGTERM)\n                except ProcessLookupError: pass\n",
+  "new": "            pass\n",
   "command": [
    "python3",
    "-m",
@@ -115,5 +115,18 @@
    "tests.performance.test_p14_oracle"
   ],
   "expect": "test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths"
+ },
+ {
+  "name": "owned_process_records_after_start_unlocked",
+  "file": "scripts/dev/owned_process.py",
+  "old": "        with LOCK:\n            if CANCELLED.is_set(): raise RuntimeError('Owned fixture cancelled before start')\n            child = start()\n            LIVE.add(child.pid)\n",
+  "new": "        child = start()\n        LIVE.add(child.pid)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_lifecycle"
+  ],
+  "expect": "test_sigterm_between_a_workers_start_and_its_record_still_stops_the_command"
  }
 ]
