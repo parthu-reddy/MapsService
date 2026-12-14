@@ -16,6 +16,7 @@ and can never pass: the gate records partial_selection.
 """
 from pathlib import Path
 import argparse
+import concurrent.futures
 import datetime as dt
 import hashlib
 import json
@@ -26,6 +27,7 @@ import secrets
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 import urllib.request
 
@@ -40,6 +42,7 @@ import supply_chain  # noqa: E402
 CONFIG = ROOT/'config/toolchain/security-scanners.json'
 DIGEST = re.compile(r'@(sha256:[0-9a-f]{64})')
 ARCHIVE_LIMIT = 256 << 20
+SCAN_WORKERS = 4  # the ubuntu-24.04-arm runner's vCPUs
 # Lock files, staged under the names Syft's catalogers recognise. ids match supply_chain.py's subjects where they overlap.
 SOURCES = {
     'source:go-modules': {'go.mod': 'go.mod', 'go.sum': 'go.sum'},
@@ -172,14 +175,18 @@ def main(argv=None):
                   selection=sorted(args.select), commands=[], subjects=[], scans=[], not_scanned=[], inputs_sha256={},
                   production_ready=False)
 
+    lock = threading.Lock()  # scans run in worker threads; the report, its file and the event log are shared
+
     def save():
-        (out/'report.json').write_text(json.dumps(report, indent=2)+'\n')
+        with lock:
+            (out/'report.json').write_text(json.dumps(report, indent=2)+'\n')
 
     def event(stage, cause='none', elapsed=0.0):
         row = dict(operation='ci_supply_chain_scan', stage=stage, run_id=run_id, elapsed_seconds=round(elapsed, 3), error_kind=cause)
-        with (out/'events.jsonl').open('a') as stream:
-            stream.write(json.dumps(row)+'\n')
-        print(json.dumps(row), flush=True)
+        with lock:
+            with (out/'events.jsonl').open('a') as stream:
+                stream.write(json.dumps(row)+'\n')
+            print(json.dumps(row), flush=True)
 
     def call(stage, command, env, timeout):
         tick = time.monotonic()
@@ -194,7 +201,8 @@ def main(argv=None):
         (out/(stage+'.stdout')).write_text(stdout)
         (out/(stage+'.stderr')).write_text(stderr)
         elapsed = time.monotonic()-tick
-        report['commands'].append(dict(stage=stage, argv=list(map(str, command)), exit_code=code, elapsed_seconds=round(elapsed, 3)))
+        with lock:
+            report['commands'].append(dict(stage=stage, argv=list(map(str, command)), exit_code=code, elapsed_seconds=round(elapsed, 3)))
         event(stage, 'none' if code == 0 else 'deadline_exceeded' if code == 124 else 'scanner_failed', elapsed)
         save()
         return stdout, code
@@ -236,17 +244,14 @@ def main(argv=None):
         unknown = set(args.select) - {row['id'] for row in work}
         if unknown:
             raise ValueError('unknown_selection:'+','.join(sorted(unknown)))
-        for item in work:
-            if args.select and item['id'] not in args.select:
-                continue
+        def scan(item):
+            """One subject → (subject, scan record). Runs in a worker thread; only call() touches the shared report."""
             slug = re.sub(r'[^A-Za-z0-9_.-]', '-', item['id'])
             sbom = out/(slug+'.syft.json')
             if item['kind'] == 'image':
                 subject = dict(id=item['id'], kind='image', reference=item['reference'] or '', origin=item['origin'])
-                report['subjects'].append(subject)
                 if not item['reference']:
-                    report['scans'].append(dict(subject=item['id'], status='unavailable', reason=item['error']))
-                    continue
+                    return subject, dict(subject=item['id'], status='unavailable', reason=item['error'])
                 _, code = call(slug+'-sbom', [binaries['syft'], 'scan', 'registry:'+item['reference'], '--platform', config['platform'],
                                               '-o', f'syft-json={sbom}'], env, 1200)
             else:
@@ -258,26 +263,31 @@ def main(argv=None):
                     digests.append(f'{source}:{sha(ROOT/source)}')
                 subject = dict(id=item['id'], kind=item['kind'], paths=sorted(item['files'].values()),
                                sha256=hashlib.sha256('\n'.join(digests).encode()).hexdigest())
-                report['subjects'].append(subject)
                 _, code = call(slug+'-sbom', [binaries['syft'], 'scan', 'dir:'+str(stage), '-o', f'syft-json={sbom}'], env, 300)
             if code or not sbom.is_file():
-                report['scans'].append(dict(subject=item['id'], status='unavailable', reason='sbom_failed'))
-                continue
+                return subject, dict(subject=item['id'], status='unavailable', reason='sbom_failed')
             document = json.loads(sbom.read_text())
             subject.update(sbom_counts(document))
             if item['kind'] == 'image':
                 subject.update(image_identity(item['reference'], document['source']['metadata'], config['platform']))
             if not database_ready:
-                report['scans'].append(dict(subject=item['id'], status='unavailable', reason='validated_vulnerability_database_unavailable'))
-                continue
+                return subject, dict(subject=item['id'], status='unavailable', reason='validated_vulnerability_database_unavailable')
             raw, code = call(slug+'-cves', [binaries['grype'], 'sbom:'+str(sbom), '-o', 'json'], env, 600)
             try:
                 vulnerabilities = supply_chain.grype_vulnerabilities(json.loads(raw))
-                report['scans'].append(dict(subject=item['id'], subject_sha256=subject.get('sha256'), status='complete' if not code else 'unavailable',
-                                            vulnerabilities=vulnerabilities, evidence_sha256=sha(out/(slug+'-cves.stdout'))))
+                return subject, dict(subject=item['id'], subject_sha256=subject.get('sha256'), status='complete' if not code else 'unavailable',
+                                     vulnerabilities=vulnerabilities, evidence_sha256=sha(out/(slug+'-cves.stdout')))
             except (ValueError, KeyError, TypeError, AttributeError):
-                report['scans'].append(dict(subject=item['id'], status='unavailable', reason='scanner_output_unreadable'))
-            save()
+                return subject, dict(subject=item['id'], status='unavailable', reason='scanner_output_unreadable')
+
+        # Pulling an image from OCIR dominates each scan (run 49202142561: 15 serial image SBOMs, about 200 s), so
+        # subjects are scanned SCAN_WORKERS at a time; the report keeps the inventory's order whatever finishes first.
+        selected = [item for item in work if not args.select or item['id'] in args.select]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=SCAN_WORKERS) as pool:
+            for subject, record in pool.map(scan, selected):
+                report['subjects'].append(subject)
+                report['scans'].append(record)
+        save()
         report['gate'] = decide(report['subjects'], report['scans'], args.select)
         if any(sha(ROOT/name) != want for name, want in report['inputs_sha256'].items()):
             raise ValueError('source_changed_during_scan')

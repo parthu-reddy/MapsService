@@ -2,8 +2,8 @@
 # Runs after every successful publish-images run (main then carries the new deploy/pins), weekly so new advisories
 # against unchanged images surface, and on demand. It reads the private Maps images from OCIR with the same
 # OCIR_USERNAME/OCIR_TOKEN the publish workflow uses, and only pulls: no push, pin or deploy happens here.
-# Syft and Grype are checksum-pinned in config/toolchain/security-scanners.json; the Grype database is fetched fresh
-# and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails.
+# Syft and Grype are checksum-pinned in config/toolchain/security-scanners.json; the Grype database is kept for the
+# UTC day in the Actions cache, updated when a newer one is published, and must validate (at most 120 hours old). The report is uploaded whether the gate passes or fails.
 # A failed run with a report means the gate found something: read gate.reasons in report.json.
 name: supply-chain-scan
 on:
@@ -38,6 +38,14 @@ jobs:
           registry: hyd.ocir.io
           username: ${{ secrets.OCIR_USERNAME }}
           password: ${{ secrets.OCIR_TOKEN }}
+      # The Grype database (about 90 s to download) is kept for the UTC day. `grype db update` still fetches a newer
+      # one when published, and `grype db status` must validate it (at most 120 hours old) before any scan counts.
+      - id: day
+        run: echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/scanners/grype-db
+          key: grype-db-${{ steps.day.outputs.day }}
       - name: Scan the pinned images and lock files
         run: python3 scripts/security/ci_scan.py --tools "${RUNNER_TEMP}/scanners" --output "evidence/ci-security/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - if: always()

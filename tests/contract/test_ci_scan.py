@@ -155,5 +155,52 @@ class Workflow(unittest.TestCase):
         self.assertIn('if: always()', text[text.rindex('- ', 0, upload):upload])
 
 
+class Concurrency(unittest.TestCase):
+    def test_images_are_scanned_four_at_a_time_and_reported_in_inventory_order(self):
+        # Run 49202142561 spent about 200 s pulling 15 image SBOMs one after another; main() now scans SCAN_WORKERS
+        # subjects at once. The report must still list every subject in the inventory's order with its own scan.
+        import shutil
+        import threading
+        import time
+        platform = json.loads(module.CONFIG.read_text())['platform']
+        os_name, arch = platform.split('/')
+        images = [dict(id=f'image:n{i}', origin='o', reference=f'{BASE}/n{i}:t@sha256:{i:064x}') for i in range(8)]
+        state = dict(now=0, peak=0)
+        guard = threading.Lock()
+
+        def fake_run(argv, cwd, env, timeout, grace):
+            if argv[1:3] == ['db', 'update']:
+                return module.subprocess.CompletedProcess(argv, 0, '', '')
+            if argv[1:3] == ['db', 'status']:
+                return module.subprocess.CompletedProcess(argv, 0, json.dumps(dict(valid=True, built='x')), '')
+            if argv[1] == 'scan':
+                with guard:
+                    state['now'] += 1
+                    state['peak'] = max(state['peak'], state['now'])
+                time.sleep(0.2 if argv[2].endswith('n0:t@sha256:' + '0' * 64) else 0.05)  # the first finishes last
+                digest = argv[2].rsplit('@', 1)[-1]
+                Path(argv[-1].split('=', 1)[1]).write_text(json.dumps(dict(artifacts=[], source=dict(metadata=dict(
+                    manifestDigest=digest, os=os_name, architecture=arch, imageID='sha256:' + 'f' * 64)))))
+                with guard:
+                    state['now'] -= 1
+                return module.subprocess.CompletedProcess(argv, 0, '', '')
+            return module.subprocess.CompletedProcess(argv, 0, json.dumps(dict(matches=[])), '')
+
+        out = ROOT/'evidence'/'ci-security'/'unit-concurrency'
+        shutil.rmtree(out, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, out, True)
+        with tempfile.TemporaryDirectory() as tools, mock.patch.object(module, 'run', fake_run), \
+                mock.patch.object(module, 'install_cancellation'), mock.patch.object(module, 'SOURCES', {}), \
+                mock.patch.object(module, 'ensure_tool', lambda name, config, dest: (Path('/bin/' + name), {})), \
+                mock.patch.object(module, 'image_inventory', lambda *a: (images, [])):
+            module.main(['--tools', tools, '--output', str(out)])
+        report = json.loads((out/'report.json').read_text())
+        self.assertEqual(state['peak'], module.SCAN_WORKERS, 'four scans in flight at once')
+        self.assertEqual([s['id'] for s in report['subjects']], [i['id'] for i in images])
+        self.assertEqual([s['subject'] for s in report['scans']], [i['id'] for i in images])
+        self.assertTrue(all(s['status'] == 'complete' for s in report['scans']))
+        self.assertTrue(all(s['sha256'] == 'sha256:' + 'f' * 64 for s in report['subjects']), 'each subject kept its own identity')
+
+
 if __name__ == '__main__':
     unittest.main()

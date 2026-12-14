@@ -42,3 +42,14 @@ class HostedDiagnosticsTest(unittest.TestCase):
         self.assertFalse(actual['passed']);self.assertTrue(actual['complete'])
         self.assertEqual(actual['commands'][0]['stage'],'go-version')
         self.assertNotIn(private,json.dumps(actual))
+
+class GoWorkersTest(unittest.TestCase):
+    def test_github_runner_uses_every_core_and_a_developer_machine_keeps_two(self):
+        # foundation-checks run 49204273924 spent about 360 s in Go with two workers on a four-core runner.
+        self.assertEqual(ci.go_workers({'GITHUB_ACTIONS':'true'},4),'4')
+        self.assertEqual(ci.go_workers({'GITHUB_ACTIONS':'true'},None),'2')
+        self.assertEqual(ci.go_workers({},12),'2')
+        self.assertEqual(ci.go_workers({'GITHUB_ACTIONS':'false'},12),'2')
+        source=(Path(__file__).resolve().parents[2]/'scripts/dev/ci.py').read_text()
+        self.assertIn("GOMAXPROCS=cores,",source)
+        self.assertIn("GOFLAGS='-mod=readonly -p='+cores,",source)

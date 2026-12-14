@@ -102,6 +102,36 @@ finally:
             finally:
                 if parent.poll() is None:os.killpg(parent.pid,signal.SIGKILL);parent.communicate(timeout=5)
 
+    def test_sigterm_stops_a_command_a_worker_thread_owns(self):
+        # A signal reaches only the main thread; ci_scan.py runs scanners from worker threads, whose own session the
+        # terminal's or the runner's signal never reaches. Cancellation must end them too.
+        with tempfile.TemporaryDirectory() as folder:
+            ready=Path(folder)/'ready';finished=Path(folder)/'finally'
+            child="import sys,time;from pathlib import Path;Path(sys.argv[1]).write_text(str(__import__('os').getpid()));time.sleep(60)"
+            script="""import sys,threading
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from owned_process import install_cancellation,run
+install_cancellation()
+worker=threading.Thread(target=lambda:run([sys.executable,'-c',sys.argv[2],sys.argv[3]],cwd=sys.argv[1],timeout=60,grace=.5))
+worker.start()
+try:
+    while worker.is_alive():worker.join(.05)
+except RuntimeError:
+    worker.join(10)
+    Path(sys.argv[4]).write_text('stopped' if not worker.is_alive() else 'still running')
+"""
+            parent=subprocess.Popen([sys.executable,'-c',script,str(ROOT/'scripts/dev'),child,str(ready),str(finished)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True)
+            try:
+                deadline=time.monotonic()+8
+                while not ready.exists() and time.monotonic()<deadline and parent.poll() is None:time.sleep(.02)
+                self.assertTrue(ready.exists())
+                pid=int(ready.read_text());parent.send_signal(signal.SIGTERM);out,err=parent.communicate(timeout=15)
+                self.assertEqual(parent.returncode,0,err);self.assertEqual(finished.read_text(),'stopped')
+                with self.assertRaises(ProcessLookupError):os.kill(pid,0)
+            finally:
+                if parent.poll() is None:os.killpg(parent.pid,signal.SIGKILL);parent.communicate(timeout=5)
+
 
 if __name__ == '__main__':
     unittest.main()

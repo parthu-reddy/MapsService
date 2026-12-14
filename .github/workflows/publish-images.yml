@@ -453,17 +453,16 @@ jobs:
 
   # Valhalla 3.9.3 with Ubuntu's security updates (deploy/Dockerfile.valhalla), for arm64 and amd64: it is the only Valhalla
   # anything runs (the server, the local stack, the probes and the national routing build), so it is the one scanned.
-  valhalla:
+  valhalla-arm64:
     needs: gate
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 30
     outputs:
-      valhalla: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+      digest: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0: the amd64 half
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
@@ -477,9 +476,8 @@ jobs:
         with:
           context: .
           file: deploy/Dockerfile.valhalla
-          platforms: linux/arm64,linux/amd64
-          push: true
-          tags: ${{ env.REGISTRY }}/valhalla:${{ github.sha }}
+          platforms: linux/arm64
+          outputs: type=image,name=${{ env.REGISTRY }}/valhalla,push-by-digest=true,name-canonical=true,push=true
       - if: steps.push.outcome == 'failure'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - id: push_retry
@@ -489,9 +487,75 @@ jobs:
         with:
           context: .
           file: deploy/Dockerfile.valhalla
-          platforms: linux/arm64,linux/amd64
-          push: true
-          tags: ${{ env.REGISTRY }}/valhalla:${{ github.sha }}
+          platforms: linux/arm64
+          outputs: type=image,name=${{ env.REGISTRY }}/valhalla,push-by-digest=true,name-canonical=true,push=true
+
+  valhalla-amd64:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.push.outputs.digest || steps.push_retry.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: push
+        timeout-minutes: 20
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.valhalla
+          platforms: linux/amd64
+          outputs: type=image,name=${{ env.REGISTRY }}/valhalla,push-by-digest=true,name-canonical=true,push=true
+      - if: steps.push.outcome == 'failure'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - id: push_retry
+        if: steps.push.outcome == 'failure'
+        timeout-minutes: 20
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: deploy/Dockerfile.valhalla
+          platforms: linux/amd64
+          outputs: type=image,name=${{ env.REGISTRY }}/valhalla,push-by-digest=true,name-canonical=true,push=true
+
+  # Valhalla is the one image published for both platforms (deploy/Dockerfile.valhalla). Each half builds on a runner of
+  # its own architecture: the amd64 half under QEMU took 620 s of publish-images run 49200166781. The two pushes by
+  # digest are joined into one index under the commit tag, and that index's digest is pinned.
+  valhalla:
+    needs: [valhalla-arm64, valhalla-amd64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      valhalla: ${{ steps.index.outputs.digest }}
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: hyd.ocir.io
+          username: ${{ secrets.OCIR_USERNAME }}
+          password: ${{ secrets.OCIR_TOKEN }}
+      - id: index
+        env:
+          ARM64: ${{ needs.valhalla-arm64.outputs.digest }}
+          AMD64: ${{ needs.valhalla-amd64.outputs.digest }}
+        run: |
+          set -euo pipefail
+          for d in "$ARM64" "$AMD64"; do [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "a platform push reported no digest ('$d')"; exit 1; }; done
+          image="$REGISTRY/valhalla"
+          docker buildx imagetools create --tag "$image:$GITHUB_SHA" "$image@$ARM64" "$image@$AMD64"
+          digest=$(docker buildx imagetools inspect "$image:$GITHUB_SHA" --format '{{json .Manifest}}' | python3 -c "import json,sys;print(json.load(sys.stdin)['digest'])")
+          platforms=$(docker buildx imagetools inspect "$image@$digest" --format '{{json .Manifest}}' | python3 -c "import json,sys;print(' '.join(sorted(m['platform']['os']+'/'+m['platform']['architecture'] for m in json.load(sys.stdin)['manifests'] if m['platform']['os']!='unknown')))")
+          [ "$platforms" = "linux/amd64 linux/arm64" ] || { echo "index platforms: $platforms"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
   gateway:
     needs: gate

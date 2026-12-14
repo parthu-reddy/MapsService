@@ -50,7 +50,7 @@ def writes_per_user_per_minute(users=USERS):
 
 def vm_config(config, compose):
     return dict(host=config['public_hostname'], origin='https://' + config['public_hostname'], issuer=config['identity']['authority'],
-                dev_otp_base=DEV_OTP_BASE, ca_file=ORIGIN_CERT, users=list(USERS), state_dir=STATE_DIR, compose=compose)
+                dev_otp_base=DEV_OTP_BASE, ca_file=ORIGIN_CERT, users=list(USERS), state_dir=STATE_DIR, compose=compose, connect='127.0.0.1')
 
 
 def phones(users=USERS):

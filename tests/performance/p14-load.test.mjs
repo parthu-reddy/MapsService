@@ -1,0 +1,189 @@
+// P14-T005 profile of the one generator (scripts/performance/mixed-public-load.mjs): every endpoint of the adopted mix is
+// sent and judged, against a fake edge that replays answers recorded live from staging
+// (tests/performance/fixtures/p14-live-answers.json, written by p14_oracle.py --record-answers). P13-T011's profile is
+// covered by mixed-public-load.test.mjs; this file adds only what the declared mix, signed-in users and the browser's
+// validators bring: endpoint coverage, wrong-but-plausible answers, session loss and unsent accounting.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import https from 'node:https';
+import {createHash,randomUUID} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {mixedLoad,PROFILES,assignment} from '../../scripts/performance/mixed-public-load.mjs';
+
+const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const USERS=[481,482,483,484,485,486],ORIGIN='https://maps.example.test';
+const SIGNED_ENDPOINTS=['area_get','area_list','note_get','area_create','area_update','note_create','relation'];
+const tileBody=Buffer.from('owned tile'),tileRelease='b'.repeat(64),pub=`/public/${'c'.repeat(64)}/tiles/`;
+// The P14 cycle as the controller builds it (oracle_load.cycle of the workload file's mix); test_p14_oracle.py checks
+// that the controller's own cycle has these proportions and that this generator accepts it.
+function cycle(){const mix=PROFILES['p14-t005'].mix,n=220,slots=Array(n).fill(null),others=Object.entries(mix).filter(([k])=>k!=='map').sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const step=Math.floor(n/(others.length*Math.max(...others.map(([,v])=>v))));
+ others.forEach(([kind,rate],i)=>{for(let j=0;j<rate;j++){let p=(Math.floor(j*n/rate)+i*step)%n;while(slots[p])p=(p+1)%n;slots[p]=kind;}});return slots.map(s=>s??'map');}
+
+// ---- the fake edge: public answers replayed byte for byte, and a small area service shaped by the recorded answers.
+function edge(corrupt,refuse=false,busy=0,tile=tileBody){
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),signed:0,busy};
+ for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
+ const release=P.postal_code.release;
+ const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
+ function json(res,status,value,headers={}){res.writeHead(status,{'Content-Type':'application/json',...headers});res.end(JSON.stringify(value));}
+ function area(id,revision,extra){const t=recorded.signed.areas[revision===1?0:3];const {committed_revision,operation_key,...rest}=t;return {...rest,id,revision,etag:`"area:${id}:${revision}"`,...extra};}
+ function handle(req,res,body){
+  // answers turn wrong only after all 24 setup requests (the fixed resources) were answered correctly
+  const url=req.url,wrong=corrupt&&state.signed>=4*USERS.length,bad=()=>wrong;
+  if(url.startsWith(pub)){res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(bad()?Buffer.from('another tile'):tile);return;}
+  const name=byPath.get(url);
+  if(name){
+   let raw=served[name];
+   if(bad()){const v=structuredClone(P[name].body);
+    if(name==='postal_code')v.offices=[...v.offices,{...(v.offices[0]??{}),name:'Moved office'}];          // still a valid identity, not the captured one
+    if(name==='postal_neighbours')v.total_count+=1;
+    if(name==='postal_point')v.matches=[{...v.matches[0],postal_code:'110001'}];                             // a valid point answer for another PIN
+    if(name==='route'){const r=v.routes[0],l=r.legs[0];r.distance_m+=25;l.distance_m+=25;l.maneuvers[0].distance_m+=25;} // a consistent route, 25 m longer than the captured one
+    if(name==='search_text')v.features=v.features.slice(1);                                                   // the expected place is missing
+    if(name==='search_reverse')v.release={...v.release,production_admitted:true};
+    if(name==='search_poi')v.features=v.features.filter(f=>f.id!=='osm:way:38750705');
+    raw=Buffer.from(JSON.stringify(v));}
+   res.writeHead(200,{'Content-Type':'application/json','X-Maps-Release':release});res.end(raw);return;
+  }
+  // signed-in: the session cookie and, for writes, the exact Origin and the session CSRF.
+  const cookie=req.headers.cookie??'',user=USERS.find(u=>cookie===`__Host-maps-load=c${u}`);
+  if(!user)return json(res,401,{error:{code:'SIGN_IN_REQUIRED'}});
+  if(req.method!=='GET'&&(req.headers.origin!==ORIGIN||req.headers['x-csrf-token']!==`csrf${user}`.padEnd(43,'X')))return json(res,403,{error:{code:'FORBIDDEN'}});
+  if(refuse&&url==='/api/v1/areas'&&req.method==='POST')return json(res,503,{error:{code:'AREA_STORE_UNAVAILABLE'}});
+  // the saved-area handler's two admission slots, full: 429 AREA_BUSY with Retry-After (internal/areas/saved_http.go)
+  if(state.busy>0&&url==='/api/v1/areas'&&req.method==='POST'){state.busy--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
+  state.signed++;
+  const b=body.length?JSON.parse(body):null;
+  if(url==='/api/v1/areas'&&req.method==='POST'){const id=randomUUID();state.areas.set(id,1);const v=area(id,1,{committed_revision:bad()?2:1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+  if(url==='/api/v1/areas')return json(res,200,{items:bad()?[]:[...state.areas].slice(0,20).map(([id,revision])=>({id,revision}))});
+  if(url.startsWith('/api/v1/areas/')){const id=url.slice(14),revision=state.areas.get(id);
+   if(req.method==='PUT'){if(req.headers['if-match']!==`"area:${id}:${revision}"`)return json(res,412,{error:{code:'PRECONDITION_FAILED'}});
+    state.areas.set(id,revision+1);const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+   const shown=bad()?revision+1:revision,v=area(id,shown);return json(res,200,v,{ETag:v.etag});}
+  if(url==='/api/v1/metadata/records'){const id=randomUUID();state.notes.set(id,b);return json(res,200,{event_id:randomUUID(),resource_id:id,revision:bad()?2:1,epoch:1},{ETag:`"metadata:${id}:${bad()?2:1}"`});}
+  if(url.startsWith('/api/v1/metadata/records/')){const id=url.slice(25),note=state.notes.get(id),t=recorded.signed.metadata[0];
+   const document=JSON.stringify({...JSON.parse(t.document_json),subject_id:note.subject_id,subject_revision:bad()?'2':note.subject_revision});
+   return json(res,200,{...t,id,etag:`"metadata:${id}:1"`,document_json:document,document_sha256:sha(document)});}
+  if(url==='/api/v1/spatial/relations'){const t=recorded.signed.relations[0].value,candidate=b.private_selection.candidates[0].id;
+   return json(res,200,{...t,results:[{...t.results[0],id:candidate,...(bad()?{relation:'POINT_CONTACT',shared_border_m:0}:{})}]});}
+  json(res,404,{error:{code:'NOT_FOUND'}});
+ }
+ return {handle,state,served};
+}
+async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody}={}){
+ const dir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-load-'));
+ await promisify(execFile)('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=maps.example.test','-addext','subjectAltName=DNS:maps.example.test','-keyout',path.join(dir,'key.pem'),'-out',path.join(dir,'cert.pem')]);
+ const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),fake=edge(corrupt,refuse,busy,tile);
+ const server=https.createServer({cert,key},(req,res)=>{const chunks=[];req.on('data',c=>chunks.push(c));req.on('end',()=>fake.handle(req,res,Buffer.concat(chunks).toString()));});
+ server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+ t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
+ const sessionsFile=path.join(dir,'sessions.json');
+ await writeFile(sessionsFile,JSON.stringify(Object.fromEntries(USERS.map(u=>[String(u),{user:u,cookies:{'__Host-maps-load':`c${u}`},csrf:`csrf${u}`.padEnd(43,'X'),subject:'s',expires_at:0}]))));
+ const P=recorded.public,point=P.postal_point.body.matches[0].postal_code;
+ const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'sha256',sha256:sha(tile)}})),
+  postal:[{endpoint:'postal_code',method:'GET',path:P.postal_code.path,check:{type:'postal_code',code:'560016',sha256:sha(fake.served.postal_code)}},
+          {endpoint:'postal_neighbours',method:'GET',path:P.postal_neighbours.path,check:{type:'postal_page',target:P.postal_code.body}},
+          {endpoint:'postal_point',method:'GET',path:P.postal_point.path,check:{type:'postal_point',pin:point}}],
+  route:[{endpoint:'route_short',method:'POST',path:P.route.path,body:P.route.request,check:{type:'directions',distance_m:P.route.body.routes[0].distance_m}}],
+  search:[{endpoint:'search_text',method:'GET',path:P.search_text.path,check:{type:'search',expect_id:P.search_text.body.features[0].id}},
+          {endpoint:'search_reverse',method:'GET',path:P.search_reverse.path,check:{type:'search',expect_id:null}},
+          {endpoint:'search_poi',method:'GET',path:P.search_poi.path,check:{type:'search',expect_id:'osm:way:38750705'}}]};
+ const config={profile:'p14-t005',origin:ORIGIN+'/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},stage:'owned-test',runId:'owned-test',seconds:1,
+  rps:220,actors:25,maxInFlight:64,timeoutMs:5000,maxLagMs:250,cycle:cycle(),cases,release:P.postal_code.release,tileRelease,users:USERS,sessionsFile};
+ return {config,fake,sessionsFile};
+}
+// Writes are 1/s over six users with three write operations each, so every signed-in endpoint is first exercised in the
+// 13th second (note_create for user 481); 14 s covers each endpoint at least once.
+const ALL_MS=14000;
+
+test('every endpoint of the adopted mix is sent and every recorded live answer is accepted',async t=>{
+ const f=await fixture(t),rows=[];
+ const r=await mixedLoad(f.config,{durationMs:ALL_MS,onRow:async row=>rows.push(row)});
+ assert.equal(r.status,'passed',JSON.stringify(r.first_failure));
+ assert.equal(r.offered,220*ALL_MS/1000);assert.equal(r.completed,r.offered);assert.equal(r.unsent,0);
+ assert.deepEqual(Object.keys(r.endpoints).sort(),['map','postal_code','postal_neighbours','postal_point','route_short','search_poi','search_reverse','search_text',...SIGNED_ENDPOINTS].sort());
+ for(const [name,e] of Object.entries(r.endpoints)){
+  assert.ok(e.offered>0&&e.correct===e.offered&&e.classes['2xx']===e.offered,name);
+  assert.ok([e.p50_ms,e.p95_ms,e.p99_ms,e.max_ms].every(Number.isFinite)&&e.p50_ms<=e.p95_ms&&e.p95_ms<=e.p99_ms&&e.p99_ms<=e.max_ms,name);
+ }
+ assert.deepEqual(r.kinds,{map:200*14,postal:6*14,route:5*14,search:4*14,area_read:3*14,write:14,relation:14});
+ assert.equal(r.setup.length,4*USERS.length);assert.ok(r.setup.every(s=>s.correct));
+ assert.equal(r.logical_actors,25);
+ // each signed-in offer ran as the user the schedule names, and no public offer carried a credential
+ assert.ok(rows.filter(row=>['area_read','write','relation'].includes(row.kind)).every(row=>USERS.includes(row.user)));
+ assert.ok(rows.filter(row=>!['area_read','write','relation'].includes(row.kind)).every(row=>row.user===undefined));
+});
+
+test('a wrong but plausible answer fails its own endpoint, for every endpoint',async t=>{
+ const f=await fixture(t,{corrupt:true});
+ const r=await mixedLoad(f.config,{durationMs:ALL_MS});
+ assert.equal(r.status,'failed');
+ assert.equal(r.setup.length,4*USERS.length,'setup ran before the answers turned wrong');
+ for(const [name,e] of Object.entries(r.endpoints)){
+  assert.ok(e.offered>0,name);
+  assert.equal(e.correct,0,`${name}: a wrong answer was counted as correct`);
+  assert.equal(e.failed,e.completed,name);
+ }
+ assert.equal(Object.keys(r.endpoints).length,15);
+});
+
+test('a refused setup request names its endpoint, user, status and refusal code, and nothing secret',async t=>{
+ const f=await fixture(t,{refuse:true});
+ const error=await mixedLoad(f.config,{durationMs:1000}).then(()=>null,e=>e);
+ assert.equal(error?.message,'setup_failed');
+ assert.deepEqual(error.setup,{endpoint:'area_create',user:481,status:503,refusal_code:'AREA_STORE_UNAVAILABLE',error_kind:'response_contract',request_id:null});
+ assert.doesNotMatch(JSON.stringify(error.setup),/csrf|__Host|cookie/i);
+});
+
+test('setup waits out AREA_BUSY as Retry-After says and reports each refused attempt; a tile over 2 MiB is still read whole',async t=>{
+ // run 20261214T061432Z: six shards' setup creates met the two admission slots, and the largest z13 tiles passed 2 MiB
+ const big=Buffer.alloc(3*2**20,7),f=await fixture(t,{busy:3,tile:big});
+ f.config.shard={index:0,count:6,startAtEpochMs:Date.now()+9000};
+ const r=await mixedLoad(f.config,{durationMs:1000});
+ assert.equal(r.setup_retries.length,3);
+ assert.ok(r.setup_retries.every(x=>x.status===429&&x.refusal_code==='AREA_BUSY'&&x.retry_after_s===1&&x.endpoint==='area_create'));
+ assert.ok(r.setup.length>0&&r.setup.every(x=>x.correct),'setup finished after waiting');
+ assert.ok(r.endpoints.map.correct>0&&r.endpoints.map.correct===r.endpoints.map.offered,'3 MiB tiles accepted');
+});
+
+test('lost sessions and cancelled offers are reported as unsent, never dropped',async t=>{
+ const f=await fixture(t),rows=[],abort=new AbortController();
+ setTimeout(()=>writeFile(f.sessionsFile,'{}'),1500);setTimeout(()=>abort.abort(),3000);
+ const r=await mixedLoad(f.config,{durationMs:6000,signal:abort.signal,onRow:async row=>rows.push(row)});
+ assert.equal(r.status,'failed');
+ assert.ok(r.unsent_by_reason.unsent_no_session>0,'signed-in offers without a session');
+ assert.ok(r.unsent_by_reason.unoffered_after_cancellation>0,'offers never sent after the stop');
+ assert.equal(r.unsent,Object.values(r.unsent_by_reason).reduce((a,b)=>a+b,0));
+ assert.equal(r.scheduled,220*6);
+ assert.equal(r.offered+r.unoffered_after_cancellation,r.scheduled);
+ assert.equal(rows.filter(row=>row.unsent).length,r.unsent_by_reason.unsent_no_session);
+ assert.ok(rows.filter(row=>row.unsent).every(row=>row.status===undefined&&row.status_class==='unsent'&&['area_read','write','relation'].includes(row.kind)));
+});
+
+test('the P14 profile refuses a configuration that changes the mix, the users or a check',async t=>{
+ const f=await fixture(t),c=f.config,drop=k=>c.cycle.map(x=>x===k?'map':x);
+ for(const [label,bad] of [['dropped endpoint',{cycle:drop('relation')}],['dropped public endpoint',{cycle:drop('search')}],['rate',{rps:200}],['actors',{actors:24}],
+   ['users',{users:USERS.slice(1)}],['duplicate user',{users:[481,481,483,484,485,486]}],['sessions path',{sessionsFile:'sessions.json'}],['timeout',{timeoutMs:2000}],
+   ['route without its distance',{cases:{...c.cases,route:[{...c.cases.route[0],check:{type:'directions'}}]}}],
+   ['postal identity without its capture',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'postal_code',code:'560016'}}]}}],
+   ['equality check instead of the browser validator',{cases:{...c.cases,route:[{...c.cases.route[0],check:{type:'route_equal',expected:{}}}]}}],
+   ['missing search cases',{cases:{...c.cases,search:[]}}],['P13 profile with users',{profile:'p13-t011'}],['shard count',{shard:{index:0,count:5,startAtEpochMs:Date.now()+1000}}]])
+  await assert.rejects(mixedLoad({...c,...bad},{durationMs:200}),/invalid/,label);
+});
+
+test('at the rated length the six shards partition the single schedule, and each user stays with its shard',()=>{
+ const p=PROFILES['p14-t005'],cyc=cycle(),count=220*(1800+60),assign=assignment(cyc,USERS,p.shards);
+ const perShard=Array(p.shards).fill(0),writes=new Map();
+ for(let g=0;g<count;g++){const a=assign(g);perShard[a.shard]++;
+  if(a.user!==undefined){assert.equal(a.shard,USERS.indexOf(a.user)%p.shards);if(a.kind!=='area_read')writes.set(a.user,(writes.get(a.user)??0)+1);}}
+ assert.equal(perShard.reduce((a,b)=>a+b,0),count);
+ assert.ok(perShard.every(n=>n/1860<100),'each shard inside the gateway per-client budget');
+ assert.deepEqual([...writes.keys()].sort(),USERS);
+ assert.ok([...writes.values()].every(n=>n/31<=40),'writes plus relations per user per minute (D4)');
+});

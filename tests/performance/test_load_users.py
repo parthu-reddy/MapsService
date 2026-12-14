@@ -163,7 +163,7 @@ class FakeDatabase:
 
 def config(folder, users=(481, 482)):
     return dict(host='maps.labouffe.in', origin=ORIGIN, issuer=ISSUER, dev_otp_base='https://labouffe.in', ca_file='/x',
-                users=list(users), state_dir=folder, compose='docker compose')
+                users=list(users), state_dir=folder, compose='docker compose', connect='127.0.0.1')
 
 
 class Harness(unittest.TestCase):

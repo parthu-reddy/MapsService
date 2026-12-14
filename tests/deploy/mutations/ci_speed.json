@@ -1,0 +1,93 @@
+[
+ {
+  "name": "cancel_leaves_worker_commands",
+  "file": "scripts/dev/owned_process.py",
+  "old": "        for pid in list(LIVE):\n            try: os.killpg(pid, signal.SIGTERM)\n            except ProcessLookupError: pass\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_lifecycle"
+  ],
+  "expect": "test_sigterm_stops_a_command_a_worker_thread_owns"
+ },
+ {
+  "name": "scan_serial_again",
+  "file": "scripts/security/ci_scan.py",
+  "old": "concurrent.futures.ThreadPoolExecutor(max_workers=SCAN_WORKERS)",
+  "new": "concurrent.futures.ThreadPoolExecutor(max_workers=1)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_ci_scan"
+  ],
+  "expect": "test_images_are_scanned_four_at_a_time_and_reported_in_inventory_order"
+ },
+ {
+  "name": "cleanup_serial_again",
+  "file": "scripts/deploy/ocir_cleanup.py",
+  "old": "concurrent.futures.ThreadPoolExecutor(max_workers=CLEANUP_WORKERS)",
+  "new": "concurrent.futures.ThreadPoolExecutor(max_workers=1)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry"
+  ],
+  "expect": "test_repositories_are_cleaned_concurrently_and_reported_in_order"
+ },
+ {
+  "name": "amd64_half_emulated_on_arm",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "  valhalla-amd64:\n    needs: gate\n    runs-on: ubuntu-24.04\n",
+  "new": "  valhalla-amd64:\n    needs: gate\n    runs-on: ubuntu-24.04-arm\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry"
+  ],
+  "expect": "test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build"
+ },
+ {
+  "name": "index_platforms_unchecked",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "          [ \"$platforms\" = \"linux/amd64 linux/arm64\" ] || { echo \"index platforms: $platforms\"; exit 1; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry"
+  ],
+  "expect": "test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build"
+ },
+ {
+  "name": "ci_go_two_workers_on_runner",
+  "file": "scripts/dev/ci.py",
+  "old": " return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'\n",
+  "new": " return '2'\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics"
+  ],
+  "expect": "test_github_runner_uses_every_core_and_a_developer_machine_keeps_two"
+ },
+ {
+  "name": "ci_go_ignores_cores",
+  "file": "scripts/dev/ci.py",
+  "old": "GOFLAGS='-mod=readonly -p='+cores,",
+  "new": "GOFLAGS='-mod=readonly -p=2',",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics"
+  ],
+  "expect": "test_github_runner_uses_every_core_and_a_developer_machine_keeps_two"
+ }
+]

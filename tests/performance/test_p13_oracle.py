@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('p13_oracle', ROOT/'scripts/performance/p13_oracle.py')
 oracle = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracle)
+import oracle_load as shared  # noqa: E402  (p13_oracle put scripts/performance on the path)
 POLICY = json.loads((ROOT/'evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/policy.json').read_text())
 
 
@@ -73,10 +74,10 @@ class Evaluate(unittest.TestCase):
 
 class Scripts(unittest.TestCase):
     def setUp(self):
-        self.run = type('R', (), dict(id='20261213T050000Z', dir='/opt/maps/p13-t011/20261213T050000Z'))()
+        self.run = type('R', (), dict(id='20261213T050000Z', dir='/opt/maps/p13-t011/20261213T050000Z', label=oracle.LABEL))()
 
     def test_each_generator_shard_is_a_capped_client_on_the_ingress_network(self):
-        names, script = oracle.generator_script(self.run, 'baseline', 1800)
+        names, script = shared.generator_script(self.run, 'baseline', 1800, oracle.PLACEMENT, 'p13-gen', shared.node_command)
         self.assertEqual(len(names), 5)
         self.assertEqual(script.count('docker run '), 5)
         self.assertEqual(script.count('--network maps-staging_ingress'), 5)
@@ -107,11 +108,13 @@ class Scripts(unittest.TestCase):
                      route_path='/api/v1/release/v1/sets/x/graph/directions', route_body={}, expected_route={}, route_release='r', tile_release=None)
         cfg = oracle.config(POLICY, ready, 'baseline-0', 1800, 'run', '-----BEGIN CERTIFICATE-----', 1765600000000)
         shards = oracle.PLACEMENT['shards']
-        self.assertEqual((cfg['rps'] * shards, cfg['actors'] * shards, cfg['timeoutMs'], cfg['maxLagMs']), (205, 25, 2000, 250))
+        self.assertEqual((cfg['profile'], cfg['rps'], cfg['actors'], cfg['timeoutMs'], cfg['maxLagMs']), ('p13-t011', 205, 25, 2000, 250))
         self.assertLessEqual(cfg['maxInFlight'] * shards, 512)
-        self.assertLessEqual(cfg['rps'], 100, 'one shard must stay inside the gateway per-client budget')
+        self.assertLessEqual(cfg['rps'] / shards, 100, 'one shard must stay inside the gateway per-client budget')
         self.assertEqual(cfg['cycle'], ['route'] + ['map'] * 40)
         self.assertEqual(cfg['rps'] % len(cfg['cycle']), 0)
+        self.assertEqual([c['check']['sha256'] for c in cfg['cases']['map']], ['b' * 64] * 29)
+        self.assertEqual(cfg['cases']['route'][0]['check']['type'], 'route_equal')
         self.assertEqual(cfg['connect']['address'], 'proxy')
         self.assertEqual((cfg['stage'], cfg['shard']), ('baseline', dict(index=0, count=5, startAtEpochMs=1765600000000)))
 
@@ -132,14 +135,16 @@ class Scripts(unittest.TestCase):
 
 
 class Merge(unittest.TestCase):
+    """oracle_load.merge, shared by P13-T011 and P14-T005."""
     def shard(self, offered, failed=0, status='passed'):
         return dict(status=status, offered=offered, completed=offered, failed=failed, unsent=0, elapsed_seconds=120.0 + offered % 3,
                     logical_tiles=offered - offered // 41, native_routes=offered // 41, logical_actors=5, max_in_flight=4, error_kind='none')
 
     def test_percentiles_come_from_all_rows_and_counts_add(self):
-        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=float(v)) for v in range(1, 101)] + [dict(kind='route', scheduled_ms=0.0, offered_elapsed_ms=float(v)) for v in (5, 9)]
+        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=float(v), logical_actor=v % 25) for v in range(1, 101)] + \
+            [dict(kind='route', scheduled_ms=0.0, offered_elapsed_ms=float(v), logical_actor=0) for v in (5, 9)]
         summaries = [self.shard(20)] * 4 + [self.shard(22)]
-        merged = oracle.merge(summaries, rows)
+        merged = shared.merge(summaries, rows, 5)
         self.assertEqual((merged['offered'], merged['completed'], merged['rows'], merged['logical_actors']), (102, 102, 102, 25))
         self.assertEqual(merged['p95_ms'], dict(map=95.0, route=9.0))
         self.assertEqual(merged['p99_ms'], dict(map=99.0, route=9.0))
@@ -147,22 +152,25 @@ class Merge(unittest.TestCase):
         self.assertEqual(merged['status'], 'passed')
 
     def test_warm_up_is_left_out_of_latency_but_not_out_of_correctness(self):
-        rows = [dict(kind='map', scheduled_ms=float(i), offered_elapsed_ms=2000.0) for i in range(0, 10000, 100)] + \
-               [dict(kind='map', scheduled_ms=10000.0 + i, offered_elapsed_ms=5.0) for i in range(100)]
+        rows = [dict(kind='map', scheduled_ms=float(i), offered_elapsed_ms=2000.0, logical_actor=0) for i in range(0, 10000, 100)] + \
+               [dict(kind='map', scheduled_ms=10000.0 + i, offered_elapsed_ms=5.0, logical_actor=0) for i in range(100)]
         summaries = [self.shard(40)] * 5
-        merged = oracle.merge(summaries, rows, warmup_ms=10000)
+        merged = shared.merge(summaries, rows, 5, warmup_ms=10000)
         self.assertEqual((merged['p95_ms']['map'], merged['p99_ms']['map']), (5.0, 5.0))
         self.assertEqual(merged['elapsed_seconds'], 120.0 + 40 % 3 - 10)
-        self.assertEqual(oracle.merge(summaries, rows)['p95_ms']['map'], 2000.0)
-        failed = oracle.merge([self.shard(40, failed=1, status='failed')] + [self.shard(40)] * 4, rows, warmup_ms=10000)
+        self.assertEqual(shared.merge(summaries, rows, 5)['p95_ms']['map'], 2000.0)
+        self.assertEqual(merged['endpoints']['map']['measured'], 100, 'per-endpoint latency also leaves out the warm-up')
+        self.assertEqual(merged['endpoints']['map']['offered'], 200)
+        failed = shared.merge([self.shard(40, failed=1, status='failed')] + [self.shard(40)] * 4, rows, 5, warmup_ms=10000)
         self.assertEqual((failed['status'], failed['failed']), ('failed', 1), 'a warm-up failure still fails the stage')
 
     def test_a_failed_missing_or_short_shard_fails_the_stage(self):
-        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=1.0)] * 100
-        self.assertEqual(oracle.merge([self.shard(20)] * 4 + [self.shard(20, status='failed')], rows)['status'], 'failed')
-        self.assertEqual(oracle.merge([self.shard(25)] * 4, rows)['status'], 'failed')
-        self.assertEqual(oracle.merge([self.shard(20)] * 4 + [None], rows[:80])['status'], 'failed')
-        self.assertEqual(oracle.merge([self.shard(20)] * 5, rows[:99])['status'], 'failed', 'a lost response row')
+        rows = [dict(kind='map', scheduled_ms=0.0, offered_elapsed_ms=1.0, logical_actor=0)] * 100
+        self.assertEqual(shared.merge([self.shard(20)] * 4 + [self.shard(20, status='failed')], rows, 5)['status'], 'failed')
+        self.assertEqual(shared.merge([self.shard(25)] * 4, rows, 5)['status'], 'failed')
+        self.assertEqual(shared.merge([self.shard(20)] * 4 + [None], rows[:80], 5)['status'], 'failed')
+        self.assertEqual(shared.merge([self.shard(20)] * 5, rows[:99], 5)['status'], 'failed', 'a lost response row')
+        self.assertEqual(shared.merge([self.shard(20)] * 5, rows, 5)['status'], 'passed')
 
 
 class Resources(unittest.TestCase):
@@ -180,7 +188,7 @@ class Resources(unittest.TestCase):
                 + tick('102.0', '300 0 300 2000 100 0 0 300 0 0', 3_000_000, 20_000, 3, 400_000))
 
     def test_deltas_name_each_role_and_the_host(self):
-        out = oracle.resources(self.text(), dict(first=(100.0, 101.0)))
+        out = shared.resources(self.text(), dict(first=(100.0, 101.0)))
         first = out['first']
         self.assertEqual(first['samples'], 1)
         self.assertEqual(first['host']['steal_pct']['mean'], 10.0)
@@ -196,17 +204,17 @@ class Resources(unittest.TestCase):
         self.assertEqual(out['all']['roles']['valhalla']['throttled_ms_per_s']['mean'], 10.0)
 
     def test_roles_and_an_empty_window(self):
-        self.assertEqual([oracle.role(n) for n in ('/maps-staging-valhalla-1', '/maps-staging-public-api-2', '/p13-cand-x-healthy', '/p13-gen-x-b-0', '/x')],
-                         ['valhalla', 'public-api', 'candidate', 'generator', 'other'])
-        self.assertIsNone(oracle.resources(self.text(), dict(none=(500.0, 600.0)))['none'])
-        self.assertIsNone(oracle.resources('')['all'])
+        self.assertEqual([shared.role(n) for n in ('/maps-staging-valhalla-1', '/maps-staging-public-api-2', '/p13-cand-x-healthy', '/p13-gen-x-b-0', '/p14-gen-x-b-0', '/x')],
+                         ['valhalla', 'public-api', 'candidate', 'generator', 'generator', 'other'])
+        self.assertIsNone(shared.resources(self.text(), dict(none=(500.0, 600.0)))['none'])
+        self.assertIsNone(shared.resources('')['all'])
 
     def test_the_sampler_is_valid_sh_and_runs_beside_every_stage(self):
-        done = subprocess.run(['sh', '-n'], input=oracle.SAMPLER, capture_output=True, text=True)
+        done = subprocess.run(['sh', '-n'], input=shared.SAMPLER, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        source = (ROOT/'scripts/performance/p13_oracle.py').read_text()
-        self.assertIn("'sampler.sh': (SAMPLER.encode(), 0o555)", source)
-        self.assertIn('sampler.sh {run.dir}/results/{name}-samples.txt', source)
+        for name in ('p13_oracle.py', 'p14_oracle.py'):
+            self.assertIn("'sampler.sh': (load.SAMPLER.encode(), 0o555)", (ROOT/'scripts/performance'/name).read_text(), name)
+        self.assertIn('sampler.sh {run.dir}/results/{name}-samples.txt', (ROOT/'scripts/performance/oracle_load.py').read_text())
 
 if __name__ == '__main__':
     unittest.main()

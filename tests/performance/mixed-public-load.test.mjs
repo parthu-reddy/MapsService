@@ -9,6 +9,9 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 
 const body=Buffer.from('owned canonical immutable tile'),hash=createHash('sha256').update(body).digest('hex'),release='a'.repeat(64),base=`/api/v1/release/v1/sets/${release}/`;
+// P13-T011's frozen shape: 29 tiles with their captured hashes, one route equal to its readiness answer.
+const p13Cases=tilePrefix=>({map:Array.from({length:29},(_,i)=>({endpoint:'map',method:'GET',path:tilePrefix+`${i}/0.mvt`,check:{type:'sha256',sha256:hash},xyz:[14,i,0]})),
+ route:[{endpoint:'route',method:'POST',path:base+'graph/directions',body:{profile:'car'},check:{type:'route_equal',expected:{routes:[{legs:[{coordinates:[[77,12],[77.1,12]]}]}]}}}]});
 
 test('actual CLI configuration failure emits a safe correlated diagnostic without raw paths',async()=>{
  let failure;
@@ -19,14 +22,14 @@ test('actual CLI configuration failure emits a safe correlated diagnostic withou
 });
 async function fixture(action){
  const received=[];const server=http.createServer(async(req,res)=>{received.push({path:req.url,method:req.method,cookie:req.headers.cookie,authorization:req.headers.authorization});await action(req,res);});server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
- const config={origin:`http://127.0.0.1:${server.address().port}`,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],tiles:Array.from({length:29},(_,i)=>({path:base+`tiles/${i}.mvt`,sha256:hash,xyz:[i,0,0]})),routePath:base+'graph/directions',routeBody:{profile:'car'},expectedRoute:{routes:[{legs:[{coordinates:[[77,12],[77.1,12]]}]}]},release};
+ const config={profile:'p13-t011',origin:`http://127.0.0.1:${server.address().port}`,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],cases:p13Cases(base+'tiles/'),release};
  return {config,received,close:async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}};
 }
 function answer(req,res,{corrupt=false}={}){res.setHeader('X-Maps-Release',release);res.setHeader('X-Request-ID','PRIVATE-untrusted-response-id');if(req.method==='POST'){res.end(JSON.stringify({routes:[{computed_at_utc:new Date().toISOString(),legs:[{coordinates:[[77,12],[77.1,12]]}]}],save_selection:'owned-random-selection'}));}else res.end(corrupt?'incorrect tile':body);}
 
 test('mixed public offers verify actual tile hashes routes all actors and credential omission',async()=>{
  const f=await fixture((req,res)=>answer(req,res));const rows=[];
- try{const r=await mixedLoad(f.config,{onRow:async row=>rows.push(row)});assert.equal(r.status,'passed');assert.equal(r.offered,205);assert.equal(r.completed,205);assert.equal(r.unsent,0);assert.equal(r.logical_tiles,200);assert.equal(r.native_routes,5);assert.equal(r.logical_actors,25);assert.ok(r.elapsed_seconds>=1);assert.equal(f.received.length,205);assert.ok(rows.every(r=>r.correct&&r.body_sha256&&r.offered_elapsed_ms>=r.elapsed_ms));assert.deepEqual([...new Set(f.received.filter(r=>r.method==='GET').map(r=>r.path))].sort(),f.config.tiles.map(t=>t.path).sort());assert.ok(f.received.every(r=>r.cookie===undefined&&r.authorization===undefined));
+ try{const r=await mixedLoad(f.config,{onRow:async row=>rows.push(row)});assert.equal(r.status,'passed');assert.equal(r.offered,205);assert.equal(r.completed,205);assert.equal(r.unsent,0);assert.equal(r.logical_tiles,200);assert.equal(r.native_routes,5);assert.equal(r.logical_actors,25);assert.ok(r.elapsed_seconds>=1);assert.equal(f.received.length,205);assert.ok(rows.every(r=>r.correct&&r.body_sha256&&r.offered_elapsed_ms>=r.elapsed_ms));assert.deepEqual([...new Set(f.received.filter(r=>r.method==='GET').map(r=>r.path))].sort(),f.config.cases.map.map(t=>t.path).sort());assert.ok(f.received.every(r=>r.cookie===undefined&&r.authorization===undefined));
  assert.equal(r.first_failure,null);assert.ok(Number.isFinite(Date.parse(r.started_at_utc)));assert.equal(r.diagnostics.writer.rows,205);assert.equal(r.diagnostics.writer.failures,0);assert.ok(r.diagnostics.event_loop.samples>0&&r.diagnostics.event_loop.max_ms>=0&&r.diagnostics.event_loop.utilization>=0&&r.diagnostics.event_loop.utilization<=1);assert.ok(r.diagnostics.cpu_user_us>0&&r.diagnostics.cpu_system_us>=0);assert.ok(rows.every(row=>row.request_id===null&&row.headers_ms>=0&&row.body_ms>=0&&row.verification_ms>=0&&row.headers_ms+row.body_ms+row.verification_ms<=row.elapsed_ms));
  assert.ok(!JSON.stringify(r.diagnostics).includes('PRIVATE'));}
  finally{await f.close();}
@@ -73,7 +76,7 @@ async function staging(t,{certificateFor='maps.example.test'}={}){
  server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const pub=`/public/${'c'.repeat(64)}/tiles/`;
- const config={origin:'https://maps.example.test/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},tileRelease,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],tiles:Array.from({length:29},(_,i)=>({path:pub+`14/${i}/0.mvt`,sha256:hash,xyz:[14,i,0]})),routePath:base+'graph/directions',routeBody:{profile:'car'},expectedRoute:{routes:[{legs:[{coordinates:[[77,12],[77.1,12]]}]}]},release};
+ const config={profile:'p13-t011',origin:'https://maps.example.test/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},tileRelease,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],cases:p13Cases(pub+'14/'),release};
  return {config,seen};
 }
 test('staging mode reaches HTTPS loopback with the public name and checks each kind of release header',async t=>{
@@ -89,16 +92,16 @@ test('staging mode reaches HTTPS loopback with the public name and checks each k
  // the same kind, tile and actor, so routes stay 200 ms apart across shards instead of at each shard's own random phase.
  const single=[];await mixedLoad(f.config,{onRow:r=>single.push(r)});
  const at=Date.now()+400,rows=[];
- const shards=await Promise.all([0,1,2,3,4].map(index=>mixedLoad({...f.config,rps:41,actors:5,shard:{index,count:5,startAtEpochMs:at}},{onRow:r=>rows.push(r)})));
+ const shards=await Promise.all([0,1,2,3,4].map(index=>mixedLoad({...f.config,shard:{index,count:5,startAtEpochMs:at}},{onRow:r=>rows.push(r)})));
  assert.ok(shards.every(s=>s.status==='passed'&&s.completed===41&&s.native_routes===1&&s.logical_actors===5));
  const key=r=>JSON.stringify([r.scheduled_ms,r.kind,r.tile_xyz??null,r.logical_actor]);
  assert.deepEqual(rows.map(key).sort(),single.map(key).sort());
  assert.deepEqual(rows.filter(r=>r.kind==='route').map(r=>Math.round(r.scheduled_ms)).sort((a,b)=>a-b),[0,200,400,600,800]);
  assert.equal(new Set(shards.map(s=>s.started_at_utc.slice(0,19))).size,1,'every shard starts at the shared instant');
- for(const bad of [{shard:{index:0,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:5,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:0,count:2,startAtEpochMs:at}},{rps:82,actors:10,shard:{index:0,count:5,startAtEpochMs:at}},{rps:41,actors:5,shard:{index:0,count:5}}])
+ for(const bad of [{shard:{index:5,count:5,startAtEpochMs:at}},{shard:{index:0,count:2,startAtEpochMs:at}},{rps:41,shard:{index:0,count:5,startAtEpochMs:at}},{actors:5,shard:{index:0,count:5,startAtEpochMs:at}},{shard:{index:0,count:5}}])
   await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/);
- await assert.rejects(mixedLoad({...f.config,origin:'http://127.0.0.1:1/',connect:undefined,rps:41,actors:5,shard:{index:0,count:5,startAtEpochMs:at}},{durationMs:200}),/invalid_shard/);
- await assert.rejects(mixedLoad({...f.config,rps:41,actors:5,shard:{index:0,count:5,startAtEpochMs:Date.now()-1}},{durationMs:200}),/shard_start_missed/);
+ await assert.rejects(mixedLoad({...f.config,origin:'http://127.0.0.1:1/',connect:undefined,shard:{index:0,count:5,startAtEpochMs:at}},{durationMs:200}),/invalid_shard/);
+ await assert.rejects(mixedLoad({...f.config,shard:{index:0,count:5,startAtEpochMs:Date.now()-1}},{durationMs:200}),/shard_start_missed/);
  const wrong=await mixedLoad({...f.config,tileRelease:'d'.repeat(64)},{durationMs:200});
  assert.equal(wrong.status,'failed');
 });
@@ -106,6 +109,6 @@ test('staging mode refuses a certificate for another name and invalid staging co
  const f=await staging(t,{certificateFor:'other.example.test'});
  const r=await mixedLoad(f.config,{durationMs:200});
  assert.equal(r.status,'failed');assert.equal(r.first_failure.error_kind,'transport_or_response_limit');
- for(const bad of [{connect:undefined},{connect:{...f.config.connect,address:'10.0.0.1'}},{connect:{...f.config.connect,address:'proxy.example.com'}},{connect:{...f.config.connect,address:'Proxy'}},{connect:{...f.config.connect,ca:'none'}},{tileRelease:undefined},{origin:'https://maps.example.test:8443/'},{tiles:f.config.tiles.map(x=>({...x,path:x.path.replace('/public/','/other/')}))}])
+ for(const bad of [{connect:undefined},{connect:{...f.config.connect,address:'10.0.0.1'}},{connect:{...f.config.connect,address:'proxy.example.com'}},{connect:{...f.config.connect,address:'Proxy'}},{connect:{...f.config.connect,ca:'none'}},{tileRelease:undefined},{origin:'https://maps.example.test:8443/'},{cases:{...f.config.cases,map:f.config.cases.map.map(x=>({...x,path:x.path.replace('/public/','/other/')}))}},{profile:'p14-t005'},{profile:undefined},{cycle:['route',...Array(39).fill('map')]}])
   await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/);
 });

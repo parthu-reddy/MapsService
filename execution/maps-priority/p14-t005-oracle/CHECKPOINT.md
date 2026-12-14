@@ -11,8 +11,16 @@ works on six seeded Dev customers (D13–D17). Smoke 20261214T034410Z passed on 
 load users stay approved editors with no resources, and their sessions are on the VM for Phase 3. Lessons are in
 `Phase2_LoadUsers/mistakes_and_improvements.md`.
 
-Next: Phase 3 (Phase3_Generator). It must ping `/maps-session/activity` every 3 minutes per user (D15) and re-sign-in
-before the 15-minute expiry.
+**Phase 3 is implemented and verified; nothing is committed.** One generator with frozen P13/P14 profiles, the shared
+`oracle_load.py`, the in-shard session keeper (`p14_keeper.py`) and the controller `p14_oracle.py` (D18–D22). Tests:
+62 Python and 20 node, also green in a clean worktree, plus 21 planted defects killed. Four bounded 150 s live runs
+found and fixed three generator defects: the body cap, setup against `AREA_BUSY`, and the keeper look-ahead. Cleanup
+left 0 every time. At the full 220/s the service saturates (map 500s and timeouts, about half the offers unsent);
+every completed 2xx answer was correct. Lessons are in `Phase3_Generator/mistakes_and_improvements.md` (new pitfall
+CP-115).
+
+Next: Phase 4 (Phase4_RatedRun). Before the 30-minute run, explain the map 500s and timeouts at the full rate, and
+decide whether the tile set matches the workload's 200 logical tiles/s (D22).
 
 Done:
 - User decisions recorded (README).

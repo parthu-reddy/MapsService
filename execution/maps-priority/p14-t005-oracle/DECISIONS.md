@@ -64,3 +64,50 @@
 - **D17 — The browser's relations check is a module.** CP-095 needs the browser's own validator on live answers, and
   the relations page check was inline in `RelationsPanel.tsx`. It moved, unchanged, to `apps/web/src/map/relations.ts`
   (`checkAnalysis`), which the panel and `scripts/performance/web_private_check.mjs` both import.
+- **D18 — Timeouts and warm-up.** P14's generator times each request out at 5000 ms (P13 keeps 2000 ms), so a slow
+  answer is measured as slow rather than cut at P13's bound. The first 30 s are warm-up: offered, sent and checked, but
+  left out of the per-endpoint statistics. The duration cap is the same 1860 s for both profiles.
+- **D19 — Six shards, one user each, one schedule.** One generator (`mixed-public-load.mjs`, profile `p14-t005`) and
+  one start instant. Offer g goes at g/220 s. A public offer goes to shard g mod 6. Signed-in offers (area_read, write,
+  relation) rotate users 481–486 and go to the shard that owns the user (user index mod 6), so one container holds
+  each user's session and live revisions. Each shard is a capped container on the ingress network (0.3 CPU, 256 MiB,
+  96 pids) and so its own gateway client for the sign-in budget (D5). `oracle_load.py` holds the code shared with P13
+  (placement, sampler, merge, per-endpoint statistics, the stage runner). P13 runs through the same code path.
+- **D20 — The session keeper runs in each shard.** `p14_keeper.py` runs beside node in the shard container. Every 15 s
+  it calls `load_users_vm.sign_in_all`, with the clock shifted two intervals ahead. Activity therefore lands at most
+  175 s after the last refresh (150 s, plus up to one interval to the next pass, plus two answers of up to 5 s each;
+  D15). A new sign-in comes before the absolute expiry. One interval ahead measured 185.3 s on staging, when
+  `/session` and `/activity` each took about 4 s under load (run 20261214T062717Z). Sessions go to a 1 MiB
+  tmpfs `/state` owned by uid 65534, which node re-reads by mtime. Subjects are mounted read-only per shard, at 0400.
+  Keeper rows carry only endpoint, status and elapsed time, and they are reported as their own `session` population.
+- **D21 — Inputs are seeded and taken from a readiness capture.** Seed 20261214, 20 cities. Tiles: zooms 13 and 14,
+  span 1 around each centre (360 tiles). Postal: 60 PINs from `pin_sample` with interior points. Routes: the four
+  corpus car cases plus two seeded urban pairs per city, kept when readiness routes them under 50 km (at least 20).
+  Search: corpus text, nearest POI, reverse. A paced readiness pass on the VM records each case's fixed answer (tile
+  sha256, postal sha256, route distance, search id) and the single tile and dynamic release. The generator then
+  checks every live answer against it with the browser's validators (CP-095). The run is refused if the capture is
+  inconsistent. Finding: the first `--record-answers` capture got a 504 on a cold POI search (the rerun got 200).
+  Phase 4 must watch `search_poi` tail latency.
+- **D22 — What the first live generator runs found (14 Dec 2026).** Four bounded 150 s runs:
+  - **20261214T060456Z:** setup failed and named nothing; the controller stopped at the first missing file and lost
+    every keeper log.
+  - **20261214T061432Z:** the failure now named itself: setup `area_create` got 429 `AREA_BUSY`. The saved-area
+    handler admits two requests at a time (`internal/areas/saved_http.go`), and six shards create their fixed areas
+    together. The generator's 2 MiB body cap (P13's) also cut 327 correct z13 tiles; the largest seen was
+    2,068,218 bytes.
+  - **20261214T062717Z:** setup was correct on all six shards (two waited out `AREA_BUSY`), the mix and write quota
+    held, and cleanup left 0. Every completed 2xx answer passed its validator. At 220/s the stack saturated: about
+    half the offers went unsent at the 64-in-flight cap, with 3,753 map 500s, 3,179 map timeouts and a keeper refresh
+    gap of 185.3 s.
+
+  Decisions:
+  - Each profile freezes its body cap: P13 2 MiB, P14 8 MiB. Readiness records each tile's size and refuses a capture
+    with a tile over the cap.
+  - Setup, which is not measured load, waits out 429 with `Retry-After` before the start instant. It reports each
+    refused attempt in `setup_retries`. Measured offers never retry: a 429 there counts in its endpoint's 429 class.
+  - The keeper looks two intervals ahead (D20). Run 20261214T063711Z confirmed it: refresh gaps were 170.7–172.8 s
+    on all six shards. Setup was correct, cleanup left 0 and no 2xx answer failed its check. Only the three capacity
+    assertions failed: all offered work correct, every endpoint answered correctly, per-endpoint statistics.
+  - Phase 4 must explain the map 500s and timeouts, and should decide whether the 200 logical tiles/s target is meant
+    for tiles this heavy. Here they are z13/14 city centres with a mean of 478 KB, about 96 MB/s at the full rate.
+    The workload file declares no tile size.

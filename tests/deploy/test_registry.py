@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -79,7 +80,7 @@ class Workflow(unittest.TestCase):
                 self.assertEqual(step['with'].get('persist-credentials'), False)  # read-only use of Deployment
 
     def test_every_pinned_image_is_built_or_mirrored(self):
-        pushed = set(re.findall(r'\$\{\{ env\.REGISTRY \}\}/([a-z-]+):', self.text))
+        pushed = set(re.findall(r'\$\{\{ env\.REGISTRY \}\}/([a-z-]+)[:,]', self.text))  # by tag, or by digest (valhalla's halves)
         mirrored = set(re.search(r'for name in ([a-z ]+); do', self.text).group(1).split())
         self.assertEqual(pushed | mirrored, set(pins.IMAGES))
         written = set(re.findall(r'^\s+write ([a-z-]+) ', self.text, re.M))
@@ -310,9 +311,18 @@ class DerivedImages(unittest.TestCase):
         self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M),
                          [UPSTREAM_VALHALLA+':3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d'])
         self.assertNotIn('USER', text)  # upstream's runtime user is kept
-        job = WORKFLOW.read_text().split('\n  valhalla:\n', 1)[1].split('\n  gateway:\n', 1)[0]
-        self.assertEqual(job.count('platforms: linux/arm64,linux/amd64\n'), 2)
-        self.assertIn('uses: docker/setup-qemu-action@', job)
+        # Both platforms are published, each built natively (no QEMU), then joined into the one pinned index.
+        workflow = WORKFLOW.read_text()
+        self.assertNotIn('setup-qemu-action', workflow)
+        for arch, runner in (('arm64', 'ubuntu-24.04-arm'), ('amd64', 'ubuntu-24.04')):
+            leg = workflow.split(f'\n  valhalla-{arch}:\n', 1)[1].split('\n  valhalla', 1)[0]
+            self.assertIn(f'runs-on: {runner}\n', leg)
+            self.assertEqual(leg.count(f'platforms: linux/{arch}\n'), 2, 'build and retry')
+            self.assertEqual(leg.count('push-by-digest=true'), 2)
+        job = workflow.split('\n  valhalla:\n', 1)[1].split('\n  gateway:\n', 1)[0]
+        self.assertIn('needs: [valhalla-arm64, valhalla-amd64]', job)
+        self.assertIn('docker buildx imagetools create --tag "$image:$GITHUB_SHA" "$image@$ARM64" "$image@$AMD64"', job)
+        self.assertIn('[ "$platforms" = "linux/amd64 linux/arm64" ]', job)
         # The identity graphs, saved routes and road-inventory seals record: one value, upstream 3.9.3, never run.
         identity = re.search(r'^const EngineImage = "([^"]+)"$', (ROOT/'internal/routinggraph/bundle.go').read_text(), re.M)[1]
         sdk = json.loads(pins.NATIVE_ROAD_SDK.read_text())
@@ -647,6 +657,39 @@ class OcirCleanup(unittest.TestCase):
         }
         return repos, dict(pinned=d_pinned, pinned_child=d_pinned_child, shared=d_shared,
                            old1=d_old1, old1_child=d_old1_child, old2=d_old2)
+
+    def test_repositories_are_cleaned_concurrently_and_reported_in_order(self):
+        # publish-images run 49200166781 spent 348 s cleaning 14 repositories one after another.
+        state, guard = dict(now=0, peak=0), threading.Lock()
+
+        class Client:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def bearer_token(self, repo):
+                with guard:
+                    state['now'] += 1
+                    state['peak'] = max(state['peak'], state['now'])
+                time.sleep(0.1 if repo == sorted(pins.IMAGES)[0] else 0.02)  # the first repository finishes last
+                with guard:
+                    state['now'] -= 1
+                if repo == 'tools':
+                    raise ocir_cleanup.CleanupError('token_missing:tools')
+                return 't'
+
+            def tags(self, repo, token):
+                return ['pinned']
+
+            def manifest(self, repo, reference, token):
+                return dict(parent=_digest(repo), children=[], digests=[_digest(repo)])
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.write_pins(Path(folder), {name: pin_text(name, tag='pinned', digest=_digest(name)) for name in pins.IMAGES})
+            summary = ocir_cleanup.run_cleanup(pins_dir=Path(folder), apply=False, client_factory=Client,
+                                               env={'OCIR_USERNAME': 'u', 'OCIR_TOKEN': 't'})
+        self.assertEqual(state['peak'], min(ocir_cleanup.CLEANUP_WORKERS, len(pins.IMAGES)))
+        self.assertEqual([r['repo'] for r in summary['repositories']], [n for n in sorted(pins.IMAGES) if n != 'tools'])
+        self.assertEqual(summary['errors'], ['token_missing:tools'])
 
     def test_dry_run_lists_stale_images_without_deleting(self):
         repos, digests = self.sample_repos()

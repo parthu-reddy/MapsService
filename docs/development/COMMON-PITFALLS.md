@@ -5649,3 +5649,25 @@ Prevention rules:
   resources beside every stage and compare a control stage without the change. Compare per-client medians as well.
 - A cross-component test validates the configurations at the lengths the controller really runs, never with the
   duration overridden.
+
+## CP-115: A load generator's own guards and fakes hide live failures
+
+**P14-T005 Phase 3, 14 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase3_Generator/mistakes_and_improvements.md)):
+Three of the four first live runs of the P14 generator failed on the generator itself, not on the service:
+- A 2 MiB body cap, carried over from P13, cut 327 correct z13 tiles. The largest tile seen was 2,068,218 bytes.
+- Setup threw `setup_failed` with nothing else. The controller then stopped at the first missing shard file and lost
+  every keeper log. Only a second run, with the failure named, showed 429 `AREA_BUSY` from the area handler's two
+  admission slots.
+- The session keeper refreshed 185.3 s apart against a 180 s bound. Its unit test passed because the fake answered
+  instantly and stamped the idle clock at completion.
+
+Prevention rules:
+
+- Derive a generator's limits (body size, timeouts, in-flight cap) from the data it will meet. Record that data at
+  readiness (here each tile's size) and refuse a capture that the limit would cut.
+- Every refusal path names itself with safe fields (endpoint, status, finite refusal code, request id) before the
+  first live run. A controller fetches every file of every shard even when one is missing, and lists what was missing.
+- A fake for timing-sensitive logic models the measured latency over a range (here 0.5–7 s), and stamps server time
+  at arrival. Run it once against the current code and watch it fail before trusting it.
+- Setup that is not measured load honours `Retry-After`. Measured offers never retry: a 429 there counts in its
+  endpoint's 429 class.

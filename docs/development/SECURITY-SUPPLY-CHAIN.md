@@ -33,8 +33,9 @@ Monday and on demand, and uploads the report directory as an artifact whether
 the gate passes or fails. It decides with the same `supply_chain.evaluate`.
 
 - **Scanners**: Syft 1.55.0 and Grype 0.121.0, archive and binary SHA-256
-  pinned per platform in `config/toolchain/security-scanners.json`. A fresh Grype
-  database is downloaded each run and must validate (at most 120 hours old).
+  pinned per platform in `config/toolchain/security-scanners.json`. The Grype database
+  is kept in the Actions cache for the UTC day; `grype db update` fetches a newer one when it is published, and the
+  database must validate (at most 120 hours old) before any scan counts.
 - **Images**: every `deploy/pins/*.env` image (the Maps builds plus the mirrored
   Caddy, Redis, Martin, Valhalla and Nominatim), read from OCIR by digest for
   `linux/arm64` with the publish workflow's OCIR credentials. Pinned third-party

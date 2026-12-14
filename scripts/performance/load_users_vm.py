@@ -134,16 +134,17 @@ class Cookies:
 
 
 class Edge:
-    """HTTPS to Caddy on the VM's loopback with the public hostname (as P13's generator), and the Dev OTP lookup on
-    labouffe.in. Tests replace maps() and dev_otp()."""
+    """HTTPS to Caddy with the public hostname, and the Dev OTP lookup on labouffe.in. config['connect'] is where Caddy is
+    reached: the VM's loopback (load_users.py) or the proxy service name from a generator shard on the ingress network
+    (p14_keeper.py), so each shard signs in as its own gateway client (D5). Tests replace maps() and dev_otp()."""
     def __init__(self, config):
-        self.host, self.origin, self.dev = config['host'], config['origin'], config['dev_otp_base']
+        self.host, self.origin, self.dev, self.connect = config['host'], config['origin'], config['dev_otp_base'], config['connect']
         self.context = ssl.create_default_context(cafile=config['ca_file'])
         self.context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
 
     def maps(self, method, path, cookies, headers=None, body=None):
         connection = http.client.HTTPSConnection(self.host, timeout=20)
-        connection.sock = self.context.wrap_socket(socket.create_connection(('127.0.0.1', 443), timeout=20), server_hostname=self.host)
+        connection.sock = self.context.wrap_socket(socket.create_connection((self.connect, 443), timeout=20), server_hostname=self.host)
         sent = {'Host': self.host, 'Accept': 'application/json', 'User-Agent': 'maps-p14-t005-load-users/1', **(headers or {})}
         if cookies.values:
             sent['Cookie'] = cookies.header()

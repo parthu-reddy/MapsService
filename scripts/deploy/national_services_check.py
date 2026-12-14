@@ -108,16 +108,17 @@ def contacts(features):
     return edge, {code: corner[code] - edge[code] for code in corner}
 
 
-def pin_sample(features):
-    """One PIN per postal circle (the source has no state field), then fill to PIN_SAMPLE - 1 by seed, plus 560016."""
-    rng = random.Random(SEED)
+def pin_sample(features, count=PIN_SAMPLE, seed=SEED):
+    """One PIN per postal circle (the source has no state field), then fill to count - 1 by seed, plus 560016.
+    p14_oracle.py draws its larger load sample with its own count and seed."""
+    rng = random.Random(seed)
     circles = collections.defaultdict(list)
     for code, (circle, _) in features.items():
         circles[circle].append(code)
     chosen = {rng.choice(sorted(codes)) for _, codes in sorted(circles.items())}
     chosen.add('560016')
     rest = sorted(set(features) - chosen)
-    while len(chosen) < PIN_SAMPLE:
+    while len(chosen) < count:
         chosen.add(rest.pop(rng.randrange(len(rest))))
     return sorted(chosen)
 

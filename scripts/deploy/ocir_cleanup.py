@@ -13,6 +13,7 @@ Old images are found two ways: every tag the registry lists, and every digest ev
 `deploy/pins/<name>.env`. The second catches images whose tag was reused (gateway is tagged by its Java commit,
 so each rebuild moves the tag and leaves the previous manifest untagged, invisible to `tags/list`).
 """
+import concurrent.futures
 import argparse
 import base64
 import json
@@ -41,6 +42,9 @@ LINK_NEXT = re.compile(r'<([^>]+)>\s*;\s*[^,]*\brel="?next"?', re.IGNORECASE)
 
 class CleanupError(Exception):
     """Safe, non-credential error raised on registry or configuration failures."""
+
+
+CLEANUP_WORKERS = 8  # concurrent repositories; each worker holds one token and one connection at a time
 
 
 def registry_parts(registry_url=None):
@@ -380,12 +384,16 @@ def run_cleanup(pins_dir=pins.PINS, repos=None, apply=False, registry_url=None, 
     username, token = credentials(host, env=env)
     client = (client_factory or RegistryClient)(f'https://{host}', prefix, username, token)
     results, errors = [], []
-    for repo in selected:
-        try:
-            results.append(clean_repository(client, repo, found[repo], apply=apply,
-                                            historic=(history or {}).get(repo, ())))
-        except CleanupError as failure:
-            errors.append(str(failure))
+    # Each repository is independent and every call is a round trip to OCIR (publish-images run 49200166781: 348 s
+    # serially), so CLEANUP_WORKERS repositories run at once; results and errors keep the repositories' order.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CLEANUP_WORKERS) as pool:
+        futures = [pool.submit(clean_repository, client, repo, found[repo], apply=apply, historic=(history or {}).get(repo, ()))
+                   for repo in selected]
+        for future in futures:
+            try:
+                results.append(future.result())
+            except CleanupError as failure:
+                errors.append(str(failure))
     return dict(registry=f'{host}/{prefix}', apply=apply, repositories=results, errors=errors)
 
 
