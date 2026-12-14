@@ -295,3 +295,24 @@ No failures and no restart. The release log over the 180 probe routes:
 - 150 reused a readiness proof; 30 ran a fresh check, about one per second.
 
 Evidence: `evidence/P13/P13-T011/valhalla-state/20261213T1552*.json` and the two settle probes after it.
+
+**Bounded rated load after D10** (run `20261213T184517Z`, `p13_oracle.py --baseline-seconds 300`, engineering-only;
+the full harness, workload and budgets with a 300 s baseline instead of 1800 s). Exit 2: the only failing assertions are
+`baseline_duration` and `baseline_rate`, which a shortened baseline always fails. Everything else passed:
+- no failed requests;
+- both interference bounds held;
+- active data was unchanged;
+- cleanup was `removed`.
+
+Route latency compared with the passing acceptance run `20261213T140345Z` (before D10):
+
+| Stage | route p95 / p99 before | after D10 |
+|---|---|---|
+| readiness | 132.0 / 157.5 ms | 60.0 / 71.4 ms |
+| baseline | 107.4 / 119.8 ms | 50.7 / 59.3 ms |
+| healthy candidate | 113.1 / 133.0 ms | 49.6 / 63.7 ms |
+| exhausted candidate | 110.4 / 126.2 ms | 50.2 / 60.1 ms |
+| recovery | 105.9 / 120.9 ms | 49.8 / 60.0 ms |
+
+Map tile p95 is unchanged (6–13 ms). The acceptance record stays on run `20261213T140345Z`, because this run is not an
+acceptance run.
