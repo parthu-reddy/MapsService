@@ -5671,3 +5671,17 @@ Prevention rules:
   at arrival. Run it once against the current code and watch it fail before trusting it.
 - Setup that is not measured load honours `Retry-After`. Measured offers never retry: a 429 there counts in its
   endpoint's 429 class.
+
+## CP-116: On Python 3.12 a signal's exception inside Thread.join can mark a running thread stopped
+
+- Seen: `test_lifecycle.test_sigterm_stops_a_command_a_worker_thread_owns` failed on GitHub for ff243a073, 9f3104e3a and
+  1d6024e0f, and passed for ab8df3d25 only on attempt 3. On macOS it always passed. In a `python:3.12` container
+  under CPU load it failed about 1 run in 40. The leftover was a zombie whose parent was PID 1. The worker had never
+  returned from `run()`, yet `worker.join(10)` came back and `is_alive()` said False. The cancellation `RuntimeError`
+  had interrupted an earlier `join()`; the interpreter then exited without waiting for the worker.
+- Prevention: when a signal handler raises into the main thread, wait for workers on a `threading.Event` that each
+  worker sets in `finally`, or let `ThreadPoolExecutor.shutdown(wait=True)` start a fresh join (as `ci_scan.py`
+  does). Never trust `join()` or `is_alive()` after an exception interrupted a `join()`. Start the worker inside the
+  `try` that catches the handler's exception, because the signal can land before the next statement runs.
+- Verification: loop the test in the CI Python under CPU load (`python:3.12`, four busy loops, 250 runs) and count
+  failures. A test that only ever passes on the developer's Python proves nothing about CI's.

@@ -126,13 +126,19 @@ if sys.argv[5]=='gap':
     def popen(*args,**kwargs):
         child=real(*args,**kwargs);os.kill(os.getpid(),signal.SIGTERM);time.sleep(.5);return child
     subprocess.Popen=popen
-worker=threading.Thread(target=lambda:run([sys.executable,'-c',sys.argv[2],sys.argv[3]],cwd=sys.argv[1],timeout=60,grace=.5))
-worker.start()
+# Waits on an event, not Thread.join: on Python 3.12 the handler's exception interrupting join() can mark a running
+# thread stopped, so the interpreter exited mid-communicate and left the command a zombie (foundation-checks 49456164365).
+done=threading.Event()
+def work():
+    try:run([sys.executable,'-c',sys.argv[2],sys.argv[3]],cwd=sys.argv[1],timeout=60,grace=.5)
+    finally:done.set()
+worker=threading.Thread(target=work)
 try:
-    while worker.is_alive():worker.join(.05)
+    # Started inside the try: in gap mode the signal can land before the next statement runs.
+    worker.start()
+    while not done.wait(.05):pass
 except RuntimeError:
-    worker.join(10)
-    Path(sys.argv[4]).write_text('stopped' if not worker.is_alive() else 'still running')
+    Path(sys.argv[4]).write_text('stopped' if done.wait(10) else 'still running')
 """
             parent=subprocess.Popen([sys.executable,'-c',script,str(ROOT/'scripts/dev'),child,str(ready),str(finished),mode],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True)
             try:
