@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "Offline bounded engineering tool only; no application service or source admission.",
-  "image": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:ab8df3d25b6447e234ddf8c193bd7c786015ba34@sha256:dcf221baf473daf6699f93bf993a26411d6f294193c4f7010b55afba5e5f9d4f",
+  "image": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:62ce37dd112d811dfaf71a73002c090e5a864373@sha256:71c44501ccf980052be1e1e11d779b4c2f47b383759647d600adf333ef51051e",
   "engine_identity": "ghcr.io/valhalla/valhalla:3.9.3@sha256:d9b50084063960a51beafccaf1261842404547013e2307f13aa3ad8984dba2bf",
   "standard": "c++20",
   "packages": {
