@@ -67,7 +67,10 @@ CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru
           ('jaipur', 75.7873, 26.9124), ('lucknow', 80.9462, 26.8467), ('kochi', 76.2673, 9.9312), ('bhubaneswar', 85.8245, 20.2961),
           ('guwahati', 91.7362, 26.1445), ('chandigarh', 76.7794, 30.7333), ('indore', 75.8577, 22.7196), ('patna', 85.1376, 25.5941),
           ('nagpur', 79.0882, 21.1458), ('visakhapatnam', 83.2185, 17.6868), ('thiruvananthapuram', 76.9366, 8.5241), ('srinagar', 74.7973, 34.0837))
-TILE_ZOOMS, TILE_SPAN = (13, 14), 1
+# D23: the tiles a browser loads viewing each city at zooms 10-14: a 4x3 viewport of 512 px tiles (about 1600x1000 px plus
+# a buffer) around the centre, every zoom weighted alike. Measured from the pinned national MBTiles: gzip mean 56-244 KB
+# per zoom (z13 heaviest), against the z13/14 centres alone that D21 used (D22 found them).
+TILE_ZOOMS, TILE_VIEWPORT_X, TILE_VIEWPORT_Y = (10, 11, 12, 13, 14), range(-2, 2), range(-1, 2)
 POSTAL_SAMPLE, ROUTE_PAIRS_PER_CITY = 60, 2
 CORPUS_ROUTES = ('chennai_auto', 'delhi_auto', 'kolkata_auto', 'mumbai_auto')
 SHORT_ROUTE_M = 50000
@@ -100,7 +103,7 @@ def tile_requests():
     for _, lon, lat in CITIES:
         for z in TILE_ZOOMS:
             x0, y0 = tile_xy(lon, lat, z)
-            out += [(z, x0 + dx, y0 + dy) for dy in range(-TILE_SPAN, TILE_SPAN + 1) for dx in range(-TILE_SPAN, TILE_SPAN + 1)]
+            out += [(z, x0 + dx, y0 + dy) for dy in TILE_VIEWPORT_Y for dx in TILE_VIEWPORT_X]
     return out
 
 
@@ -230,7 +233,8 @@ def cases(ready, postal):
     if max(t['bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:
         raise RuntimeError('readiness_tile_over_body_limit')  # the generator would cut a correct answer (run 20261214T061432Z)
     services = ready['services']
-    out = dict(map=[dict(endpoint='map', method='GET', path=t['path'], xyz=t['xyz'], check=dict(type='sha256', sha256=t['sha256'])) for t in ready['tiles']])
+    # D23: the generator asks for gzip as a browser does; readiness captured the decoded tile, which the check compares.
+    out = dict(map=[dict(endpoint='map', method='GET', path=t['path'], xyz=t['xyz'], check=dict(type='gzip_sha256', sha256=t['sha256'])) for t in ready['tiles']])
     out['postal'] = []
     for code, lon, lat in postal:
         got = ready['postal'][code]

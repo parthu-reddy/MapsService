@@ -14,6 +14,7 @@ import {once} from 'node:events';
 import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import https from 'node:https';
+import {gunzipSync} from 'node:zlib';
 import {histogram} from './open-arrival.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
@@ -29,7 +30,9 @@ export const PROFILES={
 // Signed-in kinds run as one load user each; that user's shard sends all of them (D19), so its writes see their own etags.
 export const SIGNED=new Set(['area_read','write','relation']);
 const PUBLIC_ENDPOINTS={map:['map'],route:['route_short','route_long','route'],postal:['postal_code','postal_neighbours','postal_point'],search:['search_text','search_reverse','search_poi']};
-const CHECKS={map:['sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_poi:['search']};
+// map: P13 reads tiles uncompressed (sha256, frozen); P14 asks for gzip as a browser does and checks the decoded tile
+// (gzip_sha256, D23).
+const CHECKS={map:['sha256','gzip_sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_poi:['search']};
 // Two measurement origins. Local fixtures: plain HTTP on the owned serving container's loopback. Oracle staging:
 // HTTPS to Caddy on the VM's loopback with the public host name (SNI and Host), trusting exactly the installed Cloudflare
 // Origin CA certificate (c.connect.ca, PEM text); the host name is still checked.
@@ -93,8 +96,8 @@ function validate(c,mode,durationMs){
  for(const kind of Object.keys(p.mix).filter(k=>!SIGNED.has(k))){
   const cases=c.cases?.[kind];
   if(!Array.isArray(cases)||!cases.length||cases.some(x=>!validCase(kind,x,tilePrefix)))throw Error('invalid_owned_'+kind);
-  if(c.profile==='p13-t011'&&(kind==='map'&&cases.length!==29||kind==='route'&&cases.some(x=>x.check.type!=='route_equal')))throw Error('invalid_owned_'+kind);
-  if(c.profile==='p14-t005'&&cases.some(x=>['route_equal','sha256'].includes(x.check.type)&&kind!=='map'))throw Error('invalid_owned_'+kind);
+  if(c.profile==='p13-t011'&&(kind==='map'&&(cases.length!==29||cases.some(x=>x.check.type!=='sha256'))||kind==='route'&&cases.some(x=>x.check.type!=='route_equal')))throw Error('invalid_owned_'+kind);
+  if(c.profile==='p14-t005'&&(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256'):cases.some(x=>['route_equal','sha256','gzip_sha256'].includes(x.check.type))))throw Error('invalid_owned_'+kind);
  }
  // Staging tiles come from the public asset service, which carries its own release header (or none): c.tileRelease.
  if(mode==='staging'&&!(c.tileRelease===null||typeof c.tileRelease==='string'))throw Error('invalid_tile_release');
@@ -152,10 +155,12 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  const json=raw=>JSON.parse(raw.toString('utf8'));
  function releaseIs(response,kind){return response.header('x-maps-release')===(kind==='map'&&mode==='staging'?c.tileRelease:c.release);}
  // ---- public cases
- async function publicCheck(kind,x,raw,response){
+ async function publicCheck(kind,x,raw,response,row){
   if(!releaseIs(response,kind))return false;
   const t=x.check;
   if(t.type==='sha256')return digest(raw)===t.sha256;
+  // row.bytes stays the bytes on the wire; the decoded tile is bounded by the same body cap and must equal the capture.
+  if(t.type==='gzip_sha256'){if(response.header('content-encoding')!=='gzip')return false;const tile=gunzipSync(raw,{maxOutputLength:p.maxBodyBytes});row.decoded_bytes=tile.length;return digest(tile)===t.sha256;}
   if(t.type==='route_equal')return isDeepStrictEqual(normalized(raw),t.expected);
   const v=json(raw);
   if(t.type==='directions'){V.checkDirections(v,x.body);return Math.abs(v.routes[0].distance_m-t.distance_m)<=1;}
@@ -266,7 +271,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
    if(!s){row.correct=false;row.unsent=true;row.endpoint=row.kind;row.error_kind='unsent_no_session';row.status_class='unsent';
     unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}return;}
    else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);op.release?.();}}
-  else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x,(raw,response)=>publicCheck(row.kind,x,raw,response));}
+  else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
   row.offered_elapsed_ms=performance.now()-start-row.scheduled_ms;
   (latency[row.kind]??=[]).push(row.offered_elapsed_ms);(latency['endpoint:'+row.endpoint]??=[]).push(row.offered_elapsed_ms);
   tally(row);actors.add(row.logical_actor);completed++;if(!row.correct){failed++;recordFailure(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}

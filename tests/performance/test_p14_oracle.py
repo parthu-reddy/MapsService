@@ -64,7 +64,8 @@ class Workload(unittest.TestCase):
         self.assertEqual(oracle.route_candidates(corpus=corpus), oracle.route_candidates(corpus=corpus), 'the same seed draws the same pairs')
         names = [c['name'] for c in oracle.route_candidates(corpus=corpus)]
         self.assertEqual(len(names), len(oracle.CORPUS_ROUTES) + len(oracle.CITIES) * oracle.ROUTE_PAIRS_PER_CITY)
-        self.assertEqual(len(oracle.tile_requests()), len(oracle.CITIES) * len(oracle.TILE_ZOOMS) * 9)
+        self.assertEqual(len(oracle.tile_requests()), len(oracle.CITIES) * len(oracle.TILE_ZOOMS) * 12, 'a 4x3 viewport per city and zoom (D23)')
+        self.assertEqual(sorted({z for z, _, _ in oracle.tile_requests()}), [10, 11, 12, 13, 14])
         self.assertEqual(oracle.tile_xy(77.5946, 12.9716, 14), (11723, 7596))
         search = oracle.search_cases('/s/')
         self.assertEqual([c['endpoint'] for c in search[:3]], ['search_text', 'search_reverse', 'search_poi'])
@@ -74,6 +75,7 @@ class Workload(unittest.TestCase):
         cases = oracle.cases(ready(), POSTAL)
         self.assertEqual([c['endpoint'] for c in cases['postal']], ['postal_code', 'postal_neighbours', 'postal_point'])
         self.assertEqual(cases['postal'][0]['check'], dict(type='postal_code', code='560016', sha256='c' * 64))
+        self.assertTrue(cases['map'] and all(c['check']['type'] == 'gzip_sha256' for c in cases['map']), 'tiles are read in gzip, as a browser reads them (D23)')
         self.assertIn('release_id=r1&include_geometry=true&format=geojson&include_corners=false&limit=16', cases['postal'][1]['path'])
         self.assertEqual(len(cases['route']), oracle.MIN_ROUTE_CASES + 1, 'refused candidates are left out')
         self.assertEqual(sorted({c['endpoint'] for c in cases['route']}), ['route_long', 'route_short'])

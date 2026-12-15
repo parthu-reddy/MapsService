@@ -111,3 +111,25 @@
   - Phase 4 must explain the map 500s and timeouts, and should decide whether the 200 logical tiles/s target is meant
     for tiles this heavy. Here they are z13/14 city centres with a mean of 478 KB, about 96 MB/s at the full rate.
     The workload file declares no tile size.
+- **D23 — The tile population: what a browser asks for (15 Dec 2026).** The workload file says logical tiles,
+  browser requests, cache hits and origin reads are separate populations, and its tile target asks for a declared
+  corpus with bytes reported. D21's set and the generator broke that in two ways:
+  - **No `Accept-Encoding`.** The generator's staging transport sent none, so every tile crossed Caddy's TLS decoded,
+    and since `fd54ca049` the tile service had to gunzip Martin's stored gzip just for it. Browsers always send gzip.
+    The P14 profile now sends `Accept-Encoding: gzip` on tiles (check type `gzip_sha256`). A reply must be labelled
+    gzip, is decoded under the 8 MiB body cap, and must equal readiness's capture of the decoded tile. Rows keep wire
+    `bytes` and add `decoded_bytes`. P13's profile stays frozen on `sha256`; each profile refuses the other's tile check.
+  - **Only z13/14 centres.** The set is now the tiles a browser loads viewing each of the 20 cities at zooms 10–14: a
+    4x3 viewport of 512 px tiles around the centre, every zoom weighted alike (1,200 tiles). Measured from the pinned
+    national MBTiles (`.tools/national/india-basemap/20261028T143938.192467Z/basemap.mbtiles`), the gzip mean per zoom
+    over these viewports is z10 56 KB, z11 40 KB, z12 155 KB, z13 244 KB, z14 110 KB. Zooms below 10 are left out:
+    their tiles are 0.2–1.3 MB gzip each (z0 883 KB), which is a basemap size question of its own, not this workload's.
+  - The origin still receives all 200 logical tiles/s: no edge or cache hit ratio is assumed, because staging's test
+    path has no cache in it.
+  - Bounded run **20261215T101708Z** (120 s, staging at pins `4fcd34abb`) passed: 33,500 offers, all sent, all
+    correct, cleanup 0. Map p50 7 ms, p95 73 ms, p99 139 ms; wire mean 121 KB, decoded 363 KB. Host idle 19–44%;
+    Caddy about 0.16 core and 16% of 160 MiB (it was about 0.8 core and 80% in run 20261215T100557Z); the gateway
+    0.55–0.88 core. Both changes went in together, so this run does not split their effects.
+  - Tests: generator 8/8 (new: gzip read, wire vs decoded bytes, uncompressed and mislabelled replies, decoded tile over
+    the cap; P14 refuses an uncompressed tile check), controller 17/17; six new planted defects killed
+    (`tests/performance/mutations/p14_phase4.json`, 8/8 with the earlier two).

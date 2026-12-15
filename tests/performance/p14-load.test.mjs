@@ -11,6 +11,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
+import {gzipSync} from 'node:zlib';
 import path from 'node:path';
 import {mixedLoad,PROFILES,assignment} from '../../scripts/performance/mixed-public-load.mjs';
 
@@ -26,8 +27,10 @@ function cycle(){const mix=PROFILES['p14-t005'].mix,n=220,slots=Array(n).fill(nu
  others.forEach(([kind,rate],i)=>{for(let j=0;j<rate;j++){let p=(Math.floor(j*n/rate)+i*step)%n;while(slots[p])p=(p+1)%n;slots[p]=kind;}});return slots.map(s=>s??'map');}
 
 // ---- the fake edge: public answers replayed byte for byte, and a small area service shaped by the recorded answers.
-function edge(corrupt,refuse=false,busy=0,tile=tileBody){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),signed:0,busy};
+// Tiles: gzip when the request accepts it, as the public tile service sends Martin's stored gzip; tileEncoding forces
+// an uncompressed reply ('identity') or a reply labelled gzip that is not gzip ('mislabelled').
+function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),signed:0,busy,tileAccept:new Set()};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -36,7 +39,9 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody){
  function handle(req,res,body){
   // answers turn wrong only after all 24 setup requests (the fixed resources) were answered correctly
   const url=req.url,wrong=corrupt&&state.signed>=4*USERS.length,bad=()=>wrong;
-  if(url.startsWith(pub)){res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(bad()?Buffer.from('another tile'):tile);return;}
+  if(url.startsWith(pub)){const body=bad()?Buffer.from('another tile'):tile,accept=req.headers['accept-encoding']??'';state.tileAccept.add(accept);
+   if(tileEncoding==='mislabelled'||!tileEncoding&&accept==='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease,'Content-Encoding':'gzip'});res.end(tileEncoding?body:gzipSync(body));}
+   else{res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);}return;}
   const name=byPath.get(url);
   if(name){
    let raw=served[name];
@@ -76,17 +81,17 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody){
  }
  return {handle,state,served};
 }
-async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody}={}){
+async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEncoding=null}={}){
  const dir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-load-'));
  await promisify(execFile)('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=maps.example.test','-addext','subjectAltName=DNS:maps.example.test','-keyout',path.join(dir,'key.pem'),'-out',path.join(dir,'cert.pem')]);
- const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),fake=edge(corrupt,refuse,busy,tile);
+ const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),fake=edge(corrupt,refuse,busy,tile,tileEncoding);
  const server=https.createServer({cert,key},(req,res)=>{const chunks=[];req.on('data',c=>chunks.push(c));req.on('end',()=>fake.handle(req,res,Buffer.concat(chunks).toString()));});
  server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const sessionsFile=path.join(dir,'sessions.json');
  await writeFile(sessionsFile,JSON.stringify(Object.fromEntries(USERS.map(u=>[String(u),{user:u,cookies:{'__Host-maps-load':`c${u}`},csrf:`csrf${u}`.padEnd(43,'X'),subject:'s',expires_at:0}]))));
  const P=recorded.public,point=P.postal_point.body.matches[0].postal_code;
- const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'sha256',sha256:sha(tile)}})),
+ const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'gzip_sha256',sha256:sha(tile)}})),
   postal:[{endpoint:'postal_code',method:'GET',path:P.postal_code.path,check:{type:'postal_code',code:'560016',sha256:sha(fake.served.postal_code)}},
           {endpoint:'postal_neighbours',method:'GET',path:P.postal_neighbours.path,check:{type:'postal_page',target:P.postal_code.body}},
           {endpoint:'postal_point',method:'GET',path:P.postal_point.path,check:{type:'postal_point',pin:point}}],
@@ -152,6 +157,23 @@ test('setup waits out AREA_BUSY as Retry-After says and reports each refused att
  assert.ok(r.endpoints.map.correct>0&&r.endpoints.map.correct===r.endpoints.map.offered,'3 MiB tiles accepted');
 });
 
+test('tiles are read in gzip as a browser reads them, judged decoded, with wire and decoded bytes both recorded',async t=>{
+ // D23: the generator sent no Accept-Encoding, so every tile crossed TLS decoded (about 3x the bytes) and the tile
+ // service decoded Martin's stored gzip just for it. A compressible tile shows the two byte counts apart.
+ const tile=Buffer.alloc(200000,3),f=await fixture(t,{tile}),rows=[];
+ const r=await mixedLoad(f.config,{durationMs:1000,onRow:async row=>rows.push(row)});
+ const maps=rows.filter(row=>row.endpoint==='map');
+ assert.ok(maps.length>0&&maps.every(row=>row.correct&&row.decoded_bytes===tile.length&&row.bytes===gzipSync(tile).length&&row.bytes<tile.length),'wire and decoded bytes');
+ assert.deepEqual([...f.fake.state.tileAccept],['gzip']);
+ assert.equal(r.endpoints.map.correct,r.endpoints.map.offered);
+ for(const tileEncoding of ['identity','mislabelled']){
+  const g=await fixture(t,{tile,tileEncoding}),out=await mixedLoad(g.config,{durationMs:1000});
+  assert.ok(out.endpoints.map.offered>0&&out.endpoints.map.correct===0,tileEncoding+' tile counted as correct');
+ }
+ const over=await fixture(t,{tile:Buffer.alloc(PROFILES['p14-t005'].maxBodyBytes+1)}),big=await mixedLoad(over.config,{durationMs:1000});
+ assert.ok(big.endpoints.map.offered>0&&big.endpoints.map.correct===0,'a decoded tile over the body cap is refused');
+});
+
 test('lost sessions and cancelled offers are reported as unsent, never dropped',async t=>{
  const f=await fixture(t),rows=[],abort=new AbortController();
  setTimeout(()=>writeFile(f.sessionsFile,'{}'),1500);setTimeout(()=>abort.abort(),3000);
@@ -173,7 +195,8 @@ test('the P14 profile refuses a configuration that changes the mix, the users or
    ['route without its distance',{cases:{...c.cases,route:[{...c.cases.route[0],check:{type:'directions'}}]}}],
    ['postal identity without its capture',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'postal_code',code:'560016'}}]}}],
    ['equality check instead of the browser validator',{cases:{...c.cases,route:[{...c.cases.route[0],check:{type:'route_equal',expected:{}}}]}}],
-   ['missing search cases',{cases:{...c.cases,search:[]}}],['P13 profile with users',{profile:'p13-t011'}],['shard count',{shard:{index:0,count:5,startAtEpochMs:Date.now()+1000}}]])
+   ['missing search cases',{cases:{...c.cases,search:[]}}],['tiles read uncompressed',{cases:{...c.cases,map:c.cases.map.map(x=>({...x,check:{...x.check,type:'sha256'}}))}}],
+   ['gzip check off the tile',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'gzip_sha256',sha256:'c'.repeat(64)}}]}}],['P13 profile with users',{profile:'p13-t011'}],['shard count',{shard:{index:0,count:5,startAtEpochMs:Date.now()+1000}}]])
   await assert.rejects(mixedLoad({...c,...bad},{durationMs:200}),/invalid/,label);
 });
 

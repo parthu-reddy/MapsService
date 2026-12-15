@@ -24,5 +24,87 @@
    "tests.performance.test_p14_oracle"
   ],
   "expect": "test_scrub_masks_addresses_and_refuses_a_phone"
+ },
+ {
+  "name": "tiles_requested_without_gzip",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x",
+  "new": "x",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "gzip as a browser",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "tiles are read in gzip as a browser reads them"
+ },
+ {
+  "name": "decoded_tile_unbounded",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "gunzipSync(raw,{maxOutputLength:p.maxBodyBytes})",
+  "new": "gunzipSync(raw)",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "gzip as a browser",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "tiles are read in gzip as a browser reads them"
+ },
+ {
+  "name": "wire_bytes_replaced_by_decoded",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "row.decoded_bytes=tile.length;",
+  "new": "row.decoded_bytes=tile.length;row.bytes=tile.length;",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "gzip as a browser",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "tiles are read in gzip as a browser reads them"
+ },
+ {
+  "name": "p14_accepts_uncompressed_tile_check",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256')",
+  "new": "(kind==='map'?false",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "refuses a configuration",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "the P14 profile refuses a configuration"
+ },
+ {
+  "name": "tile_viewport_back_to_centres",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "TILE_ZOOMS, TILE_VIEWPORT_X, TILE_VIEWPORT_Y = (10, 11, 12, 13, 14), range(-2, 2), range(-1, 2)",
+  "new": "TILE_ZOOMS, TILE_VIEWPORT_X, TILE_VIEWPORT_Y = (13, 14), range(-1, 2), range(-1, 2)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_inputs_are_seeded_and_broad"
+ },
+ {
+  "name": "tile_cases_checked_uncompressed",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "check=dict(type='gzip_sha256', sha256=t['sha256'])",
+  "new": "check=dict(type='sha256', sha256=t['sha256'])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_cases_take_fixed_answers_from_readiness"
  }
 ]
