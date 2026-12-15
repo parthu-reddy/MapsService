@@ -343,21 +343,61 @@ def merge(summaries, rows, shards, warmup_ms=0):
 # ------------------------------------------------------------------ one stage
 def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_command, mounts=None, extra='', wrap=None,
               shard_files=(), scrub=lambda data: data, more_windows=None):
-    """Write each shard's config for one shared start instant, run the shards with the sampler beside them, then fetch
-    and merge. configs(shard, at_ms) → config bytes. wrap(generator script, at_ms) → the stage body (P13 adds its
-    candidate); more_windows() adds resource windows read after the stage (P13's candidate). shard_files: extra per-shard result names to fetch (e.g. 'sessions.jsonl'). scrub(bytes) → bytes is
-    applied to every text file before it is written to evidence. Returns (summary, rows, extra files by shard)."""
+    """Write each shard's config for one shared start instant, start the stage on the VM, wait for it, then fetch and
+    merge. configs(shard, at_ms) → config bytes. wrap(generator script, at_ms) → the stage body (P13 adds its
+    candidate); more_windows() adds resource windows read after the stage (P13's candidate). shard_files: extra per-shard
+    result names to fetch (e.g. 'sessions.jsonl'). scrub(bytes) → bytes is applied to every text file before it is
+    written to evidence. Returns (summary, rows, extra files by shard)."""
     shards = [f'{name}-{k}' for k in range(placement['shards'])]
     at = int(run.sh('date +%s%3N', name + '_clock').strip()) + placement['start_lead_seconds'] * 1000  # one instant for every shard
     total = seconds + placement['warmup_seconds']
     run.upload({f'config-{shard}.json': (configs(shard, at), 0o444) for shard in shards}, name + '_config')
     _, gen = generator_script(run, name, total, placement, prefix, command, mounts, extra)
     body = gen if wrap is None else wrap(gen, at)
+    # The stage's last step gzips the samples: that file existing is how wait_stage knows the stage ended.
     script = (f"set -u\ninstall -d -m 0777 {run.dir}/results\n"
               f"sh {run.dir}/sampler.sh {run.dir}/results/{name}-samples.txt {total + placement['start_lead_seconds'] + 900} &\nsampler=$!\n"
               f"(\n{body}) &\nmain=$!\nwait $main\nkill $sampler 2>/dev/null\nwait $sampler 2>/dev/null\ngzip -f {run.dir}/results/{name}-samples.txt\n")
-    run.sh(script, name, timeout=total + placement['start_lead_seconds'] + (600 if wrap is None else 1200))
-    start = at / 1000
+    run.upload({f'stage-{name}.sh': (script.encode(), 0o500)}, name + '_script')
+    # Detached from the ssh session (its own session, stdin closed): a lost controller connection (run 20261215T104510Z,
+    # the Mac's network dropped 11 minutes into the rated run) no longer decides whether the stage or its evidence finish.
+    run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f sh {run.dir}/stage-{name}.sh > {run.dir}/results/{name}-stage.log 2>&1 < /dev/null",
+           name + '_launch')
+    return collect_stage(run, out, name, placement, wait_stage(run, name, stage_deadline(total, placement, wrap)),
+                         shard_files=shard_files, scrub=scrub, more_windows=more_windows)
+
+
+def stage_deadline(total, placement, wrap=None):
+    """Seconds after which a stage that has not ended is a failure: its length, the start lead and the cleanup margin."""
+    return total + placement['start_lead_seconds'] + (600 if wrap is None else 1200)
+
+
+def wait_stage(run, name, deadline_seconds, poll_seconds=30, sleep=time.sleep, clock=time.monotonic):
+    """Wait for a started stage to end, riding out lost ssh connections until the deadline. Returns how many polls could
+    not reach the VM; a stage still running at the deadline raises stage_did_not_finish."""
+    deadline, lost = clock() + deadline_seconds, 0
+    while True:
+        try:
+            if run.sh(f"test -e {run.dir}/results/{name}-samples.txt.gz && echo ended || echo running", name + '_wait').strip() == 'ended':
+                return lost
+        except remote.RemoteError as error:
+            lost += 1
+            log(run.operation, name + '_wait', run.id, run.started, str(error), lost_polls=lost)
+        if clock() >= deadline:
+            raise RuntimeError('stage_did_not_finish')
+        sleep(poll_seconds)
+
+
+def stage_start(run, name):
+    """The shared start instant (epoch seconds) of a stage, as its shard configs on the VM carry it."""
+    return json.loads(run.fetch(f'config-{name}-0.json', name + '_start'))['shard']['startAtEpochMs'] / 1000
+
+
+def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub=lambda data: data, more_windows=None):
+    """Fetch and merge an ended stage. Also how a controller that lost its connection resumes the run (p14_oracle
+    --resume): everything it needs is in the run directory on the VM."""
+    shards = [f'{name}-{k}' for k in range(placement['shards'])]
+    start = stage_start(run, name)
     windows = dict(warmup=(start, start + placement['warmup_seconds']), measured=(start + placement['warmup_seconds'], math.inf))
     if more_windows is not None:
         windows.update(more_windows())
@@ -395,4 +435,7 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
         summary['status'] = 'failed'
     summary['resources'] = resources(gzip.decompress(samples).decode(), windows)
     summary['start_epoch'] = start
+    summary['controller_lost_polls'] = lost_polls
+    # The detached stage's own shell output; absent only when the stage never started.
+    (out/f'{name}-stage.log').write_bytes(scrub(run.fetch(f'results/{name}-stage.log', name, missing_ok=True) or b''))
     return summary, rows, extras

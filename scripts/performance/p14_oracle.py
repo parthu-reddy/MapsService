@@ -457,9 +457,12 @@ def main(argv=None):
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--seconds', type=int, help='measured seconds after the warm-up: 1..1800; 1800 is the rated run (Phase 4)')
     group.add_argument('--record-answers', action='store_true', help='record one live answer per endpoint as the tests\' fixture')
+    group.add_argument('--resume', metavar='RUN_ID', help='finish a run whose controller lost the VM during the stage')
     args = parser.parse_args(argv)
     if args.record_answers:
         return record_answers()
+    if args.resume:
+        return resume(args.resume)
     if not 1 <= args.seconds <= 1800:
         parser.error('--seconds must be 1..1800')
     import stack
@@ -486,9 +489,9 @@ def main(argv=None):
         run.upload(files, stage)
         load.log('p14_oracle', stage, run_id, run.started)
         stage = 'cleanup_before'
-        report['cleanup_before'] = cleanup_before = load_users.run_vm('cleanup')
+        report['cleanup_before'] = load_users.run_vm('cleanup')
         stage = 'active_data_before'
-        report['before'] = before = load.active_data(run, stage, host)
+        report['before'] = load.active_data(run, stage, host)
         stage = 'readiness'
         report['asset_release'] = asset_release = load.deployed_asset_release()
         ready = readiness(run, host, asset_release, postal, routes)
@@ -515,37 +518,89 @@ def main(argv=None):
             lambda shard, at: json.dumps(shard_config(public, ready, stage_name, args.seconds + PLACEMENT['warmup_seconds'], run_id, ca, at,
                                                       int(shard.rsplit('-', 1)[1]))).encode(),
             'p14-gen', command=shard_command, mounts=shard_mounts(run), extra=SHARD_EXTRA, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
-        summary['setup'] = []
-        for shard in shards:
-            got = json.loads((out/f'{shard}-load-result.json').read_text() or 'null') or {}
-            summary['setup'] += got.get('setup') or []
-        window_end = summary['start_epoch'] + args.seconds + PLACEMENT['warmup_seconds']
-        report['keepers'] = keepers = {shard: keeper_facts(extras.get(shard, {}).get('sessions.jsonl', b'').decode(), window_end) for shard in shards}
-        report['resources'] = summary.pop('resources')
-        report['stages'] = {stage_name: summary}
-        report['writes_per_user_per_minute'] = writes_per_user_per_minute(rows, args.seconds + PLACEMENT['warmup_seconds'])
-        load.log('p14_oracle', stage, run_id, run.started, None if summary['status'] == 'passed' else 'offered_work_failed', status=summary['status'])
-        stage = 'cleanup_after'
-        report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
-        stage = 'active_data_after'
-        report['after'] = after = load.active_data(run, stage, host)
-        report['passed'], report['assertions'] = evaluate(summary, rows, keepers, public, before, after, cleanup_before, cleanup_after, args.seconds)
-    except Exception as error:  # the kind is recorded, never a message that could carry an address
-        report['errors'].append(dict(stage=stage, error_kind=type(error).__name__, detail=str(error)[:120] if isinstance(error, (RuntimeError, AssertionError, KeyError)) else None))
-        report['passed'] = False
-        if stage in (stage_name, 'cleanup_after') and 'cleanup_after' not in report:  # never leave the load users' writes behind
+        finish(run, out, report, host, public, summary, rows, extras)
+    except Exception as error:
+        fail(report, stage, error)
+    return close(run, out, report)
+
+
+def finish(run, out, report, host, public, summary, rows, extras):
+    """Everything after the stage: keeper facts, cleanup, active data and the assertions."""
+    stage_name, seconds = report['stage'], report['seconds']
+    shards = [f'{stage_name}-{k}' for k in range(PLACEMENT['shards'])]
+    summary['setup'] = []
+    for shard in shards:
+        got = json.loads((out/f'{shard}-load-result.json').read_text() or 'null') or {}
+        summary['setup'] += got.get('setup') or []
+    window_end = summary['start_epoch'] + seconds + PLACEMENT['warmup_seconds']
+    report['keepers'] = keepers = {shard: keeper_facts(extras.get(shard, {}).get('sessions.jsonl', b'').decode(), window_end) for shard in shards}
+    report['resources'] = summary.pop('resources')
+    report['stages'] = {stage_name: summary}
+    report['writes_per_user_per_minute'] = writes_per_user_per_minute(rows, seconds + PLACEMENT['warmup_seconds'])
+    load.log('p14_oracle', stage_name, run.id, run.started, None if summary['status'] == 'passed' else 'offered_work_failed', status=summary['status'])
+    report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
+    report['after'] = after = load.active_data(run, 'active_data_after', host)
+    report['passed'], report['assertions'] = evaluate(summary, rows, keepers, public, report['before'], after, report['cleanup_before'],
+                                                      cleanup_after, seconds)
+
+
+def fail(report, stage, error):
+    """Record an error by kind, never a message that could carry an address, and never leave the load users' writes
+    behind once the stage was reached."""
+    report['errors'].append(dict(stage=stage, error_kind=type(error).__name__, detail=str(error)[:120] if isinstance(error, (RuntimeError, AssertionError, KeyError)) else None))
+    report['passed'] = False
+    if stage == report['stage'] and 'cleanup_after' not in report:
+        try:
             report['cleanup_after'] = load_users.run_vm('cleanup')
-    finally:
+        except Exception as cleanup_error:  # still unreachable: the run directory stays, so --resume can finish it
+            report['errors'].append(dict(stage='cleanup_after', error_kind=type(cleanup_error).__name__, detail=None))
+    return stage
+
+
+def close(run, out, report):
+    """Remove the run directory once the run is finished or cannot be resumed, and write the report."""
+    if resumable(report):
+        report['cleanup'] = 'kept_for_resume'
+    else:
         try:
             run.remove()
             report['cleanup'] = 'removed'
         except Exception as error:
             report['cleanup'] = type(error).__name__
-        report['elapsed_seconds'] = round(time.monotonic() - run.started, 1)
-        (out/'report.json').write_bytes(scrub(json.dumps(report, indent=2, sort_keys=True).encode() + b'\n'))
-    load.log('p14_oracle', 'finished', run_id, run.started, None if report['passed'] else 'assertion_failed', passed=report['passed'])
+    report['elapsed_seconds'] = round(time.monotonic() - run.started, 1)
+    (out/'report.json').write_bytes(scrub(json.dumps(report, indent=2, sort_keys=True).encode() + b'\n'))
+    load.log('p14_oracle', 'finished', run.id, run.started, None if report['passed'] else 'assertion_failed', passed=report['passed'])
     print(out.relative_to(ROOT))
     return 0 if report['passed'] else (1 if report['errors'] else 2)
+
+
+def resumable(report):
+    """A run whose stage was started and whose controller then lost the VM: its directory still holds the stage."""
+    return not report.get('passed') and 'stages' not in report and any(
+        e['stage'] == report['stage'] and e['error_kind'] in ('RemoteError', 'TimeoutExpired') for e in report['errors'])
+
+
+def resume(run_id):
+    """Finish a run whose controller lost its ssh connection during the stage: wait for the stage on the VM, then do
+    everything after it, as the run itself would have. The lost connection stays in the report."""
+    out = RUNS/run_id
+    report = json.loads((out/'report.json').read_text())
+    if not resumable(report):
+        raise SystemExit(json.dumps(dict(error_kind='not_resumable', run_id=run_id)))
+    run = load.Run(run_id, VM_ROOT, 'p14_oracle', LABEL)
+    report['interrupted'] = report.pop('errors')
+    report['errors'] = []
+    report.pop('cleanup', None)
+    stage = report['stage']
+    try:
+        total = report['seconds'] + PLACEMENT['warmup_seconds']
+        lost = load.wait_stage(run, stage, load.stage_deadline(total, PLACEMENT))
+        summary, rows, extras = load.collect_stage(run, out, stage, PLACEMENT, lost, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
+        public = json.loads(run.fetch(f'config-{stage}-0.json', 'resume'))['cases']
+        finish(run, out, report, load.public_hostname(), public, summary, rows, extras)
+    except Exception as error:
+        fail(report, stage, error)
+    return close(run, out, report)
 
 
 if __name__ == '__main__':

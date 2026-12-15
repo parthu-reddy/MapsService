@@ -106,5 +106,72 @@
    "tests.performance.test_p14_oracle"
   ],
   "expect": "test_cases_take_fixed_answers_from_readiness"
+ },
+ {
+  "name": "stage_tied_to_the_ssh_session",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "setsid -f sh {run.dir}/stage-{name}.sh > {run.dir}/results/{name}-stage.log 2>&1 < /dev/null",
+  "new": "sh {run.dir}/stage-{name}.sh",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_shard_that_stopped_early"
+ },
+ {
+  "name": "lost_connection_ends_the_wait",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "        except remote.RemoteError as error:\n            lost += 1",
+  "new": "        except ZeroDivisionError as error:\n            lost += 1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_lost_connection_is_waited_out"
+ },
+ {
+  "name": "wait_has_no_deadline",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "        if clock() >= deadline:\n            raise RuntimeError('stage_did_not_finish')",
+  "new": "        if False:\n            raise RuntimeError('stage_did_not_finish')",
+  "command": [
+   "timeout",
+   "60",
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_lost_connection_is_waited_out"
+ },
+ {
+  "name": "finished_run_resumable",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "return not report.get('passed') and 'stages' not in report and any(",
+  "new": "return not report.get('passed') and any(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_only_a_run_cut_off_during_its_stage_is_resumable"
+ },
+ {
+  "name": "any_error_resumable",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "e['error_kind'] in ('RemoteError', 'TimeoutExpired')",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_only_a_run_cut_off_during_its_stage_is_resumable"
  }
 ]

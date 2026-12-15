@@ -133,3 +133,27 @@
   - Tests: generator 8/8 (new: gzip read, wire vs decoded bytes, uncompressed and mislabelled replies, decoded tile over
     the cap; P14 refuses an uncompressed tile check), controller 17/17; six new planted defects killed
     (`tests/performance/mutations/p14_phase4.json`, 8/8 with the earlier two).
+- **D24 — Stages run detached; a cut-off controller resumes (15 Dec 2026).** Rated run **20261215T104510Z** lost the
+  controller 11 minutes in: the Mac's network dropped ("Network is unreachable"), so the stage's ssh session, the
+  cleanup and the run directory's removal all failed. The VM side ran on to the end. Now:
+  - `oracle_load.run_stage` uploads the stage script and starts it with `setsid -f … < /dev/null`, then
+    `wait_stage` polls every 30 s for `results/<stage>-samples.txt.gz` (the script's last step), counting polls that
+    cannot reach the VM until the stage deadline (length + start lead + 600 s). `collect_stage` fetches and merges, and
+    reads the start instant from the shard config on the VM. The summary records `controller_lost_polls`.
+  - `p14_oracle.py --resume RUN_ID` finishes a run whose only error is a lost connection during its stage
+    (`resumable`): wait, collect, keeper facts, cleanup, active data, assertions. The lost connection stays in the report
+    as `interrupted`. Such a run's directory is kept (`cleanup: kept_for_resume`) instead of removed.
+  - Rated run 20261215T104510Z, launched before this change and finished with `--resume`, **passed all 15
+    assertions**. 402,600 offers (366,000 tiles), all sent and correct, 25 actors. Setup correct, write quota held,
+    keeper refresh gaps 164.7–165.5 s, cleanup left 0 before and after, release and containers unchanged. Host busy
+    mean 62%, max 95%. Per endpoint (p95 / p99 ms): map 65.8 / 126.3; postal_code 41.5 / 94.8; postal_neighbours
+    47.6 / 89.0; postal_point 74.7 / 133.4; route_short 178.7 / 265.3; search_text 110.8 / 182.2; search_reverse
+    81.4 / 124.6; search_poi 293.9 / 387.6; area and note reads and writes at most 118.0 / 190.7.
+  - Against `workloads.v1.json`: postal_neighbours (120/250), area_metadata (200/500), short_route (300/800),
+    forward_geocode (400) and reverse_geocode (250) are met. Tiles meet dynamic_public_mvt's 100/250 at the staging
+    ingress but not immutable_tile_hit's 25/75, which is defined at the edge for a warmed immutable tile; staging has
+    no edge cache in this path, so that target is not measured here. The generator was throttled at its 0.3-CPU cap
+    (mean 377 ms/s across shards, max 7.9 s/s) without falling behind its 250 ms dispatch limit.
+  - Tests: 32 controller tests (new: wait rides out lost connections to its deadline; the launch is detached and the
+    stage ends on the file wait looks for; only a run cut off during its stage is resumable). Five planted defects
+    killed (`tests/performance/mutations/p14_phase4.json`).

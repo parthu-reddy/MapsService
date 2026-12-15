@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,17 +141,20 @@ class Containers(unittest.TestCase):
 
         class Run:
             id, dir, label = 'R1', '/vm/r1', 'maps.p14-oracle'
-            files = {'results/bounded-samples.txt.gz': gzip.compress(b''),
+            files = {'results/bounded-samples.txt.gz': gzip.compress(b''), 'config-bounded-0.json': json.dumps(dict(shard=dict(startAtEpochMs=1000))).encode(),
                      'results/bounded-0-stderr.txt': b'{"error_kind":"setup_failed"}\n', 'results/bounded-0-sessions.jsonl': b'{"population":"keeper"}\n',
                      'results/bounded-1-stdout.txt': b'', 'results/bounded-1-stderr.txt': b'', 'results/bounded-1-sessions.jsonl': b'',
                      'results/bounded-1-load-result.json': json.dumps(dict(status='passed', offered=0, completed=0)).encode(),
                      'results/bounded-1-responses.jsonl.gz': gzip.compress(b''), 'results/bounded-1-host-config.json': b'{}'}
 
+            scripts, uploaded = [], {}
+
             def sh(self, script, stage, timeout=300, retain_stderr=True):
-                return '1000\n' if stage.endswith('_clock') else ''
+                self.scripts.append((stage, script))
+                return '1000\n' if stage.endswith('_clock') else 'ended\n' if stage.endswith('_wait') else ''
 
             def upload(self, files, stage):
-                pass
+                self.uploaded.update(files)
 
             def fetch(self, path, stage, missing_ok=False):
                 if path in self.files:
@@ -165,6 +169,12 @@ class Containers(unittest.TestCase):
             self.assertEqual((Path(out)/'bounded-0-stderr.txt').read_bytes(), Run.files['results/bounded-0-stderr.txt'])
             self.assertEqual(extras['bounded-0']['sessions.jsonl'], Run.files['results/bounded-0-sessions.jsonl'])
         self.assertEqual(summary['status'], 'failed')
+        launch = dict(Run.scripts)['bounded_launch']
+        self.assertIn('setsid -f sh /vm/r1/stage-bounded.sh', launch, 'the stage runs detached from the ssh session')
+        self.assertIn('< /dev/null', launch)
+        self.assertTrue(Run.uploaded['stage-bounded.sh'][0].decode().rstrip().endswith('gzip -f /vm/r1/results/bounded-samples.txt'),
+                        'the stage ends by writing the file wait_stage looks for')
+        self.assertEqual((summary['start_epoch'], summary['controller_lost_polls']), (1.0, 0))
         self.assertEqual(summary['missing_files'], ['bounded-0-stdout.txt', 'bounded-0-load-result.json', 'bounded-0-responses.jsonl.gz', 'bounded-0-host-config.json'])
         # only an absent file (exit 3 of the remote test) is tolerated; an ssh failure still stops the run
         run = shared.Run.__new__(shared.Run)
@@ -176,6 +186,43 @@ class Containers(unittest.TestCase):
                         self.assertRaises(RuntimeError, run.fetch, 'results/f', 's', missing_ok=missing_ok)
                     else:
                         self.assertEqual(run.fetch('results/f', 's', missing_ok=missing_ok), expected)
+
+    def test_a_lost_connection_is_waited_out_until_the_stage_ends_or_its_deadline(self):
+        # run 20261215T104510Z: the Mac's network dropped 11 minutes into the rated run and the controller died while the
+        # stage went on to the end on the VM.
+        class Run:
+            id, dir, operation, started = 'R1', '/vm/r1', 'p14_oracle', 0.0
+
+            def __init__(self, answers):
+                self.answers = list(answers)
+
+            def sh(self, script, stage, timeout=300, retain_stderr=True):
+                self.last = script
+                answer = self.answers.pop(0)
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+        now, naps = [0.0], []
+
+        def sleep(seconds):
+            naps.append(seconds)
+            now[0] += seconds
+        run = Run([shared.remote.RemoteError('ssh_unavailable'), shared.remote.RemoteError('send_failed'), 'running\n', 'ended\n'])
+        with mock.patch('builtins.print'):
+            self.assertEqual(shared.wait_stage(run, 'rated', 600, sleep=sleep, clock=lambda: now[0]), 2)
+        self.assertIn('test -e /vm/r1/results/rated-samples.txt.gz', run.last)
+        self.assertEqual(naps, [30, 30, 30])
+        run = Run(['running\n'] * 30)
+        self.assertRaisesRegex(RuntimeError, 'stage_did_not_finish', shared.wait_stage, run, 'rated', 90, sleep=sleep, clock=lambda: now[0])
+        self.assertEqual(shared.stage_deadline(1830, oracle.PLACEMENT), 1830 + oracle.PLACEMENT['start_lead_seconds'] + 600)
+
+    def test_only_a_run_cut_off_during_its_stage_is_resumable(self):
+        cut = dict(stage='rated', passed=False, errors=[dict(stage='rated', error_kind='RemoteError', detail=None)])
+        self.assertTrue(oracle.resumable(cut))
+        for label, report in (('finished', dict(cut, stages={})), ('passed', dict(cut, passed=True)),
+                              ('before the stage', dict(cut, errors=[dict(stage='readiness', error_kind='RemoteError', detail=None)])),
+                              ('a check failed, not the connection', dict(cut, errors=[dict(stage='rated', error_kind='RuntimeError', detail='x')]))):
+            self.assertFalse(oracle.resumable(report), label)
 
     def test_the_runner_carries_the_browser_sources_and_the_keeper(self):
         files = oracle.runner_files()
