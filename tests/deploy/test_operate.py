@@ -437,5 +437,14 @@ class GatewayCapacity(unittest.TestCase):
         gateway = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['gateway']
         self.assertGreaterEqual(gateway['cpus'], 2)
 
+    def test_the_tile_path_has_room_for_the_rated_tile_load(self):
+        """With 0.5 CPU each, the public tile service sat at its cap (0.48-0.53 cores) for the whole rated 200 tiles/s
+        window and the proxy reached 0.49 at the start, while the 4-core VM used about 2 cores. The gateway then waited
+        out its 3 s response timeout and returned 504 for about 11,800 tiles in 120 s (P14-T005 runs 20261215T044709Z
+        and 20261215T045426Z)."""
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertGreaterEqual(services['public']['cpus'], 2)
+        self.assertGreaterEqual(services['proxy']['cpus'], 1)
+
 if __name__ == '__main__':
     unittest.main()

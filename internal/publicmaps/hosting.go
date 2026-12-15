@@ -31,8 +31,10 @@ const maxTile = 256 << 10
 const maxSnapshot = 8 << 20
 
 // An admitted national snapshot is never held in memory: only its sampled tiles are verified at startup, and every
-// other tile is read from Martin per request. Martin returns decoded tiles; the largest decoded national tile
-// measured was 7.5 MiB, so the per-tile limit leaves headroom.
+// other tile is read from Martin per request. The MBTiles stores each tile gzip-compressed and Martin returns those
+// stored bytes unchanged when asked for gzip, so a tile is passed through as stored and decoded only for a response
+// that needs the decoded bytes. The largest decoded national tile measured was 7.5 MiB, so the limit, applied to both
+// the stored and the decoded bytes, leaves headroom.
 const maxNationalTile = 16 << 20
 const maxNationalSamples = 64
 
@@ -270,7 +272,7 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 			return "", nil, errors.New("duplicate tile")
 		}
 		if national {
-			body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile)
+			body, _, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile, "identity")
 			if err != nil || hash(body) != tile.SHA256 {
 				return "", nil, errors.New("Martin tile integrity failed")
 			}
@@ -326,23 +328,28 @@ func address(z, x, y string) (string, bool) {
 }
 
 func (h *Hosting) fetch(ctx context.Context, path string) ([]byte, error) {
-	body, _, err := h.fetchTile(ctx, path, maxTile)
+	body, _, err := h.fetchTile(ctx, path, maxTile, "identity")
 	return body, err
 }
 
-// fetchTile returns the decoded tile and Martin's status (200, or 204 for a tile that does not exist).
-func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64) ([]byte, int, error) {
+// fetchTile returns a tile in the encoding asked for ("identity" or "gzip") and Martin's status (200, or 204 for a
+// tile that does not exist). A 200 in any other encoding is refused, never re-encoded here.
+func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64, encoding string) ([]byte, int, error) {
 	r, err := http.NewRequestWithContext(ctx, "GET", h.martin+path, nil)
 	if err != nil {
 		return nil, 0, err
 	}
-	r.Header.Set("Accept-Encoding", "identity")
+	r.Header.Set("Accept-Encoding", encoding)
 	res, err := h.client.Do(r)
 	if err != nil {
 		return nil, 0, errors.New("tile service unavailable")
 	}
 	defer res.Body.Close()
-	if (res.StatusCode != 200 && res.StatusCode != 204) || res.Header.Get("Content-Encoding") != "" {
+	want := encoding
+	if encoding == "identity" || res.StatusCode == 204 {
+		want = ""
+	}
+	if (res.StatusCode != 200 && res.StatusCode != 204) || res.Header.Get("Content-Encoding") != want {
 		return nil, 0, errors.New("unexpected tile response")
 	}
 	b, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
@@ -350,6 +357,35 @@ func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64) ([]by
 		return nil, 0, errors.New("tile response exceeds budget")
 	}
 	return b, res.StatusCode, nil
+}
+
+// nationalTile reads one national tile from Martin as stored (gzip) and serves those bytes as the gzip
+// representation. It decodes them only when decode is set: a filtered tile, or a client that does not accept gzip.
+func (h *Hosting) nationalTile(ctx context.Context, key string, decode bool) (tileData, bool, error) {
+	stored, status, err := h.fetchTile(ctx, "/basemap/"+key, maxNationalTile, "gzip")
+	if err != nil {
+		return tileData{}, false, err
+	}
+	if status == 204 || len(stored) == 0 {
+		return tileData{}, true, nil
+	}
+	// A gzip member is at least 18 bytes and starts with 1f 8b; checking that costs nothing per tile, unlike decoding.
+	if len(stored) < 18 || stored[0] != 0x1f || stored[1] != 0x8b {
+		return tileData{}, false, errors.New("stored tile is not gzip")
+	}
+	const mvt = "application/vnd.mapbox-vector-tile"
+	if !decode {
+		return tileData{gzip: makeBlob(stored, mvt)}, false, nil
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(stored))
+	if err != nil {
+		return tileData{}, false, errors.New("stored tile is not gzip")
+	}
+	data, err := io.ReadAll(io.LimitReader(zr, maxNationalTile+1))
+	if err != nil || len(data) > maxNationalTile {
+		return tileData{}, false, errors.New("stored tile is not gzip within budget")
+	}
+	return tileData{makeBlob(data, mvt), makeBlob(stored, mvt)}, false, nil
 }
 
 func fail(w http.ResponseWriter, status int) {
@@ -421,15 +457,11 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			if s.national {
 				if r.Method != "OPTIONS" {
-					body, status, err := h.fetchTile(r.Context(), "/basemap/"+key, maxNationalTile)
-					if err != nil {
+					decode := layers != "" || encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
+					var err error
+					if tiles, empty, err = h.nationalTile(r.Context(), key, decode); err != nil {
 						fail(w, 503)
 						return
-					}
-					if status == 204 || len(body) == 0 {
-						empty = true
-					} else {
-						tiles = representations(body)
 					}
 				}
 			} else if tiles, ok = s.tiles[key]; !ok {

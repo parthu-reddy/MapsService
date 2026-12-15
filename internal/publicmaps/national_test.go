@@ -2,12 +2,14 @@ package publicmaps
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -40,17 +42,45 @@ func nationalDir(t *testing.T, mutate func(*Manifest), samples ...Tile) string {
 	return dir
 }
 
+// stored compresses a tile the way the national MBTiles holds it. BestCompression differs from any level this
+// package would choose, so a response equal to these bytes was passed through, not re-encoded.
+func stored(t *testing.T, tile []byte) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	z, _ := gzip.NewWriterLevel(&b, gzip.BestCompression)
+	_, _ = z.Write(tile)
+	_ = z.Close()
+	return b.Bytes()
+}
+
+// martinServes answers like Martin for a gzip-stored source: the stored bytes for "gzip", the decoded tile otherwise.
+func martinServes(w http.ResponseWriter, r *http.Request, tile, zipped []byte) {
+	if r.Header.Get("Accept-Encoding") == "gzip" {
+		w.Header().Set("Content-Encoding", "gzip")
+		_, _ = w.Write(zipped)
+		return
+	}
+	_, _ = w.Write(tile)
+}
+
 func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 	sampled := bytes.Join([][]byte{roadLayer, poiLayer}, nil)
-	other := bytes.Join([][]byte{waterLayer}, nil)
-	var requests []string
+	other := bytes.Join([][]byte{waterLayer, roadLayer}, nil)
+	sampledGzip, otherGzip := stored(t, sampled), stored(t, other)
+	var requests, encodings []string
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests = append(requests, r.URL.Path)
+		encodings = append(encodings, r.Header.Get("Accept-Encoding"))
 		switch r.URL.Path {
 		case "/basemap/0/0/0":
-			_, _ = w.Write(sampled)
+			martinServes(w, r, sampled, sampledGzip)
 		case "/basemap/5/22/14":
-			_, _ = w.Write(other)
+			martinServes(w, r, other, otherGzip)
+		case "/basemap/5/22/15":
+			_, _ = w.Write(other) // a 200 that ignores the gzip asked for
+		case "/basemap/5/22/16":
+			w.Header().Set("Content-Encoding", "gzip")
+			_, _ = w.Write(other) // labelled gzip, but not gzip
 		default:
 			w.WriteHeader(204)
 		}
@@ -110,6 +140,56 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 			t.Fatalf("expected one Martin read per request: %v", requests)
 		}
 	})
+	t.Run("StoredGzipIsPassedThroughUnchanged", func(t *testing.T) {
+		requests, encodings = nil, nil
+		r := httptest.NewRequest("GET", url+"tiles/5/22/14.mvt", nil)
+		r.Header.Set("Accept-Encoding", "br, gzip")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), otherGzip) || w.Header().Get("Content-Encoding") != "gzip" ||
+			w.Header().Get("ETag") != `"`+hash(otherGzip)+`"` || w.Header().Get("Content-Length") != strconv.Itoa(len(otherGzip)) ||
+			w.Header().Get("Vary") != "Accept-Encoding" {
+			t.Fatalf("gzip tile: %d %v", w.Code, w.Header())
+		}
+		if len(encodings) != 1 || encodings[0] != "gzip" {
+			t.Fatalf("Martin was not asked for the stored gzip: %v", encodings)
+		}
+		r.Header.Set("If-None-Match", w.Header().Get("ETag"))
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 304 {
+			t.Fatalf("revalidation: %d", w.Code)
+		}
+	})
+	t.Run("DecodedOnlyForAClientThatRefusesGzipOrAFilter", func(t *testing.T) {
+		for _, enc := range []string{"", "identity", "gzip;q=0"} {
+			r := httptest.NewRequest("GET", url+"tiles/5/22/14.mvt", nil)
+			r.Header.Set("Accept-Encoding", enc)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), other) || w.Header().Get("Content-Encoding") != "" || w.Header().Get("ETag") != `"`+hash(other)+`"` {
+				t.Fatalf("%q: %d %v", enc, w.Code, w.Header())
+			}
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", url+"filtered/5/22/14.mvt?layers=water", nil))
+		if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), waterLayer) {
+			t.Fatalf("filtered: %d %q", w.Code, w.Body.Bytes())
+		}
+	})
+	t.Run("AnyOtherEncodingFromMartinIs503", func(t *testing.T) {
+		for _, path := range []string{"tiles/5/22/15.mvt", "tiles/5/22/16.mvt"} {
+			for _, enc := range []string{"gzip", ""} {
+				r := httptest.NewRequest("GET", url+path, nil)
+				r.Header.Set("Accept-Encoding", enc)
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, r)
+				if w.Code != 503 {
+					t.Errorf("%s %q: %d", path, enc, w.Code)
+				}
+			}
+		}
+	})
 	t.Run("MissingTileIs204AndOptionsNeverReadsMartin", func(t *testing.T) {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("GET", url+"tiles/6/1/1.mvt", nil))
@@ -128,7 +208,7 @@ func TestNationalSnapshotAdmissionAndLazyTiles(t *testing.T) {
 	t.Run("MartinFailureIs503AndAddressesStayStrict", func(t *testing.T) {
 		down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/basemap/0/0/0" {
-				_, _ = w.Write(sampled)
+				martinServes(w, r, sampled, sampledGzip)
 				return
 			}
 			w.WriteHeader(500)
