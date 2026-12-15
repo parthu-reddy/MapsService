@@ -2,6 +2,21 @@
 
 > **Status 3 December 2026 (checked with `gh pr view`):** IdentityService PR #4 merged 23 November (`d2faa8b33`), ApiGateway PR #3 merged 23 November (`a452808f8`) and ApiGateway PR #4 merged 1 December (`268c666cf`). The "awaiting Java review" lines in the dated sections below describe the state on their dates. Release to labouffe is still open (Oracle Phase 10, H10a).
 
+## Gateway upstream pool too small for the rated tile load — 15 December 2026
+
+P14-T005's bounded 120 s run on Oracle staging (`20261215T013600Z`) gave 2,769 map 500s at the full rate. The gateway logged
+3,134 `PoolAcquireTimeoutException` errors ("pending for more than the configured timeout of 500ms"), and Caddy logged
+incomplete responses from `gateway:8080`.
+
+- Cause, read in source: `application-maps.yml` at ApiGateway 9efd9ae set `pool.max-connections: 64` with
+  `acquire-timeout: 500`. The limit applies per backend host, and every tile goes to the public backend. The load holds up
+  to 384 tiles in flight: six shards of 64.
+- Fix: [ApiGateway PR #10](https://github.com/parthu-reddy/ApiGateway/pull/10), commit `19826b6`. `max-connections` is now
+  512 and the acquire timeout stays 500 ms. The 32-per-replica upload cap is unchanged.
+- Tested: the new test `MapsStandaloneProfileTest.theRatedTileConcurrencyReachesThePublicBackendWithoutWaitingForAConnection`
+  holds 384 tiles at once. It fails `{200=64, 500=320}` on 9efd9ae and passes on 19826b6 (13 of 13 in the class).
+  `deploy/java-integration.json` pins `19826b6`.
+
 ## Gateway runtime image lags Ubuntu's security updates — 11 December 2026
 
 MapsService's supply-chain-scan run 48808301185 (on pins `b3ba82ad6`) found CVE-2026-136270 (high: libc6, libc-bin and

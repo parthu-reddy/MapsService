@@ -1,0 +1,28 @@
+[
+ {
+  "name": "phone_matched_inside_numbers",
+  "file": "scripts/performance/load_users.py",
+  "old": "    return re.search(r'(?<![0-9.])(?:\\+?91)?(?:' + numbers + r')(?![0-9])', text) is not None\n",
+  "new": "    return any(number in text for number in phones(users))\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_scrub_masks_addresses_and_refuses_a_phone"
+ },
+ {
+  "name": "phone_with_country_code_missed",
+  "file": "scripts/performance/load_users.py",
+  "old": "(?:\\+?91)?(?:' + numbers",
+  "new": "(?:' + numbers",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_scrub_masks_addresses_and_refuses_a_phone"
+ }
+]

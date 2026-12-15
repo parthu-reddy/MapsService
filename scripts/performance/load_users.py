@@ -19,6 +19,7 @@ import base64
 import datetime
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -57,9 +58,18 @@ def phones(users=USERS):
     return [vm.phone(u) for u in users]
 
 
+def contains_phone(data, users=USERS):
+    """True when a load user's phone stands alone in data (str or bytes), with or without +91/91 in front. Digits on either
+    side, or a decimal point before, make it part of another number: P14 run 20261215T012935Z refused a shard's response
+    rows because a float's digits held a phone-shaped run."""
+    text = data.decode('latin-1') if isinstance(data, bytes) else data
+    numbers = '|'.join(re.escape(number) for number in phones(users))
+    return re.search(r'(?<![0-9.])(?:\+?91)?(?:' + numbers + r')(?![0-9])', text) is not None
+
+
 def checked_output(text, users=USERS):
     """The VM's JSON line, or a refusal when any load user's phone is in it (the VM already refuses its own secrets)."""
-    if any(number in text for number in phones(users)):
+    if contains_phone(text, users):
         return dict(error_kind='secret_in_output')
     lines = [line for line in text.splitlines() if line.startswith('{')]
     try:

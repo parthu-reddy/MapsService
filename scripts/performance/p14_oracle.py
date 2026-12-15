@@ -317,7 +317,7 @@ IPV6 = re.compile(rb'(?<![0-9a-fA-F:])(?:[0-9a-fA-F]{1,4}:){1,7}:(?:[0-9a-fA-F]{
 
 def scrub(data):
     """Bytes for evidence: refused when a load user's phone is present, IP addresses masked."""
-    if any(number.encode() in data for number in load_users.phones()):
+    if load_users.contains_phone(data):
         raise RuntimeError('secret_in_evidence')
     return IPV6.sub(b'ip-masked', IPV4.sub(b'ip-masked', data))
 

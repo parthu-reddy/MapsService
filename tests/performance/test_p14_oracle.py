@@ -367,8 +367,13 @@ class Evidence(unittest.TestCase):
         self.assertEqual(out.count(b'ip-masked'), 2)
         for kept in (b'2026-12-14T04:12:18Z', b'12.5', b'24.16.0'):
             self.assertIn(kept, out)
-        with self.assertRaises(RuntimeError):
-            oracle.scrub(b'{"n":"' + oracle.load_users.phones()[0].encode() + b'"}')
+        phone = oracle.load_users.phones()[0].encode()
+        for leaked in (b'{"n":"' + phone + b'"}', b'tel:+91' + phone, b'91' + phone + b'\n', b'phone=' + phone + b'&x'):
+            with self.assertRaises(RuntimeError, msg=leaked):
+                oracle.scrub(leaked)
+        # A phone-shaped run inside another number is not a phone (run 20261215T012935Z refused its rows for one).
+        for number in (b'"elapsed_ms":3993.4' + phone + b'25', b'"elapsed_ms":7' + phone + b'.5', b'"t":17' + phone + b'3'):
+            self.assertEqual(oracle.scrub(number), number)
 
     def test_keeper_facts_measure_the_gap_to_the_end_of_the_window(self):
         lines = [dict(population='session', endpoint='login', status=200, t=0.0), dict(population='session', endpoint='activity', status=200, t=170.0),
