@@ -24,3 +24,10 @@ The workload choice is provided by explicit user delegation; `config/operator/pr
 
 - [x] H7 staging designation: provided 3 Dec 2026 (Oracle VM is staging; `docs/development/INPUT-DECISIONS.md`). This supersedes the 28 October "no staging environment" line for the Oracle VM.
 - [ ] H28-LOAD temporary OCI ingress rule for the operator Mac /32 on 443: missing (requested 3 Dec 2026, only when the load runs are ready).
+
+## 16 December 2026 — P14-T004 generator host
+
+- [x] Generator placement on this Mac: decided by the user 16 Dec 2026; measured unusable (about 27 Mbps against the
+  ~448 Mbps needed; E15). H28-LOAD was not requested for it.
+- [ ] H28-GEN separate same-region generator host: missing. The user said on 16 Dec 2026: "I don't have 'OCI VM' for
+  now." This blocks a passing P14-T004 rerun; the run of record stays failed (ledger 485/507).

@@ -119,3 +119,7 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
     short, enough for about 30 offers/s. The rule was therefore not requested and the controller was not adapted.
     A Mac-hosted generator could only run a much smaller mix, which would not be P14-T004. The next step is the
     user's: a same-region OCI generator VM, or a faster link for the Mac.
+- **E16. No separate generator host is available for now (user, 16 December 2026).** Asked whether to rerun from a
+  new OCI VM in the same region, the user answered: "I don't have 'OCI VM' for now." A same-region generator host is
+  the open input (OG28 HumanResponsibility H28-GEN) that blocks a passing rerun. The run of record
+  `20261216T035907Z` stays failed, the ledger stays at 485/507, and no further P14-T004 load run is started.

@@ -47,3 +47,21 @@ afterwards (its `exposure` check fails by design while the rule exists).
 
 **Blocks:** P14-T004, P14-T005, P14-T006, P14-T007, P14-T017, P14-T018, P14-T020 runs on the Oracle staging VM. Not
 needed for P15-T020 or P12-T029, which go through Cloudflare by design.
+
+## H28-GEN — A same-region load-generator host for P14-T004 — 16 December 2026
+
+P14-T004's run of record (`20261216T035907Z`) failed on staging. The generator shared the 4-CPU VM with the stack it
+measured, and the VM ran 94.9% busy, so 9,275 offers were dropped (`execution/maps-priority/p14-t004-oracle/`, E14).
+
+The user then chose this Mac as the generator host (16 Dec 2026). The measured Mac-to-VM path carries at most about
+27 Mbps, against the ~448 Mbps the 500/s mix needs (E15), so it cannot be used.
+
+Asked whether to rerun from a new OCI VM in the same region, the user answered on 16 Dec 2026: "I don't have 'OCI VM'
+for now."
+
+**Open input:** a separate generator host with a fast path to the staging VM, such as a VM in the same OCI region. It
+needs at least the mix's ~448 Mbps toward it and about 2 cores for the generator.
+
+**Give the agent:** the host and its SSH access (never credentials in documents).
+
+**Blocks:** a passing rerun of P14-T004. Until then the run of record stays failed, and the ledger stays at 485/507.

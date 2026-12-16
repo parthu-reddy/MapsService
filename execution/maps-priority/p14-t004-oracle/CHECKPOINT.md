@@ -8,3 +8,6 @@ procedure decision (generator off the VM, or a larger VM), not a rerun.
 16 December 2026, later: the user chose this Mac as the generator host (E15). The measured Mac-to-VM path carries
 at most about 27 Mbps against the mix's ~448 Mbps, so H28-LOAD was not requested and nothing was rerun. The run of record
 stays failed. The next step needs the user's choice of a host with a fast path (a same-region OCI VM).
+
+16 December 2026, later still: the user has no OCI VM for a separate generator ("I don't have 'OCI VM' for now", E16).
+P14-T004 waits on H28-GEN in OG28 HumanResponsibility. No load run is started; the VM is reserved for the P14-T007 soak.
