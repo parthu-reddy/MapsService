@@ -30,10 +30,13 @@ sys.path.insert(0, str(ROOT/'scripts/performance'))
 import load_users_vm as vm  # noqa: E402
 import remote  # noqa: E402
 
-# D13: six seeded Dev customers, from the top of the generator's 1..500 range (away from the low numbers people use by
-# hand; Phase 10's live sign-in used another one). Two writes/s over six users is 20 a minute each, half of D4's 40.
-USERS = (481, 482, 483, 484, 485, 486)
-WRITES_PER_SECOND = 2
+# D13: seeded Dev customers from the top of the generator's 1..500 range (away from the low numbers people use by hand;
+# Phase 10's live sign-in used another one). P14-T004 E5 extended the six to ten: the relay allows 60 writes per actor
+# per calendar minute, and the source smoke's 5 writes/s over ten users is 30 a minute each.
+USERS = tuple(range(481, 491))
+# The signed-in writes each P14 procedure puts on its users (writes plus relations per second, users): P14-T005 takes the
+# first six (D13), P14-T004 all ten (E5). p14_oracle's tests compare these with its procedures.
+WRITE_LOADS = {'P14-T005': (2, USERS[:6]), 'P14-T004': (5, USERS)}
 PER_USER_WRITE_LIMIT_PER_MINUTE = 40
 VM_FOLDER = '/opt/maps/p14-t005'
 VM_SCRIPT = f'{VM_FOLDER}/load_users_vm.py'
@@ -45,8 +48,8 @@ CHECKER = ROOT/'scripts/performance/web_private_check.mjs'
 SMOKE_CHECKS = ('create_a', 'create_b', 'read_a', 'update_a', 'note', 'read_note', 'relations')
 
 
-def writes_per_user_per_minute(users=USERS):
-    return WRITES_PER_SECOND * 60 / len(users)
+def writes_per_user_per_minute():
+    return {procedure: rate * 60 / len(users) for procedure, (rate, users) in WRITE_LOADS.items()}
 
 
 def vm_config(config, compose):

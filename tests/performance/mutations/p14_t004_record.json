@@ -1,0 +1,262 @@
+[
+ {
+  "name": "zero_5xx_ignores_timeouts",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "gates['source_zero_5xx'] = count['5xx'] <= ctx['source_smoke_5xx_max'] and not any(unanswered.values())",
+  "new": "gates['source_zero_5xx'] = count['5xx'] <= ctx['source_smoke_5xx_max']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_zero_5xx_not_met_while_an_offer_lacks_a_status"
+ },
+ {
+  "name": "tiles_excluded_from_zero_5xx",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "count = {c: sum(e['counts'][c] for e in endpoints.values()) for c in CLASSES}",
+  "new": "count = {c: sum(e['counts'][c] for e in endpoints.values() if e['kind'] != 'map') for c in CLASSES}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_5xx_fails_zero_5xx_and_is_recorded"
+ },
+ {
+  "name": "dropped_only_from_rows",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "gates['no_dropped_iterations'] = count['unsent'] == 0 and not any(dropped.values())",
+  "new": "gates['no_dropped_iterations'] = count['unsent'] == 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_dropped_iterations_reported_by_a_shard_fail_even_without_rows"
+ },
+ {
+  "name": "dynamic_fraction_inclusive",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "gates['dynamic_5xx_timeout_fraction'] = fraction is not None and fraction < ctx['dynamic_fraction_max']",
+  "new": "gates['dynamic_5xx_timeout_fraction'] = fraction is not None and fraction <= ctx['dynamic_fraction_max'] + 0.0003",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_dynamic_fraction_is_exclusive_at_half_a_percent"
+ },
+ {
+  "name": "unnamed_429_accepted",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "gates['every_429_named'] = unnamed_429 == 0",
+  "new": "gates['every_429_named'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_named_429_is_reported_and_unnamed_429_fails"
+ },
+ {
+  "name": "acl_trusts_generator_verdict",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "ok = probe.get('probe') == name and",
+  "new": "ok = bool(probe.get('correct')) if probe.get('correct') is not None else probe.get('probe') == name and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_an_acl_probe_the_generator_calls_correct_is_judged_from_its_status"
+ },
+ {
+  "name": "acl_peer_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "ok = probe.get('probe') == name and probe.get('user') == USERS[k] and probe.get('peer') == peer and",
+  "new": "ok = probe.get('probe') == name and probe.get('user') == USERS[k] and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_an_acl_probe_against_the_wrong_peer_or_instant_fails"
+ },
+ {
+  "name": "acl_count_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "gates['acl_sample_correct'] = len(acl_rows) == 100 and not acl_bad",
+  "new": "gates['acl_sample_correct'] = not [b for b in acl_bad if 'schedule' not in b]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_an_acl_probe_against_the_wrong_peer_or_instant_fails"
+ },
+ {
+  "name": "readback_trusts_reported_lost",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "lost = sum(1 for r in got if r.get('status') == 404 or",
+  "new": "lost = (b.get('lost') or 0) + 0 * sum(1 for r in got if r.get('status') == 404 or",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_lost_write_fails_the_readback_gate"
+ },
+ {
+  "name": "foreign_put_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "foreign = [r for r in got if r.get('slot') == 'a' and r.get('revision') != 1]",
+  "new": "foreign = []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_committed_foreign_put_fails_the_readback_gate"
+ },
+ {
+  "name": "readback_item_count_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "len(got) + (b.get('unacknowledged_creates') or 0) != items or",
+  "new": "False or",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_skipped_readback_item_fails"
+ },
+ {
+  "name": "setup_count_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "len(setup) == 4 * len(USERS) and all(s.get('correct') for s in setup)",
+  "new": "all(s.get('correct') for s in setup)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_setup_keepers_cleanup_and_release"
+ },
+ {
+  "name": "removal_bound_without_notes",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "deleted >= creates_ok + 4 * len(USERS) and",
+  "new": "deleted >= creates_ok + 3 * len(USERS) and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_setup_keepers_cleanup_and_release"
+ },
+ {
+  "name": "geography_postal_loose",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "spread['postal_circles'] == ctx['postal_circles']",
+  "new": "spread['postal_circles'] >= ctx['postal_circles'] - 1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_geography_minimums"
+ },
+ {
+  "name": "validation_hash_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "if report.get('validation_sha256') != ctx['validation_sha256']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_a_changed_validation_file"
+ },
+ {
+  "name": "stage_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "if report.get('procedure') != SID or report.get('stage') != 'smoke' or report.get('seconds') != SECONDS:",
+  "new": "if report.get('procedure') != SID:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_a_run_that_is_not_the_smoke_stage"
+ },
+ {
+  "name": "start_spread_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "if len(starts) != SHARDS or max(starts) - min(starts) > START_SPREAD_S:",
+  "new": "if len(starts) != SHARDS:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_shards_that_did_not_share_one_start"
+ },
+ {
+  "name": "write_user_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "            if user != USERS[k % len(USERS)]:",
+  "new": "            if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_rows_off_the_schedule"
+ },
+ {
+  "name": "dropped_tile_refused",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "            if not row.get('unsent'):  # a dropped tile",
+  "new": "            if True:  # a dropped tile",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_dropped_tile_fails_dropped_and_zero_5xx_without_refusal"
+ },
+ {
+  "name": "acl_offsets_drift",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "ACL_FIRST_MS, ACL_STEP_MS, ACL_EVERY_MS = 2000, 400, 6000",
+  "new": "ACL_FIRST_MS, ACL_STEP_MS, ACL_EVERY_MS = 2000, 500, 6000",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_the_recorders_schedule_and_acl_clock_are_the_generators"
+ }
+]

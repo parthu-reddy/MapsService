@@ -165,7 +165,8 @@ def context_for(report):
     tiles = p14_oracle.tile_requests()
     per_city = len(tiles) // len(p14_oracle.CITIES)
     workload = load(WORKLOAD_FILE)
-    return dict(cycle=oracle_load.cycle(p14_oracle.mix()), rate=sum(p14_oracle.mix().values()), expected_kinds=p14_oracle.expected_kinds(seconds),
+    procedure = p14_oracle.PROCEDURES[SID]
+    return dict(cycle=oracle_load.cycle(p14_oracle.mix(procedure)), rate=sum(p14_oracle.mix(procedure).values()), expected_kinds=p14_oracle.expected_kinds(procedure, seconds),
                 cases=dict(postal=postal, route=routes, search=search),
                 tile_city={tuple(t): p14_oracle.CITIES[i // per_city][0] for i, t in enumerate(tiles)},
                 minimums=dict(MINIMUMS, postal_circles=len({circle for circle, _ in features.values()})), actors=workload['workload']['concurrent_interactive_sessions'],

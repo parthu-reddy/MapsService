@@ -4,7 +4,11 @@
 //  - p14-t005: the adopted small_pilot mix (config/operator/production-workload.v1.json): 200 tiles/s plus 20 dynamic/s
 //    (postal 6, routes 5, search 4, area metadata reads 3, signed-in writes 1, spatial relations 1), 25 actors. Fixed reads
 //    equal their readiness capture; dynamic answers pass the browser's own validators (web-validators.mjs, CP-095);
-//    writes must return the committed revision.
+//    writes must return the committed revision;
+//  - p14-t004: the source's 500-rps smoke (production-workload.v1.json validation.source_500_rps_smoke): 425 tiles, 50
+//    postal, 20 routes and 5 signed-in writes per second for 60 s, ten shards of one user each; plus ACL probes under
+//    load and a read-back of every acknowledged write (execution/maps-priority/p14-t004-oracle, E7/E8), reported apart
+//    from the mix.
 import {performance,monitorEventLoopDelay} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash,randomBytes} from 'node:crypto';
@@ -26,7 +30,15 @@ export const PROFILES={
   stages:['readiness','baseline','healthy','exhausted','recovery','owned-test'],users:0},
  'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1800000+60000,
   stages:['bounded','rated','owned-test'],users:6},
+ 'p14-t004':{mix:{map:425,postal:50,route:20,write:5},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:60000,
+  stages:['bounded','smoke','owned-test'],users:10,acl:true},
 };
+// E7: one ACL probe every 6 s per shard, the first at 2 s + 0.4 s × shard index; p14_oracle.py derives the same instants.
+export const ACL={firstMs:2000,shardStepMs:400,everyMs:6000,probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
+export function aclOffsets(index,durationMs){const out=[];for(let t=ACL.firstMs+ACL.shardStepMs*index;t<durationMs;t+=ACL.everyMs)out.push(t);return out;}
+// The answer each probe must get (internal/areas/saved_http.go, internal/metadata/http.go): a foreign resource is
+// NOT_FOUND whether it exists or not; no session is 401.
+const ACL_EXPECT={acl_area_get_foreign:{status:404,code:'NOT_FOUND'},acl_note_get_foreign:{status:404,code:'NOT_FOUND'},acl_area_put_foreign:{status:404,code:'NOT_FOUND'},acl_area_get_anonymous:{status:401,code:null}};
 // Signed-in kinds run as one load user each; that user's shard sends all of them (D19), so its writes see their own etags.
 export const SIGNED=new Set(['area_read','write','relation']);
 const PUBLIC_ENDPOINTS={map:['map'],route:['route_short','route_long','route'],postal:['postal_code','postal_neighbours','postal_point'],search:['search_text','search_reverse','search_poi']};
@@ -63,12 +75,17 @@ function statusClass(row){
  return row.status===429?'429':row.status>=500?'5xx':row.status>=400?'4xx':row.status>=200&&row.status<300?'2xx':'other';
 }
 // The kind of offer g in the single schedule, its occurrence k among that kind's offers, and the shard that sends it:
-// public offers go to g mod count (CP-112); a signed-in offer goes to its user's shard (user = k mod users).
+// public offers go to g mod count (CP-112). When the shard count shares a factor with the cycle length, g mod count
+// would pin each cycle position to a fixed subset of shards (P14-T004: 10 shards and a 500-slot cycle sent shard 0 no
+// tile or route), so the shard then moves on by the cycle number: (g + cycle) mod count. P13-T011's 41-slot cycle over
+// 5 shards shares none and keeps exactly g mod count (five actors per client, its D3). Either way the shards together
+// offer exactly the single schedule. A signed-in offer goes to its user's shard (user = k mod users).
+const gcd=(a,b)=>b?gcd(b,a%b):a;
 export function assignment(cycle,users,count){
- const L=cycle.length,per={},rank=cycle.map(kind=>{per[kind]=(per[kind]??0)+1;return per[kind]-1;});
- return g=>{const p=g%L,kind=cycle[p],k=Math.floor(g/L)*per[kind]+rank[p];
+ const L=cycle.length,rotate=gcd(L,count)>1,per={},rank=cycle.map(kind=>{per[kind]=(per[kind]??0)+1;return per[kind]-1;});
+ return g=>{const p=g%L,c=Math.floor(g/L),kind=cycle[p],k=c*per[kind]+rank[p];
   if(SIGNED.has(kind)){const u=k%users.length;return {kind,k,user:users[u],shard:u%count};}
-  return {kind,k,shard:g%count};};
+  return {kind,k,shard:(rotate?g+c:g)%count};};
 }
 function validCase(kind,x,tilePrefix){
  if(!x||typeof x.path!=='string'||x.path.includes('?')&&kind==='map'||!(PUBLIC_ENDPOINTS[kind]??[]).includes(x.endpoint)||!(CHECKS[x.endpoint]??[]).includes(x.check?.type))return false;
@@ -92,17 +109,19 @@ function validate(c,mode,durationMs){
     c.rps!==rate||c.actors!==p.actors||!Number.isInteger(c.maxInFlight)||c.maxInFlight<1||c.maxInFlight>512||c.timeoutMs!==p.timeoutMs||c.maxLagMs!==p.maxLagMs||
     !Number.isInteger(durationMs)||durationMs<1||durationMs>p.maxDurationMs||!Array.isArray(c.cycle)||rate%c.cycle.length&&c.cycle.length%rate||
     Object.keys(counts).length!==Object.keys(p.mix).length||Object.entries(p.mix).some(([k,v])=>counts[k]*rate!==v*c.cycle.length))throw Error('invalid_mixed_workload');
+ if(!c.cases||typeof c.cases!=='object'||Object.keys(c.cases).some(k=>SIGNED.has(k)||!(k in p.mix)))throw Error('invalid_owned_cases');
  const tilePrefix=mode==='staging'?'/public/':'/api/v1/release/v1/sets/';
  for(const kind of Object.keys(p.mix).filter(k=>!SIGNED.has(k))){
   const cases=c.cases?.[kind];
   if(!Array.isArray(cases)||!cases.length||cases.some(x=>!validCase(kind,x,tilePrefix)))throw Error('invalid_owned_'+kind);
   if(c.profile==='p13-t011'&&(kind==='map'&&(cases.length!==29||cases.some(x=>x.check.type!=='sha256'))||kind==='route'&&cases.some(x=>x.check.type!=='route_equal')))throw Error('invalid_owned_'+kind);
-  if(c.profile==='p14-t005'&&(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256'):cases.some(x=>['route_equal','sha256','gzip_sha256'].includes(x.check.type))))throw Error('invalid_owned_'+kind);
+  if(c.profile!=='p13-t011'&&(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256'):cases.some(x=>['route_equal','sha256','gzip_sha256'].includes(x.check.type))))throw Error('invalid_owned_'+kind);
  }
  // Staging tiles come from the public asset service, which carries its own release header (or none): c.tileRelease.
  if(mode==='staging'&&!(c.tileRelease===null||typeof c.tileRelease==='string'))throw Error('invalid_tile_release');
  if(typeof c.release!=='string'||!c.release)throw Error('invalid_release');
  if(c.stopOnFailure!==undefined&&typeof c.stopOnFailure!=='boolean')throw Error('invalid_failure_stop');
+ if(p.acl?typeof c.aclDir!=='string'||!c.aclDir.startsWith('/'):c.aclDir!==undefined)throw Error('invalid_acl');
  if(p.users){
   if(!Array.isArray(c.users)||c.users.length!==p.users||new Set(c.users).size!==p.users||c.users.some(u=>!Number.isInteger(u)||u<1||u>500)||typeof c.sessionsFile!=='string'||!c.sessionsFile.startsWith('/'))throw Error('invalid_load_users');
  }else if(c.users!==undefined)throw Error('invalid_load_users');
@@ -198,7 +217,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   const w=u.writes++,op=w%3;
   if(op===1){const idle=u.pool.filter(x=>x&&!x.busy&&!x.stale&&!x.reading);
    if(idle.length){const target=idle[w%idle.length],k=key(),next=target.revision+1;target.busy=true;
-    return {endpoint:'area_update',release:()=>{target.busy=false;},spec:{method:'PUT',path:'/api/v1/areas/'+target.id,headers:write(s,{'Idempotency-Key':k,'If-Match':target.etag}),
+    return {endpoint:'area_update',release:row=>{target.busy=false;if(row.status===undefined||row.status>=500)target.uncertain=true;},spec:{method:'PUT',path:'/api/v1/areas/'+target.id,headers:write(s,{'Idempotency-Key':k,'If-Match':target.etag}),
      body:{name:`P14 load ${u.index} pool r${next}`,attributes:{purpose:'p14-t005-load'},geometry:areaPlace(u.index,u.pool.indexOf(target))}},
      check:async(raw,response)=>{const v=json(raw);await V.savedSnapshot(v);
       const ok=v.id===target.id&&v.revision===next&&v.committed_revision===next&&v.etag===`"area:${target.id}:${next}"`&&response.header('etag')===v.etag;
@@ -246,9 +265,13 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
    }
    setup.push(row);if(!row.correct)throw setupFailed(row);
    u.writes=0;
+   // E7: publish this user's fixed area and note for the peers' foreign probes (ids and etag only).
+   if(p.acl)await writeFile(`${c.aclDir}/acl-${shard.index}.json`,JSON.stringify({user,index:u.index,area:{id:u.a.id,etag:u.a.etag},note:u.notes[0]}));
   }
  }
  if(c.shard!==undefined){const wait=shard.startAtEpochMs-Date.now();if(wait<0)throw Error('shard_start_missed');await delay(wait,undefined,{signal}).catch(()=>{});while(Date.now()<shard.startAtEpochMs&&!signal?.aborted)await delay(1);}
+ const peers=[];
+ if(p.acl)for(let i=0;i<shard.count;i++){try{peers.push(JSON.parse(await readFile(`${c.aclDir}/acl-${i}.json`,'utf8')));}catch{peers.push(null);}}
  const startedAt=new Date().toISOString(),start=performance.now(),cpuStart=process.cpuUsage(),loopStart=performance.eventLoopUtilization(),loopDelay=monitorEventLoopDelay({resolution:10});loopDelay.enable();
  const count=Math.ceil(rate*durationMs/1000),pending=new Set(),latency={},kinds={},endpoints={},actors=new Set(),unsentBy={},writer={rows:0,total_ms:0,max_ms:0,failures:0};
  let offered=0,completed=0,failed=0,unsent=0,maxPending=0,lastProgress=start,stoppedAfterFailure=false,firstFailure=null,mine=0;
@@ -270,12 +293,66 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(SIGNED.has(row.kind)){const u=state.get(row.user),s=await session(row.user);
    if(!s){row.correct=false;row.unsent=true;row.endpoint=row.kind;row.error_kind='unsent_no_session';row.status_class='unsent';
     unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}return;}
-   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);op.release?.();}}
+   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);op.release?.(row);}}
   else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
   row.offered_elapsed_ms=performance.now()-start-row.scheduled_ms;
   (latency[row.kind]??=[]).push(row.offered_elapsed_ms);(latency['endpoint:'+row.endpoint]??=[]).push(row.offered_elapsed_ms);
   tally(row);actors.add(row.logical_actor);completed++;if(!row.correct){failed++;recordFailure(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}
   await emit(row);
+ }
+ // ---- E7: ACL probes on their own clock inside the window; rows go to the summary, never into the mix.
+ const aclRows=[],aclTasks=[];
+ async function aclProbe(user,j,scheduled){
+  const probe=ACL.probes[j%ACL.probes.length],expect=ACL_EXPECT[probe],u=state.get(user),peerIndex=(shard.index+1+j%(shard.count-1))%shard.count,peer=peers[peerIndex];
+  const row={operation:'acl',probe,user,peer:probe==='acl_area_get_anonymous'?null:peer?.user??null,scheduled_ms:scheduled};
+  const s=await session(user);
+  if(probe!=='acl_area_get_anonymous'&&!peer){row.correct=false;row.error_kind='acl_peer_unavailable';}
+  else if(probe!=='acl_area_get_anonymous'&&!s){row.correct=false;row.error_kind='acl_no_session';}
+  else{
+   const spec=probe==='acl_area_get_foreign'?{method:'GET',path:'/api/v1/areas/'+peer.area.id,headers:read(s)}
+    :probe==='acl_note_get_foreign'?{method:'GET',path:'/api/v1/metadata/records/'+peer.note,headers:read(s)}
+    :probe==='acl_area_put_foreign'?{method:'PUT',path:'/api/v1/areas/'+peer.area.id,headers:write(s,{'Idempotency-Key':key(),'If-Match':peer.area.etag}),
+      body:{name:'P14 ACL probe',attributes:{purpose:'p14-t004-acl'},geometry:areaPlace(peer.index,'a')}}
+    :{method:'GET',path:'/api/v1/areas/'+u.a.id,headers:{Accept:'application/json'}};
+   await exchange(row,spec,async()=>false);  // no 200 is ever right for a probe
+   row.correct=row.status===expect.status&&(expect.code===null||row.refusal_code===expect.code);
+   row.error_kind=row.correct?'none':row.status>=200&&row.status<300?'acl_breach':row.status===undefined?row.error_kind:'acl_unexpected_status';
+  }
+  aclRows.push({probe:row.probe,user:row.user,peer:row.peer,scheduled_ms:row.scheduled_ms,status:row.status??null,refusal_code:row.refusal_code??null,
+   correct:row.correct,error_kind:row.error_kind,elapsed_ms:row.elapsed_ms??null,request_id:row.request_id??null});
+ }
+ const aclLoop=(async()=>{
+  if(!p.acl||!owned.length)return;
+  const offsets=aclOffsets(shard.index,durationMs);
+  for(let j=0;j<offsets.length;j++){
+   while(start+offsets[j]>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+offsets[j]-performance.now()),undefined,{signal});}catch{}}
+   if(signal?.aborted)break;
+   aclTasks.push(aclProbe(owned[0],j,offsets[j]));
+  }
+ })();
+ // ---- E8: after the window, read back every acknowledged area and note of the shard's users, 10 a second.
+ async function readback(){
+  const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,complete:false,error_kind:null};
+  for(const user of owned){
+   const u=state.get(user),s=await session(user);
+   if(!s){out.error_kind='readback_no_session';return out;}
+   const items=[...[['a',u.a],['b',u.b],...u.pool.map(x=>['pool',x])].map(([slot,x])=>({target:'area',slot,x})),...u.notes.map(id=>({target:'note',slot:'note',x:{id,revision:1}}))];
+   for(const item of items){
+    const x=item.x;
+    if(!x||!x.id){out.unacknowledged_creates++;continue;}  // a create with no acknowledged answer: nothing was promised
+    const row={operation:'readback',target:item.target,slot:item.slot,expected_revision:x.revision,uncertain:!!(x.uncertain||x.stale)};let seen=null;
+    await exchange(row,{method:'GET',path:(item.target==='area'?'/api/v1/areas/':'/api/v1/metadata/records/')+x.id,headers:read(s)},async raw=>{
+     const v=json(raw);seen=v.revision;if(v.id!==x.id)return false;
+     if(item.target==='note')return v.revision===1;
+     return v.revision===x.revision||row.uncertain&&v.revision>x.revision;});
+    if(row.correct&&seen!==x.revision)out.uncertain++;
+    if(row.status===404||row.status===200&&Number.isInteger(seen)&&seen<x.revision)out.lost++;
+    out.rows.push({target:row.target,slot:row.slot,status:row.status??null,correct:row.correct,expected_revision:row.expected_revision,revision:seen,uncertain:row.uncertain,
+     error_kind:row.error_kind,elapsed_ms:row.elapsed_ms});
+    await delay(100);
+   }
+  }
+  out.complete=true;return out;
  }
  let id=0;
  for(let g=0;g<count;g++){
@@ -286,7 +363,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(signal?.aborted)break;
   const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id++,offer:g,kind:a.kind,logical_actor:g%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
   if(a.user!==undefined)row.user=a.user;
-  const x=SIGNED.has(a.kind)?null:c.cases[a.kind][a.k%c.cases[a.kind].length];
+  const x=SIGNED.has(a.kind)?null:c.cases[a.kind][a.k%c.cases[a.kind].length];if(x)row.case=a.k%c.cases[a.kind].length;
   if(row.dispatch_lag_ms>c.maxLagMs||pending.size>=c.maxInFlight){
    row.correct=false;row.unsent=true;row.endpoint=x?.endpoint??a.kind;row.error_kind=row.dispatch_lag_ms>c.maxLagMs?'unsent_generator_late':'unsent_capacity';row.status_class='unsent';
    unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}
@@ -297,6 +374,8 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  // All scheduled offers span [0,duration); finish the declared window itself.
  while(performance.now()-start<durationMs&&!signal?.aborted)await delay(Math.ceil(durationMs-(performance.now()-start)));
  const measurementElapsed=(performance.now()-start)/1000;
+ await aclLoop;await Promise.all(aclTasks);
+ const back=p.acl&&!signal?.aborted?await readback():null;
  // A failure can be observed in a microtask before the histogram's timer gets
  // to sample that same stall. Drain it after all measured requests, excluding
  // this bounded diagnostic flush from workload elapsed/response latencies.
@@ -307,7 +386,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  return {profile:c.profile,stage:c.stage,started_at_utc:startedAt,setup_started_at_utc:new Date(startedAt0).toISOString(),stopped_after_observed_failure:stoppedAfterFailure,elapsed_seconds:measurementElapsed,offered,completed,failed,unsent:unsent+notOffered,unsent_by_reason:{...unsentBy,...(notOffered?{unoffered_after_cancellation:notOffered}:{})},unoffered_after_cancellation:notOffered,scheduled:mine,max_in_flight:maxPending,
   p95_ms:pick(null,'p95_ms'),p99_ms:pick(null,'p99_ms'),kinds,endpoints,setup:setup.map(r=>({user:r.user,endpoint:r.endpoint,status:r.status??null,correct:r.correct,elapsed_ms:r.elapsed_ms})),setup_retries:setupRetries,
   logical_tiles:kinds.map??0,native_routes:kinds.route??0,logical_actors:actors.size,
-  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),first_failure:firstFailure,capacity_rated:false,production_ready:false};
+  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),capacity_rated:false,production_ready:false};
  }finally{loopDelay.disable();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

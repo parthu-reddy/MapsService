@@ -13,24 +13,28 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,aclOffsets,ACL} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const USERS=[481,482,483,484,485,486],ORIGIN='https://maps.example.test';
+const USERS=[481,482,483,484,485,486],SMOKE_USERS=[481,482,483,484,485,486,487,488,489,490],ORIGIN='https://maps.example.test';
 const SIGNED_ENDPOINTS=['area_get','area_list','note_get','area_create','area_update','note_create','relation'];
 const tileBody=Buffer.from('owned tile'),tileRelease='b'.repeat(64),pub=`/public/${'c'.repeat(64)}/tiles/`;
 // The P14 cycle as the controller builds it (oracle_load.cycle of the workload file's mix); test_p14_oracle.py checks
 // that the controller's own cycle has these proportions and that this generator accepts it.
-function cycle(){const mix=PROFILES['p14-t005'].mix,n=220,slots=Array(n).fill(null),others=Object.entries(mix).filter(([k])=>k!=='map').sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.values(mix).reduce((a,b)=>a+b,0),slots=Array(n).fill(null),others=Object.entries(mix).filter(([k])=>k!=='map').sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const step=Math.floor(n/(others.length*Math.max(...others.map(([,v])=>v))));
  others.forEach(([kind,rate],i)=>{for(let j=0;j<rate;j++){let p=(Math.floor(j*n/rate)+i*step)%n;while(slots[p])p=(p+1)%n;slots[p]=kind;}});return slots.map(s=>s??'map');}
 
 // ---- the fake edge: public answers replayed byte for byte, and a small area service shaped by the recorded answers.
 // Tiles: gzip when the request accepts it, as the public tile service sends Martin's stored gzip; tileEncoding forces
 // an uncompressed reply ('identity') or a reply labelled gzip that is not gzip ('mislabelled').
-function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),signed:0,busy,tileAccept:new Set()};
+// Areas and notes belong to the user who made them; another user's id answers 404 NOT_FOUND, as the handlers map
+// access.ErrNotFound/ErrDenied (internal/areas/saved_http.go, internal/metadata/http.go). leak answers a foreign read
+// or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
+// keeps the first area update and answers it 503.
+function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false}={}){
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -38,7 +42,7 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
  function area(id,revision,extra){const t=recorded.signed.areas[revision===1?0:3];const {committed_revision,operation_key,...rest}=t;return {...rest,id,revision,etag:`"area:${id}:${revision}"`,...extra};}
  function handle(req,res,body){
   // answers turn wrong only after all 24 setup requests (the fixed resources) were answered correctly
-  const url=req.url,wrong=corrupt&&state.signed>=4*USERS.length,bad=()=>wrong;
+  const url=req.url,wrong=corrupt&&state.signed>=4*users.length,bad=()=>wrong;
   if(url.startsWith(pub)){const body=bad()?Buffer.from('another tile'):tile,accept=req.headers['accept-encoding']??'';state.tileAccept.add(accept);
    if(tileEncoding==='mislabelled'||!tileEncoding&&accept==='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease,'Content-Encoding':'gzip'});res.end(tileEncoding?body:gzipSync(body));}
    else{res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);}return;}
@@ -57,7 +61,7 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
    res.writeHead(200,{'Content-Type':'application/json','X-Maps-Release':release});res.end(raw);return;
   }
   // signed-in: the session cookie and, for writes, the exact Origin and the session CSRF.
-  const cookie=req.headers.cookie??'',user=USERS.find(u=>cookie===`__Host-maps-load=c${u}`);
+  const cookie=req.headers.cookie??'',user=users.find(u=>cookie===`__Host-maps-load=c${u}`);
   if(!user)return json(res,401,{error:{code:'SIGN_IN_REQUIRED'}});
   if(req.method!=='GET'&&(req.headers.origin!==ORIGIN||req.headers['x-csrf-token']!==`csrf${user}`.padEnd(43,'X')))return json(res,403,{error:{code:'FORBIDDEN'}});
   if(refuse&&url==='/api/v1/areas'&&req.method==='POST')return json(res,503,{error:{code:'AREA_STORE_UNAVAILABLE'}});
@@ -65,14 +69,19 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
   if(state.busy>0&&url==='/api/v1/areas'&&req.method==='POST'){state.busy--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
   state.signed++;
   const b=body.length?JSON.parse(body):null;
-  if(url==='/api/v1/areas'&&req.method==='POST'){const id=randomUUID();state.areas.set(id,1);const v=area(id,1,{committed_revision:bad()?2:1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+  const foreign=id=>!leak&&state.owners.has(id)&&state.owners.get(id)!==user;
+  if(url==='/api/v1/areas'&&req.method==='POST'){const id=randomUUID();state.areas.set(id,1);state.owners.set(id,user);const v=area(id,1,{committed_revision:bad()?2:1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
   if(url==='/api/v1/areas')return json(res,200,{items:bad()?[]:[...state.areas].slice(0,20).map(([id,revision])=>({id,revision}))});
   if(url.startsWith('/api/v1/areas/')){const id=url.slice(14),revision=state.areas.get(id);
+   if(foreign(id))return json(res,404,{error:{code:'NOT_FOUND'}});
    if(req.method==='PUT'){if(req.headers['if-match']!==`"area:${id}:${revision}"`)return json(res,412,{error:{code:'PRECONDITION_FAILED'}});
-    state.areas.set(id,revision+1);const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+    const first=state.updates++===0;
+    if(!(lose&&first))state.areas.set(id,revision+1);
+    if(commitThenFail&&first)return json(res,503,{error:{code:'AREA_UNAVAILABLE'}});const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
    const shown=bad()?revision+1:revision,v=area(id,shown);return json(res,200,v,{ETag:v.etag});}
-  if(url==='/api/v1/metadata/records'){const id=randomUUID();state.notes.set(id,b);return json(res,200,{event_id:randomUUID(),resource_id:id,revision:bad()?2:1,epoch:1},{ETag:`"metadata:${id}:${bad()?2:1}"`});}
+  if(url==='/api/v1/metadata/records'){const id=randomUUID();state.notes.set(id,b);state.owners.set(id,user);return json(res,200,{event_id:randomUUID(),resource_id:id,revision:bad()?2:1,epoch:1},{ETag:`"metadata:${id}:${bad()?2:1}"`});}
   if(url.startsWith('/api/v1/metadata/records/')){const id=url.slice(25),note=state.notes.get(id),t=recorded.signed.metadata[0];
+   if(foreign(id))return json(res,404,{error:{code:'NOT_FOUND'}});
    const document=JSON.stringify({...JSON.parse(t.document_json),subject_id:note.subject_id,subject_revision:bad()?'2':note.subject_revision});
    return json(res,200,{...t,id,etag:`"metadata:${id}:1"`,document_json:document,document_sha256:sha(document)});}
   if(url==='/api/v1/spatial/relations'){const t=recorded.signed.relations[0].value,candidate=b.private_selection.candidates[0].id;
@@ -81,15 +90,15 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null){
  }
  return {handle,state,served};
 }
-async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEncoding=null}={}){
+async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEncoding=null,smoke=null}={}){
  const dir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-load-'));
  await promisify(execFile)('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=maps.example.test','-addext','subjectAltName=DNS:maps.example.test','-keyout',path.join(dir,'key.pem'),'-out',path.join(dir,'cert.pem')]);
- const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),fake=edge(corrupt,refuse,busy,tile,tileEncoding);
+ const cert=await readFile(path.join(dir,'cert.pem'),'utf8'),key=await readFile(path.join(dir,'key.pem'),'utf8'),fake=edge(corrupt,refuse,busy,tile,tileEncoding,smoke?{users:SMOKE_USERS,...smoke}:{});
  const server=https.createServer({cert,key},(req,res)=>{const chunks=[];req.on('data',c=>chunks.push(c));req.on('end',()=>fake.handle(req,res,Buffer.concat(chunks).toString()));});
  server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const sessionsFile=path.join(dir,'sessions.json');
- await writeFile(sessionsFile,JSON.stringify(Object.fromEntries(USERS.map(u=>[String(u),{user:u,cookies:{'__Host-maps-load':`c${u}`},csrf:`csrf${u}`.padEnd(43,'X'),subject:'s',expires_at:0}]))));
+ await writeFile(sessionsFile,JSON.stringify(Object.fromEntries(SMOKE_USERS.map(u=>[String(u),{user:u,cookies:{'__Host-maps-load':`c${u}`},csrf:`csrf${u}`.padEnd(43,'X'),subject:'s',expires_at:0}]))));
  const P=recorded.public,point=P.postal_point.body.matches[0].postal_code;
  const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'gzip_sha256',sha256:sha(tile)}})),
   postal:[{endpoint:'postal_code',method:'GET',path:P.postal_code.path,check:{type:'postal_code',code:'560016',sha256:sha(fake.served.postal_code)}},
@@ -101,6 +110,16 @@ async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEn
           {endpoint:'search_poi',method:'GET',path:P.search_poi.path,check:{type:'search',expect_id:'osm:way:38750705'}}]};
  const config={profile:'p14-t005',origin:ORIGIN+'/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},stage:'owned-test',runId:'owned-test',seconds:1,
   rps:220,actors:25,maxInFlight:64,timeoutMs:5000,maxLagMs:250,cycle:cycle(),cases,release:P.postal_code.release,tileRelease,users:USERS,sessionsFile};
+ if(smoke){
+  // P14-T004: shard 0 alone, its nine peers published as the other shards' setup would publish them (E7)
+  const aclDir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-acl-'));
+  for(let i=1;i<10;i++){const user=SMOKE_USERS[i],area=randomUUID(),note=randomUUID();fake.state.areas.set(area,1);fake.state.owners.set(area,user);
+   fake.state.notes.set(note,{subject_id:area,subject_revision:'1'});fake.state.owners.set(note,user);
+   await writeFile(path.join(aclDir,`acl-${i}.json`),JSON.stringify({user,index:i,area:{id:area,etag:`"area:${area}:1"`},note}));}
+  const {search,...rest}=cases;
+  Object.assign(config,{profile:'p14-t004',rps:500,maxInFlight:48,cycle:cycle('p14-t004'),cases:rest,users:SMOKE_USERS,aclDir,stage:'owned-test',
+   shard:{index:0,count:10,startAtEpochMs:Date.now()+2500}});
+ }
  return {config,fake,sessionsFile};
 }
 // Writes are 1/s over six users with three write operations each, so every signed-in endpoint is first exercised in the
@@ -209,4 +228,71 @@ test('at the rated length the six shards partition the single schedule, and each
  assert.ok(perShard.every(n=>n/1860<100),'each shard inside the gateway per-client budget');
  assert.deepEqual([...writes.keys()].sort(),USERS);
  assert.ok([...writes.values()].every(n=>n/31<=40),'writes plus relations per user per minute (D4)');
+});
+
+// ---- P14-T004: the source smoke's profile (execution/maps-priority/p14-t004-oracle, E2-E9)
+test('P14-T004: a shard sends its share of the 500-rps mix with case ids, its ACL probes get the expected refusals, and every acknowledged write reads back',async t=>{
+ // shard 0 for 21 s: user 481's writes come every 2 s (create, update, note in turn) and its four probe kinds at 2, 8, 14 and 20 s
+ const f=await fixture(t,{smoke:{}}),rows=[],durationMs=21000;
+ const r=await mixedLoad(f.config,{durationMs,onRow:async row=>rows.push(row)});
+ const assign=assignment(f.config.cycle,SMOKE_USERS,10),mine={};
+ for(let g=0;g<500*21;g++){const a=assign(g);if(a.shard===0)mine[a.kind]=(mine[a.kind]??0)+1;}
+ assert.deepEqual(r.kinds,mine);assert.equal(r.unsent,0);assert.equal(r.failed,0,JSON.stringify(r.first_failure));
+ assert.deepEqual(Object.keys(r.endpoints).sort(),['area_create','area_update','map','note_create','postal_code','postal_neighbours','postal_point','route_short']);
+ for(const row of rows.filter(x=>x.kind!=='write'))assert.equal(row.case,assign(row.offer).k%f.config.cases[row.kind].length,'each public row names its case');
+ assert.ok(rows.filter(x=>x.kind==='write').every(x=>x.user===481&&x.case===undefined));
+ assert.deepEqual(r.acl.rows.map(x=>[x.probe,x.status,x.refusal_code,x.correct]),
+  [['acl_area_get_foreign',404,'NOT_FOUND',true],['acl_note_get_foreign',404,'NOT_FOUND',true],['acl_area_put_foreign',404,'NOT_FOUND',true],['acl_area_get_anonymous',401,'SIGN_IN_REQUIRED',true]]);
+ assert.deepEqual(r.acl.rows.map(x=>x.scheduled_ms),aclOffsets(0,durationMs));
+ assert.deepEqual(r.acl.rows.map(x=>x.peer),[482,483,484,null],'peer of probe j is user (index + 1 + j mod 9) mod 10, never itself');
+ const peerA=JSON.parse(await readFile(path.join(f.config.aclDir,'acl-3.json'),'utf8')).area.id;
+ assert.equal(f.fake.state.areas.get(peerA),1,'the foreign update changed nothing');
+ const own=JSON.parse(await readFile(path.join(f.config.aclDir,'acl-0.json'),'utf8'));
+ assert.equal(f.fake.state.owners.get(own.area.id),481,'the shard published its own area A');
+ const b=r.readback,created=r.endpoints.area_create.correct,notes=r.endpoints.note_create.correct;
+ assert.equal(b.complete,true);assert.equal(b.lost,0);assert.equal(b.uncertain,0);assert.equal(b.unacknowledged_creates,0);
+ assert.equal(b.rows.length,3+created+1+notes,'areas a, b, the first pool area and each acknowledged create; the setup note and each acknowledged note');
+ assert.ok(b.rows.every(x=>x.correct&&x.status===200));
+ assert.ok(r.endpoints.area_update.correct>0&&b.rows.some(x=>x.slot==='pool'&&x.revision>1),'an updated area reads back at its new revision');
+});
+
+test('P14-T004: a foreign resource answered 200 is an ACL breach',async t=>{
+ const f=await fixture(t,{smoke:{leak:true}});
+ const r=await mixedLoad(f.config,{durationMs:3000});
+ assert.deepEqual(r.acl.rows.map(x=>[x.probe,x.status,x.correct,x.error_kind]),[['acl_area_get_foreign',200,false,'acl_breach']]);
+});
+
+test('P14-T004: read-back finds a lost acknowledged update and accepts an unanswered one that committed',async t=>{
+ // user 481's second write (about 2 s in) is the first area update
+ const lost=await mixedLoad((await fixture(t,{smoke:{lose:true}})).config,{durationMs:5000});
+ assert.equal(lost.endpoints.area_update.correct,1);
+ assert.equal(lost.readback.lost,1);assert.equal(lost.readback.rows.filter(x=>!x.correct).length,1);
+ const unanswered=await mixedLoad((await fixture(t,{smoke:{commitThenFail:true}})).config,{durationMs:5000});
+ assert.equal(unanswered.endpoints.area_update.classes['5xx'],1);
+ assert.equal(unanswered.readback.lost,0);assert.equal(unanswered.readback.uncertain,1);
+ assert.ok(unanswered.readback.complete&&unanswered.readback.rows.every(x=>x.correct));
+});
+
+test('P14-T004: the profile refuses a configuration without its ACL folder, and P14-T005 refuses one with it',async t=>{
+ const f=await fixture(t,{smoke:{}}),g=await fixture(t);
+ const {aclDir,...without}=f.config;
+ await assert.rejects(mixedLoad(without,{durationMs:200}),/invalid_acl/);
+ await assert.rejects(mixedLoad({...g.config,aclDir:'/results'},{durationMs:200}),/invalid_acl/);
+ for(const [label,bad] of [['six users',{users:USERS}],['P14-T005 rate',{rps:220}],['search kind',{cases:{...f.config.cases,search:g.config.cases.search}}],['six shards',{shard:{...f.config.shard,count:6}}]])
+  await assert.rejects(mixedLoad({...f.config,...bad},{durationMs:200}),/invalid/,label);
+ assert.equal(PROFILES['p14-t004'].maxDurationMs,60000,'the smoke has no warm-up (E3)');
+});
+
+test('P14-T004: at 60 s the ten shards partition the single schedule, each well inside the gateway per-client window, each user under 40 writes a minute',()=>{
+ const p=PROFILES['p14-t004'],cyc=cycle('p14-t004'),count=500*60,assign=assignment(cyc,SMOKE_USERS,p.shards);
+ const perShard=Array(p.shards).fill(0),writes=new Map(),kinds={},shardKinds=Array.from({length:p.shards},()=>({}));
+ for(let g=0;g<count;g++){const a=assign(g);perShard[a.shard]++;kinds[a.kind]=(kinds[a.kind]??0)+1;shardKinds[a.shard][a.kind]=(shardKinds[a.shard][a.kind]??0)+1;
+  if(a.user!==undefined){assert.equal(a.shard,SMOKE_USERS.indexOf(a.user));writes.set(a.user,(writes.get(a.user)??0)+1);}}
+ assert.deepEqual(kinds,{map:25500,postal:3000,route:1200,write:300});
+ assert.ok(perShard.every(n=>n===3000),'50 offers/s per shard');
+ // 10 shards divide the 500-slot cycle: without the rotation, shard 0 got no tile or route at all
+ assert.ok(shardKinds.every(s=>s.map===2550&&s.postal===300&&s.route===120&&s.write===30),'every shard sends a tenth of each public kind');
+ assert.ok([...writes.values()].every(n=>n===30),'30 writes a minute per user (E5)');
+ assert.equal(aclOffsets(9,60000).length,10);assert.ok(Array.from({length:10},(_,i)=>aclOffsets(i,60000).length).every(n=>n===10));
+ assert.deepEqual(ACL.probes,['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']);
 });

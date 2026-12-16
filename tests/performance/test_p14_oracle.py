@@ -1,10 +1,12 @@
-"""P14-T005 controller (scripts/performance/p14_oracle.py) and shard keeper (p14_keeper.py).
+"""P14 controller (scripts/performance/p14_oracle.py: P14-T005 and P14-T004) and shard keeper (p14_keeper.py).
 
 Coverage map (Phase 3 checklist): the generator's own behaviour per endpoint is in p14-load.test.mjs; P13-T011's profile
 and the shared merge/sampler are in mixed-public-load.test.mjs and test_p13_oracle.py. This file adds what the P14
 controller and keeper bring: the mix taken from the workload file, the configurations the controller writes at the
 lengths it runs them (CP-112), every assertion of a run evaluated from its own numbers, the session keeper's refresh
-cadence and its redaction, and the evidence scrubber."""
+cadence and its redaction, and the evidence scrubber. P14-T004 adds: the source smoke's mix read from the workload file, its
+ten-shard configurations at its lengths, the ACL probe instants shared with the generator, and the smoke's assertions
+(Phase4_Smoke/validation.md), each failing on its own defect while 429s are reported, not failed."""
 import contextlib
 import copy
 import io
@@ -27,6 +29,7 @@ import test_load_users as phase2  # noqa: E402  (its FakeEdge answers as the Go 
 
 GENERATOR = (ROOT/'scripts/performance/mixed-public-load.mjs').as_uri()
 CA = '-----BEGIN CERTIFICATE-----x'
+T005, T004 = oracle.PROCEDURES['P14-T005'], oracle.PROCEDURES['P14-T004']
 
 
 def node(script, *args, stdin=None):
@@ -50,10 +53,23 @@ POSTAL = [('560016', 77.66, 12.99)]
 class Workload(unittest.TestCase):
     def test_the_mix_is_the_workload_file_and_the_generator_profile(self):
         """A kind dropped from either side (planted defect: mix_drops_an_endpoint) fails here."""
-        mix = oracle.mix()
+        mix = oracle.mix(T005)
         self.assertEqual(mix, dict(map=200, postal=6, route=5, search=4, area_read=3, write=1, relation=1))
-        out = node("import {PROFILES} from %s;const p=PROFILES['p14-t005'];console.log(JSON.stringify([p.mix,p.maxBodyBytes]));" % json.dumps(GENERATOR))
-        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [mix, oracle.MAX_BODY_BYTES], 'mix and body cap')
+        self.assertEqual(oracle.mix(T004), dict(map=425, postal=50, route=20, write=5), 'the source smoke (production-workload validation.source_500_rps_smoke)')
+        for procedure in (T005, T004):
+            placement = procedure['placement']
+            out = node("import {PROFILES} from %s;const p=PROFILES[%s];console.log(JSON.stringify([p.mix,p.maxBodyBytes,p.shards,p.users,p.timeoutMs,p.maxLagMs,p.maxDurationMs,!!p.acl]));"
+                       % (json.dumps(GENERATOR), json.dumps(procedure['profile'])))
+            self.assertEqual(json.loads(out.strip().splitlines()[-1]),
+                             [oracle.mix(procedure), oracle.MAX_BODY_BYTES, placement['shards'], len(procedure['users']), placement['timeout_ms'], placement['max_lag_ms'],
+                              (procedure['full_seconds'] + (60 if procedure is T005 else 0)) * 1000, procedure['acl']], procedure['id'])
+        self.assertEqual((T004['placement']['warmup_seconds'], T004['full_seconds'], T004['full_stage']), (0, 60, 'smoke'), 'no warm-up (E3)')
+        self.assertEqual(oracle.load_users.USERS, tuple(range(481, 491)), 'ten load users (E5)')
+        self.assertEqual(T005['users'], (481, 482, 483, 484, 485, 486))
+        for procedure in (T005, T004):
+            rates = oracle.mix(procedure)
+            self.assertEqual(oracle.load_users.WRITE_LOADS[procedure['id']], (rates['write'] + rates.get('relation', 0), procedure['users']), procedure['id'])
+        self.assertLessEqual(T004['placement']['shards'] * T004['placement']['max_in_flight'], 512, "inside the gateway's backend pool (E6)")
         cyc = shared.cycle(mix)
         self.assertEqual(len(cyc), 220)
         self.assertEqual({k: cyc.count(k) for k in mix}, mix)
@@ -73,7 +89,8 @@ class Workload(unittest.TestCase):
         self.assertEqual(len(search), 3 * 20)
 
     def test_cases_take_fixed_answers_from_readiness_and_refuse_an_unusable_capture(self):
-        cases = oracle.cases(ready(), POSTAL)
+        cases = oracle.cases(ready(), POSTAL, oracle.mix(T005))
+        self.assertEqual(sorted(oracle.cases(ready(), POSTAL, oracle.mix(T004))), ['map', 'postal', 'route'], 'the smoke has no search cases')
         self.assertEqual([c['endpoint'] for c in cases['postal']], ['postal_code', 'postal_neighbours', 'postal_point'])
         self.assertEqual(cases['postal'][0]['check'], dict(type='postal_code', code='560016', sha256='c' * 64))
         self.assertTrue(cases['map'] and all(c['check']['type'] == 'gzip_sha256' for c in cases['map']), 'tiles are read in gzip, as a browser reads them (D23)')
@@ -86,14 +103,31 @@ class Workload(unittest.TestCase):
             capture = ready()
             change(capture)
             with self.assertRaises(RuntimeError):
-                oracle.cases(capture, POSTAL)
+                oracle.cases(capture, POSTAL, oracle.mix(T005))
 
     def test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths(self):
         """Each shard at the bounded and rated lengths plus the warm-up, and the shards together partition the single
         schedule: every offer once, each signed-in offer on its user's shard, each shard under 100/s (CP-112)."""
-        public = oracle.cases(ready(), POSTAL)
-        configs = [oracle.shard_config(public, ready(), stage, seconds + oracle.PLACEMENT['warmup_seconds'], 'run', CA, 1765600000000, k)
-                   for stage, seconds in (('bounded', 150), ('rated', 1800)) for k in range(oracle.PLACEMENT['shards'])]
+        self.shards_partition(T005, (('bounded', 150), ('rated', 1800)), 100)
+        self.assertEqual(oracle.expected_kinds(T005, 1830)['write'], 1830)
+
+    def test_the_smoke_configurations_partition_the_schedule_at_half_the_gateway_window(self):
+        """P14-T004 (E4): ten shards at 20 s and the 60 s smoke, each under 51 offers/s, each with the ACL folder."""
+        configs = self.shards_partition(T004, (('bounded', 20), ('smoke', 60)), 51)
+        self.assertTrue(all(c['aclDir'] == '/results' for c in configs))
+        self.assertEqual(oracle.expected_kinds(T004, 60), dict(map=25500, postal=3000, route=1200, write=300))
+
+    def test_acl_probe_instants_are_the_generators(self):
+        out = node("import {aclOffsets} from %s;console.log(JSON.stringify([0,9].map(i=>[aclOffsets(i,60000),aclOffsets(i,20000)])));" % json.dumps(GENERATOR))
+        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [[oracle.acl_offsets_ms(T004, i, 60000), oracle.acl_offsets_ms(T004, i, 20000)] for i in (0, 9)])
+        self.assertEqual(oracle.expected_acl_probes(T004, 60000), 100, 'Phase4_Smoke/validation.md item 12')
+        self.assertEqual(oracle.expected_acl_probes(T005, 60000), 0)
+
+    def shards_partition(self, procedure, lengths, max_rate):
+        placement = procedure['placement']
+        public = oracle.cases(ready(), POSTAL, oracle.mix(procedure))
+        configs = [oracle.shard_config(procedure, public, ready(), stage, seconds + placement['warmup_seconds'], 'run', CA, 1765600000000, k)
+                   for stage, seconds in lengths for k in range(placement['shards'])]
         # configs go on stdin: Linux caps one argument at 128 KiB (foundation-checks run 49230866846)
         script = ("import {mixedLoad,assignment} from %s;import {readFileSync} from 'node:fs';const configs=JSON.parse(readFileSync(0,'utf8'));let refused=0;const seen={};"
                   "for(const c of configs){try{await mixedLoad(c,{signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}"
@@ -104,12 +138,12 @@ class Workload(unittest.TestCase):
         out = node(script, stdin=json.dumps(configs))
         self.assertIn('refused=0', out, out)
         seen = json.loads(out.split('seen=', 1)[1].splitlines()[0])
-        for stage in ('bounded', 'rated'):
+        for stage, seconds in lengths:
             self.assertEqual(seen[stage]['mine'], seen[stage]['count'], stage)
-            self.assertLess(seen[stage]['max'], 100, stage)
-            self.assertEqual(seen[stage]['users'], {str(u): k for k, u in enumerate(oracle.load_users.USERS)}, 'one user per shard')
-        self.assertEqual(configs[-1]['seconds'], 1830)
-        self.assertEqual(oracle.expected_kinds(1830)['write'], 1830)
+            self.assertLess(seen[stage]['max'], max_rate, stage)
+            self.assertEqual(seen[stage]['users'], {str(u): k for k, u in enumerate(procedure['users'])}, 'one user per shard')
+        self.assertEqual(configs[-1]['seconds'], lengths[-1][1] + placement['warmup_seconds'])
+        return configs
 
 
 class Containers(unittest.TestCase):
@@ -233,11 +267,12 @@ class Containers(unittest.TestCase):
 
     def test_keeper_configuration_owns_one_user_and_reaches_caddy_as_the_shard(self):
         base = dict(host='h', origin='https://h', issuer='https://i', dev_otp_base='https://d', ca_file='/x', users=[1], state_dir='/x', connect='127.0.0.1')
-        configs = [oracle.keeper_config(base, k, 600) for k in range(6)]
-        self.assertEqual([c['users'] for c in configs], [[u] for u in oracle.load_users.USERS])
-        for c in configs:
-            self.assertEqual((c['connect'], c['state_dir'], c['ca_file'], c['subjects_file']), ('proxy', '/state', '/origin.crt', '/secrets/subjects.json'))
-            self.assertEqual(c['interval_seconds'], 15)
+        for procedure in (T005, T004):
+            configs = [oracle.keeper_config(procedure, base, k, 600) for k in range(procedure['placement']['shards'])]
+            self.assertEqual([c['users'] for c in configs], [[u] for u in procedure['users']])
+            for c in configs:
+                self.assertEqual((c['connect'], c['state_dir'], c['ca_file'], c['subjects_file']), ('proxy', '/state', '/origin.crt', '/secrets/subjects.json'))
+                self.assertEqual(c['interval_seconds'], 15)
 
 
 def passing():
@@ -246,15 +281,15 @@ def passing():
                  for name in ('map', 'postal_code', 'postal_neighbours', 'postal_point', 'route_short', 'route_long', 'search_text', 'search_reverse',
                               'search_poi') + oracle.SIGNED_ENDPOINTS}
     total = 150 + oracle.PLACEMENT['warmup_seconds']
-    kinds = oracle.expected_kinds(total)
+    kinds = oracle.expected_kinds(T005, total)
     stage = dict(status='passed', offered=sum(kinds.values()), completed=sum(kinds.values()), failed=0, unsent=0, kinds=kinds, endpoints=endpoints,
                  logical_actors=25, setup=[dict(correct=True)] * 24)
-    rows = [dict(kind='write', user=u) for u in oracle.load_users.USERS for _ in range(30)]
+    rows = [dict(kind='write', user=u) for u in T005['users'] for _ in range(30)]
     keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, secret_refusals=0, sign_ins=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
                for k in range(6)}
     clean = dict(error_kind=None, cleanup=dict(ok=True, subjects=6, deleted=200, remaining={'owned': 0, 'spatial.area_records': 0}))
     data = dict(release='r', containers={'release': '0:t'})
-    return [stage, rows, keepers, oracle.cases(ready(), POSTAL), data, copy.deepcopy(data), copy.deepcopy(clean), copy.deepcopy(clean), 150]
+    return [T005, stage, rows, keepers, oracle.cases(ready(), POSTAL, oracle.mix(T005)), data, copy.deepcopy(data), copy.deepcopy(clean), copy.deepcopy(clean), 150]
 
 
 class Evaluate(unittest.TestCase):
@@ -264,21 +299,21 @@ class Evaluate(unittest.TestCase):
 
     def test_each_failure_fails_its_own_assertion(self):
         cases = {
-            'all_offered_work_correct': lambda r: r[0].update(unsent=1),
-            'mix_offered_as_declared': lambda r: r[0]['kinds'].update(relation=r[0]['kinds']['relation'] - 1),
-            'every_endpoint_answered_correctly': lambda r: r[0]['endpoints'].pop('relation'),
-            'per_endpoint_statistics': lambda r: r[0]['endpoints']['search_poi'].update(p99_ms=None),
-            'actors': lambda r: r[0].update(logical_actors=24),
-            'setup_correct': lambda r: r[0].update(setup=[dict(correct=True)] * 23 + [dict(correct=False)]),
-            'per_user_write_rate_within_quota': lambda r: r[1].extend([dict(kind='relation', user=481)] * 3000),
-            'every_shard_kept_its_session': lambda r: r[2]['bounded-3'].update(failed_passes=1),
-            'sign_ins_within_budget': lambda r: r[2]['bounded-1'].update(sign_ins=15),
-            'session_refreshed_within_3_minutes': lambda r: r[2]['bounded-5'].update(max_refresh_gap_s=181.0),
-            'cleanup_after_left_zero': lambda r: r[7]['cleanup']['remaining'].update(owned=1),
-            'cleanup_before_left_zero': lambda r: r[6].update(error_kind='remote_timeout'),
-            'writes_were_removed': lambda r: r[7]['cleanup'].update(deleted=3),
-            'active_release_unchanged': lambda r: r[5].update(release='r2'),
-            'serving_never_restarted': lambda r: r[5]['containers'].update(release='1:t'),
+            'all_offered_work_correct': lambda r: r[1].update(unsent=1),
+            'mix_offered_as_declared': lambda r: r[1]['kinds'].update(relation=r[1]['kinds']['relation'] - 1),
+            'every_endpoint_answered_correctly': lambda r: r[1]['endpoints'].pop('relation'),
+            'per_endpoint_statistics': lambda r: r[1]['endpoints']['search_poi'].update(p99_ms=None),
+            'actors': lambda r: r[1].update(logical_actors=24),
+            'setup_correct': lambda r: r[1].update(setup=[dict(correct=True)] * 23 + [dict(correct=False)]),
+            'per_user_write_rate_within_quota': lambda r: r[2].extend([dict(kind='relation', user=481)] * 3000),
+            'every_shard_kept_its_session': lambda r: r[3]['bounded-3'].update(failed_passes=1),
+            'sign_ins_within_budget': lambda r: r[3]['bounded-1'].update(sign_ins=15),
+            'session_refreshed_within_3_minutes': lambda r: r[3]['bounded-5'].update(max_refresh_gap_s=181.0),
+            'cleanup_after_left_zero': lambda r: r[8]['cleanup']['remaining'].update(owned=1),
+            'cleanup_before_left_zero': lambda r: r[7].update(error_kind='remote_timeout'),
+            'writes_were_removed': lambda r: r[8]['cleanup'].update(deleted=3),
+            'active_release_unchanged': lambda r: r[6].update(release='r2'),
+            'serving_never_restarted': lambda r: r[6]['containers'].update(release='1:t'),
         }
         for name, change in cases.items():
             run = passing()
@@ -289,8 +324,98 @@ class Evaluate(unittest.TestCase):
 
     def test_an_endpoint_failure_inside_a_passing_total_still_fails(self):
         run = passing()
-        run[0]['endpoints']['note_get'].update(correct=9, failed=1)
+        run[1]['endpoints']['note_get'].update(correct=9, failed=1)
         self.assertFalse(oracle.evaluate(*run)[1]['every_endpoint_answered_correctly'])
+
+
+def passing_smoke():
+    """A complete P14-T004 smoke as the controller sees it: 60 s, ten shards, every answer 2xx and correct, 100 correct
+    ACL probes and a complete read-back."""
+    public = oracle.cases(ready(), POSTAL, oracle.mix(T004))
+    names = sorted({c['endpoint'] for v in public.values() for c in v}) + ['area_create', 'area_update', 'note_create']
+    kinds = oracle.expected_kinds(T004, 60)
+    endpoints = {n: dict(kind='write' if n in ('area_create', 'area_update', 'note_create') else 'map' if n == 'map' else 'postal' if n.startswith('postal') else 'route',
+                         offered=10, completed=10, correct=10, failed=0, unsent=0, measured=10, p50_ms=1.0, p95_ms=2.0, p99_ms=3.0, max_ms=4.0,
+                         classes={'2xx': 10}, refusals={}) for n in names}
+    total = sum(kinds.values())
+    stage = dict(status='passed', offered=total, rows=total, completed=total, failed=0, unsent=0, kinds=kinds, endpoints=endpoints, logical_actors=25,
+                 setup=[dict(correct=True)] * 40)
+    rows = [dict(kind='write', user=u, status_class='2xx', correct=True) for u in T004['users'] for _ in range(30)] + \
+           [dict(kind='map', status_class='2xx', correct=True)] * 5
+    keepers = {f'smoke-{k}': dict(passes=6, failed_passes=0, secret_refusals=0, sign_ins=1, users=['h'], refreshes=2, max_refresh_gap_s=60.0, stopped=True)
+               for k in range(10)}
+    results = []
+    for k in range(10):
+        offsets = oracle.acl_offsets_ms(T004, k, 60000)
+        acl = [dict(probe=oracle.ACL_PROBES[j % 4], user=T004['users'][k], status=401 if j % 4 == 3 else 404, correct=True, scheduled_ms=o)
+               for j, o in enumerate(offsets)]
+        back = dict(complete=True, lost=0, uncertain=0, unacknowledged_creates=0, rows=[dict(target='area', status=200, correct=True)] * 6)
+        results.append(dict(acl=dict(rows=acl), readback=back))
+    clean = dict(error_kind=None, cleanup=dict(ok=True, subjects=10, deleted=500, remaining={'owned': 0}))
+    data = dict(release='r', containers={'release': '0:t'})
+    return [T004, stage, rows, keepers, public, data, copy.deepcopy(data), copy.deepcopy(clean), copy.deepcopy(clean), 60, results]
+
+
+class EvaluateSmoke(unittest.TestCase):
+    """Phase4_Smoke/validation.md, as the controller computes it."""
+    def test_a_complete_smoke_passes_and_429s_are_reported_not_failed(self):
+        ok, assertions = oracle.evaluate(*passing_smoke())
+        self.assertTrue(ok, [k for k, v in assertions.items() if not v])
+        self.assertNotIn('all_offered_work_correct', assertions, 'a 429 is reported, not failed (validation item 9)')
+        run = passing_smoke()
+        run[1]['endpoints']['route_short']['classes'] = {'2xx': 7, '429': 3}
+        run[2] += [dict(kind='route', status_class='429', refusal_code='ROUTING_BUSY', correct=False)] * 3
+        ok, assertions = oracle.evaluate(*run)
+        self.assertTrue(ok, [k for k, v in assertions.items() if not v])
+
+    def test_each_gate_fails_on_its_own_defect(self):
+        def klass(name, cls, n=1):
+            return lambda r: r[1]['endpoints'][name]['classes'].update({'2xx': 10 - n, cls: n})
+        cases = {
+            'source_zero_5xx': klass('map', '5xx'),
+            'every_offer_answered': klass('postal_point', 'timeout'),
+            'no_dropped_iterations': lambda r: (r[1].update(unsent=1), klass('map', 'unsent')(r)),
+            'no_incorrect_2xx': lambda r: r[2].append(dict(kind='map', status_class='2xx', correct=False)),
+            'no_unexpected_4xx': klass('area_update', '4xx'),
+            'every_429_named': lambda r: r[2].append(dict(kind='route', status_class='429', refusal_code=None)),
+            'dynamic_5xx_timeout_fraction_below_0_005': klass('postal_code', 'timeout', 5),
+            'schedule_offered_exactly': lambda r: r[1].update(rows=r[1]['rows'] - 1),
+            'every_endpoint_answered': lambda r: r[1]['endpoints'].pop('note_create'),
+            'acl_sample_correct': lambda r: r[10][4]['acl']['rows'][2].update(correct=False, status=200),
+            'acknowledged_writes_read_back': lambda r: r[10][7]['readback'].update(lost=1),
+            'mix_offered_as_declared': lambda r: r[1]['kinds'].update(write=299),
+            'setup_correct': lambda r: r[1].update(setup=[dict(correct=True)] * 24),
+            'per_user_write_rate_within_quota': lambda r: r[10][0]['acl']['rows'].extend([dict(probe='acl_area_put_foreign', user=481, correct=True)] * 11),
+            'every_shard_kept_its_session': lambda r: r[3].pop('smoke-9'),
+            'cleanup_after_left_zero': lambda r: r[8]['cleanup']['remaining'].update(owned=2),
+        }
+        for name, change in cases.items():
+            run = passing_smoke()
+            change(run)
+            ok, assertions = oracle.evaluate(*run)
+            self.assertFalse(ok, name)
+            self.assertFalse(assertions[name], name)
+
+    def test_zero_5xx_is_not_met_while_any_offer_lacks_a_status(self):
+        # validation item 7: a timeout, a transport error or a dropped iteration could have been a 5xx
+        for cls in ('timeout', 'transport', 'unsent'):
+            run = passing_smoke()
+            run[1]['endpoints']['map']['classes'] = {'2xx': 9, cls: 1}
+            self.assertFalse(oracle.evaluate(*run)[1]['source_zero_5xx'], cls)
+
+    def test_a_missing_probe_or_an_incomplete_read_back_fails(self):
+        for label, change in (('a shard sent one probe fewer', lambda r: r[10][3]['acl']['rows'].pop()),
+                              ('a shard wrote no ACL block', lambda r: r[10][5].pop('acl')),
+                              ('read-back stopped early', lambda r: r[10][2]['readback'].update(complete=False)),
+                              ('a read-back answer failed', lambda r: r[10][1]['readback']['rows'].append(dict(status=503, correct=False)))):
+            run = passing_smoke()
+            change(run)
+            self.assertFalse(oracle.evaluate(*run)[0], label)
+
+    def test_the_report_carries_this_folders_validation_hash(self):
+        self.assertEqual(T004['validation'], 'execution/maps-priority/p14-t004-oracle/Phase4_Smoke/validation.md')
+        self.assertTrue((ROOT/T004['validation']).exists())
+        self.assertIsNone(T005['validation'])
 
 
 class Keeper(unittest.TestCase):

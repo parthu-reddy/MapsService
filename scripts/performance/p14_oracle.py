@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""P14-T005 on Oracle staging: the adopted small_pilot mix from one generator in capped shards on the VM.
+"""P14 load on Oracle staging from one generator in capped shards on the VM: P14-T005 (the adopted small_pilot mix,
+30 minutes) and P14-T004 (the source's 500-rps mixed smoke, 60 seconds).
 
-    python3 scripts/performance/p14_oracle.py --seconds N      # a bounded run (Phase 3 checks, Phase 4 step 1)
-    python3 scripts/performance/p14_oracle.py --seconds 1800   # the rated run: Phase 4 only
-    python3 scripts/performance/p14_oracle.py --record-answers # one live answer per endpoint → tests/performance/fixtures
+    python3 scripts/performance/p14_oracle.py --procedure P14-T005 --seconds N     # bounded; 1800 is the rated run
+    python3 scripts/performance/p14_oracle.py --procedure P14-T004 --seconds N     # bounded; 60 is the smoke of record
+    python3 scripts/performance/p14_oracle.py --procedure P14-T004 --summary RUN   # a run's calibration facts
+    python3 scripts/performance/p14_oracle.py --record-answers                     # one live answer per endpoint → tests/performance/fixtures
 
-Plan and decisions: execution/maps-priority/p14-t005-oracle/ (Phase3_Generator; D1–D21). Workload:
+P14-T004 (execution/maps-priority/p14-t004-oracle/, E1–E12): 425 tiles + 50 postal + 20 routes + 5 signed-in writes per
+second from production-workload.v1.json validation.source_500_rps_smoke, no warm-up, ten shards each owning one of ten
+load users, ACL probes under load and a read-back of every acknowledged write; acceptance is fixed in
+Phase4_Smoke/validation.md, whose SHA-256 each run's report carries.
+
+P14-T005 plan and decisions: execution/maps-priority/p14-t005-oracle/ (Phase3_Generator; D1–D21). Workload:
 config/operator/production-workload.v1.json, 200 logical tiles/s plus 20 dynamic/s (postal 6, routes 5, search 4, area
 metadata reads 3, signed-in writes 1, spatial relations 1) from 25 actors. Placement is P13-T011's, through the shared
 oracle_load module: six shards (D19), each a capped container on the stack's ingress network and its own client of
@@ -47,20 +54,38 @@ import remote  # noqa: E402
 WORKLOAD = ROOT/'config/operator/production-workload.v1.json'
 SERVICES = ROOT/'config/deploy/national-services.json'
 SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
-RUNS = ROOT/'evidence/P14/P14-T005/generator-runs'
 FIXTURE = ROOT/'tests/performance/fixtures/p14-live-answers.json'
-VM_ROOT = '/opt/maps/p14-t005/runs'
 LABEL = 'maps.p14-oracle'
 SEED = 20261214
 # The workload file's operation names → the generator's kinds.
 KINDS = dict(postal='postal', routes='route', search_geocode_poi='search', area_metadata_reads='area_read',
              authenticated_writes='write', bounded_spatial_advanced='relation')
+# The source smoke's names (production-workload.v1.json validation.source_500_rps_smoke) → the generator's kinds.
+SMOKE_KINDS = dict(tiles='map', postal='postal', routes='route', writes='write')
 SIGNED_ENDPOINTS = ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create', 'relation')
+# Which signed-in endpoints each signed-in kind sends (mixed-public-load.mjs signedOp).
+SIGNED_BY_KIND = dict(area_read=('area_get', 'area_list', 'note_get'), write=('area_create', 'area_update', 'note_create'), relation=('relation',))
 # D19: six shards of ~37 offers/s, each inside the gateway's 100 public requests/s per client and each owning one load
 # user. D18: request timeout 5 s and a 30 s warm-up that latency excludes (every warm-up answer must still be correct).
 PLACEMENT = dict(shards=6, generator_cpus='0.3', generator_memory='256m', generator_pids=96, generator_network='maps-staging_ingress',
                  proxy='proxy', warmup_seconds=30, start_lead_seconds=90, keeper_interval_seconds=15, max_in_flight=64, timeout_ms=5000,
                  max_lag_ms=250)
+# P14-T004 E4/E6/E10: ten shards of 49.5 public offers/s (the gateway counts each client in fixed one-second windows of
+# 100), each owning one of ten users; 48 in flight per shard keeps 480 under the gateway's 512-connection backend pool;
+# no warm-up (E3).
+SMOKE_PLACEMENT = dict(PLACEMENT, shards=10, warmup_seconds=0, max_in_flight=48)
+SMOKE_PLAN = 'execution/maps-priority/p14-t004-oracle'
+# E7: one ACL probe every 6 s per shard, the first at 2 s + 0.4 s × shard index, while it fits inside the window.
+ACL_FIRST_MS, ACL_SHARD_STEP_MS, ACL_EVERY_MS = 2000, 400, 6000
+ACL_PROBES = ('acl_area_get_foreign', 'acl_note_get_foreign', 'acl_area_put_foreign', 'acl_area_get_anonymous')
+PROCEDURES = {
+    'P14-T005': dict(id='P14-T005', profile='p14-t005', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='rated', full_seconds=1800,
+                     runs=ROOT/'evidence/P14/P14-T005/generator-runs', vm_root='/opt/maps/p14-t005/runs', acl=False, validation=None,
+                     decisions='execution/maps-priority/p14-t005-oracle/DECISIONS.md'),
+    'P14-T004': dict(id='P14-T004', profile='p14-t004', users=load_users.USERS, placement=SMOKE_PLACEMENT, full_stage='smoke', full_seconds=60,
+                     runs=ROOT/'evidence/P14/P14-T004/generator-runs', vm_root='/opt/maps/p14-t004/runs', acl=True,
+                     validation=f'{SMOKE_PLAN}/Phase4_Smoke/validation.md', decisions=f'{SMOKE_PLAN}/DECISIONS.md'),
+}
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
           ('kolkata', 88.3639, 22.5726), ('hyderabad', 78.4867, 17.3850), ('pune', 73.8567, 18.5204), ('ahmedabad', 72.5714, 23.0225),
@@ -79,17 +104,35 @@ SESSION_GAP_S = 180
 MAX_BODY_BYTES = 2**23  # the generator's p14-t005 maxBodyBytes; the largest tile seen on staging was 2068218 bytes
 
 
-def mix(workload=None):
-    """{kind: offers/s} from the adopted workload file."""
-    w = (workload or json.loads(WORKLOAD.read_text()))['workload']
+def mix(procedure, workload=None):
+    """{kind: offers/s} from the workload file: P14-T005's adopted small_pilot mix, or P14-T004's source smoke."""
+    document = workload or json.loads(WORKLOAD.read_text())
+    if procedure['id'] == 'P14-T004':
+        smoke = document['validation']['source_500_rps_smoke']
+        if set(smoke) != set(SMOKE_KINDS) or sum(smoke.values()) != 500:
+            raise RuntimeError('source_smoke_mix_inconsistent')
+        return {SMOKE_KINDS[k]: v for k, v in smoke.items()}
+    w = document['workload']
     out = dict(map=w['logical_tile_rps'], **{KINDS[k]: v for k, v in w['dynamic_operation_rps'].items()})
     if sum(v for k, v in out.items() if k != 'map') != w['dynamic_rps']:
         raise RuntimeError('workload_mix_inconsistent')
     return out
 
 
-def owner(user_index):
-    return user_index % PLACEMENT['shards']
+def owner(procedure, user_index):
+    return user_index % procedure['placement']['shards']
+
+
+def acl_offsets_ms(procedure, index, window_ms):
+    """E7: the scheduled instants (ms after the start) of one shard's ACL probes inside the window; empty without ACL."""
+    if not procedure['acl']:
+        return []
+    first = ACL_FIRST_MS + ACL_SHARD_STEP_MS * index
+    return list(range(first, window_ms, ACL_EVERY_MS))
+
+
+def expected_acl_probes(procedure, window_ms):
+    return sum(len(acl_offsets_ms(procedure, k, window_ms)) for k in range(procedure['placement']['shards']))
 
 
 # ------------------------------------------------------------------ inputs (seeded, reproducible)
@@ -226,8 +269,9 @@ def readiness(run, host, asset_release, postal, routes, stage='readiness'):
     return json.loads(run.sh(script, stage, timeout=900).split('ready=', 1)[1])
 
 
-def cases(ready, postal):
-    """The generator's public cases from the readiness capture. Refuses a capture that cannot support the run."""
+def cases(ready, postal, kinds):
+    """The generator's public cases for the mix's kinds from the readiness capture. Refuses a capture that cannot support
+    the run."""
     if ready['dynamic_releases'] != [ready['release']] or ready['tile_release_count'] != 1 or not ready['tiles']:
         raise RuntimeError('readiness_release_headers_inconsistent')
     if max(t['bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:
@@ -251,23 +295,29 @@ def cases(ready, postal):
         raise RuntimeError('readiness_too_few_routes')
     out['route'] = [dict(endpoint='route_short' if r['distance_m'] < SHORT_ROUTE_M else 'route_long', method='POST', path=services['graph'] + 'directions',
                          body=r['body'], check=dict(type='directions', distance_m=r['distance_m'])) for r in accepted]
-    out['search'] = search_cases(services['search'])
-    return out
+    if 'search' in kinds:
+        out['search'] = search_cases(services['search'])
+    return {k: v for k, v in out.items() if k in kinds}
 
 
-def shard_config(public, ready, stage, seconds, run_id, ca, at, index):
-    return dict(profile='p14-t005', origin='https://' + load.public_hostname() + '/', connect=dict(address=PLACEMENT['proxy'], ca=ca),
-                stage=stage, shard=dict(index=index, count=PLACEMENT['shards'], startAtEpochMs=at), runId=run_id, seconds=seconds,
-                rps=sum(mix().values()), actors=json.loads(WORKLOAD.read_text())['workload']['concurrent_interactive_sessions'],
-                maxInFlight=PLACEMENT['max_in_flight'], timeoutMs=PLACEMENT['timeout_ms'], maxLagMs=PLACEMENT['max_lag_ms'],
-                cycle=load.cycle(mix()), cases=public, release=ready['release'], tileRelease=ready['tile_release'],
-                users=list(load_users.USERS), sessionsFile='/state/sessions.json')
+def shard_config(procedure, public, ready, stage, seconds, run_id, ca, at, index):
+    placement, rates = procedure['placement'], mix(procedure)
+    config = dict(profile=procedure['profile'], origin='https://' + load.public_hostname() + '/', connect=dict(address=placement['proxy'], ca=ca),
+                  stage=stage, shard=dict(index=index, count=placement['shards'], startAtEpochMs=at), runId=run_id, seconds=seconds,
+                  rps=sum(rates.values()), actors=json.loads(WORKLOAD.read_text())['workload']['concurrent_interactive_sessions'],
+                  maxInFlight=placement['max_in_flight'], timeoutMs=placement['timeout_ms'], maxLagMs=placement['max_lag_ms'],
+                  cycle=load.cycle(rates), cases=public, release=ready['release'], tileRelease=ready['tile_release'],
+                  users=list(procedure['users']), sessionsFile='/state/sessions.json')
+    if procedure['acl']:
+        config['aclDir'] = '/results'  # E7: each shard publishes its fixed area and note there and reads its peers'
+    return config
 
 
-def keeper_config(base, index, max_seconds):
-    users = [u for k, u in enumerate(load_users.USERS) if owner(k) == index]
-    return dict(base, users=users, state_dir='/state', ca_file='/origin.crt', connect=PLACEMENT['proxy'], subjects_file='/secrets/subjects.json',
-                interval_seconds=PLACEMENT['keeper_interval_seconds'], max_seconds=max_seconds)
+def keeper_config(procedure, base, index, max_seconds):
+    placement = procedure['placement']
+    users = [u for k, u in enumerate(procedure['users']) if owner(procedure, k) == index]
+    return dict(base, users=users, state_dir='/state', ca_file='/origin.crt', connect=placement['proxy'], subjects_file='/secrets/subjects.json',
+                interval_seconds=placement['keeper_interval_seconds'], max_seconds=max_seconds)
 
 
 # Writes each shard's subjects (the registry entries of the users it owns) into the run folder, readable only by the
@@ -349,9 +399,10 @@ def keeper_facts(text, window_end):
                 max_refresh_gap_s=round(max(gaps), 1) if gaps else None, endpoints=by_endpoint, stopped=any(r.get('event') == 'stopped' for r in rows))
 
 
-def expected_kinds(total_seconds):
-    rate = sum(mix().values())
-    cyc = load.cycle(mix())
+def expected_kinds(procedure, total_seconds):
+    rates = mix(procedure)
+    rate = sum(rates.values())
+    cyc = load.cycle(rates)
     count = math.ceil(rate * total_seconds)
     out = {}
     for g in range(count):
@@ -359,31 +410,71 @@ def expected_kinds(total_seconds):
     return out
 
 
-def writes_per_user_per_minute(rows, total_seconds):
+def writes_per_user_per_minute(rows, total_seconds, acl_rows=()):
+    """Writes the relay charges to each user: measured writes and relations, plus the ACL probes' foreign updates (E5)."""
     per = {}
     for r in rows:
         if r['kind'] in ('write', 'relation'):
             per[r['user']] = per.get(r['user'], 0) + 1
+    for r in acl_rows:
+        if r.get('probe') == 'acl_area_put_foreign':
+            per[r['user']] = per.get(r['user'], 0) + 1
     return {u: n * 60 / total_seconds for u, n in per.items()}
 
 
-def evaluate(stage, rows, keepers, public, before, after, cleanup_before, cleanup_after, seconds):
-    """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers."""
-    total = seconds + PLACEMENT['warmup_seconds']
+def classes(endpoints, *names):
+    return sum(e['classes'].get(n, 0) for e in endpoints.values() for n in names)
+
+
+def shard_blocks(results, key):
+    """Each shard's `acl` or `readback` block from its load result, in shard order (None where a shard wrote none)."""
+    return [(r or {}).get(key) for r in results]
+
+
+def evaluate(procedure, stage, rows, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=()):
+    """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers.
+    results: each shard's load result, for P14-T004's ACL probes and read-back."""
+    placement, users = procedure['placement'], procedure['users']
+    total = seconds + placement['warmup_seconds']
     endpoints = stage.get('endpoints') or {}
-    wanted = {c['endpoint'] for kind in public for c in public[kind]} | set(SIGNED_ENDPOINTS)
+    signed = {e for kind in mix(procedure) for e in SIGNED_BY_KIND.get(kind, ())}
+    wanted = {c['endpoint'] for kind in public for c in public[kind]} | signed
     a = {}
-    a['all_offered_work_correct'] = stage.get('status') == 'passed' and stage.get('failed') == 0 and stage.get('unsent') == 0 \
-        and stage.get('offered') == stage.get('completed') and stage.get('offered', 0) > 0
-    a['mix_offered_as_declared'] = stage.get('kinds') == expected_kinds(total)
-    a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())
+    if procedure['acl']:
+        # P14-T004 (Phase4_Smoke/validation.md): 429 is reported, not failed; every other way an offer can go wrong is.
+        a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == sum(expected_kinds(procedure, total).values())
+        a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(endpoints, 'unsent') == 0
+        a['every_offer_answered'] = a['no_dropped_iterations'] and classes(endpoints, 'timeout', 'transport', 'cancelled', 'other') == 0
+        a['source_zero_5xx'] = classes(endpoints, '5xx') == 0 and a['every_offer_answered']
+        dynamic = {n: e for n, e in endpoints.items() if e['kind'] != 'map'}
+        offered = sum(e['offered'] for e in dynamic.values())
+        a['dynamic_5xx_timeout_fraction_below_0_005'] = offered > 0 and classes(dynamic, '5xx', 'timeout') / offered < 0.005
+        a['no_incorrect_2xx'] = bool(rows) and not any(r.get('status_class') == '2xx' and not r.get('correct') for r in rows)
+        a['no_unexpected_4xx'] = classes(endpoints, '4xx') == 0
+        a['every_429_named'] = all(r.get('refusal_code') for r in rows if r.get('status_class') == '429')
+        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        acl = shard_blocks(results, 'acl')
+        window_ms = total * 1000
+        probes = [row for block in acl for row in ((block or {}).get('rows') or [])]
+        a['acl_sample_correct'] = len(acl) == placement['shards'] and all(acl) and \
+            [len((b or {}).get('rows') or []) for b in acl] == [len(acl_offsets_ms(procedure, k, window_ms)) for k in range(placement['shards'])] and \
+            len(probes) == expected_acl_probes(procedure, window_ms) and all(row.get('correct') for row in probes)
+        back = shard_blocks(results, 'readback')
+        a['acknowledged_writes_read_back'] = len(back) == placement['shards'] and all(
+            b and b.get('complete') is True and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back)
+    else:
+        probes = []
+        a['all_offered_work_correct'] = stage.get('status') == 'passed' and stage.get('failed') == 0 and stage.get('unsent') == 0 \
+            and stage.get('offered') == stage.get('completed') and stage.get('offered', 0) > 0
+        a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())
+    a['mix_offered_as_declared'] = stage.get('kinds') == expected_kinds(procedure, total)
     a['per_endpoint_statistics'] = bool(endpoints) and all(all(e.get(k) is not None for k in ('p50_ms', 'p95_ms', 'p99_ms', 'max_ms')) and e['measured'] > 0
                                                            for e in endpoints.values())
     a['actors'] = stage.get('logical_actors') == json.loads(WORKLOAD.read_text())['workload']['concurrent_interactive_sessions']
-    a['setup_correct'] = len(stage.get('setup') or []) == 4 * len(load_users.USERS) and all(s.get('correct') for s in stage['setup'])
-    rates = writes_per_user_per_minute(rows, total)
-    a['per_user_write_rate_within_quota'] = sorted(rates) == sorted(load_users.USERS) and max(rates.values()) <= load_users.PER_USER_WRITE_LIMIT_PER_MINUTE
-    a['every_shard_kept_its_session'] = len(keepers) == PLACEMENT['shards'] and all(
+    a['setup_correct'] = len(stage.get('setup') or []) == 4 * len(users) and all(s.get('correct') for s in stage['setup'])
+    rates = writes_per_user_per_minute(rows, total, probes)
+    a['per_user_write_rate_within_quota'] = sorted(rates) == sorted(users) and max(rates.values()) <= load_users.PER_USER_WRITE_LIMIT_PER_MINUTE
+    a['every_shard_kept_its_session'] = len(keepers) == placement['shards'] and all(
         k['passes'] > 0 and k['failed_passes'] == 0 and k['secret_refusals'] == 0 and len(k['users']) == 1 and k['stopped'] for k in keepers.values())
     a['sign_ins_within_budget'] = all(1 <= k['sign_ins'] <= vm.SIGN_IN_BUDGET for k in keepers.values()) if keepers else False
     a['session_refreshed_within_3_minutes'] = bool(keepers) and all(k['max_refresh_gap_s'] is not None and k['max_refresh_gap_s'] <= SESSION_GAP_S
@@ -393,7 +484,7 @@ def evaluate(stage, rows, keepers, public, before, after, cleanup_before, cleanu
         a[f'cleanup_{name}_left_zero'] = (removed or {}).get('error_kind') is None and c.get('ok') is True \
             and (not c.get('subjects') or (bool(c.get('remaining')) and all(n == 0 for n in c['remaining'].values())))
     a['writes_were_removed'] = ((cleanup_after or {}).get('cleanup') or {}).get('deleted', 0) >= \
-        sum(e['correct'] for n, e in endpoints.items() if n == 'area_create') + 3 * len(load_users.USERS)
+        sum(e['correct'] for n, e in endpoints.items() if n == 'area_create') + 3 * len(users)
     a['active_release_unchanged'] = bool(before.get('release')) and before.get('release') == after.get('release')
     a['serving_never_restarted'] = bool(before.get('containers')) and before.get('containers') == after.get('containers')
     return all(a.values()), a
@@ -454,28 +545,40 @@ def record_answers():
 # ------------------------------------------------------------------ main
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--procedure', choices=sorted(PROCEDURES), help='P14-T005 (adopted rated mix) or P14-T004 (source 500-rps smoke)')
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up: 1..1800; 1800 is the rated run (Phase 4)')
+    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up; the procedure\'s full length (1800 or 60) is its run of record')
     group.add_argument('--record-answers', action='store_true', help='record one live answer per endpoint as the tests\' fixture')
     group.add_argument('--resume', metavar='RUN_ID', help='finish a run whose controller lost the VM during the stage')
+    group.add_argument('--summary', metavar='RUN_ID', help='print a finished run\'s calibration facts (Phase3_Calibration/validation.md)')
     args = parser.parse_args(argv)
     if args.record_answers:
         return record_answers()
+    if not args.procedure:
+        parser.error('--procedure is required')
+    procedure = PROCEDURES[args.procedure]
     if args.resume:
-        return resume(args.resume)
-    if not 1 <= args.seconds <= 1800:
-        parser.error('--seconds must be 1..1800')
+        return resume(procedure, args.resume)
+    if args.summary:
+        print(json.dumps(summary_facts(json.loads((procedure['runs']/args.summary/'report.json').read_text())), indent=2, sort_keys=True))
+        return 0
+    if not 1 <= args.seconds <= procedure['full_seconds']:
+        parser.error(f'--seconds must be 1..{procedure["full_seconds"]}')
     import stack
-    stage_name = 'rated' if args.seconds == 1800 else 'bounded'
+    placement, users = procedure['placement'], procedure['users']
+    stage_name = procedure['full_stage'] if args.seconds == procedure['full_seconds'] else 'bounded'
     run_id = load.stamp()
-    out = RUNS/run_id
+    out = procedure['runs']/run_id
     out.mkdir(parents=True)
-    run = load.Run(run_id, VM_ROOT, 'p14_oracle', LABEL)
+    run = load.Run(run_id, procedure['vm_root'], 'p14_oracle', LABEL)
     host = load.public_hostname()
-    report = dict(run_id=run_id, procedure='P14-T005', stage=stage_name, seconds=args.seconds, workload=str(WORKLOAD.relative_to(ROOT)),
-                  workload_sha256=load.sha(WORKLOAD), mix=mix(), cycle_sha256=hashlib.sha256(json.dumps(load.cycle(mix())).encode()).hexdigest(),
-                  seed=SEED, placement=PLACEMENT, load_users=list(load_users.USERS), generator_image=load.GENERATOR_IMAGE,
-                  decisions='execution/maps-priority/p14-t005-oracle/DECISIONS.md', capacity_rated=False, production_ready=False, errors=[])
+    rates = mix(procedure)
+    report = dict(run_id=run_id, procedure=procedure['id'], stage=stage_name, seconds=args.seconds, workload=str(WORKLOAD.relative_to(ROOT)),
+                  workload_sha256=load.sha(WORKLOAD), mix=rates, cycle_sha256=hashlib.sha256(json.dumps(load.cycle(rates)).encode()).hexdigest(),
+                  seed=SEED, placement=placement, load_users=list(users), generator_image=load.GENERATOR_IMAGE, profile=procedure['profile'],
+                  decisions=procedure['decisions'], capacity_rated=False, production_ready=False, errors=[])
+    if procedure['validation']:
+        report.update(validation=procedure['validation'], validation_sha256=load.sha(ROOT/procedure['validation']))
     stage = 'prepare'
     try:
         if load.sha(load.NODE) != load.NODE_SHA256:
@@ -495,7 +598,7 @@ def main(argv=None):
         stage = 'readiness'
         report['asset_release'] = asset_release = load.deployed_asset_release()
         ready = readiness(run, host, asset_release, postal, routes)
-        public = cases(ready, postal)
+        public = cases(ready, postal, rates)
         report['readiness'] = dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
                                    routes={r['name']: dict(status=r['status'], code=r['code'], distance_m=r['distance_m']) for r in ready['routes']},
                                    cases={k: len(v) for k, v in public.items()},
@@ -503,45 +606,77 @@ def main(argv=None):
         ca = run.sh(f'cat {load.ORIGIN_CERT}', 'origin_certificate')
         load.log('p14_oracle', stage, run_id, run.started)
         stage = 'keepers'
-        shards = [f'{stage_name}-{k}' for k in range(PLACEMENT['shards'])]
+        shards = [f'{stage_name}-{k}' for k in range(placement['shards'])]
         base = load_users.vm_config(stack.load_config(), stack.COMPOSE)
         base.pop('compose')
-        keeper_seconds = args.seconds + PLACEMENT['warmup_seconds'] + PLACEMENT['start_lead_seconds'] + 300
-        owned = {shard: keeper_config(base, k, keeper_seconds)['users'] for k, shard in enumerate(shards)}
-        run.upload({f'keeper-{shard}.json': (json.dumps(keeper_config(base, k, keeper_seconds)).encode(), 0o444) for k, shard in enumerate(shards)}, stage)
-        written = run.sh(f"python3 - {run.dir} '{json.dumps(owned)}' '{json.dumps(list(load_users.USERS))}' <<'PY'\n{SUBJECTS}\nPY\n", stage, retain_stderr=False)
-        if written.strip() != f'subjects={len(load_users.USERS)}':
+        keeper_seconds = args.seconds + placement['warmup_seconds'] + placement['start_lead_seconds'] + 300
+        owned = {shard: keeper_config(procedure, base, k, keeper_seconds)['users'] for k, shard in enumerate(shards)}
+        run.upload({f'keeper-{shard}.json': (json.dumps(keeper_config(procedure, base, k, keeper_seconds)).encode(), 0o444) for k, shard in enumerate(shards)}, stage)
+        written = run.sh(f"python3 - {run.dir} '{json.dumps(owned)}' '{json.dumps(list(users))}' <<'PY'\n{SUBJECTS}\nPY\n", stage, retain_stderr=False)
+        if written.strip() != f'subjects={len(users)}':
             raise RuntimeError('subjects_unavailable')
         stage = stage_name
         summary, rows, extras = load.run_stage(
-            run, out, stage_name, args.seconds, PLACEMENT,
-            lambda shard, at: json.dumps(shard_config(public, ready, stage_name, args.seconds + PLACEMENT['warmup_seconds'], run_id, ca, at,
+            run, out, stage_name, args.seconds, placement,
+            lambda shard, at: json.dumps(shard_config(procedure, public, ready, stage_name, args.seconds + placement['warmup_seconds'], run_id, ca, at,
                                                       int(shard.rsplit('-', 1)[1]))).encode(),
             'p14-gen', command=shard_command, mounts=shard_mounts(run), extra=SHARD_EXTRA, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
-        finish(run, out, report, host, public, summary, rows, extras)
+        finish(procedure, run, out, report, host, public, summary, rows, extras)
     except Exception as error:
         fail(report, stage, error)
     return close(run, out, report)
 
 
-def finish(run, out, report, host, public, summary, rows, extras):
+def finish(procedure, run, out, report, host, public, summary, rows, extras):
     """Everything after the stage: keeper facts, cleanup, active data and the assertions."""
+    placement = procedure['placement']
     stage_name, seconds = report['stage'], report['seconds']
-    shards = [f'{stage_name}-{k}' for k in range(PLACEMENT['shards'])]
+    shards = [f'{stage_name}-{k}' for k in range(placement['shards'])]
     summary['setup'] = []
+    results = []
     for shard in shards:
         got = json.loads((out/f'{shard}-load-result.json').read_text() or 'null') or {}
+        results.append(got)
         summary['setup'] += got.get('setup') or []
-    window_end = summary['start_epoch'] + seconds + PLACEMENT['warmup_seconds']
+    window_end = summary['start_epoch'] + seconds + placement['warmup_seconds']
     report['keepers'] = keepers = {shard: keeper_facts(extras.get(shard, {}).get('sessions.jsonl', b'').decode(), window_end) for shard in shards}
     report['resources'] = summary.pop('resources')
     report['stages'] = {stage_name: summary}
-    report['writes_per_user_per_minute'] = writes_per_user_per_minute(rows, seconds + PLACEMENT['warmup_seconds'])
+    probes = [row for block in shard_blocks(results, 'acl') for row in ((block or {}).get('rows') or [])]
+    report['writes_per_user_per_minute'] = writes_per_user_per_minute(rows, seconds + placement['warmup_seconds'], probes)
+    report['setup_retries'] = sum(len(r.get('setup_retries') or []) for r in results)
+    if procedure['acl']:
+        report['acl'] = dict(expected=expected_acl_probes(procedure, (seconds + placement['warmup_seconds']) * 1000), rows=len(probes),
+                             correct=sum(1 for r in probes if r.get('correct')), by_probe={p: sum(1 for r in probes if r.get('probe') == p) for p in ACL_PROBES})
+        back = shard_blocks(results, 'readback')
+        report['readback'] = dict(complete=all(b and b.get('complete') for b in back), lost=sum((b or {}).get('lost') or 0 for b in back),
+                                  uncertain=sum((b or {}).get('uncertain') or 0 for b in back), unacknowledged_creates=sum((b or {}).get('unacknowledged_creates') or 0 for b in back),
+                                  rows=sum(len((b or {}).get('rows') or []) for b in back))
+        report['dropped_iterations'] = {reason: sum(((r or {}).get('unsent_by_reason') or {}).get(reason, 0) for r in results)
+                                        for reason in sorted({k for r in results for k in ((r or {}).get('unsent_by_reason') or {})})}
     load.log('p14_oracle', stage_name, run.id, run.started, None if summary['status'] == 'passed' else 'offered_work_failed', status=summary['status'])
     report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
     report['after'] = after = load.active_data(run, 'active_data_after', host)
-    report['passed'], report['assertions'] = evaluate(summary, rows, keepers, public, report['before'], after, report['cleanup_before'],
-                                                      cleanup_after, seconds)
+    report['passed'], report['assertions'] = evaluate(procedure, summary, rows, keepers, public, report['before'], after, report['cleanup_before'],
+                                                      cleanup_after, seconds, results)
+
+
+def summary_facts(report):
+    """Phase3_Calibration/validation.md: what a bounded run says about the generator, setup and tooling."""
+    stage = next(iter((report.get('stages') or {}).values()), {})
+    roles = ((report.get('resources') or {}).get('all') or {}).get('roles') or {}
+    endpoints = stage.get('endpoints') or {}
+    return dict(run=report.get('run_id'), procedure=report.get('procedure'), stage=report.get('stage'), passed=report.get('passed'),
+                errors=report.get('errors'), assertions={k: v for k, v in (report.get('assertions') or {}).items() if not v},
+                offered=stage.get('offered'), unsent=stage.get('unsent'), dropped_iterations=report.get('dropped_iterations'),
+                max_in_flight=stage.get('max_in_flight'), classes={c: classes(endpoints, c) for c in ('2xx', '4xx', '429', '5xx', 'timeout', 'transport', 'unsent')},
+                refusals={n: e['refusals'] for n, e in endpoints.items() if e.get('refusals')},
+                latency_ms={n: dict(p50=e.get('p50_ms'), p95=e.get('p95_ms'), p99=e.get('p99_ms'), max=e.get('max_ms')) for n, e in endpoints.items()},
+                host=((report.get('resources') or {}).get('all') or {}).get('host'),
+                cores={r: v['cores'] for r, v in roles.items()}, generator_throttled_ms_per_s=(roles.get('generator') or {}).get('throttled_ms_per_s'),
+                acl=report.get('acl'), readback=report.get('readback'), setup_retries=report.get('setup_retries'),
+                keepers={k: dict(sign_ins=v['sign_ins'], failed_passes=v['failed_passes']) for k, v in (report.get('keepers') or {}).items()},
+                cleanup_after=((report.get('cleanup_after') or {}).get('cleanup') or {}).get('remaining'))
 
 
 def fail(report, stage, error):
@@ -580,24 +715,25 @@ def resumable(report):
         e['stage'] == report['stage'] and e['error_kind'] in ('RemoteError', 'TimeoutExpired') for e in report['errors'])
 
 
-def resume(run_id):
+def resume(procedure, run_id):
     """Finish a run whose controller lost its ssh connection during the stage: wait for the stage on the VM, then do
     everything after it, as the run itself would have. The lost connection stays in the report."""
-    out = RUNS/run_id
+    out = procedure['runs']/run_id
     report = json.loads((out/'report.json').read_text())
-    if not resumable(report):
+    if not resumable(report) or report.get('procedure') != procedure['id']:
         raise SystemExit(json.dumps(dict(error_kind='not_resumable', run_id=run_id)))
-    run = load.Run(run_id, VM_ROOT, 'p14_oracle', LABEL)
+    placement = procedure['placement']
+    run = load.Run(run_id, procedure['vm_root'], 'p14_oracle', LABEL)
     report['interrupted'] = report.pop('errors')
     report['errors'] = []
     report.pop('cleanup', None)
     stage = report['stage']
     try:
-        total = report['seconds'] + PLACEMENT['warmup_seconds']
-        lost = load.wait_stage(run, stage, load.stage_deadline(total, PLACEMENT))
-        summary, rows, extras = load.collect_stage(run, out, stage, PLACEMENT, lost, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
+        total = report['seconds'] + placement['warmup_seconds']
+        lost = load.wait_stage(run, stage, load.stage_deadline(total, placement))
+        summary, rows, extras = load.collect_stage(run, out, stage, placement, lost, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
         public = json.loads(run.fetch(f'config-{stage}-0.json', 'resume'))['cases']
-        finish(run, out, report, load.public_hostname(), public, summary, rows, extras)
+        finish(procedure, run, out, report, load.public_hostname(), public, summary, rows, extras)
     except Exception as error:
         fail(report, stage, error)
     return close(run, out, report)

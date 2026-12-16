@@ -203,9 +203,9 @@ class SeededCustomers(unittest.TestCase):
         self.assertIn('phone = f"800000{str(i).zfill(4)}"', source)
 
     def test_users_keep_each_under_the_per_user_write_bound(self):
-        # D4: 2 writes/s shared so that each user stays under 40 a minute (the relay allows 60).
-        self.assertLess(driver.writes_per_user_per_minute(), 40)
-        self.assertEqual(driver.writes_per_user_per_minute(), 20.0)
+        # D4/E5: each procedure's writes shared so that each user stays under 40 a minute (the relay allows 60).
+        self.assertEqual(driver.writes_per_user_per_minute(), {'P14-T005': 20.0, 'P14-T004': 30.0})
+        self.assertTrue(all(v < driver.PER_USER_WRITE_LIMIT_PER_MINUTE for v in driver.writes_per_user_per_minute().values()))
         self.assertTrue(all(1 <= u <= 500 for u in driver.USERS))
         self.assertEqual(len(set(driver.USERS)), len(driver.USERS))
 

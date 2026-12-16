@@ -5686,6 +5686,17 @@ Prevention rules:
 - A CI failure in a file a mutation spec names: first check whether a mutation run overlapped the CI window, then rerun
   that test on the restored source before treating the failure as a defect.
 
+**Recurrence, P14-T004 Phase 1, 16 December 2026** ([record](../../execution/maps-priority/p14-t004-oracle/Phase1_Controller/mistakes_and_improvements.md)):
+two `mutate.py` runs overlapped in one checkout. `p14_t004_record.json` targeted only `record.py`, and the four
+defects of `p14_t004.json` already run touched only `mixed-public-load.mjs`, so the second run was judged safe. But
+`mutate.py` begins with `recover()`, which restores **every** journalled file under `.tools/mutate/pending`. It cannot
+tell a crashed run's journal from a live one. So, by the log times, it overwrote the first run's live mutant (the fifth,
+`unanswered_update_not_uncertain`, started after the fourth's log closed at 02:48:33 UTC) with the original bytes and deleted that journal. The first run then died with `FileNotFoundError` on its own journal
+(evidence/P14/P14-T004/mutations/phase1-20261216T024043Z, no mutations.json). The source ended clean, but that run's
+results were void, and it was rerun alone.
+
+- Run one `mutate.py` at a time per checkout, whatever files the specs name: start-up recovery is global.
+
 ## CP-114: A delete list written by hand misses a table, and tests that skip main miss main's bugs
 
 **P14-T005 Phase 2, 14 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase2_LoadUsers/mistakes_and_improvements.md)):
