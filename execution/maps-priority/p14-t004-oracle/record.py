@@ -10,7 +10,8 @@ blocks and the repository, not from the controller's summary.
   the rows.
 - **Gates:** each one in validation.md is judged. The verdict is `passed` only when all hold.
 - **Writes:** evidence/P14/P14-T004/{500rps-smoke-report.json, manifest.json}. The manifest is audited with
-  review_maps_core.audit_manifest.
+  review_maps_core.audit_manifest: a passed run with no finding, a failed run with only the not-passed finding (the
+  canonical schema has no field for failing gates; they are in the report and the ledger decision).
 - **Updates:**
   - a pass marks the ledger row passed and moves its counts by one. A fail marks it `failed_on_staging` with the
     failing gates, and the counts stay;
@@ -516,12 +517,12 @@ def main(run, *flags):
                      [{'path': str(p.relative_to(ROOT)), 'sha256': sha(p.relative_to(ROOT))} for p in committed],
         'limitations': LIMITATIONS,
     }
-    if not passed:
-        manifest['failing_gates'] = failing
     dump(manifest_path, manifest)
     from review_maps_core import Files, audit_manifest
+    # The canonical audit certifies only a passed receipt; on a failed run its digest and schema closure must still hold,
+    # so its single finding is the status itself. The failing gates are in the report and the ledger decision.
     errors = audit_manifest(Files(ROOT), manifest)
-    assert not errors, errors
+    assert errors == ([] if passed else ['Missing passed scoped invocation']), errors
 
     c, r = derived['counts'], derived['rates']
     text = (f'Oracle staging smoke {run}: {derived["offers"]} offers at {r["attempted_per_s"]:.0f}/s attempted, {r["sent_per_s"]:.1f}/s sent, '

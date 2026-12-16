@@ -1,3 +1,35 @@
+## P14-T004 fails on Oracle staging: the 500-rps source smoke drops offers — 16 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change): **P14-T004** (original five-hundred-rps mixed smoke) ran by its
+original procedure on Oracle staging in the smoke of record `20261216T035907Z`. It is recorded as
+**failed on staging** ([receipt](evidence/P14/P14-T004/manifest.json),
+[report](evidence/P14/P14-T004/500rps-smoke-report.json), [plan and decisions E1–E14](execution/maps-priority/p14-t004-oracle/)).
+`execution/maps-priority/p14-t004-oracle/record.py` re-derived every item of
+[validation.md](execution/maps-priority/p14-t004-oracle/Phase4_Smoke/validation.md) from the 30,000 raw rows; that
+file was fixed and committed before any run.
+
+- **Mix and rates:** 425 tiles, 50 postal, 20 routes and 5 signed-in writes per second for 60 s, open arrival from one
+  schedule in ten shards. 500/s attempted, 345.4/s sent and answered, 341.2/s correct.
+- **Errors:**
+  - 5xx 0, timeouts 0, transport 0, other 4xx 0, incorrect 2xx 0;
+  - 429: 252, all named (242 `ROUTING_BUSY`, 10 `AREA_BUSY`);
+  - **9,275 dropped iterations** (`unsent_capacity`).
+- **Zero-5xx condition: not met.** There were no 5xx, but 9,275 offers never received an HTTP status.
+- **Correctness:**
+  - all answers correct;
+  - 100 of 100 ACL probes correct, 0 breaches;
+  - 0 acknowledged writes lost on read-back;
+  - dynamic 5xx/timeout fraction 0.
+- **Why:** one 4-CPU VM serving and generating ran 94.9% busy. The services answered at p50 near 1.3 s. 500/s at that
+  latency needs about 650 requests in flight, more than the 480 cap under the gateway's 512-connection pool (E14).
+  The generator was not the limit. A pass needs a host change, which is a new procedure decision, not a rerun (E12).
+- **Fixed on the way (Phase 3):**
+  - ACL probes and read-back now wait out `AREA_BUSY` (E13);
+  - the recorder now uses readiness's 200 tiles, and handles a tile declared for two cities.
+- **Guards:** 46 planted defects across the controller, generator and recorder, each killed by its target test.
+  CP-113 gained a recurrence: two concurrent `mutate.py` runs, where start-up recovery restores another run's live
+  mutant. Lessons are in each phase's `mistakes_and_improvements.md`.
+
 ## P14-T005 passes on Oracle staging: 30-minute rated mixed load — 15 December 2026
 
 Ledger **485/507 passed, 22 remaining** (+1): **P14-T005** (thirty-minute rated mixed load), closed by the original

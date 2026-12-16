@@ -7522,7 +7522,7 @@
       "title": "Original five-hundred-rps mixed smoke",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T004",
         "phase_id": "P14",
@@ -7580,8 +7580,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging smoke 20261216T035907Z: 30000 offers at 500/s attempted, 345.4/s sent, 345.4/s answered, 341.2/s correct; 5xx 0, timeouts 0, transport 0, dropped 9275, 429 252 {\"area_create\": {\"AREA_BUSY\": 1}, \"area_update\": {\"AREA_BUSY\": 9}, \"route_short\": {\"ROUTING_BUSY\": 242}}, other 4xx 0. Source zero-5xx condition not_met. ACL probes 100, breaches 0; acknowledged writes lost 0. Failed gates: no_dropped_iterations, source_zero_5xx. One 4-CPU VM serving and generating; 60 s only: no soak, availability, capacity or other-mix claim.",
+      "verified_receipt": "evidence/P14/P14-T004/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-15T11:39:41.348671+00:00",
+  "updated_at_utc": "2026-12-16T04:06:51.499878+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

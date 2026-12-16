@@ -1,0 +1,25 @@
+{"elapsed_ms": 268.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393668.091}
+{"elapsed_ms": 302.7, "endpoint": "otp", "population": "session", "status": 200, "t": 1797393668.421}
+{"elapsed_ms": 595.4, "endpoint": "dev_otp_lookup", "population": "session", "status": 200, "t": 1797393669.017}
+{"elapsed_ms": 289.6, "endpoint": "login", "population": "session", "status": 200, "t": 1797393669.307}
+{"elapsed_ms": 105.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393669.413}
+{"error_kind": null, "pass": 0, "population": "keeper", "t": 1797393669.414, "users": [{"elapsed_ms": 1592, "expires_in_s": 270, "reused": false, "steps": [["bind", 200], ["otp", 200], ["dev_otp", 200], ["login", 200], ["session", 200]], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 82.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393683.002}
+{"error_kind": null, "pass": 1, "population": "keeper", "t": 1797393683.003, "users": [{"elapsed_ms": 83, "expires_in_s": 256, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 80.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393698.09}
+{"error_kind": null, "pass": 2, "population": "keeper", "t": 1797393698.09, "users": [{"elapsed_ms": 81, "expires_in_s": 241, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 82.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393713.179}
+{"error_kind": null, "pass": 3, "population": "keeper", "t": 1797393713.179, "users": [{"elapsed_ms": 83, "expires_in_s": 226, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 81.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393728.266}
+{"error_kind": null, "pass": 4, "population": "keeper", "t": 1797393728.267, "users": [{"elapsed_ms": 82, "expires_in_s": 211, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 82.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393743.354}
+{"error_kind": null, "pass": 5, "population": "keeper", "t": 1797393743.355, "users": [{"elapsed_ms": 83, "expires_in_s": 196, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 2362.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393760.745}
+{"error_kind": null, "pass": 6, "population": "keeper", "t": 1797393760.752, "users": [{"elapsed_ms": 2370, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 1407.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393775.037}
+{"error_kind": null, "pass": 7, "population": "keeper", "t": 1797393775.038, "users": [{"elapsed_ms": 1408, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 1297.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393789.975}
+{"error_kind": null, "pass": 8, "population": "keeper", "t": 1797393789.976, "users": [{"elapsed_ms": 1299, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"elapsed_ms": 885.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797393804.719}
+{"error_kind": null, "pass": 9, "population": "keeper", "t": 1797393804.72, "users": [{"elapsed_ms": 886, "expires_in_s": 135, "reused": true, "steps": [], "subject_hash": "305166c65b5e1924", "user": 484}]}
+{"error_kind": null, "event": "stopped", "passes": 10, "population": "keeper", "t": 1797393814.786}

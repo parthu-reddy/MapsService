@@ -120,7 +120,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t004"></a>
 ### P14-T004 — Original five-hundred-rps mixed smoke
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R25, U44, U45.
+**Status:** failed on staging, run 20261216T035907Z ([receipt](../../../evidence/P14/P14-T004/manifest.json)). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R25, U44, U45.
 
 **Preconditions**
 
