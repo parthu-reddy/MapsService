@@ -63,5 +63,57 @@
       "tests.foundation.test_mutate"
     ],
     "expect": "test_outcomes_restore_and_exit"
+  },
+  {
+    "name": "second-run-not-refused",
+    "file": "scripts/testing/mutate.py",
+    "old": "fcntl.LOCK_EX | fcntl.LOCK_NB",
+    "new": "fcntl.LOCK_SH | fcntl.LOCK_NB",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_second_run_leaves_a_live_runs_mutation_alone"
+  },
+  {
+    "name": "lock-released-before-the-run",
+    "file": "scripts/testing/mutate.py",
+    "old": "    with exclusive():\n        return run(args)",
+    "new": "    with exclusive():\n        pass\n    return run(args)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_second_run_is_refused_before_the_first_mutates"
+  },
+  {
+    "name": "removed-journal-fatal",
+    "file": "scripts/testing/mutate.py",
+    "old": "record_path.unlink(missing_ok=True)",
+    "new": "record_path.unlink()",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_journal_removed_mid_run_is_tolerated"
+  },
+  {
+    "name": "dead-run-not-restored",
+    "file": "scripts/testing/mutate.py",
+    "old": "        Path(record['path']).write_bytes(original)\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_the_next_run_restores_a_file_left_by_sigkill"
   }
 ]

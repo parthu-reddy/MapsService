@@ -5695,7 +5695,12 @@ tell a crashed run's journal from a live one. So, by the log times, it overwrote
 (evidence/P14/P14-T004/mutations/phase1-20261216T024043Z, no mutations.json). The source ended clean, but that run's
 results were void, and it was rerun alone.
 
-- Run one `mutate.py` at a time per checkout, whatever files the specs name: start-up recovery is global.
+- Run one `mutate.py` at a time per checkout, whatever files the specs name: start-up recovery is global. The script
+  now enforces this: `exclusive()` holds a `flock` on `.tools/mutate/pending/lock` for the whole run, so a second run
+  exits with the owner's pid before recovering or mutating anything. The kernel drops the lock however the owner dies,
+  so there is no pid to go stale. Guard: `test_a_second_run_leaves_a_live_runs_mutation_alone` and
+  `test_a_second_run_is_refused_before_the_first_mutates` in `tests/foundation/test_mutate.py`.
+- The lock stops a second mutation run only; CI, tests or a ship in the same checkout still see the planted defect.
 
 ## CP-114: A delete list written by hand misses a table, and tests that skip main miss main's bugs
 

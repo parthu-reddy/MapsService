@@ -19,7 +19,9 @@ outcome is `killed` (non-zero exit and `expect` present), `killed_elsewhere`
 every entry was killed.
 
 Before a file is mutated, its original bytes are journalled under .tools/mutate/pending
-(MAPS_MUTATE_JOURNAL overrides). A run killed outright (SIGKILL, a host crash) leaves the
+(MAPS_MUTATE_JOURNAL overrides). One run at a time holds a lock in that directory for its whole
+duration, and a second run exits without touching anything (CP-113); the kernel releases the lock
+however the holder dies, so a journal found under the lock is a dead run's. A run killed outright (SIGKILL, a host crash) leaves the
 mutation in place; the next run restores every journalled file first and reports it. On
 3 Dec 2026 a run killed by a tool timeout left scripts/deploy/stack.py mutated, and a later
 suite run tested the mutant.
@@ -27,6 +29,8 @@ suite run tested the mutant.
   python3 scripts/testing/mutate.py SPEC --out DIR [NAME ...]
 """
 import argparse
+import contextlib
+import fcntl
 import hashlib
 import base64
 import json
@@ -55,8 +59,26 @@ def failure_lines(output, limit=8):
     return keep[:limit]
 
 
+@contextlib.contextmanager
+def exclusive(journal=None):
+    """Hold the journal's lock for a whole run; exit without touching anything if another run holds it."""
+    journal = Path(journal or JOURNAL)
+    journal.mkdir(parents=True, exist_ok=True)
+    with open(journal / 'lock', 'a+') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            lock.seek(0)
+            raise SystemExit(f'mutate: another run (pid {lock.read().strip() or "unknown"}) is active in this '
+                             f'checkout; wait for it to finish or stop it (lock {journal / "lock"})')
+        lock.truncate(0)
+        lock.write(str(os.getpid()))
+        lock.flush()
+        yield
+
+
 def recover(journal=None):
-    """Restore every file a killed run left mutated; returns the restored paths."""
+    """Restore every file a killed run left mutated; returns the restored paths. Call under exclusive()."""
     journal = Path(journal or JOURNAL)
     restored = []
     for record_path in sorted(journal.glob('*.json')) if journal.is_dir() else []:
@@ -95,7 +117,7 @@ def run_one(entry, out, root=ROOT, timeout=1200, journal=None):
     finally:
         path.write_bytes(original)
         if sha(path.read_bytes()) == sha(original):
-            record_path.unlink()
+            record_path.unlink(missing_ok=True)
     if sha(path.read_bytes()) != sha(original):
         raise SystemExit(f"{entry['name']}: restore failed")
     output = proc.stdout + proc.stderr
@@ -116,6 +138,11 @@ def main(argv=None):
     ap.add_argument('names', nargs='*')
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args(argv)
+    with exclusive():
+        return run(args)
+
+
+def run(args):
     restored = recover()
     if restored:
         print(json.dumps({'operation': 'mutate', 'stage': 'recover', 'restored': restored}, indent=2))
