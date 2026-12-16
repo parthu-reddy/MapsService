@@ -180,3 +180,25 @@ clones retired with 6,742 unique ignored files archived
 a week removed. SSD free space went from 32 GiB to 51 GiB. The canonical
 receipt audit found no error on any moved path, and `make contracts-check`
 passed.
+
+### Offloading named non-evidence paths (4 December 2026)
+
+`scripts/maintenance/offload_to_drive.py PATH... [--apply] [--receipt FILE]` moves named files or
+folders (stale caches, large downloads, idle build folders) to
+`/Volumes/Parthu/Offload/<original absolute path>`. It refuses an unregistered volume, symlinks,
+an existing destination and files held open, re-reads every SHA-256 from the drive before deleting
+the source, and writes a manifest to `/Volumes/Parthu/Offload/_manifests/`. Restore by copying back
+from the same relative path. Tests: `tests/maintenance/test_offload_to_drive.py`.
+
+Second repeat, 4 December 2026: five finished clones retired (receipt
+`evidence/maintenance/clone-retire/20261204-apply.json`; the first, next-java-combined-runtime, stopped
+on CP-096 and was finished after its manifest reverified 15,580 files), Downloads items and the
+clone-folder Maven/Go caches offloaded (`evidence/maintenance/offload/`). SSD free space went from
+43 GiB to 66 GiB. Docker Desktop had been quit, so the Docker-dependent steps ran after the user had
+it restarted (all 13 local-identity containers came back). `cleanup.py` proposed only the running
+stack's `secrets-init` container (kept) and the Go/npm caches (applied with `--keep-cache-since
+2026-11-27`); `cleanup_images.py` and `retire_builds.py` found no candidates. The ten review images of
+the retired clones were removed by tag (`evidence/maintenance/image-cleanup-runs/20261204-retired-clone-review-images/`),
+freeing only ~140 MB because their layers are shared. The retained-artifact sharing pilot refused every
+file (`replacement_verification_failed`, `active_workspace_runner`) and changed nothing. The 16 GB Docker
+build cache was kept, per the shared-build-cache rule. Final SSD free space: 67 GiB.

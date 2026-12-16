@@ -5306,6 +5306,24 @@ Prevention rules:
 Linked: CP-088 (fakes shaped like guesses hide real formats), CP-094.
 
 
+## CP-096: Deleting a tree that holds a Go module cache needs a read-only-safe delete
+
+Observed 4 Dec 2026 (disk cleanup). `clone_retire.py --apply` archived and verified
+`MapsService-next-java-combined-runtime` to the drive, then `shutil.rmtree` stopped with
+`PermissionError` inside `.tools/go-path/pkg/mod/...`, because Go writes its module cache read-only.
+The clone was left half deleted and the other named clones were not processed. Its test fixture had
+no read-only directory, so the gap was invisible.
+
+Prevention rules:
+
+- Delete trees through `clone_retire.remove_tree` (makes a refused entry's parent owner-writable and
+  retries once); `offload_to_drive.py` reuses it.
+- Fixtures for deletion code include a read-only module directory
+  (`test_retire_archives_unique_ignored_files_then_deletes`, proved red with plain `rmtree`).
+- After a partial deletion, reverify the archive manifest and the head commit on the remote before
+  removing the remainder; do not rerun the audit on a half-deleted clone.
+
+
 ## CP-097: A long job on the VM runs detached; its oracle query uses an index and compares like with like
 
 Observed 4 Dec 2026 (Phase 12 H12a, national Nominatim on the Oracle VM).
@@ -5392,6 +5410,7 @@ Fixes and tests: `tests/deploy/test_ship.py` (short sha refused, missing/timeout
 ignored, the live `features` shape). The short-sha and capability-shape tests were seen red with the old behaviour.
 
 Linked: CP-098.
+
 
 ## CP-100: A file name shared by two owners gets overwritten by the older one
 
@@ -5526,6 +5545,7 @@ Prevention rules:
   reachable service, in every probe family, not only the first one written.
 - Keep the first run that misread it (`runs/P15-T007/20261211T124639Z`) and plant a served variant in a unit test to
   see the corrected check go red.
+
 
 ## CP-106: Patching a mirrored image leaves its upstream running elsewhere
 

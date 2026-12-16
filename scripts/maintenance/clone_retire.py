@@ -200,6 +200,28 @@ def volume_ok():
     return info.get('VolumeUUID') == VOLUME_UUID and info.get('MountPoint') == VOLUME and bool(info.get('Writable'))
 
 
+def remove_tree(root):
+    """Delete root, including Go's module cache, which `go` writes read-only.
+
+    A refused unlink or rmdir makes the containing directory (and the entry
+    itself) owner-writable and retries once; any other error still raises.
+    """
+    def writable(path):
+        os.chmod(path, os.lstat(path).st_mode | 0o700, follow_symlinks=False)
+
+    def onexc(func, path, exc):
+        if not isinstance(exc, PermissionError):
+            raise exc
+        writable(os.path.dirname(path))
+        if not os.path.islink(path) and os.path.isdir(path):
+            writable(path)
+            shutil.rmtree(path, onexc=onexc)
+        else:
+            func(path)
+
+    shutil.rmtree(root, onexc=onexc)
+
+
 def retire(repo, archive_root, stamp, held, now, min_idle_hours, fetch=True, siblings=()):
     ok, reasons = check(repo, held, now, min_idle_hours, fetch, siblings)
     if not ok:
@@ -209,7 +231,7 @@ def retire(repo, archive_root, stamp, held, now, min_idle_hours, fetch=True, sib
     destination.mkdir(parents=True, exist_ok=False)
     rows = copy_evidence(repo, files, destination)
     freed = size(repo)
-    shutil.rmtree(repo)
+    remove_tree(repo)
     return {'clone': repo.name, 'archived_files': sum('sha256' in r for r in rows),
             'archived_bytes': sum(r.get('bytes', 0) for r in rows), 'archive': str(destination), 'freed_bytes': freed}
 

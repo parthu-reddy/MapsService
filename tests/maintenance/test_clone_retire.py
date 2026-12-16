@@ -122,6 +122,13 @@ class CloneRetireTests(unittest.TestCase):
         self.assertTrue(second.exists())
 
     def test_retire_archives_unique_ignored_files_then_deletes(self):
+        # Go writes its module cache read-only; retirement must still delete it.
+        self.write('.tools/go-path/pkg/mod/example.com/m@v1/m.go', b'package m')
+        self.age()
+        module = self.repo / '.tools/go-path/pkg/mod/example.com/m@v1'
+        os.chmod(module / 'm.go', 0o444)
+        os.chmod(module, 0o555)
+        os.chmod(module.parent, 0o555)
         result = retire.retire(self.repo, self.archive, 'S', [], time.time(), 24, fetch=False)
         self.assertFalse(self.repo.exists())
         destination = self.archive / 'Service/S'
