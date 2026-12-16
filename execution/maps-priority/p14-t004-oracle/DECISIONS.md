@@ -80,3 +80,26 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
   - A second smoke run is allowed only if the first produced no complete result for a reason outside the service
     (controller lost and not resumable, VM unreachable). Both runs are then reported.
   - A failed smoke is recorded as failed.
+- **E13. Probes and read-back wait out a busy refusal (Phase 3, bounded run 20261216T033230Z).** That run's data was
+  re-derived with the recorder scaled to 20 s.
+  - Three of the 30 ACL probes and one read-back GET were answered 429 `AREA_BUSY` by the saved-area handler's two
+    admission slots. After the window, all ten shards read back at once.
+  - A busy refusal says nothing about ACL or about a lost write, but each of them failed its gate as unassessed. That
+    is a tooling defect, not a service result.
+  - Each now waits as `Retry-After` says and asks again: a probe only while the 60 s window allows, at most 4
+    refusals; the read-back at most 60 refusals a shard. Refused attempts are counted on the probe row and the
+    read-back block, and reported.
+  - A probe or read-back whose final answer is not the expected one still fails item 12 or 13 as fixed:
+    validation.md is unchanged. This changes the tool, not the thresholds. Phase 3's "placement changes only" did not
+    foresee a tooling defect, and its validation says a wrong tool must be fixed.
+- **E14. Bounded run 1's other findings change no placement.**
+  - In its 20 s, the host was 94% busy on average.
+  - The services answered about 320/s at p50 near 1.3 s on every endpoint, tiles included.
+  - The generator was not the limit: dispatch lag p95 31 ms against the 250 ms bound, event-loop utilisation 0.34,
+    and throttling 4% of its cap time.
+  - By Little's law 500/s × 1.3 s is about 650 requests in flight. That exceeds the 480 cap (E6), which stays under
+    the gateway's 512-connection pool, so 3,552 offers were dropped as `unsent_capacity`. Raising the cap would only
+    move the queue into the gateway pool. More generator CPU would take CPU from the services that are already
+    saturated.
+  - So the caps stay. As E11 estimated, the co-located 4-CPU host does not carry 500/s, and the smoke will measure
+    and record that.

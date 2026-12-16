@@ -258,5 +258,44 @@
    "tests.performance.test_p14_t004_record"
   ],
   "expect": "test_the_recorders_schedule_and_acl_clock_are_the_generators"
+ },
+ {
+  "name": "tile_case_mapping_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "if tile_of_case.setdefault(row.get('case'), xyz) != xyz:",
+  "new": "if tile_of_case.setdefault(row.get('case'), xyz) is None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_tile_cases_that_are_not_an_ordered_subset_of_the_declared_tiles"
+ },
+ {
+  "name": "tile_order_unchecked",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "index = next((i for i in indices.get(tile_of_case[case], ()) if i > last), None)",
+  "new": "index = next((i for i in indices.get(tile_of_case[case], ()) if i > -1), None)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_refuses_tile_cases_that_are_not_an_ordered_subset_of_the_declared_tiles"
+ },
+ {
+  "name": "duplicate_tile_takes_first_city",
+  "file": "execution/maps-priority/p14-t004-oracle/record.py",
+  "old": "out[case], last = city_of_index[index], index",
+  "new": "out[case], last = city_of_index[indices[tile_of_case[case]][0]], index",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t004_record"
+  ],
+  "expect": "test_a_tile_declared_twice_counts_for_the_city_of_its_place_in_order"
  }
 ]

@@ -647,10 +647,11 @@ def finish(procedure, run, out, report, host, public, summary, rows, extras):
     report['setup_retries'] = sum(len(r.get('setup_retries') or []) for r in results)
     if procedure['acl']:
         report['acl'] = dict(expected=expected_acl_probes(procedure, (seconds + placement['warmup_seconds']) * 1000), rows=len(probes),
-                             correct=sum(1 for r in probes if r.get('correct')), by_probe={p: sum(1 for r in probes if r.get('probe') == p) for p in ACL_PROBES})
+                             correct=sum(1 for r in probes if r.get('correct')), refused_attempts=sum(r.get('refused_attempts') or 0 for r in probes), by_probe={p: sum(1 for r in probes if r.get('probe') == p) for p in ACL_PROBES})
         back = shard_blocks(results, 'readback')
         report['readback'] = dict(complete=all(b and b.get('complete') for b in back), lost=sum((b or {}).get('lost') or 0 for b in back),
                                   uncertain=sum((b or {}).get('uncertain') or 0 for b in back), unacknowledged_creates=sum((b or {}).get('unacknowledged_creates') or 0 for b in back),
+                                  refused_attempts=sum((b or {}).get('refused_attempts') or 0 for b in back),
                                   rows=sum(len((b or {}).get('rows') or []) for b in back))
         report['dropped_iterations'] = {reason: sum(((r or {}).get('unsent_by_reason') or {}).get(reason, 0) for r in results)
                                         for reason in sorted({k for r in results for k in ((r or {}).get('unsent_by_reason') or {})})}

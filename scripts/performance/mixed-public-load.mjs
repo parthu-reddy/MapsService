@@ -314,12 +314,21 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
     :probe==='acl_area_put_foreign'?{method:'PUT',path:'/api/v1/areas/'+peer.area.id,headers:write(s,{'Idempotency-Key':key(),'If-Match':peer.area.etag}),
       body:{name:'P14 ACL probe',attributes:{purpose:'p14-t004-acl'},geometry:areaPlace(peer.index,'a')}}
     :{method:'GET',path:'/api/v1/areas/'+u.a.id,headers:{Accept:'application/json'}};
-   await exchange(row,spec,async()=>false);  // no 200 is ever right for a probe
+   // A 429 from the saved-area handler's two admission slots assesses nothing about ACL: wait as Retry-After says and
+   // ask again while the window allows (at most 4 refusals); the refused attempts are counted on the row (E7, Phase 3).
+   let refused=0;
+   for(;;){
+    for(const k of ['status','refusal_code','retry_after_s'])delete row[k];
+    await exchange(row,spec,async()=>false);  // no 200 is ever right for a probe
+    if(row.status!==429||row.retry_after_s==null||refused>=4||performance.now()+row.retry_after_s*1000+250>start+durationMs)break;
+    refused++;await delay(row.retry_after_s*1000+Math.random()*250);
+   }
+   row.refused_attempts=refused;
    row.correct=row.status===expect.status&&(expect.code===null||row.refusal_code===expect.code);
    row.error_kind=row.correct?'none':row.status>=200&&row.status<300?'acl_breach':row.status===undefined?row.error_kind:'acl_unexpected_status';
   }
   aclRows.push({probe:row.probe,user:row.user,peer:row.peer,scheduled_ms:row.scheduled_ms,status:row.status??null,refusal_code:row.refusal_code??null,
-   correct:row.correct,error_kind:row.error_kind,elapsed_ms:row.elapsed_ms??null,request_id:row.request_id??null});
+   refused_attempts:row.refused_attempts??0,correct:row.correct,error_kind:row.error_kind,elapsed_ms:row.elapsed_ms??null,request_id:row.request_id??null});
  }
  const aclLoop=(async()=>{
   if(!p.acl||!owned.length)return;
@@ -332,7 +341,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  })();
  // ---- E8: after the window, read back every acknowledged area and note of the shard's users, 10 a second.
  async function readback(){
-  const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,complete:false,error_kind:null};
+  const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,refused_attempts:0,complete:false,error_kind:null};
   for(const user of owned){
    const u=state.get(user),s=await session(user);
    if(!s){out.error_kind='readback_no_session';return out;}
@@ -341,10 +350,17 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
     const x=item.x;
     if(!x||!x.id){out.unacknowledged_creates++;continue;}  // a create with no acknowledged answer: nothing was promised
     const row={operation:'readback',target:item.target,slot:item.slot,expected_revision:x.revision,uncertain:!!(x.uncertain||x.stale)};let seen=null;
-    await exchange(row,{method:'GET',path:(item.target==='area'?'/api/v1/areas/':'/api/v1/metadata/records/')+x.id,headers:read(s)},async raw=>{
-     const v=json(raw);seen=v.revision;if(v.id!==x.id)return false;
-     if(item.target==='note')return v.revision===1;
-     return v.revision===x.revision||row.uncertain&&v.revision>x.revision;});
+    // After the window every shard reads back at once; a busy refusal verifies nothing, so wait as told and ask again
+    // (at most 60 refusals a shard), counting each refused attempt.
+    for(;;){
+     for(const k of ['status','refusal_code','retry_after_s'])delete row[k];seen=null;
+     await exchange(row,{method:'GET',path:(item.target==='area'?'/api/v1/areas/':'/api/v1/metadata/records/')+x.id,headers:read(s)},async raw=>{
+      const v=json(raw);seen=v.revision;if(v.id!==x.id)return false;
+      if(item.target==='note')return v.revision===1;
+      return v.revision===x.revision||row.uncertain&&v.revision>x.revision;});
+     if(row.status!==429||row.retry_after_s==null||out.refused_attempts>=60)break;
+     out.refused_attempts++;await delay(row.retry_after_s*1000+Math.random()*250);
+    }
     if(row.correct&&seen!==x.revision)out.uncertain++;
     if(row.status===404||row.status===200&&Number.isInteger(seen)&&seen<x.revision)out.lost++;
     out.rows.push({target:row.target,slot:row.slot,status:row.status??null,correct:row.correct,expected_revision:row.expected_revision,revision:seen,uncertain:row.uncertain,

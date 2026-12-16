@@ -33,8 +33,8 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // access.ErrNotFound/ErrDenied (internal/areas/saved_http.go, internal/metadata/http.go). leak answers a foreign read
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
 // keeps the first area update and answers it 503.
-function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false}={}){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0};
+function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -67,6 +67,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
   if(refuse&&url==='/api/v1/areas'&&req.method==='POST')return json(res,503,{error:{code:'AREA_STORE_UNAVAILABLE'}});
   // the saved-area handler's two admission slots, full: 429 AREA_BUSY with Retry-After (internal/areas/saved_http.go)
   if(state.busy>0&&url==='/api/v1/areas'&&req.method==='POST'){state.busy--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
+  // busyGets: the listed GETs of one area (counted from 0, any caller) find both slots full
+  if(req.method==='GET'&&url.startsWith('/api/v1/areas/')&&busyGets.includes(state.areaGets++))return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});
   state.signed++;
   const b=body.length?JSON.parse(body):null;
   const foreign=id=>!leak&&state.owners.has(id)&&state.owners.get(id)!==user;
@@ -271,6 +273,15 @@ test('P14-T004: read-back finds a lost acknowledged update and accepts an unansw
  assert.equal(unanswered.endpoints.area_update.classes['5xx'],1);
  assert.equal(unanswered.readback.lost,0);assert.equal(unanswered.readback.uncertain,1);
  assert.ok(unanswered.readback.complete&&unanswered.readback.rows.every(x=>x.correct));
+});
+
+test('P14-T004: an ACL probe and a read-back refused AREA_BUSY wait as Retry-After says, ask again and count the refusal',async t=>{
+ // 4.5 s: the only probe (2 s) is area GET 0, refused; its retry about 1 s later is GET 1; read-back's first area GET is 2, refused
+ const f=await fixture(t,{smoke:{busyGets:[0,2]}});
+ const r=await mixedLoad(f.config,{durationMs:4500});
+ assert.deepEqual(r.acl.rows.map(x=>[x.probe,x.status,x.refusal_code,x.refused_attempts,x.correct]),[['acl_area_get_foreign',404,'NOT_FOUND',1,true]]);
+ assert.equal(r.readback.refused_attempts,1);
+ assert.ok(r.readback.complete&&r.readback.lost===0&&r.readback.rows.every(x=>x.correct&&x.status===200));
 });
 
 test('P14-T004: the profile refuses a configuration without its ACL folder, and P14-T005 refuses one with it',async t=>{

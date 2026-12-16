@@ -136,6 +136,26 @@ def acl_offsets(index, window_ms):
     return list(range(ACL_FIRST_MS + ACL_STEP_MS * index, window_ms, ACL_EVERY_MS))
 
 
+def tile_indices(tiles):
+    """{xyz: [declared indexes]}: a tile in two cities' viewports is declared twice (10/720/457 is)."""
+    out = {}
+    for i, t in enumerate(tiles):
+        out.setdefault(tuple(t), []).append(i)
+    return out
+
+
+def ordered_cities(tile_of_case, indices, city_of_index):
+    """Each case's city, assigning cases in order to the smallest declared index past the previous case's; None when the
+    cases are not an ordered subset of the declared tiles (the generator's cases are readiness's 200 tiles in order)."""
+    last, out = -1, {}
+    for case in sorted(tile_of_case):
+        index = next((i for i in indices.get(tile_of_case[case], ()) if i > last), None)
+        if index is None:
+            return None
+        out[case], last = city_of_index[index], index
+    return out
+
+
 def histogram(values):
     counts = [0] * (len(BUCKETS_MS) + 1)
     for v in values:
@@ -164,8 +184,14 @@ def context_for(report):
     workload = load(WORKLOAD_FILE)
     smoke = {SMOKE_NAMES[k]: v for k, v in workload['validation']['source_500_rps_smoke'].items()}
     cyc = cycle(smoke)
-    return dict(mix=smoke, cycle=cyc, cases=dict(postal=postal, route=routes), tiles=len(tiles),
-                tile_city={tuple(t): p14_oracle.CITIES[i // per_city][0] for i, t in enumerate(tiles)},
+    # The generator's tile cases are the declared tiles that answered 200 at readiness, in declared order (p14_oracle.cases);
+    # a 204 (empty) tile is not a case. The count comes from readiness and must agree with its own status tally.
+    statuses = report['readiness']['tile_statuses']
+    ready_tiles = report['readiness']['tiles']
+    if statuses.get('200') != ready_tiles or sum(statuses.values()) != len(tiles) or not 0 < ready_tiles <= len(tiles):
+        raise SystemExit(f'not recordable: readiness tiles {ready_tiles} disagree with their statuses {statuses} over {len(tiles)} declared')
+    return dict(mix=smoke, cycle=cyc, cases=dict(postal=postal, route=routes), tiles=ready_tiles,
+                tile_indices=tile_indices(tiles), tile_city_of_index=[p14_oracle.CITIES[i // per_city][0] for i in range(len(tiles))],
                 postal_circles=len({features[c][0] for c in codes}), workload_sha256=sha(WORKLOAD_FILE),
                 budgets_sha256=sha(BUDGETS_FILE),
                 adopted_budgets_sha256=workload['references'][BUDGETS_FILE], validation_sha256=sha(VALIDATION),
@@ -233,7 +259,7 @@ def rederive(report, rows, results, ctx):
     endpoints, kinds, actors, bad = {}, {}, set(), []
     latency, geo, users_writes = {}, dict(tile_cities=set(), postal_circles=set(), route_cities=set()), {}
     incorrect_2xx, unnamed_429 = 0, 0
-    area_creates, notes_made = {}, {}
+    area_creates, notes_made, tile_of_case = {}, {}, {}
     for row in rows:
         g = row['offer']
         if not 0 <= g < total or seen[g]:
@@ -267,10 +293,11 @@ def rederive(report, rows, results, ctx):
             if row.get('case') != k % n:
                 bad.append(f'offer {g}: case {row.get("case")} where the schedule has {k % n}')
             if not row.get('unsent'):  # a dropped tile has no tile_xyz: it fails item 5, not the schedule
-                city = ctx['tile_city'].get(tuple(row.get('tile_xyz') or ()))
-                if city is None:
+                xyz = tuple(row.get('tile_xyz') or ())
+                if xyz not in ctx['tile_indices']:
                     bad.append(f'offer {g}: tile {row.get("tile_xyz")} outside the declared set')
-                geo['tile_cities'].add(city)
+                if tile_of_case.setdefault(row.get('case'), xyz) != xyz:
+                    bad.append(f'offer {g}: case {row.get("case")} is tile {list(xyz)} and also {list(tile_of_case[row.get("case")])}')
         elif kind == 'write':
             user = row.get('user')
             if user != USERS[k % len(USERS)]:
@@ -288,6 +315,11 @@ def rederive(report, rows, results, ctx):
             if case_endpoint != endpoint:
                 bad.append(f'offer {g}: endpoint {endpoint} where case {k % len(cases)} is {case_endpoint}')
             geo['postal_circles' if kind == 'postal' else 'route_cities'].add(where)
+    city_of_case = ordered_cities(tile_of_case, ctx['tile_indices'], ctx['tile_city_of_index'])
+    if city_of_case is None:
+        bad.append('tile cases are not an ordered subset of the declared tiles')
+    else:
+        geo['tile_cities'] = set(city_of_case.values())
     missing = total - sum(seen)
     if bad or missing:
         raise SystemExit(f'not recordable: {len(bad)} rows disagree with the schedule ({"; ".join(bad[:3])}); {missing} offers have no row')
@@ -359,14 +391,14 @@ def rederive(report, rows, results, ctx):
     # Read-back (item 13): shard k holds user USERS[k]'s setup a, b, pool area and note, one pool slot per area_create
     # offer and one note per acknowledged note_create (mixed-public-load.mjs E8). A slot whose create was never
     # acknowledged has nothing to read; every other item must be read back at its acknowledged revision.
-    back_bad, back_total = [], dict(rows=0, lost=0, uncertain=0, unacknowledged_creates=0)
+    back_bad, back_total = [], dict(rows=0, lost=0, uncertain=0, unacknowledged_creates=0, refused_attempts=0)
     for k, result in enumerate(results):
         b = (result or {}).get('readback') or {}
         user = USERS[k]
         got = b.get('rows') or []
         items = 4 + area_creates.get(user, 0) + notes_made.get(user, 0)
         lost = sum(1 for r in got if r.get('status') == 404 or (r.get('status') == 200 and isinstance(r.get('revision'), int) and r['revision'] < r['expected_revision']))
-        for key in ('uncertain', 'unacknowledged_creates'):
+        for key in ('uncertain', 'unacknowledged_creates', 'refused_attempts'):
             back_total[key] += b.get(key) or 0
         back_total['lost'] += lost
         back_total['rows'] += len(got)
@@ -411,7 +443,8 @@ def rederive(report, rows, results, ctx):
         zero_5xx=zero_5xx, dynamic_5xx_timeout=dict(verdict='met' if gates['dynamic_5xx_timeout_fraction'] else 'failed', observed=fraction,
                                                     max_exclusive=ctx['dynamic_fraction_max'], rows=dynamic_rows, errors=dynamic_errors),
         refusals_429={n: e['refusals'] for n, e in endpoints.items() if e['counts']['429']},
-        acl=dict(probes=len(acl_rows), breaches=breaches, by_probe=by_probe, problems=acl_bad, rows=acl_rows),
+        acl=dict(probes=len(acl_rows), breaches=breaches, by_probe=by_probe, refused_attempts=sum(r.get('refused_attempts') or 0 for r in acl_rows),
+                 problems=acl_bad, rows=acl_rows),
         readback=dict(back_total, problems=back_bad), writes_per_user_per_minute=per_minute, actors=len(actors),
         geography=dict(observed=spread, minimums=dict(MINIMUMS, postal_circles=ctx['postal_circles'])), cleanup=cleanup, deleted=deleted)
     return derived, gates

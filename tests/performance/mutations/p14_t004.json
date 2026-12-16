@@ -262,5 +262,29 @@
    "tests.performance.test_p14_oracle"
   ],
   "expect": "test_each_gate_fails_on_its_own_defect"
+ },
+ {
+  "name": "probe_busy_not_retried",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(row.status!==429||row.retry_after_s==null||refused>=4||",
+  "new": "if(row.status!==429||row.retry_after_s==null||refused>=0||",
+  "command": [
+   "node",
+   "--test",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "an ACL probe and a read-back refused AREA_BUSY wait"
+ },
+ {
+  "name": "readback_busy_not_retried",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(row.status!==429||row.retry_after_s==null||out.refused_attempts>=60)break;",
+  "new": "if(row.status!==429||row.retry_after_s==null||out.refused_attempts>=0)break;",
+  "command": [
+   "node",
+   "--test",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "an ACL probe and a read-back refused AREA_BUSY wait"
  }
 ]

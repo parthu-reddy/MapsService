@@ -27,7 +27,9 @@ spec.loader.exec_module(record)
 CYCLE = record.cycle(record.MIX)
 TOTAL = 30000
 RATE = 500
-TILES = {(12, i, i): f'city{i}' for i in range(20)}
+# Twenty cities, and like the real list one tile declared twice: (12, 3, 3) is also the twenty-first, city20's.
+TILE_LIST = [(12, i, i) for i in range(20)] + [(12, 3, 3)]
+CITY_OF_INDEX = [f'city{i}' for i in range(21)]
 POSTAL = [(e, c) for c in ('north', 'south', 'east') for e in ('postal_code', 'postal_neighbours', 'postal_point')]
 ROUTES = [('route_short' if i % 2 else 'route_long', f'rcity{i}') for i in range(10)]
 WRITES = ('area_update', 'area_create', 'note_create')
@@ -37,8 +39,8 @@ START = datetime(2026, 12, 16, 3, 0, tzinfo=timezone.utc)
 
 
 def context(**changes):
-    ctx = dict(mix=dict(record.MIX), cycle=CYCLE, cases=dict(postal=POSTAL, route=ROUTES), tiles=len(TILES),
-               tile_city=dict(TILES), postal_circles=3, workload_sha256='w', budgets_sha256='b', adopted_budgets_sha256='b',
+    ctx = dict(mix=dict(record.MIX), cycle=CYCLE, cases=dict(postal=POSTAL, route=ROUTES), tiles=len(TILE_LIST),
+               tile_indices=record.tile_indices(TILE_LIST), tile_city_of_index=list(CITY_OF_INDEX), postal_circles=3, workload_sha256='w', budgets_sha256='b', adopted_budgets_sha256='b',
                validation_sha256='v', source_smoke_5xx_max=0, dynamic_fraction_max=0.005)
     ctx.update(changes)
     return ctx
@@ -46,7 +48,7 @@ def context(**changes):
 
 def rows():
     assign = record.assignment(CYCLE)
-    tiles = list(TILES)
+    tiles = TILE_LIST
     out = []
     for g in range(TOTAL):
         kind, k = assign(g)
@@ -141,7 +143,7 @@ class Recordable(Fixture):
         self.assertEqual({k: v['attempted_per_s'] for k, v in derived['rates']['per_kind'].items()}, {k: float(v) for k, v in record.MIX.items()})
         self.assertEqual(derived['zero_5xx']['verdict'], 'met')
         self.assertEqual((derived['acl']['probes'], derived['acl']['breaches']), (100, 0))
-        self.assertEqual(derived['geography']['observed'], dict(tile_cities=20, postal_circles=3, route_cities=10))
+        self.assertEqual(derived['geography']['observed'], dict(tile_cities=21, postal_circles=3, route_cities=10))
         self.assertEqual(max(derived['writes_per_user_per_minute'].values()), 32.0)  # 30 measured + 2 foreign PUT probes
 
     def test_the_recorders_schedule_and_acl_clock_are_the_generators(self):
@@ -175,6 +177,20 @@ class Recordable(Fixture):
         g = next(r['offer'] for r in data if r['kind'] == 'write')
         data[g]['user'] = 999
         self.refused('write by user 999', data=data)
+
+    def test_refuses_tile_cases_that_are_not_an_ordered_subset_of_the_declared_tiles(self):
+        maps = [r for r in self.rows if r['kind'] == 'map']
+        maps[0]['tile_xyz'] = list(TILE_LIST[5])  # case 0 answered as tile 5 while later rows of case 0 are tile 0
+        self.refused('case 0 is tile', rep=self.report)
+        self.rows = copy.deepcopy(self.base_rows)
+        swapped = TILE_LIST[:]
+        swapped[0], swapped[1] = swapped[1], swapped[0]  # the declared order differs from the cases' order
+        self.refused('not an ordered subset', ctx=context(tile_indices=record.tile_indices(swapped)))
+
+    def test_a_tile_declared_twice_counts_for_the_city_of_its_place_in_order(self):
+        derived, _ = self.run_it(rep=self.report)
+        self.assertEqual(derived['geography']['observed']['tile_cities'], 21)  # case 20 is city20's copy of (12, 3, 3)
+        self.assertEqual(record.ordered_cities({0: (1,), 1: (1,)}, {(1,): [4, 9]}, list('abcdefghij')), {0: 'e', 1: 'j'})
 
     def test_refuses_a_missing_offer_and_report_disagreement(self):
         self.refused('1 offers have no row', data=self.rows[:-1], rep=self.report)
@@ -311,8 +327,8 @@ class Gates(Fixture):
 
     def test_geography_minimums(self):
         self.assertEqual(self.failing(ctx=context(postal_circles=4)), ['geography_minimums'])
-        tiles = {t: ('one' if i < 2 else c) for i, (t, c) in enumerate(TILES.items())}  # 19 cities
-        self.assertEqual(self.failing(ctx=context(tile_city=tiles)), ['geography_minimums'])
+        cities = ['one', 'one', 'two'] + CITY_OF_INDEX[3:20] + ['one']  # 19 cities
+        self.assertEqual(self.failing(ctx=context(tile_city_of_index=cities)), ['geography_minimums'])
 
     def test_a_changed_budget_file_fails_the_mix_gate(self):
         self.assertEqual(self.failing(ctx=context(budgets_sha256='changed')), ['workload_adopted_and_mix_is_the_source_smoke'])
