@@ -41,6 +41,42 @@ national Nominatim build runs on the Oracle staging VM beside the live site, cap
 source: the input stays OSM India `ac4a79b5…6c06` (ODbL), already admitted for this host on 3 December. Serving the
 result is a separate deploy measured against the VM's memory budget.
 
+## Real all-India search, postal and routing on staging — 3 December 2026
+
+After "Yes, deploy them" the agent explained that synthetic fixtures would not resolve real PINs (the user's screenshot
+searched 560016) and that the 3 December H6 answer admitted only the OSM basemap. The user chose **"Real, all of
+India"**: the Oracle staging VM (`maps.labouffe.in`, public through Cloudflare) serves real all-India search and routing
+derived from the admitted OSM India extract (ODbL attribution), and all-India postal boundaries from the user-decided
+Kaggle postal source (SHA-256 `fda259ea…1947`, decision of 3 November 2026). This extends H6 for this host to those
+derived datasets and that postal source. It replaces item 2 of the next section for the deployed site; the load runs use
+this real data. Coverage, political and DEM data stay under their own gates. Resource fit on the 4-core/24 GB VM is
+measured before serving; nothing is assumed to fit.
+
+## Staging load path, synthetic dynamic fixtures, renewal drill, alert email — 3 December 2026
+
+The user answered four questions in chat on 3 December 2026, after "Yes, start them" for the staging-gated procedures:
+
+1. **Load path: "Temp rule for my IP".** For P14 load runs the user adds a temporary OCI security-list rule allowing TCP
+   443 from the operator Mac's public IP to the Maps VM, and removes it after the runs. The agent opens the host
+   firewall for the same /32 for the same window and closes it after. Load goes straight to the origin, not through
+   Cloudflare. While the rule exists `stack.py verify`'s `exposure` check (direct connections from the Mac must fail)
+   is expected to fail; the window is recorded and verify must pass again after closing. Request:
+   `phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/HumanResponsibility/human-responsibility.md` (H28-LOAD).
+2. **Dynamic load data: "Deploy synthetic fixtures".** The owned synthetic postal, search and routing fixtures are
+   deployed on the staging VM so the adopted `small_pilot` mix (`config/operator/production-workload.v1.json`) can run
+   in full. Results do not rate India dynamic capacity; P14-T005 expected:1 and P14-T021 stay open on that point. No
+   postal, search or routing source is admitted by this decision.
+3. **Certificate renewal (P15-T020): "Internal CA + expiry alert".** Renewal is drilled on the VM's internal-CA
+   certificates (`scripts/deploy/internal_ca.sh`), and an expiry alert covers the Cloudflare Origin CA certificate.
+   Reissuing that origin certificate stays a user step, recorded, not drilled.
+4. **Alerts: deferred; reuse Food Delivery's delivery path.** The user first chose "Brevo email, like Food Delivery",
+   then corrected it the same day: "for now since we're in testing phase there's no need to send alerts immediately",
+   and pointed at the existing Food Delivery `CommunicationIntegration` and `CommonLibrary` services: "we already have
+   this services implemented, do not redo the work". So no alert delivery is built now and no Vault secrets are
+   requested (the H11b request is withdrawn). When alerts are built, Alertmanager hands them to the existing
+   CommunicationIntegration operator-alert path (the Food Delivery webhook design); no separate Brevo SMTP sender is
+   written for Maps. P15-T020's alert drill stays open until then.
+
 ## Oracle as staging, compressed bodies, OSM India — 3 December 2026
 
 The user answered four questions in chat on 3 December 2026:

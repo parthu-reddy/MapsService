@@ -30,3 +30,20 @@ Maps inspects the returned contract/proof before wiring its Go/TypeScript adapte
 ## 1 November 2026 — delegated workload target adopted
 
 The workload choice is provided by explicit user delegation; `config/operator/production-workload.v1.json` (SHA-256 `2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e`) adopts200logicaltileRPS+20dynamicRPS,25sessions and at most20percent build-inducedp95increase while every absolute endpoint target still passes. This is an agent-recorded chat decision, not an uploaded resource or measured rating. No further rate/latency choice is requested. Admitted representative data/current protected workflows, measured30minute load/8hoursoak, deployment inventory and any funded budget remain open; no paid provisioning is authorized.
+
+## H28-LOAD — Temporary origin access for load runs — 3 December 2026
+
+Decision 3 December 2026 (`docs/development/INPUT-DECISIONS.md`, "Staging load path…", item 1). OCI ingress on 443
+allows only Cloudflare's ranges (H8b), so load cannot reach the origin directly.
+
+**Steps (Oracle Cloud console, Maps tenancy):** Networking → Virtual cloud networks → `vcn-maps` → Security lists →
+the default security list → Add ingress rule: stateful, source CIDR `<operator Mac IP>/32`, TCP, destination port 443,
+description `maps-load-temporary`. The IP the VM saw for this Mac on 3 Dec 2026 was a `152.57.x.x` address (masked); it is a mobile
+carrier address and may change, so the agent re-reads it over SSH just before asking and before each run.
+
+**Give the agent:** a message that the rule exists. The agent then opens the host firewall for the same /32, runs the
+load procedures serially, closes the host rule, and asks you to delete the OCI rule. `stack.py verify` must pass again
+afterwards (its `exposure` check fails by design while the rule exists).
+
+**Blocks:** P14-T004, P14-T005, P14-T006, P14-T007, P14-T017, P14-T018, P14-T020 runs on the Oracle staging VM. Not
+needed for P15-T020 or P12-T029, which go through Cloudflare by design.

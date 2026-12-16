@@ -35,4 +35,9 @@ intended test), CP-098; new: CP-100, CP-101.
       `ship.py --skip-publish` run 2 exited 0: `20261207T043350Z-deploy.json` (SHA-256 `9d99d00d…aee2`) 69/69 checks,
       probe client answered, stranger refused, capabilities postal, routing and search true.
 - [ ] `sign_in_shape` with a number the user names (H10c, optional).
-- [ ] User signs in with their own labouffe account through `https://maps.labouffe.in` (user observation).
+- [x] Live sign-in through `https://maps.labouffe.in`, by the agent on the user's instruction (7 Dec 2026), with seeded
+      Dev customer `******0417` (DummyData generator customers). Send code once (08:17:31Z): POST `/maps-session/otp`
+      200. Dev lookup `GET labouffe.in/api/v1/auth/dev/otp?purpose=LOGIN` (08:17:46Z): HTTP 200, 6-digit `data`. Code
+      entered, Continue (08:18:14Z): POST `/maps-session/login` 200. Then (08:18:31Z) `/maps-session/session` gave
+      `authenticated: true`, the header showed "Signed in / Sign out" and the map was ready. One-time live check, not
+      automated; the sign-in journey stays covered locally by `tests/e2e/identity/login.spec.ts`.

@@ -12,6 +12,12 @@ The agent records them as `maps_backup_bucket` and `maps_backup_namespace` in th
 
 **Blocks:** off-VM backups and the restore drill from Object Storage. `stack.py backup` refuses by name until then.
 
+## H11b — Alert delivery (withdrawn 3 December 2026)
+
+Not requested. The user deferred alerts during testing and said to reuse the existing Food Delivery
+`CommunicationIntegration` and `CommonLibrary` services rather than build a new sender (`docs/development/INPUT-DECISIONS.md`,
+"Staging load path…", item 4). Nothing is needed from you for alerts now.
+
 ## H7 — Disk and staging designation
 
 - **Disk:** the server has 45 GB, and the deployment target in `config/acceptance-deployment-target.json` is 200 GB. If

@@ -19,3 +19,8 @@ No credentials belong in these documents; see the detailed handoff for exact out
 ## 1 November 2026 — delegated workload target adopted
 
 The workload choice is provided by explicit user delegation; `config/operator/production-workload.v1.json` (SHA-256 `2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e`) adopts200logicaltileRPS+20dynamicRPS,25sessions and at most20percent build-inducedp95increase while every absolute endpoint target still passes. This is an agent-recorded chat decision, not an uploaded resource or measured rating. No further rate/latency choice is requested. Admitted representative data/current protected workflows, measured30minute load/8hoursoak, deployment inventory and any funded budget remain open; no paid provisioning is authorized.
+
+## 3 December 2026 — Oracle staging load path
+
+- [x] H7 staging designation: provided 3 Dec 2026 (Oracle VM is staging; `docs/development/INPUT-DECISIONS.md`). This supersedes the 28 October "no staging environment" line for the Oracle VM.
+- [ ] H28-LOAD temporary OCI ingress rule for the operator Mac /32 on 443: missing (requested 3 Dec 2026, only when the load runs are ready).

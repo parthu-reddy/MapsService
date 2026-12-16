@@ -50,6 +50,7 @@ deleted, not kept beside the new one.
 | [Phase9_MapDataProfile](Phase9_MapDataProfile/plan.md) | `map-data` profile with synthetic fixtures | Phase 8; real data needs H6 |
 | [Phase10_LabouffeIdentity](Phase10_LabouffeIdentity/plan.md) | Sign-in with labouffe accounts over cross-server mTLS; stand-in removed | Phase 8; H10a Java PRs merged and deployed, 8446 ingress |
 | [Phase11_OperateDeployAndRecover](Phase11_OperateDeployAndRecover/plan.md) | One-command deploy, digest check, rollback, reconcile, deploy log, backups to Object Storage, monitoring | Phase 8; H11a bucket, H7 disk |
+| [Phase12_NationalServices](Phase12_NationalServices/plan.md) | Real all-India postal, place search and routing through the release service; capabilities true | Phases 6–9, 11; ApiGateway release policy; H12a only for address/POI search |
 
 ## Automation rule for this plan
 

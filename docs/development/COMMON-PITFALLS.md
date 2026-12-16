@@ -5670,6 +5670,41 @@ Prevention rules:
 - A cross-component test validates the configurations at the lengths the controller really runs, never with the
   duration overridden.
 
+## CP-113: A planted-defect run edits the checkout that CI reads
+
+**P14-T005 Phase 1, 14 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase1_PrivateAreas/mistakes_and_improvements.md)):
+`scripts/testing/mutate.py` plants each defect in place, in the working tree. A full `scripts/dev/ci.py` was running
+from the same checkout when the `startup_hashing_unmeasured` mutation was live. Its deploy stage imported the planted
+`area_coverage.py`, and `test_startup_timing_uses_the_validators_query_and_limits` failed
+(evidence/P03/ci-runs/20261214T021344.277800Z). The source was correct; the rerun with nothing else running passed
+(20261214T021954.652694Z).
+
+Prevention rules:
+
+- Never run CI, affected tests or a ship from a checkout while a mutation run is planting defects in it. Run one, then
+  the other, or run CI in a clean worktree (CP-110).
+- A CI failure in a file a mutation spec names: first check whether a mutation run overlapped the CI window, then rerun
+  that test on the restored source before treating the failure as a defect.
+
+## CP-114: A delete list written by hand misses a table, and tests that skip main miss main's bugs
+
+**P14-T005 Phase 2, 14 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase2_LoadUsers/mistakes_and_improvements.md)):
+`load_users.py cleanup` listed the tables to delete from, read from the area and metadata migrations. On the first
+live smoke its guard found `spatial.delivery_jobs`, which also references `spatial.resource_authorities` and was not
+in the list. In the same run, `main` removed the response bodies from the payload (so none reach evidence) before
+passing that payload to the evaluator, which read the bodies from it. Every reply that the browser accepted then
+failed `browser_accepts_every_reply`. The unit tests called the evaluator directly, with the bodies still inside, so
+they never ran `main`'s own plumbing.
+
+Prevention rules:
+
+- A delete set that must be complete is read from the catalogue on every run: here, the foreign-key closure of the
+  parent from `pg_constraint`. Refuse on any difference from the coded, ordered list; never trust a list read from
+  migrations by hand.
+- When `main` reshapes data between steps (removes, renames or adds fields), test `main` end to end with only the
+  remote call stubbed, and check that the receipt keeps what the next phase reads. Testing each helper alone misses
+  bugs in that reshaping.
+
 ## CP-115: A load generator's own guards and fakes hide live failures
 
 **P14-T005 Phase 3, 14 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase3_Generator/mistakes_and_improvements.md)):
