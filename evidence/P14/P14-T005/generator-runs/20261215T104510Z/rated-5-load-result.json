@@ -1,0 +1,289 @@
+{
+  "profile": "p14-t005",
+  "stage": "rated",
+  "started_at_utc": "2026-12-15T10:48:14.188Z",
+  "setup_started_at_utc": "2026-12-15T10:46:48.098Z",
+  "stopped_after_observed_failure": false,
+  "elapsed_seconds": 1830.0106304889998,
+  "offered": 68015,
+  "completed": 68015,
+  "failed": 0,
+  "unsent": 0,
+  "unsent_by_reason": {},
+  "unoffered_after_cancellation": 0,
+  "scheduled": 68015,
+  "max_in_flight": 9,
+  "p95_ms": {
+    "map": 67.20523872738704,
+    "postal": 69.63254218176007,
+    "search": 281.8664134545397,
+    "area_read": 97.50455054524355,
+    "relation": 100.0263619091129,
+    "write": 108.0910716362996
+  },
+  "p99_ms": {
+    "map": 127.10353263636352,
+    "postal": 111.87001218169462,
+    "search": 370.91752745443955,
+    "area_read": 175.5102685452439,
+    "relation": 140.1892379091587,
+    "write": 190.5496506363852
+  },
+  "kinds": {
+    "map": 64050,
+    "postal": 1220,
+    "search": 1220,
+    "area_read": 915,
+    "relation": 305,
+    "write": 305
+  },
+  "endpoints": {
+    "map": {
+      "offered": 64050,
+      "completed": 64050,
+      "correct": 64050,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 64050
+      },
+      "refusals": {},
+      "p50_ms": 6.844225272725453,
+      "p95_ms": 67.20523872738704,
+      "p99_ms": 127.10353263636352,
+      "max_ms": 378.90640290909766
+    },
+    "postal_point": {
+      "offered": 1220,
+      "completed": 1220,
+      "correct": 1220,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 1220
+      },
+      "refusals": {},
+      "p50_ms": 18.02268718182313,
+      "p95_ms": 69.63254218176007,
+      "p99_ms": 111.87001218169462,
+      "max_ms": 177.50163018191233
+    },
+    "search_poi": {
+      "offered": 1220,
+      "completed": 1220,
+      "correct": 1220,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 1220
+      },
+      "refusals": {},
+      "p50_ms": 173.2200544545194,
+      "p95_ms": 281.8664134545397,
+      "p99_ms": 370.91752745443955,
+      "max_ms": 521.2449924545363
+    },
+    "area_get": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 17.683115545427427,
+      "p95_ms": 89.88958654552698,
+      "p99_ms": 168.3971195453778,
+      "max_ms": 183.72293754527345
+    },
+    "area_list": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 36.14299354539253,
+      "p95_ms": 116.21390054549556,
+      "p99_ms": 189.6765845452901,
+      "max_ms": 214.78716954542324
+    },
+    "relation": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 25.4166319090873,
+      "p95_ms": 100.0263619091129,
+      "p99_ms": 140.1892379091587,
+      "max_ms": 253.97419790909044
+    },
+    "area_create": {
+      "offered": 102,
+      "completed": 102,
+      "correct": 102,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 102
+      },
+      "refusals": {},
+      "p50_ms": 33.649661636329256,
+      "p95_ms": 95.66184663632885,
+      "p99_ms": 179.35605363629293,
+      "max_ms": 180.36777163634542
+    },
+    "note_get": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 17.208200545283034,
+      "p95_ms": 81.1170635453891,
+      "p99_ms": 163.0923445452936,
+      "max_ms": 182.81609254539944
+    },
+    "area_update": {
+      "offered": 102,
+      "completed": 102,
+      "correct": 102,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 102
+      },
+      "refusals": {},
+      "p50_ms": 36.16748663634644,
+      "p95_ms": 125.78556263633072,
+      "p99_ms": 228.0007246363748,
+      "max_ms": 268.2613016364048
+    },
+    "note_create": {
+      "offered": 101,
+      "completed": 101,
+      "correct": 101,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 101
+      },
+      "refusals": {},
+      "p50_ms": 26.718815636297222,
+      "p95_ms": 85.34077163634356,
+      "p99_ms": 121.1602716363268,
+      "max_ms": 132.46083263639593
+    }
+  },
+  "setup": [
+    {
+      "user": 486,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 52.09198099999958
+    },
+    {
+      "user": 486,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 20.549533999999767
+    },
+    {
+      "user": 486,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 18.61659299999974
+    },
+    {
+      "user": 486,
+      "endpoint": "note_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 16.797293999999965
+    }
+  ],
+  "setup_retries": [],
+  "logical_tiles": 64050,
+  "native_routes": 0,
+  "logical_actors": 25,
+  "status": "passed",
+  "error_kind": "none",
+  "diagnostics": {
+    "elapsed_ms": 1830400.6949139999,
+    "event_loop": {
+      "samples": 164292,
+      "p95_ms": 13.836287,
+      "p99_ms": 37.322751,
+      "max_ms": 144.310271,
+      "active_ms": 370528.3419249407,
+      "idle_ms": 1459872.187947,
+      "utilization": 0.20243019813311777
+    },
+    "cpu_user_us": 240812743,
+    "cpu_system_us": 22115657,
+    "writer": {
+      "rows": 68015,
+      "total_ms": 10581.614135996148,
+      "max_ms": 66.5116520000156,
+      "failures": 0
+    }
+  },
+  "first_failure": null,
+  "capacity_rated": false,
+  "production_ready": false,
+  "generator_resources": {
+    "cpu": {
+      "user": 241174963,
+      "system": 22189417
+    },
+    "process": {
+      "userCPUTime": 241175028,
+      "systemCPUTime": 22189417,
+      "maxRSS": 142776,
+      "sharedMemorySize": 0,
+      "unsharedDataSize": 0,
+      "unsharedStackSize": 0,
+      "minorPageFault": 127217,
+      "majorPageFault": 0,
+      "swappedOut": 0,
+      "fsRead": 0,
+      "fsWrite": 86752,
+      "ipcSent": 0,
+      "ipcReceived": 0,
+      "signalsCount": 0,
+      "voluntaryContextSwitches": 604116,
+      "involuntaryContextSwitches": 353615
+    },
+    "memory": {
+      "rss": 134504448,
+      "heapTotal": 21757952,
+      "heapUsed": 18739640,
+      "external": 9459280,
+      "arrayBuffers": 187561
+    },
+    "cgroup": {
+      "cpu.stat": "usage_usec 268723876\nuser_usec 246277694\nsystem_usec 22446181\ncore_sched.force_idle_usec 0\nnr_periods 18366\nnr_throttled 3103\nthrottled_usec 131908784\nnr_bursts 0\nburst_usec 0\n",
+      "cpu.pressure": "some avg10=3.99 avg60=4.80 avg300=5.22 total=107926459\nfull avg10=3.47 avg60=4.10 avg300=4.49 total=94845673\n",
+      "memory.peak": "138371072\n",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
+    }
+  }
+}

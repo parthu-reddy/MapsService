@@ -37,7 +37,7 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P14-T002` — Logical tiles HTTP requests and range reads counted separately; execute all variants.
 - [x] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
 - [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants.
-- [ ] `P14-T005` — Thirty-minute rated mixed load; execute all variants.
+- [x] `P14-T005` — Thirty-minute rated mixed load; execute all variants. **Passed on staging** — [receipt](../../../evidence/P14/P14-T005/manifest.json).
 - [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants.
 - [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants.
 - [x] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.

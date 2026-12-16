@@ -1,3 +1,28 @@
+## P14-T005 passes on Oracle staging: 30-minute rated mixed load — 15 December 2026
+
+Ledger **485/507 passed, 22 remaining** (+1): **P14-T005** (thirty-minute rated mixed load), closed by the original
+procedure on Oracle staging in rated run `20261215T104510Z`. `execution/maps-priority/p14-t005-oracle/record.py`
+re-derived every number from the 402,600 raw response rows before recording
+([receipt](evidence/P14/P14-T005/manifest.json), [histograms](evidence/P14/P14-T005/rated-load-histograms.json),
+[decisions D22–D25](execution/maps-priority/p14-t005-oracle/DECISIONS.md)).
+
+- **Load:** 1800 s after a recorded 30 s warm-up of the adopted mix: 200 logical tiles/s plus 20 dynamic operations/s,
+  from 25 actors. All 402,600 offers were sent and correct, with no 4xx, 429, 5xx or timeouts. Tiles came from 20
+  cities at z10–14, postal from all 23 circles, routes from 15 cities and search from 14 places.
+- **p95/p99 ms:** map 65.8/126.3; postal_neighbours 47.6/89.0; route_short 178.7/265.3; search_text 110.8/182.2;
+  search_poi 293.9/387.6; search_reverse 81.4/124.6; area/note reads and writes at most 118.0/190.7.
+- **Budgets (`workloads.v1.json`):** met: dynamic_public_mvt, postal_neighbours, area_metadata, short_route,
+  forward_geocode, reverse_geocode, and the dynamic 5xx/timeout fraction. immutable_tile_hit is not measured: it is
+  an edge target and staging has no edge cache on this path.
+- **Limits:** one 4-CPU VM serving and generating; capacity_rated and production_ready false. The controller lost the
+  VM 11 minutes in; the run was finished with `p14_oracle.py --resume` (D24).
+- **Fixed on the way:** gateway upstream pool (ApiGateway `19826b6`), public/proxy CPU caps and tile gzip pass-through
+  (`fd54ca049`), the generator's tile population and gzip (D23), detached stages with resume (D24).
+- **Recorder:** 20 tests; 18 planted defects, each killed by its target test
+  (`evidence/P14/P14-T005/mutations/phase4-record/`). Lessons:
+  [Phase 4](execution/maps-priority/p14-t005-oracle/Phase4_RatedRun/mistakes_and_improvements.md) (CP-117, CP-118).
+- **Not pushed:** `d6bd2ba20`, `a2e4f56a5` and this recording wait for the user's word and the public/private cycle.
+
 ## P13-T011 passes on Oracle staging; routing engine and gateway fixed — 13 December 2026
 
 Ledger **484/507 passed, 23 remaining** (+1): **P13-T011** (build limits protect serving), closed by the original

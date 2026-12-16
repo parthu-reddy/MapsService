@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 484,
-  "new_passed": 145,
-  "remaining": 23,
+  "current_passed": 485,
+  "new_passed": 146,
+  "remaining": 22,
   "production_ready": false,
   "rows": [
     {
@@ -7601,7 +7601,7 @@
       "title": "Thirty-minute rated mixed load",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T005",
         "phase_id": "P14",
@@ -7659,8 +7659,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging rated run 20261215T104510Z (finished with --resume after a lost controller connection, D24): all 15 controller assertions pass and re-derive from raw rows. 402600 offers after a 30 s warm-up, all correct, no 4xx/429/5xx/timeouts, 25 actors, tiles from 20 cities, postal from all 23 circles. p95/p99 ms: map 65.8/126.3, route_short 178.7/265.3, search_poi 293.9/387.6. Budgets met: dynamic_public_mvt, postal_neighbours, area_metadata, short_route, forward_geocode, reverse_geocode, dynamic 5xx/timeout fraction; immutable_tile_hit not measured (no edge cache). One 4-CPU VM; capacity_rated and production_ready false.",
+      "verified_receipt": "evidence/P14/P14-T005/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-14T03:16:11.963735+00:00",
+  "updated_at_utc": "2026-12-15T11:39:41.348671+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

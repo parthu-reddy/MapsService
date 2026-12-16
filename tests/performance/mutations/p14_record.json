@@ -1,0 +1,236 @@
+[
+ {
+  "name": "bounded_run_accepted",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if report.get('procedure') != SID or report.get('stage') != 'rated' or report.get('seconds') != RATED_SECONDS:",
+  "new": "if report.get('procedure') != SID:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_a_bounded_run"
+ },
+ {
+  "name": "warmup_in_percentiles",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if row['scheduled_ms'] >= warmup_ms and not row.get('unsent'):",
+  "new": "if not row.get('unsent'):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_warmup_excluded_from_percentiles"
+ },
+ {
+  "name": "rank_off_by_one",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "max(1, math.ceil(p * len(ordered))) - 1",
+  "new": "min(len(ordered) - 1, math.ceil(p * len(ordered)))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_nearest_rank"
+ },
+ {
+  "name": "incorrect_rows_ignored",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if e['correct'] != e['offered']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_an_incorrect_row"
+ },
+ {
+  "name": "class_trusted_from_row",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "        if cls != row.get('status_class'):\n",
+  "new": "        if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_a_class_that_does_not_match_its_status"
+ },
+ {
+  "name": "429_counted_as_4xx",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "'429' if status == 429 else ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_status_classes"
+ },
+ {
+  "name": "report_percentiles_unchecked",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if any(r.get(k) != e[k] for k in ('p50_ms', 'p95_ms', 'p99_ms', 'max_ms')):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_report_percentiles_that_differ"
+ },
+ {
+  "name": "report_classes_unchecked",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "or r.get('classes') != e['classes'] ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_report_counts_that_differ"
+ },
+ {
+  "name": "missing_offer_ignored",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "    if missing:\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_a_missing_offer"
+ },
+ {
+  "name": "case_endpoint_unchecked",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if case_endpoint != endpoint:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_rows_off_the_schedule"
+ },
+ {
+  "name": "actor_count_unchecked",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if len(actors) != ctx['actors'] or stage.get('logical_actors') != ctx['actors']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_too_few_actors"
+ },
+ {
+  "name": "geography_minimum_skipped",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if spread[key] < least:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_narrow_geography"
+ },
+ {
+  "name": "cleanup_remaining_ignored",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": " or any(removed['remaining'].values())",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_cleanup_left_rows"
+ },
+ {
+  "name": "any_interruption_accepted",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "if report.get('interrupted') not in ([], RESUMED):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_resumed_run_accepted_other_interruption_refused"
+ },
+ {
+  "name": "p99_budget_ignored",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": " and (target.get('p99_ms') is None or endpoints[e]['p99_ms'] <= target['p99_ms'])",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_budget_p99_breach_judged_failed"
+ },
+ {
+  "name": "edge_target_judged_at_origin",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "        if tid in NOT_MEASURED:\n",
+  "new": "        if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_not_measured_target_stays_unjudged"
+ },
+ {
+  "name": "error_budget_inclusive",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "fraction < error_budget",
+  "new": "fraction <= error_budget",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_error_budget"
+ },
+ {
+  "name": "budget_file_unchecked",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": " or ctx['budgets_sha256'] != ctx['adopted_budgets_sha256']",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_refuses_a_changed_budget_file"
+ }
+]

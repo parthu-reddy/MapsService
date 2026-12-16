@@ -157,3 +157,24 @@
   - Tests: 32 controller tests (new: wait rides out lost connections to its deadline; the launch is detached and the
     stage ends on the file wait looks for; only a run cut off during its stage is resumable). Five planted defects
     killed (`tests/performance/mutations/p14_phase4.json`).
+- **D25 — How `record.py` judges the rated run (15 Dec 2026).** Written after run 20261215T104510Z, before recording it.
+  - **Budgets.** Each endpoint is judged against the `workloads.v1.json` target D24 names: map → dynamic_public_mvt;
+    postal_neighbours; the six area/note reads and writes → area_metadata; route_short → short_route; search_text and
+    search_poi → forward_geocode; search_reverse → reverse_geocode. A target is met only when every endpoint mapped to it
+    is within both its p95 and (where set) its p99. postal_code, postal_point and relation have no adopted latency target
+    and are recorded without a verdict. immutable_tile_hit is `not_measured` (edge target, no edge on this path). Targets
+    the workload does not reach (long routes, matrices, browser targets) are `not_exercised`. The error budget
+    `dynamic_5xx_timeout_fraction_max_exclusive` (0.005) is judged too, over every non-tile row. The recorder refuses
+    when its verdicts differ from these statements; a budget that fails would be recorded as failed, not hidden.
+  - **Geography.** Rows carry no case id, so the recorder rebuilds each public row's case from the schedule (the
+    generator's `assignment`: case `k mod n`) and checks that the case's endpoint is the row's. Minimums, set at
+    recording time after the run, not before it: tiles from all 20 cities; postal from every circle in the pinned
+    source (23); routes from at least 10 cities (half of the 20; readiness rejected 20 of the 44 candidates with
+    `ROUTE_ACCESS_REJECTED` or `NO_NEARBY_ROAD`, leaving 24 in 15 cities); search from at least 10 places, where a place
+    is a corpus point more than 25 km from every earlier place (14).
+  - **`engineering_only`.** P14 reports carry no such field; the rated/bounded stage plays that part. The recorder
+    refuses any stage other than `rated` with 1800 s, and any report that sets `engineering_only`.
+  - **Interruption.** Only D24's resumed shape (one `RemoteError` during the `rated` stage) is accepted.
+  - Seen in passing: shards 1–5 each logged one Node `TimeoutNegativeWarning` (a timer given -6 ms, clamped to 1 ms).
+    Neither schedule wait in `mixed-public-load.mjs` can pass a negative delay, so its source is not traced. No offer
+    went unsent, so none passed the 250 ms lag limit; left as is.

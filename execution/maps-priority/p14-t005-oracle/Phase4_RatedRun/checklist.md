@@ -6,5 +6,7 @@
       uncompressed from z13/14 centres only (D23).
 - [x] Rated run: 20261215T104510Z passed all 15 assertions (402,600 offers, all correct). Its controller lost the VM
       11 minutes in and the run was finished with `p14_oracle.py --resume` (D24).
-- [ ] `record.py --check` re-derives the result; ledger, OG28 checklist/validation, PROGRESS updated.
-- [ ] `mistakes_and_improvements.md` once the phase is done.
+- [x] `record.py --check` re-derives the result from the 402,600 rows (D25); 20 tests, 18 planted defects killed
+      (`evidence/P14/P14-T005/mutations/phase4-record/`). Recorded: `evidence/P14/P14-T005/{rated-load-histograms,manifest}.json`
+      (manifest audited), ledger 485/507, `execution/STATE.json`, OG28 checklist and validation, PROGRESS.
+- [x] `mistakes_and_improvements.md` (CP-117, CP-118).

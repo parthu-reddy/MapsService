@@ -143,7 +143,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t005"></a>
 ### P14-T005 — Thirty-minute rated mixed load
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R23, U44, U45.
+**Status:** passed on staging, run 20261215T104510Z ([receipt](../../../evidence/P14/P14-T005/manifest.json)). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W01, P14-W03. **Coverage:** R22, R23, U44, U45.
 
 **Preconditions**
 

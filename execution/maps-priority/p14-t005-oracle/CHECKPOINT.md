@@ -1,6 +1,6 @@
 # P14-T005 checkpoint — 15 December 2026
 
-Unfinished. **Phase 1 is complete.** Commit 173438ebb (code, coverage manifest and plan) was shipped with pins
+Phases 1–4 are complete; only the push remains. **Phase 1 is complete.** Commit 173438ebb (code, coverage manifest and plan) was shipped with pins
 afed52329; staging deploy 20261214T030420Z. `stack.py verify` is green, with all six `private:*` checks passing.
 Coverage release `ae97d9b4-0c04-563a-80b4-0577c8c7e061` (425 cells, admitted) is loaded. The P15-T007 and P15-T002
 receipts are refreshed (CP-107). Ledger unchanged at 484/507. Lessons are in
@@ -13,35 +13,20 @@ load users stay approved editors with no resources, and their sessions are on th
 
 **Phase 3 is complete** (committed with the generator, D18–D22).
 
-**Phase 4: the rated run passed; recording is next.** Rated run **20261215T104510Z** passed all 15 assertions
-(D24): 402,600 offers, all sent and correct, 25 actors, cleanup 0, per-endpoint p95/p99 in D24. Its raw rows,
-shard summaries, samples and `report.json` are under `evidence/P14/P14-T005/generator-runs/20261215T104510Z/`
-(git-ignored). Bounded run 20261215T101708Z also passed. Fixes on the way, all on main and pushed unless noted:
-- ApiGateway `19826b6` (PR #10): upstream pool 512 per backend; pinned in MapsService `1d6024e0f`.
-- `62ce37dd1`: lifecycle test waits on an event (CP-116).
-- `fd54ca049`: public 2 CPU, proxy 1 CPU; the tile service passes Martin's stored gzip through. Images `4fcd34abb`,
-  staging deploy 20261215T100538Z.
-- `d6bd2ba20` (D23) and `a2e4f56a5` (D24): generator reads tiles in gzip from city viewports at z10–14; stages run
-  detached on the VM and `p14_oracle.py --resume RUN_ID` finishes a cut-off run. **Not pushed**: git transport to the
-  private repo is refused for billing, so pushing needs the public/private cycle (memory actions-billing-public-toggle).
+**Phase 4 is complete.** Rated run **20261215T104510Z** passed all 15 assertions (D24) and is recorded:
+`record.py 20261215T104510Z` re-derived it from the 402,600 raw rows (D25) and wrote
+`evidence/P14/P14-T005/rated-load-histograms.json` and `manifest.json` (audited). Ledger **485/507**; `execution/STATE.json`,
+OG28 checklist and validation, PROGRESS updated. Recorder: 20 tests, 18 planted defects killed
+(`evidence/P14/P14-T005/mutations/phase4-record/`). Lessons in `Phase4_RatedRun/mistakes_and_improvements.md`
+(CP-117, CP-118). Raw rows stay git-ignored under `evidence/P14/P14-T005/generator-runs/20261215T104510Z/`; the
+manifest's committed artifacts are everything there except `*-responses.jsonl.gz`, so a commit must force-add them as
+P13-T011 did. Fixes on the way, all on main: ApiGateway `19826b6` (PR #10, pinned in `1d6024e0f`); `62ce37dd1`
+(CP-116); `fd54ca049` (CPU caps, gzip pass-through); `d6bd2ba20` (D23) and `a2e4f56a5` (D24), **not pushed**.
 
 Next, in order:
-1. Write `execution/maps-priority/p14-t005-oracle/record.py <run> [--check]`, modelled on
-   `execution/maps-priority/p13-t011-oracle/record.py`. It must satisfy `Phase4_RatedRun/validation.md`: rows equal
-   offered per endpoint, every row correct, percentiles re-derived from rows (nearest rank, after the 30 s warm-up)
-   equal the report's, budgets judged as stated (D24 maps each endpoint to `config/contracts/workloads.v1.json`;
-   `immutable_tile_hit` is not measured on this path), warm-up recorded, ≥25 actors, geography spread (postal circles,
-   search cities, route cities), cleanup 0, `engineering_only` false, and it refuses a bounded run. Also 4xx/429/5xx/
-   timeouts per endpoint (ledger expected[0]). Writes `evidence/P14/P14-T005/rated-load-histograms.json` and
-   `manifest.json` (audit with `review_maps_core.audit_manifest`), marks the ledger row
-   (`execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json`, now 484/507, row status
-   `environment_procedure_review_pending`), `execution/STATE.json`, and the OG28 checklist/validation entries the row
-   names. Limitations: one 4-CPU VM, no edge cache, capacity_rated and production_ready false, run resumed after a
-   lost controller connection. Add a test and planted defects for the recorder.
-2. Update PROGRESS.md, then write `Phase4_RatedRun/mistakes_and_improvements.md` (lessons: measure container caps
-   before blaming code; per-request re-encoding; generator realism (Accept-Encoding); stages must not depend on one ssh
-   session; verify which population a target is defined on).
-3. Push main through the public/private cycle when the user approves it.
+1. On the user's word, commit the recording to main (only this work's files; COMMON-PITFALLS.md holds other sessions'
+   hunks, so stage only CP-117/CP-118).
+2. Push main through the public/private cycle when the user approves it (memory actions-billing-public-toggle).
 
 Done:
 - User decisions recorded (README).

@@ -1,0 +1,322 @@
+{
+  "profile": "p14-t005",
+  "stage": "rated",
+  "started_at_utc": "2026-12-15T10:48:14.188Z",
+  "setup_started_at_utc": "2026-12-15T10:46:48.067Z",
+  "stopped_after_observed_failure": false,
+  "elapsed_seconds": 1830.00884223,
+  "offered": 66185,
+  "completed": 66185,
+  "failed": 0,
+  "unsent": 0,
+  "unsent_by_reason": {},
+  "unoffered_after_cancellation": 0,
+  "scheduled": 66185,
+  "max_in_flight": 10,
+  "p95_ms": {
+    "map": 65.82505609090458,
+    "route": 149.86599172733258,
+    "postal": 34.202236363547854,
+    "search": 78.20658545463812,
+    "area_read": 96.17103636357933,
+    "relation": 53.373343909101095,
+    "write": 60.44735863641836
+  },
+  "p99_ms": {
+    "map": 126.76404227269813,
+    "route": 202.889890727296,
+    "postal": 90.51405200001318,
+    "search": 127.41968445456587,
+    "area_read": 166.22049636370502,
+    "relation": 84.38898990908638,
+    "write": 89.20190163631923
+  },
+  "kinds": {
+    "map": 57950,
+    "route": 3050,
+    "postal": 2440,
+    "search": 1220,
+    "area_read": 915,
+    "relation": 305,
+    "write": 305
+  },
+  "endpoints": {
+    "map": {
+      "offered": 57950,
+      "completed": 57950,
+      "correct": 57950,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 57950
+      },
+      "refusals": {},
+      "p50_ms": 6.701140454504639,
+      "p95_ms": 65.82505609090458,
+      "p99_ms": 126.76404227269813,
+      "max_ms": 403.5350071818102
+    },
+    "route_short": {
+      "offered": 3050,
+      "completed": 3050,
+      "correct": 3050,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 3050
+      },
+      "refusals": {},
+      "p50_ms": 55.117774727288634,
+      "p95_ms": 149.86599172733258,
+      "p99_ms": 202.889890727296,
+      "max_ms": 348.23181972725433
+    },
+    "postal_code": {
+      "offered": 1220,
+      "completed": 1220,
+      "correct": 1220,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 1220
+      },
+      "refusals": {},
+      "p50_ms": 4.748363000107929,
+      "p95_ms": 49.097935000027064,
+      "p99_ms": 97.4651999999769,
+      "max_ms": 178.47732200007886
+    },
+    "search_reverse": {
+      "offered": 1220,
+      "completed": 1220,
+      "correct": 1220,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 1220
+      },
+      "refusals": {},
+      "p50_ms": 25.42285945454205,
+      "p95_ms": 78.20658545463812,
+      "p99_ms": 127.41968445456587,
+      "max_ms": 171.80314745451324
+    },
+    "postal_neighbours": {
+      "offered": 1220,
+      "completed": 1220,
+      "correct": 1220,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 1220
+      },
+      "refusals": {},
+      "p50_ms": 6.9612293634563684,
+      "p95_ms": 28.405685363570228,
+      "p99_ms": 55.27354936365009,
+      "max_ms": 221.16611736360937
+    },
+    "area_get": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 20.478816363633086,
+      "p95_ms": 96.17103636357933,
+      "p99_ms": 165.15823736361926,
+      "max_ms": 275.0765353634488
+    },
+    "area_list": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 34.17230836348608,
+      "p95_ms": 114.49283136369195,
+      "p99_ms": 162.72437736345455,
+      "max_ms": 284.61302836355753
+    },
+    "relation": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 20.691548909118865,
+      "p95_ms": 53.373343909101095,
+      "p99_ms": 84.38898990908638,
+      "max_ms": 119.48149990913225
+    },
+    "area_create": {
+      "offered": 102,
+      "completed": 102,
+      "correct": 102,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 102
+      },
+      "refusals": {},
+      "p50_ms": 26.887198636308312,
+      "p95_ms": 58.07882863636041,
+      "p99_ms": 79.71481663640589,
+      "max_ms": 82.15863463655114
+    },
+    "note_get": {
+      "offered": 305,
+      "completed": 305,
+      "correct": 305,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 305
+      },
+      "refusals": {},
+      "p50_ms": 17.192182363636675,
+      "p95_ms": 82.39030536357313,
+      "p99_ms": 170.67990036366973,
+      "max_ms": 183.13600836368278
+    },
+    "area_update": {
+      "offered": 102,
+      "completed": 102,
+      "correct": 102,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 102
+      },
+      "refusals": {},
+      "p50_ms": 28.154135636352294,
+      "p95_ms": 65.52647763653658,
+      "p99_ms": 103.13537063635886,
+      "max_ms": 128.45116363634588
+    },
+    "note_create": {
+      "offered": 101,
+      "completed": 101,
+      "correct": 101,
+      "failed": 0,
+      "unsent": 0,
+      "classes": {
+        "2xx": 101
+      },
+      "refusals": {},
+      "p50_ms": 19.62891163653694,
+      "p95_ms": 43.832140636397526,
+      "p99_ms": 83.76014063647017,
+      "max_ms": 89.20190163631923
+    }
+  },
+  "setup": [
+    {
+      "user": 485,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 51.70429699999977
+    },
+    {
+      "user": 485,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 28.56217599999991
+    },
+    {
+      "user": 485,
+      "endpoint": "area_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 21.253860999999688
+    },
+    {
+      "user": 485,
+      "endpoint": "note_create",
+      "status": 200,
+      "correct": true,
+      "elapsed_ms": 16.07132700000011
+    }
+  ],
+  "setup_retries": [],
+  "logical_tiles": 57950,
+  "native_routes": 3050,
+  "logical_actors": 25,
+  "status": "passed",
+  "error_kind": "none",
+  "diagnostics": {
+    "elapsed_ms": 1830390.569768,
+    "event_loop": {
+      "samples": 165294,
+      "p95_ms": 13.508607,
+      "p99_ms": 34.144255,
+      "max_ms": 195.559423,
+      "active_ms": 347591.81978606526,
+      "idle_ms": 1482798.580701,
+      "utilization": 0.1899003729988812
+    },
+    "cpu_user_us": 226581517,
+    "cpu_system_us": 20830205,
+    "writer": {
+      "rows": 66185,
+      "total_ms": 8979.228003020296,
+      "max_ms": 80.00699299992993,
+      "failures": 0
+    }
+  },
+  "first_failure": null,
+  "capacity_rated": false,
+  "production_ready": false,
+  "generator_resources": {
+    "cpu": {
+      "user": 226944966,
+      "system": 20895301
+    },
+    "process": {
+      "userCPUTime": 226945013,
+      "systemCPUTime": 20895302,
+      "maxRSS": 146988,
+      "sharedMemorySize": 0,
+      "unsharedDataSize": 0,
+      "unsharedStackSize": 0,
+      "minorPageFault": 84896,
+      "majorPageFault": 0,
+      "swappedOut": 0,
+      "fsRead": 0,
+      "fsWrite": 84896,
+      "ipcSent": 0,
+      "ipcReceived": 0,
+      "signalsCount": 0,
+      "voluntaryContextSwitches": 584760,
+      "involuntaryContextSwitches": 318315
+    },
+    "memory": {
+      "rss": 148430848,
+      "heapTotal": 21127168,
+      "heapUsed": 18058312,
+      "external": 9319747,
+      "arrayBuffers": 48028
+    },
+    "cgroup": {
+      "cpu.stat": "usage_usec 253196052\nuser_usec 232041938\nsystem_usec 21154113\ncore_sched.force_idle_usec 0\nnr_periods 18361\nnr_throttled 2804\nthrottled_usec 128542023\nnr_bursts 0\nburst_usec 0\n",
+      "cpu.pressure": "some avg10=4.59 avg60=4.86 avg300=4.96 total=102410821\nfull avg10=3.70 avg60=4.13 avg300=4.28 total=90456693\n",
+      "memory.peak": "152690688\n",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+      "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
+    }
+  }
+}

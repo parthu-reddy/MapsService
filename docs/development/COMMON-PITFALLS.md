@@ -5685,3 +5685,38 @@ Prevention rules:
   `try` that catches the handler's exception, because the signal can land before the next statement runs.
 - Verification: loop the test in the CI Python under CPU load (`python:3.12`, four busy loops, 250 runs) and count
   failures. A test that only ever passes on the developer's Python proves nothing about CI's.
+
+## CP-117: A load result measures a different population than its target names
+
+**P14-T005 Phase 4, 15 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase4_RatedRun/mistakes_and_improvements.md)):
+- The generator sent no `Accept-Encoding` and read only z13/14 city-centre tiles. Every tile crossed Caddy decoded
+  (about 0.8 core and 80% of Caddy's memory in run `20261215T100557Z`), and the tile set was heavier than what a
+  browser loads. Gzip plus z10–14 viewports brought Caddy to about 0.16 core (D23).
+- `immutable_tile_hit` (25/75 ms) is defined at the edge for a warmed immutable tile. Staging has no edge cache, so
+  the origin answered every logical tile; judging that target there would have been a false failure (D24).
+- The validation asked for a geography spread "at its minimums" with no numbers, and response rows carry no case id.
+  The recorder rebuilt each row's case from the schedule and set the minimums after the run (D25).
+
+Prevention rules:
+
+- A generator sends what the client it models sends (here `Accept-Encoding: gzip`) and asks for the population the
+  workload declares (a browser's viewports at the zooms it loads), measured from the pinned data.
+- Before the first live run, map each endpoint to the target's `measurement_boundary`, `cache_state` and `payload`.
+  A target defined at a boundary the path lacks is recorded `not_measured`, never judged.
+- Fix every acceptance minimum in the plan's `validation.md` before the rated run, and put each request's case id in
+  its row, so the recorder checks against numbers chosen blind.
+
+## CP-118: A long remote stage tied to one ssh session dies with the operator's network
+
+**P14-T005 Phase 4, 15 December 2026** ([record](../../execution/maps-priority/p14-t005-oracle/Phase4_RatedRun/mistakes_and_improvements.md)):
+The Mac's network dropped 11 minutes into the 30-minute rated run `20261215T104510Z`. The stage's ssh session, the
+cleanup and the run directory's removal failed, although the VM side ran on to the end (D24).
+
+Prevention rules:
+
+- Start a long stage detached on the remote (`setsid -f … < /dev/null`) and have the controller poll for the file the
+  stage writes last, counting unreachable polls up to the stage deadline instead of failing on the first.
+- Keep the run directory when the controller is cut off, and give the controller a `--resume RUN_ID` that does only
+  the remaining steps (collect, cleanup, assertions). The interruption stays in the report.
+- Test it: a fake that loses the connection mid-stage must still reach the deadline, and only a run cut off during its
+  stage may resume.
