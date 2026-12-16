@@ -1,5 +1,23 @@
 # Existing Maps input and decision records
 
+## P14-T004 load generator placement: this Mac — 16 December 2026
+
+Asked "Where should the load generator run: a new OCI VM in the same region, or this Mac?", the user answered "This
+Mac" (16 December 2026, relayed by the P14-T005 session). They were told:
+- it is free;
+- it needs the temporary OCI ingress rule for the Mac's IP (H28-LOAD, decision of 3 December above);
+- it goes over the public internet and may not carry the bandwidth the 500/s mix needs;
+- it is not at the budgets' "same-region staging ingress" measurement boundary.
+
+For P14-T004 and the load rows after it, this supersedes the 14 December choice that the generator shares the staging
+VM. The services under test stay on Oracle; only the client moves. That is consistent with "test on Oracle, never
+local Docker": the generator shards run as node processes directly on the Mac, not in local Docker. The Mac-to-VM path
+is measured before the rule is requested; if it cannot carry the mix, the numbers are reported instead.
+
+**Outcome, same day:** the measured path cannot carry it. Over ssh from the VM, single streams ran at 4.2–14.4 Mbps and
+four parallel streams at a median of 18.0 Mbps (best 26.9 Mbps), with an RTT median of 78–99 ms. The mix needs about
+448 Mbps of response bodies. H28-LOAD was not requested. Details: `execution/maps-priority/p14-t004-oracle/DECISIONS.md` E15.
+
 ## Clearing the CI supply-chain gate's critical/high findings — 4 December 2026
 
 The first hosted `supply-chain-scan` run (47308922228) failed on findings alone. Shown, per image, which findings the

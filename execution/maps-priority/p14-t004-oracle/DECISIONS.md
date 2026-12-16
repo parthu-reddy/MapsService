@@ -103,3 +103,19 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
     saturated.
   - So the caps stay. As E11 estimated, the co-located 4-CPU host does not carry 500/s, and the smoke will measure
     and record that.
+- **E15. The generator moves to this Mac (user, 16 December 2026; `docs/development/INPUT-DECISIONS.md`).** It
+  supersedes the co-location of E1/E10/E11 for the next P14-T004 run. The shards run as node processes on the Mac
+  against the public origin through the temporary H28-LOAD rule, and the services stay on Oracle. The first run of
+  record (`20261216T035907Z`, failed) stays recorded. A new run is a new placement, not a retry of E12's run, and its
+  limitations name the internet path and the boundary difference. Step one is measuring the Mac-to-VM path against the
+  mix's need.
+  - **Path measured first, and it cannot carry the mix (16 December 2026).** `scripts/performance/path_probe.py` timed
+    downloads from the VM over the existing ssh path (uncompressed, VM to Mac, the direction responses travel):
+    - 1 stream, 3 × 100 MB: 4.2, 4.6 and 14.4 Mbps (`evidence/P14/P14-T004/path-probe/20261216T054444Z-path.json`);
+    - 4 streams, 3 × 4 × 25 MB: median 18.0 Mbps, best 26.9 Mbps (`…/20261216T055149Z-path.json`);
+    - TCP connect RTT, median 78–99 ms.
+    The mix needs about 448 Mbps of response bodies alone: the smoke's raw rows give a mean tile of 129.6 KB of gzip
+    wire bytes × 425/s = 440.5 Mbps, plus postal 5.2, routes 2.2 and writes ≈ 0. The best sample is about 17 times
+    short, enough for about 30 offers/s. The rule was therefore not requested and the controller was not adapted.
+    A Mac-hosted generator could only run a much smaller mix, which would not be P14-T004. The next step is the
+    user's: a same-region OCI generator VM, or a faster link for the Mac.

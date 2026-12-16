@@ -1,0 +1,47 @@
+{
+  "operation": "path_probe",
+  "started_at_utc": "2026-12-16T05:44:44.367899+00:00",
+  "direction": "vm_to_mac",
+  "transport": "ssh, uncompressed",
+  "target": "staging VM (address withheld)",
+  "rtt_ms": {
+    "samples": 10,
+    "min": 80.9,
+    "median": 99.4,
+    "max": 188.0
+  },
+  "throughput": [
+    {
+      "streams": 1,
+      "megabytes_each": 100,
+      "bytes": 100000000,
+      "seconds": 191.755,
+      "mbps": 4.2,
+      "complete": true
+    },
+    {
+      "streams": 1,
+      "megabytes_each": 100,
+      "bytes": 100000000,
+      "seconds": 174.404,
+      "mbps": 4.6,
+      "complete": true
+    },
+    {
+      "streams": 1,
+      "megabytes_each": 100,
+      "bytes": 100000000,
+      "seconds": 55.546,
+      "mbps": 14.4,
+      "complete": true
+    }
+  ],
+  "summary_mbps": {
+    "1": {
+      "min": 4.2,
+      "median": 4.6,
+      "max": 14.4
+    }
+  },
+  "finished_at_utc": "2026-12-16T05:51:49.213076+00:00"
+}
