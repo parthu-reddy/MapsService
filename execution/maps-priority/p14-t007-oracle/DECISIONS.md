@@ -253,3 +253,37 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     - Phase 3's frozen bounds stand unchanged.
     - The calibrations measured the generator before this fix. The fix only moves work before the start instant, so the
       per-offer budget is unchanged.
+- **S21. The run of record is 20261217T081025Z: a fresh eight-hour soak from committed code 577d12dde.**
+  - **Why now:** on 17 Dec 2026 the user said: "If you don't need food delivery VM, you can complete this work". The
+    soak does not use the Food Delivery VM. It signs in through labouffe's identity service a few times an hour, as the
+    calibrations did.
+  - **Before the start:**
+    - no P14 run directory or process was on the Maps VM;
+    - load average 0.02, 19 GB memory and 37 GB disk free;
+    - the P14-T004 rerun session was told to keep off the VM and was idle.
+  - **At stage +120 s:** every shard had 0 unsent and 0 failed. The startup stall of S19 did not recur.
+- **S22. The soak of record 20261217T081025Z failed 3 of its 15 gates. It is recorded as `failed_on_staging`.**
+  - **The run:** the full 28,800 s window ran on the VM, 08:14–16:14 UTC on 17 Dec. The Mac slept during the
+    read-back, so the controller collected only at 23:13 UTC; nothing on the VM depended on it. `record.py` re-derived
+    every gate from the rows. The audit finding is exactly `['Missing passed scoped invocation']`.
+  - **What held (12 gates):** 6,342,594 of 6,342,600 offers answered 2xx and correct. 5xx, timeouts, transport errors,
+    429s and other 4xx were all 0. Latency targets were met in the full window and in every hour. 2,877 ACL probes,
+    0 breaches. 19,242 acknowledged writes read back, 0 lost. Every shard's session rotated within budget, at 39 sign-ins
+    and at most 5 an hour. Cleanup left 0. Coverage complete. 119 of 120 series bounded.
+  - **Failed `no_dropped_iterations` and `no_recurring_failure`:** 6 offers went unsent because the generator was late.
+    Five were tiles, in hours 2, 3, 4 and 7; one was a short route, in hour 4. The co-located generator (six 0.3-CPU
+    shards on the serving VM, S1) missed its 250 ms dispatch bound. These are not service failures, but the procedure
+    forbids drops and the run is judged as it ran.
+  - **Failed `no_unexplained_growth`, on `memory:database:shmem` only:** 47 MiB rose to 107 MiB (hour-2 median 49 MiB,
+    hour-8 median 108 MiB). The 168 h projection is 1.67 GB, against the 768 MiB limit.
+    - Read on the VM afterwards: Postgres runs with `shared_buffers = 128MB` (its default; the compose file sets none).
+      Shmem held at 107.5 MiB once the load stopped.
+    - So this is Postgres's buffer cache filling toward a configured cap of about 17% of the limit, not a leak. The
+      explanation is verified by the configuration and the post-run reading. Not run: a longer run reaching the cap.
+    - The rule was fixed before the run (CP-117) and is not reinterpreted after it. Either way, the dropped offers fail
+      the run.
+  - **For a rerun, which is the user's decision:**
+    - judge database shmem against its configured `shared_buffers` cap, fixed in validation.md before the run;
+    - either accept the co-located generator's rare late drops as a stated limitation of the procedure, or give the
+      generator more CPU or a separate host (H28-GEN).
+    - A new run of record needs both decided first.

@@ -7755,7 +7755,7 @@
       "title": "Eight-hour soak detects growth and recurring failures",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T007",
         "phase_id": "P14",
@@ -7808,8 +7808,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging soak 20261217T081025Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 6, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 1. Failed gates: no_dropped_iterations, no_recurring_failure, no_unexplained_growth. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim.",
+      "verified_receipt": "evidence/P14/P14-T007/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-16T04:06:51.499878+00:00",
+  "updated_at_utc": "2026-12-17T23:17:39.780616+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

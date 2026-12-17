@@ -5812,3 +5812,13 @@ Prevention rules:
   caffeinate, and its assertion is held by a child process.
 - A planted defect that survives may be placed where the guard cannot see it (here before the lag clock starts). Check
   its placement against the real defect before you weaken or rewrite the test.
+
+**Recurrence of CP-118, P14-T007 soak, 17 December 2026:** the operator's Mac slept during read-back, because
+`caffeinate -i` stops idle sleep only. The detached VM stage finished unharmed, and the controller collected 7 h later.
+- Run long controllers with `caffeinate -dims` and on mains power.
+- Say so when collection is delayed.
+
+**Addendum to CP-117, P14-T007 S22:** a growth bound that projects a series forward must know the configured caps of
+what it measures. Postgres `shared_buffers` warming toward 128 MiB was judged unbounded growth, so the soak failed on
+a bound that ignored a cap the configuration enforces.
+- Read each container's configured caches before the run and fix them in validation.md.

@@ -1,3 +1,25 @@
+## P14-T007 fails on Oracle staging: eight-hour soak, 6 late drops and one cache-growth series — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). **P14-T007**, the original eight-hour soak, ran by its procedure on
+Oracle staging as run of record `20261217T081025Z` and is recorded as **failed on staging**
+([receipt](evidence/P14/P14-T007/manifest.json), [report](evidence/P14/P14-T007/eight-hour-soak-report.json),
+[decisions S1–S22](execution/maps-priority/p14-t007-oracle/DECISIONS.md)). `record.py` re-derived all 15 gates from
+6,342,600 rows; 12 held.
+
+- **Held:**
+  - 6,342,594 offers answered correctly, with 0 5xx, timeouts, 429s or other 4xx;
+  - latency targets met in the full window and in every hour;
+  - 2,877 ACL probes with 0 breaches, and 19,242 writes read back with 0 lost;
+  - sessions rotated within budget, cleanup left 0, and 119 of 120 series were bounded.
+- **Failed:**
+  - **dropped offers and a recurring failure:** 6 offers were left unsent in hours 2, 3, 4 and 7 because the
+    co-located generator was late;
+  - **growth:** database `shmem` rose from 47 MiB to 107 MiB. That is Postgres's 128 MiB `shared_buffers` still
+    filling (configuration read on the VM), but the rule fixed before the run judges it growth and is not
+    reinterpreted afterwards.
+- **A rerun needs the user's decision:** judge memory against configured caps, and accept the generator's rare late
+  drops or give the generator more CPU or a separate host.
+
 ## P14-T007 soak paused at the user's request; tooling ready for a fresh eight-hour run — 17 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change): **P14-T007** (the original eight-hour soak) is not recorded.

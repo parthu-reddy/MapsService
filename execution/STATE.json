@@ -44808,6 +44808,13 @@
       "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the source 500-rps mixture of 425 tiles, 50 postal, 20 routes and 5 signed-in writes per second for 60 s, open arrival from one schedule in ten generator shards, against the actual staging dependencies. Exact mix, attempted/sent/answered/correct rates, dropped iterations, errors per population, data correctness of every answer, 100 sampled ACL probes and a read-back of every acknowledged write re-derived from raw rows; the source zero-5xx condition judged with unanswered requests counted against it. Does not prove soak, availability, capacity or any other mix.",
       "run_id": "20261216T035907Z",
       "previous_state": null
+    },
+    "P14-T007": {
+      "status": "failed_on_staging",
+      "evidence_path": "evidence/P14/P14-T007/manifest.json",
+      "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, six rotating signed-in load users) for 28,800 s after a 30 s warm-up, from one schedule in six generator shards on the serving VM, with ACL probes once a minute per shard and a read-back of every acknowledged write. Memory, scratch disk, connections, queues and retry state judged for growth from per-minute samples; full-window and hourly errors, latency and invariants re-derived from raw rows. Does not prove capacity, availability, longer horizons or any other mix.",
+      "run_id": "20261217T081025Z",
+      "previous_state": null
     }
   },
   "external_gates": {
