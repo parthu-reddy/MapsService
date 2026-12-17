@@ -1,0 +1,4 @@
+- [ ] Full 900 s run
+- [ ] record.py verdict written to evidence/P14/P14-T020/
+- [ ] check-staging after the run
+- [ ] U1 answered and the oscillation variant executed (needed for `passed`)

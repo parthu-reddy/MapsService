@@ -1,0 +1,158 @@
+[
+ {
+  "name": "failed-run-rates",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "'g1_rating_from_a_passed_full_run': passed(manifests['P14-T005']) and ",
+  "new": "'g1_rating_from_a_passed_full_run': ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g1_a_failed_rated_run"
+ },
+ {
+  "name": "short-run-rates",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "seconds >= RATED_SECONDS_MIN and",
+  "new": "seconds >= 0 and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g1_a_short_run"
+ },
+ {
+  "name": "workload-not-bound",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "            rated['workload_sha256'] == hashlib.sha256(workload_path.read_bytes()).hexdigest(),",
+  "new": "            True,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g1_a_changed_workload"
+ },
+ {
+  "name": "rating-above-mix",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "envelope['rating']['offers_per_second'] == sum(rated['mix'].values()),",
+  "new": "True,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g2_a_rating_above_the_passed_mix"
+ },
+ {
+  "name": "regions-not-required",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "('hardware', 'regions', 'data', 'availability', 'limits')",
+  "new": "('hardware', 'data', 'availability', 'limits')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g3_unnamed_regions"
+ },
+ {
+  "name": "browser-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "bool(envelope['browser']) and all(envelope['browser'].values()),",
+  "new": "True,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g4_a_missing_browser_record"
+ },
+ {
+  "name": "storage-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "any(d['bytes'] for d in envelope['data']),",
+  "new": "True,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g5_no_measured_dataset"
+ },
+ {
+  "name": "budget-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "bool(envelope['cost']) and envelope['cost']['within_budget'],",
+  "new": "bool(envelope['cost']),",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g7_over_budget"
+ },
+ {
+  "name": "ha-claim-allowed",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "envelope['availability']['funded_high_availability'] is False,",
+  "new": "True,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_g8_a_funded_ha_claim"
+ },
+ {
+  "name": "missing-price-guessed",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "if not costs or any(costs.get(k) is None for k in needed):",
+  "new": "if not costs:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_each_missing_cost_field_blocks"
+ },
+ {
+  "name": "records-while-blocked",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "if '--record' in argv and not failed:",
+  "new": "if '--record' in argv:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_record_writes_nothing_while_blocked"
+ },
+ {
+  "name": "egress-not-weighted",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "sum(e['mean_bytes'] * e['offered'] for e in endpoints.values()) / seconds",
+  "new": "sum(e['mean_bytes'] for e in endpoints.values()) / seconds",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_egress_is_body_bytes_times_offers"
+ }
+]

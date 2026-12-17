@@ -119,7 +119,8 @@ STRESS_ACL = dict(first_ms=5000, step_ms=1000, every_ms=10000)
 # T4: the frozen safe limits the VM-side guard enforces (memory and disk floors in MiB); T8: the slow sampler every 10 s.
 STRESS_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'))
 SIDE_SCRIPTS = {'soak-sampler.py': 'scripts/performance/soak_sampler.py', 'stress-guard.py': 'scripts/performance/stress_guard.py',
-                'cache-drill.py': 'scripts/performance/cache_drill.py', 'build-drill.py': 'scripts/performance/build_drill.py'}
+                'cache-drill.py': 'scripts/performance/cache_drill.py', 'build-drill.py': 'scripts/performance/build_drill.py',
+                'scale-drill.py': 'scripts/performance/scale_drill.py'}
 # P14-T017 (execution/maps-priority/p14-t017-oracle, K1-K10): P14-T005's mix, shards and users for 1,500 s after the
 # warm-up, with three drills at 300, 700 and 1,100 s (DRILL_FRACTIONS of the measured window). The VM-side cache drill
 # drops the host page cache 2 s before each drill instant (K2); at the instant every shard fires DRILL_BURST at once and
@@ -161,6 +162,13 @@ def build_seconds(frozen=None):
     if not f.get('candidate_timeout_s'):
         return None
     return f['baseline_s'] + f['candidate_timeout_s'] + f['candidate_slack_s'] + sum(x['window_s'] for x in f['exhaust']) + f['recovery_s']
+# P14-T020 (execution/maps-priority/p14-t020-oracle): P14-T005's mix, shards and users for 900 s after the warm-up while
+# the VM-side scale drill adds, kills and removes edge and Valhalla replicas (scale_drill.PLAN). The generator re-sends
+# every unanswered write, and every fifth answered one, with its own idempotency key.
+SCALE_PLAN = 'execution/maps-priority/p14-t020-oracle'
+SCALE_SECONDS = 900
+SCALE_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
+              ('scale-drill.py', 'scale-drill.jsonl', '{at}', '{compose}'))
 ACL_PROBES = ('acl_area_get_foreign', 'acl_note_get_foreign', 'acl_area_put_foreign', 'acl_area_get_anonymous')
 PROCEDURES = {
     'P14-T005': dict(id='P14-T005', profile='p14-t005', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='rated', full_seconds=1800,
@@ -185,6 +193,10 @@ PROCEDURES = {
                      runs=ROOT/'evidence/P14/P14-T018/generator-runs', vm_root='/opt/maps/p14-t018/runs', acl=SOAK_ACL,
                      validation=f'{BUILD_PLAN}/Phase3_Build/validation.md', decisions=f'{BUILD_PLAN}/DECISIONS.md', side=BUILD_SIDE,
                      keep_rows=False, build=True, sample_s=60),
+    'P14-T020': dict(id='P14-T020', profile='p14-t020', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='drill', full_seconds=SCALE_SECONDS,
+                     runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,
+                     validation=f'{SCALE_PLAN}/Phase3_Drill/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=SCALE_SIDE,
+                     keep_rows=False, scale=True, sample_s=10),
 }
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
@@ -892,7 +904,7 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
         complete = len(acl) == placement['shards'] and all(acl) and \
             [len((b or {}).get('rows') or []) for b in acl] == [len(acl_offsets_ms(procedure, k, window_ms)) for k in range(placement['shards'])] and \
             len(probes) == expected_acl_probes(procedure, window_ms)
-        if procedure.get('steps') or procedure.get('drills') or procedure.get('build'):
+        if procedure.get('steps') or procedure.get('drills') or procedure.get('build') or procedure.get('scale'):
             # T7: a probe refused or unanswered at saturation assesses nothing; the recorder judges each step's share.
             # The controller asserts every probe ran and none was answered 2xx (a breach under any load).
             a['acl_probes_complete_without_breach'] = complete and not any(200 <= (row.get('status') or 0) < 300 for row in probes)
@@ -901,7 +913,7 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
         back = shard_blocks(results, 'readback')
         a['acknowledged_writes_read_back'] = len(back) == placement['shards'] and all(
             b and b.get('complete') is True and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back)
-    if procedure.get('steps') or procedure.get('drills') or procedure.get('build'):
+    if procedure.get('steps') or procedure.get('drills') or procedure.get('build') or procedure.get('scale'):
         every = procedure.get('sample_s', 10)
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
         a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
@@ -1089,6 +1101,8 @@ def main(argv=None):
         frozen = build_plan_frozen()
         report['build_plan'] = dict(frozen=frozen, frozen_sha256=load.sha(BUILD_FROZEN), jobs=build_jobs(frozen, placement['warmup_seconds']))
         side = tuple(tuple(a.replace('{build_plan}', f'{run.dir}/build-plan.json') for a in entry) for entry in side)
+    if procedure.get('scale'):
+        side = tuple(tuple(a.replace('{compose}', base64.b64encode(stack.COMPOSE.encode()).decode()) for a in entry) for entry in side)
     stage = 'prepare'
     try:
         if load.sha(load.NODE) != load.NODE_SHA256:

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "note": "P14-T021 operator inputs. Only the operator provides these values; null means not provided. Currency is an ISO 4217 code.",
+  "provided_by": null,
+  "provided_on": null,
+  "currency": null,
+  "monthly_host_price": null,
+  "monthly_egress_price_per_tb": null,
+  "monthly_budget": null
+}

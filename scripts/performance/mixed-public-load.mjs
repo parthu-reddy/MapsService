@@ -60,6 +60,10 @@ export const PROFILES={
   drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:20},retries:3}},
  'p14-t018':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
   stages:['bounded','build','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
+ // p14-t020: the scale drill (execution/maps-priority/p14-t020-oracle): P14-T005's mix and shards while replicas are
+ // added, killed and removed; every unanswered write and every fifth answered one is sent again with its own key.
+ 'p14-t020':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:930000,
+  stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:930000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,replay:{every:5,afterMs:5000}},
 };
 // The offer schedule: offer g leaves at at(g) ms after the shared start instant. Without steps, one rate (g/rate); with
 // steps, step i offers rate × multiplier_i per second for its length, so the cycle (and with it the mix) is the same in
@@ -233,6 +237,20 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   row.elapsed_ms=performance.now()-begin;row.status_class=statusClass(row);
  }
  const json=raw=>JSON.parse(raw.toString('utf8'));
+ // ---- P14-T020: a write is replay-safe by its idempotency key. Unanswered (no status or 5xx) writes and every Nth
+ // answered one are sent again unchanged; the answer must be the one committed result. Returns the row that settles
+ // the resource: the replay when it succeeded, else the original.
+ const replays=[];let answeredWrites=0;
+ async function replayWrite(row,op){
+  if(!p.replay||row.kind!=='write'||!op.spec.headers?.['Idempotency-Key'])return row;
+  const unanswered=row.status===undefined||row.status>=500;
+  if(!unanswered&&!(row.correct&&answeredWrites++%p.replay.every===0))return row;
+  if(unanswered)await delay(p.replay.afterMs);
+  const again={operation:'replay',endpoint:op.endpoint,user:row.user};
+  await exchange(again,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
+  replays.push({endpoint:op.endpoint,original_status:row.status??null,unanswered,status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct});
+  return again.correct?again:row;
+ }
  function releaseIs(response,kind){return response.header('x-maps-release')===(kind==='map'&&mode==='staging'?c.tileRelease:c.release);}
  // ---- public cases
  async function publicCheck(kind,x,raw,response,row){
@@ -357,7 +375,8 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(SIGNED.has(row.kind)){const u=state.get(row.user),s=await session(row.user);
    if(!s){row.correct=false;row.unsent=true;row.endpoint=row.kind;row.error_kind='unsent_no_session';row.status_class='unsent';
     unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}return;}
-   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);op.release?.(row);}}
+   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
+    const settled=await replayWrite(row,op);op.release?.(settled);}}
   else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
   row.offered_elapsed_ms=performance.now()-start-row.scheduled_ms;
   (latency[row.kind]??=[]).push(row.offered_elapsed_ms);(latency['endpoint:'+row.endpoint]??=[]).push(row.offered_elapsed_ms);
@@ -497,7 +516,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  return {profile:c.profile,stage:c.stage,started_at_utc:startedAt,setup_started_at_utc:new Date(startedAt0).toISOString(),stopped_after_observed_failure:stoppedAfterFailure,elapsed_seconds:measurementElapsed,offered,completed,failed,unsent:unsent+notOffered,unsent_by_reason:{...unsentBy,...(notOffered?{unoffered_after_cancellation:notOffered}:{})},unoffered_after_cancellation:notOffered,scheduled:mine,max_in_flight:maxPending,
   p95_ms:pick(null,'p95_ms'),p99_ms:pick(null,'p99_ms'),kinds,endpoints,setup:setup.map(r=>({user:r.user,endpoint:r.endpoint,status:r.status??null,correct:r.correct,elapsed_ms:r.elapsed_ms})),setup_retries:setupRetries,
   logical_tiles:kinds.map??0,native_routes:kinds.route??0,logical_actors:actors.size,
-  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),...(drills?{drills:{instants_ms:drills,rows:drillRows}}:{}),capacity_rated:false,production_ready:false};
+  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),...(p.replay?{replays:{rows:replays}}:{}),...(drills?{drills:{instants_ms:drills,rows:drillRows}}:{}),capacity_rated:false,production_ready:false};
  }finally{loopDelay.disable();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

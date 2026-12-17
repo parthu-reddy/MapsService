@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "host": "one VM (4 CPU, 24 GB); no autoscaler",
+  "services": {
+    "edge": {"min": 1, "max": 2, "warm": "listener stays closed until readiness passes (internal/platform/server listenWhenReady)"},
+    "valhalla": {"min": 1, "max": 2, "warm": "compose healthcheck on /status; same read-only graph mount and image digest"}
+  },
+  "fixed": {
+    "gateway": "per-client and aggregate quotas are partitioned by MAPS_GATEWAY_MAXIMUM_REPLICAS (default 1); a second replica without it doubles every limit",
+    "proxy": "holds host ports 80 and 443",
+    "database": "one primary; no replication is configured",
+    "nominatim": "3 GiB limit and its own database volume",
+    "release": "issues and holds release contexts in its own process",
+    "spatial": "not drilled: stateless, the same readiness path as edge without private state",
+    "routing": "not drilled: stateless hop to the release/engine path",
+    "martin": "not drilled", "public": "not drilled", "assets": "not drilled"
+  },
+  "policy": null
+}

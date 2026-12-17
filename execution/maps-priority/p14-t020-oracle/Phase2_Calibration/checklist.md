@@ -1,0 +1,3 @@
+- [ ] Preflight
+- [ ] Bounded run; drill actions all without error; baseline restored
+- [ ] Every failed gate diagnosed from the run's numbers (tooling fault fixed; service fault reported, not tuned away)

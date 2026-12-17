@@ -118,7 +118,7 @@ class StageScript(unittest.TestCase):
         self.assertNotIn('{label}', script)
         self.assertLess(script.index('gzip -f /vm/r7/results/stress-stress-guard.jsonl'), script.index('gzip -f /vm/r7/results/stress-samples.txt'))
         self.assertEqual(script.count('docker run'), 10)
-        self.assertEqual(sorted(oracle.SIDE_SCRIPTS), ['build-drill.py', 'cache-drill.py', 'soak-sampler.py', 'stress-guard.py'])
+        self.assertEqual(sorted(oracle.SIDE_SCRIPTS), ['build-drill.py', 'cache-drill.py', 'scale-drill.py', 'soak-sampler.py', 'stress-guard.py'])
         self.assertTrue(all((ROOT/path).exists() for path in oracle.SIDE_SCRIPTS.values()))
 
 

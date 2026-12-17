@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "note": "Disk usage (du -sk * 1024) of the pinned national builds config/deploy/national-services.json names, read on the Mac on 18 December 2026. The search database is built on the VM and its size is not recorded.",
+  "datasets": [
+    {"name": "basemap_mbtiles", "bytes": 3347718144, "pin": "config/deploy/oracle-staging.json map_data.archive_sha256"},
+    {"name": "routing_graph_directory", "bytes": 5014695936, "pin": "config/deploy/national-services.json routing.graph_manifest_sha256"},
+    {"name": "postal_geometry_index", "bytes": 5595136, "pin": "config/deploy/national-services.json postal.index_sha256"},
+    {"name": "search_database_on_vm", "bytes": null, "pin": "config/deploy/national-search.json source_sha256"}
+  ]
+}

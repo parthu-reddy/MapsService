@@ -1,0 +1,2 @@
+- A test helper took any truthy return of the change lambda as the run length; it now accepts only an int.
+- The adopted target says 200 GB disk; 147 GB is attached. The envelope states what is attached.

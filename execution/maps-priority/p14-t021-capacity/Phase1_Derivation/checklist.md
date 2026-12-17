@@ -1,0 +1,2 @@
+- [x] Builder, inventory, cost input file
+- [x] Tests (`tests/performance/test_p14_t021.py`), 12 planted defects killed

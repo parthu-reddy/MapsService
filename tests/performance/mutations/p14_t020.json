@@ -1,0 +1,236 @@
+[
+ {
+  "name": "late-action-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "<= ACTION_LATE_MS_MAX for x in got)",
+  "new": "<= 10 ** 9 for x in got)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g1_a_late_action"
+ },
+ {
+  "name": "unready-served-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "and r.get('requests') == 0 for r in inside)",
+  "new": "for r in inside)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g2_an_unready_replica_that_served"
+ },
+ {
+  "name": "edge-traffic-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "edge_ok = any(r.get('listening') for r in ready) and edge_requests > 0",
+  "new": "edge_ok = any(r.get('listening') for r in ready)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g3_a_ready_edge_replica_without_traffic"
+ },
+ {
+  "name": "valhalla-traffic-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "and grew[0] >= TRAFFIC_MIN_BYTES",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g3_an_added_valhalla_without_traffic"
+ },
+ {
+  "name": "image-not-compared",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return (replica['image'], replica['config_hash'], json.dumps(replica['mounts']))",
+  "new": "return (replica['config_hash'], json.dumps(replica['mounts']))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g4_a_replica_of_another_image"
+ },
+ {
+  "name": "incorrect-2xx-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "'g5_errors_within_budget': traffic['incorrect_2xx'] == 0 and all(",
+  "new": "'g5_errors_within_budget': all(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g5_one_incorrect_answer"
+ },
+ {
+  "name": "recovery-not-judged",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "recovery_bad += not ok",
+  "new": "recovery_bad += 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g6_a_failure_after_scale_down"
+ },
+ {
+  "name": "acl-breach-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "acl['breaches'] == 0 and acl['correct']",
+  "new": "acl['correct']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g7_a_private_answer_served_to_a_stranger"
+ },
+ {
+  "name": "lost-write-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "b.get('lost') == 0 and b.get('rows')",
+  "new": "b.get('rows')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g8_a_lost_write"
+ },
+ {
+  "name": "wrong-replay-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "replays['replays'] >= REPLAYS_MIN and replays['wrong'] == 0",
+  "new": "replays['replays'] >= REPLAYS_MIN",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g9_a_replay_that_committed_twice"
+ },
+ {
+  "name": "baseline-count-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return sorted(r['service'] for r in running) == ['edge', 'valhalla'] and ",
+  "new": "return ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g10_two_edges_left_running"
+ },
+ {
+  "name": "oscillation-gap-hidden",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "    if OSCILLATION_POLICY is None:\n        missing.append('autoscale_oscillation')\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_clean_run_holds_every_gate_but_stays_incomplete"
+ },
+ {
+  "name": "incomplete-reads-as-passed",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return 'incomplete' if missing else 'passed'",
+  "new": "return 'passed'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_clean_run_holds_every_gate_but_stays_incomplete"
+ },
+ {
+  "name": "unready-not-disconnected",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "        docker.check(['docker', 'network', 'disconnect', EGRESS, new[0]])\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_added_edge_replica_is_started_without_its_identity_network"
+ },
+ {
+  "name": "no-restore-on-exit",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "        docker.scale(dict(edge=1, valhalla=1))\n        return None\n",
+  "new": "        return None\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_drill_cut_short_restores_one_replica_and_the_network"
+ },
+ {
+  "name": "network-left-disconnected",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "            docker.run(['docker', 'network', 'connect', EGRESS, memory.pop('unready')], 60)\n",
+  "new": "            memory.pop('unready')\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_drill_cut_short_restores_one_replica_and_the_network"
+ },
+ {
+  "name": "lost-answer-not-replayed",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "const unanswered=row.status===undefined||row.status>=500;",
+  "new": "const unanswered=false;",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: a lost answer is replayed"
+ },
+ {
+  "name": "wrong-replay-marked-correct",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct});",
+  "new": "status:again.status??null,refusal_code:again.refusal_code??null,correct:true});",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: a server without receipts fails the replay"
+ }
+]
