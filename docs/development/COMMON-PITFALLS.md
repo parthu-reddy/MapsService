@@ -5812,3 +5812,19 @@ Prevention rules:
   caffeinate, and its assertion is held by a child process.
 - A planted defect that survives may be placed where the guard cannot see it (here before the lag clock starts). Check
   its placement against the real defect before you weaken or rewrite the test.
+
+## CP-120: A refusal test with no time bound runs the whole stage once a mutant accepts the configuration
+
+**P14-T006 preparation, 17 December 2026** ([Phase 1 checklist](../../execution/maps-priority/p14-t006-oracle/Phase1_Tooling/checklist.md)):
+The first planted-defect run of `tests/performance/mutations/p14_t006.json` crashed. A mutant removed one check in
+`validSteps`, so the refusal test's `mixedLoad(config,{durationMs:1350000})` was accepted and began a real 1,350 s
+stage. That outlasted mutate.py's 1,200 s command limit, and none of the 17 mutants got a result. In the same
+session, one recorder mutant could never be killed: the check it removed (`offers_by_window == spec.offers`) was
+already implied by the recordability check.
+
+Prevention rules:
+
+- Every test that expects a refusal must also bound the run, with an abort signal of a few seconds and a test timeout.
+  An accepted configuration then fails fast instead of running.
+- When a planted defect survives, first ask whether its check can ever be false once the earlier checks pass. If it
+  cannot, remove the redundant check and say so, rather than writing a test for an impossible state.

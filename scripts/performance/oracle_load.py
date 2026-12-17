@@ -406,8 +406,9 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
     merge. configs(shard, at_ms) → config bytes. wrap(generator script, at_ms) → the stage body (P13 adds its
     candidate); more_windows() adds resource windows read after the stage (P13's candidate). shard_files: extra per-shard
     result names to fetch (e.g. 'sessions.jsonl'). scrub(bytes) → bytes is applied to every text file before it is
-    written to evidence. side: run-folder scripts started beside the sampler for the whole stage as
-    `python3 <script> <output> <seconds>`; each output is gzipped before the samples (P14-T007's slow sampler). on_launch(at)
+    written to evidence. side: (script, output, *arguments) run-folder scripts started beside the sampler for the whole
+    stage as `python3 <script> <output> <seconds> <arguments>`, where an argument `{label}` becomes the run's container
+    label filter; each output is gzipped before the samples (P14-T007's slow sampler, P14-T006's guard). on_launch(at)
     runs once the stage is started on the VM (P14-T007 writes its provisional report there). keep_rows=False streams
     the rows to evidence without returning them (P14-T007's 6.3 M rows). Returns (summary, rows or None, extra files by
     shard)."""
@@ -419,8 +420,9 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
     body = gen if wrap is None else wrap(gen, at)
     # The stage's last step gzips the samples: that file existing is how wait_stage knows the stage ended.
     length = total + placement['start_lead_seconds'] + placement.get('shard_slack_seconds', 300) + 600
-    starts = ''.join(f"python3 {run.dir}/{script} {run.dir}/results/{name}-{output} {length} &\nside{k}=$!\n" for k, (script, output) in enumerate(side))
-    stops = ''.join(f"kill $side{k} 2>/dev/null\nwait $side{k} 2>/dev/null\ngzip -f {run.dir}/results/{name}-{output}\n" for k, (_, output) in enumerate(side))
+    starts = ''.join(f"python3 {run.dir}/{script} {run.dir}/results/{name}-{output} {length}{''.join(' ' + a.replace('{label}', f'{run.label}={run.id}') for a in args)} &\nside{k}=$!\n"
+                     for k, (script, output, *args) in enumerate(side))
+    stops = ''.join(f"kill $side{k} 2>/dev/null\nwait $side{k} 2>/dev/null\ngzip -f {run.dir}/results/{name}-{output}\n" for k, (_, output, *_) in enumerate(side))
     script = (f"set -u\ninstall -d -m 0777 {run.dir}/results\n"
               f"sh {run.dir}/sampler.sh {run.dir}/results/{name}-samples.txt {length} &\nsampler=$!\n{starts}"
               f"(\n{body}) &\nmain=$!\nwait $main\n{stops}kill $sampler 2>/dev/null\nwait $sampler 2>/dev/null\ngzip -f {run.dir}/results/{name}-samples.txt\n")
@@ -473,7 +475,7 @@ def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub
         windows.update(more_windows())
     samples = run.fetch(f'results/{name}-samples.txt.gz', name)
     (out/f'{name}-samples.txt.gz').write_bytes(samples)
-    for _, output in side:
+    for _, output, *_ in side:
         (out/f'{name}-{output}.gz').write_bytes(gzip.compress(scrub(gzip.decompress(run.fetch(f'results/{name}-{output}.gz', name)))))
     summaries, rows, extras, missing = [], [] if keep_rows else None, {}, []
     merged = Merge(placement['warmup_seconds'] * 1000)

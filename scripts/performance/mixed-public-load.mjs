@@ -11,7 +11,10 @@
 //    from the mix;
 //  - p14-t007: the eight-hour soak of the adopted small_pilot mix (execution/maps-priority/p14-t007-oracle): P14-T005's
 //    mix, shards and users for 8 h after a 30 s warm-up, with ACL probes once a minute per shard on the soak's own clock
-//    and a read-back of every acknowledged write after the window (S5, S6).
+//    and a read-back of every acknowledged write after the window (S5, S6);
+//  - p14-t006: the step stress (execution/maps-priority/p14-t006-oracle): P14-T005's mix offered on one stepped open-arrival
+//    schedule (T2): baseline, rising steps to a saturation hold, then back to baseline, in ten shards of one user each, with
+//    ACL probes every 10 s per shard across every step and a read-back of every acknowledged write after the window (T6, T7).
 import {performance,monitorEventLoopDelay} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash,randomBytes} from 'node:crypto';
@@ -38,7 +41,29 @@ export const PROFILES={
   stages:['bounded','smoke','owned-test'],users:10,acl:{firstMs:2000,shardStepMs:400,everyMs:6000},readbackPaceMs:100},
  'p14-t007':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
   stages:['bounded','soak','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
+ // steps: [seconds, multiplier of the mix's rate], the 30 s warm-up first. The full stage must use these lengths; a
+ // bounded stage keeps the multipliers with any whole-second lengths. p14_oracle.py STRESS_STEPS derives the same (T2).
+ 'p14-t006':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1350000,
+  stages:['bounded','stress','owned-test'],fullStage:'stress',users:10,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,
+  steps:[[30,1],[300,1],[120,1.5],[120,2],[180,2.5],[600,1]]},
 };
+// The offer schedule: offer g leaves at at(g) ms after the shared start instant. Without steps, one rate (g/rate); with
+// steps, step i offers rate × multiplier_i per second for its length, so the cycle (and with it the mix) is the same in
+// every step and the shards still partition one schedule (CP-112). Every step must hold a whole number of offers.
+export function schedule(rate,steps,durationMs){
+ if(!steps)return {count:Math.ceil(rate*durationMs/1000),at:g=>g*1000/rate,step:()=>undefined};
+ const starts=[],firsts=[],rates=[];let t=0,n=0;
+ for(const [seconds,multiplier] of steps){starts.push(t);firsts.push(n);rates.push(rate*multiplier);t+=seconds*1000;n+=rate*multiplier*seconds;}
+ const step=g=>{let i=firsts.length-1;while(i>0&&firsts[i]>g)i--;return i;};
+ return {count:n,at:g=>{const i=step(g);return starts[i]+(g-firsts[i])*1000/rates[i];},step};
+}
+function validSteps(c,p,rate,durationMs){
+ if(!p.steps){if(c.steps!==undefined)throw Error('invalid_steps');return null;}
+ const s=c.steps;
+ if(!Array.isArray(s)||s.length!==p.steps.length||s.some((x,i)=>!Array.isArray(x)||x.length!==2||!Number.isInteger(x[0])||x[0]<1||x[1]!==p.steps[i][1]||!Number.isInteger(rate*x[1]))||
+    c.stage===p.fullStage&&s.some((x,i)=>x[0]!==p.steps[i][0])||s.reduce((a,x)=>a+x[0],0)*1000!==durationMs)throw Error('invalid_steps');
+ return s;
+}
 // Each ACL profile has its own probe clock: p14-t004 one probe every 6 s per shard, the first at 2 s + 0.4 s × shard
 // index (E7); p14-t007 one a minute, the first at 60 s + 10 s × shard index (S5). p14_oracle.py derives the same instants.
 export const ACL={probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
@@ -132,7 +157,7 @@ function validate(c,mode,durationMs){
  if(p.users){
   if(!Array.isArray(c.users)||c.users.length!==p.users||new Set(c.users).size!==p.users||c.users.some(u=>!Number.isInteger(u)||u<1||u>500)||typeof c.sessionsFile!=='string'||!c.sessionsFile.startsWith('/'))throw Error('invalid_load_users');
  }else if(c.users!==undefined)throw Error('invalid_load_users');
- return {p,shard,rate};
+ return {p,shard,rate,steps:validSteps(c,p,rate,durationMs)};
 }
 // One load user's resources, owned by its shard: A and B are the fixed relations pair (edge neighbours, never
 // updated); the pool takes creates and updates; notes hang off A.
@@ -146,7 +171,7 @@ export function areaPlace(userIndex,slot){
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
  const origin=new URL(c.origin),mode=originMode(c);
- const {p,shard,rate}=validate(c,mode,durationMs);
+ const {p,shard,rate,steps}=validate(c,mode,durationMs),plan=schedule(rate,steps,durationMs);
  const V=p.users||c.profile==='p14-t005'?await import('./web-validators.mjs'):null;
  const request=transport(c,mode);
  const users=c.users??[],assign=assignment(c.cycle,users,shard.count),owned=users.filter((_,u)=>u%shard.count===shard.index);
@@ -278,7 +303,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  }
  // This shard's share of the single schedule, counted before the start instant: over P14-T007's 6,342,600 offers the
  // count took about a second of a 0.3-CPU shard, and done after the start it made the first offers late (S19).
- const count=Math.ceil(rate*durationMs/1000);let mine=0;
+ const count=plan.count;let mine=0;
  for(let g=0;g<count;g++)if(assign(g).shard===shard.index)mine++;
  if(c.shard!==undefined){const wait=shard.startAtEpochMs-Date.now();if(wait<0)throw Error('shard_start_missed');await delay(wait,undefined,{signal}).catch(()=>{});while(Date.now()<shard.startAtEpochMs&&!signal?.aborted)await delay(1);}
  const peers=[];
@@ -384,11 +409,12 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  for(let g=0;g<count;g++){
   const a=assign(g);if(a.shard!==shard.index)continue;
   if(signal?.aborted)break;
-  const scheduled=g*1000/rate;
+  const scheduled=plan.at(g);
   while(start+scheduled>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+scheduled-performance.now()),undefined,{signal});}catch{}}
   if(signal?.aborted)break;
   const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id++,offer:g,kind:a.kind,logical_actor:g%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
   if(a.user!==undefined)row.user=a.user;
+  if(steps)row.step=plan.step(g);
   const x=SIGNED.has(a.kind)?null:c.cases[a.kind][a.k%c.cases[a.kind].length];if(x)row.case=a.k%c.cases[a.kind].length;
   if(row.dispatch_lag_ms>c.maxLagMs||pending.size>=c.maxInFlight){
    row.correct=false;row.unsent=true;row.endpoint=x?.endpoint??a.kind;row.error_kind=row.dispatch_lag_ms>c.maxLagMs?'unsent_generator_late':'unsent_capacity';row.status_class='unsent';

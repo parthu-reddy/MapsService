@@ -1,0 +1,236 @@
+[
+ {
+  "name": "workload_mix_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "report.get('mix') == MIX and",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_workload_or_mix"
+  ],
+  "expect": "test_workload_or_mix"
+ },
+ {
+  "name": "saturation_assumed",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['saturation_reached'] = saturation['explicit_refusals'] > 0 or",
+  "new": "gates['saturation_reached'] = True or",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_saturation_not_reached"
+  ],
+  "expect": "test_saturation_not_reached"
+ },
+ {
+  "name": "dropped_offers_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['no_offer_dropped'] = not unsent",
+  "new": "gates['no_offer_dropped'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_dropped_offer"
+  ],
+  "expect": "test_dropped_offer"
+ },
+ {
+  "name": "unnamed_refusals_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['backpressure_explicit'] = r['unnamed_refusals'] == 0 and all(",
+  "new": "gates['backpressure_explicit'] = all(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_backpressure_not_explicit"
+  ],
+  "expect": "test_backpressure_not_explicit"
+ },
+ {
+  "name": "baseline_refusals_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['baseline_within_adopted_targets'] = all(t['explicit'] == 0 and t['offered']",
+  "new": "gates['baseline_within_adopted_targets'] = all(t['offered']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_baseline_outside_adopted_targets"
+  ],
+  "expect": "test_baseline_outside_adopted_targets"
+ },
+ {
+  "name": "limits_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['limits_bounded_under_stress'] = not limit_problems",
+  "new": "gates['limits_bounded_under_stress'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_limits_not_bounded"
+  ],
+  "expect": "test_limits_not_bounded"
+ },
+ {
+  "name": "recovery_buckets_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "all(x['passed'] for x in recovery[spec.budget_buckets:])",
+  "new": "all(x['passed'] for x in recovery[spec.recovery_buckets:])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_latency_not_recovered_after_the_budget"
+  ],
+  "expect": "test_latency_not_recovered_after_the_budget"
+ },
+ {
+  "name": "recovery_budget_not_granted",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "all(x['passed'] for x in recovery[spec.budget_buckets:])",
+  "new": "all(x['passed'] for x in recovery)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_slow_recovery_inside_the_budget_passes"
+  ],
+  "expect": "test_slow_recovery_inside_the_budget_passes"
+ },
+ {
+  "name": "relative_recovery_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "and bool(relative) and all(v['met'] for v in relative.values())",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_recovered_but_slower_than_the_baseline"
+  ],
+  "expect": "test_recovered_but_slower_than_the_baseline"
+ },
+ {
+  "name": "host_busy_recovery_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "busy_recovered <= busy_base + HOST_BUSY_RECOVERY_SLACK_PCT and",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_resources_not_recovered"
+  ],
+  "expect": "test_resources_not_recovered"
+ },
+ {
+  "name": "incorrect_2xx_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['no_incorrect_2xx'] = sum(e['incorrect_2xx'] for e in endpoints.values()) == 0",
+  "new": "gates['no_incorrect_2xx'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_incorrect_2xx"
+  ],
+  "expect": "test_incorrect_2xx"
+ },
+ {
+  "name": "acl_breach_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['no_private_response_mixed'] = len(acl_rows) == expected_probes and not acl_bad",
+  "new": "gates['no_private_response_mixed'] = len(acl_rows) == expected_probes",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_private_response_mixed"
+  ],
+  "expect": "test_private_response_mixed"
+ },
+ {
+  "name": "lost_write_ignored",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "gates['no_acknowledged_write_lost'] = not back_bad",
+  "new": "gates['no_acknowledged_write_lost'] = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_acknowledged_write_lost"
+  ],
+  "expect": "test_acknowledged_write_lost"
+ },
+ {
+  "name": "write_quota_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "max(peak.values()) <= WRITE_LIMIT_PER_MINUTE and",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_sessions_budget_gaps_and_write_quota"
+  ],
+  "expect": "test_sessions_budget_gaps_and_write_quota"
+ },
+ {
+  "name": "cleanup_count_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "deleted >= creates_ok + SETUP_PER_USER * len(USERS) and",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_cleanup_release_and_containers"
+  ],
+  "expect": "test_cleanup_release_and_containers"
+ },
+ {
+  "name": "geography_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "all(r['geo'][k] >= v for k, v in minimums.items())",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_geography"
+  ],
+  "expect": "test_geography"
+ },
+ {
+  "name": "row_step_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "        if row.get('step') != w:",
+  "new": "        if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Recordable.test_refuses_rows_off_the_stepped_schedule_and_report_disagreement"
+  ],
+  "expect": "test_refuses_rows_off_the_stepped_schedule"
+ },
+ {
+  "name": "row_instant_unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "        if abs(row['scheduled_ms'] - spec.at(g)) > SCHEDULE_TOLERANCE_MS:",
+  "new": "        if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Recordable.test_refuses_rows_off_the_stepped_schedule_and_report_disagreement"
+  ],
+  "expect": "test_refuses_rows_off_the_stepped_schedule"
+ }
+]
