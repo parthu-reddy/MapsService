@@ -400,6 +400,12 @@ def merge(summaries, rows, shards, warmup_ms=0):
 
 
 # ------------------------------------------------------------------ one stage
+def side_argument(argument, run, at):
+    """One side-script argument with its placeholders filled: {label} the run's container label filter, {at} the start
+    instant (epoch ms)."""
+    return argument.replace('{label}', f'{run.label}={run.id}').replace('{at}', str(at))
+
+
 def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_command, mounts=None, extra='', wrap=None,
               shard_files=(), scrub=lambda data: data, more_windows=None, side=(), on_launch=None, keep_rows=True):
     """Write each shard's config for one shared start instant, start the stage on the VM, wait for it, then fetch and
@@ -408,7 +414,8 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
     result names to fetch (e.g. 'sessions.jsonl'). scrub(bytes) → bytes is applied to every text file before it is
     written to evidence. side: (script, output, *arguments) run-folder scripts started beside the sampler for the whole
     stage as `python3 <script> <output> <seconds> <arguments>`, where an argument `{label}` becomes the run's container
-    label filter; each output is gzipped before the samples (P14-T007's slow sampler, P14-T006's guard). on_launch(at)
+    label filter and `{at}` the shards' shared start instant in epoch ms (P14-T017's cache drill and P14-T018's build
+    drill act on the generator's own clock); each output is gzipped before the samples (P14-T007's slow sampler, P14-T006's guard). on_launch(at)
     runs once the stage is started on the VM (P14-T007 writes its provisional report there). keep_rows=False streams
     the rows to evidence without returning them (P14-T007's 6.3 M rows). Returns (summary, rows or None, extra files by
     shard)."""
@@ -420,7 +427,7 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
     body = gen if wrap is None else wrap(gen, at)
     # The stage's last step gzips the samples: that file existing is how wait_stage knows the stage ended.
     length = total + placement['start_lead_seconds'] + placement.get('shard_slack_seconds', 300) + 600
-    starts = ''.join(f"python3 {run.dir}/{script} {run.dir}/results/{name}-{output} {length}{''.join(' ' + a.replace('{label}', f'{run.label}={run.id}') for a in args)} &\nside{k}=$!\n"
+    starts = ''.join(f"python3 {run.dir}/{script} {run.dir}/results/{name}-{output} {length}{''.join(' ' + side_argument(a, run, at) for a in args)} &\nside{k}=$!\n"
                      for k, (script, output, *args) in enumerate(side))
     stops = ''.join(f"kill $side{k} 2>/dev/null\nwait $side{k} 2>/dev/null\ngzip -f {run.dir}/results/{name}-{output}\n" for k, (_, output, *_) in enumerate(side))
     script = (f"set -u\ninstall -d -m 0777 {run.dir}/results\n"

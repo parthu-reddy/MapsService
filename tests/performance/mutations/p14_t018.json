@@ -1,0 +1,197 @@
+[
+ {
+  "name": "build_drill_keeps_job_folder",
+  "file": "scripts/performance/build_drill.py",
+  "old": "shutil.rmtree(folder, ignore_errors=True)",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_each_job_starts_on_its_offset_once"
+ },
+ {
+  "name": "build_drill_passes_any_code",
+  "file": "scripts/performance/build_drill.py",
+  "old": "set(code) <= CODE and ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_result_code_that_is_not_a_finite_code"
+ },
+ {
+  "name": "build_drill_never_stops_at_window_end",
+  "file": "scripts/performance/build_drill.py",
+  "old": "process.send_signal(signal.SIGTERM)\n                break",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_job_still_running_at_the_window_end"
+ },
+ {
+  "name": "controller_policy_two_cpus",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "cpus=1, memory_bytes=4 << 30",
+  "new": "cpus=2, memory_bytes=4 << 30",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_every_policy_is_inside_the_decoder_bounds"
+ },
+ {
+  "name": "controller_approval_authorises_production",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "reviewed_at_utc=stamp, production_authorized=False)",
+  "new": "reviewed_at_utc=stamp, production_authorized=True)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_the_approval_binds_the_policy"
+ },
+ {
+  "name": "controller_jobs_without_slack",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "at += frozen['candidate_timeout_s'] + frozen['candidate_slack_s']",
+  "new": "at += frozen['candidate_timeout_s']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_jobs_follow_the_frozen_plan"
+ },
+ {
+  "name": "record_g1_ignores_serving_load",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "base_util is not None and base_util <= SERVING_UTILISATION_MAX,",
+  "new": "base_util is not None,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g2_ignores_caps",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])}",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g3_ignores_baseline_ratio",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "value <= (1 + P95_INCREASE_MAX) * before[0] and ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g3_accepts_normal_429",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "window['normal_429'] == 0 and ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g4_any_failure_code",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "(jobs[v['name']]['exit'].get('result') or {}).get('code') in EXPECT_CODE[v['expect']]",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g5_ignores_release",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "report['before']['release'] == (report.get('after') or {}).get('release') and",
+  "new": "True and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g6_accepts_retry",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "all(j['starts'] == 1 and j['removed'] is True for j in jobs.values())",
+  "new": "all(j['removed'] is True for j in jobs.values())",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g7_ignores_builder_guard",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": " and (report.get('build_guard') or {}).get('tripped') == []",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g8_needs_no_indexes",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "all(cap['indexes'][k] and cap['indexes'][k].get('indexes') is not None for k in ('maps_database', 'search_database'))",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder18.test_each_gate_fails_alone"
+ }
+]

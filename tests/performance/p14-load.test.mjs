@@ -13,7 +13,7 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule,drillInstants} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -34,7 +34,7 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
 // keeps the first area update and answers it 503.
 function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0};
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -69,6 +69,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
   if(state.busy>0&&url==='/api/v1/areas'&&req.method==='POST'){state.busy--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
   // busyGets: the listed GETs of one area (counted from 0, any caller) find both slots full
   if(req.method==='GET'&&url.startsWith('/api/v1/areas/')&&busyGets.includes(state.areaGets++))return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});
+  // refuseGets: the next n GETs of any area find both slots full (P14-T017's stampede, set while the test runs)
+  if(req.method==='GET'&&url.startsWith('/api/v1/areas/')&&state.refuseGets>0){state.refuseGets--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
   state.signed++;
   const b=body.length?JSON.parse(body):null;
   const foreign=id=>!leak&&state.owners.has(id)&&state.owners.get(id)!==user;
@@ -412,4 +414,47 @@ test('P14-T006: at the full 1,350 s stress length the first offer leaves on time
  assert.ok(first.length>=10&&first.every(x=>!x.unsent),'offers of the first second were sent, none dropped as late');
  const lag=Math.max(...first.map(x=>x.dispatch_lag_ms));t.diagnostic(`first-second lag ${lag.toFixed(1)} ms`);
  assert.ok(lag<100,`first-second dispatch lag ${Math.round(lag)} ms`);
+});
+
+// ---- P14-T017: the cache drill's stampede (execution/maps-priority/p14-t017-oracle, K3, K4). At each drill instant every
+// hot request of the shard leaves at once; a refused one is re-sent at once, up to three times; burst rows are evidence of
+// their own and never enter the rated traffic's tallies.
+async function drillConfig(t){
+ const f=await fixture(t),aclDir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-drill-acl-'));
+ for(let i=1;i<6;i++){const user=USERS[i],area=randomUUID(),note=randomUUID();f.fake.state.areas.set(area,1);f.fake.state.owners.set(area,user);
+  f.fake.state.notes.set(note,{subject_id:area,subject_revision:'1'});f.fake.state.owners.set(note,user);
+  await writeFile(path.join(aclDir,`acl-${i}.json`),JSON.stringify({user,index:i,area:{id:area,etag:`"area:${area}:1"`},note}));}
+ return {f,config:{...f.config,profile:'p14-t017',cycle:cycle('p14-t017'),aclDir,shard:{index:0,count:6,startAtEpochMs:Date.now()+2500}}};
+}
+test('P14-T017: each drill fires every hot request at its instant, re-sends a refused one at once up to three times, and keeps burst rows apart',{timeout:60000},async t=>{
+ const {f,config}=await drillConfig(t),drills=[3000,5000,7000],durationMs=9000,rows=[];
+ setTimeout(()=>{f.fake.state.refuseGets=30;},config.shard.startAtEpochMs+drills[0]-150-Date.now()).unref();
+ const r=await mixedLoad({...config,drills},{durationMs,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
+ assert.equal(r.failed,0,JSON.stringify(r.first_failure));assert.equal(r.unsent,0);
+ assert.deepEqual(r.drills.instants_ms,drills);
+ const b=r.drills.rows,first=b.filter(x=>x.attempt===0);
+ for(let d=0;d<3;d++)for(const kind of ['map','postal','search','route','area_get'])
+  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,20,`20 first attempts of ${kind} in drill ${d}`);
+ assert.ok(first.every(x=>x.sent_ms>=drills[x.drill]&&x.sent_ms<drills[x.drill]+500),'every first attempt leaves at its drill instant');
+ const retried=b.filter(x=>x.attempt>0);
+ assert.ok(retried.length>0&&retried.every(x=>x.kind==='area_get'),'the refused area reads were re-sent');
+ for(const x of retried){const before=b.find(y=>y.drill===x.drill&&y.kind===x.kind&&y.index===x.index&&y.attempt===x.attempt-1);
+  assert.ok(before&&before.status===429&&before.refusal_code==='AREA_BUSY'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
+ assert.ok(b.every(x=>x.attempt<=PROFILES['p14-t017'].drills.retries));
+ const last=new Map();for(const x of b){const k=`${x.drill}/${x.kind}/${x.index}`;if(!last.has(k)||last.get(k).attempt<x.attempt)last.set(k,x);}
+ assert.ok([...last.values()].every(x=>x.status===200&&x.correct),'every burst request ends answered correctly');
+ assert.ok(b.filter(x=>x.status===200).every(x=>x.request_id!==undefined&&'cache_control' in x&&'set_cookie' in x));
+ assert.ok(rows.every(x=>x.operation!=='burst')&&rows.length===r.scheduled,'burst rows are not offers');
+ assert.ok(r.acl.rows.every(x=>x.correct)&&r.readback.complete&&r.readback.lost===0);
+});
+test('P14-T017: the drill instants are fixed at the full stage, any increasing in-window instants elsewhere, and other profiles refuse drills',{timeout:60000},async t=>{
+ const {config}=await drillConfig(t),full=1530000;
+ assert.deepEqual(drillInstants('p14-t017',full),[330000,730000,1130000]);
+ const bad={'moved':[330000,731000,1130000],'missing':[330000,730000],'none':undefined};
+ for(const [label,drills] of Object.entries(bad))await assert.rejects(mixedLoad({...config,stage:'drill',drills},{durationMs:full,signal:AbortSignal.timeout(2000)}),/invalid_drills/,label);
+ await assert.rejects(mixedLoad({...config,stage:'drill',drills:drillInstants('p14-t017',600000)},{durationMs:600000,signal:AbortSignal.timeout(2000)}),/invalid_drills/,'the full stage is 1,530 s');
+ for(const drills of [[3000,2000,7000],[3000,5000,9000],[3000,5000,5000],[3000.5,5000,7000]])
+  await assert.rejects(mixedLoad({...config,drills},{durationMs:9000,signal:AbortSignal.timeout(2000)}),/invalid_drills/,String(drills));
+ const g=await fixture(t);
+ await assert.rejects(mixedLoad({...g.config,drills:[1000,2000,3000]},{durationMs:5000,signal:AbortSignal.timeout(2000)}),/invalid_drills/);
 });
