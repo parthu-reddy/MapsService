@@ -1,0 +1,407 @@
+[
+  {
+    "name": "restore_starts_the_edge",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "echo \"edge_running=$($C ps -q --status running edge | wc -l)\"",
+    "new": "MAPS_RECOVERY_MODE=fenced $C up --detach edge\necho \"edge_running=$($C ps -q --status running edge | wc -l)\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_the_edge_is_never_started_by_the_restore"
+  },
+  {
+    "name": "writers_not_stopped",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "$C stop --timeout 25 __WRITERS__ >/dev/null 2>&1 || fail stop_writers\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_writers_stop_before_the_drop_and_the_dump_is_verified_first"
+  },
+  {
+    "name": "restore_without_create",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "--create --exit-on-error",
+    "new": "--exit-on-error",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_writers_stop_before_the_drop_and_the_dump_is_verified_first"
+  },
+  {
+    "name": "load_run_guard_dropped",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "[ \"$active\" = 0 ] || fail other_run_active",
+    "new": "true",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_writers_stop_before_the_drop_and_the_dump_is_verified_first"
+  },
+  {
+    "name": "edge_left_running_accepted",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "'edge_left_stopped': values.get('edge_running') == '0',",
+    "new": "'edge_left_stopped': True,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_restore_checks"
+  },
+  {
+    "name": "stage_order_unchecked",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "None not in order and order == sorted(order)",
+    "new": "None not in order",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_restore_checks"
+  },
+  {
+    "name": "journal_emptying_unchecked",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "'volume_emptied': values.get('journal_files_left') == '0'",
+    "new": "'volume_emptied': True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_journal_edge_and_scope_checks"
+  },
+  {
+    "name": "edge_mode_unchecked",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "values.get('edge_mode', '') == ('fenced' if mode == 'fenced' else '')",
+    "new": "True",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_journal_edge_and_scope_checks"
+  },
+  {
+    "name": "scopes_need_not_all_open",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "all_opened=len(opened) == SCOPES",
+    "new": "all_opened=bool(opened)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_journal_edge_and_scope_checks"
+  },
+  {
+    "name": "fence_ignores_leaks",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "and not probes[n]['leaks'] and not probes[n]['etag']",
+    "new": "and not probes[n]['etag']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "variant_b_opening_ignored",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "not b_bad and b_scopes['none_opened'] and",
+    "new": "not b_bad and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "variant_b_hold_unchecked",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "and held >= bounds['variant_b_hold_s']",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "stale_viewer_accepted",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "bad = [n for n in ('viewer_area', 'viewer_export') if p[n]['status'] != 404]",
+    "new": "bad = []",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "replay_duplicate_accepted",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "once == 1 and repeat == 1 and",
+    "new": "once == 1 and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "sessions_judged_without_expiry",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "ok = not session['authenticated'] and reopened >= incident + policy['absolute_expiry_s']",
+    "new": "ok = not session['authenticated']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "lost_update_order_unchecked",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "seeded < restore_point < ack['acknowledged_at'] < incident",
+    "new": "seeded < restore_point and ack['acknowledged_at'] < incident",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
+  },
+  {
+    "name": "reapproval_claimed",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "gates['variant_b_administrator_reapproval'] = gate(\n        'blocked'",
+    "new": "gates['variant_b_administrator_reapproval'] = gate(\n        'pass'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+  },
+  {
+    "name": "objectives_assumed",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "gates['rpo_rto'] = gate('blocked'",
+    "new": "gates['rpo_rto'] = gate('pass'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+  },
+  {
+    "name": "repeated_step_allowed",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "        if step in found:\n            raise Refused(f'step {step} was run twice; start a new RUN for a retry')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_a_repeated_or_missing_step_is_not_recordable"
+  },
+  {
+    "name": "probe_leaks_hidden",
+    "file": "scripts/recovery/drill_vm.py",
+    "old": "leaks=any(c in text for c in canaries)",
+    "new": "leaks=False",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_reduce_keeps_status_code_leak_and_validator_only"
+  },
+  {
+    "name": "mixed_content_allowed",
+    "file": "scripts/deploy/edge_drill.py",
+    "old": "        if parsed.scheme == 'http' and parsed.hostname not in ('www.w3.org',):\n            findings.append('mixed_content:' + parsed.hostname)\n        elif",
+    "new": "        if",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_generated_urls"
+  },
+  {
+    "name": "redirect_scheme_ignored",
+    "file": "scripts/deploy/edge_drill.py",
+    "old": "if target.hostname != host or target.scheme != 'https':",
+    "new": "if target.hostname != host:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_open_redirect"
+  },
+  {
+    "name": "range_header_unchecked",
+    "file": "scripts/deploy/edge_drill.py",
+    "old": "if ranged['headers'].get('content-range') != want or ranged",
+    "new": "if ranged",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_range"
+  },
+  {
+    "name": "cookie_path_unchecked",
+    "file": "scripts/deploy/edge_drill.py",
+    "old": "        if 'path=/' not in parts:\n            findings.append(f'{name}:path')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_cookies"
+  },
+  {
+    "name": "renewal_window_ignored",
+    "file": "scripts/deploy/edge_drill.py",
+    "old": "elif not_after - now <= RENEWAL_WINDOW_DAYS * 86400:",
+    "new": "elif False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_tls"
+  },
+  {
+    "name": "drill_skips_cleanup_registry",
+    "file": "scripts/recovery/drill_vm.py",
+    "old": "    shared.write('subjects.json', registry)\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_drill_sign_ins_spend_the_shared_budget_and_join_the_cleanup_registry"
+  },
+  {
+    "name": "drill_ignores_sign_in_budget",
+    "file": "scripts/recovery/drill_vm.py",
+    "old": "    if not vm.sign_ins_allowed(history, now(), 1):\n        raise vm.Failure('sign_in_budget')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_drill_sign_ins_spend_the_shared_budget_and_join_the_cleanup_registry"
+  }
+]

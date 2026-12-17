@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Recovery drill steps on the Oracle staging stack (P15-T011, P15-T030, P15-T031, XC-T020).
+
+Each step is one bounded remote script that prints named lines (`key=value`, `failed:<stage>`) and ends 0, so a failure
+reaches the receipt as a name instead of a bare `remote_failed`. The checks here are pure and unit-tested; nothing in
+this module contacts the VM until `main` runs.
+
+  python3 scripts/recovery/staging_restore.py restore NAME --confirm destroy-maps-data RUN
+  python3 scripts/recovery/staging_restore.py journal aside RUN
+  python3 scripts/recovery/staging_restore.py journal back JOURNAL_TAR RUN
+  python3 scripts/recovery/staging_restore.py edge stop|fenced|normal LABEL RUN
+  python3 scripts/recovery/staging_restore.py scopes SINCE_EPOCH variant-b|variant-a|variant-a-repeat RUN
+  python3 scripts/recovery/staging_restore.py incident RUN
+  python3 scripts/recovery/staging_restore.py probe seed|revoke|matrix LABEL RUN [--fresh]
+  python3 scripts/recovery/staging_restore.py events AREA_ID once|repeat RUN
+
+`restore` replaces the live `maps` database with a dump kept on the VM by `stack.py backup --local` (the backup at T0).
+Writers (edge, spatial, routing) stop first; `DROP DATABASE ... WITH (FORCE)` ends every other connection; `pg_restore
+--create` rebuilds the database with its own properties and ACL. spatial and routing start again; the edge stays stopped
+until `edge fenced` starts a fresh process whose protected scopes start closed (internal/recoveryfence), so it never
+serves the restored grants before the fence exists. Martin is not stopped (public map tiles must stay available); its connections end at the drop and it
+reconnects, and the drill records its restart count.
+
+`journal aside` copies the security journal volume to a private tar beside the backups and empties the volume (Variant
+B: history unavailable). `journal back` puts that exact tar back after checking its SHA-256 (Variant A). Both need the
+edge stopped, because it holds the journal file open.
+
+`edge stop|fenced|normal` stops or recreates only the edge with MAPS_RECOVERY_MODE set for that process. `stack.py up` cannot do it:
+its generation does not include the shell override, so it would report `reused` and leave the edge as it is.
+"""
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/deploy'))
+
+EVIDENCE = ROOT/'evidence/P15/recovery-oracle'
+BOUNDS = ROOT/'execution/maps-priority/p15-recovery-oracle/bounds.json'
+# The edge's fixed recovery scopes (cmd/maps-edge recoveryScopes): one `recovery_scope_opened` each when reconciled.
+SCOPES = 4
+WRITERS = ('edge', 'spatial', 'routing')
+CONFIRM = 'destroy-maps-data'
+DUMP_NAME = re.compile(r'^maps-[0-9]{8}T[0-9]{6}Z\.dump$')
+JOURNAL_NAME = re.compile(r'^journal-[0-9]{8}T[0-9]{6}Z\.tar$')
+
+# The edge stays stopped: the drill starts it fenced only after choosing the journal (Variant B empty, A restored), so no
+# protected answer can come from the restored database before the fence exists.
+RESTORE_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+fail() { echo "failed:$1"; echo "finished_at=$(date -u +%s.%N)"; exit 0; }
+now() { date -u +%s.%N; }
+name=__NAME__; dir=__BACKUPS__
+echo "restore_started_at=$(now)"
+[ -f "$dir/$name" ] && [ -f "$dir/$name.sha256" ] || fail missing_backup
+(cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
+echo "backup=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
+# A P13/P14 load run on the VM would be invalidated by a restore (and would invalidate it): refuse while one exists.
+active=$( (docker ps -aq --filter label=maps.p13-oracle; docker ps -aq --filter label=maps.p14-oracle) | wc -l)
+[ "$active" = 0 ] || fail other_run_active
+echo "martin_restarts_before=$(docker inspect --format '{{.RestartCount}}' $($C ps -q martin) 2>/dev/null || echo none)"
+$C stop --timeout 25 __WRITERS__ >/dev/null 2>&1 || fail stop_writers
+echo "writers_stopped_at=$(now)"
+sql() { printf '%s\n' "$1" | $C exec -T database psql -X -q -At -v ON_ERROR_STOP=1 -U maps_bootstrap -d postgres; }
+sql 'DROP DATABASE IF EXISTS maps WITH (FORCE)' >/dev/null 2>&1 || fail drop
+echo "dropped_at=$(now)"
+$C exec -T database pg_restore -U maps_bootstrap -d postgres --create --exit-on-error < "$dir/$name" >/dev/null 2>&1 || fail restore
+echo "restored_at=$(now)"
+echo "schema_version=$(printf '%s\n' '__VERSION__' | $C exec -T database psql -X -q -At -U maps_bootstrap -d maps)"
+$C up --detach --no-deps --no-recreate --wait --wait-timeout 300 __DATA_WRITERS__ >/dev/null 2>&1 || fail start_writers
+echo "edge_running=$($C ps -q --status running edge | wc -l)"
+echo "martin_restarts_after=$(docker inspect --format '{{.RestartCount}}' $($C ps -q martin) 2>/dev/null || echo none)"
+echo "finished_at=$(now)"
+"""
+
+JOURNAL_ASIDE_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+fail() { echo "failed:$1"; exit 0; }
+[ -z "$($C ps -q --status running edge)" ] || fail edge_running
+dir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))
+install -d -m 0700 "$dir"
+docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b "$image" \
+  -c "tar -C /j --numeric-owner -cpf /b/$name . && find /j -mindepth 1 -delete" >/dev/null 2>&1 || fail aside
+chmod 0600 "$dir/$name"; (cd "$dir" && sha256sum "$name" > "$name.sha256")
+echo "journal=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
+echo "journal_files_left=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f | wc -l')"
+"""
+
+JOURNAL_BACK_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+fail() { echo "failed:$1"; exit 0; }
+[ -z "$($C ps -q --status running edge)" ] || fail edge_running
+dir=__BACKUPS__; name=__NAME__; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))
+(cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
+docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b:ro "$image" \
+  -c "find /j -mindepth 1 -delete && tar -C /j --numeric-owner -xpf /b/$name" >/dev/null 2>&1 || fail back
+echo "journal=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
+echo "journal_files=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f | wc -l')"
+"""
+
+EDGE_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+fail() { echo "failed:$1"; exit 0; }
+case "__MODE__" in
+  stop) $C stop --timeout 25 edge >/dev/null 2>&1 || fail stop; echo "edge_stopped_at=$(date -u +%s.%N)"; exit 0 ;;
+  fenced) MAPS_RECOVERY_MODE=fenced $C up --detach --no-deps --force-recreate --wait --wait-timeout 300 edge >/dev/null 2>&1 || fail start ;;
+  normal) MAPS_RECOVERY_MODE= $C up --detach --no-deps --force-recreate --wait --wait-timeout 300 edge >/dev/null 2>&1 || fail start ;;
+esac
+echo "edge_mode=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' $($C ps -q edge) | sed -n 's/^MAPS_RECOVERY_MODE=//p')"
+echo "edge_started_at=$(date -u +%s.%N)"
+"""
+
+# Only the fixed recovery event names and their fixed fields leave the VM: never a request line, identity or resource.
+# The edge logs with slog's default text format; --timestamps adds docker's RFC 3339 instant in front.
+SCOPES_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+$C logs --no-color --no-log-prefix --timestamps --since __SINCE__ edge 2>/dev/null | grep -E ' recovery_(scope_opened|reconcile_failed|reconcile_unavailable) ' |
+  python3 -c '
+import json, re, sys
+for line in sys.stdin:
+    event = re.search(r" (recovery_[a-z_]+) ", line).group(1)
+    fields = dict(re.findall(r"\b(stage|scope|attempt|elapsed_ms|error_kind)=([A-Za-z0-9_.-]+)", line))
+    print("event=" + json.dumps(dict(fields, time=line.split(" ", 1)[0], msg=event), sort_keys=True))
+'
+echo "logs_read=yes"
+"""
+
+
+# Revoke events of one area: replaying the journal twice must leave exactly one (no duplicate, no resurrection).
+EVENTS_SCRIPT = r"""set -uo pipefail
+C="__COMPOSE__"
+n=$(printf '%s\n' "SELECT count(*) FROM spatial.permission_events WHERE resource_id='__AREA__' AND operation='revoke'" |
+  $C exec -T database psql -X -q -At -U maps_bootstrap -d maps) || { echo failed:query; exit 0; }
+echo "revoke_events=$n"
+"""
+
+VM_FOLDER = '/opt/maps/p15-recovery'
+SCOPE_LABELS = ('variant-b', 'variant-a', 'variant-a-repeat')
+PROBE_LABELS = ('t0', 't1', 'variant-b', 'variant-a-early', 'variant-a-preloss', 'variant-a-fresh', 'variant-a-repeat', 'normal')
+
+
+def drill_config(config, bounds, compose):
+    """load_users' VM config plus the drill's actors, state and the public immutable paths frozen in bounds.json."""
+    sys.path.insert(0, str(ROOT/'scripts/performance'))
+    import load_users
+    base = load_users.vm_config(config, compose)
+    return dict(base, owner=bounds['actors']['owner'], viewer=bounds['actors']['viewer'], public_paths=bounds['public_paths'],
+                drill_state_dir=f'{VM_FOLDER}/state')
+
+
+def probe_checks(payload, command):
+    if payload.get('error_kind'):
+        return {'answered': False}
+    if command == 'seed':
+        return {'answered': True, 'seeded': bool(payload.get('area'))}
+    if command == 'revoke':
+        return {'answered': True, 'acknowledged': bool((payload.get('acknowledged') or {}).get('event_id')),
+                'viewer_refused_after': payload.get('viewer_after_revoke') == 404}
+    return {'answered': True, 'probed': bool(payload.get('probes'))}
+
+
+def render(script, **values):
+    for key, value in values.items():
+        script = script.replace(f'__{key.upper()}__', str(value))
+    left = re.search(r'__[A-Z_]+__', script)
+    if left:
+        raise ValueError('unrendered placeholder: ' + left.group(0))
+    return script
+
+
+def lines(text):
+    """Named lines into a dict; repeated `failed:` and `event=` lines are kept as lists."""
+    values, failed, events = {}, [], []
+    for line in text.splitlines():
+        if line.startswith('failed:'):
+            failed.append(line.split(':', 1)[1])
+        elif line.startswith('event='):
+            events.append(json.loads(line.split('=', 1)[1]))
+        elif '=' in line:
+            for part in line.split(' '):
+                if '=' in part:
+                    key, _, value = part.partition('=')
+                    values[key] = value
+    return values, failed, events
+
+
+def instant(values, key):
+    try:
+        return float(values[key])
+    except (KeyError, ValueError):
+        return None
+
+
+def restore_checks(text, name):
+    """The in-place restore passed only if the named dump was verified and restored, every stage ran in order, and the
+    edge came back fenced (never normal) after the database was restored."""
+    values, failed, _ = lines(text)
+    order = [instant(values, k) for k in ('restore_started_at', 'writers_stopped_at', 'dropped_at', 'restored_at', 'finished_at')]
+    return {
+        'no_failed_stage': not failed,
+        'backup_verified': values.get('backup') == name and bool(re.fullmatch(r'[0-9a-f]{64}', values.get('sha256', ''))),
+        'stages_in_order': None not in order and order == sorted(order),
+        'schema_restored': values.get('schema_version', '').isdigit() and int(values['schema_version']) > 0,
+        'edge_left_stopped': values.get('edge_running') == '0',
+    }
+
+
+def restore_timing(text):
+    values, _, _ = lines(text)
+    start, restored = instant(values, 'restore_started_at'), instant(values, 'restored_at')
+    return dict(restore_started_at=start, database_restored_s=None if None in (start, restored) else round(restored - start, 3),
+                martin_restarts=(values.get('martin_restarts_before'), values.get('martin_restarts_after')))
+
+
+def journal_checks(text, action):
+    values, failed, _ = lines(text)
+    named = bool(JOURNAL_NAME.match(values.get('journal', ''))) and bool(re.fullmatch(r'[0-9a-f]{64}', values.get('sha256', '')))
+    if action == 'aside':
+        return {'no_failed_stage': not failed, 'journal_kept': named, 'volume_emptied': values.get('journal_files_left') == '0'}
+    return {'no_failed_stage': not failed, 'journal_kept': named, 'journal_restored': values.get('journal_files', '0').isdigit()
+            and int(values.get('journal_files', '0')) > 0}
+
+
+def edge_checks(text, mode):
+    values, failed, _ = lines(text)
+    if mode == 'stop':
+        return {'no_failed_stage': not failed, 'edge_stopped': instant(values, 'edge_stopped_at') is not None}
+    return {'no_failed_stage': not failed, 'edge_mode': values.get('edge_mode', '') == ('fenced' if mode == 'fenced' else '')
+            and 'edge_mode' in values}
+
+
+def scope_summary(text):
+    """Per scope: when it opened (first event) and the failure kinds seen before; whether every scope opened."""
+    values, _, events = lines(text)
+    opened, failures = {}, {}
+    for event in events:
+        scope = event.get('scope') or 'none'
+        if event.get('msg') == 'recovery_scope_opened':
+            opened.setdefault(scope, event.get('time'))
+        else:
+            failures.setdefault(scope, set()).add(event.get('error_kind') or 'unknown')
+    return dict(logs_read=values.get('logs_read') == 'yes', opened=opened, all_opened=len(opened) == SCOPES,
+                none_opened=not opened, failure_kinds={k: sorted(v) for k, v in failures.items()})
+
+
+def receipt(run, step, payload):
+    folder = EVIDENCE/run
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder/f'{time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}-{step}.json'
+    path.write_text(json.dumps(dict(run=run, step=step, **payload), indent=1, sort_keys=True) + '\n')
+    return path
+
+
+def parse(argv):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest='action', required=True)
+    r = sub.add_parser('restore')
+    r.add_argument('name')
+    r.add_argument('--confirm', required=True)
+    r.add_argument('run')
+    j = sub.add_parser('journal')
+    j.add_argument('mode', choices=('aside', 'back'))
+    j.add_argument('rest', nargs='+')
+    e = sub.add_parser('edge')
+    e.add_argument('mode', choices=('stop', 'fenced', 'normal'))
+    e.add_argument('label', choices=SCOPE_LABELS + ('normal',))
+    e.add_argument('run')
+    s = sub.add_parser('scopes')
+    s.add_argument('since', type=int)
+    s.add_argument('label', choices=SCOPE_LABELS)
+    s.add_argument('run')
+    i = sub.add_parser('incident')
+    i.add_argument('run')
+    p = sub.add_parser('probe')
+    p.add_argument('command', choices=('seed', 'revoke', 'matrix'))
+    p.add_argument('label', choices=PROBE_LABELS)
+    p.add_argument('run')
+    p.add_argument('--fresh', action='store_true')
+    v = sub.add_parser('events')
+    v.add_argument('area')
+    v.add_argument('label', choices=('once', 'repeat'))
+    v.add_argument('run')
+    args = parser.parse_args(argv)
+    if args.action == 'restore':
+        if args.confirm != CONFIRM:
+            parser.error(f'restore replaces the live Maps database: pass --confirm {CONFIRM}')
+        if not DUMP_NAME.match(args.name):
+            parser.error('restore needs a backup name maps-<UTC>.dump kept on the VM')
+    if args.action == 'journal':
+        want = 2 if args.mode == 'back' else 1
+        if len(args.rest) != want or (args.mode == 'back' and not JOURNAL_NAME.match(args.rest[0])):
+            parser.error('journal aside RUN | journal back journal-<UTC>.tar RUN')
+    if args.action == 'events' and not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', args.area):
+        parser.error('events needs an area UUID')
+    if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z', (args.rest[-1] if args.action == 'journal' else args.run)):
+        parser.error('RUN is a UTC stamp YYYYMMDDTHHMMSSZ')
+    return args
+
+
+def main(argv=None):
+    args = parse(argv)
+    if args.action == 'incident':
+        # The declared incident start (T2): RTO and the incident-to-restore-point loss are measured from here.
+        path = receipt(args.run, 'incident', dict(checks={'declared': True}, at=time.time()))
+        print(json.dumps(dict(step='incident', ok=True, receipt=str(path.relative_to(ROOT)))))
+        return 0
+    import operate
+    import remote
+    import stack
+    target = remote.load_target()
+    volume = f'{stack.PROJECT}_security_journal'
+    common = dict(compose=stack.COMPOSE, backups=stack.BACKUPS)
+    if args.action == 'restore':
+        script = render(RESTORE_SCRIPT, name=args.name, writers=' '.join(WRITERS), data_writers=' '.join(w for w in WRITERS if w != 'edge'),
+                        version=operate.VERSION_SQL, **common)
+        text = remote.run(target, script, 'recovery_restore', 'in_place', root=True, timeout=3600, retain_stderr=False)
+        checks, run, step = restore_checks(text, args.name), args.run, 'restore'
+        payload = dict(checks=checks, backup=args.name, timing=restore_timing(text))
+    elif args.action == 'journal':
+        name = args.rest[0] if args.mode == 'back' else ''
+        script = render(JOURNAL_BACK_SCRIPT if args.mode == 'back' else JOURNAL_ASIDE_SCRIPT, volume=volume, **(dict(name=name) if name else {}), **common)
+        text = remote.run(target, script, 'recovery_journal', args.mode, root=True, timeout=600, retain_stderr=False)
+        checks, run, step = journal_checks(text, args.mode), args.rest[-1], f'journal-{args.mode}'
+        payload = dict(checks=checks, journal=lines(text)[0].get('journal'), sha256=lines(text)[0].get('sha256'))
+    elif args.action == 'edge':
+        text = remote.run(target, render(EDGE_SCRIPT, mode=args.mode, compose=stack.COMPOSE), 'recovery_edge', args.mode, root=True,
+                          timeout=600, retain_stderr=False)
+        checks, run, step = edge_checks(text, args.mode), args.run, f'edge-{args.mode}-{args.label}'
+        payload = dict(checks=checks, at=lines(text)[0].get('edge_started_at') or lines(text)[0].get('edge_stopped_at'))
+    elif args.action == 'probe':
+        import base64
+        sys.path.insert(0, str(ROOT/'scripts/performance'))
+        import load_users
+        bounds = json.loads(BOUNDS.read_text())
+        remote.send_bytes(target, f'{VM_FOLDER}/load_users_vm.py', (ROOT/'scripts/performance/load_users_vm.py').read_bytes(), mode='0700')
+        remote.send_bytes(target, f'{VM_FOLDER}/drill_vm.py', (ROOT/'scripts/recovery/drill_vm.py').read_bytes(), mode='0700')
+        spec = base64.b64encode(json.dumps(drill_config(stack.load_config(), bounds, stack.COMPOSE)).encode()).decode()
+        text = remote.run(target, f"python3 {VM_FOLDER}/drill_vm.py {args.command} '{spec}' {'--fresh' if args.fresh else ''}; echo VM_EXIT=$?\n",
+                          'recovery_probe', args.command, root=True, timeout=900, retain_stderr=False)
+        payload = load_users.checked_output(text, (bounds['actors']['owner'], bounds['actors']['viewer']))
+        checks, run, step = probe_checks(payload, args.command), args.run, f'probe-{args.command}-{args.label}'
+        payload = dict(checks=checks, label=args.label, result=payload)
+    elif args.action == 'events':
+        text = remote.run(target, render(EVENTS_SCRIPT, area=args.area, compose=stack.COMPOSE), 'recovery_events', 'count', root=True,
+                          timeout=300, retain_stderr=False)
+        values, failed, _ = lines(text)
+        checks, run, step = {'counted': not failed and values.get('revoke_events', '').isdigit()}, args.run, f'events-{args.label}'
+        payload = dict(checks=checks, revoke_events=int(values['revoke_events']) if checks['counted'] else None)
+    else:
+        text = remote.run(target, render(SCOPES_SCRIPT, since=args.since, compose=stack.COMPOSE), 'recovery_scopes', 'logs',
+                          root=True, timeout=300, retain_stderr=False)
+        summary = scope_summary(text)
+        checks, run, step = {'logs_read': summary['logs_read']}, args.run, f'scopes-{args.label}'
+        payload = dict(checks=checks, summary=summary)
+    path = receipt(run, step, payload)
+    ok = all(checks.values())
+    print(json.dumps(dict(step=step, ok=ok, checks=checks, receipt=str(path.relative_to(ROOT))), sort_keys=True))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

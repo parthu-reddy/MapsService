@@ -42,3 +42,27 @@ The agent completed the isolated physical encrypted-backup/PITR/corruption/fallb
 No new upload, physical device, paid host or production activation is requested. The Java implementation is assigned to the other agent. Supply the actual reviewed versioned principal/scoped-client/current-session contract and isolated combined root/subpath evidence listed in [the detailed Java handoff](../../../../docs/integration/JAVA-CHANGE-REQUIREMENTS.md#next-nine-acceptance-return-requirements--1-november-2026). Required outputs: non-secret source/config/tool hashes, exact commands, audience/key/header/session negatives, expiry/revocation and dependency-denial observations, actual route ownership and proof locations. Never place credentials here.
 
 Maps inspects the returned contract/proof before wiring its Go/TypeScript adapters, then executes original variants in `evidence/acceptance/maps-next-nine/20261101T073038.306428Z/remaining-four.json`. Received historical Java source locations do not count as supplied current contract/proof. This blocks only those four original combined variants; independent Maps verification continues.
+
+
+## Oracle staging recovery and edge drills — 17 December 2026
+
+Prepared in [`execution/maps-priority/p15-recovery-oracle/`](../../../../execution/maps-priority/p15-recovery-oracle/README.md)
+for P15-T031, XC-T020, P15-T011, P15-T030 and P15-T020. Each decision, with its evidence and what it blocks, is in that
+folder's [DECISIONS.md](../../../../execution/maps-priority/p15-recovery-oracle/DECISIONS.md) (R1-R10).
+
+User decisions:
+- **R1:** adopt an RPO and RTO ([draft](../../../../docs/development/RECOVERY-OBJECTIVES-DRAFT.md)).
+- **R4:** name the recovery administrator, and approve building the edge reapproval path.
+- **R5:** name a staging publisher and routing-control authority.
+- **R6:** adopt the session invalidation policy (fence held for the 15-minute absolute expiry).
+- **R7:** confirm reuse of Dev customers 489/490 and the Dev OTP lookup.
+- **R8:** the expiry alert.
+- **R9:** approve the short invalid-origin-TLS drill.
+- **R10:** the identity state backup, which needs the Food Delivery VM, asked each time.
+
+Operator decisions:
+- **R2:** off-VM backup storage (H11a bucket, or the Mac).
+- **R3:** the clean environment for P15-T011 (in-place rebuild on staging, or a new VM).
+
+Required outputs are the user's answers in chat, recorded in `docs/development/INPUT-DECISIONS.md`. For R1 the agent
+then writes `config/operator/recovery-objectives.v1.json`. No upload, key or credential belongs here.
