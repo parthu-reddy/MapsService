@@ -1,0 +1,218 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007.json",
+  "spec_sha256": "4331a6fc648a9f339673052890ff7824ee0fa7c8146e08422bfa151cbe3dbc68",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.StreamedRows"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.StageScript"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.DeadController"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.EvaluateSoak"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.SlowSamples"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/performance/p14-load.test.mjs"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "fetch_unverified",
+      "file": "scripts/performance/oracle_load.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_broken_transfer_is_fetched_again",
+      "first_failures": [
+        "FAIL: test_a_broken_transfer_is_fetched_again_and_a_persistent_one_stops_the_run (tests.performance.test_p14_t007_oracle.StreamedRows.test_a_broken_transfer_is_fetched_again_and_a_persistent_one_stops_the_run)",
+        "Traceback (most recent call last):",
+        "AssertionError: b'ro' != b'rows'"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/fetch_unverified.log",
+      "restored_sha256": "f4608c1a1091283d542943757457c6362948daa3d618cbe2bbf010a6a5f89d9a",
+      "elapsed_seconds": 0.268
+    },
+    {
+      "mutation": "fetch_never_retried",
+      "file": "scripts/performance/oracle_load.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_broken_transfer_is_fetched_again",
+      "first_failures": [
+        "ERROR: test_a_broken_transfer_is_fetched_again_and_a_persistent_one_stops_the_run (tests.performance.test_p14_t007_oracle.StreamedRows.test_a_broken_transfer_is_fetched_again_and_a_persistent_one_stops_the_run)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/fetch_never_retried.log",
+      "restored_sha256": "f4608c1a1091283d542943757457c6362948daa3d618cbe2bbf010a6a5f89d9a",
+      "elapsed_seconds": 0.233
+    },
+    {
+      "mutation": "shard_slack_ignored",
+      "file": "scripts/performance/oracle_load.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_the_soak_stage_runs_its_slow_sampler",
+      "first_failures": [
+        "FAIL: test_the_soak_stage_runs_its_slow_sampler_and_ends_on_the_file_wait_looks_for (tests.performance.test_p14_t007_oracle.StageScript.test_the_soak_stage_runs_its_slow_sampler_and_ends_on_the_file_wait_looks_for)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'timeout 30030 docker run' not found in \"set -u\\ninstall -d -m 0777 /vm/r7/results\\nsh /vm/r7/sampler.sh /vm/r7/results/soak-samples.txt 30720 &\\nsampler=$!\\npython3 /vm/r7/soak-sampler.py /vm/r7/results/soak-soak-samples.jsonl 30720 &\\nside0=$!\\n(\\nset -u\\ncd /vm/r7\\ninstall -d -m 0777 results\\ndocker rm -f p14-gen-r7-soak-0 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-0 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-0.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-0.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-0,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-0-sessions.jsonl 2> /results/soak-0-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-0-load-result.json /results/soak-0-responses.jsonl /results/soak-0-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-0-stdout.txt 2> results/soak-0-stderr.txt &\\ndocker rm -f p14-gen-r7-soak-1 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-1 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-1.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-1.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-1,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-1-sessions.jsonl 2> /results/soak-1-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-1-load-result.json /results/soak-1-responses.jsonl /results/soak-1-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-1-stdout.txt 2> results/soak-1-stderr.txt &\\ndocker rm -f p14-gen-r7-soak-2 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-2 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-2.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-2.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-2,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-2-sessions.jsonl 2> /results/soak-2-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-2-load-result.json /results/soak-2-responses.jsonl /results/soak-2-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-2-stdout.txt 2> results/soak-2-stderr.txt &\\ndocker rm -f p14-gen-r7-soak-3 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-3 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-3.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-3.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-3,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-3-sessions.jsonl 2> /results/soak-3-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-3-load-result.json /results/soak-3-responses.jsonl /results/soak-3-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-3-stdout.txt 2> results/soak-3-stderr.txt &\\ndocker rm -f p14-gen-r7-soak-4 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-4 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-4.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-4.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-4,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-4-sessions.jsonl 2> /results/soak-4-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-4-load-result.json /results/soak-4-responses.jsonl /results/soak-4-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-4-stdout.txt 2> results/soak-4-stderr.txt &\\ndocker rm -f p14-gen-r7-soak-5 >/dev/null 2>&1 || true\\ntimeout 29130 docker run --name p14-gen-r7-soak-5 --label maps.p14-oracle=R7 --network maps-staging_ingress --read-only \\\\\\n  --user 65534:65534 --cpus 0.3 --memory 256m --memory-swap 256m \\\\\\n  --pids-limit 96 --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m \\\\\\n  --mount type=bind,src=/vm/r7/node,dst=/node,readonly --mount type=bind,src=/vm/r7/runner,dst=/runner,readonly \\\\\\n  --mount type=bind,src=/vm/r7/config-soak-5.json,dst=/config.json,readonly --mount type=bind,src=/vm/r7/results,dst=/results \\\\\\n  --mount type=bind,src=/vm/r7/keeper-soak-5.json,dst=/keeper.json,readonly \\\\\\n  --mount type=bind,src=/vm/r7/secrets-soak-5,dst=/secrets,readonly \\\\\\n  --mount type=bind,src=/opt/maps/runtime/private/origin.crt,dst=/origin.crt,readonly \\\\\\n  --entrypoint /bin/sh mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a -c 'python3 /runner/scripts/performance/p14_keeper.py /keeper.json > /results/soak-5-sessions.jsonl 2> /results/soak-5-keeper-stderr.txt & k=$!; /node /runner/scripts/performance/mixed-public-load.mjs /config.json /results/soak-5-load-result.json /results/soak-5-responses.jsonl /results/soak-5-progress.json; code=$?; kill -TERM $k; wait $k; exit $code' > results/soak-5-stdout.txt 2> results/soak-5-stderr.txt &\\nwait\\ndocker inspect p14-gen-r7-soak-0 --format '{{json .HostConfig}}' > results/soak-0-host-config.json\\ndocker rm p14-gen-r7-soak-0 >/dev/null\\ngzip -f results/soak-0-responses.jsonl\\ndocker inspect p14-gen-r7-soak-1 --format '{{json .HostConfig}}' > results/soak-1-host-config.json\\ndocker rm p14-gen-r7-soak-1 >/dev/null\\ngzip -f results/soak-1-responses.jsonl\\ndocker inspect p14-gen-r7-soak-2 --format '{{json .HostConfig}}' > results/soak-2-host-config.json\\ndocker rm p14-gen-r7-soak-2 >/dev/null\\ngzip -f results/soak-2-responses.jsonl\\ndocker inspect p14-gen-r7-soak-3 --format '{{json .HostConfig}}' > results/soak-3-host-config.json\\ndocker rm p14-gen-r7-soak-3 >/dev/null\\ngzip -f results/soak-3-responses.jsonl\\ndocker inspect p14-gen-r7-soak-4 --format '{{json .HostConfig}}' > results/soak-4-host-config.json\\ndocker rm p14-gen-r7-soak-4 >/dev/null\\ngzip -f results/soak-4-responses.jsonl\\ndocker inspect p14-gen-r7-soak-5 --format '{{json .HostConfig}}' > results/soak-5-host-config.json\\ndocker rm p14-gen-r7-soak-5 >/dev/null\\ngzip -f results/soak-5-responses.jsonl\\n) &\\nmain=$!\\nwait $main\\nkill $side0 2>/dev/null\\nwait $side0 2>/dev/null\\ngzip -f /vm/r7/results/soak-soak-samples.jsonl\\nkill $sampler 2>/dev/null\\nwait $sampler 2>/dev/null\\ngzip -f /vm/r7/results/soak-samples.txt\\n\" : each shard may run 20 minutes past its window for the read-back"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/shard_slack_ignored.log",
+      "restored_sha256": "f4608c1a1091283d542943757457c6362948daa3d618cbe2bbf010a6a5f89d9a",
+      "elapsed_seconds": 0.223
+    },
+    {
+      "mutation": "lock_not_exclusive",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_resume_refuses_while_the_controller_lives",
+      "first_failures": [
+        "FAIL: test_a_run_whose_controller_died_while_the_stage_ran_is_resumable_and_only_once (tests.performance.test_p14_t007_oracle.DeadController.test_a_run_whose_controller_died_while_the_stage_ran_is_resumable_and_only_once)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'False' != 'True'",
+        "FAIL: test_resume_refuses_while_the_controller_lives_and_names_a_silent_death (tests.performance.test_p14_t007_oracle.DeadController.test_resume_refuses_while_the_controller_lives_and_names_a_silent_death)",
+        "AssertionError: SystemExit not raised"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/lock_not_exclusive.log",
+      "restored_sha256": "4d7249ee9980050eda1a1f1a308ad446555cfa772669dcbfd9cd1841b2f4630c",
+      "elapsed_seconds": 0.355
+    },
+    {
+      "mutation": "dead_controller_not_resumable",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_run_whose_controller_died_while_the_stage_ran",
+      "first_failures": [
+        "ERROR: test_resume_refuses_while_the_controller_lives_and_names_a_silent_death (tests.performance.test_p14_t007_oracle.DeadController.test_resume_refuses_while_the_controller_lives_and_names_a_silent_death)",
+        "Traceback (most recent call last):",
+        "FAIL: test_a_run_whose_controller_died_while_the_stage_ran_is_resumable_and_only_once (tests.performance.test_p14_t007_oracle.DeadController.test_a_run_whose_controller_died_while_the_stage_ran_is_resumable_and_only_once)",
+        "AssertionError: False is not true"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/dead_controller_not_resumable.log",
+      "restored_sha256": "4d7249ee9980050eda1a1f1a308ad446555cfa772669dcbfd9cd1841b2f4630c",
+      "elapsed_seconds": 0.224
+    },
+    {
+      "mutation": "silent_death_unnamed",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_resume_refuses_while_the_controller_lives_and_names_a_silent_death",
+      "first_failures": [
+        "FAIL: test_resume_refuses_while_the_controller_lives_and_names_a_silent_death (tests.performance.test_p14_t007_oracle.DeadController.test_resume_refuses_while_the_controller_lives_and_names_a_silent_death)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != [{'stage': 'soak', 'error_kind': 'ControllerStopped', 'detail': None}]"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/silent_death_unnamed.log",
+      "restored_sha256": "4d7249ee9980050eda1a1f1a308ad446555cfa772669dcbfd9cd1841b2f4630c",
+      "elapsed_seconds": 0.347
+    },
+    {
+      "mutation": "sign_ins_counted_per_run",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_each_soak_assertion_fails_on_its_own_defect",
+      "first_failures": [
+        "FAIL: test_each_soak_assertion_fails_on_its_own_defect (tests.performance.test_p14_t007_oracle.EvaluateSoak.test_each_soak_assertion_fails_on_its_own_defect)",
+        "Traceback (most recent call last):",
+        "AssertionError: True is not false : sign_ins_within_budget"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/sign_ins_counted_per_run.log",
+      "restored_sha256": "4d7249ee9980050eda1a1f1a308ad446555cfa772669dcbfd9cd1841b2f4630c",
+      "elapsed_seconds": 0.613
+    },
+    {
+      "mutation": "soak_sample_errors_ignored",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_each_soak_assertion_fails_on_its_own_defect",
+      "first_failures": [
+        "FAIL: test_each_soak_assertion_fails_on_its_own_defect (tests.performance.test_p14_t007_oracle.EvaluateSoak.test_each_soak_assertion_fails_on_its_own_defect)",
+        "Traceback (most recent call last):",
+        "AssertionError: True is not false : {'lines': 12, 'in_window': 10, 'max_gap_s': 60.0, 'errors': 1}"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/soak_sample_errors_ignored.log",
+      "restored_sha256": "4d7249ee9980050eda1a1f1a308ad446555cfa772669dcbfd9cd1841b2f4630c",
+      "elapsed_seconds": 0.83
+    },
+    {
+      "mutation": "sampler_inbound_by_any_port",
+      "file": "scripts/performance/soak_sampler.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_the_sampler_counts_sockets",
+      "first_failures": [
+        "FAIL: test_the_sampler_counts_sockets_and_processes_without_printing_an_address (tests.performance.test_p14_t007_oracle.SlowSamples.test_the_sampler_counts_sockets_and_processes_without_printing_an_address)",
+        "Traceback (most recent call last):",
+        "AssertionError: {'established_in': 3, 'established_out': 1, 'time_wait': 1, 'listen': 1} != {'established_in': 2, 'established_out': 1, 'time_wait': 1, 'listen': 1}"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/sampler_inbound_by_any_port.log",
+      "restored_sha256": "36609f5e38882acf4144bf953d1575e03fc4adf32cab86da1bc9910795709926",
+      "elapsed_seconds": 0.224
+    },
+    {
+      "mutation": "t007_probes_on_smoke_clock",
+      "file": "scripts/performance/mixed-public-load.mjs",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "P14-T007",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: the first soak probe is at 60 s (S5): none inside 14 s"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T033358Z-controller/t007_probes_on_smoke_clock.log",
+      "restored_sha256": "c8dd03431495dc8aafbb2e270558f10067223ad38b0e16590d62850154a4d108",
+      "elapsed_seconds": 120.943
+    }
+  ]
+}

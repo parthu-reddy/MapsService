@@ -1,0 +1,169 @@
+[
+ {
+  "name": "fetch_unverified",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "if done.returncode == 0 and sha(part) == want:",
+  "new": "if done.returncode == 0:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.StreamedRows"
+  ],
+  "expect": "test_a_broken_transfer_is_fetched_again"
+ },
+ {
+  "name": "fetch_never_retried",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "        for attempt in range(tries):\n            if attempt:",
+  "new": "        for attempt in range(1):\n            if attempt:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.StreamedRows"
+  ],
+  "expect": "test_a_broken_transfer_is_fetched_again"
+ },
+ {
+  "name": "shard_slack_ignored",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "timeout {seconds + placement.get('shard_slack_seconds', 300)} docker run",
+  "new": "timeout {seconds + 300} docker run",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.StageScript"
+  ],
+  "expect": "test_the_soak_stage_runs_its_slow_sampler"
+ },
+ {
+  "name": "lock_not_exclusive",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)",
+  "new": "fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.DeadController"
+  ],
+  "expect": "test_resume_refuses_while_the_controller_lives"
+ },
+ {
+  "name": "dead_controller_not_resumable",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "return report.get('state') == 'stage_running' or any(",
+  "new": "return any(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.DeadController"
+  ],
+  "expect": "test_a_run_whose_controller_died_while_the_stage_ran"
+ },
+ {
+  "name": "silent_death_unnamed",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "report['errors'] = [dict(stage=report['stage'], error_kind='ControllerStopped', detail=None)]",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.DeadController"
+  ],
+  "expect": "test_resume_refuses_while_the_controller_lives_and_names_a_silent_death"
+ },
+ {
+  "name": "sign_ins_counted_per_run",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "k['max_sign_ins_per_hour'] <= vm.SIGN_IN_BUDGET",
+  "new": "k['sign_ins'] <= 99",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.EvaluateSoak"
+  ],
+  "expect": "test_each_soak_assertion_fails_on_its_own_defect"
+ },
+ {
+  "name": "soak_sample_errors_ignored",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "soak_samples['max_gap_s'] <= 180 and \\\n            soak_samples['errors'] == 0",
+  "new": "soak_samples['max_gap_s'] <= 180",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.EvaluateSoak"
+  ],
+  "expect": "test_each_soak_assertion_fails_on_its_own_defect"
+ },
+ {
+  "name": "sampler_inbound_by_any_port",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "established_in=sum(1 for port, state in rows if state == 'established' and port in listening)",
+  "new": "established_in=sum(1 for port, state in rows if state == 'established')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SlowSamples"
+  ],
+  "expect": "test_the_sampler_counts_sockets"
+ },
+ {
+  "name": "t007_probes_on_smoke_clock",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000}",
+  "new": "users:6,acl:{firstMs:2000,shardStepMs:400,everyMs:6000}",
+  "command": [
+   "node",
+   "--test",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T007"
+ },
+ {
+  "name": "heap_cap_dropped",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "shard_slack_seconds=1200, generator_heap_mb=128)",
+  "new": "shard_slack_seconds=1200)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.StageScript"
+  ],
+  "expect": "every soak shard caps its heap"
+ },
+ {
+  "name": "heap_limit_unreported",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T007"
+ },
+ {
+  "name": "heap_cap_unjudged",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "(r.get('heap') or {}).get('size_limit_bytes', math.inf) <= (placement['generator_heap_mb'] + 64) << 20",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.EvaluateSoak"
+  ],
+  "expect": "test_each_soak_assertion_fails_on_its_own_defect"
+ }
+]

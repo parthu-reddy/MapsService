@@ -8,7 +8,10 @@
 //  - p14-t004: the source's 500-rps smoke (production-workload.v1.json validation.source_500_rps_smoke): 425 tiles, 50
 //    postal, 20 routes and 5 signed-in writes per second for 60 s, ten shards of one user each; plus ACL probes under
 //    load and a read-back of every acknowledged write (execution/maps-priority/p14-t004-oracle, E7/E8), reported apart
-//    from the mix.
+//    from the mix;
+//  - p14-t007: the eight-hour soak of the adopted small_pilot mix (execution/maps-priority/p14-t007-oracle): P14-T005's
+//    mix, shards and users for 8 h after a 30 s warm-up, with ACL probes once a minute per shard on the soak's own clock
+//    and a read-back of every acknowledged write after the window (S5, S6).
 import {performance,monitorEventLoopDelay} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash,randomBytes} from 'node:crypto';
@@ -19,6 +22,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import https from 'node:https';
 import {gunzipSync} from 'node:zlib';
+import {getHeapStatistics} from 'node:v8';
 import {histogram} from './open-arrival.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
@@ -31,11 +35,14 @@ export const PROFILES={
  'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1800000+60000,
   stages:['bounded','rated','owned-test'],users:6},
  'p14-t004':{mix:{map:425,postal:50,route:20,write:5},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:60000,
-  stages:['bounded','smoke','owned-test'],users:10,acl:true},
+  stages:['bounded','smoke','owned-test'],users:10,acl:{firstMs:2000,shardStepMs:400,everyMs:6000},readbackPaceMs:100},
+ 'p14-t007':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
+  stages:['bounded','soak','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
 };
-// E7: one ACL probe every 6 s per shard, the first at 2 s + 0.4 s × shard index; p14_oracle.py derives the same instants.
-export const ACL={firstMs:2000,shardStepMs:400,everyMs:6000,probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
-export function aclOffsets(index,durationMs){const out=[];for(let t=ACL.firstMs+ACL.shardStepMs*index;t<durationMs;t+=ACL.everyMs)out.push(t);return out;}
+// Each ACL profile has its own probe clock: p14-t004 one probe every 6 s per shard, the first at 2 s + 0.4 s × shard
+// index (E7); p14-t007 one a minute, the first at 60 s + 10 s × shard index (S5). p14_oracle.py derives the same instants.
+export const ACL={probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
+export function aclOffsets(index,durationMs,profile){const k=PROFILES[profile].acl,out=[];for(let t=k.firstMs+k.shardStepMs*index;t<durationMs;t+=k.everyMs)out.push(t);return out;}
 // The answer each probe must get (internal/areas/saved_http.go, internal/metadata/http.go): a foreign resource is
 // NOT_FOUND whether it exists or not; no session is 401.
 const ACL_EXPECT={acl_area_get_foreign:{status:404,code:'NOT_FOUND'},acl_note_get_foreign:{status:404,code:'NOT_FOUND'},acl_area_put_foreign:{status:404,code:'NOT_FOUND'},acl_area_get_anonymous:{status:401,code:null}};
@@ -332,14 +339,14 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  }
  const aclLoop=(async()=>{
   if(!p.acl||!owned.length)return;
-  const offsets=aclOffsets(shard.index,durationMs);
+  const offsets=aclOffsets(shard.index,durationMs,c.profile);
   for(let j=0;j<offsets.length;j++){
    while(start+offsets[j]>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+offsets[j]-performance.now()),undefined,{signal});}catch{}}
    if(signal?.aborted)break;
    aclTasks.push(aclProbe(owned[0],j,offsets[j]));
   }
  })();
- // ---- E8: after the window, read back every acknowledged area and note of the shard's users, 10 a second.
+ // ---- E8: after the window, read back every acknowledged area and note of the shard's users, one every readbackPaceMs.
  async function readback(){
   const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,refused_attempts:0,complete:false,error_kind:null};
   for(const user of owned){
@@ -365,7 +372,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
     if(row.status===404||row.status===200&&Number.isInteger(seen)&&seen<x.revision)out.lost++;
     out.rows.push({target:row.target,slot:row.slot,status:row.status??null,correct:row.correct,expected_revision:row.expected_revision,revision:seen,uncertain:row.uncertain,
      error_kind:row.error_kind,elapsed_ms:row.elapsed_ms});
-    await delay(100);
+    await delay(p.readbackPaceMs);
    }
   }
   out.complete=true;return out;
@@ -402,7 +409,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  return {profile:c.profile,stage:c.stage,started_at_utc:startedAt,setup_started_at_utc:new Date(startedAt0).toISOString(),stopped_after_observed_failure:stoppedAfterFailure,elapsed_seconds:measurementElapsed,offered,completed,failed,unsent:unsent+notOffered,unsent_by_reason:{...unsentBy,...(notOffered?{unoffered_after_cancellation:notOffered}:{})},unoffered_after_cancellation:notOffered,scheduled:mine,max_in_flight:maxPending,
   p95_ms:pick(null,'p95_ms'),p99_ms:pick(null,'p99_ms'),kinds,endpoints,setup:setup.map(r=>({user:r.user,endpoint:r.endpoint,status:r.status??null,correct:r.correct,elapsed_ms:r.elapsed_ms})),setup_retries:setupRetries,
   logical_tiles:kinds.map??0,native_routes:kinds.route??0,logical_actors:actors.size,
-  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),capacity_rated:false,production_ready:false};
+  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),capacity_rated:false,production_ready:false};
  }finally{loopDelay.disable();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

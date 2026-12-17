@@ -1,0 +1,98 @@
+{
+  "run": "20261217T044518Z",
+  "items": {
+    "1_report": true,
+    "2_slow_samples": true,
+    "3_acl_and_readback": true,
+    "4_generator_memory": true
+  },
+  "passed": true,
+  "generators": {
+    "0": {
+      "peak_mib": 102.7,
+      "slope_mib_per_h": 5.4,
+      "projected_mib": 139.7,
+      "heap_size_limit_mib": 131.0
+    },
+    "1": {
+      "peak_mib": 99.1,
+      "slope_mib_per_h": 6.2,
+      "projected_mib": 137.7,
+      "heap_size_limit_mib": 131.0
+    },
+    "2": {
+      "peak_mib": 97.1,
+      "slope_mib_per_h": 13.5,
+      "projected_mib": 199.7,
+      "heap_size_limit_mib": 131.0
+    },
+    "3": {
+      "peak_mib": 97.9,
+      "slope_mib_per_h": 6.7,
+      "projected_mib": 144.9,
+      "heap_size_limit_mib": 131.0
+    },
+    "4": {
+      "peak_mib": 99.9,
+      "slope_mib_per_h": 19.0,
+      "projected_mib": 231.3,
+      "heap_size_limit_mib": 131.0
+    },
+    "5": {
+      "peak_mib": 94.3,
+      "slope_mib_per_h": 24.0,
+      "projected_mib": 269.6,
+      "heap_size_limit_mib": 131.0
+    }
+  },
+  "host_busy": {
+    "p50": 0.63,
+    "p95": 0.85,
+    "max": 0.95
+  },
+  "database": {
+    "growth_bytes": 2695168,
+    "acknowledged_writes": 1230,
+    "bytes_per_write": 2191.2,
+    "wal_first": 50331648,
+    "wal_last": 50331648
+  },
+  "evidence": {
+    "rows": 270600,
+    "gzip_bytes": 39398553,
+    "gzip_bytes_per_row": 145.6,
+    "raw_bytes_per_row": 658.5,
+    "soak_rows": 6342600,
+    "soak_raw_gb": 4.18,
+    "soak_gzip_gb": 0.92
+  },
+  "slow_sampler": {
+    "errors": 0,
+    "in_window": 20,
+    "lines": 23,
+    "max_gap_s": 60.4,
+    "max_elapsed_ms": 868,
+    "services": 12
+  },
+  "acl": {
+    "by_probe": {
+      "acl_area_get_anonymous": 27,
+      "acl_area_get_foreign": 30,
+      "acl_area_put_foreign": 30,
+      "acl_note_get_foreign": 30
+    },
+    "correct": 117,
+    "expected": 117,
+    "refused_attempts": 0,
+    "rows": 117,
+    "formula": 117
+  },
+  "readback": {
+    "complete": true,
+    "lost": 0,
+    "refused_attempts": 10,
+    "rows": 846,
+    "unacknowledged_creates": 0,
+    "uncertain": 0
+  }
+}

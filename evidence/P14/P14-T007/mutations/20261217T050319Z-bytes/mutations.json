@@ -1,0 +1,34 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007_record.json",
+  "spec_sha256": "87fb81d7a38204b5e8b291c906c496efd47b788cee39dfd5e98db967c7a6689e",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_record"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "byte_series_tolerate_ten_percent",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_of_each_class",
+      "first_failures": [
+        "FAIL: test_growth_of_each_class (tests.performance.test_p14_t007_record.EachGate.test_growth_of_each_class)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T050319Z-bytes/byte_series_tolerate_ten_percent.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.432
+    }
+  ]
+}

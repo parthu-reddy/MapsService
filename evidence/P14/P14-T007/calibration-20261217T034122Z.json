@@ -1,0 +1,92 @@
+{
+  "run": "20261217T034122Z",
+  "items": {
+    "1_report": true,
+    "2_slow_samples": true,
+    "3_acl_and_readback": true,
+    "4_generator_memory": false
+  },
+  "passed": false,
+  "generators": {
+    "0": {
+      "peak_mib": 102.8,
+      "slope_mib_per_h": 7.0,
+      "projected_mib": 152.6
+    },
+    "1": {
+      "peak_mib": 86.4,
+      "slope_mib_per_h": 14.4,
+      "projected_mib": 189.9
+    },
+    "2": {
+      "peak_mib": 95.3,
+      "slope_mib_per_h": 22.7,
+      "projected_mib": 259.9
+    },
+    "3": {
+      "peak_mib": 92.6,
+      "slope_mib_per_h": 81.1,
+      "projected_mib": 708.5
+    },
+    "4": {
+      "peak_mib": 104.9,
+      "slope_mib_per_h": 10.8,
+      "projected_mib": 167.7
+    },
+    "5": {
+      "peak_mib": 92.9,
+      "slope_mib_per_h": 9.8,
+      "projected_mib": 151.5
+    }
+  },
+  "host_busy": {
+    "p50": 0.63,
+    "p95": 0.85,
+    "max": 0.98
+  },
+  "database": {
+    "growth_bytes": 2678784,
+    "acknowledged_writes": 1230,
+    "bytes_per_write": 2177.9,
+    "wal_first": 50331648,
+    "wal_last": 50331648
+  },
+  "evidence": {
+    "rows": 270600,
+    "gzip_bytes": 39411975,
+    "gzip_bytes_per_row": 145.6,
+    "raw_bytes_per_row": 658.4,
+    "soak_rows": 6342600,
+    "soak_raw_gb": 4.18,
+    "soak_gzip_gb": 0.92
+  },
+  "slow_sampler": {
+    "errors": 0,
+    "in_window": 20,
+    "lines": 23,
+    "max_gap_s": 60.5,
+    "max_elapsed_ms": 896,
+    "services": 12
+  },
+  "acl": {
+    "by_probe": {
+      "acl_area_get_anonymous": 27,
+      "acl_area_get_foreign": 30,
+      "acl_area_put_foreign": 30,
+      "acl_note_get_foreign": 30
+    },
+    "correct": 117,
+    "expected": 117,
+    "refused_attempts": 0,
+    "rows": 117,
+    "formula": 117
+  },
+  "readback": {
+    "complete": true,
+    "lost": 0,
+    "refused_attempts": 8,
+    "rows": 846,
+    "unacknowledged_creates": 0,
+    "uncertain": 0
+  }
+}

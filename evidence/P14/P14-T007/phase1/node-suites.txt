@@ -1,0 +1,36 @@
+✔ client records actual body and visibility failures with a complete raw latency population (107.618875ms)
+✔ invalid fixtures refuse before owning a listener (0.306791ms)
+✔ open arrivals retain a real server stall, rejected work and later recovery (692.878958ms)
+✔ generator stalls are visible as unsent offers, without catch-up bursts (487.986292ms)
+✔ slow HTTP failures and timeouts remain in the complete latency population (624.693333ms)
+✔ cancellation drains owned work and explicitly accounts for every remaining offer (85.294125ms)
+✔ actual CLI configuration failure emits a safe correlated diagnostic without raw paths (71.832958ms)
+✔ mixed public offers verify actual tile hashes routes all actors and credential omission (1031.716417ms)
+✔ mixed public keeps HTTP200 corruption and bounded unsent work as failures (1073.576875ms)
+✔ diagnostics retain first scheduling stall and refuse failed evidence writers safely (429.200375ms)
+✔ deadline-sized generator retains sub-deadline stalls without invented unsent work (1423.527792ms)
+✔ staging mode reaches HTTPS loopback with the public name and checks each kind of release header (3981.900958ms)
+✔ staging mode refuses a certificate for another name and invalid staging configuration (308.847375ms)
+✔ every endpoint of the adopted mix is sent and every recorded live answer is accepted (14219.485042ms)
+✔ a wrong but plausible answer fails its own endpoint, for every endpoint (14098.258542ms)
+✔ a refused setup request names its endpoint, user, status and refusal code, and nothing secret (66.10125ms)
+✔ setup waits out AREA_BUSY as Retry-After says and reports each refused attempt; a tile over 2 MiB is still read whole (10085.791791ms)
+✔ tiles are read in gzip as a browser reads them, judged decoded, with wire and decoded bytes both recorded (5919.10075ms)
+✔ lost sessions and cancelled offers are reported as unsent, never dropped (3072.725958ms)
+✔ the P14 profile refuses a configuration that changes the mix, the users or a check (74.682333ms)
+✔ at the rated length the six shards partition the single schedule, and each user stays with its shard (16.230125ms)
+✔ P14-T004: a shard sends its share of the 500-rps mix with case ids, its ACL probes get the expected refusals, and every acknowledged write reads back (24708.141708ms)
+✔ P14-T004: a foreign resource answered 200 is an ACL breach (6088.455541ms)
+✔ P14-T004: read-back finds a lost acknowledged update and accepts an unanswered one that committed (16487.362667ms)
+✔ P14-T004: an ACL probe and a read-back refused AREA_BUSY wait as Retry-After says, ask again and count the refusal (8754.289125ms)
+✔ P14-T004: the profile refuses a configuration without its ACL folder, and P14-T005 refuses one with it (109.726458ms)
+✔ P14-T004: at 60 s the ten shards partition the single schedule, each well inside the gateway per-client window, each user under 40 writes a minute (3.326417ms)
+✔ P14-T007: the soak runs P14-T005's mix with its own ACL clock and reads back every acknowledged write at its pace (16882.038084ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131619.649917

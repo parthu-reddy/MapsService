@@ -1,0 +1,79 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007.json",
+  "spec_sha256": "8d9dac836d1013af57c45eb9c20be2005cd3ef3e3e3531c8dae5c58a1b773eef",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.StageScript"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tests/performance/p14-load.test.mjs"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_oracle.EvaluateSoak"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "heap_cap_dropped",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "every soak shard caps its heap",
+      "first_failures": [
+        "FAIL: test_the_soak_stage_runs_its_slow_sampler_and_ends_on_the_file_wait_looks_for (tests.performance.test_p14_t007_oracle.StageScript.test_the_soak_stage_runs_its_slow_sampler_and_ends_on_the_file_wait_looks_for)",
+        "Traceback (most recent call last):",
+        "AssertionError: 0 != 6 : every soak shard caps its heap below 256 MiB (S14)"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T044110Z-heap2/heap_cap_dropped.log",
+      "restored_sha256": "fb0d46ee27b87f76bb0930d03cd88f35e819904092cd3e0501155df2ac15ee12",
+      "elapsed_seconds": 0.214
+    },
+    {
+      "mutation": "heap_limit_unreported",
+      "file": "scripts/performance/mixed-public-load.mjs",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "P14-T007",
+      "first_failures": [],
+      "log": "evidence/P14/P14-T007/mutations/20261217T044110Z-heap2/heap_limit_unreported.log",
+      "restored_sha256": "967a69c888212fb237b7e406358f3dae5fc4ac210462939ffdfc888e463c0cc8",
+      "elapsed_seconds": 120.718
+    },
+    {
+      "mutation": "heap_cap_unjudged",
+      "file": "scripts/performance/p14_oracle.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_each_soak_assertion_fails_on_its_own_defect",
+      "first_failures": [
+        "FAIL: test_each_soak_assertion_fails_on_its_own_defect (tests.performance.test_p14_t007_oracle.EvaluateSoak.test_each_soak_assertion_fails_on_its_own_defect)",
+        "Traceback (most recent call last):",
+        "AssertionError: True is not false : generator_heap_capped"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T044110Z-heap2/heap_cap_unjudged.log",
+      "restored_sha256": "fb0d46ee27b87f76bb0930d03cd88f35e819904092cd3e0501155df2ac15ee12",
+      "elapsed_seconds": 0.694
+    }
+  ]
+}

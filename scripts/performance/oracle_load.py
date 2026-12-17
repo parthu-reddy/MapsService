@@ -6,6 +6,7 @@ procedures share: the run folder and transfers, the shard containers, the per-se
 snapshot and one stage's orchestration and merge. Procedure-specific workloads, readiness and assertions stay in their
 controllers.
 """
+import array
 import datetime
 import gzip
 import hashlib
@@ -89,6 +90,32 @@ class Run:
             raise RuntimeError(f'fetch_failed:{stage}')
         return done.stdout
 
+    def fetch_to(self, path, dest, stage, missing_ok=False, tries=5, sleep=time.sleep):
+        """Stream a run file to `dest` without holding it in memory, verified against the VM's SHA-256 and retried when a
+        transfer breaks (the Mac's link drops and runs at 4-27 Mbps; P14-T004 E15). Returns the SHA-256, or None when
+        missing_ok and the file does not exist."""
+        part = Path(str(dest) + '.part')
+        for attempt in range(tries):
+            if attempt:
+                sleep(min(120, 10 * 2 ** attempt))
+            try:
+                done = subprocess.run([*remote.ssh_argv(self.target), f"sudo -n sh -c 'test -e {self.dir}/{path} || exit 3; sha256sum {self.dir}/{path}'"],
+                                      capture_output=True, timeout=900)
+                if missing_ok and done.returncode == 3:
+                    return None
+                if done.returncode:
+                    continue
+                want = done.stdout.split()[0].decode()
+                with open(part, 'wb') as file:
+                    done = subprocess.run([*remote.ssh_argv(self.target), f"sudo -n cat {self.dir}/{path}"], stdout=file, stderr=subprocess.DEVNULL, timeout=7200)
+                if done.returncode == 0 and sha(part) == want:
+                    part.replace(dest)
+                    return want
+            except subprocess.TimeoutExpired:
+                continue
+        part.unlink(missing_ok=True)
+        raise RuntimeError(f'fetch_failed:{stage}')
+
     def remove(self):
         self.sh(f"docker ps -aq --filter label={self.label}={self.id} | xargs -r docker rm -f >/dev/null; rm -rf {self.dir}", 'cleanup', timeout=300)
 
@@ -116,13 +143,16 @@ def generator_script(run, stage, seconds, placement, prefix, command, mounts=(),
     command(shard) is the container's entrypoint and arguments; mounts(shard) adds bind mounts."""
     names = [f'{prefix}-{run.id.lower()}-{stage}-{k}' for k in range(placement['shards'])]
     lines = [f'set -u\ncd {run.dir}\ninstall -d -m 0777 results']
+    # A heap cap below the container's memory limit (P14-T007 S14): without it node sizes its heap from the VM's memory,
+    # grows lazily and meets the cgroup limit as an OOM kill rather than a garbage collection.
+    heap = f"-e NODE_OPTIONS=--max-old-space-size={placement['generator_heap_mb']} " if placement.get('generator_heap_mb') else ''
     for k, name in enumerate(names):
         shard = f'{stage}-{k}'
         more = ''.join(f' \\\n  --mount type=bind,src={src},dst={dst}{",readonly" if ro else ""}' for src, dst, ro in mounts(shard)) if mounts else ''
         lines.append(f'''docker rm -f {name} >/dev/null 2>&1 || true
-timeout {seconds + 300} docker run --name {name} --label {run.label}={run.id} --network {placement['generator_network']} --read-only \\
+timeout {seconds + placement.get('shard_slack_seconds', 300)} docker run --name {name} --label {run.label}={run.id} --network {placement['generator_network']} --read-only \\
   --user 65534:65534 --cpus {placement['generator_cpus']} --memory {placement['generator_memory']} --memory-swap {placement['generator_memory']} \\
-  --pids-limit {placement['generator_pids']} --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m {extra}\\
+  --pids-limit {placement['generator_pids']} --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,size=8m {heap}{extra}\\
   --mount type=bind,src={run.dir}/node,dst=/node,readonly --mount type=bind,src={run.dir}/runner,dst=/runner,readonly \\
   --mount type=bind,src={run.dir}/config-{shard}.json,dst=/config.json,readonly --mount type=bind,src={run.dir}/results,dst=/results{more} \\
   {command(shard)} > results/{shard}-stdout.txt 2> results/{shard}-stderr.txt &''')
@@ -291,13 +321,19 @@ def rank(values, p):
     return ordered[math.ceil(len(ordered) * p) - 1] if ordered else None
 
 
-def endpoint_stats(rows, warmup_ms=0):
-    """Per endpoint, from the response rows themselves: counts over every row (warm-up included, so every request must be
-    correct) and p50/p95/p99/max of offered latency over rows scheduled after the warm-up."""
-    out = {}
-    for row in rows:
-        e = out.setdefault(row.get('endpoint') or row['kind'], dict(kind=row['kind'], offered=0, completed=0, correct=0, failed=0, unsent=0,
-                                                                     classes={}, refusals={}, latency=[]))
+class Merge:
+    """One pass over a stage's response rows, so a long stage (P14-T007's 6.3 M rows) never holds them all: per endpoint
+    counts over every row (warm-up included, so every request must be correct), offered latency of rows scheduled after the
+    warm-up (kept as doubles), kinds, actors, and the row facts the controllers assert on (writes per user, incorrect
+    2xx, unnamed 429)."""
+    def __init__(self, warmup_ms=0):
+        self.warmup_ms, self.rows, self.endpoints, self.by_kind, self.by_endpoint = warmup_ms, 0, {}, {}, {}
+        self.kinds, self.actors, self.writes_by_user, self.incorrect_2xx, self.unnamed_429 = {}, set(), {}, 0, 0
+
+    def add(self, row):
+        self.rows += 1
+        name = row.get('endpoint') or row['kind']
+        e = self.endpoints.setdefault(name, dict(kind=row['kind'], offered=0, completed=0, correct=0, failed=0, unsent=0, classes={}, refusals={}))
         e['offered'] += 1
         if row.get('unsent'):
             e['unsent'] += 1
@@ -308,46 +344,73 @@ def endpoint_stats(rows, warmup_ms=0):
         e['classes'][cls] = e['classes'].get(cls, 0) + 1
         if row.get('refusal_code'):
             e['refusals'][row['refusal_code']] = e['refusals'].get(row['refusal_code'], 0) + 1
-        if not row.get('unsent') and row['scheduled_ms'] >= warmup_ms:
-            e['latency'].append(row['offered_elapsed_ms'])
-    for e in out.values():
-        values = e.pop('latency')
-        e.update(measured=len(values), p50_ms=rank(values, .5), p95_ms=rank(values, .95), p99_ms=rank(values, .99), max_ms=max(values) if values else None)
-    return out
+        if not row.get('unsent') and row['scheduled_ms'] >= self.warmup_ms:
+            self.by_endpoint.setdefault(name, array.array('d')).append(row['offered_elapsed_ms'])
+            self.by_kind.setdefault(row['kind'], array.array('d')).append(row['offered_elapsed_ms'])
+        self.kinds[row['kind']] = self.kinds.get(row['kind'], 0) + 1
+        self.actors.add(row['logical_actor'])
+        if row['kind'] in ('write', 'relation'):
+            self.writes_by_user[row['user']] = self.writes_by_user.get(row['user'], 0) + 1
+        self.incorrect_2xx += row.get('status_class') == '2xx' and not row.get('correct')
+        self.unnamed_429 += row.get('status_class') == '429' and not row.get('refusal_code')
+        return self
+
+    def endpoint_stats(self):
+        out = {}
+        for name, e in self.endpoints.items():
+            values = self.by_endpoint.get(name, ())
+            out[name] = dict(e, classes=dict(e['classes']), refusals=dict(e['refusals']), measured=len(values), p50_ms=rank(values, .5),
+                             p95_ms=rank(values, .95), p99_ms=rank(values, .99), max_ms=max(values) if values else None)
+        return out
+
+    def facts(self):
+        return dict(rows=self.rows, writes_by_user=dict(self.writes_by_user), incorrect_2xx=self.incorrect_2xx, unnamed_429=self.unnamed_429)
+
+    def result(self, summaries, shards):
+        """One stage from its shards: counts add, percentiles come from every shard's rows scheduled after the warm-up
+        (P13 D6), and each response row is either a completed or an emitted unsent offer."""
+        complete = len(summaries) == shards and all(summaries)
+        total = lambda key: sum((s or {}).get(key) or 0 for s in summaries)  # noqa: E731
+        firsts = [s.get('first_failure') for s in summaries if s and s.get('first_failure')]
+        return dict(status='passed' if complete and all(s.get('status') == 'passed' for s in summaries) and self.rows == total('offered') else 'failed',
+                    shards=len(summaries), offered=total('offered'), completed=total('completed'), failed=total('failed'), unsent=total('unsent'),
+                    rows=self.rows, elapsed_seconds=(min(((s or {}).get('elapsed_seconds') or 0) for s in summaries) - self.warmup_ms / 1000) if summaries else 0,
+                    p95_ms={k: rank(v, .95) for k, v in self.by_kind.items()}, p99_ms={k: rank(v, .99) for k, v in self.by_kind.items()},
+                    kinds=dict(self.kinds), endpoints=self.endpoint_stats(),
+                    logical_tiles=self.kinds.get('map', 0), native_routes=self.kinds.get('route', 0), logical_actors=len(self.actors),
+                    max_in_flight=total('max_in_flight'), error_kind=next((s.get('error_kind') for s in summaries if s and s.get('error_kind') != 'none'), 'none'),
+                    first_failure=firsts[0] if firsts else None)
+
+
+def accumulate(rows, warmup_ms=0):
+    merged = Merge(warmup_ms)
+    for row in rows:
+        merged.add(row)
+    return merged
+
+
+def endpoint_stats(rows, warmup_ms=0):
+    """Per endpoint, from the response rows themselves (Merge)."""
+    return accumulate(rows, warmup_ms).endpoint_stats()
 
 
 def merge(summaries, rows, shards, warmup_ms=0):
-    """One stage from its shards: counts add (warm-up included, so every request must be correct), percentiles come from
-    every shard's rows scheduled after the warm-up (P13 D6), and each response row is either a completed or an emitted
-    unsent offer."""
-    latency = {}
-    for row in rows:
-        if row['scheduled_ms'] >= warmup_ms and not row.get('unsent'):
-            latency.setdefault(row['kind'], []).append(row['offered_elapsed_ms'])
-    complete = len(summaries) == shards and all(summaries)
-    total = lambda key: sum((s or {}).get(key) or 0 for s in summaries)  # noqa: E731
-    firsts = [s.get('first_failure') for s in summaries if s and s.get('first_failure')]
-    kinds = {}
-    for row in rows:
-        kinds[row['kind']] = kinds.get(row['kind'], 0) + 1
-    return dict(status='passed' if complete and all(s.get('status') == 'passed' for s in summaries) and len(rows) == total('offered') else 'failed',
-                shards=len(summaries), offered=total('offered'), completed=total('completed'), failed=total('failed'), unsent=total('unsent'),
-                rows=len(rows), elapsed_seconds=(min(((s or {}).get('elapsed_seconds') or 0) for s in summaries) - warmup_ms / 1000) if summaries else 0,
-                p95_ms={k: rank(v, .95) for k, v in latency.items()}, p99_ms={k: rank(v, .99) for k, v in latency.items()},
-                kinds=kinds, endpoints=endpoint_stats(rows, warmup_ms),
-                logical_tiles=kinds.get('map', 0), native_routes=kinds.get('route', 0), logical_actors=len({r['logical_actor'] for r in rows}),
-                max_in_flight=total('max_in_flight'), error_kind=next((s.get('error_kind') for s in summaries if s and s.get('error_kind') != 'none'), 'none'),
-                first_failure=firsts[0] if firsts else None)
+    """One stage from its shards and their rows (Merge.result)."""
+    return accumulate(rows, warmup_ms).result(summaries, shards)
 
 
 # ------------------------------------------------------------------ one stage
 def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_command, mounts=None, extra='', wrap=None,
-              shard_files=(), scrub=lambda data: data, more_windows=None):
+              shard_files=(), scrub=lambda data: data, more_windows=None, side=(), on_launch=None, keep_rows=True):
     """Write each shard's config for one shared start instant, start the stage on the VM, wait for it, then fetch and
     merge. configs(shard, at_ms) → config bytes. wrap(generator script, at_ms) → the stage body (P13 adds its
     candidate); more_windows() adds resource windows read after the stage (P13's candidate). shard_files: extra per-shard
     result names to fetch (e.g. 'sessions.jsonl'). scrub(bytes) → bytes is applied to every text file before it is
-    written to evidence. Returns (summary, rows, extra files by shard)."""
+    written to evidence. side: run-folder scripts started beside the sampler for the whole stage as
+    `python3 <script> <output> <seconds>`; each output is gzipped before the samples (P14-T007's slow sampler). on_launch(at)
+    runs once the stage is started on the VM (P14-T007 writes its provisional report there). keep_rows=False streams
+    the rows to evidence without returning them (P14-T007's 6.3 M rows). Returns (summary, rows or None, extra files by
+    shard)."""
     shards = [f'{name}-{k}' for k in range(placement['shards'])]
     at = int(run.sh('date +%s%3N', name + '_clock').strip()) + placement['start_lead_seconds'] * 1000  # one instant for every shard
     total = seconds + placement['warmup_seconds']
@@ -355,21 +418,27 @@ def run_stage(run, out, name, seconds, placement, configs, prefix, command=node_
     _, gen = generator_script(run, name, total, placement, prefix, command, mounts, extra)
     body = gen if wrap is None else wrap(gen, at)
     # The stage's last step gzips the samples: that file existing is how wait_stage knows the stage ended.
+    length = total + placement['start_lead_seconds'] + placement.get('shard_slack_seconds', 300) + 600
+    starts = ''.join(f"python3 {run.dir}/{script} {run.dir}/results/{name}-{output} {length} &\nside{k}=$!\n" for k, (script, output) in enumerate(side))
+    stops = ''.join(f"kill $side{k} 2>/dev/null\nwait $side{k} 2>/dev/null\ngzip -f {run.dir}/results/{name}-{output}\n" for k, (_, output) in enumerate(side))
     script = (f"set -u\ninstall -d -m 0777 {run.dir}/results\n"
-              f"sh {run.dir}/sampler.sh {run.dir}/results/{name}-samples.txt {total + placement['start_lead_seconds'] + 900} &\nsampler=$!\n"
-              f"(\n{body}) &\nmain=$!\nwait $main\nkill $sampler 2>/dev/null\nwait $sampler 2>/dev/null\ngzip -f {run.dir}/results/{name}-samples.txt\n")
+              f"sh {run.dir}/sampler.sh {run.dir}/results/{name}-samples.txt {length} &\nsampler=$!\n{starts}"
+              f"(\n{body}) &\nmain=$!\nwait $main\n{stops}kill $sampler 2>/dev/null\nwait $sampler 2>/dev/null\ngzip -f {run.dir}/results/{name}-samples.txt\n")
     run.upload({f'stage-{name}.sh': (script.encode(), 0o500)}, name + '_script')
     # Detached from the ssh session (its own session, stdin closed): a lost controller connection (run 20261215T104510Z,
     # the Mac's network dropped 11 minutes into the rated run) no longer decides whether the stage or its evidence finish.
     run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f sh {run.dir}/stage-{name}.sh > {run.dir}/results/{name}-stage.log 2>&1 < /dev/null",
            name + '_launch')
+    if on_launch is not None:
+        on_launch(at)
     return collect_stage(run, out, name, placement, wait_stage(run, name, stage_deadline(total, placement, wrap)),
-                         shard_files=shard_files, scrub=scrub, more_windows=more_windows)
+                         shard_files=shard_files, scrub=scrub, more_windows=more_windows, side=side, keep_rows=keep_rows)
 
 
 def stage_deadline(total, placement, wrap=None):
-    """Seconds after which a stage that has not ended is a failure: its length, the start lead and the cleanup margin."""
-    return total + placement['start_lead_seconds'] + (600 if wrap is None else 1200)
+    """Seconds after which a stage that has not ended is a failure: its length, the start lead, the shards' slack after
+    the window (300 s unless the placement sets more) and the cleanup margin."""
+    return total + placement['start_lead_seconds'] + placement.get('shard_slack_seconds', 300) + (300 if wrap is None else 900)
 
 
 def wait_stage(run, name, deadline_seconds, poll_seconds=30, sleep=time.sleep, clock=time.monotonic):
@@ -393,9 +462,10 @@ def stage_start(run, name):
     return json.loads(run.fetch(f'config-{name}-0.json', name + '_start'))['shard']['startAtEpochMs'] / 1000
 
 
-def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub=lambda data: data, more_windows=None):
+def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub=lambda data: data, more_windows=None, side=(), keep_rows=True):
     """Fetch and merge an ended stage. Also how a controller that lost its connection resumes the run (p14_oracle
-    --resume): everything it needs is in the run directory on the VM."""
+    --resume): everything it needs is in the run directory on the VM. Response rows are streamed line by line (fetched to
+    disk, scrubbed, recompressed and merged in one pass); keep_rows=False returns None instead of the rows."""
     shards = [f'{name}-{k}' for k in range(placement['shards'])]
     start = stage_start(run, name)
     windows = dict(warmup=(start, start + placement['warmup_seconds']), measured=(start + placement['warmup_seconds'], math.inf))
@@ -403,7 +473,10 @@ def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub
         windows.update(more_windows())
     samples = run.fetch(f'results/{name}-samples.txt.gz', name)
     (out/f'{name}-samples.txt.gz').write_bytes(samples)
-    summaries, rows, extras, missing = [], [], {}, []
+    for _, output in side:
+        (out/f'{name}-{output}.gz').write_bytes(gzip.compress(scrub(gzip.decompress(run.fetch(f'results/{name}-{output}.gz', name)))))
+    summaries, rows, extras, missing = [], [] if keep_rows else None, {}, []
+    merged = Merge(placement['warmup_seconds'] * 1000)
 
     def take(shard, item):
         """Every file of every shard is fetched even when another is absent: a shard that stopped early still leaves its
@@ -424,12 +497,23 @@ def collect_stage(run, out, name, placement, lost_polls=0, shard_files=(), scrub
         raw = scrub(take(shard, 'load-result.json'))
         summaries.append(json.loads(raw) if raw else None)
         (out/f'{shard}-load-result.json').write_bytes(raw)
-        compressed = take(shard, 'responses.jsonl.gz')
-        text = scrub(gzip.decompress(compressed)) if compressed else b''
-        (out/f'{shard}-responses.jsonl.gz').write_bytes(gzip.compress(text))
-        rows += [json.loads(line) for line in text.splitlines() if line]
+        fetched = out/f'.{shard}-responses.fetched.gz'
+        if run.fetch_to(f'results/{shard}-responses.jsonl.gz', fetched, name, missing_ok=True) is None:
+            missing.append(f'{shard}-responses.jsonl.gz')
+            fetched.write_bytes(gzip.compress(b''))
+        with gzip.open(fetched, 'rb') as source, gzip.open(out/f'{shard}-responses.jsonl.gz', 'wb') as sink:
+            for line in source:
+                line = scrub(line)
+                sink.write(line)
+                if line.strip():
+                    row = json.loads(line)
+                    merged.add(row)
+                    if keep_rows:
+                        rows.append(row)
+        fetched.unlink()
         (out/f'{shard}-generator-host-config.json').write_bytes(scrub(take(shard, 'host-config.json')))
-    summary = merge(summaries, rows, placement['shards'], placement['warmup_seconds'] * 1000)
+    summary = merged.result(summaries, placement['shards'])
+    summary['row_facts'] = merged.facts()
     summary['missing_files'] = missing
     if missing:
         summary['status'] = 'failed'

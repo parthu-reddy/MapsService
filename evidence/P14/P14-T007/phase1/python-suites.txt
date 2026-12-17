@@ -1,0 +1,8 @@
+......................................../Users/parthureddy/Documents/MapsService.nosync/tests/performance/test_p14_t007_oracle.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/0h/ntc9lth93bq3sgfrgr9f9ylm0000gn/T/tmp7_qz_cj7/R7/controller.lock' mode='a' encoding='utf-8'>
+  oracle.resume(T007, 'R7')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................................................................................................................
+----------------------------------------------------------------------
+Ran 158 tests in 40.524s
+
+OK

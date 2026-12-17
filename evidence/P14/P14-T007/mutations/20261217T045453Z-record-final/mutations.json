@@ -1,0 +1,315 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007_record.json",
+  "spec_sha256": "87fb81d7a38204b5e8b291c906c496efd47b788cee39dfd5e98db967c7a6689e",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_record"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "byte_series_tolerate_ten_percent",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 0,
+      "outcome": "survived",
+      "expect": "test_growth_of_each_class",
+      "first_failures": [],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/byte_series_tolerate_ten_percent.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.24
+    },
+    {
+      "mutation": "latency_hours_ignored",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_latency_in_one_hour",
+      "first_failures": [
+        "FAIL: test_latency_in_one_hour (tests.performance.test_p14_t007_record.EachGate.test_latency_in_one_hour)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['latency_targets_met_full_window_and_every_hour']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/latency_hours_ignored.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.434
+    },
+    {
+      "mutation": "error_hours_ignored",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_unanswered_fraction_in_one_hour",
+      "first_failures": [
+        "FAIL: test_unanswered_fraction_in_one_hour (tests.performance.test_p14_t007_record.EachGate.test_unanswered_fraction_in_one_hour)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['unanswered_fraction_within_budget_every_hour']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/error_hours_ignored.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 23.433
+    },
+    {
+      "mutation": "recurring_needs_four_hours",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_recurring_failure",
+      "first_failures": [
+        "FAIL: test_recurring_failure (tests.performance.test_p14_t007_record.EachGate.test_recurring_failure)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_recurring_failure']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/recurring_needs_four_hours.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 25.102
+    },
+    {
+      "mutation": "sign_in_budget_unjudged",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_sessions_budget_and_gaps",
+      "first_failures": [
+        "FAIL: test_sessions_budget_and_gaps (tests.performance.test_p14_t007_record.EachGate.test_sessions_budget_and_gaps)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['sessions_rotated_within_budget_and_quota']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/sign_in_budget_unjudged.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 25.96
+    },
+    {
+      "mutation": "keeper_stop_unjudged",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_sessions_budget_and_gaps",
+      "first_failures": [
+        "FAIL: test_sessions_budget_and_gaps (tests.performance.test_p14_t007_record.EachGate.test_sessions_budget_and_gaps)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['sessions_rotated_within_budget_and_quota']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/keeper_stop_unjudged.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.525
+    },
+    {
+      "mutation": "one_restart_tolerated",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_of_each_class",
+      "first_failures": [
+        "FAIL: test_growth_of_each_class (tests.performance.test_p14_t007_record.EachGate.test_growth_of_each_class)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/one_restart_tolerated.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 21.931
+    },
+    {
+      "mutation": "memory_floor_four_times",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_of_each_class",
+      "first_failures": [
+        "FAIL: test_growth_of_each_class (tests.performance.test_p14_t007_record.EachGate.test_growth_of_each_class)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/memory_floor_four_times.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.459
+    },
+    {
+      "mutation": "memory_growth_sixteen_times",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_of_each_class",
+      "first_failures": [
+        "FAIL: test_growth_of_each_class (tests.performance.test_p14_t007_record.EachGate.test_growth_of_each_class)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/memory_growth_sixteen_times.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 21.602
+    },
+    {
+      "mutation": "uncalibrated_data_bound_passes",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_until_calibration_fixes_the_bound_database_growth_is_never_bounded",
+      "first_failures": [
+        "FAIL: test_until_calibration_fixes_the_bound_database_growth_is_never_bounded (tests.performance.test_p14_t007_record.Recordable.test_until_calibration_fixes_the_bound_database_growth_is_never_bounded)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/uncalibrated_data_bound_passes.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.486
+    },
+    {
+      "mutation": "eleven_services_enough",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_within_bounds_and_a_missing_service",
+      "first_failures": [
+        "FAIL: test_growth_within_bounds_and_a_missing_service (tests.performance.test_p14_t007_record.EachGate.test_growth_within_bounds_and_a_missing_service)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_unexplained_growth']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/eleven_services_enough.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.349
+    },
+    {
+      "mutation": "report_disagreement_unchecked",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_refuses_rows_off_the_schedule_and_report_disagreement",
+      "first_failures": [
+        "FAIL: test_refuses_rows_off_the_schedule_and_report_disagreement (tests.performance.test_p14_t007_record.Recordable.test_refuses_rows_off_the_schedule_and_report_disagreement)",
+        "Traceback (most recent call last):",
+        "AssertionError: SystemExit not raised"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/report_disagreement_unchecked.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.483
+    },
+    {
+      "mutation": "slow_sampler_errors_ignored",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_full_window",
+      "first_failures": [
+        "FAIL: test_full_window (tests.performance.test_p14_t007_record.EachGate.test_full_window)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['full_window_covered']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/slow_sampler_errors_ignored.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 24.713
+    },
+    {
+      "mutation": "acl_status_unjudged",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_acl_probe",
+      "first_failures": [
+        "FAIL: test_acl_probe (tests.performance.test_p14_t007_record.EachGate.test_acl_probe)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['acl_probes_correct']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/acl_status_unjudged.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.388
+    },
+    {
+      "mutation": "area_a_change_unjudged",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_acknowledged_write_lost",
+      "first_failures": [
+        "FAIL: test_acknowledged_write_lost (tests.performance.test_p14_t007_record.EachGate.test_acknowledged_write_lost)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['no_acknowledged_write_lost']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/area_a_change_unjudged.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.495
+    },
+    {
+      "mutation": "cleanup_remaining_unjudged",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_cleanup_release_and_containers",
+      "first_failures": [
+        "FAIL: test_cleanup_release_and_containers (tests.performance.test_p14_t007_record.EachGate.test_cleanup_release_and_containers)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: [] != ['cleanup_zero_release_and_containers_unchanged']"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/cleanup_remaining_unjudged.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.26
+    },
+    {
+      "mutation": "start_spread_one_second",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_refuses_shards_that_did_not_share_one_start",
+      "first_failures": [
+        "FAIL: test_refuses_shards_that_did_not_share_one_start (tests.performance.test_p14_t007_record.Recordable.test_refuses_shards_that_did_not_share_one_start)",
+        "Traceback (most recent call last):",
+        "AssertionError: SystemExit not raised"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/start_spread_one_second.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.778
+    },
+    {
+      "mutation": "two_interruptions_accepted",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_refuses_a_changed_validation_file_and_unresumed_interruptions",
+      "first_failures": [
+        "FAIL: test_refuses_a_changed_validation_file_and_unresumed_interruptions (tests.performance.test_p14_t007_record.Recordable.test_refuses_a_changed_validation_file_and_unresumed_interruptions)",
+        "Traceback (most recent call last):",
+        "AssertionError: SystemExit not raised"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/two_interruptions_accepted.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.311
+    },
+    {
+      "mutation": "shorter_soak_accepted",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_refuses_any_run_but_the_full_soak",
+      "first_failures": [
+        "FAIL: test_refuses_any_run_but_the_full_soak (tests.performance.test_p14_t007_record.Recordable.test_refuses_any_run_but_the_full_soak)",
+        "Traceback (most recent call last):",
+        "AssertionError: 'a shorter or bounded run is never an eight-hour soak' not found in 'not recordable: the stage or a shard result is missing'"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/shorter_soak_accepted.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.205
+    },
+    {
+      "mutation": "bounded_by_half_max",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_growth_within_bounds_and_a_missing_service",
+      "first_failures": [
+        "FAIL: test_growth_within_bounds_and_a_missing_service (tests.performance.test_p14_t007_record.EachGate.test_growth_within_bounds_and_a_missing_service)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['no_unexplained_growth'] != []"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T045453Z-record-final/bounded_by_half_max.log",
+      "restored_sha256": "dfdf7e274f55bfeebd0e82f8e066dec65913f42504987078d34d906fbb042d4a",
+      "elapsed_seconds": 22.338
+    }
+  ]
+}

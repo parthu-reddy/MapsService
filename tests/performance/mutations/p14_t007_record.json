@@ -1,0 +1,262 @@
+[
+ {
+  "name": "byte_series_tolerate_ten_percent",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "tolerance = BOUNDED_MIN[key] if key in BYTE_SERIES else max(",
+  "new": "tolerance = max(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_of_each_class"
+ },
+ {
+  "name": "latency_hours_ignored",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "met = all(v['met'] and not v['hours_failed'] for v in per.values())",
+  "new": "met = all(v['met'] for v in per.values())",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_latency_in_one_hour"
+ },
+ {
+  "name": "error_hours_ignored",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "fraction < ERROR_FRACTION_MAX_EXCLUSIVE and all(x['fraction'] is not None and x['fraction'] < ERROR_FRACTION_MAX_EXCLUSIVE for x in per_hour)",
+  "new": "fraction < ERROR_FRACTION_MAX_EXCLUSIVE",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_unanswered_fraction_in_one_hour"
+ },
+ {
+  "name": "recurring_needs_four_hours",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "if sum(1 for h in v if h != 'warmup') >= RECURRING_HOURS}",
+  "new": "if sum(1 for h in v if h != 'warmup') > RECURRING_HOURS}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_recurring_failure"
+ },
+ {
+  "name": "sign_in_budget_unjudged",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "if not signed or per_hour > SIGN_IN_BUDGET_PER_HOUR or",
+  "new": "if not signed or",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_sessions_budget_and_gaps"
+ },
+ {
+  "name": "keeper_stop_unjudged",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": " or failed or not sessions[k]['stopped']:",
+  "new": " or failed:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_sessions_budget_and_gaps"
+ },
+ {
+  "name": "one_restart_tolerated",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "row.update(verdict='growth' if max(values) > values[0] else 'bounded')",
+  "new": "row.update(verdict='growth' if max(values) > values[0] + 1 else 'bounded')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_of_each_class"
+ },
+ {
+  "name": "memory_floor_four_times",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "second_min < first_min - MEM_AVAILABLE_DROP_MAX else",
+  "new": "second_min < first_min - 4 * MEM_AVAILABLE_DROP_MAX else",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_of_each_class"
+ },
+ {
+  "name": "memory_growth_sixteen_times",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "grew = m7 - m1 > allowed and",
+  "new": "grew = m7 - m1 > 16 * allowed and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_of_each_class"
+ },
+ {
+  "name": "uncalibrated_data_bound_passes",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "verdict='growth' if DB_BYTES_PER_WRITE_MAX is None or values[-1]",
+  "new": "verdict='growth' if values[-1]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_without_a_calibrated_bound_database_growth_is_never_bounded"
+ },
+ {
+  "name": "eleven_services_enough",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "len(services) >= 12",
+  "new": "len(services) >= 11",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_within_bounds_and_a_missing_service"
+ },
+ {
+  "name": "report_disagreement_unchecked",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "if set(endpoints) != set(reported) or any(",
+  "new": "if set(endpoints) != set(reported) or False and any(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_refuses_rows_off_the_schedule_and_report_disagreement"
+ },
+ {
+  "name": "slow_sampler_errors_ignored",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": " and coverage['slow_errors'] == 0\n",
+  "new": "\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_full_window"
+ },
+ {
+  "name": "acl_status_unjudged",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "probe.get('status') == status and (code is None or probe.get('refusal_code') == code)",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_acl_probe"
+ },
+ {
+  "name": "area_a_change_unjudged",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "if [x for x in got if x.get('slot') == 'a' and x.get('revision') != 1]:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_acknowledged_write_lost"
+ },
+ {
+  "name": "cleanup_remaining_unjudged",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "bool(removed.get('remaining')) and not any(removed['remaining'].values())",
+  "new": "bool(removed.get('remaining'))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_cleanup_release_and_containers"
+ },
+ {
+  "name": "start_spread_one_second",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "START_SPREAD_S = 0.05",
+  "new": "START_SPREAD_S = 1.0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_refuses_shards_that_did_not_share_one_start"
+ },
+ {
+  "name": "two_interruptions_accepted",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": " or len(interrupted) > 1:",
+  "new": ":",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_refuses_a_changed_validation_file_and_unresumed_interruptions"
+ },
+ {
+  "name": "shorter_soak_accepted",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "(report.get('stage') != 'soak' or report.get('seconds') != SECONDS))",
+  "new": "report.get('stage') != 'soak')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_refuses_any_run_but_the_full_soak"
+ },
+ {
+  "name": "bounded_by_half_max",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "grew = second_p95 > first_p95 + tolerance or m7 > m1 + tolerance",
+  "new": "grew = second_max > first_max + tolerance or m7 > m1 + tolerance",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_growth_within_bounds_and_a_missing_service"
+ }
+]

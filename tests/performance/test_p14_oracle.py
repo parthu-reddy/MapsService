@@ -10,6 +10,7 @@ ten-shard configurations at its lengths, the ACL probe instants shared with the 
 import contextlib
 import copy
 import io
+import hashlib
 import json
 import subprocess
 import sys
@@ -29,7 +30,7 @@ import test_load_users as phase2  # noqa: E402  (its FakeEdge answers as the Go 
 
 GENERATOR = (ROOT/'scripts/performance/mixed-public-load.mjs').as_uri()
 CA = '-----BEGIN CERTIFICATE-----x'
-T005, T004 = oracle.PROCEDURES['P14-T005'], oracle.PROCEDURES['P14-T004']
+T005, T004, T007 = oracle.PROCEDURES['P14-T005'], oracle.PROCEDURES['P14-T004'], oracle.PROCEDURES['P14-T007']
 
 
 def node(script, *args, stdin=None):
@@ -56,13 +57,15 @@ class Workload(unittest.TestCase):
         mix = oracle.mix(T005)
         self.assertEqual(mix, dict(map=200, postal=6, route=5, search=4, area_read=3, write=1, relation=1))
         self.assertEqual(oracle.mix(T004), dict(map=425, postal=50, route=20, write=5), 'the source smoke (production-workload validation.source_500_rps_smoke)')
-        for procedure in (T005, T004):
+        for procedure in (T005, T004, T007):
             placement = procedure['placement']
-            out = node("import {PROFILES} from %s;const p=PROFILES[%s];console.log(JSON.stringify([p.mix,p.maxBodyBytes,p.shards,p.users,p.timeoutMs,p.maxLagMs,p.maxDurationMs,!!p.acl]));"
+            out = node("import {PROFILES} from %s;const p=PROFILES[%s];console.log(JSON.stringify([p.mix,p.maxBodyBytes,p.shards,p.users,p.timeoutMs,p.maxLagMs,p.maxDurationMs,p.acl?{first_ms:p.acl.firstMs,step_ms:p.acl.shardStepMs,every_ms:p.acl.everyMs}:null]));"
                        % (json.dumps(GENERATOR), json.dumps(procedure['profile'])))
             self.assertEqual(json.loads(out.strip().splitlines()[-1]),
                              [oracle.mix(procedure), oracle.MAX_BODY_BYTES, placement['shards'], len(procedure['users']), placement['timeout_ms'], placement['max_lag_ms'],
-                              (procedure['full_seconds'] + (60 if procedure is T005 else 0)) * 1000, procedure['acl']], procedure['id'])
+                              (procedure['full_seconds'] + (0 if procedure is T004 else 60)) * 1000, procedure['acl']], procedure['id'])
+        self.assertEqual(oracle.mix(T007), mix, 'the soak runs the adopted small_pilot mix (S2)')
+        self.assertEqual((T007['users'], T007['full_seconds'], T007['full_stage'], T007['placement']['warmup_seconds']), (T005['users'], 28800, 'soak', 30))
         self.assertEqual((T004['placement']['warmup_seconds'], T004['full_seconds'], T004['full_stage']), (0, 60, 'smoke'), 'no warm-up (E3)')
         self.assertEqual(oracle.load_users.USERS, tuple(range(481, 491)), 'ten load users (E5)')
         self.assertEqual(T005['users'], (481, 482, 483, 484, 485, 486))
@@ -118,10 +121,13 @@ class Workload(unittest.TestCase):
         self.assertEqual(oracle.expected_kinds(T004, 60), dict(map=25500, postal=3000, route=1200, write=300))
 
     def test_acl_probe_instants_are_the_generators(self):
-        out = node("import {aclOffsets} from %s;console.log(JSON.stringify([0,9].map(i=>[aclOffsets(i,60000),aclOffsets(i,20000)])));" % json.dumps(GENERATOR))
-        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [[oracle.acl_offsets_ms(T004, i, 60000), oracle.acl_offsets_ms(T004, i, 20000)] for i in (0, 9)])
+        out = node("import {aclOffsets} from %s;console.log(JSON.stringify([[0,9].map(i=>[aclOffsets(i,60000,'p14-t004'),aclOffsets(i,20000,'p14-t004')]),"
+                   "[0,5].map(i=>[aclOffsets(i,28830000,'p14-t007'),aclOffsets(i,1230000,'p14-t007')])]));" % json.dumps(GENERATOR))
+        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [[[oracle.acl_offsets_ms(T004, i, 60000), oracle.acl_offsets_ms(T004, i, 20000)] for i in (0, 9)],
+                                                                    [[oracle.acl_offsets_ms(T007, i, 28830000), oracle.acl_offsets_ms(T007, i, 1230000)] for i in (0, 5)]])
         self.assertEqual(oracle.expected_acl_probes(T004, 60000), 100, 'Phase4_Smoke/validation.md item 12')
         self.assertEqual(oracle.expected_acl_probes(T005, 60000), 0)
+        self.assertEqual(oracle.expected_acl_probes(T007, 28830000), 3 * 480 + 3 * 479, 'one probe a minute per shard over the soak: shards 0-2 fit 480, shards 3-5 fit 479 (S5)')
 
     def shards_partition(self, procedure, lengths, max_rate):
         placement = procedure['placement']
@@ -196,6 +202,13 @@ class Containers(unittest.TestCase):
                 if missing_ok:
                     return None
                 raise RuntimeError('fetch_failed:' + stage)
+
+            def fetch_to(self, path, dest, stage, missing_ok=False):
+                data = self.fetch(path, stage, missing_ok)
+                if data is None:
+                    return None
+                Path(dest).write_bytes(data)
+                return hashlib.sha256(data).hexdigest()
 
         with tempfile.TemporaryDirectory() as out:
             summary, _, extras = shared.run_stage(Run(), Path(out), 'bounded', 1, dict(oracle.PLACEMENT, shards=2), lambda shard, at: b'{}', 'p14-gen',
@@ -275,6 +288,18 @@ class Containers(unittest.TestCase):
                 self.assertEqual(c['interval_seconds'], 15)
 
 
+def evaluate(procedure, stage, rows, *rest):
+    """The controller's evaluate with the stage's row facts computed from `rows` as the single pass computes them (the
+    fixtures below list only the rows the facts need)."""
+    writes = {}
+    for r in rows:
+        if r['kind'] in ('write', 'relation'):
+            writes[r['user']] = writes.get(r['user'], 0) + 1
+    facts = dict(rows=stage.get('rows', len(rows)), writes_by_user=writes, incorrect_2xx=sum(1 for r in rows if r.get('status_class') == '2xx' and not r.get('correct')),
+                 unnamed_429=sum(1 for r in rows if r.get('status_class') == '429' and not r.get('refusal_code')))
+    return oracle.evaluate(procedure, dict(stage, row_facts=facts), *rest)
+
+
 def passing():
     endpoints = {name: dict(offered=10, completed=10, correct=10, failed=0, unsent=0, measured=8, p50_ms=1.0, p95_ms=2.0, p99_ms=3.0, max_ms=4.0,
                             classes={'2xx': 10}, refusals={})
@@ -285,7 +310,7 @@ def passing():
     stage = dict(status='passed', offered=sum(kinds.values()), completed=sum(kinds.values()), failed=0, unsent=0, kinds=kinds, endpoints=endpoints,
                  logical_actors=25, setup=[dict(correct=True)] * 24)
     rows = [dict(kind='write', user=u) for u in T005['users'] for _ in range(30)]
-    keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, secret_refusals=0, sign_ins=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
+    keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
                for k in range(6)}
     clean = dict(error_kind=None, cleanup=dict(ok=True, subjects=6, deleted=200, remaining={'owned': 0, 'spatial.area_records': 0}))
     data = dict(release='r', containers={'release': '0:t'})
@@ -294,7 +319,7 @@ def passing():
 
 class Evaluate(unittest.TestCase):
     def test_a_complete_run_passes_every_named_assertion(self):
-        ok, assertions = oracle.evaluate(*passing())
+        ok, assertions = evaluate(*passing())
         self.assertTrue(ok, [k for k, v in assertions.items() if not v])
 
     def test_each_failure_fails_its_own_assertion(self):
@@ -307,7 +332,7 @@ class Evaluate(unittest.TestCase):
             'setup_correct': lambda r: r[1].update(setup=[dict(correct=True)] * 23 + [dict(correct=False)]),
             'per_user_write_rate_within_quota': lambda r: r[2].extend([dict(kind='relation', user=481)] * 3000),
             'every_shard_kept_its_session': lambda r: r[3]['bounded-3'].update(failed_passes=1),
-            'sign_ins_within_budget': lambda r: r[3]['bounded-1'].update(sign_ins=15),
+            'sign_ins_within_budget': lambda r: r[3]['bounded-1'].update(sign_ins=15, max_sign_ins_per_hour=15),
             'session_refreshed_within_3_minutes': lambda r: r[3]['bounded-5'].update(max_refresh_gap_s=181.0),
             'cleanup_after_left_zero': lambda r: r[8]['cleanup']['remaining'].update(owned=1),
             'cleanup_before_left_zero': lambda r: r[7].update(error_kind='remote_timeout'),
@@ -318,14 +343,14 @@ class Evaluate(unittest.TestCase):
         for name, change in cases.items():
             run = passing()
             change(run)
-            ok, assertions = oracle.evaluate(*run)
+            ok, assertions = evaluate(*run)
             self.assertFalse(ok, name)
             self.assertFalse(assertions[name], name)
 
     def test_an_endpoint_failure_inside_a_passing_total_still_fails(self):
         run = passing()
         run[1]['endpoints']['note_get'].update(correct=9, failed=1)
-        self.assertFalse(oracle.evaluate(*run)[1]['every_endpoint_answered_correctly'])
+        self.assertFalse(evaluate(*run)[1]['every_endpoint_answered_correctly'])
 
 
 def passing_smoke():
@@ -342,7 +367,7 @@ def passing_smoke():
                  setup=[dict(correct=True)] * 40)
     rows = [dict(kind='write', user=u, status_class='2xx', correct=True) for u in T004['users'] for _ in range(30)] + \
            [dict(kind='map', status_class='2xx', correct=True)] * 5
-    keepers = {f'smoke-{k}': dict(passes=6, failed_passes=0, secret_refusals=0, sign_ins=1, users=['h'], refreshes=2, max_refresh_gap_s=60.0, stopped=True)
+    keepers = {f'smoke-{k}': dict(passes=6, failed_passes=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=60.0, stopped=True)
                for k in range(10)}
     results = []
     for k in range(10):
@@ -359,13 +384,13 @@ def passing_smoke():
 class EvaluateSmoke(unittest.TestCase):
     """Phase4_Smoke/validation.md, as the controller computes it."""
     def test_a_complete_smoke_passes_and_429s_are_reported_not_failed(self):
-        ok, assertions = oracle.evaluate(*passing_smoke())
+        ok, assertions = evaluate(*passing_smoke())
         self.assertTrue(ok, [k for k, v in assertions.items() if not v])
         self.assertNotIn('all_offered_work_correct', assertions, 'a 429 is reported, not failed (validation item 9)')
         run = passing_smoke()
         run[1]['endpoints']['route_short']['classes'] = {'2xx': 7, '429': 3}
         run[2] += [dict(kind='route', status_class='429', refusal_code='ROUTING_BUSY', correct=False)] * 3
-        ok, assertions = oracle.evaluate(*run)
+        ok, assertions = evaluate(*run)
         self.assertTrue(ok, [k for k, v in assertions.items() if not v])
 
     def test_each_gate_fails_on_its_own_defect(self):
@@ -392,7 +417,7 @@ class EvaluateSmoke(unittest.TestCase):
         for name, change in cases.items():
             run = passing_smoke()
             change(run)
-            ok, assertions = oracle.evaluate(*run)
+            ok, assertions = evaluate(*run)
             self.assertFalse(ok, name)
             self.assertFalse(assertions[name], name)
 
@@ -401,7 +426,7 @@ class EvaluateSmoke(unittest.TestCase):
         for cls in ('timeout', 'transport', 'unsent'):
             run = passing_smoke()
             run[1]['endpoints']['map']['classes'] = {'2xx': 9, cls: 1}
-            self.assertFalse(oracle.evaluate(*run)[1]['source_zero_5xx'], cls)
+            self.assertFalse(evaluate(*run)[1]['source_zero_5xx'], cls)
 
     def test_a_missing_probe_or_an_incomplete_read_back_fails(self):
         for label, change in (('a shard sent one probe fewer', lambda r: r[10][3]['acl']['rows'].pop()),
@@ -410,7 +435,7 @@ class EvaluateSmoke(unittest.TestCase):
                               ('a read-back answer failed', lambda r: r[10][1]['readback']['rows'].append(dict(status=503, correct=False)))):
             run = passing_smoke()
             change(run)
-            self.assertFalse(oracle.evaluate(*run)[0], label)
+            self.assertFalse(evaluate(*run)[0], label)
 
     def test_the_report_carries_this_folders_validation_hash(self):
         self.assertEqual(T004['validation'], 'execution/maps-priority/p14-t004-oracle/Phase4_Smoke/validation.md')

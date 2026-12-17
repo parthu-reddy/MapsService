@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """P14 load on Oracle staging from one generator in capped shards on the VM: P14-T005 (the adopted small_pilot mix,
-30 minutes) and P14-T004 (the source's 500-rps mixed smoke, 60 seconds).
+30 minutes), P14-T004 (the source's 500-rps mixed smoke, 60 seconds) and P14-T007 (the small_pilot mix for eight hours).
 
     python3 scripts/performance/p14_oracle.py --procedure P14-T005 --seconds N     # bounded; 1800 is the rated run
     python3 scripts/performance/p14_oracle.py --procedure P14-T004 --seconds N     # bounded; 60 is the smoke of record
+    python3 scripts/performance/p14_oracle.py --procedure P14-T007 --seconds N     # bounded; 28800 is the soak of record
     python3 scripts/performance/p14_oracle.py --procedure P14-T004 --summary RUN   # a run's calibration facts
     python3 scripts/performance/p14_oracle.py --record-answers                     # one live answer per endpoint → tests/performance/fixtures
 
@@ -11,6 +12,13 @@ P14-T004 (execution/maps-priority/p14-t004-oracle/, E1–E12): 425 tiles + 50 po
 second from production-workload.v1.json validation.source_500_rps_smoke, no warm-up, ten shards each owning one of ten
 load users, ACL probes under load and a read-back of every acknowledged write; acceptance is fixed in
 Phase4_Smoke/validation.md, whose SHA-256 each run's report carries.
+
+P14-T007 (execution/maps-priority/p14-t007-oracle/, S1-S12): P14-T005's mix, shards and users for 28,800 s after the
+30 s warm-up; ACL probes once a minute per shard and a read-back of every acknowledged write; a slow sampler
+(SOAK_SAMPLER) beside the per-second one records memory, scratch disk, connections, queues and retry state once a
+minute; rows are streamed to evidence, never held; the controller writes a provisional report once the stage is
+launched, so a controller that dies (not only one that loses the VM) can be finished with --resume. Acceptance is the
+recorder's (execution/maps-priority/p14-t007-oracle/record.py), against Phase3_Soak/validation.md.
 
 P14-T005 plan and decisions: execution/maps-priority/p14-t005-oracle/ (Phase3_Generator; D1–D21). Workload:
 config/operator/production-workload.v1.json, 200 logical tiles/s plus 20 dynamic/s (postal 6, routes 5, search 4, area
@@ -33,6 +41,7 @@ fetched file passes scrub(), which also masks IP addresses. Exit 0 only when eve
 """
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 import math
@@ -75,16 +84,29 @@ PLACEMENT = dict(shards=6, generator_cpus='0.3', generator_memory='256m', genera
 # no warm-up (E3).
 SMOKE_PLACEMENT = dict(PLACEMENT, shards=10, warmup_seconds=0, max_in_flight=48)
 SMOKE_PLAN = 'execution/maps-priority/p14-t004-oracle'
-# E7: one ACL probe every 6 s per shard, the first at 2 s + 0.4 s × shard index, while it fits inside the window.
-ACL_FIRST_MS, ACL_SHARD_STEP_MS, ACL_EVERY_MS = 2000, 400, 6000
+# P14-T007 S4/S6/S14: P14-T005's placement; each shard may run 20 minutes past its window for the read-back of every
+# acknowledged write (about 3,300 items a shard at one per 50 ms) and the keeper keeps the sessions alive through it.
+# S14: the first calibration's shards grew 7-80 MiB/h outside page cache under a 256 MiB limit with node's heap sized from
+# the VM. Old space is capped at 128 MB (calibration 2 with 160 MB still projected 260 MiB), so old space, young space
+# (at most 48 MB) and native buffers stay inside the 256 MiB limit; each shard reports V8's own limit (heap.size_limit_bytes).
+SOAK_PLACEMENT = dict(PLACEMENT, shard_slack_seconds=1200, generator_heap_mb=128)
+SOAK_PLAN = 'execution/maps-priority/p14-t007-oracle'
+# The ACL probe clocks (mixed-public-load.mjs PROFILES[*].acl): E7 one probe every 6 s per shard, the first at 2 s + 0.4 s
+# × shard index; S5 one a minute, the first at 60 s + 10 s × shard index; each while it fits inside the window.
+SMOKE_ACL = dict(first_ms=2000, step_ms=400, every_ms=6000)
+SOAK_ACL = dict(first_ms=60000, step_ms=10000, every_ms=60000)
 ACL_PROBES = ('acl_area_get_foreign', 'acl_note_get_foreign', 'acl_area_put_foreign', 'acl_area_get_anonymous')
 PROCEDURES = {
     'P14-T005': dict(id='P14-T005', profile='p14-t005', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='rated', full_seconds=1800,
-                     runs=ROOT/'evidence/P14/P14-T005/generator-runs', vm_root='/opt/maps/p14-t005/runs', acl=False, validation=None,
-                     decisions='execution/maps-priority/p14-t005-oracle/DECISIONS.md'),
+                     runs=ROOT/'evidence/P14/P14-T005/generator-runs', vm_root='/opt/maps/p14-t005/runs', acl=None, validation=None,
+                     decisions='execution/maps-priority/p14-t005-oracle/DECISIONS.md', side=(), keep_rows=True),
     'P14-T004': dict(id='P14-T004', profile='p14-t004', users=load_users.USERS, placement=SMOKE_PLACEMENT, full_stage='smoke', full_seconds=60,
-                     runs=ROOT/'evidence/P14/P14-T004/generator-runs', vm_root='/opt/maps/p14-t004/runs', acl=True,
-                     validation=f'{SMOKE_PLAN}/Phase4_Smoke/validation.md', decisions=f'{SMOKE_PLAN}/DECISIONS.md'),
+                     runs=ROOT/'evidence/P14/P14-T004/generator-runs', vm_root='/opt/maps/p14-t004/runs', acl=SMOKE_ACL,
+                     validation=f'{SMOKE_PLAN}/Phase4_Smoke/validation.md', decisions=f'{SMOKE_PLAN}/DECISIONS.md', side=(), keep_rows=True),
+    'P14-T007': dict(id='P14-T007', profile='p14-t007', users=load_users.USERS[:6], placement=SOAK_PLACEMENT, full_stage='soak', full_seconds=28800,
+                     runs=ROOT/'evidence/P14/P14-T007/generator-runs', vm_root='/opt/maps/p14-t007/runs', acl=SOAK_ACL,
+                     validation=f'{SOAK_PLAN}/Phase3_Soak/validation.md', decisions=f'{SOAK_PLAN}/DECISIONS.md',
+                     side=(('soak-sampler.py', 'soak-samples.jsonl'),), keep_rows=False),
 }
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
@@ -124,11 +146,11 @@ def owner(procedure, user_index):
 
 
 def acl_offsets_ms(procedure, index, window_ms):
-    """E7: the scheduled instants (ms after the start) of one shard's ACL probes inside the window; empty without ACL."""
-    if not procedure['acl']:
+    """E7/S5: the scheduled instants (ms after the start) of one shard's ACL probes inside the window; empty without ACL."""
+    clock = procedure['acl']
+    if not clock:
         return []
-    first = ACL_FIRST_MS + ACL_SHARD_STEP_MS * index
-    return list(range(first, window_ms, ACL_EVERY_MS))
+    return list(range(clock['first_ms'] + clock['step_ms'] * index, window_ms, clock['every_ms']))
 
 
 def expected_acl_probes(procedure, window_ms):
@@ -393,8 +415,9 @@ def keeper_facts(text, window_end):
     for e in by_endpoint.values():
         values = e.pop('elapsed_ms')
         e.update(p50_ms=load.rank(values, .5), p95_ms=load.rank(values, .95), max_ms=max(values))
+    signed = sorted(p['t'] for p in passes for u in p.get('users') or [] if u.get('reused') is False)
     return dict(passes=len(passes), failed_passes=sum(1 for r in passes if r.get('error_kind')), secret_refusals=sum(1 for r in rows if r.get('error_kind') == 'secret_in_output'),
-                sign_ins=sum(1 for p in passes for u in p.get('users') or [] if u.get('reused') is False),
+                sign_ins=len(signed), max_sign_ins_per_hour=max((sum(1 for t in signed if s <= t < s + 3600) for s in signed), default=0),
                 users=sorted({u.get('subject_hash') for p in passes for u in p.get('users') or []}), refreshes=len(refresh),
                 max_refresh_gap_s=round(max(gaps), 1) if gaps else None, endpoints=by_endpoint, stopped=any(r.get('event') == 'stopped' for r in rows))
 
@@ -410,12 +433,10 @@ def expected_kinds(procedure, total_seconds):
     return out
 
 
-def writes_per_user_per_minute(rows, total_seconds, acl_rows=()):
-    """Writes the relay charges to each user: measured writes and relations, plus the ACL probes' foreign updates (E5)."""
-    per = {}
-    for r in rows:
-        if r['kind'] in ('write', 'relation'):
-            per[r['user']] = per.get(r['user'], 0) + 1
+def writes_per_user_per_minute(writes_by_user, total_seconds, acl_rows=()):
+    """Writes the relay charges to each user: measured writes and relations (Merge.facts), plus the ACL probes' foreign
+    updates (E5)."""
+    per = dict(writes_by_user)
     for r in acl_rows:
         if r.get('probe') == 'acl_area_put_foreign':
             per[r['user']] = per.get(r['user'], 0) + 1
@@ -431,16 +452,37 @@ def shard_blocks(results, key):
     return [(r or {}).get(key) for r in results]
 
 
-def evaluate(procedure, stage, rows, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=()):
-    """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers.
-    results: each shard's load result, for P14-T004's ACL probes and read-back."""
+def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=(), soak_samples=None):
+    """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers; row
+    facts come from the stage's single pass over its rows (stage['row_facts']). results: each shard's load result, for
+    the ACL probes and read-back. P14-T007's controller asserts the run is complete and its tooling held; its acceptance
+    (budgets, growth, recurring failures) is the recorder's (S10). soak_samples: the slow sampler's facts (S7)."""
     placement, users = procedure['placement'], procedure['users']
     total = seconds + placement['warmup_seconds']
     endpoints = stage.get('endpoints') or {}
     signed = {e for kind in mix(procedure) for e in SIGNED_BY_KIND.get(kind, ())}
     wanted = {c['endpoint'] for kind in public for c in public[kind]} | signed
     a = {}
+    facts = stage.get('row_facts') or {}
+    acl = shard_blocks(results, 'acl')
+    window_ms = total * 1000
+    probes = [row for block in acl for row in ((block or {}).get('rows') or [])]
     if procedure['acl']:
+        a['acl_sample_correct'] = len(acl) == placement['shards'] and all(acl) and \
+            [len((b or {}).get('rows') or []) for b in acl] == [len(acl_offsets_ms(procedure, k, window_ms)) for k in range(placement['shards'])] and \
+            len(probes) == expected_acl_probes(procedure, window_ms) and all(row.get('correct') for row in probes)
+        back = shard_blocks(results, 'readback')
+        a['acknowledged_writes_read_back'] = len(back) == placement['shards'] and all(
+            b and b.get('complete') is True and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back)
+    if procedure['id'] == 'P14-T007':
+        a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
+        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // 60 - 1 and soak_samples['max_gap_s'] <= 180 and \
+            soak_samples['errors'] == 0
+        # S14: every shard ran with V8's heap limited below its container (old space cap plus at most 64 MB young space).
+        a['generator_heap_capped'] = len(results) == placement['shards'] and all(
+            r and (r.get('heap') or {}).get('size_limit_bytes', math.inf) <= (placement['generator_heap_mb'] + 64) << 20 for r in results)
+    elif procedure['acl']:
         # P14-T004 (Phase4_Smoke/validation.md): 429 is reported, not failed; every other way an offer can go wrong is.
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == sum(expected_kinds(procedure, total).values())
         a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(endpoints, 'unsent') == 0
@@ -449,21 +491,11 @@ def evaluate(procedure, stage, rows, keepers, public, before, after, cleanup_bef
         dynamic = {n: e for n, e in endpoints.items() if e['kind'] != 'map'}
         offered = sum(e['offered'] for e in dynamic.values())
         a['dynamic_5xx_timeout_fraction_below_0_005'] = offered > 0 and classes(dynamic, '5xx', 'timeout') / offered < 0.005
-        a['no_incorrect_2xx'] = bool(rows) and not any(r.get('status_class') == '2xx' and not r.get('correct') for r in rows)
+        a['no_incorrect_2xx'] = facts.get('rows', 0) > 0 and facts.get('incorrect_2xx') == 0
         a['no_unexpected_4xx'] = classes(endpoints, '4xx') == 0
-        a['every_429_named'] = all(r.get('refusal_code') for r in rows if r.get('status_class') == '429')
+        a['every_429_named'] = facts.get('unnamed_429') == 0
         a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
-        acl = shard_blocks(results, 'acl')
-        window_ms = total * 1000
-        probes = [row for block in acl for row in ((block or {}).get('rows') or [])]
-        a['acl_sample_correct'] = len(acl) == placement['shards'] and all(acl) and \
-            [len((b or {}).get('rows') or []) for b in acl] == [len(acl_offsets_ms(procedure, k, window_ms)) for k in range(placement['shards'])] and \
-            len(probes) == expected_acl_probes(procedure, window_ms) and all(row.get('correct') for row in probes)
-        back = shard_blocks(results, 'readback')
-        a['acknowledged_writes_read_back'] = len(back) == placement['shards'] and all(
-            b and b.get('complete') is True and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back)
     else:
-        probes = []
         a['all_offered_work_correct'] = stage.get('status') == 'passed' and stage.get('failed') == 0 and stage.get('unsent') == 0 \
             and stage.get('offered') == stage.get('completed') and stage.get('offered', 0) > 0
         a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())
@@ -472,11 +504,12 @@ def evaluate(procedure, stage, rows, keepers, public, before, after, cleanup_bef
                                                            for e in endpoints.values())
     a['actors'] = stage.get('logical_actors') == json.loads(WORKLOAD.read_text())['workload']['concurrent_interactive_sessions']
     a['setup_correct'] = len(stage.get('setup') or []) == 4 * len(users) and all(s.get('correct') for s in stage['setup'])
-    rates = writes_per_user_per_minute(rows, total, probes)
+    rates = writes_per_user_per_minute(facts.get('writes_by_user') or {}, total, probes)
     a['per_user_write_rate_within_quota'] = sorted(rates) == sorted(users) and max(rates.values()) <= load_users.PER_USER_WRITE_LIMIT_PER_MINUTE
     a['every_shard_kept_its_session'] = len(keepers) == placement['shards'] and all(
         k['passes'] > 0 and k['failed_passes'] == 0 and k['secret_refusals'] == 0 and len(k['users']) == 1 and k['stopped'] for k in keepers.values())
-    a['sign_ins_within_budget'] = all(1 <= k['sign_ins'] <= vm.SIGN_IN_BUDGET for k in keepers.values()) if keepers else False
+    # The budget is per sliding hour (load_users_vm.sign_ins_allowed); an eight-hour soak signs in about five times an hour.
+    a['sign_ins_within_budget'] = all(k['sign_ins'] >= 1 and k['max_sign_ins_per_hour'] <= vm.SIGN_IN_BUDGET for k in keepers.values()) if keepers else False
     a['session_refreshed_within_3_minutes'] = bool(keepers) and all(k['max_refresh_gap_s'] is not None and k['max_refresh_gap_s'] <= SESSION_GAP_S
                                                                     for k in keepers.values())
     for name, removed in (('before', cleanup_before), ('after', cleanup_after)):
@@ -545,9 +578,9 @@ def record_answers():
 # ------------------------------------------------------------------ main
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--procedure', choices=sorted(PROCEDURES), help='P14-T005 (adopted rated mix) or P14-T004 (source 500-rps smoke)')
+    parser.add_argument('--procedure', choices=sorted(PROCEDURES), help='P14-T005 (adopted rated mix), P14-T004 (source 500-rps smoke) or P14-T007 (eight-hour soak)')
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up; the procedure\'s full length (1800 or 60) is its run of record')
+    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up; the procedure\'s full length (1800, 60 or 28800) is its run of record')
     group.add_argument('--record-answers', action='store_true', help='record one live answer per endpoint as the tests\' fixture')
     group.add_argument('--resume', metavar='RUN_ID', help='finish a run whose controller lost the VM during the stage')
     group.add_argument('--summary', metavar='RUN_ID', help='print a finished run\'s calibration facts (Phase3_Calibration/validation.md)')
@@ -570,6 +603,7 @@ def main(argv=None):
     run_id = load.stamp()
     out = procedure['runs']/run_id
     out.mkdir(parents=True)
+    lock = controller_lock(out)  # noqa: F841  (held for the process's life; --resume refuses while it is held)
     run = load.Run(run_id, procedure['vm_root'], 'p14_oracle', LABEL)
     host = load.public_hostname()
     rates = mix(procedure)
@@ -588,6 +622,8 @@ def main(argv=None):
         report['inputs'] = dict(cities=[c for c, _, _ in CITIES], tile_requests=len(tile_requests()), postal_codes=[c for c, _, _ in postal],
                                 route_candidates=len(routes), search_corpus_sha256=load.sha(SEARCH_CORPUS))
         files = {'node': (load.NODE, 0o555), 'sampler.sh': (load.SAMPLER.encode(), 0o555), **runner_files()}
+        if procedure['side']:
+            files['soak-sampler.py'] = (ROOT/'scripts/performance/soak_sampler.py', 0o500)
         report['inputs_sha256'] = {name: load.sha(src) if isinstance(src, Path) else hashlib.sha256(src).hexdigest() for name, (src, _) in files.items()}
         run.upload(files, stage)
         load.log('p14_oracle', stage, run_id, run.started)
@@ -609,7 +645,7 @@ def main(argv=None):
         shards = [f'{stage_name}-{k}' for k in range(placement['shards'])]
         base = load_users.vm_config(stack.load_config(), stack.COMPOSE)
         base.pop('compose')
-        keeper_seconds = args.seconds + placement['warmup_seconds'] + placement['start_lead_seconds'] + 300
+        keeper_seconds = args.seconds + placement['warmup_seconds'] + placement['start_lead_seconds'] + placement.get('shard_slack_seconds', 300)
         owned = {shard: keeper_config(procedure, base, k, keeper_seconds)['users'] for k, shard in enumerate(shards)}
         run.upload({f'keeper-{shard}.json': (json.dumps(keeper_config(procedure, base, k, keeper_seconds)).encode(), 0o444) for k, shard in enumerate(shards)}, stage)
         written = run.sh(f"python3 - {run.dir} '{json.dumps(owned)}' '{json.dumps(list(users))}' <<'PY'\n{SUBJECTS}\nPY\n", stage, retain_stderr=False)
@@ -620,14 +656,51 @@ def main(argv=None):
             run, out, stage_name, args.seconds, placement,
             lambda shard, at: json.dumps(shard_config(procedure, public, ready, stage_name, args.seconds + placement['warmup_seconds'], run_id, ca, at,
                                                       int(shard.rsplit('-', 1)[1]))).encode(),
-            'p14-gen', command=shard_command, mounts=shard_mounts(run), extra=SHARD_EXTRA, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
-        finish(procedure, run, out, report, host, public, summary, rows, extras)
+            'p14-gen', command=shard_command, mounts=shard_mounts(run), extra=SHARD_EXTRA, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub,
+            side=procedure['side'], keep_rows=procedure['keep_rows'], on_launch=lambda at: launched(out, report, at))
+        finish(procedure, run, out, report, host, public, summary, extras)
     except Exception as error:
         fail(report, stage, error)
     return close(run, out, report)
 
 
-def finish(procedure, run, out, report, host, public, summary, rows, extras):
+def launched(out, report, at):
+    """The stage is running on the VM: write a provisional report, so a controller that dies before the stage ends (the
+    Mac sleeps, reboots or the process is killed, not only an ssh loss) leaves a run that --resume can finish (S9)."""
+    report.update(state='stage_running', start_at_epoch_ms=at)
+    (out/'report.json').write_bytes(scrub(json.dumps(report, indent=2, sort_keys=True).encode() + b'\n'))
+
+
+def controller_lock(out):
+    """An exclusive lock on the run's evidence folder for this process's life; the kernel drops it however the process
+    ends. Returns the open file, or None when another live controller holds it."""
+    import fcntl
+    handle = open(out/'controller.lock', 'a')
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
+def soak_sample_facts(data, window):
+    """The slow sampler's lines (gzip) → count in the measured window, the longest gap between samples (window edges
+    included) and lines that recorded an error or did not parse. The recorder judges growth from the same lines (S7)."""
+    lines, bad = [], 0
+    for raw in gzip.decompress(data).splitlines():
+        try:
+            lines.append(json.loads(raw))
+        except ValueError:
+            bad += 1
+    times = sorted(line['t'] for line in lines if 'containers' in line)
+    inside = [t for t in times if window[0] <= t <= window[1]]
+    edges = [window[0]] + inside + [window[1]]
+    return dict(lines=len(lines), in_window=len(inside), max_gap_s=round(max(b - a for a, b in zip(edges, edges[1:])), 1),
+                errors=bad + sum(1 for line in lines if line.get('errors')))
+
+
+def finish(procedure, run, out, report, host, public, summary, extras):
     """Everything after the stage: keeper facts, cleanup, active data and the assertions."""
     placement = procedure['placement']
     stage_name, seconds = report['stage'], report['seconds']
@@ -640,10 +713,13 @@ def finish(procedure, run, out, report, host, public, summary, rows, extras):
         summary['setup'] += got.get('setup') or []
     window_end = summary['start_epoch'] + seconds + placement['warmup_seconds']
     report['keepers'] = keepers = {shard: keeper_facts(extras.get(shard, {}).get('sessions.jsonl', b'').decode(), window_end) for shard in shards}
+    soak = None
+    for _, output in procedure['side']:
+        report['soak_samples'] = soak = soak_sample_facts((out/f'{stage_name}-{output}.gz').read_bytes(), (window_end - seconds, window_end))
     report['resources'] = summary.pop('resources')
     report['stages'] = {stage_name: summary}
     probes = [row for block in shard_blocks(results, 'acl') for row in ((block or {}).get('rows') or [])]
-    report['writes_per_user_per_minute'] = writes_per_user_per_minute(rows, seconds + placement['warmup_seconds'], probes)
+    report['writes_per_user_per_minute'] = writes_per_user_per_minute(summary['row_facts']['writes_by_user'], seconds + placement['warmup_seconds'], probes)
     report['setup_retries'] = sum(len(r.get('setup_retries') or []) for r in results)
     if procedure['acl']:
         report['acl'] = dict(expected=expected_acl_probes(procedure, (seconds + placement['warmup_seconds']) * 1000), rows=len(probes),
@@ -658,8 +734,8 @@ def finish(procedure, run, out, report, host, public, summary, rows, extras):
     load.log('p14_oracle', stage_name, run.id, run.started, None if summary['status'] == 'passed' else 'offered_work_failed', status=summary['status'])
     report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
     report['after'] = after = load.active_data(run, 'active_data_after', host)
-    report['passed'], report['assertions'] = evaluate(procedure, summary, rows, keepers, public, report['before'], after, report['cleanup_before'],
-                                                      cleanup_after, seconds, results)
+    report['passed'], report['assertions'] = evaluate(procedure, summary, keepers, public, report['before'], after, report['cleanup_before'],
+                                                      cleanup_after, seconds, results, soak)
 
 
 def summary_facts(report):
@@ -695,6 +771,7 @@ def fail(report, stage, error):
 
 def close(run, out, report):
     """Remove the run directory once the run is finished or cannot be resumed, and write the report."""
+    report.pop('state', None)
     if resumable(report):
         report['cleanup'] = 'kept_for_resume'
     else:
@@ -711,8 +788,11 @@ def close(run, out, report):
 
 
 def resumable(report):
-    """A run whose stage was started and whose controller then lost the VM: its directory still holds the stage."""
-    return not report.get('passed') and 'stages' not in report and any(
+    """A run whose stage was started and whose controller then lost the VM, or died while the stage ran (its provisional
+    report still says stage_running): its directory still holds the stage."""
+    if report.get('passed') or 'stages' in report:
+        return False
+    return report.get('state') == 'stage_running' or any(
         e['stage'] == report['stage'] and e['error_kind'] in ('RemoteError', 'TimeoutExpired') for e in report['errors'])
 
 
@@ -720,11 +800,16 @@ def resume(procedure, run_id):
     """Finish a run whose controller lost its ssh connection during the stage: wait for the stage on the VM, then do
     everything after it, as the run itself would have. The lost connection stays in the report."""
     out = procedure['runs']/run_id
+    lock = controller_lock(out)
+    if lock is None:
+        raise SystemExit(json.dumps(dict(error_kind='controller_still_running', run_id=run_id)))
     report = json.loads((out/'report.json').read_text())
     if not resumable(report) or report.get('procedure') != procedure['id']:
         raise SystemExit(json.dumps(dict(error_kind='not_resumable', run_id=run_id)))
     placement = procedure['placement']
     run = load.Run(run_id, procedure['vm_root'], 'p14_oracle', LABEL)
+    if report.pop('state', None) == 'stage_running' and not report['errors']:
+        report['errors'] = [dict(stage=report['stage'], error_kind='ControllerStopped', detail=None)]  # it died without a word
     report['interrupted'] = report.pop('errors')
     report['errors'] = []
     report.pop('cleanup', None)
@@ -732,9 +817,10 @@ def resume(procedure, run_id):
     try:
         total = report['seconds'] + placement['warmup_seconds']
         lost = load.wait_stage(run, stage, load.stage_deadline(total, placement))
-        summary, rows, extras = load.collect_stage(run, out, stage, placement, lost, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub)
+        summary, _, extras = load.collect_stage(run, out, stage, placement, lost, shard_files=('sessions.jsonl', 'keeper-stderr.txt'), scrub=scrub,
+                                                side=procedure['side'], keep_rows=procedure['keep_rows'])
         public = json.loads(run.fetch(f'config-{stage}-0.json', 'resume'))['cases']
-        finish(procedure, run, out, report, load.public_hostname(), public, summary, rows, extras)
+        finish(procedure, run, out, report, load.public_hostname(), public, summary, extras)
     except Exception as error:
         fail(report, stage, error)
     return close(run, out, report)

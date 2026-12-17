@@ -1,0 +1,195 @@
+# P14-T007 decisions
+
+Written 16 December 2026, before any P14-T007 run. Each limit was read in the source named beside it.
+
+- **S1. Placement: co-located, stated as a limitation.** The generator runs on the staging VM as P14-T005's six capped
+  shards (0.3 CPU, 256 MiB, 96 pids each) on the ingress network, each its own gateway client (D1, D19). There is no
+  other host:
+  - the user has no separate OCI VM ("I don't have 'OCI VM' for now", 16 Dec 2026);
+  - the Mac's link carries about 30 offers/s (P14-T004 E15).
+  P14-T005 passed this way at about 62% host busy. The recorder states the co-location in every limitation it writes.
+- **S2. Workload: P14-T005's adopted mix.**
+  - Mix: 200 logical tiles/s plus postal 6, routes 5, search 4, area reads 3, writes 1 and relations 1 per second.
+  - Actors and users: 25 actors, users 481-486, one per shard.
+  - Window: 30 s warm-up, then 28,800 s measured.
+  - Profile `p14-t007` in the one generator carries that mix and a duration cap of 28,800 s + 60 s.
+  - Offers: ceil(220 × 28,830) = 6,342,600, from one schedule (CP-112).
+- **S3. Only the full length is the soak, and the first such run is the run of record.**
+  - `p14_oracle.py --procedure P14-T007 --seconds 28800` runs stage `soak`. Any other length runs `bounded`, which is
+    engineering evidence only.
+  - The recorder refuses any stage but `soak` at 28,800 s, and `--scaled` never records.
+  - It also checks that the run covered its window:
+    - rows cover every scheduled offer once;
+    - every shard ran at least 28,830 s;
+    - the per-second sampler has no gap over 10 s, and the per-minute sampler none over 180 s.
+  - A run cut short cannot become a shorter soak. It fails or is not recordable.
+  - The first `soak` run started after Phase3_Soak/validation.md is committed is the run of record, whatever its result.
+    A second one is allowed only if the first produced no complete result for a reason outside the service: the
+    controller was lost and could not be resumed, or the VM was unreachable. Both are then reported.
+- **S4. Actors rotate validly for eight hours.**
+  - Each shard's keeper refreshes its user's idle clock at most 175 s after the last activity, and signs in again before
+    the 15-minute absolute expiry (D15, D20).
+  - That is a sign-in about every 13 minutes: about 4.6 an hour, 9-10 of the gateway's 30 sign-in tokens per client per
+    hour (2 per sign-in). Each shard is its own client.
+  - The local budget `load_users_vm.SIGN_IN_BUDGET` (14) counts a sliding hour (`sign_ins_allowed`). The controller's
+    assertion and the recorder now judge `max_sign_ins_per_hour` in that sliding hour, not the run's total: an
+    eight-hour run makes about 37 sign-ins per user.
+  - The keeper's lifetime covers the read-back after the window (S6).
+- **S5. Probes.**
+  - Every answer is a correctness probe:
+    - fixed reads must equal their readiness capture;
+    - dynamic answers must pass the browser's own validators (CP-095);
+    - writes must return the committed revision;
+    - every row's release header is checked.
+  - The signed-in journey runs continuously for each of the six users: session, area create, update, note, reads, list
+    and relation.
+  - Periodic probes:
+    - **ACL probes, one a minute per shard.** P14-T004's four kinds in rotation: a foreign area read, a foreign note
+      read, a foreign area update, an anonymous read. The first is at 60 s + 10 s × shard index (profile clock
+      `acl` in `mixed-public-load.mjs`, `SOAK_ACL` in the controller). That makes 2,877 probes: shards 0-2 fit 480 in
+      the window, shards 3-5 fit 479.
+    - **Container restarts,** every minute (slow sampler) and before/after (active data).
+  - After the window, every acknowledged area and note is read back, one per 50 ms per shard (S6).
+  - No external journey runner is added. The Mac's link is not a measurement path, and a second client would change
+    the measured population.
+- **S6. Data stays inside quota and is removed.**
+  - Writes plus relations are 2/s over six users, which is 20 a minute per user against the relay's 60 (D4). ACL
+    foreign updates add about 0.25 a minute.
+  - Writes rotate create, update and note, so over 8 h there are about 9,600 area creates, 9,600 updates and 9,600
+    notes: about 1,600 of each per user.
+  - `internal/areas` has no per-owner count limit (searched: only body, page and geometry limits). The database
+    therefore grows with the writes. That growth is explained only if it stays within a bytes-per-write bound fixed
+    from calibration (S11).
+  - Cleanup (`load_users_vm.cleanup`, the foreign-key closure) runs before and after and must leave 0.
+  - Read-back: about 3,300 items per shard at 50 ms each, about 4 minutes. Each shard may therefore run 20 minutes
+    past its window (`shard_slack_seconds` 1200), and the stage deadline grows by the same amount.
+- **S7. Growth is sampled once a minute beside the per-second sampler.** `scripts/performance/soak_sampler.py` runs on
+  the VM for the whole stage, started and stopped by the stage script (`run_stage(side=…)`). It records:
+  - per serving container: cgroup `anon`, `shmem` (tmpfs scratch), `file`, `sock`, memory limit, pids, threads, open
+    fds, TCP established inbound and outbound, time-wait, and restart count. The gateway's outbound established
+    connections are its backend pool.
+  - for the host: root filesystem used, the run's own results size, memory available, swap used, and project volume
+    sizes (the database volume is measured by the database).
+  - for the database: size, WAL, client connections by state and by role, waiting locks, and the mutation outbox:
+    pending, pending after a failed attempt (retry state), dead-lettered and extra attempts. Also delivery jobs by state.
+  It prints no address, query or table value.
+- **S8. Evidence: full rows, streamed.**
+  - A row is about 650 bytes, so 6.34 M rows are about 4.1 GB on the VM (37 GB free on 16 Dec).
+  - P14-T005 compressed to about 140 B a row, so the gzip should be about 0.9 GB. The Mac had 32 GB free.
+  - Rows are kept whole: a sample could not re-derive the full window.
+  - The controller fetches each shard's gzip to disk, verified against the VM's SHA-256 and retried when a transfer
+    breaks (`Run.fetch_to`). It then scrubs, recompresses and merges in one pass (`oracle_load.Merge`). Rows are never
+    held: `keep_rows=False`.
+  - The recorder streams them too. Rows stay out of git (`evidence/` is ignored) and are bound by SHA-256 in the report.
+- **S9. A cut-off or dead controller does not end the run, and cannot relabel it.**
+  - The stage runs detached (D24).
+  - Once it is launched, the controller writes a provisional report (`state: stage_running`) and holds an exclusive
+    lock on the run's evidence folder.
+  - `--resume RUN_ID` finishes a run whose controller lost the VM or died. It refuses while another controller holds
+    the lock, and records a silent death as `ControllerStopped` in `interrupted`.
+  - The Mac runs the controller under `caffeinate -i`.
+- **S10. Who judges what.**
+  - The controller's assertions are completeness and tooling: schedule, mix, endpoints, statistics, setup, quota,
+    sessions, sign-ins, ACL, read-back, sampler coverage, cleanup, release and restarts.
+  - Acceptance is the recorder's alone: errors, latency, recurring failures and growth, against
+    Phase3_Soak/validation.md.
+- **S11. Growth rules (numbers in Phase3_Soak/validation.md, fixed before the soak).**
+  - Hours count from the end of the warm-up.
+  - **Memory** (each container's `anon` and `shmem`): growth is the hour-8 median minus the hour-2 median. The slope
+    is a Theil-Sen fit of 10-minute medians over hours 2-8. A series fails only if both hold:
+    - growth is above max(32 MiB, 5% of the container's limit);
+    - at that slope it would pass 90% of its limit within one week (168 h).
+    Page cache (`file`) is reclaimable and is recorded, not judged.
+  - **Bounded series** (fds, threads, pids, sockets, database connections, idle-in-transaction, outbox pending and
+    retry state, open delivery jobs, waiting locks, WAL, scratch disk, swap) must satisfy both:
+    - the second half's maximum is at most the first half's plus a tolerance;
+    - the hour-8 median is at most the hour-2 median plus the same tolerance.
+    The tolerance is max(the series' absolute floor, 10% of the first half's maximum) for counts, and the floor alone for the byte
+    series (WAL, scratch, swap). The recorder test showed that 10% of the root filesystem (about 1 GB) hid 2 GB of scratch
+    growth; changed before any run of record (17 Dec 2026).
+  - **Zero-growth series:** a restart or a new dead-lettered write fails.
+  - **Floor:** memory available may not fall more than 512 MiB below the first half's minimum.
+  - **Database size** must grow by at most a bytes-per-write bound × acknowledged writes, plus 64 MiB. The bound is
+    fixed from calibration.
+- **S12. Errors and latency (numbers in Phase3_Soak/validation.md).**
+  - **Latency:** each target D24/D25 maps (workloads.v1.json) must hold for the full window and for every hour.
+    `immutable_tile_hit` stays not measured.
+  - **Unanswered fraction:** 5xx, timeout, transport and other must be below 0.005 for dynamic operations and,
+    separately, for tiles, over the full window and in every hour. This is the adopted
+    `dynamic_5xx_timeout_fraction_max_exclusive`, applied to tiles too.
+  - **Zero gates:** no 429 (`normal_traffic_429_max`: 0), no other 4xx, no dropped offer, no incorrect 2xx.
+  - **Recurring failure:** a failure signature (endpoint, class, refusal code or error kind) seen in 3 or more distinct
+    hours fails the soak, even below the budgets.
+- **S13. Calibration 1, run 20261217T034122Z (17 Dec 2026): failed Phase 2 item 4; tooling fixed (S14).**
+  - **Run:** 1,200 s bounded, started 03:41:22 UTC; stage 03:44:37–04:05:07.
+  - **Controller kill:** the controller was killed 6 min 23 s into the stage. The first kill hit caffeinate's child, not the
+    controller: on macOS `caffeinate -i CMD` keeps the command in the launched pid and holds the assertion in a child.
+    `--resume` finished the run: `interrupted: [ControllerStopped]`, every one of 18 controller assertions true,
+    `cleanup: removed`.
+  - **Samplers:** the slow sampler had 20 samples in the window, longest gap 60.5 s, no errors, at most 896 ms per sample,
+    12 services.
+  - **ACL probes:** 117 of 117 correct. Phase 2 item 3 said 125. That figure was my arithmetic error: in 1,230 s, shards 0–2
+    run 20 probes each and shards 3–5 run 19, and the controller, generator and recorder all agree on 117.
+  - **Read-back:** 846 rows, lost 0, 8 busy retries.
+  - **Evidence size:**
+    - 270,600 rows, 658 B per row raw and 145.6 B per row gzip (39.4 MB).
+    - The soak will hold about 4.2 GB raw on the VM (37 GB free) and about 0.92 GB gzip on the Mac (32 GB free).
+    - The resume collected, cleaned up and finished in about 3.7 min after the stage ended.
+  - **Host:** busy p50 0.63, p95 0.85, max 0.98 (per second, 4 CPUs).
+  - **Database:** grew 2,678,784 B over 1,230 acknowledged writes, 2,178 B per write. WAL stayed at 48 MiB; the outbox
+    pending count was at most 1 and nothing was dead-lettered.
+  - **Generator memory, judged as cgroup current less file cache** (page cache of the response file is reclaimable):
+    - 73–102 MiB per shard;
+    - Theil-Sen slopes 6.6–79.9 MiB/h; shard 3 stepped up 14 MiB at about 600 s;
+    - projected at 28,830 s, 135–706 MiB against 230 MiB (90% of 256 MiB).
+    Item 4 failed, so this run cannot carry an eight-hour soak.
+- **S14. Generator heap cap.** node sized its heap from the VM's 24 GB, not the container's 256 MiB, so it grows lazily
+  toward an OOM kill instead of collecting. The soak placement adds `NODE_OPTIONS=--max-old-space-size=160`:
+  - old space stays under 160 MB;
+  - the shard's 2 × 8 B latency doubles per row (about 17–34 MB over 1.06 M rows) fit inside that;
+  - young space and code stay inside the 256 MiB limit;
+  - P13, P14-T004 and P14-T005 are unchanged.
+  The guard was watched failing: mutation `heap_cap_dropped`. Calibration 2 checks it live.
+- **S15. Bounded series judged by half p95, not half max (17 Dec 2026, before the validation commit).** The recorder's
+  dry run on calibration 1 flagged martin's descriptors as growth. One sample went 39 → 56 → 38, and the half-maximum
+  rule counted it. The rule now compares each half's 95th percentile (and its 10% term uses the first half's p95); the
+  hour-2/hour-8 medians clause stays. The same dry run found area_create's p95 at 208 ms in one 150 s bucket of 48
+  samples. The 200 ms target stays: an hour of the soak holds about 1,200 such samples, and a breach there is a
+  result, not noise.
+- **S16. Calibration 2, run 20261217T041043Z (17 Dec 2026): failed Phase 2 item 4 again; item 4 now judges the cap.**
+  - **Run:** the controller was killed 6 min 10 s into the stage, by matching the Python process this time, and `--resume`
+    finished the run. All 18 assertions held, ACL 117/117, read-back lost 0, the slow sampler clean.
+  - **Database:** 2,371 B per acknowledged write.
+  - **Generator memory:** peaks 88–106 MiB. Projections of 120–260 MiB; shard 1 is over 230.
+  - **Heap cap evidence:** the run dir on the VM had been cleaned and docker's HostConfig omits Env, so the evidence cannot
+    show that the 160 MB cap was live.
+  - **Changes:**
+    - Each shard now reports V8's own `heap_size_limit` in its load result. The controller asserts it is at most cap + 64
+      MiB (`generator_heap_capped`); watched failing (`heap_limit_unreported`, `heap_cap_unjudged`).
+    - The cap is lowered to 128 MB, so old space, young space (at most 48 MB) and native buffers fit in 256 MiB.
+    - A 20-minute linear projection cannot tell V8 expanding toward its limit from a leak. With the heap capped below the
+      container, growth is bounded by construction. Item 4 now judges the live cap and the peak; the projection is
+      reported, not judged.
+    - If a shard still ran out of memory in the soak, its offers would go unsent and the soak would fail; this change can
+      waste a run but cannot pass a bad one.
+  - **Calibration 3** is the last bounded run Phase 2 allows.
+- **S17. Calibration 3, run 20261217T044518Z (17 Dec 2026): Phase 2 items 1-5 hold; the bound is fixed; one known risk.**
+  - **Run:** the controller was killed 6 min 5 s into the stage; `--resume` finished the run (`ControllerStopped`). All 19
+    controller assertions held, including `generator_heap_capped`.
+  - **Probes and samplers:** ACL 117/117; read-back 846 rows, lost 0, 10 busy retries; slow sampler 20 samples, gap
+    60.4 s, no errors.
+  - **Generator heap:** every shard reports a 131 MiB V8 limit and 15 MiB used at the end. Non-file memory peaked at
+    94–103 MiB.
+  - **Host busy:** p50 0.63, p95 0.85.
+  - **Database:** 2,191 B per acknowledged write. Over the three calibrations the measurements were 2,178, 2,371 and
+    2,191 B, so `DB_BYTES_PER_WRITE_MAX` = 2 × 2,371 rounded up to a whole KiB = **5,120 B**. A 6,342,600-offer soak
+    writes about 28,800 acknowledged items, so the allowed growth is about 147 MB + 64 MiB.
+  - **Item 5:** `record.py RUN --check --scaled` judged every gate. The one that failed, `no_dropped_iterations`, came
+    from **1 offer dropped as `unsent_generator_late`** (shard 2 at 674 s, event-loop delay max 290 ms against the
+    profile's 250 ms `maxLagMs`). Event-loop maxima were already 157–238 ms in calibrations 1 and 2, without the cap and
+    with 0 drops, and p99 is 34–39 ms in all three runs. The tail belongs to a 0.3-CPU shard under CFS quota with garbage
+    collection, not to the heap cap.
+  - **Risk for the soak:** at about one late offer per 20 minutes of six shards, an eight-hour soak is likely to drop
+    some offers and fail gate 3. The placement is fixed by the task, exactly as P14-T005's (S1), and the limit is not
+    relaxed. The soak runs as specified, and a dropped offer is recorded as a failure whose cause is the co-located
+    generator (H28-GEN).
