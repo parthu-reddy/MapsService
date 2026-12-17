@@ -1,0 +1,228 @@
+[
+ {
+  "name": "generator_burst_never_retries",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(row.status!==429&&row.status!==503)break;",
+  "new": "break;",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T017",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T017: each drill fires every hot request"
+ },
+ {
+  "name": "generator_burst_one_short",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "for(let i=0;i<n;i++)drillTasks.push(burstOne(d,kind,i));",
+  "new": "for(let i=1;i<n;i++)drillTasks.push(burstOne(d,kind,i));",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T017",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T017: each drill fires every hot request"
+ },
+ {
+  "name": "generator_accepts_moved_full_instants",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "(durationMs!==p.fullDurationMs||d.some((x,i)=>x!==want[i]))",
+  "new": "(durationMs!==p.fullDurationMs)",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T017",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T017: the drill instants are fixed"
+ },
+ {
+  "name": "generator_accepts_unordered_instants",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "||i&&x<=d[i-1])",
+  "new": ")",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T017",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T017: the drill instants are fixed"
+ },
+ {
+  "name": "generator_instants_without_warmup",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "return d.fractions.map(f=>d.warmupMs+Math.round",
+  "new": "return d.fractions.map(f=>Math.round",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T017",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T017: the drill instants are fixed"
+ },
+ {
+  "name": "controller_instants_without_warmup",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "return [(warm + math.floor(f * seconds + 0.5)) * 1000",
+  "new": "return [(math.floor(f * seconds + 0.5)) * 1000",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_the_controller_and_the_generator_place_the_drills_alike"
+ },
+ {
+  "name": "cache_drill_drops_at_the_instant",
+  "file": "scripts/performance/cache_drill.py",
+  "old": "(d, start_ms + at - lead_ms,",
+  "new": "(d, start_ms + at,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_each_drop_lands_two_seconds_before"
+ },
+ {
+  "name": "cache_drill_leaks_exception_text",
+  "file": "scripts/performance/cache_drill.py",
+  "old": "planned_ms=planned, error_kind='unexpected_' + type(failure).__name__))",
+  "new": "planned_ms=planned, error_kind='unexpected_' + str(failure)))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_failed_drop_and_a_failed_reading"
+ },
+ {
+  "name": "record_g1_ignores_cache_ratio",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "x['cached_after'] <= CACHED_AFTER_FRACTION_MAX * x['cached_before']",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g2_needs_no_shed",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "all(b['complete'] and b['shed'] > 0 for b in bursts)",
+  "new": "all(b['complete'] for b in bursts)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g3_accepts_retry_after_success",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": " and b['retry_without_refusal'] == 0 for b in bursts)",
+  "new": " for b in bursts)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g4_ignores_superuser_reserve",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "peak < limit - RESERVED_CONNECTIONS",
+  "new": "peak <= limit",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g5_impact_unjudged",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unexplained_fraction'].values()) for w in impact)",
+  "new": "True for w in impact)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g6_latency_unjudged",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "w['latency'] and all(v['met'] for v in w['latency'].values()) for w in steady)",
+  "new": "True for w in steady)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g7_private_needs_no_no_store",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "'private' in r['cache_control'] and 'no-store' in r['cache_control']",
+  "new": "'private' in r['cache_control']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g8_ignores_lost",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "all(b.get('complete') and b.get('lost') == 0 and b.get('rows') for b in back)",
+  "new": "all(b.get('complete') and b.get('rows') for b in back)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g9_ignores_guard",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "'g9_safety_release_and_cleanup': (report.get('guard') or {}).get('tripped') == [] and ",
+  "new": "'g9_safety_release_and_cleanup': ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ }
+]

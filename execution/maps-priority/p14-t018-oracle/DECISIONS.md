@@ -1,0 +1,43 @@
+# P14-T018 decisions
+
+Written 17 December 2026 before any P14-T018 run, with no contact with the staging VM.
+
+- **B1. Candidate build = the national basemap, split encode, within the adopted caps.** Policy = the split-encode
+  policy (`config/operator/national-basemap.local.split.policy.json`) with: the published Planetiler pin
+  (`internal/nationaltiles/planetiler_pin.go`), the current profile's SHA-256, 1 CPU, 4 GiB (heap 1,536 MiB), 20 GiB
+  disk, 12 GiB archive, 8 GiB host reserve. The decoder bounds (`policy.go` DecodePolicy) were checked by decoding all
+  three generated policies and approvals with the real Go decoders on 17 December 2026 (all accepted).
+- **B2. One run: baseline 600 s → candidate (timeout from Phase 2 + 120 s slack) → exhaust_memory 600 s → exhaust_disk
+  600 s → recovery 300 s,** under the rated workload throughout (P14-T007's soak placement and ACL clock). Offsets
+  come from `build-plan.json`; its SHA-256 goes in the report.
+- **B3. Caps enforced by the builder itself** (`internal/nationaltiles/run.go`): `--cpus`, `--memory`/`--memory-swap`,
+  the policy's disk budget via its workspace watcher (JOB_DISK_QUOTA) and host reserve (HOST_RESERVE_REACHED), OOM →
+  ENGINE_MEMORY_LIMIT, `--pull never`, network none, read-only. The build drill samples its cgroup every 5 s and proves
+  the caps applied (cpu.max `100000 100000`, memory.max 4 GiB).
+- **B4. Exhaustion variants:** memory 1 GiB (heap 768 MiB) must fail with ENGINE_MEMORY_LIMIT or an OOM kill; disk
+  2 GiB (archive 1 GiB) must fail with JOB_DISK_QUOTA or HOST_RESERVE_REACHED. Neither activates anything, and serving
+  stays within B5 bounds during each window.
+- **B5. Interference bound:** in each job's window, each endpoint's p95 ≤ 1.2 × its baseline p95 and ≤ its
+  workloads.v1.json target (≥ 20 samples in both); no 429 on normal traffic; no incorrect 2xx; unexplained < 0.005 per
+  population.
+- **B6. No automatic retry, nothing kept.** One start per job; each job's folder removed after it; the run's work
+  folder and every builder container gone at cleanup. A candidate is never activated (`activated` false).
+- **B7. Eligibility at the start:** data volume ≥ 20% free and ≥ 28 GiB (20 GiB scratch + 8 GiB reserve); serving
+  cores (generator and builder excluded) ≤ 0.7 × 4 over the baseline window. The preflight refuses to start when the
+  source (`/opt/maps/data/search/source/india.osm.pbf`, SHA-256 ac4a79b5…6c06) or the pinned image is missing; restore
+  the source with `national_search.py send`; the image must already be on the VM (`--pull never`).
+- **B8. Calibration first.** The candidate alone, no load, timeout 5,400 s (the decoder's maximum): its seconds fix
+  `candidate_timeout_s` = measured seconds × 1.5, rounded up to a minute, ≤ 5,400. Then the plan is committed before
+  the run of record and never edited after it.
+- **B9. Capacity/cost report:** scratch peak, archive bytes, builder memory peak and seconds, maps and Nominatim database
+  and index bytes, replicas per service, images in use and retained (rollback artefacts), data folders. **Price:** none
+  is recorded for the staging host; the report states it as missing (P14-T021 owns the cost envelope) and never
+  invents one.
+- **B10. Known limit:** the generator shares the VM (H28-GEN), so measured interference includes its own load. Stated
+  in the evidence, not hidden; it can only make the bound harder to meet.
+- **U1. User decision (blocks Phase 2 and Phase 3).** `maps-national-tiles` refuses to run without a reviewed approval
+  (`DecodeApproval`): schema 1, the policy's SHA-256, the source's SHA-256, source use
+  `inactive_local_basemap_development`, `source_use_reviewed` and `resource_limits_authorized` true, a reviewer, a
+  review time within 24 h, `production_authorized` false. The controller writes it only with `--reviewer "<name>"`, given
+  after the user approves, in chat, running the candidate build on the staging VM with the caps in B1. Each approval is
+  valid 24 h, so Phase 3 needs its own.

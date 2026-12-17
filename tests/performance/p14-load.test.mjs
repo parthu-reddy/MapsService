@@ -13,7 +13,7 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment,aclOffsets,ACL} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule,drillInstants} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -34,7 +34,7 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
 // keeps the first area update and answers it 503.
 function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0};
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -69,6 +69,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
   if(state.busy>0&&url==='/api/v1/areas'&&req.method==='POST'){state.busy--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
   // busyGets: the listed GETs of one area (counted from 0, any caller) find both slots full
   if(req.method==='GET'&&url.startsWith('/api/v1/areas/')&&busyGets.includes(state.areaGets++))return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});
+  // refuseGets: the next n GETs of any area find both slots full (P14-T017's stampede, set while the test runs)
+  if(req.method==='GET'&&url.startsWith('/api/v1/areas/')&&state.refuseGets>0){state.refuseGets--;return json(res,429,{error:{code:'AREA_BUSY'}},{'Retry-After':'1'});}
   state.signed++;
   const b=body.length?JSON.parse(body):null;
   const foreign=id=>!leak&&state.owners.has(id)&&state.owners.get(id)!==user;
@@ -351,4 +353,108 @@ test('P14-T007: at the full eight-hour length the first offer leaves on time',as
  assert.ok(first.every(x=>!x.unsent),'none dropped as late');
  const lag=Math.max(...first.map(x=>x.dispatch_lag_ms));t.diagnostic(`first-second lag ${lag.toFixed(1)} ms`);
  assert.ok(lag<100,`first-second dispatch lag ${Math.round(Math.max(...first.map(x=>x.dispatch_lag_ms)))} ms`);
+});
+
+// ---- P14-T006: the step stress (execution/maps-priority/p14-t006-oracle, T2, T3, T7). One stepped schedule: step i
+// offers the adopted rate times its multiplier, the 220-slot cycle unchanged, so the mix is the same in every step.
+const STRESS=[[30,1],[300,1],[120,1.5],[120,2],[180,2.5],[600,1]];
+async function stressConfig(t,steps){
+ const f=await fixture(t,{smoke:{}}),g=await fixture(t);
+ return {f,config:{...f.config,profile:'p14-t006',rps:220,maxInFlight:64,cycle:cycle('p14-t006'),cases:{...f.config.cases,search:g.config.cases.search},steps,
+  shard:{...f.config.shard,startAtEpochMs:Date.now()+2500}}};
+}
+test('P14-T006: a shard offers each step at its own rate from the single schedule, names the step, probes and reads back',{timeout:120000},async t=>{
+ const steps=[[1,1],[1,1],[2,1.5],[2,2],[2,2.5],[2,1]],durationMs=10000,{config}=await stressConfig(t,steps),rows=[];
+ const r=await mixedLoad(config,{durationMs,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
+ assert.equal(r.failed,0,JSON.stringify(r.first_failure));assert.equal(r.unsent,0);
+ const s=schedule(220,steps,durationMs),assign=assignment(config.cycle,SMOKE_USERS,10);
+ assert.equal(s.count,220*(1+1+3+4+5+2));
+ const want=steps.map(()=>0);for(let g=0;g<s.count;g++)if(assign(g).shard===0)want[s.step(g)]++;
+ assert.equal(rows.length,want.reduce((a,b)=>a+b),'every offer of shard 0 once');
+ for(const row of rows){assert.equal(row.scheduled_ms,s.at(row.offer),'offer instant');assert.equal(row.step,s.step(row.offer),'offer step');}
+ const per=steps.map(()=>0);for(const row of rows)per[row.step]++;
+ assert.deepEqual(per,want);
+ assert.deepEqual(per.map((n,i)=>Math.abs(n/steps[i][0]-22*steps[i][1])<=2),steps.map(()=>true),'about a tenth of 220/s times each multiplier');
+ assert.deepEqual(r.acl.rows.map(x=>x.scheduled_ms),aclOffsets(0,durationMs,'p14-t006'));
+ assert.deepEqual(aclOffsets(0,durationMs,'p14-t006'),[5000],'the first probe at 5 s for shard 0 (T7)');
+ assert.deepEqual(aclOffsets(9,1350000,'p14-t006').slice(0,2),[14000,24000]);
+ assert.equal(Array.from({length:10},(_,i)=>aclOffsets(i,1350000,'p14-t006').length).reduce((a,b)=>a+b),1345);
+ assert.ok(r.acl.rows.every(x=>x.correct));
+ assert.ok(r.readback.complete&&r.readback.lost===0&&r.readback.rows.every(x=>x.correct&&x.status===200));
+ const full=schedule(220,STRESS,1350000);
+ assert.deepEqual([full.count,full.at(6599)<30000,full.at(6600),full.step(6600),full.at(264000),full.step(395999)],[396000,true,30000,1,750000,5]);
+});
+
+test('P14-T006: the profile refuses steps that change a multiplier, the run-of-record lengths or the window, and P14-T005 refuses steps',{timeout:120000},async t=>{
+ const {config}=await stressConfig(t,STRESS),durationMs=1350000;
+ const bad={
+  'changed multiplier':STRESS.map(([n,m],i)=>[n,i===4?3:m]),
+  'short stress hold':STRESS.map(([n,m],i)=>[i===4?120:i===5?660:n,m]),
+  'one step missing':STRESS.slice(1),
+  'fractional length':STRESS.map(([n,m],i)=>[i===0?29.5:n,m]),
+  'no steps':undefined,
+ };
+ for(const [label,steps] of Object.entries(bad))await assert.rejects(mixedLoad({...config,stage:'stress',steps},{durationMs,signal:AbortSignal.timeout(2000)}),/invalid_steps/,label);
+ await assert.rejects(mixedLoad({...config,stage:'bounded',steps:[[30,1],[60,1],[24,1.5],[24,2],[36,2.5],[119,1]]},{durationMs:294000,signal:AbortSignal.timeout(2000)}),/invalid_steps/,'lengths must sum to the window');
+ await assert.rejects(mixedLoad({...config,rps:221,stage:'stress'},{durationMs,signal:AbortSignal.timeout(2000)}),/invalid/,'the adopted rate only');
+ await assert.rejects(mixedLoad({...config,stage:'rated'},{durationMs:200,signal:AbortSignal.timeout(2000)}),/invalid_mixed_workload/,'only bounded, stress and owned-test');
+ const g=await fixture(t);
+ await assert.rejects(mixedLoad({...g.config,steps:STRESS},{durationMs:1000,signal:AbortSignal.timeout(2000)}),/invalid_steps/);
+ assert.equal(PROFILES['p14-t006'].maxDurationMs,1350000);
+});
+
+// CP-119: the stepped schedule is counted before the start instant too, so the run of record's first offers leave on time.
+test('P14-T006: at the full 1,350 s stress length the first offer leaves on time',{timeout:120000},async t=>{
+ const {config}=await stressConfig(t,STRESS),abort=new AbortController(),rows=[];
+ setTimeout(()=>abort.abort(),4500).unref();
+ const r=await mixedLoad({...config,stage:'stress',shard:{...config.shard,startAtEpochMs:Date.now()+3000}},{durationMs:1350000,signal:abort.signal,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
+ const assign=assignment(config.cycle,SMOKE_USERS,10);let mine=0;for(let g=0;g<396000;g++)if(assign(g).shard===0)mine++;
+ assert.equal(r.scheduled,mine,'shard 0 owns its share of the 396,000 stepped offers');
+ const first=rows.filter(x=>x.scheduled_ms<1000);
+ assert.ok(first.length>=10&&first.every(x=>!x.unsent),'offers of the first second were sent, none dropped as late');
+ const lag=Math.max(...first.map(x=>x.dispatch_lag_ms));t.diagnostic(`first-second lag ${lag.toFixed(1)} ms`);
+ assert.ok(lag<100,`first-second dispatch lag ${Math.round(lag)} ms`);
+});
+
+// ---- P14-T017: the cache drill's stampede (execution/maps-priority/p14-t017-oracle, K3, K4). At each drill instant every
+// hot request of the shard leaves at once; a refused one is re-sent at once, up to three times; burst rows are evidence of
+// their own and never enter the rated traffic's tallies.
+async function drillConfig(t){
+ const f=await fixture(t),aclDir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-drill-acl-'));
+ for(let i=1;i<6;i++){const user=USERS[i],area=randomUUID(),note=randomUUID();f.fake.state.areas.set(area,1);f.fake.state.owners.set(area,user);
+  f.fake.state.notes.set(note,{subject_id:area,subject_revision:'1'});f.fake.state.owners.set(note,user);
+  await writeFile(path.join(aclDir,`acl-${i}.json`),JSON.stringify({user,index:i,area:{id:area,etag:`"area:${area}:1"`},note}));}
+ return {f,config:{...f.config,profile:'p14-t017',cycle:cycle('p14-t017'),aclDir,shard:{index:0,count:6,startAtEpochMs:Date.now()+2500}}};
+}
+test('P14-T017: each drill fires every hot request at its instant, re-sends a refused one at once up to three times, and keeps burst rows apart',{timeout:60000},async t=>{
+ const {f,config}=await drillConfig(t),drills=[3000,5000,7000],durationMs=9000,rows=[];
+ setTimeout(()=>{f.fake.state.refuseGets=30;},config.shard.startAtEpochMs+drills[0]-150-Date.now()).unref();
+ const r=await mixedLoad({...config,drills},{durationMs,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
+ assert.equal(r.failed,0,JSON.stringify(r.first_failure));assert.equal(r.unsent,0);
+ assert.deepEqual(r.drills.instants_ms,drills);
+ const b=r.drills.rows,first=b.filter(x=>x.attempt===0);
+ for(let d=0;d<3;d++)for(const kind of ['map','postal','search','route','area_get'])
+  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,20,`20 first attempts of ${kind} in drill ${d}`);
+ assert.ok(first.every(x=>x.sent_ms>=drills[x.drill]&&x.sent_ms<drills[x.drill]+500),'every first attempt leaves at its drill instant');
+ const retried=b.filter(x=>x.attempt>0);
+ assert.ok(retried.length>0&&retried.every(x=>x.kind==='area_get'),'the refused area reads were re-sent');
+ for(const x of retried){const before=b.find(y=>y.drill===x.drill&&y.kind===x.kind&&y.index===x.index&&y.attempt===x.attempt-1);
+  assert.ok(before&&before.status===429&&before.refusal_code==='AREA_BUSY'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
+ assert.ok(b.every(x=>x.attempt<=PROFILES['p14-t017'].drills.retries));
+ const last=new Map();for(const x of b){const k=`${x.drill}/${x.kind}/${x.index}`;if(!last.has(k)||last.get(k).attempt<x.attempt)last.set(k,x);}
+ assert.ok([...last.values()].every(x=>x.status===200&&x.correct),'every burst request ends answered correctly');
+ assert.ok(b.filter(x=>x.status===200).every(x=>x.request_id!==undefined&&'cache_control' in x&&'set_cookie' in x));
+ assert.ok(rows.every(x=>x.operation!=='burst')&&rows.length===r.scheduled,'burst rows are not offers');
+ assert.ok(r.acl.rows.every(x=>x.correct)&&r.readback.complete&&r.readback.lost===0);
+});
+test('P14-T017: the drill instants are fixed at the full stage, any increasing in-window instants elsewhere, and other profiles refuse drills',{timeout:60000},async t=>{
+ const {config}=await drillConfig(t),full=1530000;
+ assert.deepEqual(drillInstants('p14-t017',full),[330000,730000,1130000]);
+ const bad={'moved':[330000,731000,1130000],'missing':[330000,730000],'none':undefined};
+ for(const [label,drills] of Object.entries(bad))await assert.rejects(mixedLoad({...config,stage:'drill',drills},{durationMs:full,signal:AbortSignal.timeout(2000)}),/invalid_drills/,label);
+ await assert.rejects(mixedLoad({...config,stage:'drill',drills:drillInstants('p14-t017',600000)},{durationMs:600000,signal:AbortSignal.timeout(2000)}),/invalid_drills/,'the full stage is 1,530 s');
+ for(const drills of [[3000,2000,7000],[3000,5000,9000],[3000,5000,5000],[3000.5,5000,7000]])
+  await assert.rejects(mixedLoad({...config,drills},{durationMs:9000,signal:AbortSignal.timeout(2000)}),/invalid_drills/,String(drills));
+ const g=await fixture(t);
+ await assert.rejects(mixedLoad({...g.config,drills:[1000,2000,3000]},{durationMs:5000,signal:AbortSignal.timeout(2000)}),/invalid_drills/);
 });

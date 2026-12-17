@@ -11,7 +11,16 @@
 //    from the mix;
 //  - p14-t007: the eight-hour soak of the adopted small_pilot mix (execution/maps-priority/p14-t007-oracle): P14-T005's
 //    mix, shards and users for 8 h after a 30 s warm-up, with ACL probes once a minute per shard on the soak's own clock
-//    and a read-back of every acknowledged write after the window (S5, S6).
+//    and a read-back of every acknowledged write after the window (S5, S6);
+//  - p14-t006: the step stress (execution/maps-priority/p14-t006-oracle): P14-T005's mix offered on one stepped open-arrival
+//    schedule (T2): baseline, rising steps to a saturation hold, then back to baseline, in ten shards of one user each, with
+//    ACL probes every 10 s per shard across every step and a read-back of every acknowledged write after the window (T6, T7);
+//  - p14-t017: the cache drill (execution/maps-priority/p14-t017-oracle): P14-T005's mix and shards, and at each drill
+//    instant every shard fires one synchronised burst of hotspot requests (one hot key per endpoint) right after the
+//    VM-side drill drops the page cache, re-sending a refused request at once up to `retries` times, as abusive clients
+//    would (K3, K4). Burst rows stay out of the rated schedule's tally; they are returned per drill.
+//  - p14-t018: the build drill (execution/maps-priority/p14-t018-oracle): P14-T005's mix and shards for the whole stage
+//    while the VM-side build drill runs the candidate build and then exhausts the builder (B3, B4).
 import {performance,monitorEventLoopDelay} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash,randomBytes} from 'node:crypto';
@@ -38,7 +47,52 @@ export const PROFILES={
   stages:['bounded','smoke','owned-test'],users:10,acl:{firstMs:2000,shardStepMs:400,everyMs:6000},readbackPaceMs:100},
  'p14-t007':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
   stages:['bounded','soak','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
+ // steps: [seconds, multiplier of the mix's rate], the 30 s warm-up first. The full stage must use these lengths; a
+ // bounded stage keeps the multipliers with any whole-second lengths. p14_oracle.py STRESS_STEPS derives the same (T2).
+ 'p14-t006':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1350000,
+  stages:['bounded','stress','owned-test'],fullStage:'stress',users:10,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,
+  steps:[[30,1],[300,1],[120,1.5],[120,2],[180,2.5],[600,1]]},
+ // drills: the measured window's drill instants as fractions (the full stage: 1,500 s after the 30 s warm-up, drills at
+ // 300, 700 and 1,100 s); burst: requests per shard per drill for each hot endpoint; retries: immediate re-sends of a
+ // refused (429/503) burst request, ignoring Retry-After (K3, K4). p14_oracle.py DRILLS derives the same instants.
+ 'p14-t017':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1530000,
+  stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:1530000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,
+  drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:20},retries:3}},
+ 'p14-t018':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
+  stages:['bounded','build','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
 };
+// The offer schedule: offer g leaves at at(g) ms after the shared start instant. Without steps, one rate (g/rate); with
+// steps, step i offers rate × multiplier_i per second for its length, so the cycle (and with it the mix) is the same in
+// every step and the shards still partition one schedule (CP-112). Every step must hold a whole number of offers.
+export function schedule(rate,steps,durationMs){
+ if(!steps)return {count:Math.ceil(rate*durationMs/1000),at:g=>g*1000/rate,step:()=>undefined};
+ const starts=[],firsts=[],rates=[];let t=0,n=0;
+ for(const [seconds,multiplier] of steps){starts.push(t);firsts.push(n);rates.push(rate*multiplier);t+=seconds*1000;n+=rate*multiplier*seconds;}
+ const step=g=>{let i=firsts.length-1;while(i>0&&firsts[i]>g)i--;return i;};
+ return {count:n,at:g=>{const i=step(g);return starts[i]+(g-firsts[i])*1000/rates[i];},step};
+}
+// The drill instants (ms after the shared start) of a window of durationMs, warm-up included: each fraction of the
+// measured window after the warm-up, to the whole second.
+export function drillInstants(profile,durationMs){
+ const d=PROFILES[profile].drills,measured=durationMs-d.warmupMs;
+ return d.fractions.map(f=>d.warmupMs+Math.round(f*measured/1000)*1000);
+}
+// The drill instants: at the full stage exactly drillInstants' (K3, fixed before the run); a bounded or owned-test stage
+// may place the same number anywhere inside its window, strictly increasing, so short runs and tests exercise the drill.
+function validDrills(c,p,durationMs){
+ if(!p.drills){if(c.drills!==undefined)throw Error('invalid_drills');return null;}
+ const want=drillInstants(c.profile,durationMs),d=c.drills;
+ if(!Array.isArray(d)||d.length!==want.length||d.some((x,i)=>!Number.isInteger(x)||x<0||x>=durationMs||i&&x<=d[i-1])||
+    c.stage===p.fullStage&&(durationMs!==p.fullDurationMs||d.some((x,i)=>x!==want[i])))throw Error('invalid_drills');
+ return d;
+}
+function validSteps(c,p,rate,durationMs){
+ if(!p.steps){if(c.steps!==undefined)throw Error('invalid_steps');return null;}
+ const s=c.steps;
+ if(!Array.isArray(s)||s.length!==p.steps.length||s.some((x,i)=>!Array.isArray(x)||x.length!==2||!Number.isInteger(x[0])||x[0]<1||x[1]!==p.steps[i][1]||!Number.isInteger(rate*x[1]))||
+    c.stage===p.fullStage&&s.some((x,i)=>x[0]!==p.steps[i][0])||s.reduce((a,x)=>a+x[0],0)*1000!==durationMs)throw Error('invalid_steps');
+ return s;
+}
 // Each ACL profile has its own probe clock: p14-t004 one probe every 6 s per shard, the first at 2 s + 0.4 s × shard
 // index (E7); p14-t007 one a minute, the first at 60 s + 10 s × shard index (S5). p14_oracle.py derives the same instants.
 export const ACL={probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
@@ -132,7 +186,7 @@ function validate(c,mode,durationMs){
  if(p.users){
   if(!Array.isArray(c.users)||c.users.length!==p.users||new Set(c.users).size!==p.users||c.users.some(u=>!Number.isInteger(u)||u<1||u>500)||typeof c.sessionsFile!=='string'||!c.sessionsFile.startsWith('/'))throw Error('invalid_load_users');
  }else if(c.users!==undefined)throw Error('invalid_load_users');
- return {p,shard,rate};
+ return {p,shard,rate,steps:validSteps(c,p,rate,durationMs),drills:validDrills(c,p,durationMs)};
 }
 // One load user's resources, owned by its shard: A and B are the fixed relations pair (edge neighbours, never
 // updated); the pool takes creates and updates; notes hang off A.
@@ -146,7 +200,7 @@ export function areaPlace(userIndex,slot){
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
  const origin=new URL(c.origin),mode=originMode(c);
- const {p,shard,rate}=validate(c,mode,durationMs);
+ const {p,shard,rate,steps,drills}=validate(c,mode,durationMs),plan=schedule(rate,steps,durationMs);
  const V=p.users||c.profile==='p14-t005'?await import('./web-validators.mjs'):null;
  const request=transport(c,mode);
  const users=c.users??[],assign=assignment(c.cycle,users,shard.count),owned=users.filter((_,u)=>u%shard.count===shard.index);
@@ -278,7 +332,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  }
  // This shard's share of the single schedule, counted before the start instant: over P14-T007's 6,342,600 offers the
  // count took about a second of a 0.3-CPU shard, and done after the start it made the first offers late (S19).
- const count=Math.ceil(rate*durationMs/1000);let mine=0;
+ const count=plan.count;let mine=0;
  for(let g=0;g<count;g++)if(assign(g).shard===shard.index)mine++;
  if(c.shard!==undefined){const wait=shard.startAtEpochMs-Date.now();if(wait<0)throw Error('shard_start_missed');await delay(wait,undefined,{signal}).catch(()=>{});while(Date.now()<shard.startAtEpochMs&&!signal?.aborted)await delay(1);}
  const peers=[];
@@ -349,6 +403,36 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
    aclTasks.push(aclProbe(owned[0],j,offsets[j]));
   }
  })();
+ // ---- K3/K4: the cache drill's bursts. At each drill instant every hot request of this shard leaves at once: one hot
+ // key per public endpoint (each kind's first case) and the shard's own area A, which only foreign probes target, so it
+ // stays at revision 1. A 429 or 503 is re-sent at once, up to `retries` times (the retry flood). Each attempt is a row of
+ // its own; a 200 records its Cache-Control and whether it set a cookie, for the private/public mixing gate (K7).
+ const drillRows=[],drillTasks=[],HOT={map:'map',postal:'postal',search:'search',route:'route'};
+ async function burstOne(d,kind,i){
+  const u=owned.length?state.get(owned[0]):null;
+  for(let attempt=0;attempt<=p.drills.retries;attempt++){
+   const row={operation:'burst',drill:d,kind,index:i,attempt,sent_ms:performance.now()-start};
+   if(kind==='area_get'){
+    const s=u?await session(owned[0]):null;
+    if(!s||!u.a){row.correct=false;row.error_kind='unsent_no_session';row.endpoint='area_get';}
+    else{row.endpoint='area_get';
+     await exchange(row,{method:'GET',path:'/api/v1/areas/'+u.a.id,headers:read(s)},async(raw,response)=>{row.cache_control=response.header('cache-control')??null;row.set_cookie=!!response.header('set-cookie');
+      const v=json(raw);await V.savedSnapshot(v);return v.id===u.a.id&&v.revision===1&&response.header('etag')===`"area:${u.a.id}:1"`;});}
+   }else{const x=c.cases[HOT[kind]][0];row.endpoint=x.endpoint;
+    await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>{row.cache_control=response.header('cache-control')??null;row.set_cookie=!!response.header('set-cookie');return publicCheck(kind,x,raw,response,row);});}
+   drillRows.push({drill:row.drill,kind,endpoint:row.endpoint,index:i,attempt,sent_ms:row.sent_ms,status:row.status??null,status_class:row.status_class??'unsent',refusal_code:row.refusal_code??null,
+    retry_after_s:row.retry_after_s??null,correct:row.correct,error_kind:row.error_kind,elapsed_ms:row.elapsed_ms??null,cache_control:row.cache_control??null,set_cookie:row.set_cookie??false,request_id:row.request_id??null});
+   if(row.status!==429&&row.status!==503)break;
+  }
+ }
+ const drillLoop=(async()=>{
+  if(!drills)return;
+  for(let d=0;d<drills.length;d++){
+   while(start+drills[d]>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+drills[d]-performance.now()),undefined,{signal});}catch{}}
+   if(signal?.aborted)break;
+   for(const [kind,n] of Object.entries(p.drills.burst))for(let i=0;i<n;i++)drillTasks.push(burstOne(d,kind,i));
+  }
+ })();
  // ---- E8: after the window, read back every acknowledged area and note of the shard's users, one every readbackPaceMs.
  async function readback(){
   const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,refused_attempts:0,complete:false,error_kind:null};
@@ -384,11 +468,12 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  for(let g=0;g<count;g++){
   const a=assign(g);if(a.shard!==shard.index)continue;
   if(signal?.aborted)break;
-  const scheduled=g*1000/rate;
+  const scheduled=plan.at(g);
   while(start+scheduled>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+scheduled-performance.now()),undefined,{signal});}catch{}}
   if(signal?.aborted)break;
   const row={operation:'build_serving_read',stage:c.stage,run_id:c.runId,sequence:id++,offer:g,kind:a.kind,logical_actor:g%c.actors,scheduled_ms:scheduled,dispatch_lag_ms:performance.now()-start-scheduled};offered++;
   if(a.user!==undefined)row.user=a.user;
+  if(steps)row.step=plan.step(g);
   const x=SIGNED.has(a.kind)?null:c.cases[a.kind][a.k%c.cases[a.kind].length];if(x)row.case=a.k%c.cases[a.kind].length;
   if(row.dispatch_lag_ms>c.maxLagMs||pending.size>=c.maxInFlight){
    row.correct=false;row.unsent=true;row.endpoint=x?.endpoint??a.kind;row.error_kind=row.dispatch_lag_ms>c.maxLagMs?'unsent_generator_late':'unsent_capacity';row.status_class='unsent';
@@ -400,7 +485,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  // All scheduled offers span [0,duration); finish the declared window itself.
  while(performance.now()-start<durationMs&&!signal?.aborted)await delay(Math.ceil(durationMs-(performance.now()-start)));
  const measurementElapsed=(performance.now()-start)/1000;
- await aclLoop;await Promise.all(aclTasks);
+ await aclLoop;await Promise.all(aclTasks);await drillLoop;await Promise.all(drillTasks);
  const back=p.acl&&!signal?.aborted?await readback():null;
  // A failure can be observed in a microtask before the histogram's timer gets
  // to sample that same stall. Drain it after all measured requests, excluding
@@ -412,7 +497,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  return {profile:c.profile,stage:c.stage,started_at_utc:startedAt,setup_started_at_utc:new Date(startedAt0).toISOString(),stopped_after_observed_failure:stoppedAfterFailure,elapsed_seconds:measurementElapsed,offered,completed,failed,unsent:unsent+notOffered,unsent_by_reason:{...unsentBy,...(notOffered?{unoffered_after_cancellation:notOffered}:{})},unoffered_after_cancellation:notOffered,scheduled:mine,max_in_flight:maxPending,
   p95_ms:pick(null,'p95_ms'),p99_ms:pick(null,'p99_ms'),kinds,endpoints,setup:setup.map(r=>({user:r.user,endpoint:r.endpoint,status:r.status??null,correct:r.correct,elapsed_ms:r.elapsed_ms})),setup_retries:setupRetries,
   logical_tiles:kinds.map??0,native_routes:kinds.route??0,logical_actors:actors.size,
-  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),capacity_rated:false,production_ready:false};
+  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),...(drills?{drills:{instants_ms:drills,rows:drillRows}}:{}),capacity_rated:false,production_ready:false};
  }finally{loopDelay.disable();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
