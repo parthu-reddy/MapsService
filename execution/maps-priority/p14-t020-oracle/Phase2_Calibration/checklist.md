@@ -1,3 +1,5 @@
 - [ ] Preflight
+- [ ] Policy deployed and active; one replica of each service
 - [ ] Bounded run; drill actions all without error; baseline restored
+- [ ] Thresholds set from `--demand`, committed and redeployed
 - [ ] Every failed gate diagnosed from the run's numbers (tooling fault fixed; service fault reported, not tuned away)

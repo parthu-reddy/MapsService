@@ -3,6 +3,10 @@
 
     python3 scale_drill.py <output .jsonl> <seconds> <start epoch ms> <base64 of the compose command>
 
+The replica policy unit (maps-autoscale.service) is stopped while the plan runs and started again after it. With the
+fifth argument `observe` nothing is planned or restored: the deployed policy acts alone, and its journal lines of the
+stage are copied into the output at the end.
+
 On the plan below (offsets from the shared start instant) it adds, kills, restores and removes replicas of the two
 services that may be replicated on one host (execution/maps-priority/p14-t020-oracle/scale-plan.json): `edge` and
 `valhalla`. Once every SAMPLE_S it writes each replica's state: running, health, image, compose config hash, mounts,
@@ -21,6 +25,8 @@ import time
 
 PROJECT = 'maps-staging'
 SAMPLE_S = 5
+POLICY_UNIT = 'maps-autoscale.service'
+DECISION_KEYS = ('operation', 'service', 't', 'reason', 'running', 'target', 'demand', 'stage', 'error_kind', 'elapsed_seconds')
 SERVICES = ('edge', 'valhalla')
 EGRESS = f'{PROJECT}_identity_egress'
 # (seconds after the shared start, action)
@@ -60,6 +66,14 @@ class Docker:
         text = (read or (lambda p: open(p).read()))(f'/proc/{pid}/net/dev')
         return sum(int(line.split(':', 1)[1].split()[0]) for line in text.splitlines()[2:] if line.split(':', 1)[0].strip() != 'lo')
 
+    def cpu_seconds(self, cid, read=None):
+        """The container's cgroup CPU time so far, or None if unreadable."""
+        try:
+            text = (read or (lambda p: open(p).read()))(f'/sys/fs/cgroup/system.slice/docker-{cid}.scope/cpu.stat')
+        except OSError:
+            return None
+        return next((int(line.split()[1]) / 1e6 for line in text.splitlines() if line.startswith('usage_usec ')), None)
+
     def edge_log(self, cid, since):
         """(requests completed since `since`, whether the listener has ever opened)."""
         argv = ['docker', 'logs', '--since', f'{since:.3f}', cid]
@@ -77,6 +91,7 @@ def replica(docker, service, cid, since):
                mounts=sorted([m.get('Source', ''), m.get('Destination', ''), bool(m.get('RW'))] for m in info.get('Mounts') or []))
     if state['Running']:
         out['received'] = docker.received(state['Pid'])
+        out['cpu_seconds'] = docker.cpu_seconds(cid)
         if service == 'edge':
             out['requests'], out['listening'] = docker.edge_log(cid, since)
     return out
@@ -124,6 +139,19 @@ def act(docker, action, memory, clock=time.time):
     raise ValueError(action)
 
 
+def decisions(docker, since):
+    """The policy unit's own JSON lines since `since`, only its fixed keys."""
+    out = []
+    for line in docker.check(['journalctl', '-u', POLICY_UNIT, '--since', f'@{since:.0f}', '-o', 'cat', '--no-pager']).splitlines():
+        try:
+            value = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(value, dict) and value.get('operation') == 'autoscale':
+            out.append({k: value.get(k) for k in DECISION_KEYS})
+    return out
+
+
 def restore(docker, memory):
     """One replica of each service, running, with its networks. Returns the error kind or None."""
     try:
@@ -136,6 +164,8 @@ def restore(docker, memory):
 
 
 def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
+    observe = argv[4:5] == ['observe']
+    plan = () if observe else plan
     output, seconds, start_ms = argv[0], int(argv[1]), int(argv[2])
     docker = docker or Docker(base64.b64decode(argv[3]).decode())
     stopping = []
@@ -146,7 +176,12 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
             file.write(json.dumps(dict(t=round(clock(), 3), **line), sort_keys=True) + '\n')
     write(dict(event='started', start_ms=start_ms, plan=[list(x) for x in plan]))
     end, since, pending, memory = clock() + seconds, clock(), list(plan), {}
+    began_at = clock()
     try:
+        if observe:
+            docker.check(['systemctl', 'is-active', POLICY_UNIT])
+        else:
+            docker.run(['systemctl', 'stop', POLICY_UNIT], 60)
         while clock() < end and not stopping:
             if pending and clock() * 1000 >= start_ms + pending[0][0] * 1000:
                 offset, action = pending.pop(0)
@@ -166,7 +201,15 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
             since = began
             sleep(max(0.2, SAMPLE_S - (clock() - began)))
     finally:
-        error = restore(docker, memory)
+        error = None
+        if observe:
+            try:
+                write(dict(event='policy', decisions=decisions(docker, began_at)))
+            except Exception as failure:
+                error = 'unexpected_' + type(failure).__name__
+        else:
+            error = restore(docker, memory)
+            docker.run(['systemctl', 'start', POLICY_UNIT], 60)
         try:
             final = sample(docker, since)
         except Exception as failure:

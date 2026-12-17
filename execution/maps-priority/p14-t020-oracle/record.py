@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Judge the P14-T020 scale drill (Phase 3): failed, incomplete or passed, never hidden.
+"""Judge P14-T020 (Phase 3): failed, incomplete or passed, never hidden.
 
-    python3 execution/maps-priority/p14-t020-oracle/record.py <run id> [--check]
+    python3 execution/maps-priority/p14-t020-oracle/record.py <drill run id> [<policy run id>] [--check]
 
 Re-derives every gate of Phase3_Drill/validation.md from the run's raw files: the VM scale drill's lines, each shard's
 ACL probes, read-back and replays, and the streamed response rows. A run whose gates all hold but that did not exercise
-every variant of the original procedure is `incomplete`, not passed. Writes evidence/P14/P14-T020/
+every variant of the original procedure is `incomplete`, not passed; the oscillation variant is the second (policy) run. Writes evidence/P14/P14-T020/
 {scale-failure-drill.json, manifest.json}; `--check` writes nothing. It never touches the ledger.
 """
 import gzip
@@ -34,9 +34,12 @@ EXPLICIT = (429, 503)
 # The controller compares containers before and after, and samples containers by name: a drill that replaces them
 # makes both false by design. Gates g10 and g11 judge the restored baseline instead.
 ASSERTIONS_ALLOWED_FALSE = {'serving_never_restarted', 'soak_samples_complete'}
-# The original procedure also requires load varied around a scaling threshold and stabilisation within policy. No scaling
-# policy is adopted (DECISIONS U1), so no run can exercise it yet.
-OSCILLATION_POLICY = None
+# The policy run (P14-T020P): load stepped around the deployed policy's thresholds, never above the rated load. Step
+# windows in s after the start: 30-210 at 0.5x, 210-390 at 1x, 390-570 at 0.75x (between the thresholds), 570-810 at
+# 0.5x, 810-990 at 1x, 990-1230 at 0.5x.
+POLICY_SID, POLICY_STAGE, POLICY_SECONDS, POLICY_SHARDS = 'P14-T020P', 'policy', 1200, 10
+EXPECTED = (('up', 210_000, 390_000), ('down', 570_000, 810_000), ('up', 810_000, 990_000), ('down', 990_000, 1_230_000))
+COOLDOWN_S = 60
 
 
 def sha_file(path):
@@ -143,40 +146,111 @@ def judge_replays(results):
                 wrong=sum(1 for r in rows if not r.get('correct')))
 
 
+def invariants(report, results, traffic, shards):
+    """The gates both runs share: errors, ACL, acknowledged and replayed writes, safety and cleanup."""
+    acl, replays = judge_acl(results), judge_replays(results)
+    back = [r.get('readback') or {} for r in results]
+    g = {
+        'errors_within_budget': traffic['incorrect_2xx'] == 0 and all(
+            f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in traffic['unexplained_fraction'].values()),
+        'acl_never_disabled': len(results) == shards and acl['probes'] > 0 and acl['breaches'] == 0 and acl['correct'] >= ACL_ASSESSED_MIN * acl['probes'],
+        'no_acknowledged_write_lost': len(back) == shards and all(
+            b.get('complete') and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back),
+        'replayed_writes_commit_once': replays['shards'] == shards and replays['replays'] >= REPLAYS_MIN and replays['wrong'] == 0,
+        'safety_release_and_cleanup': (report.get('guard') or {}).get('tripped') == [] and bool((report.get('before') or {}).get('release')) and
+            report['before']['release'] == (report.get('after') or {}).get('release') and
+            all(n == 0 for n in (((report.get('cleanup_after') or {}).get('cleanup') or {}).get('remaining') or {'missing': 1}).values()),
+    }
+    return g, acl, replays
+
+
 def gates_for(report, results, lines, rows):
     replicas = judge_replicas(lines)
     traffic = judge_rows(rows)
-    acl, replays = judge_acl(results), judge_replays(results)
-    back = [r.get('readback') or {} for r in results]
+    shared, acl, replays = invariants(report, results, traffic, SHARDS)
     g = {
         'g1_every_action_ran_on_time': judge_actions(lines),
         'g2_unready_replica_served_nothing': replicas['unready_ok'],
         'g3_added_replicas_received_traffic': replicas['traffic_ok'],
         'g4_replicas_compatible': replicas['compatible'],
-        'g5_errors_within_budget': traffic['incorrect_2xx'] == 0 and all(
-            f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in traffic['unexplained_fraction'].values()),
+        'g5_errors_within_budget': shared['errors_within_budget'],
         'g6_recovered_after_scale_down': traffic['recovery_offers'] > 0 and traffic['recovery_failures'] == 0,
-        'g7_acl_never_disabled': len(results) == SHARDS and acl['probes'] > 0 and acl['breaches'] == 0 and acl['correct'] >= ACL_ASSESSED_MIN * acl['probes'],
-        'g8_no_acknowledged_write_lost': len(back) == SHARDS and all(
-            b.get('complete') and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back),
-        'g9_replayed_writes_commit_once': replays['shards'] == SHARDS and replays['replays'] >= REPLAYS_MIN and replays['wrong'] == 0,
+        'g7_acl_never_disabled': shared['acl_never_disabled'],
+        'g8_no_acknowledged_write_lost': shared['no_acknowledged_write_lost'],
+        'g9_replayed_writes_commit_once': shared['replayed_writes_commit_once'],
         'g10_baseline_restored': judge_baseline(lines),
-        'g11_safety_release_and_cleanup': (report.get('guard') or {}).get('tripped') == [] and bool((report.get('before') or {}).get('release')) and
-            report['before']['release'] == (report.get('after') or {}).get('release') and
-            all(n == 0 for n in (((report.get('cleanup_after') or {}).get('cleanup') or {}).get('remaining') or {'missing': 1}).values()),
+        'g11_safety_release_and_cleanup': shared['safety_release_and_cleanup'],
     }
-    missing = []
-    if not replays['unanswered']:
-        missing.append('in_flight_write_replay')
-    if OSCILLATION_POLICY is None:
-        missing.append('autoscale_oscillation')
+    missing = [] if replays['unanswered'] else ['in_flight_write_replay']
     return g, missing, dict(replicas=replicas, traffic=traffic, acl=acl, replays=replays)
 
 
-def recordable(report):
+def judge_policy(lines, start_ms):
+    """p1, p2: the deployed policy's own decisions against the load steps, its cooldown and its bounds."""
+    decisions = [d for x in lines if x.get('event') == 'policy' for d in x['decisions']]
+    scaled = [d for d in decisions if d.get('stage') == 'scaled']
+    followed = stable = bool(scaled) and not any(d.get('stage') == 'failed' for d in decisions)
+    for service in ('edge', 'valhalla'):
+        mine = [d for d in scaled if d['service'] == service]
+        followed = followed and [d['reason'] for d in mine] == [e[0] for e in EXPECTED] and all(
+            low <= d['t'] * 1000 - start_ms < high for d, (_, low, high) in zip(mine, EXPECTED))
+        stable = stable and all(b['t'] - a['t'] >= COOLDOWN_S for a, b in zip(mine, mine[1:]))
+    for _, replicas in samples_of(lines):
+        for service in ('edge', 'valhalla'):
+            stable = stable and 1 <= sum(1 for r in replicas.values() if r['service'] == service and r['running']) <= 2
+    return followed, stable, scaled
+
+
+def judge_policy_use(lines):
+    """p3: every replica matches the original, and the added ones served."""
+    samples = samples_of(lines)
+    if not samples:
+        return False
+    first, originals, seen = {}, set(samples[0][1]), {}
+    compatible = True
+    for _, replicas in samples:
+        for i, r in replicas.items():
+            compatible = compatible and identity(r) == first.setdefault(r['service'], identity(r))
+            if i not in originals:
+                seen.setdefault((r['service'], i), []).append(r)
+    edge = sum(r.get('requests', 0) for (s, _), rs in seen.items() if s == 'edge' for r in rs)
+    bytes_grown = [rs[-1].get('received', 0) - rs[0].get('received', 0) for (s, _), rs in seen.items() if s == 'valhalla']
+    return compatible and edge > 0 and bool(bytes_grown) and max(bytes_grown) >= TRAFFIC_MIN_BYTES
+
+
+def policy_gates(report, results, lines, rows):
+    followed, stable, scaled = judge_policy(lines, report['stages'][report['stage']]['start_epoch'] * 1000)
+    traffic = judge_rows(rows)
+    shared, acl, replays = invariants(report, results, traffic, POLICY_SHARDS)
+    g = {'p1_policy_scaled_with_load_and_only_then': followed, 'p2_policy_stable_within_bounds': stable,
+         'p3_added_replicas_compatible_and_used': judge_policy_use(lines), 'p4_baseline_restored_by_policy': judge_baseline(lines),
+         **{'p_' + k: v for k, v in shared.items()}}
+    return g, dict(decisions=scaled, traffic=traffic, acl=acl, replays=replays)
+
+
+def demand(lines, start_ms, window=(40, 115)):
+    """{service: median CPU of its one replica over its limit} in the drill's first one-replica window at the rated load,
+    in seconds after the start: the `d` of DECISIONS K8 from which the thresholds are set."""
+    limits = {s: r['cpu_limit'] for s, r in json.loads((ROOT/'config/deploy/scaling-policy.json').read_text())['services'].items()}
+    seen, rates = {}, {s: [] for s in limits}
+    for ms, replicas in samples_of(lines):
+        t = ms / 1000
+        if not window[0] <= t - start_ms / 1000 <= window[1]:
+            continue
+        for i, r in replicas.items():
+            if r.get('cpu_seconds') is None:
+                continue
+            if i in seen:
+                then, was = seen[i]
+                rates[r['service']].append((r['cpu_seconds'] - was) / (t - then) / limits[r['service']])
+            seen[i] = (t, r['cpu_seconds'])
+    return {s: sorted(v)[len(v) // 2] if v else None for s, v in rates.items()}
+
+
+def recordable(report, procedure=SID, stage=STAGE, seconds=SECONDS):
     problems = []
-    if report.get('procedure') != SID or report.get('stage') != STAGE or report.get('seconds') != SECONDS:
-        problems.append('not_the_full_drill_stage')
+    if report.get('procedure') != procedure or report.get('stage') != stage or report.get('seconds') != seconds:
+        problems.append(f'not_the_full_{stage}_stage')
     if report.get('validation_sha256') != sha_file(VALIDATION):
         problems.append('validation_changed_since_the_run')
     if report.get('errors'):
@@ -197,31 +271,52 @@ def verdict_of(problems, gates, missing):
     return 'incomplete' if missing else 'passed'
 
 
-def evaluate_run(run):
+def load_run(run, shards):
     folder = ROOT/RUNS/run
     report = json.loads((folder/'report.json').read_text())
     stage = report['stage']
-    results = [json.loads((folder/f'{stage}-{k}-load-result.json').read_text() or '{}') for k in range(SHARDS)]
+    results = [json.loads((folder/f'{stage}-{k}-load-result.json').read_text() or '{}') for k in range(shards)]
     lines = list(jsonl_gz(folder/f'{stage}-scale-drill.jsonl.gz'))
-    rows = (row for k in range(SHARDS) for row in jsonl_gz(folder/f'{stage}-{k}-responses.jsonl.gz'))
+    rows = (row for k in range(shards) for row in jsonl_gz(folder/f'{stage}-{k}-responses.jsonl.gz'))
+    return report, results, lines, rows
+
+
+def evaluate_run(run, policy_run=None):
+    report, results, lines, rows = load_run(run, SHARDS)
+    problems = recordable(report)
     gates, missing, derived = gates_for(report, results, lines, rows)
-    return report, recordable(report), gates, missing, derived
+    if policy_run is None:
+        missing.append('autoscale_oscillation')
+    else:
+        report, results, lines, rows = load_run(policy_run, POLICY_SHARDS)
+        problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS)
+        more, derived['policy'] = policy_gates(report, results, lines, rows)
+        gates.update(more)
+    return problems, gates, missing, derived
 
 
 def main(argv):
-    run, flags = argv[0], set(argv[1:])
-    report, problems, gates, missing, derived = evaluate_run(run)
+    flags = {a for a in argv if a.startswith('--')}
+    runs = [a for a in argv if not a.startswith('--')]
+    if '--demand' in flags:
+        report, _, lines, _ = load_run(runs[0], SHARDS)
+        d = demand(lines, report['stages'][report['stage']]['start_epoch'] * 1000)
+        print(json.dumps({s: v and dict(demand=round(v, 4), up_above=round(0.87 * v, 4), down_below=round(0.62 * v, 4)) for s, v in d.items()}))
+        return 0
+    run, policy_run = runs[0], runs[1] if len(runs) > 1 else None
+    problems, gates, missing, derived = evaluate_run(run, policy_run)
     verdict = verdict_of(problems, gates, missing)
     print(json.dumps(dict(verdict=verdict, problems=problems, variants_not_executed=missing,
                           failed_gates=sorted(k for k, v in gates.items() if not v)), indent=1))
     if '--check' not in flags and not problems:
         (ROOT/EVIDENCE).mkdir(parents=True, exist_ok=True)
-        out = dict(scenario_id=SID, run_id=run, verdict=verdict, gates=gates, variants_not_executed=missing, derived=derived,
+        out = dict(scenario_id=SID, run_id=run, policy_run_id=policy_run, verdict=verdict, gates=gates, variants_not_executed=missing, derived=derived,
                    validation_sha256=sha_file(VALIDATION), capacity_rated=False, production_ready=False)
         data = json.dumps(out, indent=1, sort_keys=True).encode() + b'\n'
         (ROOT/EVIDENCE/'scale-failure-drill.json').write_bytes(data)
         manifest = dict(scenario_id=SID, run_id=run, verdict=verdict, validation=str(VALIDATION), validation_sha256=out['validation_sha256'],
-                        files={'scale-failure-drill.json': hashlib.sha256(data).hexdigest(), 'report.json': sha_file(RUNS/run/'report.json')},
+                        files={'scale-failure-drill.json': hashlib.sha256(data).hexdigest(),
+                               **{f'{r}/report.json': sha_file(RUNS/r/'report.json') for r in runs}},
                         capacity_rated=False, production_ready=False)
         (ROOT/EVIDENCE/'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n')
     return 0 if verdict == 'passed' else 2

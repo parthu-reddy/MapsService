@@ -17,13 +17,17 @@ ApiGateway `19826b6e` `application-maps.yml`, `scripts/performance/mixed-public-
 - **K7. Containers change:** the controller's `serving_never_restarted` and `soak_samples_complete` are expected false.
   Gates g10 and g11 judge the restored baseline.
 
+- **K8. Scaling policy (user, 18 December 2026: "Yes, add it").** `scripts/deploy/autoscale.py`, run by
+  `maps-autoscale.service`, scales `edge` and `valhalla` between 1 and 2 (`config/deploy/scaling-policy.json`): CPU
+  demand above `up_above` for 30 s adds a replica, below `down_below` for 90 s removes one, 60 s cooldown, no growth
+  under 4 GiB available, a lost replica is restored, a held rollout lock defers. It costs nothing and claims no capacity.
+- **K9. Thresholds are provisional.** No per-service CPU figure was ever recorded, so the values in the file are
+  placeholders. The rehearsal records each replica's CPU; `record.py <RUN> --demand` prints the demand `d` at the rated
+  load and `up_above = 0.87 d`, `down_below = 0.62 d`. They put 1x above, 0.5x below and 0.75x between the thresholds.
+- **K10. Policy run load:** 0.5x, 1x, 0.75x, 0.5x, 1x, 0.5x of the rated 220 offers/s for 1,200 s. Never above the
+  rated load: 500 offers/s failed (P14-T004) and saturation between is not measured.
+
 ## Needs the user
 
-- **U1. Autoscaling.** The deployment has none, so "vary load around threshold … scaling stabilises within policy" has
-  nothing to test. Options:
-  1. (recommended) adopt a small bounded scaling policy for `edge`/`valhalla` (min 1, max 2, hysteresis and cooldown) as
-     part of the deployment. It is agent work with no cost, and the drill then exercises it;
-  2. keep manual scaling: P14-T020 stays `incomplete` on that variant;
-  3. a managed autoscaler or a second host (paid): nothing is provisioned without an explicit yes.
 - **U2. Food Delivery VM use.** As in P14-T005/T007, private requests are validated by labouffe identity on the Food
-  Delivery VM. Standing instruction: ask before each use.
+  Delivery VM. Standing instruction: ask before each use (once per run).

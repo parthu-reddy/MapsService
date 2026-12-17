@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "description": "Replica policy for the two services that may run twice on the one staging VM (execution/maps-priority/p14-t020-oracle, K8). Demand is the CPU all replicas of a service use, as a fraction of one replica's limit, so adding a replica does not change it. It claims no capacity. Thresholds are provisional until set from the P14-T020 rehearsal: with d the demand of one replica at the rated load, up_above = 0.87 d and down_below = 0.62 d (record.py --demand).",
+  "interval_seconds": 5,
+  "up_window_seconds": 30,
+  "down_window_seconds": 90,
+  "cooldown_seconds": 60,
+  "mem_available_min_mib": 4096,
+  "services": {
+    "edge": {"min": 1, "max": 2, "cpu_limit": 0.5, "up_above": 0.10, "down_below": 0.06},
+    "valhalla": {"min": 1, "max": 2, "cpu_limit": 2.0, "up_above": 0.20, "down_below": 0.12}
+  }
+}

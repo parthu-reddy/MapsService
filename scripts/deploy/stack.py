@@ -216,6 +216,8 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/nominatim-serve.sh': ((ROOT/'deploy/nominatim-serve.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
+        f'{SERVER_REPO}/deploy/autoscale.py': ((ROOT/'scripts/deploy/autoscale.py').read_bytes(), 0, 0o644),
+        f'{SERVER_REPO}/deploy/scaling-policy.json': ((ROOT/'config/deploy/scaling-policy.json').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.cloudflare').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
@@ -463,6 +465,14 @@ if ! echo __BOOT_UNIT_B64__ | base64 -d | cmp -s - "$unit"; then
 fi
 systemctl enable --quiet __BOOT_NAME__
 systemctl is-active --quiet __BOOT_NAME__ || systemctl start __BOOT_NAME__
+# The replica policy (see SCALE_UNIT), restarted on every rollout so it reads the shipped script and policy.
+scale=/etc/systemd/system/__SCALE_NAME__
+if ! echo __SCALE_UNIT_B64__ | base64 -d | cmp -s - "$scale"; then
+  echo __SCALE_UNIT_B64__ | base64 -d > "$scale.tmp" && chmod 0644 "$scale.tmp" && mv "$scale.tmp" "$scale"
+  systemctl daemon-reload
+fi
+systemctl enable --quiet __SCALE_NAME__
+systemctl restart __SCALE_NAME__
 echo "recreated=${R:+1}"
 """
 BOOT_NAME = 'maps-stack.service'
@@ -488,6 +498,22 @@ TimeoutStopSec=600
 [Install]
 WantedBy=multi-user.target
 """
+SCALE_NAME = 'maps-autoscale.service'
+# PartOf and After the boot unit: it starts after the stack and stops before the stack's ordered stop.
+SCALE_UNIT = f"""[Unit]
+Description=Maps replica policy (compose project {PROJECT})
+PartOf={BOOT_NAME}
+After={BOOT_NAME}
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 {SERVER_REPO}/deploy/autoscale.py {SERVER_REPO}/deploy/scaling-policy.json {base64.b64encode(COMPOSE.encode()).decode()}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+"""
 BOOT_CHECK = f'systemctl is-enabled {BOOT_NAME}; systemctl is-active {BOOT_NAME}; true'
 
 
@@ -504,7 +530,8 @@ def up_script(tools_image):
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
             .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
-            .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME))
+            .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME)
+            .replace('__SCALE_UNIT_B64__', base64.b64encode(SCALE_UNIT.encode()).decode()).replace('__SCALE_NAME__', SCALE_NAME))
 
 
 def diagnostics(target, label):
@@ -651,6 +678,10 @@ def parse_services(text):
         parts = line.split()
         if len(parts) == 5:
             name, status, health, code, restarts = parts
+            seen = found.get(name)
+            # A scaled service has one line per replica: an unhealthy one must not be hidden by a healthy one.
+            if seen and (seen['state'] != 'running' or seen['health'] not in ('healthy', 'none') or seen['restarts']):
+                continue
             found[name] = dict(state=status, health=health, exit_code=int(code), restarts=int(restarts))
     return found
 
@@ -842,7 +873,7 @@ def public_verify(config, target, phone=None):
 # session, because under TLS 1.3 a server refuses a missing client certificate only after the client's handshake ends.
 # Only these marker lines leave the VM: never the session output, which carries certificates.
 IDENTITY_PROBE = r"""set -u
-edge=$(__COMPOSE__ ps -q edge)
+edge=$(__COMPOSE__ ps -q edge | head -1)
 pid=$( [ -n "$edge" ] && docker inspect --format '{{.State.Pid}}' "$edge" || echo 0)
 case "$pid" in ''|0|*[!0-9]*) echo "probe edge_not_running"; exit 0 ;; esac
 dir=$(docker volume inspect --format '{{.Mountpoint}}' __PROJECT___edge_secrets)

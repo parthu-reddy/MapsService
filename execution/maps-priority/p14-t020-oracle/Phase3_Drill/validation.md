@@ -1,5 +1,7 @@
 # Phase 3 validation — gates fixed before any run (CP-117)
 
+## Drill run (P14-T020)
+
 The run's report carries this file's SHA-256; a later change makes the run unrecordable.
 
 | Gate | Holds when |
@@ -16,5 +18,15 @@ The run's report carries this file's SHA-256; a later change makes the run unrec
 | g10 | one edge and one Valhalla run at the end, identical to the originals |
 | g11 | safety guard never tripped; active release unchanged; load rows removed |
 
-Verdict: `failed` if any gate fails; otherwise `incomplete` while a variant is missing (`in_flight_write_replay` when no
-write was unanswered; `autoscale_oscillation` until a policy exists); otherwise `passed`.
+## Policy run (P14-T020P)
+
+| Gate | Holds when |
+|---|---|
+| p1 | each of edge and Valhalla changed exactly up, down, up, down, inside 210–390, 570–810, 810–990, 990–1230 s; no failed decision |
+| p2 | changes of one service at least 60 s apart; 1 to 2 running replicas in every sample |
+| p3 | added replicas match the original; the added edge completed requests; the added Valhalla received ≥ 50,000 bytes |
+| p4 | one edge and one Valhalla run at the end, identical to the originals |
+| p_* | g5, g7, g8, g9 and g11 hold for this run (ten shards) |
+
+Verdict: `failed` if any gate fails; otherwise `incomplete` while a variant is missing (`in_flight_write_replay` when the
+drill left no write unanswered; `autoscale_oscillation` without a policy run); otherwise `passed`.

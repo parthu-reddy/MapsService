@@ -8,5 +8,5 @@ scaling stabilises within policy and never disables ACLs or duplicates acknowled
 - [scale-plan.json](scale-plan.json) — the candidate capacity plan: min/max replicas and warm-readiness per service.
 - [Phase1_Tooling](Phase1_Tooling/plan.md) → [Phase2_Calibration](Phase2_Calibration/plan.md) → [Phase3_Drill](Phase3_Drill/plan.md)
 
-**Current limit:** the row cannot pass yet. The recorder answers `incomplete` even when every gate holds, because no
-scaling policy exists (DECISIONS U1).
+Two runs: the **drill** (operator-style add/kill/remove, policy stopped) and the **policy run** (the deployed policy
+acts alone under stepped load). With only the drill recorded the verdict is `incomplete`.

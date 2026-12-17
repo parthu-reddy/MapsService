@@ -180,6 +180,12 @@ class Status(unittest.TestCase):
                 results = stack.status_checks(stack.parse_services(text))
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
 
+    def test_one_bad_replica_of_a_scaled_service_is_not_hidden_by_a_healthy_one(self):
+        for extra in ('edge running unhealthy 0 0', 'edge exited healthy 1 0', 'edge running healthy 0 2'):
+            for text in (extra + '\n' + healthy(), healthy() + '\n' + extra):
+                results = stack.status_checks(stack.parse_services(text))
+                self.assertEqual([n for n, ok in results.items() if not ok], ['service:edge'], extra)
+
     def test_production_runs_the_map_data_profile(self):
         self.assertLessEqual({'public', 'assets', 'martin', 'release', 'valhalla', 'nominatim'}, stack.expected_services())
         self.assertEqual(len(stack.expected_services()), 13)

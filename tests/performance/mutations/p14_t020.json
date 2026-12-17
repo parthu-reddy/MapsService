@@ -67,8 +67,8 @@
  {
   "name": "incorrect-2xx-ignored",
   "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "'g5_errors_within_budget': traffic['incorrect_2xx'] == 0 and all(",
-  "new": "'g5_errors_within_budget': all(",
+  "old": "'errors_within_budget': traffic['incorrect_2xx'] == 0 and all(",
+  "new": "'errors_within_budget': all(",
   "command": [
    "python3",
    "-m",
@@ -145,15 +145,15 @@
  {
   "name": "oscillation-gap-hidden",
   "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "    if OSCILLATION_POLICY is None:\n        missing.append('autoscale_oscillation')\n",
-  "new": "",
+  "old": "        missing.append('autoscale_oscillation')",
+  "new": "        pass",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.performance.test_p14_t020"
   ],
-  "expect": "test_a_clean_run_holds_every_gate_but_stays_incomplete"
+  "expect": "test_the_verdict_needs"
  },
  {
   "name": "incomplete-reads-as-passed",
@@ -232,5 +232,213 @@
    "tests/performance/p14-load.test.mjs"
   ],
   "expect": "P14-T020: a server without receipts fails the replay"
+ },
+ {
+  "name": "no-cooldown",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "if self.changed is not None and now - self.changed < settings['cooldown_seconds']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_noise_around_the_up_threshold"
+ },
+ {
+  "name": "one-sample-scales-up",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "if not self.samples or now - self.samples[0][0] < window - self.settings['interval_seconds']:",
+  "new": "if not self.samples:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_sustained_demand"
+ },
+ {
+  "name": "over-max",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "and self.target < rule['max'] and may_grow:",
+  "new": "and may_grow:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_never_above_max"
+ },
+ {
+  "name": "memory-ignored",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "and may_grow:",
+  "new": "and True:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_never_above_max"
+ },
+ {
+  "name": "lost-replica-kept-lost",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "if 0 < running < self.target:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_lost_replica"
+ },
+ {
+  "name": "demand-per-replica",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "return used / rule['cpu_limit'] if seen else None",
+  "new": "return used / len(ids) / rule['cpu_limit'] if seen else None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_demand_between_the_thresholds_is_held"
+ },
+ {
+  "name": "deploy-raced",
+  "file": "scripts/deploy/autoscale.py",
+  "old": "            except BlockingIOError:\n                return False",
+  "new": "            except BlockingIOError:\n                pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_change_waits"
+ },
+ {
+  "name": "flap-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "followed = followed and [d['reason'] for d in mine] == [e[0] for e in EXPECTED] and all(",
+  "new": "followed = followed and all(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_p1_a_missing_scale_down"
+ },
+ {
+  "name": "timing-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "low <= d['t'] * 1000 - start_ms < high for d, (_, low, high) in zip(mine, EXPECTED))",
+  "new": "True for d in mine)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_p1_a_flap"
+ },
+ {
+  "name": "cooldown-not-judged",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "stable = stable and all(b['t'] - a['t'] >= COOLDOWN_S for a, b in zip(mine, mine[1:]))",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_p2_changes_inside"
+ },
+ {
+  "name": "idle-replica-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return compatible and edge > 0 and",
+  "new": "return compatible and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_p3_an_added"
+ },
+ {
+  "name": "second-run-not-judged",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "        gates.update(more)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_verdict_needs"
+ },
+ {
+  "name": "observe-restores",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "    plan = () if observe else plan\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_observe_mode"
+ },
+ {
+  "name": "unit-left-stopped",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "            docker.run(['systemctl', 'start', POLICY_UNIT], 60)",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_policy_unit_is_stopped"
+ },
+ {
+  "name": "warmup-at-rated",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "procedure.get('warmup_multiplier', 1)",
+  "new": "1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_policy_steps"
+ },
+ {
+  "name": "demand-window-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "if not window[0] <= t - start_ms / 1000 <= window[1]:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_demand_is_the_median"
  }
 ]

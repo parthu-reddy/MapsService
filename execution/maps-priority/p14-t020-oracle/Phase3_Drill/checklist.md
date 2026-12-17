@@ -1,4 +1,4 @@
-- [ ] Full 900 s run
-- [ ] record.py verdict written to evidence/P14/P14-T020/
-- [ ] check-staging after the run
-- [ ] U1 answered and the oscillation variant executed (needed for `passed`)
+- [ ] Full 900 s drill
+- [ ] Full 1,200 s policy run with calibrated thresholds
+- [ ] record.py verdict for both runs written to evidence/P14/P14-T020/
+- [ ] check-staging after the runs

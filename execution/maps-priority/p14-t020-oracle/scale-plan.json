@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "host": "one VM (4 CPU, 24 GB); no autoscaler",
+  "host": "one VM (4 CPU, 24 GB)",
   "services": {
     "edge": {"min": 1, "max": 2, "warm": "listener stays closed until readiness passes (internal/platform/server listenWhenReady)"},
     "valhalla": {"min": 1, "max": 2, "warm": "compose healthcheck on /status; same read-only graph mount and image digest"}
@@ -15,5 +15,5 @@
     "routing": "not drilled: stateless hop to the release/engine path",
     "martin": "not drilled", "public": "not drilled", "assets": "not drilled"
   },
-  "policy": null
+  "policy": "config/deploy/scaling-policy.json (scripts/deploy/autoscale.py, maps-autoscale.service)"
 }

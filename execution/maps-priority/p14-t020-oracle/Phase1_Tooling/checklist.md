@@ -1,3 +1,4 @@
 - [x] Drill script, procedure, generator profile with replay, recorder
+- [x] Scaling policy, its deploy unit, the policy run; deploy verification keeps a bad replica visible
 - [x] Unit tests (`tests/performance/test_p14_t020.py`, two node tests in `p14-load.test.mjs`)
-- [x] 18 planted defects killed (`tests/performance/mutations/p14_t020.json`)
+- [x] Planted defects killed (`tests/performance/mutations/p14_t020.json`)
