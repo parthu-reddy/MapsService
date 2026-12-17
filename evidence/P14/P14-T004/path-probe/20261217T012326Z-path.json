@@ -1,0 +1,43 @@
+{
+  "operation": "path_probe",
+  "started_at_utc": "2026-12-17T01:23:26.371733+00:00",
+  "direction": "vm_to_food_vm",
+  "transport": "ssh, uncompressed",
+  "target": "staging VM (address withheld)",
+  "measured_from": "food_vm",
+  "rtt_ms": null,
+  "throughput": [
+    {
+      "streams": 1,
+      "megabytes_each": 300,
+      "bytes": 300000000,
+      "seconds": 2.015,
+      "mbps": 1191.2,
+      "complete": true
+    },
+    {
+      "streams": 1,
+      "megabytes_each": 300,
+      "bytes": 300000000,
+      "seconds": 1.729,
+      "mbps": 1387.9,
+      "complete": true
+    },
+    {
+      "streams": 1,
+      "megabytes_each": 300,
+      "bytes": 300000000,
+      "seconds": 1.945,
+      "mbps": 1233.8,
+      "complete": true
+    }
+  ],
+  "summary_mbps": {
+    "1": {
+      "min": 1191.2,
+      "median": 1233.8,
+      "max": 1387.9
+    }
+  },
+  "finished_at_utc": "2026-12-17T01:23:33.287706+00:00"
+}

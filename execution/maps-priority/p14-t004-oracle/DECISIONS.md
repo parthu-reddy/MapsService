@@ -123,3 +123,13 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
   new OCI VM in the same region, the user answered: "I don't have 'OCI VM' for now." A same-region generator host is
   the open input (OG28 HumanResponsibility H28-GEN) that blocks a passing rerun. The run of record
   `20261216T035907Z` stays failed, the ledger stays at 485/507, and no further P14-T004 load run is started.
+- **E17. One rerun with the generator on the Food Delivery VM (user, 16-17 December 2026).** The user allowed it for
+  this one P14-T004 rerun only. Food Delivery containers that Maps does not use may be stopped for the run window and
+  started again afterwards. In this session, on 17 Dec, the user answered "Yes, allow it" to SSH access to that VM.
+  - Path, measured first with `path_probe.py --via` (a private forwarded agent; the key stays on the Mac), from the
+    food VM to the Maps VM in the same region (ap-hyderabad-1):
+    - 1 stream, 3 × 300 MB: 1,191-1,388 Mbps (`evidence/P14/P14-T004/path-probe/20261217T012326Z-path.json`);
+    - 4 streams, 3 × 4 × 150 MB: 2,407-2,632 Mbps (`…/20261217T012333Z-path.json`).
+    That is about five times the mix's ~448 Mbps.
+  - The food VM before any change: 4 cores, load average about 3.0, 6 GB available, node and Docker installed. Its
+    port 443 to the Maps VM is closed until the temporary rule exists.
