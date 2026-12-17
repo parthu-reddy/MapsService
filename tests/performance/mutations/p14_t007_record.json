@@ -258,5 +258,18 @@
    "tests.performance.test_p14_t007_record"
   ],
   "expect": "test_growth_within_bounds_and_a_missing_service"
+ },
+ {
+  "name": "stage_presence_unchecked",
+  "file": "execution/maps-priority/p14-t007-oracle/record.py",
+  "old": "    if stage not in (report.get('stages') or {}):\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_record"
+  ],
+  "expect": "test_refuses_a_soak_whose_stage_never_ran"
  }
 ]

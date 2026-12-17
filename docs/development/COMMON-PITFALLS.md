@@ -5791,3 +5791,24 @@ Prevention rules:
   the remaining steps (collect, cleanup, assertions). The interruption stays in the report.
 - Test it: a fake that loses the connection mid-stage must still reach the deadline, and only a run cut off during its
   stage may resume.
+
+## CP-119: A load shard's setup work that grows with the window lands after its start instant
+
+**P14-T007, 17 December 2026** ([decisions S19–S20](../../execution/maps-priority/p14-t007-oracle/DECISIONS.md),
+[Phase 2 record](../../execution/maps-priority/p14-t007-oracle/Phase2_Calibration/mistakes_and_improvements.md)):
+The first eight-hour soak dropped 153 offers and drew one 429 in its first 1.74 s, while the 20-minute calibrations
+dropped at most one.
+
+- **Cause:** after the shared start instant, each 0.3-CPU shard counted its share of all 6,342,600 offers.
+- **Cost:** 158 ms at full CPU for the full window, against 9 ms for a calibration window.
+
+Prevention rules:
+
+- Do all per-run setup whose cost depends on the window (counting, schedule building, assignment) before the start
+  wait, never after it.
+- Test the generator at the real window length, aborted after a few seconds, and assert the first second's dispatch
+  lag.
+- When you stop a run started under macOS `caffeinate -i cmd`, kill the controller by its command line. `$!` names
+  caffeinate, and its assertion is held by a child process.
+- A planted defect that survives may be placed where the guard cannot see it (here before the lag clock starts). Check
+  its placement against the real defect before you weaken or rewrite the test.

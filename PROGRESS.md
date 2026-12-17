@@ -1,3 +1,25 @@
+## P14-T007 soak paused at the user's request; tooling ready for a fresh eight-hour run — 17 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change): **P14-T007** (the original eight-hour soak) is not recorded.
+The tooling, calibrations and pass bounds are in 3ab71d1d2 ([plan and decisions S1–S20](execution/maps-priority/p14-t007-oracle/)).
+
+- **Run of record `20261217T052758Z`:** started 05:31 UTC. At the user's request, to free the VM for the Food Delivery
+  app, it was stopped at 06:45 UTC.
+  - The `--resume` cleanup left 0 load-user rows.
+  - The recorder refuses the partial run: a stopped run cannot be labelled an eight-hour soak (S20).
+- **Defect found by that run:** in its first 1.74 s it dropped 153 offers and drew one 429. Each shard counted its
+  6.34-million-offer schedule after the start instant (S19).
+  - The count now runs before the start.
+  - A node test at the full eight-hour length asserts a first-second lag below 100 ms. The fix measures 3–8 ms under
+    the full suite; the planted defect gives 161–208 ms.
+- **Calibrations:** three 1,200 s runs on staging.
+  - The first two failed generator memory, because node sized its heap from the VM. Since S16 the heap is capped at
+    128 MiB, and each shard reports its live limit.
+  - The third passed items 1–5: database 2,191 B per acknowledged write; bound 5,120 B.
+- **Guards:** 35 planted defects across controller, generator and recorder, each killed by its target test.
+- **Next:** when the user resumes, recheck VM headroom and that no other run is active, then
+  `p14_oracle.py --procedure P14-T007 --seconds 28800` and `record.py RUN`.
+
 ## P14-T004 fails on Oracle staging: the 500-rps source smoke drops offers — 16 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change): **P14-T004** (original five-hundred-rps mixed smoke) ran by its

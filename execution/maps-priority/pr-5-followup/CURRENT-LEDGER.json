@@ -7816,8 +7816,8 @@
       "identity_gateway_dependency_reason": "Adopted representative soak workload includes rotating valid actors and authenticated writes.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "adopted_rated_workload_or_source",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "Not blocked. The eight-hour soak of record 20261217T052758Z was stopped at the user's request after 75 minutes (17 Dec 2026), to free the VM; a stopped run is not a soak (execution/maps-priority/p14-t007-oracle/DECISIONS.md S19-S20).",
+      "next_action": "Start a fresh eight-hour run of record on Oracle staging when the user resumes it: p14_oracle.py --procedure P14-T007 --seconds 28800, then record.py RUN (Phase3_Soak checklist).",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,

@@ -276,13 +276,16 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
    if(p.acl)await writeFile(`${c.aclDir}/acl-${shard.index}.json`,JSON.stringify({user,index:u.index,area:{id:u.a.id,etag:u.a.etag},note:u.notes[0]}));
   }
  }
+ // This shard's share of the single schedule, counted before the start instant: over P14-T007's 6,342,600 offers the
+ // count took about a second of a 0.3-CPU shard, and done after the start it made the first offers late (S19).
+ const count=Math.ceil(rate*durationMs/1000);let mine=0;
+ for(let g=0;g<count;g++)if(assign(g).shard===shard.index)mine++;
  if(c.shard!==undefined){const wait=shard.startAtEpochMs-Date.now();if(wait<0)throw Error('shard_start_missed');await delay(wait,undefined,{signal}).catch(()=>{});while(Date.now()<shard.startAtEpochMs&&!signal?.aborted)await delay(1);}
  const peers=[];
  if(p.acl)for(let i=0;i<shard.count;i++){try{peers.push(JSON.parse(await readFile(`${c.aclDir}/acl-${i}.json`,'utf8')));}catch{peers.push(null);}}
  const startedAt=new Date().toISOString(),start=performance.now(),cpuStart=process.cpuUsage(),loopStart=performance.eventLoopUtilization(),loopDelay=monitorEventLoopDelay({resolution:10});loopDelay.enable();
- const count=Math.ceil(rate*durationMs/1000),pending=new Set(),latency={},kinds={},endpoints={},actors=new Set(),unsentBy={},writer={rows:0,total_ms:0,max_ms:0,failures:0};
- let offered=0,completed=0,failed=0,unsent=0,maxPending=0,lastProgress=start,stoppedAfterFailure=false,firstFailure=null,mine=0;
- for(let g=0;g<count;g++)if(assign(g).shard===shard.index)mine++;
+ const pending=new Set(),latency={},kinds={},endpoints={},actors=new Set(),unsentBy={},writer={rows:0,total_ms:0,max_ms:0,failures:0};
+ let offered=0,completed=0,failed=0,unsent=0,maxPending=0,lastProgress=start,stoppedAfterFailure=false,firstFailure=null;
  // Fixed-size numeric aggregates. ELU measures event-loop activity, not CPU;
  // neither a delayed timer nor a busy loop is itself a root-cause diagnosis.
  function diagnostics(){const cpu=process.cpuUsage(cpuStart),elu=performance.eventLoopUtilization(loopStart);return {elapsed_ms:performance.now()-start,event_loop:{samples:loopDelay.count,p95_ms:loopDelay.count?loopDelay.percentile(95)/1e6:0,p99_ms:loopDelay.count?loopDelay.percentile(99)/1e6:0,max_ms:loopDelay.count?loopDelay.max/1e6:0,active_ms:elu.active,idle_ms:elu.idle,utilization:elu.utilization},cpu_user_us:cpu.user,cpu_system_us:cpu.system,writer:{...writer}};}

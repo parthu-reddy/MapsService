@@ -193,3 +193,63 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     some offers and fail gate 3. The placement is fixed by the task, exactly as P14-T005's (S1), and the limit is not
     relaxed. The soak runs as specified, and a dropped offer is recorded as a failure whose cause is the co-located
     generator (H28-GEN).
+- **S18. The run of record is 20261217T052758Z (17 Dec 2026).** Validation was frozen in commit 3ab71d1d2 (Phase3_Soak
+  validation.md as committed there).
+  - **The first start after that commit, 20261217T052454Z, never reached its stage.** Its upload of the run files failed
+    (`upload_failed:prepare`) on the same flaky link that broke the push and an ssh check minutes earlier. Nothing was
+    offered, and cleanup reported `removed`.
+  - **The recorder refuses that run:** "the soak stage never ran". The guard was added after the recorder first crashed
+    on the run's missing files, and was watched failing (`stage_presence_unchecked`).
+  - **Why this keeps S3:** S3's rule is that no outcome of a soak can be exchanged for a later one. A start that measured
+    nothing is not an outcome, so the next start, 20261217T052758Z (stage 05:31:18 UTC), is the run of record.
+- **S19. Observed during the run of record (17 Dec 2026, 05:39–05:45 UTC): a generator startup stall dropped 153 offers.**
+  - **What happened:** read from the VM's raw rows at stage +10 min.
+    - All 153 `unsent_generator_late` offers (per shard 33, 22, 29, 27, 20, 22) were scheduled in the first 1.74 s of
+      the warm-up. The counts did not change between 450 s and 570 s.
+    - One `route_short` answered 429 at 1.83 s (`response_contract`), as the late burst reached route admission.
+    - Event-loop maxima reached 214–481 ms.
+  - **Cause:** before its dispatch loop, after the start instant, each shard counts its own offers (line 285 of
+    mixed-public-load.mjs: `assign(g)` over all 6,342,600 global offers). The cost scales with the window, so the
+    1,200 s calibrations (270,600 offers) could not show it.
+    - Measured on the Mac with the committed generator's `assignment`, at full CPU: 158 ms for 6,342,600 offers against
+      9 ms for 270,600.
+    - On the VM's slower cores under a 0.3-CPU quota that becomes about a second or more of wall time. This is consistent
+      with drops through 1.74 s, not proven to be their only cause.
+  - **Expected outcome:** the run is expected to fail `no_dropped_iterations` and `no_429` on the generator's own defect.
+  - **Why it continues:** it is the run of record (S3, S18), and the full window's growth, error and latency evidence is
+    the soak's purpose. It is recorded whatever its result.
+  - **Fix, for a rerun only:** count offers before the start wait, or arithmetically. A rerun after a failed run of record
+    needs the user's decision.
+- **S20. Run 20261217T052758Z stopped at the user's request (17 Dec 2026, 06:45 UTC). It is not a soak and is not recorded as one.**
+  - **Why:** the user asked to "pause this 8hr soak and get food delivery app running, we can resume this after couple of
+    days". An eight-hour window cannot be paused, so the next full start is a fresh run of record.
+  - **How it was stopped:**
+    - the local controller was killed;
+    - the six shard containers were removed on the VM;
+    - `p14_oracle.py --procedure P14-T007 --resume 20261217T052758Z` collected the stage and ran load-user cleanup.
+  - **What the controller recorded:**
+    - `interrupted: ControllerStopped`;
+    - 2,975 rows deleted, every owned table 0;
+    - run directory removed;
+    - VM load average 0.32 afterwards.
+  - **The partial evidence:**
+    - The six `soak-*-load-result.json` are empty, because the shards were killed before writing them.
+    - `record.py 20261217T052758Z --check` refuses with "not recordable: the stage or a shard result is missing", as
+      the procedure requires: a shorter run cannot be labelled an eight-hour soak.
+    - The raw rows and samplers about 75 minutes in stay in `evidence/P14/P14-T007/generator-runs/20261217T052758Z/`
+      as diagnostics only.
+  - **S19's startup stall is fixed for the next run:** each shard counts its share of the schedule before the start
+    instant.
+    - Guarded by the node test "at the full eight-hour length the first offer leaves on time", which asserts a
+      first-second lag below 100 ms. Under the full parallel node suite the fixed generator measured 2.7 ms and 7.7 ms.
+    - Mutation `offers_counted_after_start` (count after the start) is killed:
+      - 161 ms against the first 60 ms bound (`mutations/20261217T065633Z-start`);
+      - 208 ms against the final 100 ms bound (`mutations/20261217T071119Z-start`).
+    - Its first placement, before `start`, survived, because the lag clock never saw it. Its evidence folder
+      `mutations/20261217T065615Z-start` was deleted by mistake during cleanup; this note is the only record.
+    - A wider test window was tried and refused: `validate` rejects windows beyond the profile's eight-hour
+      `maxDurationMs`. Its mutation folders held only a failing baseline and were removed.
+  - **Next run:** recheck headroom and that no other run is active, then start a fresh eight-hour run.
+    - Phase 3's frozen bounds stand unchanged.
+    - The calibrations measured the generator before this fix. The fix only moves work before the start instant, so the
+      per-offer budget is unchanged.

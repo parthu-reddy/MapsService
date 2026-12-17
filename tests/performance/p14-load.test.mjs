@@ -332,3 +332,23 @@ test('P14-T007: the soak runs P14-T005\'s mix with its own ACL clock and reads b
  await assert.rejects(mixedLoad(without,{durationMs:200}),/invalid_acl/);
  await assert.rejects(mixedLoad({...config,stage:'rated'},{durationMs:200}),/invalid_mixed_workload/,'only bounded, soak and owned-test');
 });
+
+// ---- P14-T007 S19: a soak shard counts its share of the schedule before the start instant. Counted after it, the
+// eight-hour soak's first offers went out late (153 dropped in its first 1.74 s). Counted after the start, the full
+// window's count delays the first offer by 160-210 ms on a Mac; counted before, the lag is timer jitter.
+test('P14-T007: at the full eight-hour length the first offer leaves on time',async t=>{
+ const f=await fixture(t),aclDir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-soak-start-'));
+ for(let i=1;i<6;i++){const user=USERS[i],area=randomUUID(),note=randomUUID();f.fake.state.areas.set(area,1);f.fake.state.owners.set(area,user);
+  f.fake.state.notes.set(note,{subject_id:area,subject_revision:'1'});f.fake.state.owners.set(note,user);
+  await writeFile(path.join(aclDir,`acl-${i}.json`),JSON.stringify({user,index:i,area:{id:area,etag:`"area:${area}:1"`},note}));}
+ const config={...f.config,profile:'p14-t007',cycle:cycle('p14-t007'),aclDir,shard:{index:0,count:6,startAtEpochMs:Date.now()+3000}};
+ const abort=new AbortController(),rows=[];
+ setTimeout(()=>abort.abort(),4500).unref();
+ const r=await mixedLoad(config,{durationMs:28830000,signal:abort.signal,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
+ assert.equal(r.scheduled,1057100,'shard 0 owns its share of 220 offers/s for 28,830 s');
+ const first=rows.filter(x=>x.scheduled_ms<1000);
+ assert.ok(first.length>=10,'offers of the first second were sent');
+ assert.ok(first.every(x=>!x.unsent),'none dropped as late');
+ const lag=Math.max(...first.map(x=>x.dispatch_lag_ms));t.diagnostic(`first-second lag ${lag.toFixed(1)} ms`);
+ assert.ok(lag<100,`first-second dispatch lag ${Math.round(Math.max(...first.map(x=>x.dispatch_lag_ms)))} ms`);
+});

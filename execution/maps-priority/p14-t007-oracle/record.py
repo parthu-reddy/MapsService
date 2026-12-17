@@ -605,6 +605,9 @@ def check(run, scaled=False):
     if not scaled and (report.get('stage') != 'soak' or report.get('seconds') != SECONDS):
         rederive(report, [], [], [], '', [], {}, spec)  # refuses before reading anything else
     stage = report['stage']
+    if stage not in (report.get('stages') or {}):
+        # e.g. 20261217T052454Z: the upload before the stage failed (upload_failed:prepare) and nothing was offered (S18).
+        raise SystemExit(f'not recordable: the {stage} stage never ran (errors={report.get("errors")!r})')
     results = [json.loads((folder/f'{stage}-{k}-load-result.json').read_text() or 'null') for k in range(SHARDS)]
     keepers = [(folder/f'{stage}-{k}-sessions.jsonl').read_text() for k in range(SHARDS)]
     fast = gzip.decompress((folder/f'{stage}-samples.txt.gz').read_bytes()).decode()

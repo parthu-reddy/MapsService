@@ -1,0 +1,32 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007.json",
+  "spec_sha256": "314a7ab714aeea5f73670cdacaa98b04316e4d2ba4920bce84be6a31b1d10924",
+  "baseline": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=at the full eight-hour length",
+        "tests/performance/p14-load.test.mjs"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "offers_counted_after_start",
+      "file": "scripts/performance/mixed-public-load.mjs",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "first-second dispatch lag",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: first-second dispatch lag 161 ms"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T065633Z-start/offers_counted_after_start.log",
+      "restored_sha256": "bad8ee03210585d6fa2e8e838fa8f07f78dc6880bbb9d2e0657b065fd05c8c89",
+      "elapsed_seconds": 4.23
+    }
+  ]
+}

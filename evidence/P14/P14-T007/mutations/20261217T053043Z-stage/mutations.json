@@ -1,0 +1,33 @@
+{
+  "operation": "mutate",
+  "spec": "tests/performance/mutations/p14_t007_record.json",
+  "spec_sha256": "849c7a134c1872a1b0c9674098bc1a9aaef4da174caac2cce58d3bc297680281",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.performance.test_p14_t007_record"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "stage_presence_unchecked",
+      "file": "execution/maps-priority/p14-t007-oracle/record.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_refuses_a_soak_whose_stage_never_ran",
+      "first_failures": [
+        "ERROR: test_refuses_a_soak_whose_stage_never_ran (tests.performance.test_p14_t007_record.Recordable.test_refuses_a_soak_whose_stage_never_ran)",
+        "Traceback (most recent call last):"
+      ],
+      "log": "evidence/P14/P14-T007/mutations/20261217T053043Z-stage/stage_presence_unchecked.log",
+      "restored_sha256": "383aace80d552681f5de53c819f99f27d06acd95d495fbdff170345848140170",
+      "elapsed_seconds": 23.297
+    }
+  ]
+}

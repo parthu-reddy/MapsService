@@ -165,5 +165,18 @@
    "tests.performance.test_p14_t007_oracle.EvaluateSoak"
   ],
   "expect": "test_each_soak_assertion_fails_on_its_own_defect"
+ },
+ {
+  "name": "offers_counted_after_start",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "stoppedAfterFailure=false,firstFailure=null;\n",
+  "new": "stoppedAfterFailure=false,firstFailure=null;\n let recount=0;for(let g=0;g<count;g++)if(assign(g).shard===shard.index)recount++;\n",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=at the full eight-hour length",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "first-second dispatch lag"
  }
 ]

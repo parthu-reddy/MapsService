@@ -11,7 +11,9 @@ import hashlib
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -240,6 +242,14 @@ class Recordable(Fixture):
         self.rows = copy.deepcopy(self.base_rows)
         rep['stages']['bounded']['endpoints']['route_short']['p95_ms'] += 1
         self.refused('differ from the rows', rep=rep)
+
+    def test_refuses_a_soak_whose_stage_never_ran(self):
+        with tempfile.TemporaryDirectory() as runs, mock.patch.object(record, 'RUNS', Path(runs)):
+            (Path(runs)/'R1').mkdir()
+            (Path(runs)/'R1'/'report.json').write_text(json.dumps(dict(procedure='P14-T007', stage='soak', seconds=record.SECONDS, cleanup='removed',
+                                                                         errors=[dict(stage='prepare', error_kind='RuntimeError', detail='upload_failed:prepare')])))
+            with self.assertRaisesRegex(SystemExit, 'not recordable: the soak stage never ran'):
+                record.check('R1')
 
     def test_refuses_shards_that_did_not_share_one_start(self):
         self.results[3]['started_at_utc'] = '2027-01-15T08:00:00.200Z'
