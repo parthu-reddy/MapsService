@@ -438,3 +438,17 @@ response was committed: it refused on every resolved address, reset, or closed e
 `AREA_TIMEOUT` is processing time, never upload time. An `upload body/aborted` event
 followed by `request_body_read deadline_exceeded` is the signature of a fixed timeout
 that still counts the upload.
+
+## Public tile load shedding — 18 December 2026
+
+The public tile service admits at most 32 Martin reads at once, and up to 32 more may wait for 200 ms each. Any other
+tile is answered at once with 503 `TILE_BUSY`, `Retry-After: 1` and `no-store`. The body echoes the request ID only when
+it is the gateway's generated UUID. One refusal per tile would flood the log, so the service writes one `public tile
+load shed` record for each 10 s window that refused anything. The record carries:
+- `operation=public_tile`, `stage=admission`, `error_kind=tile_busy`;
+- `refused_queue_full` and `refused_queue_deadline`;
+- `in_flight_peak`, `in_flight_limit`, `active_limit`, `queued_wait_peak_ms` and `window_ms`;
+- `first_refused_request_id`, which correlates with the gateway's request.
+
+A client that leaves while queued is not counted. No tile address, client address or header value is logged.
+Guards: `internal/publicmaps/admission_test.go`; planted defects in `internal/publicmaps/admission_mutations.json`.

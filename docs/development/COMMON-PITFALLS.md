@@ -5871,3 +5871,21 @@ Prevention rules:
 - Every gate a check can fail must print the values it judged and their bounds in the check output.
 - Before diagnosing a failed gate from a summary, confirm the summary carries the gate's inputs. If it does not, rerun
   the re-derivation and read them there.
+
+## CP-123: A container at its memory limit swaps, and every request through it stalls
+
+**P14-T006 run 20261218T010130Z, 18 December 2026** ([DECISIONS T19](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+Under 2x and 2.5x the rated mix, the Caddy proxy held about 650 client connections. It reached its 160 MiB limit:
+167 MiB current, 127 MiB anon plus 54 MiB of socket buffers. The kernel then swapped its pages out (host swap went from 9
+to 60 MiB) and faulted them back, up to 264 major faults a second. Every endpoint waited 1.5 to 2 s for headers, even
+the postal lookups that cost the spatial service nothing. Goodput fell below the baseline while the host sat 18% idle.
+The guard's "anon + shmem ≤ 90% of the limit" stayed green, because socket buffers are not anon.
+
+Prevention rules:
+- When latency rises on every endpoint at once, check each container's `memory_current` against its limit and its
+  `pgmajfault` rate before blaming CPU or a backend. A front component at its limit stalls everything behind it.
+- Size a connection-holding component's limit from the peak measured under overload, including socket memory. Give a
+  Go component a `GOMEMLIMIT` below the limit that leaves room for the measured socket buffers (test:
+  `tests/deploy/test_operate.py::test_the_proxy_keeps_its_memory_under_overload`).
+- Established connections are not requests in flight: a FIFO client pool keeps idle connections looking busy. Read
+  in-flight counts from the server's own admission, not from socket counts.

@@ -1,0 +1,41 @@
+[
+  {
+    "name": "proxy-limit-at-old-160m",
+    "file": "deploy/compose.production.json",
+    "old": "\"mem_limit\": \"384m\",\n      \"cpus\": 1,",
+    "new": "\"mem_limit\": \"160m\",\n      \"cpus\": 1,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.GatewayCapacity"
+    ],
+    "expect": "test_the_proxy_keeps_its_memory_under_overload"
+  },
+  {
+    "name": "proxy-heap-unbounded",
+    "file": "deploy/compose.production.json",
+    "old": ",\n        \"GOMEMLIMIT\": \"256MiB\"",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.GatewayCapacity"
+    ],
+    "expect": "test_the_proxy_keeps_its_memory_under_overload"
+  },
+  {
+    "name": "proxy-heap-leaves-no-socket-room",
+    "file": "deploy/compose.production.json",
+    "old": "\"GOMEMLIMIT\": \"256MiB\"",
+    "new": "\"GOMEMLIMIT\": \"360MiB\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.GatewayCapacity"
+    ],
+    "expect": "test_the_proxy_keeps_its_memory_under_overload"
+  }
+]

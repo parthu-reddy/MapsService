@@ -261,3 +261,32 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     129 (max gap 10.5 s). The recorder counts 132 in its window and judges coverage complete. Follow-up: the controller
     should judge the gap and its own window edges, as the recorder does.
   - **Audit:** the receipt gives exactly `['Missing passed scoped invocation']`.
+
+## Load shedding after the run of record (18 Dec 2026)
+
+- **T19. The overload collapse has three causes in the stack. Each is fixed, and no bound in validation.md changes.**
+  - **Proxy memory (the collapse):**
+    - From 1.5x onwards Caddy held about 650 connections and reached its 160 MiB limit: 167 MiB current, 127 MiB anon
+      plus up to 54 MiB of socket buffers.
+    - The kernel swapped it (host swap 9 → 60 MiB). Its major faults went from about 0/s at baseline to 52, 205 and
+      264/s at 1.5x, 2x and the hold, and back to 0 in recovery. Caddy logged about 5,500 responses aborted mid-body
+      after 5–10 s.
+    - Completed answers of every endpoint waited 1.3–2 s for headers, the cheap postal lookups as well. Goodput fell to
+      124/s while the host sat 18% idle. No other container exceeded its limit.
+    - Fix: the proxy gets a 384 MiB limit and `GOMEMLIMIT=256MiB` (pitfall CP-123).
+  - **No admission on the tile path (91% of the mix):**
+    - `public` had no in-flight bound. Its Martin client allowed 16 connections and a 4 s timeout, so excess tiles
+      queued instead of being refused. 16,913 timeouts were met by only 125 named 429s, all from other endpoints.
+    - Fix: 32 active Martin reads, 32 queued for at most 200 ms, then 503 `TILE_BUSY` with `Retry-After: 1`. The Martin
+      pool now equals the active bound, and a 10 s summary record is logged (TELEMETRY.md).
+  - **Gateway pool never shrank (resources_recovered):**
+    - Spring Cloud Gateway 5.1.0 leases FIFO with no idle limit, so 1x traffic kept all 333 connections busy in late
+      recovery. This also kept public's inbound connections (294) and fds, and release's (26), inflated.
+    - Fix: ApiGateway `19f5a391`, PR #11: LIFO leasing, a 5 s idle limit and a 2 s eviction pass.
+  - **Tests:** each change has a test that failed when its defect was planted:
+    - public admission: 14/14 killed;
+    - proxy limits: 3/3;
+    - gateway pool: 3/3.
+  - **Evidence:** evidence/P14/P14-T006/mutations/load-shedding-*.
+  - **What these fixes do not do:** they bound and name overload; they do not raise capacity. The host was 98.8% busy
+    at 1.5x. Whether the gates now hold is decided only by the rerun.
