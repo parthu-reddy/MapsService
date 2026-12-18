@@ -335,3 +335,29 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     already holds `failed_on_staging` from the run of record, and the recorder admits one verdict per scenario.
     - The ledger and `step-stress-recovery.json` are unchanged.
     - Recording a rerun needs a decision on the recorder's one-run rule. It must not be done by editing recorded bytes.
+
+## Front-door admission (18 Dec 2026)
+
+- **T21. Overload is refused at the proxy, before the gateway, with tiles 96+96 and api 48+48 at a 100 ms wait.** The plan is
+  `front-door-admission/`.
+  - **Code:**
+    - `proxy/` is a separate Go module: Caddy at `31f9f0cb99` (pseudo-version `v2.11.8-0.20261106223313-31f9f0cb9949`),
+      x/crypto v0.60.0 and x/net v0.64.0, with no go-jose/v3.
+    - The handler `http.handlers.maps_admission` refuses with 503 `PROXY_TILE_BUSY` or `PROXY_API_BUSY`.
+    - `deploy/Dockerfile.proxy` builds `proxy/cmd/caddy` from the verified module graph instead of the git checkout. The
+      build asserts that the module is linked and that every pinned version is present.
+  - **Bounds:**
+    - They come from the 1x peaks swept from the response rows: P14-T005 had 48 tiles and 8 dynamic requests in flight,
+      and P14-T006 had 57 and 9.
+    - README.md first said 8 for P14-T006's dynamic peak. That was wrong: the warm-up peaked at 9, and the baseline
+      window at 8.
+    - At the rerun's hold capacity of 256 tiles a second, the longest a tile waits in the cap is (96 + 96) / 256 + 0.1 ≈
+      0.85 s.
+  - **Guards seen failing:**
+    - module mutants: 14/14 killed (`evidence/P14/P14-T006/mutations/front-door-proxy-20261218`);
+    - Caddyfile mutants: 5/5 (`front-door-caddyfile-20261218`);
+    - the registry guard, against the old Dockerfile;
+    - the in-image adapt check, against stock Caddy, which refuses the configuration.
+  - **Constraint:** the Caddyfile and the proxy image ship together. Rolling back only the proxy image would leave a
+    Caddyfile that the old image refuses (CP-124).
+  - **CI:** `scripts/dev/ci.py` gains the `proxy-module` stage (`go -C proxy test -race`).

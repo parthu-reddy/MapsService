@@ -1,0 +1,254 @@
+[
+ {
+  "name": "queue-never-admits",
+  "file": "proxy/admission/admission.go",
+  "old": "case g.active <- struct{}{}:\n\t\traise(&g.queuedWaitPeakMs",
+  "new": "case <-make(chan struct{}):\n\t\traise(&g.queuedWaitPeakMs",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestAQueuedRequestIsAdmittedWhenASlotFrees"
+  ],
+  "expect": "no request was waiting in the downstream"
+ },
+ {
+  "name": "queue-wait-ignored",
+  "file": "proxy/admission/admission.go",
+  "old": "timer := time.NewTimer(g.wait)",
+  "new": "timer := time.NewTimer(0)",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestAQueuedRequestIsRefusedAfterItsWait"
+  ],
+  "expect": "queued refusal after"
+ },
+ {
+  "name": "queue-unbounded",
+  "file": "proxy/admission/admission.go",
+  "old": "pending: make(chan struct{}, active+queued)",
+  "new": "pending: make(chan struct{}, active+queued+1000)",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestBeyondTheQueueIsRefusedAtOnceAndByName"
+  ],
+  "expect": "refused after"
+ },
+ {
+  "name": "release-skipped",
+  "file": "proxy/admission/admission.go",
+  "old": "defer release()\n\t\treturn next.ServeHTTP(w, r)",
+  "new": "_ = release\n\t\treturn next.ServeHTTP(w, r)",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestSlotsReturnAfterTheAnswerEvenOnError"
+  ],
+  "expect": "want the downstream error and no refusal"
+ },
+ {
+  "name": "release-before-answer",
+  "file": "proxy/admission/admission.go",
+  "old": "defer release()\n\t\treturn next.ServeHTTP(w, r)",
+  "new": "release()\n\t\treturn next.ServeHTTP(w, r)",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestSlotsReturnAfterTheAnswerEvenOnError"
+  ],
+  "expect": "released before the answer"
+ },
+ {
+  "name": "cancel-answered",
+  "file": "proxy/admission/admission.go",
+  "old": "\tcase causeCancelled:\n\t\treturn nil\n\t}",
+  "new": "\t}",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestAClientThatLeavesIsNotARefusal"
+  ],
+  "expect": "a client that left was answered"
+ },
+ {
+  "name": "cancel-counted",
+  "file": "proxy/admission/admission.go",
+  "old": "\t\t<-g.pending\n\t\treturn nil, causeCancelled",
+  "new": "\t\t<-g.pending\n\t\tg.refused(&g.queueDeadline, id)\n\t\treturn nil, causeCancelled",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestAClientThatLeavesIsNotARefusal"
+  ],
+  "expect": "counted as refused"
+ },
+ {
+  "name": "wrong-status",
+  "file": "proxy/admission/admission.go",
+  "old": "w.WriteHeader(http.StatusServiceUnavailable)",
+  "new": "w.WriteHeader(http.StatusTooManyRequests)",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestBeyondTheQueueIsRefusedAtOnceAndByName"
+  ],
+  "expect": "want 503"
+ },
+ {
+  "name": "no-retry-after",
+  "file": "proxy/admission/admission.go",
+  "old": "\th.Set(\"Retry-After\", RetryAfter)\n",
+  "new": "",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestBeyondTheQueueIsRefusedAtOnceAndByName"
+  ],
+  "expect": "refusal headers"
+ },
+ {
+  "name": "client-id-echoed",
+  "file": "proxy/admission/admission.go",
+  "old": "func requestID(r *http.Request) string {\n",
+  "new": "func requestID(r *http.Request) string {\n\tif id := r.Header.Get(\"X-Request-ID\"); id != \"\" {\n\t\treturn id\n\t}\n",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestBeyondTheQueueIsRefusedAtOnceAndByName"
+  ],
+  "expect": "never the client's"
+ },
+ {
+  "name": "shared-class-state",
+  "file": "proxy/admission/admission.go",
+  "old": "func newGate(active, queued int, wait time.Duration, now func() time.Time) *gate {\n\tg := &gate{",
+  "new": "var shared *gate\n\nfunc newGate(active, queued int, wait time.Duration, now func() time.Time) (g *gate) {\n\tif shared != nil {\n\t\treturn shared\n\t}\n\tdefer func() { shared = g }()\n\tg = &gate{",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestClassesAreIndependent"
+  ],
+  "expect": "a full tiles class refused an api request"
+ },
+ {
+  "name": "summary-every-window",
+  "file": "proxy/admission/admission.go",
+  "old": "return s, s.queueFull+s.queueDeadline > 0",
+  "new": "return s, true",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestOneSummaryPerWindowWithRefusals"
+  ],
+  "expect": "after a quiet window"
+ },
+ {
+  "name": "validate-long-wait",
+  "file": "proxy/admission/admission.go",
+  "old": "time.Duration(a.Wait) > maxWait",
+  "new": "false",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestCaddyfile"
+  ],
+  "expect": "long wait: accepted"
+ },
+ {
+  "name": "validate-zero-active",
+  "file": "proxy/admission/admission.go",
+  "old": "case a.Active < 1:",
+  "new": "case a.Active < 0:",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestCaddyfile"
+  ],
+  "expect": "zero active: accepted"
+ }
+]

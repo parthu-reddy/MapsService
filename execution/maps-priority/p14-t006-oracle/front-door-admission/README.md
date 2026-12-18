@@ -36,7 +36,7 @@ Peak in flight at 1x (the cap must never refuse at 1x: the baseline gate needs 0
 | Run | Tiles max | Tiles p99 | Dynamic max |
 |---|---|---|---|
 | P14-T005 run of record `20261215T104510Z` (1,800 s, passed) | 48 | – | 8 |
-| P14-T006 rerun `20261218T045916Z`, 1x baseline | 57 | 33 | 8 |
+| P14-T006 rerun `20261218T045916Z`, 1x warm-up and baseline | 57 | 33 | 9 (corrected 18 Dec: the warm-up peaked at 9, the baseline window at 8) |
 | P14-T006 rerun, recovery | 578 (backlog draining) | 56 | 64 |
 
 The resulting bounds:

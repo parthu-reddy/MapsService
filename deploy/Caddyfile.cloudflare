@@ -17,9 +17,29 @@ https://{$MAPS_PUBLIC_HOST} {
  @gateway {
   path_regexp ^/(?:api/|terrain/|(?:public|assets)/[0-9a-f]{64}/)
  }
+ # Front-door admission (P14-T006, front-door-admission/README.md): every gateway request is in exactly one class,
+ # and a class beyond its bounds is refused here, before the gateway or any backend spends CPU, with 503, the
+ # class's code and Retry-After. route keeps admission ahead of reverse_proxy. The bounds sit at least 1.6x above the
+ # measured 1x peaks (tiles 57, dynamic 9) and are asserted by tests/deploy/test_proxy_admission.py.
+ @tiles path_regexp ^/(?:terrain/|(?:public|assets)/[0-9a-f]{64}/)
+ @api path /api/*
  handle @gateway {
-  reverse_proxy gateway:8080 {
-   header_up X-Forwarded-For {client_ip}
+  route {
+   maps_admission @tiles tiles {
+    active 96
+    queued 96
+    wait 100ms
+    code PROXY_TILE_BUSY
+   }
+   maps_admission @api api {
+    active 48
+    queued 48
+    wait 100ms
+    code PROXY_API_BUSY
+   }
+   reverse_proxy gateway:8080 {
+    header_up X-Forwarded-For {client_ip}
+   }
   }
  }
  @closed {

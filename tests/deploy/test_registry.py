@@ -353,12 +353,25 @@ class DerivedImages(unittest.TestCase):
         self.assertIn("! grep -q 'parquet-jackson-1.18.1' /app/jib-classpath-file", text)
 
     def test_caddy_is_the_pinned_commit_with_its_go_modules_verified(self):
+        # The proxy is proxy/cmd/caddy: Caddy at commit 31f9f0cb99 plus the Maps admission handler (P14-T006 front door).
         text = (ROOT/'deploy/Dockerfile.proxy').read_text()
-        self.assertIn('ADD --keep-git-dir=false https://github.com/caddyserver/caddy.git#31f9f0cb99491fdd1a27f82793b78d216c5b2a76 /src', text)
-        self.assertIn("GOFLAGS=-mod=readonly go build", text)
-        self.assertNotIn('GOFLAGS=-mod=mod', text)
-        self.assertNotIn('GONOSUMDB', text)
-        self.assertNotIn('GOSUMDB=off', text)
+        mod = (ROOT/'proxy/go.mod').read_text()
+        self.assertIn('github.com/caddyserver/caddy/v2 v2.11.8-0.20261106223313-31f9f0cb9949', mod)
+        self.assertIn('golang.org/x/crypto v0.60.0', mod)
+        self.assertIn('golang.org/x/net v0.64.0', mod)
+        self.assertNotIn('replace', mod)
+        self.assertNotIn('go-jose/go-jose/v3', (ROOT/'proxy/go.sum').read_text())
+        self.assertIn('ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly', text)
+        self.assertIn('RUN go mod download && go mod verify', text)
+        self.assertIn('go build -trimpath', text)
+        self.assertIn('./cmd/caddy', text)
+        self.assertIn("/caddy list-modules | grep -qx 'http.handlers.maps_admission'", text)
+        self.assertIn("grep -q 'github.com/caddyserver/caddy/v2[[:space:]]*v2.11.8-0.20261106223313-31f9f0cb9949'", text)
+        for banned in ('GOFLAGS=-mod=mod', 'GONOSUMDB', 'GOSUMDB=off', 'GOPROXY=direct', 'go get', 'go mod tidy'):
+            self.assertNotIn(banned, text)
+        main = (ROOT/'proxy/cmd/caddy/main.go').read_text()
+        self.assertIn('_ "github.com/caddyserver/caddy/v2/modules/standard"', main)
+        self.assertIn('_ "mapsservice.local/proxy/admission"', main)
 
 
 class SyncReferences(unittest.TestCase):

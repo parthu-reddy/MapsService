@@ -5889,3 +5889,22 @@ Prevention rules:
   `tests/deploy/test_operate.py::test_the_proxy_keeps_its_memory_under_overload`).
 - Established connections are not requests in flight: a FIFO client pool keeps idle connections looking busy. Read
   in-flight counts from the server's own admission, not from socket counts.
+
+## CP-124: Admission behind a starved front path cannot refuse fast
+
+**P14-T006 rerun 20261218T045916Z, 18 December 2026** ([DECISIONS T20, T21](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+The public service refused tiles within its own 200 ms queue wait (`TILE_BUSY`), and routing and areas refused theirs.
+Yet those refusals reached clients after a median of about 1.2 s, and after up to 4.3 s. The host was 99% CPU-busy at 2.5x,
+and 530–600 tiles queued in the proxy and the gateway in front of the services. A refusal waits in the same queue as
+everything else until it reaches the component that refuses.
+
+Prevention rules:
+- Put admission at the first hop that can refuse cheaply (here the Caddy proxy, `proxy/admission`). A deeper limit alone
+  only protects that component.
+- Size the bounds from measured in-flight peaks, not from generator concurrency settings. P14-T005's "384 in flight" was
+  the generator's ceiling, while its run of record peaked at 48 tiles. Sweep the response rows' intervals to get the
+  peak, and keep a margin above the 1x peak so the baseline is never refused.
+- Judge a shedding change by the refusal's time to headers in the rows (P14-T006 front-door Phase 3 `check_run.py`),
+  not by the refusal count alone.
+- A Caddyfile that uses a custom directive must ship with the image that provides it: a stock Caddy refuses the whole
+  configuration (`tests/deploy/test_proxy_admission.py::test_the_proxy_image_accepts_the_rendered_caddyfile`).

@@ -10,7 +10,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 # subprocess text remains local: tests may exercise private request values.
 STAGES=('go-version','node-version','npm-version','repository-guard','foundation',
         'map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
-        'go-race','http-contract','api-types','web-build','contracts-check',
+        'go-race','proxy-module','http-contract','api-types','web-build','contracts-check',
         'maintenance','deploy','performance','performance-node')
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
@@ -52,7 +52,7 @@ def main():
  # Two Go workers keep a developer's machine responsive; GitHub's runner is ours alone, so it uses every core.
  cores=go_workers(os.environ,os.cpu_count())
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
- sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
+ sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],[go,'-C','proxy','test','-race','-count=1','-timeout','120s','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
  generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
  public_errors=[]
  def publish(complete=False):
@@ -63,7 +63,7 @@ def main():
   # Cold native/race instrumentation compilation needs its own bounded budget.
   # The performance node suite runs each generator test in real time (P14-T007's soak test alone ~17 s): 115 s on
   # 16 Dec 2026, 120 s (the old budget) on 17 Dec.
-  budget=300 if STAGES[i] in ('go-vet','integration-compile','go-race','performance-node') else 120
+  budget=300 if STAGES[i] in ('go-vet','integration-compile','go-race','proxy-module','performance-node') else 120
   try:
    p=owned_run(argv,cwd=ROOT,env=env,timeout=budget,grace=2);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as exc:
