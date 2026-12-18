@@ -2,10 +2,37 @@
 import https from 'node:https';
 import http from 'node:http';
 import {readFile,stat,writeFile} from 'node:fs/promises';
-import {resolve,sep,extname} from 'node:path';
+import {resolve,sep,extname,dirname} from 'node:path';
+import {createHash} from 'node:crypto';
 const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
 const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(directory);
 const replay=config.workflowReplay?JSON.parse(await readFile(config.workflowReplay,'utf8')).responses:null;
+// The retained replay is served as the national release set the client attaches (api/v1/release/): bootstrap, context,
+// one pinned set with graph/search/postal/tiles services, and the set's option and attribution documents. Search,
+// postal and route-capability bodies are the retained native captures, unchanged; only their addresses are the set's.
+// The retained route-capabilities bytes belong to an older engine run. The saved-route fixture is the current engine's
+// output, and its request rows carry the identities the engine accepts, so the served capabilities take those three.
+const engineRows=config.workflowReplay?JSON.parse(await readFile(resolve(dirname(config.workflowReplay),'../savedroutes/native-directions.json'),'utf8')):null;
+const engineIdentity=engineRows?.find(r=>r.status===200&&r.request?.graph_release)?.request;
+const releaseId=config.workflowReplay?createHash('sha256').update(await readFile(config.workflowReplay)).digest('hex'):null;
+function nationalRelease(pathname,query,send){
+  const base=config.base+'api/v1/release/',set=base+'v1/sets/'+releaseId+'/';
+  const json=(status,body,headers={})=>send(status,body,headers);
+  if(pathname===base+'bootstrap')return json(200,{version:1,base});
+  if(pathname===base+'v1/context')return json(200,{contract:1,release:releaseId,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:set+'graph/',tiles:set+'tiles/',search:set+'search/',postal:set+'postal/'}});
+  if(pathname===base+'search-options.json')return json(200,{version:1,production_admitted:false,scope:'regional_development',postal_boundaries:'selected_original_source_development'});
+  if(pathname===base+'attribution.json')return json(200,{version:1,notices:[{text:'Synthetic retained fixture data; not a production map release.'}]});
+  if(!pathname.startsWith(set))return null;
+  const rest=pathname.slice(set.length),setHeaders={'X-Maps-Release':releaseId,'X-Maps-Contract':'1'};
+  let key=null;
+  if(rest==='graph/capabilities')key='/api/v1/routes/capabilities';
+  else if(rest==='search/search')key='/api/v1/search?q='+encodeURIComponent(query.get('q')??'');
+  else if(rest.startsWith('search/features/'))key='/api/v1/features/'+rest.slice('search/features/'.length);
+  else if(rest.startsWith('postal/')){key='/api/v1/countries/IN/postal-codes/'+rest.slice('postal/'.length);if(key.endsWith('/neighbors'))key+='?include_corners='+(query.get('include_corners')??'false');}
+  if(key==='/api/v1/routes/capabilities'&&replay[key]&&engineIdentity){const {graph_release,coverage_snapshot,profile_gate}=engineIdentity;return json(replay[key].status,{...replay[key].body,graph_release,coverage_snapshot,profile_gate},setHeaders);}
+  if(key&&replay[key])return json(replay[key].status,replay[key].body,setHeaders);
+  return json(404,{error:{code:'NOT_FOUND'}},setHeaders);
+}
 const tls={cert:await readFile(cert),key:await readFile(key)};
 const maps=https.createServer(tls,(req,res)=>{
   const route=config.inspector&&req.url.startsWith('/inspector/')?config.inspector:req.url.startsWith('/maps/assets/')?config.assets:req.url.startsWith('/maps/public/')?config.tiles:null;
@@ -26,6 +53,11 @@ const client=https.createServer(tls,async(req,res)=>{
     if(config.terrain&&pathname.startsWith(config.base+'api/v1/terrain/')){
       const target=http.request(config.terrain+req.url,{method:req.method,headers:{...req.headers,host:new URL(config.terrain).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
       res.on('close',()=>{if(!res.writableEnded)target.destroy();});target.setTimeout(5000,()=>target.destroy());target.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});req.pipe(target);return;
+    }
+    if(replay&&req.method==='GET'&&pathname.startsWith(config.base+'api/v1/release/')){
+      const u=new URL(req.url,'https://fixture.invalid');
+      const handled=nationalRelease(pathname,u.searchParams,(status,body,headers)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store',...headers});res.end(JSON.stringify(body));return true;});
+      if(handled)return;
     }
     if(pathname.startsWith(config.base+'api/')){
       if(replay&&req.method==='GET'){

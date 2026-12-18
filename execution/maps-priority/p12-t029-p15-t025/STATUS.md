@@ -81,3 +81,33 @@ The compatibility ingress fixture (`tests/e2e/serve-workspace.mjs` with `tests/f
 that change (commit a718d28c3, 3 December) and serves none of it. The workflows suite (`tests/e2e/workflows`) uses the same
 search steps and the same fixture, so it is likely stale in the same way; it was not run here. The repair is to teach the
 ingress fixture to serve a retained national release set; that is fixture design work, not a probe tweak.
+
+
+## Result 18 December (late): compatibility matrix passes on all five projects at both base paths
+
+`scripts/compatibility/probe.py` (the matrix wrapper cannot pass `--archive-report`, so it was run per base path):
+- root `/`: `evidence/P12/compatibility-runs/20261218T080756.559536Z` (browser `evidence/P12/compatibility-browser/20261218T080829.896171Z`): 55 expected, 0 unexpected, 0 skipped, 0 flaky.
+- `/maps-service/`: browser evidence `evidence/P12/compatibility-browser/20261218T080240.094636Z`: 55 expected, 0 unexpected, 0 skipped, 0 flaky.
+- Projects: chromium-desktop, firefox-desktop, webkit-desktop, chromium-android-emulated, webkit-ios-emulated, 11 tests each.
+- These are git-ignored evidence directories that exist only in this worktree.
+
+What made it pass (each seen failing first):
+1. `tests/e2e/serve-workspace.mjs` serves the retained replay as a national release set under `api/v1/release/`
+   (bootstrap, context, one pinned set with graph/search/postal/tiles, search-options, attribution) when a replay file is
+   configured; bodies are the retained captures unchanged. Route capabilities take their three identities from the
+   current-engine saved-route fixture (the retained capability bytes came from an older engine run).
+2. `client.spec.ts`: directions replay matches `.../graph/directions` and answers with the release pin headers
+   (`directionsURL`, `fulfillRecorded`); `tabTo` waits for an enabled target, reverses when a press moves nothing
+   (Firefox starts sequential focus where focus was last and does not wrap), budget 400 presses. One Firefox
+   keyboard cell failed once in a full sub-path run (first failure `evidence/P12/compatibility-browser/20261218T075437.744660Z`),
+   passed twice alone, then failed once more with a different target (`...20261218T075933.191267Z`) before the helper change;
+   the final runs above are clean. Cause of the first intermittent failure was not isolated; the helper change removed it
+   but a flaky Tab walk could still exist, which only repeated runs would show.
+
+Not done:
+- Workflows suite (`probe_metadata_browser.py --workflows`, 65 tests, evidence `evidence/P12/workflow-runs/20261218T081354.393009Z`):
+  first cell fails (`getByLabel('Saved route reference')` not found; 0 passed, 64 skipped). It has its own older specs and
+  was not repaired. Independent-client suite (`scripts/independentmaps/probe.py`) not run.
+- P15-T025: weak network, native-script readability and screen-reader checks have no evidence; screen-reader and
+  readability judgement need a human. Signed-in real-identity composed workflows on Firefox/WebKit (tests/e2e/maps-live is
+  Chromium only). Physical devices stay parked.
