@@ -8,6 +8,7 @@ this module contacts the VM until `main` runs.
   python3 scripts/recovery/staging_restore.py restore NAME --confirm destroy-maps-data RUN
   python3 scripts/recovery/staging_restore.py journal aside RUN
   python3 scripts/recovery/staging_restore.py journal back JOURNAL_TAR RUN
+  python3 scripts/recovery/staging_restore.py journal retire RUN
   python3 scripts/recovery/staging_restore.py edge stop|fenced|normal LABEL RUN
   python3 scripts/recovery/staging_restore.py scopes SINCE_EPOCH variant-b|variant-a|variant-a-repeat RUN
   python3 scripts/recovery/staging_restore.py incident RUN
@@ -100,6 +101,77 @@ docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$
   -c "find /j -mindepth 1 -delete && tar -C /j --numeric-owner -xpf /b/$name" >/dev/null 2>&1 || fail back
 echo "journal=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
 echo "journal_files=$(docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j "$image" -c 'find /j -type f | wc -l')"
+"""
+
+# `journal retire`: moves out of the journal volume each instance file whose MAC does not verify with the current key
+# and that holds only its genesis line, so it records no security change (F9: four 1 Dec 2026 files signed before OCI
+# Vault took over the key). One unverifiable file fails `securityjournal.Load` for the whole history. A file that does
+# not verify but holds a mutation is never moved: that needs a human decision, so nothing moves. Runs with the VM's
+# python3 against the volume mountpoints; the key is read there and never printed. The edge may keep running: it
+# appends only to its own current file, which verifies.
+RETIRE_PY = r"""import hashlib, hmac, json, os, re, shutil, sys, time
+journal, key_path, dest = sys.argv[1:4]
+key = open(key_path, 'rb').read()
+MAC = re.compile(rb'"mac":"([0-9a-f]*)"')
+
+def verified(raw):
+    lines = raw.splitlines()
+    if not raw.endswith(b'\n') or not lines:
+        return False
+    for n, line in enumerate(lines, 1):
+        found = MAC.search(line)
+        try:
+            row = json.loads(line)
+        except ValueError:
+            return False
+        if not found or row.get('sequence') != n or (row.get('kind') == 'genesis') != (n == 1):
+            return False
+        body = MAC.sub(b'"mac":""', line, count=1)
+        if not hmac.compare_digest(hmac.new(key, body, hashlib.sha256).hexdigest().encode(), found.group(1)):
+            return False
+    return True
+
+def genesis_only(raw):
+    lines = raw.splitlines()
+    try:
+        row = json.loads(lines[0]) if len(lines) == 1 else {}
+    except ValueError:
+        return False
+    return row.get('kind') == 'genesis' and 'entry' not in row
+
+if len(key) != 32:
+    print('failed:key'); sys.exit(0)
+names = sorted(n for n in os.listdir(journal))
+bad = [n for n in names if not verified(open(os.path.join(journal, n), 'rb').read())]
+held = [n for n in bad if not genesis_only(open(os.path.join(journal, n), 'rb').read())]
+print('journal_files=%d unverified=%d' % (len(names), len(bad)))
+if held:
+    print('unverified_with_mutations=%d' % len(held)); print('failed:mutation_unverified'); sys.exit(0)
+if bad:
+    os.makedirs(dest, mode=0o700)
+    with open(os.path.join(dest, 'SHA256SUMS'), 'w') as sums:
+        for n in bad:
+            raw = open(os.path.join(journal, n), 'rb').read()
+            sums.write('%s  %s\n' % (hashlib.sha256(raw).hexdigest(), n))
+            shutil.copy2(os.path.join(journal, n), os.path.join(dest, n))
+            os.chmod(os.path.join(dest, n), 0o600)
+            if hashlib.sha256(open(os.path.join(dest, n), 'rb').read()).hexdigest() != hashlib.sha256(raw).hexdigest():
+                print('failed:copy'); sys.exit(0)
+            os.remove(os.path.join(journal, n))
+    os.chmod(os.path.join(dest, 'SHA256SUMS'), 0o600)
+    print('retired_dir=%s' % os.path.basename(dest))
+left = [n for n in sorted(os.listdir(journal)) if not verified(open(os.path.join(journal, n), 'rb').read())]
+print('retired=%d journal_files_left=%d unverified_left=%d' % (len(bad), len(os.listdir(journal)), len(left)))
+"""
+
+JOURNAL_RETIRE_SCRIPT = r"""set -uo pipefail
+fail() { echo "failed:$1"; exit 0; }
+J=$(docker volume inspect --format '{{.Mountpoint}}' __VOLUME__) || fail volume
+S=$(docker volume inspect --format '{{.Mountpoint}}' __SECRETS__) || fail secrets
+install -d -m 0700 __BACKUPS__
+python3 - "$J" "$S/security-journal-key" "__BACKUPS__/journal-retired-$(date -u +%Y%m%dT%H%M%SZ)" <<'PY' || fail retire
+__RETIRE_PY__
+PY
 """
 
 EDGE_SCRIPT = r"""set -uo pipefail
@@ -225,6 +297,17 @@ def journal_checks(text, action):
             and int(values.get('journal_files', '0')) > 0}
 
 
+def retire_checks(text):
+    """Retire passed if nothing failed, every moved file is kept in a named folder with its checksums, and every file
+    left in the volume verifies with the current key."""
+    values, failed, _ = lines(text)
+    retired = int(values['retired']) if values.get('retired', '').isdigit() else None
+    return {'no_failed_stage': not failed,
+            'retired_kept': retired == 0 or retired is not None and bool(re.fullmatch(r'journal-retired-[0-9]{8}T[0-9]{6}Z', values.get('retired_dir', ''))),
+            'remaining_verify': values.get('unverified_left') == '0' and values.get('journal_files_left', '0').isdigit()
+            and int(values.get('journal_files_left', '0')) > 0}
+
+
 def edge_checks(text, mode):
     values, failed, _ = lines(text)
     if mode == 'stop':
@@ -263,7 +346,7 @@ def parse(argv):
     r.add_argument('--confirm', required=True)
     r.add_argument('run')
     j = sub.add_parser('journal')
-    j.add_argument('mode', choices=('aside', 'back'))
+    j.add_argument('mode', choices=('aside', 'back', 'retire'))
     j.add_argument('rest', nargs='+')
     e = sub.add_parser('edge')
     e.add_argument('mode', choices=('stop', 'fenced', 'normal'))
@@ -293,7 +376,7 @@ def parse(argv):
     if args.action == 'journal':
         want = 2 if args.mode == 'back' else 1
         if len(args.rest) != want or (args.mode == 'back' and not JOURNAL_NAME.match(args.rest[0])):
-            parser.error('journal aside RUN | journal back journal-<UTC>.tar RUN')
+            parser.error('journal aside RUN | journal retire RUN | journal back journal-<UTC>.tar RUN')
     if args.action == 'events' and not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', args.area):
         parser.error('events needs an area UUID')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z', (args.rest[-1] if args.action == 'journal' else args.run)):
@@ -320,6 +403,13 @@ def main(argv=None):
         text = remote.run(target, script, 'recovery_restore', 'in_place', root=True, timeout=3600, retain_stderr=False)
         checks, run, step = restore_checks(text, args.name), args.run, 'restore'
         payload = dict(checks=checks, backup=args.name, timing=restore_timing(text))
+    elif args.action == 'journal' and args.mode == 'retire':
+        script = render(JOURNAL_RETIRE_SCRIPT.replace('__RETIRE_PY__', RETIRE_PY), volume=volume, secrets=f'{stack.PROJECT}_edge_secrets', **common)
+        text = remote.run(target, script, 'recovery_journal', 'retire', root=True, timeout=300, retain_stderr=False)
+        values = lines(text)[0]
+        checks, run, step = retire_checks(text), args.rest[-1], 'journal-retire'
+        payload = dict(checks=checks, retired_dir=values.get('retired_dir'), counts={k: values.get(k) for k in
+                       ('journal_files', 'unverified', 'retired', 'journal_files_left', 'unverified_left', 'unverified_with_mutations')})
     elif args.action == 'journal':
         name = args.rest[0] if args.mode == 'back' else ''
         script = render(JOURNAL_BACK_SCRIPT if args.mode == 'back' else JOURNAL_ASIDE_SCRIPT, volume=volume, **(dict(name=name) if name else {}), **common)

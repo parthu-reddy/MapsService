@@ -1,5 +1,13 @@
 # Existing Maps input and decision records
 
+
+## 18 Dec 2026 — P15 R11: archive the pre-Vault security-journal files
+
+User reply: "Yes, archive them". Scope: the staging security-journal instance files whose MAC fails with the current
+key and that hold only a genesis line (four, from 1 Dec 2026), moved by `scripts/recovery/staging_restore.py journal
+retire` into a private folder beside the VM backups. Not decided: a product change so a key change starts a new journal
+generation (R11 b).
+
 ## P15 recovery drills: reuse Dev customers 489/490 and the Dev OTP lookup — 18 December 2026
 
 Asked to confirm reusing Dev customers 489 (owner) and 490 (viewer), and the Dev OTP lookup on labouffe.in, for the

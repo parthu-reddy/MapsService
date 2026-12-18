@@ -58,6 +58,37 @@ class RestoreScript(unittest.TestCase):
             self.assertIn('$($C ps -q database)', script)
             self.assertNotIn('ps -aq edge)', script)
 
+    def test_retire_moves_only_unverifiable_genesis_files_and_keeps_them(self):
+        import hashlib, hmac, subprocess, tempfile
+        def line(key, instance, n, kind, entry=None):
+            row = {'schema_version': 1, 'instance': instance, 'sequence': n, 'previous_sha256': '', 'kind': kind,
+                   'recorded_at': '2026-12-01T09:02:57Z'}
+            if entry is not None:
+                row['entry'] = entry
+            row['mac'] = ''
+            body = json.dumps(row, separators=(',', ':')).encode()
+            return body.replace(b'"mac":""', b'"mac":"' + hmac.new(key, body, hashlib.sha256).hexdigest().encode() + b'"') + b'\n'
+        old, new = b'o' * 32, b'n' * 32
+        with tempfile.TemporaryDirectory() as tmp:
+            j, dest = Path(tmp, 'j'), Path(tmp, 'b', 'journal-retired-20261218T110000Z')
+            j.mkdir(); dest.parent.mkdir(); Path(tmp, 'key').write_bytes(new)
+            (j/'aaaa.jsonl').write_bytes(line(old, 'aaaa', 1, 'genesis'))
+            (j/'bbbb.jsonl').write_bytes(line(new, 'bbbb', 1, 'genesis') + line(new, 'bbbb', 2, 'mutation', {'k': 1}))
+            run = lambda: subprocess.run([sys.executable, '-c', sr.RETIRE_PY, str(j), str(Path(tmp, 'key')), str(dest)],
+                                         capture_output=True, text=True, check=True).stdout
+            out = run()
+            self.assertEqual(sr.retire_checks(out), {'no_failed_stage': True, 'retired_kept': True, 'remaining_verify': True})
+            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl'])
+            self.assertEqual((dest/'aaaa.jsonl').read_bytes(), line(old, 'aaaa', 1, 'genesis'))
+            self.assertIn('aaaa.jsonl', (dest/'SHA256SUMS').read_text())
+            # An unverifiable file that holds a mutation is never moved, and nothing else moves with it.
+            (j/'cccc.jsonl').write_bytes(line(old, 'cccc', 1, 'genesis') + line(old, 'cccc', 2, 'mutation', {'k': 2}))
+            (j/'dddd.jsonl').write_bytes(line(old, 'dddd', 1, 'genesis'))
+            out = run()
+            self.assertIn('failed:mutation_unverified', out)
+            self.assertFalse(sr.retire_checks(out)['no_failed_stage'])
+            self.assertEqual(sorted(p.name for p in j.iterdir()), ['bbbb.jsonl', 'cccc.jsonl', 'dddd.jsonl'])
+
     def test_unrendered_placeholders_are_refused(self):
         with self.assertRaisesRegex(ValueError, '__NAME__'):
             sr.render(sr.RESTORE_SCRIPT, compose='C', backups='/b')

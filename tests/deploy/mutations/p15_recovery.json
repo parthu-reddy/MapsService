@@ -433,5 +433,35 @@
       "tests.deploy.test_edge_drill"
     ],
     "expect": "test_reduce_keeps_status_code_leak_and_validator_only"
+  },
+  {
+    "name": "retire_moves_mutation_files",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "if held:\n    print('unverified_with_mutations",
+    "new": "if False:\n    print('unverified_with_mutations",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_retire_moves_only_unverifiable_genesis_files_and_keeps_them"
+  },
+  {
+    "name": "retire_skips_mac_check",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "        if not hmac.compare_digest(hmac.new(key, body, hashlib.sha256).hexdigest().encode(), found.group(1)):\n            return False",
+    "new": "        pass",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_retire_moves_only_unverifiable_genesis_files_and_keeps_them"
   }
 ]

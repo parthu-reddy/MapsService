@@ -46,5 +46,10 @@ Tooling fixed (Phase 1 rules: a test, a killed mutant; 29/29 killed in `mutation
 - Every receipt now carries its `failed` stage names.
 - Phase 3's live steps now start with `set -e`, and they `restore-check` the T0 dump before the drop.
 
-**Next:** rehearsal 2, after the user decides R11. Without it, Variant A cannot open on staging, and the rehearsal
-could show only Variant B.
+**R11 (a) done, 18 Dec 2026 10:22 UTC:** the user chose to archive the four files. `journal retire` (new step, test
+`test_retire_moves_only_unverifiable_genesis_files_and_keeps_them`, 31/31 mutants killed) moved exactly those 4 after an
+idle-VM check; 51 files remain and all verify. **Next:** rehearsal 2 needs a fresh VM clearance; its Variant A is the
+first read of the cleaned journal by the edge itself.
+
+~~**Next:** rehearsal 2, after the user decides R11. Without it, Variant A cannot open on staging, and the rehearsal
+could show only Variant B.~~
