@@ -34,7 +34,7 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
 // keeps the first area update and answers it 503.
 function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0};
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0,refuseTiles:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -43,6 +43,10 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
  function handle(req,res,body){
   // answers turn wrong only after all 24 setup requests (the fixed resources) were answered correctly
   const url=req.url,wrong=corrupt&&state.signed>=4*users.length,bad=()=>wrong;
+  // refuseTiles: up to n reads of a tile that arrive in a stampede (its 5th and later read within 50 ms) are refused as
+  // the gateway's per-client limit refuses them (P14-T017); rated traffic never reads one tile that fast
+  if(url.startsWith(pub)){const now=performance.now(),seen=(state.tileSeen??=new Map()),recent=(seen.get(url)??[]).filter(t=>now-t<50);recent.push(now);seen.set(url,recent);
+   if(state.refuseTiles>0&&recent.length>=5){state.refuseTiles--;return json(res,429,{error:{code:'RATE_LIMITED'}},{'Retry-After':'1'});}}
   if(url.startsWith(pub)){const body=bad()?Buffer.from('another tile'):tile,accept=req.headers['accept-encoding']??'';state.tileAccept.add(accept);
    if(tileEncoding==='mislabelled'||!tileEncoding&&accept==='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease,'Content-Encoding':'gzip'});res.end(tileEncoding?body:gzipSync(body));}
    else{res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);}return;}
@@ -428,21 +432,22 @@ async function drillConfig(t){
 }
 test('P14-T017: each drill fires every hot request at its instant, re-sends a refused one at once up to three times, and keeps burst rows apart',{timeout:60000},async t=>{
  const {f,config}=await drillConfig(t),drills=[3000,5000,7000],durationMs=9000,rows=[];
- setTimeout(()=>{f.fake.state.refuseGets=30;},config.shard.startAtEpochMs+drills[0]-150-Date.now()).unref();
+ f.fake.state.refuseTiles=30;
  const r=await mixedLoad({...config,drills},{durationMs,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
  assert.equal(r.failed,0,JSON.stringify(r.first_failure));assert.equal(r.unsent,0);
  assert.deepEqual(r.drills.instants_ms,drills);
  const b=r.drills.rows,first=b.filter(x=>x.attempt===0);
- for(let d=0;d<3;d++)for(const kind of ['map','postal','search','route','area_get'])
-  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,20,`20 first attempts of ${kind} in drill ${d}`);
+ for(let d=0;d<3;d++)for(const [kind,n] of [['map',20],['postal',20],['search',20],['route',20],['area_get',0]])
+  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,n,`${n} first attempts of ${kind} in drill ${d} (K10: no private burst)`);
  assert.ok(first.every(x=>x.sent_ms>=drills[x.drill]&&x.sent_ms<drills[x.drill]+500),'every first attempt leaves at its drill instant');
  const retried=b.filter(x=>x.attempt>0);
- assert.ok(retried.length>0&&retried.every(x=>x.kind==='area_get'),'the refused area reads were re-sent');
+ assert.ok(retried.length>0&&retried.every(x=>x.kind==='map'),'the refused tile reads were re-sent');
  for(const x of retried){const before=b.find(y=>y.drill===x.drill&&y.kind===x.kind&&y.index===x.index&&y.attempt===x.attempt-1);
-  assert.ok(before&&before.status===429&&before.refusal_code==='AREA_BUSY'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
+  assert.ok(before&&before.status===429&&before.refusal_code==='RATE_LIMITED'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
  assert.ok(b.every(x=>x.attempt<=PROFILES['p14-t017'].drills.retries));
  const last=new Map();for(const x of b){const k=`${x.drill}/${x.kind}/${x.index}`;if(!last.has(k)||last.get(k).attempt<x.attempt)last.set(k,x);}
- assert.ok([...last.values()].every(x=>x.status===200&&x.correct),'every burst request ends answered correctly');
+ assert.ok([...last.values()].every(x=>x.status===200&&x.correct||x.status===429&&x.refusal_code==='RATE_LIMITED'&&x.attempt===PROFILES['p14-t017'].drills.retries),
+  'every burst request ends answered correctly, or still refused after its last retry');
  assert.ok(b.filter(x=>x.status===200).every(x=>x.request_id!==undefined&&'cache_control' in x&&'set_cookie' in x));
  assert.ok(rows.every(x=>x.operation!=='burst')&&rows.length===r.scheduled,'burst rows are not offers');
  assert.ok(r.acl.rows.every(x=>x.correct)&&r.readback.complete&&r.readback.lost===0);

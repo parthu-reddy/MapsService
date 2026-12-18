@@ -197,7 +197,7 @@
    "unittest",
    "tests.performance.test_p14_t017_t018"
   ],
-  "expect": "Recorder17.test_each_gate_fails_alone"
+  "expect": "test_a_private_burst_read_must_say_private_and_no_store"
  },
  {
   "name": "record_g8_ignores_lost",

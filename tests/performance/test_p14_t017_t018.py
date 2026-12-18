@@ -191,11 +191,11 @@ def break17_g7(run):
 
 
 def break17_g7_mixed(run):
-    next(x for x in run['results'][1]['drills']['rows'] if x['kind'] == 'area_get')['cache_control'] = 'public, max-age=60'
+    next(x for x in run['results'][1]['drills']['rows'] if x['kind'] == 'postal' and x['status'] == 200)['set_cookie'] = True
 
 
 def break17_g7_storable(run):
-    next(x for x in run['results'][1]['drills']['rows'] if x['kind'] == 'area_get')['cache_control'] = 'private, max-age=60'
+    next(x for x in run['results'][1]['drills']['rows'] if x['kind'] == 'search' and x['status'] == 200)['cache_control'] = 'private, max-age=60'
 
 
 def break17_g7_cloudflare(run):
@@ -242,6 +242,12 @@ class Recorder17(unittest.TestCase):
                     defect(run)
                     gates = gates17(run)
                     self.assertEqual([k for k, v in gates.items() if not v], [gate] + getattr(defect, 'also', []))
+
+    def test_a_private_burst_read_must_say_private_and_no_store(self):
+        # K10 set the private burst to 0 for the run of record; the check stays correct if it is ever re-enabled.
+        row = dict(drill=0, kind='area_get', endpoint='area_get', index=0, attempt=0, status=200, correct=True, set_cookie=False)
+        judge = lambda cc: R17.judge_bursts([dict(drills=dict(rows=[dict(row, cache_control=cc)]))], [0])[0]['private_mixed']  # noqa: E731
+        self.assertEqual([judge('private, no-store'), judge('private, max-age=60'), judge('public, max-age=60'), judge(None)], [0, 1, 1, 1])
 
     def test_a_run_that_is_not_the_frozen_drill_is_not_recordable(self):
         report = dict(stage='drill', seconds=1500, validation_sha256='v', errors=[], assertions=dict(a=True), drills=dict(instants_ms=AT17))

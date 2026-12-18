@@ -31,7 +31,7 @@ BUDGETS_FILE = 'config/contracts/workloads.v1.json'
 # ---- restated bounds (Phase3_Drill/validation.md)
 STAGE, SECONDS, WARMUP_S, SHARDS = 'drill', 1500, 30, 6
 FRACTIONS = (0.2, 7 / 15, 11 / 15)
-BURST = dict(map=20, postal=20, search=20, route=20, area_get=20)
+BURST = dict(map=20, postal=20, search=20, route=20, area_get=0)   # K10: the user declined the private burst (18 Dec 2026)
 RETRIES = 3
 DROP_LATE_MS_MAX = 1000                    # gate 1: the drop starts within 1 s of its plan
 CACHED_AFTER_FRACTION_MAX = 0.5            # gate 1: the page cache really emptied

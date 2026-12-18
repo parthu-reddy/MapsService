@@ -128,7 +128,7 @@ SIDE_SCRIPTS = {'soak-sampler.py': 'scripts/performance/soak_sampler.py', 'stres
 DRILL_PLAN = 'execution/maps-priority/p14-t017-oracle'
 DRILL_SECONDS = 1500
 DRILL_FRACTIONS = (0.2, 7 / 15, 11 / 15)
-DRILL_BURST = dict(map=20, postal=20, search=20, route=20, area_get=20)
+DRILL_BURST = dict(map=20, postal=20, search=20, route=20, area_get=0)  # K10: no private burst (user, 18 Dec 2026)
 DRILL_RETRIES = 3
 DRILL_ACL = dict(first_ms=5000, step_ms=1000, every_ms=10000)
 DRILL_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),

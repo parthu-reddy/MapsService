@@ -57,7 +57,7 @@ export const PROFILES={
  // refused (429/503) burst request, ignoring Retry-After (K3, K4). p14_oracle.py DRILLS derives the same instants.
  'p14-t017':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1530000,
   stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:1530000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,
-  drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:20},retries:3}},
+  drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:0},retries:3}},
  'p14-t018':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
   stages:['bounded','build','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
 };

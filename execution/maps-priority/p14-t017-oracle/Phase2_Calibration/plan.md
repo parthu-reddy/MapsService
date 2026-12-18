@@ -1,6 +1,7 @@
 # Phase 2 — bounded calibration on staging
 
-Only after the P14-T007 session says the VM is clear and the user answered K10.
+The user answered K10 on 18 December 2026 (no private burst) and authorised running the live commands. Only with
+no other run on the VM.
 
 One bounded run, 600 s measured, with the same three drill fractions (instants 150 s, 310 s and 470 s after the start:
 160 s apart, so each 120 s impact window ends before the next drill). It checks live:
