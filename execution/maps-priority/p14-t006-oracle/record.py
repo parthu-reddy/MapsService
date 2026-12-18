@@ -16,7 +16,8 @@ controller, and was fixed in validation.md before the run (CP-117); the report c
   review_maps_core.audit_manifest (a failed run: the not-passed finding only).
 - **Updates:** the ledger row (passed: counts move by one; failed: `failed_on_staging`, counts stay), execution/STATE.json,
   the OG28 checklist entry and validation status.
-- **Reruns:** a failed verdict is superseded by a newer run's; a passed verdict is final. The superseded receipt and report
+- **Reruns:** a failed verdict is superseded by a newer run's when a serving input (compose, Caddyfile, image pins)
+  differs from the recorded receipt's; an identical rerun is refused, and a passed verdict is final. The superseded receipt and report
   are archived unchanged under evidence/P14/P14-T006/superseded/<run>/, and the ledger row's `attempts` keeps each one.
 `--check` prints the re-derivation and writes nothing. `--scaled` (with --check only) judges a bounded calibration run
 with every window scaled to its length (the steps the controller scaled); it is never a recording.
@@ -90,6 +91,10 @@ INPUTS = ['scripts/performance/p14_oracle.py', 'scripts/performance/oracle_load.
           'tests/performance/mutations/p14_t006_record.json', str(PLAN/'record.py'), str(PLAN/'DECISIONS.md'), str(VALIDATION), BUDGETS_FILE,
           WORKLOAD_FILE, 'config/deploy/national-services.json', 'config/deploy/national-search-corpus.json', 'deploy/compose.production.json'] + \
          [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
+# What the stack served: a rerun is recordable only when one of these differs from the recorded run's receipt (T23).
+SERVING_INPUTS = ['deploy/compose.production.json', 'deploy/Caddyfile.cloudflare'] + \
+                 [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
+INPUTS += [p for p in SERVING_INPUTS if p not in INPUTS]
 LIMITATIONS = [
     'Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix (200 logical '
     'tiles/s plus 20 dynamic operations/s, 25 logical actors) offered on one stepped open-arrival schedule (300 s at 1x, '
@@ -873,6 +878,16 @@ def prior_attempt(row, state_entry, run):
                 receipt=str(EVIDENCE/'superseded'/previous/'manifest.json'))
 
 
+def serving_changes(previous_inputs, current_inputs):
+    """The serving inputs whose hash differs from the recorded run's receipt. A file the old receipt did not hash cannot
+    show a change, so only files both receipts hash are compared."""
+    shared = [p for p in SERVING_INPUTS if p in previous_inputs and p in current_inputs]
+    assert shared, 'the recorded receipt hashes no serving input'
+    changed = sorted(p for p in shared if previous_inputs[p] != current_inputs[p])
+    assert changed, 'identical serving inputs: a rerun on unchanged code and images is refused'
+    return changed
+
+
 def archive_superseded(root, attempt):
     """Copy the current receipt and report to the superseded folder unchanged, and return their hashes."""
     folder = root/EVIDENCE/'superseded'/attempt['run_id']
@@ -926,7 +941,9 @@ def main(run, *flags):
     state = load('execution/STATE.json')
     attempt = prior_attempt(row, state['scenarios'].get(SID), run)
     if attempt:
-        attempt = archive_superseded(ROOT, attempt)
+        previous_inputs = json.loads((ROOT/EVIDENCE/'manifest.json').read_text())['inputs_sha256']
+        changed = serving_changes(previous_inputs, {p: sha(p) for p in SERVING_INPUTS})
+        attempt = dict(archive_superseded(ROOT, attempt), superseded_because=changed)
     folder = RUNS/run
     report_path = EVIDENCE/'step-stress-recovery.json'
     dump(report_path, dict(

@@ -498,6 +498,20 @@ class Reruns(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'not a run id'):
             record.prior_attempt(row, {'run_id': '20261218T010130Z'}, '../x')
 
+    def test_a_rerun_needs_a_changed_serving_input(self):
+        old = {p: '0' * 64 for p in record.SERVING_INPUTS if p != 'deploy/Caddyfile.cloudflare'}
+        old['scripts/performance/p14_oracle.py'] = '1' * 64
+        new = dict(old, **{'deploy/Caddyfile.cloudflare': '2' * 64, 'scripts/performance/p14_oracle.py': '3' * 64})
+        # Only tooling changed (and a file the old receipt never hashed): the same code and images served.
+        with self.assertRaisesRegex(AssertionError, 'identical serving inputs'):
+            record.serving_changes(old, new)
+        new['deploy/pins/caddy.env'] = '4' * 64
+        new['deploy/pins/gateway.env'] = '5' * 64
+        self.assertEqual(record.serving_changes(old, new), ['deploy/pins/caddy.env', 'deploy/pins/gateway.env'])
+        with self.assertRaisesRegex(AssertionError, 'hashes no serving input'):
+            record.serving_changes({'scripts/performance/p14_oracle.py': '1' * 64}, new)
+        self.assertTrue(set(record.SERVING_INPUTS) <= set(record.INPUTS), 'every serving input is hashed into the receipt')
+
     def test_a_passed_verdict_is_final(self):
         with self.assertRaisesRegex(AssertionError, 'already passed'):
             record.prior_attempt({'status': 'passed', 'decision': 'x'}, {'run_id': '20261218T010130Z'}, '20261218T074538Z')

@@ -76,5 +76,44 @@
    "tests.performance.test_p14_t006_record.Reruns.test_checklist_and_status_name_the_new_verdict_and_the_superseded_run"
   ],
   "expect": "test_checklist_and_status_name_the_new_verdict"
+ },
+ {
+  "name": "identical-rerun-accepted",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    assert changed, 'identical serving inputs",
+  "new": "    assert True or changed, 'identical serving inputs",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "identical serving inputs"
+ },
+ {
+  "name": "tooling-counts-as-serving",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    shared = [p for p in SERVING_INPUTS if p in previous_inputs and p in current_inputs]",
+  "new": "    shared = [p for p in previous_inputs if p in current_inputs]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "identical serving inputs"
+ },
+ {
+  "name": "caddyfile-not-hashed",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "INPUTS += [p for p in SERVING_INPUTS if p not in INPUTS]",
+  "new": "INPUTS += []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "every serving input is hashed"
  }
 ]

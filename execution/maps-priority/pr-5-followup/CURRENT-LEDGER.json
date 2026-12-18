@@ -7756,7 +7756,18 @@
           "decision": "Oracle staging step stress 20261218T010130Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 33, hold goodput 0.2959090909090909, hold host busy 79.21505532252219%; 5xx 4, timeouts 16913, transport 0, dropped 87685, 429 125; time to recover 420.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: backpressure_explicit, latency_recovered_within_budget, no_offer_dropped, resources_recovered. One 4-CPU VM serving and generating; no capacity or availability claim.",
           "receipt": "evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json",
           "manifest_sha256": "11eb70b5255fa0da90bbba7cf489d7604233263c7e3018d53e17d75ef33b7a96",
-          "report_sha256": "782cc42d69993272dc11777469447af91a40443118f90c494d4c59e2cd452e29"
+          "report_sha256": "782cc42d69993272dc11777469447af91a40443118f90c494d4c59e2cd452e29",
+          "superseded_because": [
+            "deploy/compose.production.json",
+            "deploy/pins/app.env",
+            "deploy/pins/caddy.env",
+            "deploy/pins/gateway.env",
+            "deploy/pins/nominatim.env",
+            "deploy/pins/postgis.env",
+            "deploy/pins/public.env",
+            "deploy/pins/release.env",
+            "deploy/pins/valhalla.env"
+          ]
         }
       ]
     },

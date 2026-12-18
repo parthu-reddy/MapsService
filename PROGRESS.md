@@ -1,3 +1,28 @@
+## P14-T006 rerun with load shedding: still failed, 13 of 15 gates hold — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). On the user's decision, a newer run's verdict replaces a failed one.
+The row now records run of record `20261218T074538Z` as **failed on staging**
+([receipt](evidence/P14/P14-T006/manifest.json), [report](evidence/P14/P14-T006/step-stress-recovery.json),
+[decisions T19–T23](execution/maps-priority/p14-t006-oracle/DECISIONS.md)).
+
+- **Earlier verdict:** `20261218T010130Z` is archived unchanged under
+  [superseded/20261218T010130Z](evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json). The ledger row's
+  `attempts` keeps it with its hashes and the serving inputs that changed (compose and eight image pins).
+- **Recorder rule (`record.py`):** a rerun replaces a failed verdict only when a serving input differs from the
+  recorded receipt's. An identical rerun is refused, and a passed verdict is final.
+- **What changed in the stack (T19, T21):**
+  - **public:** tile admission returns `TILE_BUSY`;
+  - **proxy:** a 384 MiB limit and `GOMEMLIMIT`;
+  - **gateway:** the pool reuses its newest connection first and drops idle ones (ApiGateway PR #11, merged);
+  - **front door:** the proxy caps tiles at 96+96 and the API at 48+48 and refuses beyond that with 503
+    `PROXY_TILE_BUSY` or `PROXY_API_BUSY`.
+- **Now held:** backpressure_explicit (0 unexplained in the hold), no_offer_dropped (0 unsent, 0 timeouts) and
+  resources_recovered. Refusals reach the client with a p95 of 158–199 ms.
+- **Still failed:** two gates on latency at the adopted 1x rate:
+  - baseline_within_adopted_targets: the map p95 was 101.7 ms against 100 ms;
+  - latency_recovered_within_budget: in recovery the map p95 was 111.6 ms and search_poi 427 ms.
+  The host is 72% busy at 1x, so passing needs faster serving or more CPU, not more shedding.
+
 ## P14-T006 fails on Oracle staging: step stress saturates at about 1.5x and recovers late — 18 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change). **P14-T006**, the original step-stress, saturation, backpressure and

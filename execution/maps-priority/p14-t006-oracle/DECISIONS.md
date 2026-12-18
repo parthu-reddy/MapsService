@@ -428,3 +428,15 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     latency_recovered_within_budget failing (T22), and supersedes `20261218T010130Z`.
     - The archived copies equal the bytes committed at HEAD (sha256 checked).
     - Ledger counts are unchanged (current_passed 485, new_passed 146, remaining 22).
+- **T23 addendum (relayed user decision, "Record newest"):** a rerun is recordable only when its serving inputs differ
+  from the recorded run's.
+  - **Check:** `serving_changes` compares `deploy/compose.production.json`, `deploy/Caddyfile.cloudflare` and the nine
+    `deploy/pins/*.env` hashes that both receipts carry, and refuses an identical rerun. The Caddyfile joins the receipt's
+    inputs from now on.
+  - **Tests:** planted defects, 9/9 killed (`evidence/P14/P14-T006/mutations/record-reruns-serving-20261218`).
+  - **Recorded rerun:** `20261218T074538Z` satisfies the check. Compose and eight pins (app, caddy, gateway, nominatim,
+    postgis, public, release, valhalla) differ from `20261218T010130Z`'s receipt. The ledger attempt carries that list
+    as `superseded_because`.
+  - **Other recorders with the same rule:** P13-T011, P14-T004, P14-T005 and P14-T007 each still admit one verdict
+    (`grep -l "already recorded" execution/maps-priority/*/record.py`). This change
+    is kept to P14-T006. The pattern (prior_attempt, serving_changes, archive_superseded) applies to each of them.
