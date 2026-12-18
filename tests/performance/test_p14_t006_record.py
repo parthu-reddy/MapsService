@@ -10,6 +10,7 @@ Planted defects: tests/performance/mutations/p14_t006_record.json.
 import copy
 import hashlib
 import importlib.util
+import tempfile
 import json
 import sys
 import unittest
@@ -475,6 +476,86 @@ class EachGate(Fixture):
 
     def test_geography(self):
         self.assertEqual(self.failing(ctx=context(minimums=dict(postal_circles=3))), ['geography_minimums'])
+
+
+class Reruns(unittest.TestCase):
+    """A failed verdict may be superseded by a newer run's; a passed verdict is final; nothing recorded is lost."""
+    RECEIPT = 'evidence/P14/P14-T006/manifest.json'
+
+    def test_first_recording_has_no_prior_attempt(self):
+        self.assertIsNone(record.prior_attempt({'status': 'planned', 'decision': None}, None, '20261218T074538Z'))
+
+    def test_a_failed_verdict_is_superseded_only_by_a_newer_run(self):
+        row = {'status': 'failed_on_staging', 'decision': 'first verdict'}
+        attempt = record.prior_attempt(row, {'run_id': '20261218T010130Z'}, '20261218T074538Z')
+        self.assertEqual(attempt, {'run_id': '20261218T010130Z', 'verdict': 'failed', 'decision': 'first verdict',
+                                   'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'})
+        for run in ('20261218T010130Z', '20261217T235959Z'):
+            with self.assertRaisesRegex(AssertionError, 'newer'):
+                record.prior_attempt(row, {'run_id': '20261218T010130Z'}, run)
+        with self.assertRaisesRegex(AssertionError, 'names no run'):
+            record.prior_attempt(row, {}, '20261218T074538Z')
+        with self.assertRaisesRegex(AssertionError, 'not a run id'):
+            record.prior_attempt(row, {'run_id': '20261218T010130Z'}, '../x')
+
+    def test_a_passed_verdict_is_final(self):
+        with self.assertRaisesRegex(AssertionError, 'already passed'):
+            record.prior_attempt({'status': 'passed', 'decision': 'x'}, {'run_id': '20261218T010130Z'}, '20261218T074538Z')
+
+    def test_the_superseded_receipt_and_report_are_archived_unchanged(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            ev = root/record.EVIDENCE
+            ev.mkdir(parents=True)
+            report = json.dumps({'run_id': '20261218T010130Z', 'verdict': 'failed'}).encode()
+            (ev/'step-stress-recovery.json').write_bytes(report)
+            manifest = json.dumps({'artifacts': [{'path': str(record.EVIDENCE/'step-stress-recovery.json'),
+                                                  'sha256': hashlib.sha256(report).hexdigest()}]}).encode()
+            (ev/'manifest.json').write_bytes(manifest)
+            attempt = {'run_id': '20261218T010130Z', 'verdict': 'failed', 'decision': 'd', 'receipt': 'r'}
+            got = record.archive_superseded(root, attempt)
+            folder = ev/'superseded'/'20261218T010130Z'
+            self.assertEqual((folder/'step-stress-recovery.json').read_bytes(), report)
+            self.assertEqual((folder/'manifest.json').read_bytes(), manifest)
+            self.assertEqual(got['report_sha256'], hashlib.sha256(report).hexdigest())
+            self.assertEqual(got['manifest_sha256'], hashlib.sha256(manifest).hexdigest())
+            with self.assertRaisesRegex(AssertionError, 'already exists'):
+                record.archive_superseded(root, attempt)
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            ev = root/record.EVIDENCE
+            ev.mkdir(parents=True)
+            (ev/'step-stress-recovery.json').write_text(json.dumps({'run_id': '20261218T010130Z'}))
+            (ev/'manifest.json').write_text(json.dumps({'artifacts': [{'path': str(record.EVIDENCE/'step-stress-recovery.json'), 'sha256': '0' * 64}]}))
+            with self.assertRaisesRegex(AssertionError, 'differs'):
+                record.archive_superseded(root, {'run_id': '20261218T010130Z'})
+
+    def test_checklist_and_status_name_the_new_verdict_and_the_superseded_run(self):
+        first = ('x\n- [ ] `P14-T006` — Step stress; execute all variants. **Failed on staging** (a, b) — '
+                 '[receipt](../../../evidence/P14/P14-T006/manifest.json).\ny\n')
+        again = record.mark_checklist(first, False, ['c'], self.RECEIPT)
+        self.assertEqual(again, 'x\n- [ ] `P14-T006` — Step stress; execute all variants. **Failed on staging** (c) — '
+                                '[receipt](../../../evidence/P14/P14-T006/manifest.json).\ny\n')
+        self.assertIn('- [x] `P14-T006` — Step stress; execute all variants. **Passed on staging** — [receipt]',
+                      record.mark_checklist(first, True, [], self.RECEIPT))
+        planned = 'x\n- [ ] `P14-T006` — Step stress; execute all variants.\n'
+        self.assertIn('variants. **Failed on staging** (c) — [receipt]', record.mark_checklist(planned, False, ['c'], self.RECEIPT))
+        status = ('**Status:** failed on staging, run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
+                  '**Category:** recovery.')
+        attempt = {'run_id': '20261218T010130Z', 'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'}
+        new = record.mark_status(status, False, '20261218T074538Z', self.RECEIPT, attempt)
+        self.assertEqual(new, '**Status:** failed on staging, run 20261218T074538Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
+                              'Superseded: failed run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/superseded/'
+                              '20261218T010130Z/manifest.json)). **Category:** recovery.')
+        # A later rerun replaces the superseded note instead of stacking it; a planned status takes the first verdict.
+        newer = dict(attempt, run_id='20261218T074538Z', receipt='evidence/P14/P14-T006/superseded/20261218T074538Z/manifest.json')
+        third = record.mark_status(new, True, '20261219T000000Z', self.RECEIPT, newer)
+        self.assertEqual(third.count('Superseded:'), 1)
+        self.assertTrue(third.endswith(' **Category:** recovery.'))
+        self.assertTrue(record.mark_status('**Status:** planned / not run. **Category:** recovery.', False, '20261218T010130Z',
+                                           self.RECEIPT, None).startswith('**Status:** failed on staging, run 20261218T010130Z'))
+        with self.assertRaisesRegex(AssertionError, 'unexpected validation status'):
+            record.mark_status('**Status:** something else.', False, '20261218T074538Z', self.RECEIPT, None)
 
 
 if __name__ == '__main__':

@@ -166,7 +166,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t006"></a>
 ### P14-T006 — Step stress saturation backpressure and recovery
 
-**Status:** failed on staging, run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R23, R24, U44, U45.
+**Status:** failed on staging, run 20261218T074538Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). Superseded: failed run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json)). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R23, R24, U44, U45.
 
 **Preconditions**
 

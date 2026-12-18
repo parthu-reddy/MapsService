@@ -16,6 +16,8 @@ controller, and was fixed in validation.md before the run (CP-117); the report c
   review_maps_core.audit_manifest (a failed run: the not-passed finding only).
 - **Updates:** the ledger row (passed: counts move by one; failed: `failed_on_staging`, counts stay), execution/STATE.json,
   the OG28 checklist entry and validation status.
+- **Reruns:** a failed verdict is superseded by a newer run's; a passed verdict is final. The superseded receipt and report
+  are archived unchanged under evidence/P14/P14-T006/superseded/<run>/, and the ledger row's `attempts` keeps each one.
 `--check` prints the re-derivation and writes nothing. `--scaled` (with --check only) judges a bounded calibration run
 with every window scaled to its length (the steps the controller scaled); it is never a recording.
 """
@@ -25,6 +27,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -848,6 +851,65 @@ def summary_of(run, derived, gates):
                 geography=derived['geography'])
 
 
+# Reruns (user decision, 18 December 2026): a failed verdict may be superseded by a newer run's; a passed verdict is final.
+# The superseded receipt and report are archived byte for byte under EVIDENCE/superseded/<run>/, and the ledger row keeps
+# every earlier attempt, so recording a rerun never loses the verdict it replaces.
+RUN_ID = re.compile(r'^\d{8}T\d{6}Z$')
+STATUS = re.compile(r'\*\*Status:\*\* (?:planned / not run\.|(?:passed|failed) on staging, run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.'
+                    r'(?: Superseded: failed run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.)?)')
+
+
+def prior_attempt(row, state_entry, run):
+    """The recorded verdict a rerun supersedes, or None for a first recording."""
+    assert RUN_ID.match(run), f'not a run id: {run}'
+    if row['status'] == 'passed':
+        raise AssertionError('already passed: a passed verdict is final')
+    if row['status'] != 'failed_on_staging':
+        return None
+    previous = (state_entry or {}).get('run_id')
+    assert previous and RUN_ID.match(previous), 'the failed verdict names no run'
+    assert run > previous, f'a rerun must be newer than the recorded run {previous}'
+    return dict(run_id=previous, verdict='failed', decision=row['decision'],
+                receipt=str(EVIDENCE/'superseded'/previous/'manifest.json'))
+
+
+def archive_superseded(root, attempt):
+    """Copy the current receipt and report to the superseded folder unchanged, and return their hashes."""
+    folder = root/EVIDENCE/'superseded'/attempt['run_id']
+    assert not folder.exists(), f'{folder} already exists'
+    folder.mkdir(parents=True)
+    hashes = {}
+    for name in ('manifest.json', 'step-stress-recovery.json'):
+        data = (root/EVIDENCE/name).read_bytes()
+        (folder/name).write_bytes(data)
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    recorded = {a['path']: a['sha256'] for a in json.loads((folder/'manifest.json').read_text())['artifacts']}
+    assert recorded.get(str(EVIDENCE/'step-stress-recovery.json')) == hashes['step-stress-recovery.json'], \
+        'the report differs from the one its receipt recorded'
+    assert json.loads((folder/'step-stress-recovery.json').read_text())['run_id'] == attempt['run_id'], 'the report is not the recorded run'
+    return dict(attempt, manifest_sha256=hashes['manifest.json'], report_sha256=hashes['step-stress-recovery.json'])
+
+
+def mark_checklist(body, passed, failing, receipt):
+    """The checklist with the scenario's line marked for this verdict, replacing an earlier failed mark."""
+    old = '- [ ] `' + SID + '` —'
+    lines = [item for item in body.splitlines() if item.startswith(old)]
+    assert len(lines) == 1, 'checklist entry not found once'
+    base = lines[0].split(' **Failed on staging**', 1)[0]
+    mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
+    return body.replace(lines[0], base.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + receipt + ').')
+
+
+def mark_status(line, passed, run, receipt, attempt):
+    """The validation status line for this verdict, naming the failed run it supersedes."""
+    match = STATUS.match(line)
+    assert match, 'unexpected validation status'
+    text = f'**Status:** {"passed" if passed else "failed"} on staging, run {run} ([receipt](../../../{receipt})).'
+    if attempt:
+        text += f' Superseded: failed run {attempt["run_id"]} ([receipt](../../../{attempt["receipt"]})).'
+    return text + line[match.end():]
+
+
 def main(run, *flags):
     if flags not in ((), ('--check',), ('--check', '--scaled')):
         raise SystemExit('usage: record.py <run id> [--check [--scaled]]')
@@ -861,7 +923,10 @@ def main(run, *flags):
     passed_rows = sum(r['status'] == 'passed' for r in ledger['rows'])
     assert ledger['new_passed'] == passed_rows and ledger['current_passed'] == ledger['baseline_passed'] + passed_rows, 'ledger counts disagree'
     row = next(r for r in ledger['rows'] if r['scenario_id'] == SID)
-    assert row['status'] not in ('passed', 'failed_on_staging'), 'already recorded'
+    state = load('execution/STATE.json')
+    attempt = prior_attempt(row, state['scenarios'].get(SID), run)
+    if attempt:
+        attempt = archive_superseded(ROOT, attempt)
     folder = RUNS/run
     report_path = EVIDENCE/'step-stress-recovery.json'
     dump(report_path, dict(
@@ -913,6 +978,8 @@ def main(run, *flags):
                 f'{derived["acl"]["breaches"]}; acknowledged writes lost {derived["readback"]["lost"]}. ')
         text += 'All gates of Phase3_StepStress/validation.md hold. ' if passed else f'Failed gates: {", ".join(failing)}. '
     text += 'One 4-CPU VM serving and generating; no capacity or availability claim.'
+    if attempt:
+        row['attempts'] = row.get('attempts', []) + [attempt]
     if passed:
         row.update(status='passed', verified_receipt=str(manifest_path), decision=text)
         ledger['current_passed'] += 1
@@ -922,26 +989,18 @@ def main(run, *flags):
         row.update(status='failed_on_staging', verified_receipt=str(manifest_path), decision=text)
     ledger['updated_at_utc'] = datetime.now(timezone.utc).isoformat()
     dump(LEDGER, ledger)
-    state = load('execution/STATE.json')
     state['scenarios'][SID] = dict(status=status if passed else 'failed_on_staging', evidence_path=str(manifest_path), scope=manifest['scope'], run_id=run,
                                    previous_state=state['scenarios'].get(SID))
     dump('execution/STATE.json', state)
     checklist, validation = ROOT/row['checklist_path'], ROOT/row['validation_path']
-    old = '- [ ] `' + SID + '` —'
-    body = checklist.read_text()
-    assert body.count(old) == 1, 'checklist entry not found once'
-    line = next(item for item in body.splitlines() if item.startswith(old))
-    mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
-    checklist.write_text(body.replace(line, line.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
+    checklist.write_text(mark_checklist(checklist.read_text(), passed, failing, str(manifest_path)))
     body = validation.read_text()
     head = '### ' + SID + ' '
     section = body[body.index(head):]
     status_line = next(item for item in section.splitlines() if item.startswith('**Status:**'))
-    assert status_line.startswith('**Status:** planned / not run.'), 'unexpected validation status'
-    verdict = 'passed on staging' if passed else 'failed on staging'
-    validation.write_text(body[:body.index(head)] + section.replace(status_line, status_line.replace(
-        '**Status:** planned / not run.', f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).', 1), 1))
+    validation.write_text(body[:body.index(head)] + section.replace(status_line, mark_status(status_line, passed, run, str(manifest_path), attempt), 1))
     print(json.dumps({'recorded': SID, 'verdict': summary['verdict'], 'failing_gates': failing, 'receipt': str(manifest_path),
+                      'superseded': attempt and attempt['run_id'],
                       'counts': {k: ledger[k] for k in ('current_passed', 'new_passed', 'remaining')}}))
 
 

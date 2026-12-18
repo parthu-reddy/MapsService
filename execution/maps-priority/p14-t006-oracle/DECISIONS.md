@@ -411,3 +411,20 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     - The checkpoint's margins were set before any front-door data and are left unchanged.
   - **Not in the ledger:** `record.py RUN` still refuses with `already recorded` (T20). The P14-T006 ledger row keeps
     T18's verdict until the user decides the one-verdict rule.
+
+## Reruns may be recorded (18 Dec 2026)
+
+- **T23. On the user's decision, a newer run's verdict supersedes a failed one. A passed verdict stays final.**
+  - **record.py:**
+    - `prior_attempt` admits a rerun only over `failed_on_staging`, and only for a newer run id.
+    - `archive_superseded` copies the replaced `manifest.json` and `step-stress-recovery.json` unchanged to
+      `evidence/P14/P14-T006/superseded/<run>/`, and checks the report against the hash its receipt recorded.
+    - The ledger row keeps every earlier attempt with both hashes. The checklist and validation status name the new
+      verdict and the run it superseded.
+    - STATE.json keeps its `previous_state` chain.
+  - **Tests:** the `Reruns` tests in `tests/performance/test_p14_t006_record.py`. Planted defects: 6/6 killed
+    (`tests/performance/mutations/p14_t006_reruns.json`, `evidence/P14/P14-T006/mutations/record-reruns-20261218`).
+  - **Recorded:** `record.py 20261218T074538Z` gives failed, with baseline_within_adopted_targets and
+    latency_recovered_within_budget failing (T22), and supersedes `20261218T010130Z`.
+    - The archived copies equal the bytes committed at HEAD (sha256 checked).
+    - Ledger counts are unchanged (current_passed 485, new_passed 146, remaining 22).

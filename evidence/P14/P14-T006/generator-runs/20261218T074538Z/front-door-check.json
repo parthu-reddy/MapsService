@@ -1,0 +1,39 @@
+{
+ "operation": "front_door_check",
+ "run": "20261218T074538Z",
+ "scaled": false,
+ "checks": {
+  "proxy_refusals_fast": true,
+  "no_explicit_refusal_when_quiet": false,
+  "tiles_in_flight_bounded": false
+ },
+ "proxy_refusal_headers_p95_ms": {
+  "2": 158.4,
+  "3": 178.5,
+  "4": 198.6
+ },
+ "refusal_codes": {
+  "PROXY_TILE_BUSY": 76315,
+  "ROUTING_BUSY": 1054,
+  "AREA_BUSY": 127,
+  "SEARCH_BUSY": 310,
+  "PROXY_API_BUSY": 3,
+  "UPSTREAM_TIMEOUT": 3
+ },
+ "explicit_when_quiet": 26,
+ "tiles_in_flight_peak": {
+  "0": 50,
+  "1": 50,
+  "2": 154,
+  "3": 207,
+  "4": 274,
+  "5": 176
+ },
+ "record_check": {
+  "verdict": "failed",
+  "failing_gates": [
+   "baseline_within_adopted_targets",
+   "latency_recovered_within_budget"
+  ]
+ }
+}

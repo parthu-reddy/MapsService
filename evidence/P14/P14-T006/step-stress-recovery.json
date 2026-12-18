@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "id": "P14-T006",
-  "run_id": "20261218T010130Z",
+  "run_id": "20261218T074538Z",
   "verdict": "failed",
   "gates": {
     "workload_adopted_and_steps_frozen": true,
     "full_window_covered": true,
     "saturation_reached": true,
-    "no_offer_dropped": false,
-    "backpressure_explicit": false,
-    "baseline_within_adopted_targets": true,
+    "no_offer_dropped": true,
+    "backpressure_explicit": true,
+    "baseline_within_adopted_targets": false,
     "limits_bounded_under_stress": true,
     "latency_recovered_within_budget": false,
-    "resources_recovered": false,
+    "resources_recovered": true,
     "no_incorrect_2xx": true,
     "no_private_response_mixed": true,
     "no_acknowledged_write_lost": true,
@@ -21,10 +21,8 @@
     "geography_minimums": true
   },
   "failing_gates": [
-    "backpressure_explicit",
-    "latency_recovered_within_budget",
-    "no_offer_dropped",
-    "resources_recovered"
+    "baseline_within_adopted_targets",
+    "latency_recovered_within_budget"
   ],
   "validation": "execution/maps-priority/p14-t006-oracle/Phase3_StepStress/validation.md",
   "validation_sha256": "315e3717916cd2f2312cd0e83c0da7a0baac1dfca3f93775ed87dcee1747b0f4",
@@ -119,175 +117,139 @@
       "recovery": 132000
     },
     "counts": {
-      "2xx": 291272,
-      "4xx": 1,
-      "429": 125,
-      "5xx": 4,
-      "timeout": 16913,
+      "2xx": 318188,
+      "4xx": 0,
+      "429": 1491,
+      "5xx": 76321,
+      "timeout": 0,
       "transport": 0,
-      "unsent": 87685
+      "unsent": 0
     },
     "endpoints": {
       "area_create": {
         "kind": "write",
-        "offered": 436,
-        "correct": 420,
+        "offered": 600,
+        "correct": 591,
         "classes": {
-          "2xx": 420,
-          "timeout": 11,
-          "429": 5
+          "2xx": 591,
+          "429": 9
         },
         "answers": {
-          "2xx": 420,
-          "timeout": 11,
-          "429": 5
+          "2xx": 591,
+          "429": 9
         },
         "refusals": {
-          "AREA_BUSY": 5
+          "AREA_BUSY": 9
         },
         "incorrect_2xx": 0,
-        "measured": 426,
-        "p50_ms": 55.30646763637196,
-        "p95_ms": 3658.8880148181343,
-        "p99_ms": 5006.190585090895,
-        "max_ms": 5109.917724454659,
-        "mean_bytes": 1075,
+        "measured": 590,
+        "p50_ms": 148.28229063632898,
+        "p95_ms": 732.738409454585,
+        "p99_ms": 845.9893704545684,
+        "max_ms": 911.1683364545461,
+        "mean_bytes": 1100,
         "counts": {
-          "2xx": 420,
+          "2xx": 591,
           "4xx": 0,
-          "429": 5,
+          "429": 9,
           "5xx": 0,
-          "timeout": 11,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
       },
       "area_get": {
         "kind": "area_read",
-        "offered": 1359,
-        "correct": 1291,
+        "offered": 1800,
+        "correct": 1777,
         "classes": {
-          "2xx": 1291,
-          "429": 16,
-          "timeout": 52
+          "2xx": 1777,
+          "429": 23
         },
         "answers": {
-          "2xx": 1291,
-          "429": 16,
-          "timeout": 52
+          "2xx": 1777,
+          "429": 23
         },
         "refusals": {
-          "AREA_BUSY": 16
+          "AREA_BUSY": 23
         },
         "incorrect_2xx": 0,
-        "measured": 1329,
-        "p50_ms": 33.212073363829404,
-        "p95_ms": 4390.3570768181235,
-        "p99_ms": 5007.031048818259,
-        "max_ms": 5160.644777818117,
-        "mean_bytes": 984,
+        "measured": 1770,
+        "p50_ms": 87.00746278784936,
+        "p95_ms": 614.2170152727631,
+        "p99_ms": 779.9832205454586,
+        "max_ms": 1094.0680782727432,
+        "mean_bytes": 1024,
         "counts": {
-          "2xx": 1291,
+          "2xx": 1777,
           "4xx": 0,
-          "429": 16,
+          "429": 23,
           "5xx": 0,
-          "timeout": 52,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
       },
       "area_list": {
         "kind": "area_read",
-        "offered": 1356,
-        "correct": 1261,
+        "offered": 1800,
+        "correct": 1723,
         "classes": {
-          "2xx": 1272,
-          "timeout": 64,
-          "429": 20
+          "2xx": 1723,
+          "429": 77
         },
         "answers": {
-          "2xx": 1261,
-          "timeout": 75,
-          "429": 20
+          "2xx": 1723,
+          "429": 77
         },
         "refusals": {
-          "AREA_BUSY": 20
+          "AREA_BUSY": 77
         },
         "incorrect_2xx": 0,
-        "measured": 1326,
-        "p50_ms": 61.46479554544203,
-        "p95_ms": 5001.480739090941,
-        "p99_ms": 5030.211436272715,
-        "max_ms": 5102.41188712127,
-        "mean_bytes": 10838,
+        "measured": 1770,
+        "p50_ms": 150.93324878788553,
+        "p95_ms": 871.325818818179,
+        "p99_ms": 1136.7353342726128,
+        "max_ms": 1456.9512575453846,
+        "mean_bytes": 11780,
         "counts": {
-          "2xx": 1261,
+          "2xx": 1723,
           "4xx": 0,
-          "429": 20,
+          "429": 77,
           "5xx": 0,
-          "timeout": 75,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
       },
-      "area_read": {
-        "kind": "area_read",
-        "offered": 1334,
-        "correct": 0,
-        "classes": {
-          "unsent": 1334
-        },
-        "answers": {
-          "unsent": 1334
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 0,
-        "p50_ms": null,
-        "p95_ms": null,
-        "p99_ms": null,
-        "max_ms": null,
-        "mean_bytes": 0,
-        "counts": {
-          "2xx": 0,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 0,
-          "transport": 0,
-          "unsent": 1334
-        }
-      },
       "area_update": {
         "kind": "write",
-        "offered": 433,
-        "correct": 411,
+        "offered": 600,
+        "correct": 582,
         "classes": {
-          "2xx": 411,
-          "timeout": 21,
-          "429": 1
+          "2xx": 582,
+          "429": 18
         },
         "answers": {
-          "2xx": 411,
-          "timeout": 21,
-          "429": 1
+          "2xx": 582,
+          "429": 18
         },
         "refusals": {
-          "AREA_BUSY": 1
+          "AREA_BUSY": 18
         },
         "incorrect_2xx": 0,
-        "measured": 423,
-        "p50_ms": 54.724517636350356,
-        "p95_ms": 4987.58021445456,
-        "p99_ms": 5013.865739454515,
-        "max_ms": 5084.630647454644,
-        "mean_bytes": 1061,
+        "measured": 590,
+        "p50_ms": 142.88847163622268,
+        "p95_ms": 704.6739454546478,
+        "p99_ms": 891.112627818191,
+        "max_ms": 1272.5344148180448,
+        "mean_bytes": 1086,
         "counts": {
-          "2xx": 411,
+          "2xx": 582,
           "4xx": 0,
-          "429": 1,
+          "429": 18,
           "5xx": 0,
-          "timeout": 21,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
@@ -295,95 +257,87 @@
       "map": {
         "kind": "map",
         "offered": 360000,
-        "correct": 265142,
+        "correct": 283685,
         "classes": {
-          "2xx": 267174,
-          "unsent": 79377,
-          "timeout": 13447,
-          "5xx": 2
+          "2xx": 283685,
+          "5xx": 76315
         },
         "answers": {
-          "2xx": 265142,
-          "unsent": 79377,
-          "timeout": 15479,
-          "5xx": 2
+          "2xx": 283685,
+          "5xx": 76315
         },
         "refusals": {
-          "UPSTREAM_UNAVAILABLE": 2
+          "PROXY_TILE_BUSY": 76315
         },
         "incorrect_2xx": 0,
-        "measured": 274623,
-        "p50_ms": 25.648808090714738,
-        "p95_ms": 5000.836342363618,
-        "p99_ms": 5008.22241799999,
-        "max_ms": 5471.75328827271,
-        "mean_bytes": 90756,
+        "measured": 354000,
+        "p50_ms": 100.92201236367691,
+        "p95_ms": 701.0824168182444,
+        "p99_ms": 947.8989489090163,
+        "max_ms": 1713.3836533636204,
+        "mean_bytes": 97578,
         "counts": {
-          "2xx": 265142,
+          "2xx": 283685,
           "4xx": 0,
           "429": 0,
-          "5xx": 2,
-          "timeout": 15479,
+          "5xx": 76315,
+          "timeout": 0,
           "transport": 0,
-          "unsent": 79377
+          "unsent": 0
         }
       },
       "note_create": {
         "kind": "write",
-        "offered": 430,
-        "correct": 420,
+        "offered": 600,
+        "correct": 600,
         "classes": {
-          "2xx": 420,
-          "timeout": 10
+          "2xx": 600
         },
         "answers": {
-          "2xx": 420,
-          "timeout": 10
+          "2xx": 600
         },
         "refusals": {},
         "incorrect_2xx": 0,
-        "measured": 420,
-        "p50_ms": 38.5165046362672,
-        "p95_ms": 3277.819263818208,
-        "p99_ms": 5003.119129454601,
-        "max_ms": 5020.716469818202,
-        "mean_bytes": 125,
+        "measured": 590,
+        "p50_ms": 106.95812063640915,
+        "p95_ms": 678.4393377575907,
+        "p99_ms": 831.4019484546734,
+        "max_ms": 1283.4071554546244,
+        "mean_bytes": 128,
         "counts": {
-          "2xx": 420,
+          "2xx": 600,
           "4xx": 0,
           "429": 0,
           "5xx": 0,
-          "timeout": 10,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
       },
       "note_get": {
         "kind": "area_read",
-        "offered": 1351,
-        "correct": 1289,
+        "offered": 1800,
+        "correct": 1800,
         "classes": {
-          "2xx": 1289,
-          "timeout": 62
+          "2xx": 1800
         },
         "answers": {
-          "2xx": 1289,
-          "timeout": 62
+          "2xx": 1800
         },
         "refusals": {},
         "incorrect_2xx": 0,
-        "measured": 1321,
-        "p50_ms": 32.97032154549379,
-        "p95_ms": 4895.437703818083,
-        "p99_ms": 5015.1875762726995,
-        "max_ms": 5094.93479781819,
-        "mean_bytes": 527,
+        "measured": 1770,
+        "p50_ms": 95.10819554538466,
+        "p95_ms": 642.8868661817978,
+        "p99_ms": 820.3940142727224,
+        "max_ms": 1306.4385725454194,
+        "mean_bytes": 552,
         "counts": {
-          "2xx": 1289,
+          "2xx": 1800,
           "4xx": 0,
           "429": 0,
           "5xx": 0,
-          "timeout": 62,
+          "timeout": 0,
           "transport": 0,
           "unsent": 0
         }
@@ -391,296 +345,254 @@
       "postal_code": {
         "kind": "postal",
         "offered": 3600,
-        "correct": 2684,
+        "correct": 3600,
         "classes": {
-          "2xx": 2684,
-          "timeout": 130,
-          "unsent": 786
+          "2xx": 3600
         },
         "answers": {
-          "2xx": 2684,
-          "timeout": 130,
-          "unsent": 786
+          "2xx": 3600
         },
         "refusals": {},
         "incorrect_2xx": 0,
-        "measured": 2754,
-        "p50_ms": 16.357451000018045,
-        "p95_ms": 4868.794093000062,
-        "p99_ms": 5004.156541000004,
-        "max_ms": 5061.624554999988,
-        "mean_bytes": 547,
+        "measured": 3540,
+        "p50_ms": 61.36791299993638,
+        "p95_ms": 578.6510949999793,
+        "p99_ms": 749.2847239999683,
+        "max_ms": 1121.6776950000203,
+        "mean_bytes": 734,
         "counts": {
-          "2xx": 2684,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 130,
-          "transport": 0,
-          "unsent": 786
-        }
-      },
-      "postal_neighbours": {
-        "kind": "postal",
-        "offered": 3600,
-        "correct": 2644,
-        "classes": {
-          "2xx": 2657,
-          "unsent": 818,
-          "timeout": 125
-        },
-        "answers": {
-          "2xx": 2644,
-          "unsent": 818,
-          "timeout": 138
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 2722,
-        "p50_ms": 29.635451363865286,
-        "p95_ms": 5000.139960545348,
-        "p99_ms": 5015.357976909087,
-        "max_ms": 5120.84797590907,
-        "mean_bytes": 26670,
-        "counts": {
-          "2xx": 2644,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 138,
-          "transport": 0,
-          "unsent": 818
-        }
-      },
-      "postal_point": {
-        "kind": "postal",
-        "offered": 3600,
-        "correct": 2672,
-        "classes": {
-          "2xx": 2672,
-          "unsent": 796,
-          "timeout": 132
-        },
-        "answers": {
-          "2xx": 2672,
-          "unsent": 796,
-          "timeout": 132
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 2744,
-        "p50_ms": 44.945293181808665,
-        "p95_ms": 4901.235240121197,
-        "p99_ms": 5006.641094272723,
-        "max_ms": 5184.640712272725,
-        "mean_bytes": 537,
-        "counts": {
-          "2xx": 2672,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 132,
-          "transport": 0,
-          "unsent": 796
-        }
-      },
-      "relation": {
-        "kind": "relation",
-        "offered": 1800,
-        "correct": 1245,
-        "classes": {
-          "2xx": 1245,
-          "unsent": 497,
-          "timeout": 58
-        },
-        "answers": {
-          "2xx": 1245,
-          "unsent": 497,
-          "timeout": 58
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 1273,
-        "p50_ms": 43.43433490910684,
-        "p95_ms": 4786.799764606054,
-        "p99_ms": 5015.3856464545825,
-        "max_ms": 5156.210572363692,
-        "mean_bytes": 272,
-        "counts": {
-          "2xx": 1245,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 58,
-          "transport": 0,
-          "unsent": 497
-        }
-      },
-      "route_short": {
-        "kind": "route",
-        "offered": 9000,
-        "correct": 6495,
-        "classes": {
-          "2xx": 6523,
-          "429": 83,
-          "unsent": 1993,
-          "timeout": 400,
-          "4xx": 1
-        },
-        "answers": {
-          "2xx": 6495,
-          "429": 83,
-          "timeout": 428,
-          "unsent": 1993,
-          "4xx": 1
-        },
-        "refusals": {
-          "ROUTING_BUSY": 83,
-          "UPLOAD_TIMEOUT": 1
-        },
-        "incorrect_2xx": 0,
-        "measured": 6857,
-        "p50_ms": 123.26020272728056,
-        "p95_ms": 5001.098013363662,
-        "p99_ms": 5009.212997363647,
-        "max_ms": 5195.065566090983,
-        "mean_bytes": 10009,
-        "counts": {
-          "2xx": 6495,
-          "4xx": 1,
-          "429": 83,
-          "5xx": 0,
-          "timeout": 428,
-          "transport": 0,
-          "unsent": 1993
-        }
-      },
-      "search_poi": {
-        "kind": "search",
-        "offered": 2400,
-        "correct": 1768,
-        "classes": {
-          "2xx": 1773,
-          "unsent": 512,
-          "timeout": 113,
-          "5xx": 2
-        },
-        "answers": {
-          "2xx": 1768,
-          "unsent": 512,
-          "timeout": 118,
-          "5xx": 2
-        },
-        "refusals": {
-          "UPSTREAM_TIMEOUT": 2
-        },
-        "incorrect_2xx": 0,
-        "measured": 1848,
-        "p50_ms": 254.86114045465365,
-        "p95_ms": 5001.175722181913,
-        "p99_ms": 5010.178206181852,
-        "max_ms": 5061.9001371818595,
-        "mean_bytes": 4386,
-        "counts": {
-          "2xx": 1768,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 2,
-          "timeout": 118,
-          "transport": 0,
-          "unsent": 512
-        }
-      },
-      "search_reverse": {
-        "kind": "search",
-        "offered": 2400,
-        "correct": 1773,
-        "classes": {
-          "2xx": 1773,
-          "unsent": 534,
-          "timeout": 93
-        },
-        "answers": {
-          "2xx": 1773,
-          "unsent": 534,
-          "timeout": 93
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 1826,
-        "p50_ms": 51.57048445451073,
-        "p95_ms": 5000.601169181871,
-        "p99_ms": 5005.081474727311,
-        "max_ms": 5071.038316727325,
-        "mean_bytes": 1090,
-        "counts": {
-          "2xx": 1773,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 93,
-          "transport": 0,
-          "unsent": 534
-        }
-      },
-      "search_text": {
-        "kind": "search",
-        "offered": 2400,
-        "correct": 1757,
-        "classes": {
-          "2xx": 1757,
-          "timeout": 106,
-          "unsent": 537
-        },
-        "answers": {
-          "2xx": 1757,
-          "timeout": 106,
-          "unsent": 537
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 1823,
-        "p50_ms": 81.24241045466624,
-        "p95_ms": 5000.8988237272715,
-        "p99_ms": 5007.048729181755,
-        "max_ms": 5101.065719181788,
-        "mean_bytes": 1822,
-        "counts": {
-          "2xx": 1757,
-          "4xx": 0,
-          "429": 0,
-          "5xx": 0,
-          "timeout": 106,
-          "transport": 0,
-          "unsent": 537
-        }
-      },
-      "write": {
-        "kind": "write",
-        "offered": 501,
-        "correct": 0,
-        "classes": {
-          "unsent": 501
-        },
-        "answers": {
-          "unsent": 501
-        },
-        "refusals": {},
-        "incorrect_2xx": 0,
-        "measured": 0,
-        "p50_ms": null,
-        "p95_ms": null,
-        "p99_ms": null,
-        "max_ms": null,
-        "mean_bytes": 0,
-        "counts": {
-          "2xx": 0,
+          "2xx": 3600,
           "4xx": 0,
           "429": 0,
           "5xx": 0,
           "timeout": 0,
           "transport": 0,
-          "unsent": 501
+          "unsent": 0
+        }
+      },
+      "postal_neighbours": {
+        "kind": "postal",
+        "offered": 3600,
+        "correct": 3600,
+        "classes": {
+          "2xx": 3600
+        },
+        "answers": {
+          "2xx": 3600
+        },
+        "refusals": {},
+        "incorrect_2xx": 0,
+        "measured": 3540,
+        "p50_ms": 85.13141590903979,
+        "p95_ms": 723.6774132424616,
+        "p99_ms": 971.0204415454064,
+        "max_ms": 1644.9891645454336,
+        "mean_bytes": 36443,
+        "counts": {
+          "2xx": 3600,
+          "4xx": 0,
+          "429": 0,
+          "5xx": 0,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "postal_point": {
+        "kind": "postal",
+        "offered": 3600,
+        "correct": 3599,
+        "classes": {
+          "2xx": 3599,
+          "5xx": 1
+        },
+        "answers": {
+          "2xx": 3599,
+          "5xx": 1
+        },
+        "refusals": {
+          "PROXY_API_BUSY": 1
+        },
+        "incorrect_2xx": 0,
+        "measured": 3540,
+        "p50_ms": 104.5192701818305,
+        "p95_ms": 655.3253402727423,
+        "p99_ms": 854.3315452727256,
+        "max_ms": 1205.8980362727307,
+        "mean_bytes": 724,
+        "counts": {
+          "2xx": 3599,
+          "4xx": 0,
+          "429": 0,
+          "5xx": 1,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "relation": {
+        "kind": "relation",
+        "offered": 1800,
+        "correct": 1800,
+        "classes": {
+          "2xx": 1800
+        },
+        "answers": {
+          "2xx": 1800
+        },
+        "refusals": {},
+        "incorrect_2xx": 0,
+        "measured": 1770,
+        "p50_ms": 107.99130690909806,
+        "p95_ms": 682.7819133636076,
+        "p99_ms": 878.6733483637217,
+        "max_ms": 1306.438116363599,
+        "mean_bytes": 393,
+        "counts": {
+          "2xx": 1800,
+          "4xx": 0,
+          "429": 0,
+          "5xx": 0,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "route_short": {
+        "kind": "route",
+        "offered": 9000,
+        "correct": 7945,
+        "classes": {
+          "2xx": 7945,
+          "429": 1054,
+          "5xx": 1
+        },
+        "answers": {
+          "2xx": 7945,
+          "429": 1054,
+          "5xx": 1
+        },
+        "refusals": {
+          "ROUTING_BUSY": 1054,
+          "PROXY_API_BUSY": 1
+        },
+        "incorrect_2xx": 0,
+        "measured": 8850,
+        "p50_ms": 243.90940781816607,
+        "p95_ms": 1239.3723970910069,
+        "p99_ms": 1535.4228740909602,
+        "max_ms": 2059.457500090939,
+        "mean_bytes": 12221,
+        "counts": {
+          "2xx": 7945,
+          "4xx": 0,
+          "429": 1054,
+          "5xx": 1,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "search_poi": {
+        "kind": "search",
+        "offered": 2400,
+        "correct": 2297,
+        "classes": {
+          "2xx": 2297,
+          "429": 100,
+          "5xx": 3
+        },
+        "answers": {
+          "2xx": 2297,
+          "429": 100,
+          "5xx": 3
+        },
+        "refusals": {
+          "SEARCH_BUSY": 100,
+          "UPSTREAM_TIMEOUT": 3
+        },
+        "incorrect_2xx": 0,
+        "measured": 2360,
+        "p50_ms": 358.12417045468464,
+        "p95_ms": 2110.335552727338,
+        "p99_ms": 2699.891020181938,
+        "max_ms": 3378.85599018191,
+        "mean_bytes": 5718,
+        "counts": {
+          "2xx": 2297,
+          "4xx": 0,
+          "429": 100,
+          "5xx": 3,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "search_reverse": {
+        "kind": "search",
+        "offered": 2400,
+        "correct": 2290,
+        "classes": {
+          "2xx": 2290,
+          "429": 109,
+          "5xx": 1
+        },
+        "answers": {
+          "2xx": 2290,
+          "429": 109,
+          "5xx": 1
+        },
+        "refusals": {
+          "SEARCH_BUSY": 109,
+          "PROXY_API_BUSY": 1
+        },
+        "incorrect_2xx": 0,
+        "measured": 2360,
+        "p50_ms": 125.44675145455403,
+        "p95_ms": 1005.0345941819251,
+        "p99_ms": 1332.0050391819095,
+        "max_ms": 1943.0273017273284,
+        "mean_bytes": 1412,
+        "counts": {
+          "2xx": 2290,
+          "4xx": 0,
+          "429": 109,
+          "5xx": 1,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
+        }
+      },
+      "search_text": {
+        "kind": "search",
+        "offered": 2400,
+        "correct": 2299,
+        "classes": {
+          "2xx": 2299,
+          "429": 101
+        },
+        "answers": {
+          "2xx": 2299,
+          "429": 101
+        },
+        "refusals": {
+          "SEARCH_BUSY": 101
+        },
+        "incorrect_2xx": 0,
+        "measured": 2360,
+        "p50_ms": 181.562143454561,
+        "p95_ms": 1175.9824621818261,
+        "p99_ms": 1565.6808861818863,
+        "max_ms": 2388.198961181799,
+        "mean_bytes": 2372,
+        "counts": {
+          "2xx": 2299,
+          "4xx": 0,
+          "429": 101,
+          "5xx": 0,
+          "timeout": 0,
+          "transport": 0,
+          "unsent": 0
         }
       }
     },
@@ -716,706 +628,706 @@
       "step_1_5x": {
         "dynamic": {
           "offered": 3600,
-          "unexplained": 114,
-          "explicit": 53,
-          "fraction": 0.03166666666666667
+          "unexplained": 0,
+          "explicit": 14,
+          "fraction": 0.0
         },
         "tiles": {
           "offered": 36000,
-          "unexplained": 1126,
-          "explicit": 0,
-          "fraction": 0.03127777777777778
+          "unexplained": 0,
+          "explicit": 2461,
+          "fraction": 0.0
         }
       },
       "step_2x": {
         "dynamic": {
           "offered": 4800,
-          "unexplained": 500,
-          "explicit": 36,
-          "fraction": 0.10416666666666667
+          "unexplained": 0,
+          "explicit": 231,
+          "fraction": 0.0
         },
         "tiles": {
           "offered": 48000,
-          "unexplained": 5494,
-          "explicit": 0,
-          "fraction": 0.11445833333333333
+          "unexplained": 0,
+          "explicit": 19732,
+          "fraction": 0.0
         }
       },
       "hold_2_5x": {
         "dynamic": {
           "offered": 9000,
-          "unexplained": 823,
-          "explicit": 33,
-          "fraction": 0.09144444444444444
+          "unexplained": 3,
+          "explicit": 1249,
+          "fraction": 0.0003333333333333333
         },
         "tiles": {
           "offered": 90000,
-          "unexplained": 8844,
-          "explicit": 0,
-          "fraction": 0.09826666666666667
+          "unexplained": 0,
+          "explicit": 54096,
+          "fraction": 0.0
         }
       },
       "recovery": {
         "dynamic": {
           "offered": 12000,
           "unexplained": 0,
-          "explicit": 3,
+          "explicit": 0,
           "fraction": 0.0
         },
         "tiles": {
           "offered": 120000,
-          "unexplained": 17,
-          "explicit": 0,
-          "fraction": 0.00014166666666666668
+          "unexplained": 0,
+          "explicit": 26,
+          "fraction": 0.0
         }
       }
     },
     "window_latency": {
       "warmup": {
         "postal_code": {
-          "p50_ms": 6.028085000012652,
-          "p95_ms": 65.44951500000025,
-          "p99_ms": 167.93900700000813,
-          "max_ms": 167.93900700000813,
+          "p50_ms": 5.905494999999064,
+          "p95_ms": 89.9088630000042,
+          "p99_ms": 207.3097909999924,
+          "max_ms": 207.3097909999924,
           "measured": 60
         },
         "map": {
-          "p50_ms": 8.976489636359474,
-          "p95_ms": 147.6442776363656,
-          "p99_ms": 252.12246036364013,
-          "max_ms": 433.8286972727292,
+          "p50_ms": 8.483600000006845,
+          "p95_ms": 144.8564101818156,
+          "p99_ms": 252.74256890909135,
+          "max_ms": 495.33560718182343,
           "measured": 6000
         },
+        "area_get": {
+          "p50_ms": 18.035501363632648,
+          "p95_ms": 125.87581454546171,
+          "p99_ms": 148.09604218181107,
+          "max_ms": 148.09604218181107,
+          "measured": 30
+        },
         "relation": {
-          "p50_ms": 23.857714909088827,
-          "p95_ms": 185.60356990908895,
-          "p99_ms": 285.4071829091008,
-          "max_ms": 285.4071829091008,
+          "p50_ms": 20.5337609090966,
+          "p95_ms": 113.45598990908448,
+          "p99_ms": 151.93079690909053,
+          "max_ms": 151.93079690909053,
           "measured": 30
         },
         "area_create": {
-          "p50_ms": 29.769866636368533,
-          "p95_ms": 179.31006163636243,
-          "p99_ms": 179.31006163636243,
-          "max_ms": 179.31006163636243,
+          "p50_ms": 31.717315636367857,
+          "p95_ms": 258.86209563637,
+          "p99_ms": 258.86209563637,
+          "max_ms": 258.86209563637,
           "measured": 10
         },
-        "area_get": {
-          "p50_ms": 20.516491181810125,
-          "p95_ms": 188.2357601818169,
-          "p99_ms": 217.79762718181354,
-          "max_ms": 217.79762718181354,
-          "measured": 30
-        },
         "route_short": {
-          "p50_ms": 65.21659472728061,
-          "p95_ms": 290.85667272727824,
-          "p99_ms": 417.38474572727137,
-          "max_ms": 502.09526172727783,
+          "p50_ms": 63.799766727265705,
+          "p95_ms": 264.467095727269,
+          "p99_ms": 463.7004597272687,
+          "max_ms": 477.59289772726333,
           "measured": 150
         },
         "search_reverse": {
-          "p50_ms": 28.25565345454379,
-          "p95_ms": 174.42396945454084,
-          "p99_ms": 331.05834545454127,
-          "max_ms": 331.05834545454127,
+          "p50_ms": 28.598978454553617,
+          "p95_ms": 108.05599545454743,
+          "p99_ms": 226.49837745454124,
+          "max_ms": 226.49837745454124,
           "measured": 40
         },
         "area_list": {
-          "p50_ms": 24.011332181829857,
-          "p95_ms": 121.32235336363738,
-          "p99_ms": 313.4145581818266,
-          "max_ms": 313.4145581818266,
+          "p50_ms": 20.836218545458905,
+          "p95_ms": 170.11531836363793,
+          "p99_ms": 241.90147136363157,
+          "max_ms": 241.90147136363157,
           "measured": 30
         },
         "search_text": {
-          "p50_ms": 43.978320454538334,
-          "p95_ms": 208.8350904545514,
-          "p99_ms": 375.6351494545538,
-          "max_ms": 375.6351494545538,
+          "p50_ms": 46.846262454551834,
+          "p95_ms": 227.79857145455026,
+          "p99_ms": 408.42556845454965,
+          "max_ms": 408.42556845454965,
           "measured": 40
         },
         "postal_neighbours": {
-          "p50_ms": 14.064923363639537,
-          "p95_ms": 90.3777803636367,
-          "p99_ms": 204.19177036364636,
-          "max_ms": 204.19177036364636,
+          "p50_ms": 13.520313363627793,
+          "p95_ms": 101.85479636362652,
+          "p99_ms": 124.3305123636419,
+          "max_ms": 124.3305123636419,
           "measured": 60
         },
         "note_get": {
-          "p50_ms": 17.72604354545183,
-          "p95_ms": 74.01130454544818,
-          "p99_ms": 132.1593333636447,
-          "max_ms": 132.1593333636447,
+          "p50_ms": 17.621459363643226,
+          "p95_ms": 144.62526636362963,
+          "p99_ms": 164.5153115454441,
+          "max_ms": 164.5153115454441,
           "measured": 30
         },
         "postal_point": {
-          "p50_ms": 19.55060118181791,
-          "p95_ms": 170.49021618182815,
-          "p99_ms": 222.63214118181713,
-          "max_ms": 222.63214118181713,
+          "p50_ms": 22.616587181817522,
+          "p95_ms": 125.74826918182418,
+          "p99_ms": 253.51108618181934,
+          "max_ms": 253.51108618181934,
           "measured": 60
         },
         "search_poi": {
-          "p50_ms": 195.22560345454258,
-          "p95_ms": 485.9732134545484,
-          "p99_ms": 729.9746494545398,
-          "max_ms": 729.9746494545398,
+          "p50_ms": 191.93932645455243,
+          "p95_ms": 433.45472745454754,
+          "p99_ms": 611.9147674545529,
+          "max_ms": 611.9147674545529,
           "measured": 40
         },
         "area_update": {
-          "p50_ms": 38.03092563636528,
-          "p95_ms": 54.601277636375016,
-          "p99_ms": 54.601277636375016,
-          "max_ms": 54.601277636375016,
+          "p50_ms": 24.864066636360803,
+          "p95_ms": 70.79170363636149,
+          "p99_ms": 70.79170363636149,
+          "max_ms": 70.79170363636149,
           "measured": 10
         },
         "note_create": {
-          "p50_ms": 19.123551636363118,
-          "p95_ms": 253.0921636363746,
-          "p99_ms": 253.0921636363746,
-          "max_ms": 253.0921636363746,
+          "p50_ms": 20.292638636365155,
+          "p95_ms": 127.76879563636248,
+          "p99_ms": 127.76879563636248,
+          "max_ms": 127.76879563636248,
           "measured": 10
         }
       },
       "baseline": {
         "postal_code": {
-          "p50_ms": 6.095001000008779,
-          "p95_ms": 52.06036400000448,
-          "p99_ms": 106.83499000000302,
-          "max_ms": 169.80799499998102,
+          "p50_ms": 5.654582999981358,
+          "p95_ms": 60.05692800000543,
+          "p99_ms": 128.80123099999037,
+          "max_ms": 212.47090900002513,
           "measured": 600
         },
-        "map": {
-          "p50_ms": 9.279243454511743,
-          "p95_ms": 87.6182379090751,
-          "p99_ms": 159.41800481817336,
-          "max_ms": 378.60692036363616,
-          "measured": 60000
-        },
         "area_get": {
-          "p50_ms": 20.49499036365887,
-          "p95_ms": 87.30893236363772,
-          "p99_ms": 113.54438118179678,
-          "max_ms": 170.1467053636443,
+          "p50_ms": 20.166295363625977,
+          "p95_ms": 92.06354554538848,
+          "p99_ms": 143.18935336364666,
+          "max_ms": 304.79858818184584,
           "measured": 300
         },
         "relation": {
-          "p50_ms": 25.19847790908534,
-          "p95_ms": 102.70949390910391,
-          "p99_ms": 151.09295190908597,
-          "max_ms": 183.15430590907636,
+          "p50_ms": 26.14570190908853,
+          "p95_ms": 116.1012629090983,
+          "p99_ms": 191.8190799090953,
+          "max_ms": 280.11543590908695,
           "measured": 300
         },
         "area_create": {
-          "p50_ms": 31.854748636338627,
-          "p95_ms": 114.50860663634376,
-          "p99_ms": 165.8570446363301,
-          "max_ms": 201.85991963637207,
+          "p50_ms": 38.6279466363776,
+          "p95_ms": 153.10859463634552,
+          "p99_ms": 250.43001563637517,
+          "max_ms": 304.02347363636363,
           "measured": 100
         },
+        "map": {
+          "p50_ms": 8.831131090933923,
+          "p95_ms": 101.6746133636334,
+          "p99_ms": 189.2040119090816,
+          "max_ms": 421.25586963637033,
+          "measured": 60000
+        },
         "route_short": {
-          "p50_ms": 66.48157572728087,
-          "p95_ms": 234.8187267272442,
-          "p99_ms": 321.6998027272639,
-          "max_ms": 526.8667437272816,
+          "p50_ms": 68.82281872726162,
+          "p95_ms": 248.7435997272696,
+          "p99_ms": 366.8924927272674,
+          "max_ms": 631.0497807272477,
           "measured": 1500
         },
         "search_reverse": {
-          "p50_ms": 27.411769454542082,
-          "p95_ms": 114.6700654545566,
-          "p99_ms": 173.3021584545495,
-          "max_ms": 345.6303344545304,
+          "p50_ms": 28.71776745453826,
+          "p95_ms": 118.5496164545475,
+          "p99_ms": 182.1881034545513,
+          "max_ms": 242.41888945456594,
           "measured": 400
         },
         "area_list": {
-          "p50_ms": 28.234866363651236,
-          "p95_ms": 113.53068936362979,
-          "p99_ms": 169.82575736366562,
-          "max_ms": 270.27403136363137,
+          "p50_ms": 32.5959173636511,
+          "p95_ms": 128.3293723636598,
+          "p99_ms": 212.80453936359845,
+          "max_ms": 252.64123318180646,
           "measured": 300
         },
         "search_text": {
-          "p50_ms": 44.02496945459279,
-          "p95_ms": 176.1960084545135,
-          "p99_ms": 213.4686304545903,
-          "max_ms": 452.31821045459947,
+          "p50_ms": 46.292560454574414,
+          "p95_ms": 182.28109745457186,
+          "p99_ms": 270.82806045454345,
+          "max_ms": 304.90990745450836,
           "measured": 400
         },
         "postal_neighbours": {
-          "p50_ms": 13.10855936363805,
-          "p95_ms": 81.02372136364284,
-          "p99_ms": 132.6188143636682,
-          "max_ms": 188.83259436365915,
+          "p50_ms": 12.960477363609243,
+          "p95_ms": 95.09385336365085,
+          "p99_ms": 175.6731613636366,
+          "max_ms": 302.5198323636432,
           "measured": 600
         },
         "note_get": {
-          "p50_ms": 19.388868545458536,
-          "p95_ms": 84.44741118181264,
-          "p99_ms": 109.57983918182435,
-          "max_ms": 133.29577418183908,
+          "p50_ms": 22.008548545461963,
+          "p95_ms": 105.53289454543847,
+          "p99_ms": 156.5349373636127,
+          "max_ms": 197.05861036363058,
           "measured": 300
         },
         "postal_point": {
-          "p50_ms": 20.370195181807503,
-          "p95_ms": 96.5796791818575,
-          "p99_ms": 166.74590018183517,
-          "max_ms": 355.9693481818249,
+          "p50_ms": 21.5261741818249,
+          "p95_ms": 114.08542618180945,
+          "p99_ms": 204.30720818182454,
+          "max_ms": 331.44509818183724,
           "measured": 600
         },
         "search_poi": {
-          "p50_ms": 190.33600945450598,
-          "p95_ms": 371.665942454536,
-          "p99_ms": 496.563847454614,
-          "max_ms": 759.7409704545862,
+          "p50_ms": 190.33465645459364,
+          "p95_ms": 373.0202434545499,
+          "p99_ms": 524.7731014545425,
+          "max_ms": 635.9559474545531,
           "measured": 400
         },
         "area_update": {
-          "p50_ms": 32.35015263635432,
-          "p95_ms": 103.34103063639486,
-          "p99_ms": 121.97255863636383,
-          "max_ms": 154.16499463634682,
+          "p50_ms": 34.89193963637808,
+          "p95_ms": 124.36515463638352,
+          "p99_ms": 214.72527863636788,
+          "max_ms": 243.7794006363256,
           "measured": 100
         },
         "note_create": {
-          "p50_ms": 23.0443366363761,
-          "p95_ms": 104.87470563637908,
-          "p99_ms": 123.29380863637198,
-          "max_ms": 234.643267636362,
+          "p50_ms": 22.364191636355827,
+          "p95_ms": 106.29039663635194,
+          "p99_ms": 148.37415363639593,
+          "max_ms": 150.6395466363756,
           "measured": 100
         }
       },
       "step_1_5x": {
         "postal_code": {
-          "p50_ms": 1268.8125770000042,
-          "p95_ms": 4314.224148666719,
-          "p99_ms": 5003.053395666706,
-          "max_ms": 5013.642475000001,
-          "measured": 325
+          "p50_ms": 186.8387029999867,
+          "p95_ms": 494.7035576666822,
+          "p99_ms": 674.8302380000241,
+          "max_ms": 733.852751999977,
+          "measured": 360
         },
         "map": {
-          "p50_ms": 1648.9517950000009,
-          "p95_ms": 4630.284070000052,
-          "p99_ms": 5005.021908606053,
-          "max_ms": 5471.75328827271,
-          "measured": 32164
+          "p50_ms": 244.68533942423528,
+          "p95_ms": 658.1256554545253,
+          "p99_ms": 816.0440496666706,
+          "max_ms": 1227.2579545454937,
+          "measured": 36000
         },
         "area_get": {
-          "p50_ms": 1300.2981813636725,
-          "p95_ms": 3843.1325065757264,
-          "p99_ms": 5000.760062575748,
-          "max_ms": 5081.972488242434,
-          "measured": 158
+          "p50_ms": 197.32515157578746,
+          "p95_ms": 562.2727201211965,
+          "p99_ms": 675.9387610302656,
+          "max_ms": 705.8932926969719,
+          "measured": 180
         },
         "relation": {
-          "p50_ms": 1293.5596256060526,
-          "p95_ms": 4308.932434606133,
-          "p99_ms": 5002.851854606066,
-          "max_ms": 5019.360886606039,
-          "measured": 146
+          "p50_ms": 240.22841793939006,
+          "p95_ms": 577.9381439393619,
+          "p99_ms": 760.2166566060623,
+          "max_ms": 786.5410466060275,
+          "measured": 180
         },
         "area_create": {
-          "p50_ms": 1290.034203424293,
-          "p95_ms": 4028.635879424226,
-          "p99_ms": 5006.190585090895,
-          "max_ms": 5006.190585090895,
-          "measured": 53
+          "p50_ms": 288.7610737575451,
+          "p95_ms": 625.1472590909107,
+          "p99_ms": 721.9121247575385,
+          "max_ms": 721.9121247575385,
+          "measured": 60
         },
         "route_short": {
-          "p50_ms": 1945.2788828181801,
-          "p95_ms": 5000.995292484877,
-          "p99_ms": 5006.317144484841,
-          "max_ms": 5049.512019484886,
-          "measured": 795
+          "p50_ms": 432.24631015141495,
+          "p95_ms": 925.9612151514739,
+          "p99_ms": 1171.9678764848504,
+          "max_ms": 1625.948538818222,
+          "measured": 900
         },
         "search_reverse": {
-          "p50_ms": 1482.9939189697616,
-          "p95_ms": 4351.479314969736,
-          "p99_ms": 5002.326268969744,
-          "max_ms": 5011.778176969732,
-          "measured": 215
+          "p50_ms": 285.7807889697142,
+          "p95_ms": 660.1254489697167,
+          "p99_ms": 783.3932339696912,
+          "max_ms": 867.2114139697514,
+          "measured": 240
         },
         "area_list": {
-          "p50_ms": 1796.3627896969556,
-          "p95_ms": 4781.202802787826,
-          "p99_ms": 5011.451648575778,
-          "max_ms": 5102.41188712127,
-          "measured": 156
+          "p50_ms": 339.1028439090587,
+          "p95_ms": 699.3885065757786,
+          "p99_ms": 835.7935310303001,
+          "max_ms": 861.7649492424098,
+          "measured": 180
         },
         "search_text": {
-          "p50_ms": 1625.479122636374,
-          "p95_ms": 4661.484238636389,
-          "p99_ms": 5004.285714636324,
-          "max_ms": 5026.871392636385,
-          "measured": 218
+          "p50_ms": 354.61912263632985,
+          "p95_ms": 722.5288116363809,
+          "p99_ms": 1021.4478296363377,
+          "max_ms": 1146.6375446363818,
+          "measured": 240
         },
         "postal_neighbours": {
-          "p50_ms": 1527.4495112424484,
-          "p95_ms": 4705.448268575768,
-          "p99_ms": 5012.835194575775,
-          "max_ms": 5120.84797590907,
-          "measured": 314
+          "p50_ms": 233.226613242412,
+          "p95_ms": 597.3433225757326,
+          "p99_ms": 759.2679169090698,
+          "max_ms": 854.7854535757797,
+          "measured": 360
         },
         "note_get": {
-          "p50_ms": 1397.3524585757405,
-          "p95_ms": 4823.693505242409,
-          "p99_ms": 5017.354547696945,
-          "max_ms": 5026.735403030296,
-          "measured": 151
+          "p50_ms": 201.9086605757475,
+          "p95_ms": 545.9466515757376,
+          "p99_ms": 762.1299206969561,
+          "max_ms": 793.1672257878818,
+          "measured": 180
         },
         "postal_point": {
-          "p50_ms": 1393.7532084545237,
-          "p95_ms": 4394.364737454511,
-          "p99_ms": 5002.0248194545275,
-          "max_ms": 5015.8284574545105,
-          "measured": 322
+          "p50_ms": 238.87129445455503,
+          "p95_ms": 591.2927594545181,
+          "p99_ms": 749.507845121203,
+          "max_ms": 838.642948787834,
+          "measured": 360
         },
         "search_poi": {
-          "p50_ms": 1998.4527483030106,
-          "p95_ms": 4959.585838303028,
-          "p99_ms": 5006.125960303063,
-          "max_ms": 5030.87753330305,
-          "measured": 212
+          "p50_ms": 606.4711313029984,
+          "p95_ms": 1103.125373303017,
+          "p99_ms": 1298.9135853030602,
+          "max_ms": 1365.0002613030374,
+          "measured": 240
         },
         "area_update": {
-          "p50_ms": 1492.9888244242757,
-          "p95_ms": 4717.36834309093,
-          "p99_ms": 5003.224950424279,
-          "max_ms": 5003.224950424279,
-          "measured": 51
+          "p50_ms": 309.2528677575756,
+          "p95_ms": 596.7142414242844,
+          "p99_ms": 769.3876304242876,
+          "max_ms": 769.3876304242876,
+          "measured": 60
         },
         "note_create": {
-          "p50_ms": 1498.3022474242607,
-          "p95_ms": 3556.593204757606,
-          "p99_ms": 4897.439545424248,
-          "max_ms": 4897.439545424248,
-          "measured": 47
+          "p50_ms": 257.494532090961,
+          "p95_ms": 521.3220217576018,
+          "p99_ms": 731.2871244242415,
+          "max_ms": 731.2871244242415,
+          "measured": 60
         }
       },
       "step_2x": {
         "map": {
-          "p50_ms": 1960.809236545465,
-          "p95_ms": 5003.903290727292,
-          "p99_ms": 5025.72301781812,
-          "max_ms": 5248.569093454571,
-          "measured": 27224
+          "p50_ms": 316.5841377272736,
+          "p95_ms": 819.8174688180443,
+          "p99_ms": 1035.2083684545942,
+          "max_ms": 1713.3836533636204,
+          "measured": 48000
         },
         "postal_code": {
-          "p50_ms": 1540.7837709999876,
-          "p95_ms": 5002.375618000049,
-          "p99_ms": 5019.181762999971,
-          "max_ms": 5061.624554999988,
-          "measured": 275
-        },
-        "relation": {
-          "p50_ms": 1420.534852454497,
-          "p95_ms": 5003.3213124546455,
-          "p99_ms": 5025.204849454574,
-          "max_ms": 5049.78740345448,
-          "measured": 101
-        },
-        "area_update": {
-          "p50_ms": 1374.48494081822,
-          "p95_ms": 5011.239042818081,
-          "p99_ms": 5029.638772818202,
-          "max_ms": 5029.638772818202,
-          "measured": 34
-        },
-        "area_list": {
-          "p50_ms": 2043.8323861818644,
-          "p95_ms": 5026.512862181873,
-          "p99_ms": 5057.975126181846,
-          "max_ms": 5093.302360090951,
-          "measured": 116
-        },
-        "note_get": {
-          "p50_ms": 1606.8019632726791,
-          "p95_ms": 5003.956857090932,
-          "p99_ms": 5045.460018181882,
-          "max_ms": 5053.48561718181,
-          "measured": 120
-        },
-        "search_reverse": {
-          "p50_ms": 1821.5339987272164,
-          "p95_ms": 5002.574739727308,
-          "p99_ms": 5025.478289727354,
-          "max_ms": 5071.038316727325,
-          "measured": 170
-        },
-        "route_short": {
-          "p50_ms": 2179.131936363585,
-          "p95_ms": 5003.250281363667,
-          "p99_ms": 5033.693943363614,
-          "max_ms": 5078.41454036365,
-          "measured": 649
-        },
-        "postal_neighbours": {
-          "p50_ms": 1722.2937501818524,
-          "p95_ms": 5003.880294181872,
-          "p99_ms": 5032.884386181831,
-          "max_ms": 5072.988761181943,
-          "measured": 247
-        },
-        "search_text": {
-          "p50_ms": 2073.7632767274044,
-          "p95_ms": 5004.79253972735,
-          "p99_ms": 5040.509640727309,
-          "max_ms": 5053.510074727354,
-          "measured": 181
-        },
-        "postal_point": {
-          "p50_ms": 1586.3147270909394,
-          "p95_ms": 5003.897681090981,
-          "p99_ms": 5013.0539120909525,
-          "max_ms": 5070.709452091018,
-          "measured": 259
+          "p50_ms": 313.80895400000736,
+          "p95_ms": 625.0114370000083,
+          "p99_ms": 830.5733879999607,
+          "max_ms": 1121.6776950000203,
+          "measured": 480
         },
         "area_get": {
-          "p50_ms": 1528.2894392726012,
-          "p95_ms": 5006.744531090837,
-          "p99_ms": 5014.3863712727325,
-          "max_ms": 5050.226422090898,
-          "measured": 118
+          "p50_ms": 357.2780311818351,
+          "p95_ms": 651.5461261817836,
+          "p99_ms": 758.0927971818601,
+          "max_ms": 805.7926541817724,
+          "measured": 240
         },
-        "note_create": {
-          "p50_ms": 1617.1610708182561,
-          "p95_ms": 5015.850068818079,
-          "p99_ms": 5020.716469818202,
-          "max_ms": 5020.716469818202,
-          "measured": 35
-        },
-        "search_poi": {
-          "p50_ms": 2634.280658727279,
-          "p95_ms": 5007.186116727302,
-          "p99_ms": 5043.881649727351,
-          "max_ms": 5057.684070727206,
-          "measured": 188
+        "relation": {
+          "p50_ms": 386.18731545459013,
+          "p95_ms": 715.5522584545542,
+          "p99_ms": 917.2697654545773,
+          "max_ms": 1255.8428424544982,
+          "measured": 240
         },
         "area_create": {
-          "p50_ms": 1771.5373578181607,
-          "p95_ms": 5005.965386818105,
-          "p99_ms": 5012.6498768182355,
-          "max_ms": 5012.6498768182355,
-          "measured": 33
+          "p50_ms": 428.6202448180993,
+          "p95_ms": 713.0304688180331,
+          "p99_ms": 877.8333268180722,
+          "max_ms": 877.8333268180722,
+          "measured": 80
+        },
+        "route_short": {
+          "p50_ms": 775.0757693636697,
+          "p95_ms": 1292.3363733636215,
+          "p99_ms": 1450.6563633636688,
+          "max_ms": 1856.3884023636347,
+          "measured": 1200
+        },
+        "area_list": {
+          "p50_ms": 502.0827911818051,
+          "p95_ms": 934.8752651818213,
+          "p99_ms": 1247.2332821819,
+          "max_ms": 1416.268281181925,
+          "measured": 240
+        },
+        "search_reverse": {
+          "p50_ms": 560.0930577273248,
+          "p95_ms": 1044.2852667273255,
+          "p99_ms": 1319.7392257272732,
+          "max_ms": 1943.0273017273284,
+          "measured": 320
+        },
+        "search_text": {
+          "p50_ms": 653.3752437273506,
+          "p95_ms": 1129.873689727392,
+          "p99_ms": 1259.4123727272963,
+          "max_ms": 1343.6702927273,
+          "measured": 320
+        },
+        "postal_neighbours": {
+          "p50_ms": 394.5939161818824,
+          "p95_ms": 799.1448511818307,
+          "p99_ms": 1057.5104261818342,
+          "max_ms": 1205.4874091818929,
+          "measured": 480
+        },
+        "note_get": {
+          "p50_ms": 333.6801951818052,
+          "p95_ms": 641.2987200909993,
+          "p99_ms": 896.684751181805,
+          "max_ms": 1141.9930441818433,
+          "measured": 240
+        },
+        "postal_point": {
+          "p50_ms": 387.5422590909293,
+          "p95_ms": 724.1911240908667,
+          "p99_ms": 905.5105500909849,
+          "max_ms": 1017.8627850909252,
+          "measured": 480
+        },
+        "search_poi": {
+          "p50_ms": 1109.406908727251,
+          "p95_ms": 1966.5642157272669,
+          "p99_ms": 2141.586482727318,
+          "max_ms": 2603.00307072734,
+          "measured": 320
+        },
+        "area_update": {
+          "p50_ms": 451.9372078180313,
+          "p95_ms": 864.2098108180799,
+          "p99_ms": 1272.5344148180448,
+          "max_ms": 1272.5344148180448,
+          "measured": 80
+        },
+        "note_create": {
+          "p50_ms": 369.81593881815206,
+          "p95_ms": 622.778531818185,
+          "p99_ms": 787.1968028181582,
+          "max_ms": 787.1968028181582,
+          "measured": 80
         }
       },
       "hold_2_5x": {
         "map": {
-          "p50_ms": 2754.5129152727313,
-          "p95_ms": 5007.884789545322,
-          "p99_ms": 5051.507418181747,
-          "max_ms": 5240.160099636414,
-          "measured": 35562
-        },
-        "area_get": {
-          "p50_ms": 2671.080352545483,
-          "p95_ms": 5007.031048818259,
-          "p99_ms": 5104.782218272798,
-          "max_ms": 5160.644777818117,
-          "measured": 154
-        },
-        "search_reverse": {
-          "p50_ms": 2476.8597831819206,
-          "p95_ms": 5005.1275931817945,
-          "p99_ms": 5035.926402181736,
-          "max_ms": 5051.960472181905,
-          "measured": 242
-        },
-        "postal_neighbours": {
-          "p50_ms": 2728.9898265454685,
-          "p95_ms": 5012.959187545464,
-          "p99_ms": 5045.595333545469,
-          "max_ms": 5089.117556545418,
-          "measured": 364
-        },
-        "note_create": {
-          "p50_ms": 1896.2256584546994,
-          "p95_ms": 5003.119129454601,
-          "p99_ms": 5006.190394454636,
-          "max_ms": 5006.190394454636,
-          "measured": 39
-        },
-        "route_short": {
-          "p50_ms": 3010.7929950909456,
-          "p95_ms": 5009.567152090953,
-          "p99_ms": 5042.903963090968,
-          "max_ms": 5195.065566090983,
-          "measured": 919
-        },
-        "note_get": {
-          "p50_ms": 2711.7615962726995,
-          "p95_ms": 5013.918635545531,
-          "p99_ms": 5092.001924545388,
-          "max_ms": 5094.93479781819,
-          "measured": 152
-        },
-        "area_list": {
-          "p50_ms": 3390.5505472726654,
-          "p95_ms": 5032.795692545362,
-          "p99_ms": 5064.0886705454905,
-          "max_ms": 5089.665872545447,
-          "measured": 157
-        },
-        "area_create": {
-          "p50_ms": 1862.4378164545633,
-          "p95_ms": 5013.520351454616,
-          "p99_ms": 5109.917724454659,
-          "max_ms": 5109.917724454659,
-          "measured": 41
-        },
-        "search_poi": {
-          "p50_ms": 2905.5093651819043,
-          "p95_ms": 5006.471034182003,
-          "p99_ms": 5045.703517181799,
-          "max_ms": 5061.9001371818595,
-          "measured": 250
+          "p50_ms": 161.21795709093567,
+          "p95_ms": 862.3888689089799,
+          "p99_ms": 1081.6583692727145,
+          "max_ms": 1684.563563454547,
+          "measured": 90000
         },
         "postal_code": {
-          "p50_ms": 2472.0880690000486,
-          "p95_ms": 5005.170394000015,
-          "p99_ms": 5037.748320000013,
-          "max_ms": 5060.22273899999,
-          "measured": 358
+          "p50_ms": 387.57640099991113,
+          "p95_ms": 691.9880279999925,
+          "p99_ms": 850.6747960000066,
+          "max_ms": 1035.8154469999718,
+          "measured": 900
         },
-        "search_text": {
-          "p50_ms": 2560.0308981817216,
-          "p95_ms": 5006.3782021818915,
-          "p99_ms": 5018.5489771818975,
-          "max_ms": 5101.065719181788,
-          "measured": 226
+        "area_create": {
+          "p50_ms": 506.5274524546694,
+          "p95_ms": 836.8331994545879,
+          "p99_ms": 909.020192454569,
+          "max_ms": 911.1683364545461,
+          "measured": 150
         },
-        "postal_point": {
-          "p50_ms": 2616.2711002726573,
-          "p95_ms": 5006.402217272669,
-          "p99_ms": 5058.085342272767,
-          "max_ms": 5184.640712272725,
-          "measured": 365
+        "area_get": {
+          "p50_ms": 418.55861381825525,
+          "p95_ms": 739.0540052726865,
+          "p99_ms": 918.605028545484,
+          "max_ms": 1094.0680782727432,
+          "measured": 450
         },
         "relation": {
-          "p50_ms": 3172.718934363569,
-          "p95_ms": 5020.1182563636685,
-          "p99_ms": 5150.758213363588,
-          "max_ms": 5156.210572363692,
-          "measured": 128
+          "p50_ms": 478.50472036364954,
+          "p95_ms": 836.5172683636192,
+          "p99_ms": 1023.7977093636291,
+          "max_ms": 1306.438116363599,
+          "measured": 450
+        },
+        "route_short": {
+          "p50_ms": 928.5182050908916,
+          "p95_ms": 1472.8312450909289,
+          "p99_ms": 1705.0825100908987,
+          "max_ms": 2059.457500090939,
+          "measured": 2250
+        },
+        "search_reverse": {
+          "p50_ms": 687.1046581818955,
+          "p95_ms": 1251.0199731818866,
+          "p99_ms": 1526.0099961818196,
+          "max_ms": 1918.1017971817637,
+          "measured": 600
+        },
+        "area_list": {
+          "p50_ms": 622.8306605453836,
+          "p95_ms": 1059.1060972725973,
+          "p99_ms": 1239.5545792726334,
+          "max_ms": 1456.9512575453846,
+          "measured": 450
+        },
+        "postal_neighbours": {
+          "p50_ms": 473.3539145453833,
+          "p95_ms": 905.9280525454087,
+          "p99_ms": 1145.9954765453003,
+          "max_ms": 1644.9891645454336,
+          "measured": 900
+        },
+        "search_text": {
+          "p50_ms": 819.8693421818316,
+          "p95_ms": 1476.8695861819433,
+          "p99_ms": 1951.3096201819135,
+          "max_ms": 2388.198961181799,
+          "measured": 600
+        },
+        "note_get": {
+          "p50_ms": 447.54393527272623,
+          "p95_ms": 773.8501792727038,
+          "p99_ms": 1033.2063658180414,
+          "max_ms": 1306.4385725454194,
+          "measured": 450
+        },
+        "postal_point": {
+          "p50_ms": 449.86257527268026,
+          "p95_ms": 789.0085072726943,
+          "p99_ms": 949.5726262726821,
+          "max_ms": 1205.8980362727307,
+          "measured": 900
+        },
+        "search_poi": {
+          "p50_ms": 1528.7353941819165,
+          "p95_ms": 2608.003752181772,
+          "p99_ms": 3131.26890818181,
+          "max_ms": 3378.85599018191,
+          "measured": 600
         },
         "area_update": {
-          "p50_ms": 2721.2600404545665,
-          "p95_ms": 5046.420194454608,
-          "p99_ms": 5084.630647454644,
-          "max_ms": 5084.630647454644,
-          "measured": 38
+          "p50_ms": 480.0578424545238,
+          "p95_ms": 792.8217824546155,
+          "p99_ms": 988.3287704546237,
+          "max_ms": 1088.322316454607,
+          "measured": 150
+        },
+        "note_create": {
+          "p50_ms": 463.76427845447324,
+          "p95_ms": 768.9214484546101,
+          "p99_ms": 938.6981554545928,
+          "max_ms": 1283.4071554546244,
+          "measured": 150
         }
       },
       "recovery": {
-        "note_get": {
-          "p50_ms": 20.560454363701865,
-          "p95_ms": 135.12489718187135,
-          "p99_ms": 1718.0653805454494,
-          "max_ms": 4159.099408181733,
-          "measured": 598
-        },
         "map": {
-          "p50_ms": 9.798895090818405,
-          "p95_ms": 123.80819299991708,
-          "p99_ms": 1223.1763825453818,
-          "max_ms": 5105.893357909052,
-          "measured": 119673
-        },
-        "relation": {
-          "p50_ms": 27.459402909036726,
-          "p95_ms": 133.7842399093788,
-          "p99_ms": 985.5131319090724,
-          "max_ms": 4150.859159909072,
-          "measured": 598
-        },
-        "area_create": {
-          "p50_ms": 35.27112663630396,
-          "p95_ms": 158.6606936363969,
-          "p99_ms": 2633.688082636334,
-          "max_ms": 4152.162210636423,
-          "measured": 199
-        },
-        "route_short": {
-          "p50_ms": 70.09992172732018,
-          "p95_ms": 282.1737037273124,
-          "p99_ms": 1642.1521287274081,
-          "max_ms": 4727.708199727349,
-          "measured": 2994
-        },
-        "postal_neighbours": {
-          "p50_ms": 14.129925363929942,
-          "p95_ms": 113.37007336365059,
-          "p99_ms": 1222.9897333636181,
-          "max_ms": 4055.009769363678,
-          "measured": 1197
-        },
-        "search_reverse": {
-          "p50_ms": 29.229012454510666,
-          "p95_ms": 147.79625945468433,
-          "p99_ms": 1601.0061674545286,
-          "max_ms": 4580.625424454571,
-          "measured": 799
-        },
-        "area_get": {
-          "p50_ms": 20.66450018179603,
-          "p95_ms": 130.17941618186887,
-          "p99_ms": 1236.0453871818027,
-          "max_ms": 3169.984293363639,
-          "measured": 599
-        },
-        "search_text": {
-          "p50_ms": 45.867990454426035,
-          "p95_ms": 223.79202245455235,
-          "p99_ms": 1815.1427274545422,
-          "max_ms": 4862.542037454667,
-          "measured": 798
-        },
-        "postal_point": {
-          "p50_ms": 23.05081018176861,
-          "p95_ms": 124.16044418187812,
-          "p99_ms": 1311.530706181773,
-          "max_ms": 4572.9277001817245,
-          "measured": 1198
-        },
-        "search_poi": {
-          "p50_ms": 196.56437145464588,
-          "p95_ms": 449.15113545442,
-          "p99_ms": 1225.0336384546245,
-          "max_ms": 3924.6955954546575,
-          "measured": 798
-        },
-        "area_list": {
-          "p50_ms": 42.20231436379254,
-          "p95_ms": 184.69436436379328,
-          "p99_ms": 1340.3429203637643,
-          "max_ms": 2894.7960745454766,
-          "measured": 597
+          "p50_ms": 8.836579181952402,
+          "p95_ms": 110.69296154542826,
+          "p99_ms": 220.0583761818707,
+          "max_ms": 623.094429363613,
+          "measured": 120000
         },
         "postal_code": {
-          "p50_ms": 6.468697000062093,
-          "p95_ms": 99.57931499998085,
-          "p99_ms": 723.7054609999759,
-          "max_ms": 3504.962533999933,
-          "measured": 1196
+          "p50_ms": 6.043073000037111,
+          "p95_ms": 70.59713999996893,
+          "p99_ms": 129.8212540000677,
+          "max_ms": 325.7705689999275,
+          "measured": 1200
+        },
+        "relation": {
+          "p50_ms": 25.22946290904656,
+          "p95_ms": 113.36261390917934,
+          "p99_ms": 195.04536190931685,
+          "max_ms": 463.72722290898673,
+          "measured": 600
+        },
+        "area_get": {
+          "p50_ms": 19.459221181692556,
+          "p95_ms": 115.74408854532521,
+          "p99_ms": 204.7503513636766,
+          "max_ms": 504.30028818175197,
+          "measured": 600
+        },
+        "area_create": {
+          "p50_ms": 31.99267663632054,
+          "p95_ms": 150.90981663623825,
+          "p99_ms": 185.13404863630421,
+          "max_ms": 462.1496816362487,
+          "measured": 200
+        },
+        "route_short": {
+          "p50_ms": 68.28167472733185,
+          "p95_ms": 266.4663097274024,
+          "p99_ms": 421.7738057272509,
+          "max_ms": 725.0232507272158,
+          "measured": 3000
+        },
+        "search_reverse": {
+          "p50_ms": 27.934892454650253,
+          "p95_ms": 135.89452645462006,
+          "p99_ms": 223.9258744546678,
+          "max_ms": 424.83522145461757,
+          "measured": 800
+        },
+        "area_list": {
+          "p50_ms": 42.27203536359593,
+          "p95_ms": 181.46472536365036,
+          "p99_ms": 275.2969161818037,
+          "max_ms": 357.1173605454387,
+          "measured": 600
+        },
+        "search_text": {
+          "p50_ms": 43.352525454596616,
+          "p95_ms": 197.54713445459493,
+          "p99_ms": 287.3205934546422,
+          "max_ms": 967.7389394545462,
+          "measured": 800
+        },
+        "postal_neighbours": {
+          "p50_ms": 13.044721363810822,
+          "p95_ms": 107.89368736371398,
+          "p99_ms": 180.10699336358812,
+          "max_ms": 389.3537213637028,
+          "measured": 1200
+        },
+        "note_get": {
+          "p50_ms": 21.177812181878835,
+          "p95_ms": 89.53046218166128,
+          "p99_ms": 164.17854054551572,
+          "max_ms": 209.89038254553452,
+          "measured": 600
+        },
+        "postal_point": {
+          "p50_ms": 20.894655182026327,
+          "p95_ms": 110.90480818192009,
+          "p99_ms": 213.6430981818121,
+          "max_ms": 357.63913718191907,
+          "measured": 1200
+        },
+        "search_poi": {
+          "p50_ms": 192.3438434546115,
+          "p95_ms": 417.5068974546157,
+          "p99_ms": 611.9374174545519,
+          "max_ms": 822.2373314546421,
+          "measured": 800
         },
         "area_update": {
-          "p50_ms": 34.700895636342466,
-          "p95_ms": 165.3841886362061,
-          "p99_ms": 1265.576533636311,
-          "max_ms": 3314.4273566363845,
+          "p50_ms": 31.88798963627778,
+          "p95_ms": 152.223972636275,
+          "p99_ms": 211.3986126362579,
+          "max_ms": 325.0175646363059,
           "measured": 200
         },
         "note_create": {
-          "p50_ms": 25.564471636200324,
-          "p95_ms": 122.28722563642077,
-          "p99_ms": 980.1517496363958,
-          "max_ms": 2018.3852646363666,
-          "measured": 199
+          "p50_ms": 25.39873263647314,
+          "p95_ms": 129.40546463627834,
+          "p99_ms": 232.5259696363937,
+          "max_ms": 359.5855646361597,
+          "measured": 200
         }
       }
     },
     "saturation": {
-      "explicit_refusals": 33,
+      "explicit_refusals": 55345,
       "endpoints_over_target": [
         "area_create",
         "area_get",
@@ -1430,119 +1342,116 @@
         "search_reverse",
         "search_text"
       ],
-      "goodput": 0.2959090909090909,
-      "host_busy_mean_pct": 79.21505532252219
+      "goodput": 0.44092929292929295,
+      "host_busy_mean_pct": 99.93875762506542
     },
-    "unsent_by_reason": {
-      "unsent_capacity": 87677,
-      "unsent_generator_late": 8
-    },
+    "unsent_by_reason": {},
     "unnamed_refusals": 0,
     "baseline_latency": {
       "area_create": {
-        "p50_ms": 31.854748636338627,
-        "p95_ms": 114.50860663634376,
-        "p99_ms": 165.8570446363301,
-        "max_ms": 201.85991963637207,
+        "p50_ms": 38.6279466363776,
+        "p95_ms": 153.10859463634552,
+        "p99_ms": 250.43001563637517,
+        "max_ms": 304.02347363636363,
         "measured": 100,
         "target": "area_metadata",
         "met": true
       },
       "area_get": {
-        "p50_ms": 20.49499036365887,
-        "p95_ms": 87.30893236363772,
-        "p99_ms": 113.54438118179678,
-        "max_ms": 170.1467053636443,
+        "p50_ms": 20.166295363625977,
+        "p95_ms": 92.06354554538848,
+        "p99_ms": 143.18935336364666,
+        "max_ms": 304.79858818184584,
         "measured": 300,
         "target": "area_metadata",
         "met": true
       },
       "area_list": {
-        "p50_ms": 28.234866363651236,
-        "p95_ms": 113.53068936362979,
-        "p99_ms": 169.82575736366562,
-        "max_ms": 270.27403136363137,
+        "p50_ms": 32.5959173636511,
+        "p95_ms": 128.3293723636598,
+        "p99_ms": 212.80453936359845,
+        "max_ms": 252.64123318180646,
         "measured": 300,
         "target": "area_metadata",
         "met": true
       },
       "area_update": {
-        "p50_ms": 32.35015263635432,
-        "p95_ms": 103.34103063639486,
-        "p99_ms": 121.97255863636383,
-        "max_ms": 154.16499463634682,
+        "p50_ms": 34.89193963637808,
+        "p95_ms": 124.36515463638352,
+        "p99_ms": 214.72527863636788,
+        "max_ms": 243.7794006363256,
         "measured": 100,
         "target": "area_metadata",
         "met": true
       },
       "map": {
-        "p50_ms": 9.279243454511743,
-        "p95_ms": 87.6182379090751,
-        "p99_ms": 159.41800481817336,
-        "max_ms": 378.60692036363616,
+        "p50_ms": 8.831131090933923,
+        "p95_ms": 101.6746133636334,
+        "p99_ms": 189.2040119090816,
+        "max_ms": 421.25586963637033,
         "measured": 60000,
         "target": "dynamic_public_mvt",
-        "met": true
+        "met": false
       },
       "note_create": {
-        "p50_ms": 23.0443366363761,
-        "p95_ms": 104.87470563637908,
-        "p99_ms": 123.29380863637198,
-        "max_ms": 234.643267636362,
+        "p50_ms": 22.364191636355827,
+        "p95_ms": 106.29039663635194,
+        "p99_ms": 148.37415363639593,
+        "max_ms": 150.6395466363756,
         "measured": 100,
         "target": "area_metadata",
         "met": true
       },
       "note_get": {
-        "p50_ms": 19.388868545458536,
-        "p95_ms": 84.44741118181264,
-        "p99_ms": 109.57983918182435,
-        "max_ms": 133.29577418183908,
+        "p50_ms": 22.008548545461963,
+        "p95_ms": 105.53289454543847,
+        "p99_ms": 156.5349373636127,
+        "max_ms": 197.05861036363058,
         "measured": 300,
         "target": "area_metadata",
         "met": true
       },
       "postal_neighbours": {
-        "p50_ms": 13.10855936363805,
-        "p95_ms": 81.02372136364284,
-        "p99_ms": 132.6188143636682,
-        "max_ms": 188.83259436365915,
+        "p50_ms": 12.960477363609243,
+        "p95_ms": 95.09385336365085,
+        "p99_ms": 175.6731613636366,
+        "max_ms": 302.5198323636432,
         "measured": 600,
         "target": "postal_neighbours",
         "met": true
       },
       "route_short": {
-        "p50_ms": 66.48157572728087,
-        "p95_ms": 234.8187267272442,
-        "p99_ms": 321.6998027272639,
-        "max_ms": 526.8667437272816,
+        "p50_ms": 68.82281872726162,
+        "p95_ms": 248.7435997272696,
+        "p99_ms": 366.8924927272674,
+        "max_ms": 631.0497807272477,
         "measured": 1500,
         "target": "short_route",
         "met": true
       },
       "search_poi": {
-        "p50_ms": 190.33600945450598,
-        "p95_ms": 371.665942454536,
-        "p99_ms": 496.563847454614,
-        "max_ms": 759.7409704545862,
+        "p50_ms": 190.33465645459364,
+        "p95_ms": 373.0202434545499,
+        "p99_ms": 524.7731014545425,
+        "max_ms": 635.9559474545531,
         "measured": 400,
         "target": "forward_geocode",
         "met": true
       },
       "search_reverse": {
-        "p50_ms": 27.411769454542082,
-        "p95_ms": 114.6700654545566,
-        "p99_ms": 173.3021584545495,
-        "max_ms": 345.6303344545304,
+        "p50_ms": 28.71776745453826,
+        "p95_ms": 118.5496164545475,
+        "p99_ms": 182.1881034545513,
+        "max_ms": 242.41888945456594,
         "measured": 400,
         "target": "reverse_geocode",
         "met": true
       },
       "search_text": {
-        "p50_ms": 44.02496945459279,
-        "p95_ms": 176.1960084545135,
-        "p99_ms": 213.4686304545903,
-        "max_ms": 452.31821045459947,
+        "p50_ms": 46.292560454574414,
+        "p95_ms": 182.28109745457186,
+        "p99_ms": 270.82806045454345,
+        "max_ms": 304.90990745450836,
         "measured": 400,
         "target": "forward_geocode",
         "met": true
@@ -1556,52 +1465,25 @@
         "populations": {
           "dynamic": {
             "offered": 1200,
-            "explicit": 3,
+            "explicit": 0,
             "unexplained": 0
           },
           "tiles": {
             "offered": 12000,
-            "explicit": 0,
-            "unexplained": 17
+            "explicit": 26,
+            "unexplained": 0
           }
         },
         "failed_endpoints": [
           "area_get",
-          "area_list",
-          "area_update",
           "map",
-          "note_get",
           "postal_neighbours",
-          "route_short",
-          "search_poi",
-          "search_reverse",
-          "search_text"
+          "route_short"
         ]
       },
       {
         "bucket": 1,
         "from_s": 60.0,
-        "passed": false,
-        "populations": {
-          "dynamic": {
-            "offered": 1200,
-            "explicit": 0,
-            "unexplained": 0
-          },
-          "tiles": {
-            "offered": 12000,
-            "explicit": 0,
-            "unexplained": 0
-          }
-        },
-        "failed_endpoints": [
-          "area_list",
-          "map"
-        ]
-      },
-      {
-        "bucket": 2,
-        "from_s": 120.0,
         "passed": true,
         "populations": {
           "dynamic": {
@@ -1616,6 +1498,28 @@
           }
         },
         "failed_endpoints": []
+      },
+      {
+        "bucket": 2,
+        "from_s": 120.0,
+        "passed": false,
+        "populations": {
+          "dynamic": {
+            "offered": 1200,
+            "explicit": 0,
+            "unexplained": 0
+          },
+          "tiles": {
+            "offered": 12000,
+            "explicit": 0,
+            "unexplained": 0
+          }
+        },
+        "failed_endpoints": [
+          "map",
+          "postal_neighbours",
+          "search_poi"
+        ]
       },
       {
         "bucket": 3,
@@ -1634,7 +1538,6 @@
           }
         },
         "failed_endpoints": [
-          "area_create",
           "map",
           "search_poi"
         ]
@@ -1656,12 +1559,51 @@
           }
         },
         "failed_endpoints": [
+          "area_list",
+          "map",
+          "postal_neighbours",
           "search_poi"
         ]
       },
       {
         "bucket": 5,
         "from_s": 300.0,
+        "passed": true,
+        "populations": {
+          "dynamic": {
+            "offered": 1200,
+            "explicit": 0,
+            "unexplained": 0
+          },
+          "tiles": {
+            "offered": 12000,
+            "explicit": 0,
+            "unexplained": 0
+          }
+        },
+        "failed_endpoints": []
+      },
+      {
+        "bucket": 6,
+        "from_s": 360.0,
+        "passed": true,
+        "populations": {
+          "dynamic": {
+            "offered": 1200,
+            "explicit": 0,
+            "unexplained": 0
+          },
+          "tiles": {
+            "offered": 12000,
+            "explicit": 0,
+            "unexplained": 0
+          }
+        },
+        "failed_endpoints": []
+      },
+      {
+        "bucket": 7,
+        "from_s": 420.0,
         "passed": false,
         "populations": {
           "dynamic": {
@@ -1680,8 +1622,8 @@
         ]
       },
       {
-        "bucket": 6,
-        "from_s": 360.0,
+        "bucket": 8,
+        "from_s": 480.0,
         "passed": false,
         "populations": {
           "dynamic": {
@@ -1697,49 +1639,14 @@
         },
         "failed_endpoints": [
           "map",
+          "route_short",
           "search_poi"
         ]
       },
       {
-        "bucket": 7,
-        "from_s": 420.0,
-        "passed": true,
-        "populations": {
-          "dynamic": {
-            "offered": 1200,
-            "explicit": 0,
-            "unexplained": 0
-          },
-          "tiles": {
-            "offered": 12000,
-            "explicit": 0,
-            "unexplained": 0
-          }
-        },
-        "failed_endpoints": []
-      },
-      {
-        "bucket": 8,
-        "from_s": 480.0,
-        "passed": true,
-        "populations": {
-          "dynamic": {
-            "offered": 1200,
-            "explicit": 0,
-            "unexplained": 0
-          },
-          "tiles": {
-            "offered": 12000,
-            "explicit": 0,
-            "unexplained": 0
-          }
-        },
-        "failed_endpoints": []
-      },
-      {
         "bucket": 9,
         "from_s": 540.0,
-        "passed": true,
+        "passed": false,
         "populations": {
           "dynamic": {
             "offered": 1200,
@@ -1752,116 +1659,118 @@
             "unexplained": 0
           }
         },
-        "failed_endpoints": []
+        "failed_endpoints": [
+          "map"
+        ]
       }
     ],
     "recovery_budget_s": 120,
-    "time_to_recover_s": 420.0,
+    "time_to_recover_s": null,
     "recovered_latency": {
       "area_create": {
-        "p50_ms": 34.30064263637178,
-        "p95_ms": 133.54639463638887,
-        "p99_ms": 262.0390436364105,
-        "max_ms": 299.41734663641546,
+        "p50_ms": 32.99716763640754,
+        "p95_ms": 150.90981663623825,
+        "p99_ms": 185.13404863630421,
+        "max_ms": 257.199067636393,
         "measured": 160,
         "target": "area_metadata",
         "met": true
       },
       "area_get": {
-        "p50_ms": 20.4154565455392,
-        "p95_ms": 105.58021436375566,
-        "p99_ms": 159.24818054540083,
-        "max_ms": 227.34629218187183,
+        "p50_ms": 19.459221181692556,
+        "p95_ms": 99.93426854547579,
+        "p99_ms": 178.4966651815921,
+        "max_ms": 216.79937518190127,
         "measured": 480,
         "target": "area_metadata",
         "met": true
       },
       "area_list": {
-        "p50_ms": 41.94942954555154,
-        "p95_ms": 162.49906336376444,
-        "p99_ms": 251.6060793636134,
-        "max_ms": 426.5831541818334,
+        "p50_ms": 41.908408363582566,
+        "p95_ms": 181.88560818205588,
+        "p99_ms": 276.16938254539855,
+        "max_ms": 357.1173605454387,
         "measured": 480,
         "target": "area_metadata",
         "met": true
       },
       "area_update": {
-        "p50_ms": 34.21216863626614,
-        "p95_ms": 133.89278163632844,
-        "p99_ms": 208.77133063634392,
-        "max_ms": 280.62882563634776,
+        "p50_ms": 31.88798963627778,
+        "p95_ms": 152.223972636275,
+        "p99_ms": 278.2249296363443,
+        "max_ms": 325.0175646363059,
         "measured": 160,
         "target": "area_metadata",
         "met": true
       },
       "map": {
-        "p50_ms": 9.55908454535529,
-        "p95_ms": 98.8829982727766,
-        "p99_ms": 189.53143227263354,
-        "max_ms": 462.6268120909808,
+        "p50_ms": 8.816019454738125,
+        "p95_ms": 111.59338199999183,
+        "p99_ms": 217.21345527283847,
+        "max_ms": 543.1296259999508,
         "measured": 96000,
         "target": "dynamic_public_mvt",
-        "met": true
+        "met": false
       },
       "note_create": {
-        "p50_ms": 24.129057636251673,
-        "p95_ms": 90.53985063615255,
-        "p99_ms": 232.01590063632466,
-        "max_ms": 344.3366666365182,
+        "p50_ms": 23.208708636229858,
+        "p95_ms": 111.77891163621098,
+        "p99_ms": 233.14571963634808,
+        "max_ms": 359.5855646361597,
         "measured": 160,
         "target": "area_metadata",
         "met": true
       },
       "note_get": {
-        "p50_ms": 20.405307181878015,
-        "p95_ms": 103.18673254549503,
-        "p99_ms": 175.24173154542223,
-        "max_ms": 256.08890036365483,
+        "p50_ms": 20.92752754536923,
+        "p95_ms": 94.57904754555784,
+        "p99_ms": 171.72982018161565,
+        "max_ms": 209.89038254553452,
         "measured": 480,
         "target": "area_metadata",
         "met": true
       },
       "postal_neighbours": {
-        "p50_ms": 13.7800663637463,
-        "p95_ms": 86.46133736369666,
-        "p99_ms": 166.02893436374143,
-        "max_ms": 263.4015523636481,
+        "p50_ms": 13.18718836386688,
+        "p95_ms": 102.60568936378695,
+        "p99_ms": 170.02418736356776,
+        "max_ms": 352.4348223635461,
         "measured": 960,
         "target": "postal_neighbours",
         "met": true
       },
       "route_short": {
-        "p50_ms": 68.9667777272407,
-        "p95_ms": 245.74049772741273,
-        "p99_ms": 368.9251487272559,
-        "max_ms": 494.71970072737895,
+        "p50_ms": 68.09844472724944,
+        "p95_ms": 265.68421172723174,
+        "p99_ms": 417.93198672728613,
+        "max_ms": 725.0232507272158,
         "measured": 2400,
         "target": "short_route",
         "met": true
       },
       "search_poi": {
-        "p50_ms": 194.88242245442234,
-        "p95_ms": 398.4630614547059,
-        "p99_ms": 541.2842874545604,
-        "max_ms": 665.7203144545201,
+        "p50_ms": 191.70955445454456,
+        "p95_ms": 427.3909714545589,
+        "p99_ms": 611.9374174545519,
+        "max_ms": 751.1106064545456,
         "measured": 640,
         "target": "forward_geocode",
-        "met": true
+        "met": false
       },
       "search_reverse": {
-        "p50_ms": 28.62477745465003,
-        "p95_ms": 119.53918345458806,
-        "p99_ms": 206.38895245455205,
-        "max_ms": 307.5255414545536,
+        "p50_ms": 27.44478145474568,
+        "p95_ms": 135.80198445450515,
+        "p99_ms": 210.8697494547814,
+        "max_ms": 363.37853745464236,
         "measured": 640,
         "target": "reverse_geocode",
         "met": true
       },
       "search_text": {
-        "p50_ms": 45.11880345456302,
-        "p95_ms": 181.06301445467398,
-        "p99_ms": 263.5198704544455,
-        "max_ms": 467.41731145442463,
+        "p50_ms": 43.98651345458347,
+        "p95_ms": 197.54713445459493,
+        "p99_ms": 285.7345064545516,
+        "max_ms": 462.9150904547423,
         "measured": 640,
         "target": "forward_geocode",
         "met": true
@@ -1869,100 +1778,100 @@
     },
     "relative_latency": {
       "area_create": {
-        "baseline_p95_ms": 114.50860663634376,
-        "recovered_p95_ms": 133.54639463638887,
-        "allowed_ms": 153.1357582954297,
+        "baseline_p95_ms": 153.10859463634552,
+        "recovered_p95_ms": 150.90981663623825,
+        "allowed_ms": 201.3857432954319,
         "met": true
       },
       "area_get": {
-        "baseline_p95_ms": 87.30893236363772,
-        "recovered_p95_ms": 105.58021436375566,
-        "allowed_ms": 119.13616545454715,
+        "baseline_p95_ms": 92.06354554538848,
+        "recovered_p95_ms": 99.93426854547579,
+        "allowed_ms": 125.0794319317356,
         "met": true
       },
       "area_list": {
-        "baseline_p95_ms": 113.53068936362979,
-        "recovered_p95_ms": 162.49906336376444,
-        "allowed_ms": 151.91336170453724,
+        "baseline_p95_ms": 128.3293723636598,
+        "recovered_p95_ms": 181.88560818205588,
+        "allowed_ms": 170.41171545457473,
         "met": false
       },
       "area_update": {
-        "baseline_p95_ms": 103.34103063639486,
-        "recovered_p95_ms": 133.89278163632844,
-        "allowed_ms": 139.17628829549358,
+        "baseline_p95_ms": 124.36515463638352,
+        "recovered_p95_ms": 152.223972636275,
+        "allowed_ms": 165.4564432954794,
         "met": true
       },
       "map": {
-        "baseline_p95_ms": 87.6182379090751,
-        "recovered_p95_ms": 98.8829982727766,
-        "allowed_ms": 119.52279738634388,
+        "baseline_p95_ms": 101.6746133636334,
+        "recovered_p95_ms": 111.59338199999183,
+        "allowed_ms": 137.09326670454175,
         "met": true
       },
       "note_create": {
-        "baseline_p95_ms": 104.87470563637908,
-        "recovered_p95_ms": 90.53985063615255,
-        "allowed_ms": 141.09338204547385,
+        "baseline_p95_ms": 106.29039663635194,
+        "recovered_p95_ms": 111.77891163621098,
+        "allowed_ms": 142.86299579543993,
         "met": true
       },
       "note_get": {
-        "baseline_p95_ms": 84.44741118181264,
-        "recovered_p95_ms": 103.18673254549503,
-        "allowed_ms": 115.5592639772658,
+        "baseline_p95_ms": 105.53289454543847,
+        "recovered_p95_ms": 94.57904754555784,
+        "allowed_ms": 141.91611818179808,
         "met": true
       },
       "postal_code": {
-        "baseline_p95_ms": 52.06036400000448,
-        "recovered_p95_ms": 72.06973299989477,
-        "allowed_ms": 75.0754550000056,
+        "baseline_p95_ms": 60.05692800000543,
+        "recovered_p95_ms": 72.12261400010902,
+        "allowed_ms": 85.07116000000678,
         "met": true
       },
       "postal_neighbours": {
-        "baseline_p95_ms": 81.02372136364284,
-        "recovered_p95_ms": 86.46133736369666,
-        "allowed_ms": 111.27965170455354,
+        "baseline_p95_ms": 95.09385336365085,
+        "recovered_p95_ms": 102.60568936378695,
+        "allowed_ms": 128.86731670456356,
         "met": true
       },
       "postal_point": {
-        "baseline_p95_ms": 96.5796791818575,
-        "recovered_p95_ms": 102.23836918198504,
-        "allowed_ms": 130.72459897732188,
+        "baseline_p95_ms": 114.08542618180945,
+        "recovered_p95_ms": 113.02018918190151,
+        "allowed_ms": 152.60678272726182,
         "met": true
       },
       "relation": {
-        "baseline_p95_ms": 102.70949390910391,
-        "recovered_p95_ms": 115.86947490926832,
-        "allowed_ms": 138.3868673863799,
+        "baseline_p95_ms": 116.1012629090983,
+        "recovered_p95_ms": 113.36261390917934,
+        "allowed_ms": 155.12657863637287,
         "met": true
       },
       "route_short": {
-        "baseline_p95_ms": 234.8187267272442,
-        "recovered_p95_ms": 245.74049772741273,
-        "allowed_ms": 303.52340840905526,
+        "baseline_p95_ms": 248.7435997272696,
+        "recovered_p95_ms": 265.68421172723174,
+        "allowed_ms": 320.929499659087,
         "met": true
       },
       "search_poi": {
-        "baseline_p95_ms": 371.665942454536,
-        "recovered_p95_ms": 398.4630614547059,
-        "allowed_ms": 474.58242806817,
+        "baseline_p95_ms": 373.0202434545499,
+        "recovered_p95_ms": 427.3909714545589,
+        "allowed_ms": 476.2753043181874,
         "met": true
       },
       "search_reverse": {
-        "baseline_p95_ms": 114.6700654545566,
-        "recovered_p95_ms": 119.53918345458806,
-        "allowed_ms": 153.33758181819576,
+        "baseline_p95_ms": 118.5496164545475,
+        "recovered_p95_ms": 135.80198445450515,
+        "allowed_ms": 158.18702056818438,
         "met": true
       },
       "search_text": {
-        "baseline_p95_ms": 176.1960084545135,
-        "recovered_p95_ms": 181.06301445467398,
-        "allowed_ms": 230.24501056814188,
+        "baseline_p95_ms": 182.28109745457186,
+        "recovered_p95_ms": 197.54713445459493,
+        "allowed_ms": 237.85137181821483,
         "met": true
       }
     },
     "host_busy_mean_pct": {
-      "baseline": 71.36670130466102,
-      "hold": 79.21505532252219,
-      "recovered": 72.1387016764313
+      "baseline": 71.83009765122101,
+      "hold": 99.93875762506542,
+      "recovered": 72.11471114091806
     },
     "limits": {
       "problems": [],
@@ -2034,7 +1943,7 @@
         "baseline_max": 10,
         "baseline_p95": 10,
         "stress_max": 10,
-        "late_median": 9,
+        "late_median": 10,
         "tolerance": 4,
         "verdict": "recovered"
       },
@@ -2049,31 +1958,31 @@
       "bounded:database:established_in": {
         "baseline_max": 10,
         "baseline_p95": 10,
-        "stress_max": 10,
-        "late_median": 9,
+        "stress_max": 11,
+        "late_median": 10,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:database:established_out": {
         "baseline_max": 0,
         "baseline_p95": 0,
-        "stress_max": 0,
+        "stress_max": 1,
         "late_median": 0,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:database:fds": {
-        "baseline_max": 506,
-        "baseline_p95": 476,
-        "stress_max": 528,
-        "late_median": 445,
-        "tolerance": 48,
+        "baseline_max": 553,
+        "baseline_p95": 527,
+        "stress_max": 568,
+        "late_median": 512,
+        "tolerance": 53,
         "verdict": "recovered"
       },
       "bounded:database:idle_in_transaction": {
-        "baseline_max": 1,
-        "baseline_p95": 1,
-        "stress_max": 1,
+        "baseline_max": 0,
+        "baseline_p95": 0,
+        "stress_max": 2,
         "late_median": 0,
         "tolerance": 2,
         "verdict": "recovered"
@@ -2089,7 +1998,7 @@
       "bounded:database:outbox_pending": {
         "baseline_max": 1,
         "baseline_p95": 1,
-        "stress_max": 2,
+        "stress_max": 3,
         "late_median": 1,
         "tolerance": 8,
         "verdict": "recovered"
@@ -2103,18 +2012,18 @@
         "verdict": "recovered"
       },
       "bounded:database:pids": {
-        "baseline_max": 19,
+        "baseline_max": 21,
         "baseline_p95": 19,
         "stress_max": 25,
-        "late_median": 18,
+        "late_median": 19,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:database:threads": {
-        "baseline_max": 19,
+        "baseline_max": 21,
         "baseline_p95": 19,
         "stress_max": 25,
-        "late_median": 18,
+        "late_median": 19,
         "tolerance": 8,
         "verdict": "recovered"
       },
@@ -2128,104 +2037,104 @@
       },
       "bounded:edge:established_in": {
         "baseline_max": 5,
-        "baseline_p95": 5,
-        "stress_max": 21,
-        "late_median": 13,
+        "baseline_p95": 3,
+        "stress_max": 15,
+        "late_median": 3,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:edge:established_out": {
-        "baseline_max": 11,
+        "baseline_max": 10,
         "baseline_p95": 10,
-        "stress_max": 13,
-        "late_median": 9,
+        "stress_max": 12,
+        "late_median": 10,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:edge:fds": {
-        "baseline_max": 24,
-        "baseline_p95": 23,
-        "stress_max": 41,
-        "late_median": 30,
+        "baseline_max": 22,
+        "baseline_p95": 21,
+        "stress_max": 33,
+        "late_median": 21,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:edge:pids": {
-        "baseline_max": 10,
-        "baseline_p95": 10,
-        "stress_max": 10,
-        "late_median": 10,
+        "baseline_max": 9,
+        "baseline_p95": 9,
+        "stress_max": 9,
+        "late_median": 9,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:edge:threads": {
-        "baseline_max": 10,
-        "baseline_p95": 10,
-        "stress_max": 10,
-        "late_median": 10,
+        "baseline_max": 9,
+        "baseline_p95": 9,
+        "stress_max": 9,
+        "late_median": 9,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:edge:time_wait": {
-        "baseline_max": 0,
-        "baseline_p95": 0,
-        "stress_max": 9,
-        "late_median": 0,
+        "baseline_max": 5,
+        "baseline_p95": 5,
+        "stress_max": 10,
+        "late_median": 2,
         "tolerance": 64,
         "verdict": "recovered"
       },
       "bounded:gateway:established_in": {
-        "baseline_max": 32,
-        "baseline_p95": 32,
-        "stress_max": 700,
+        "baseline_max": 48,
+        "baseline_p95": 39,
+        "stress_max": 145,
         "late_median": 32,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:gateway:established_out": {
-        "baseline_max": 45,
-        "baseline_p95": 45,
-        "stress_max": 442,
-        "late_median": 333,
+        "baseline_max": 40,
+        "baseline_p95": 38,
+        "stress_max": 119,
+        "late_median": 26,
         "tolerance": 16,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:gateway:fds": {
-        "baseline_max": 299,
-        "baseline_p95": 299,
-        "stress_max": 1271,
-        "late_median": 587,
+        "baseline_max": 306,
+        "baseline_p95": 294,
+        "stress_max": 483,
+        "late_median": 280,
         "tolerance": 30,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:gateway:pids": {
-        "baseline_max": 38,
-        "baseline_p95": 38,
-        "stress_max": 40,
-        "late_median": 38,
+        "baseline_max": 40,
+        "baseline_p95": 40,
+        "stress_max": 42,
+        "late_median": 40,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:gateway:threads": {
-        "baseline_max": 38,
-        "baseline_p95": 38,
-        "stress_max": 40,
-        "late_median": 38,
+        "baseline_max": 40,
+        "baseline_p95": 40,
+        "stress_max": 42,
+        "late_median": 40,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:gateway:time_wait": {
-        "baseline_max": 13,
-        "baseline_p95": 13,
-        "stress_max": 331,
-        "late_median": 12,
+        "baseline_max": 128,
+        "baseline_p95": 120,
+        "stress_max": 178,
+        "late_median": 102,
         "tolerance": 64,
         "verdict": "recovered"
       },
       "bounded:martin:established_in": {
-        "baseline_max": 9,
+        "baseline_max": 8,
         "baseline_p95": 8,
-        "stress_max": 16,
+        "stress_max": 25,
         "late_median": 8,
         "tolerance": 16,
         "verdict": "recovered"
@@ -2239,32 +2148,32 @@
         "verdict": "recovered"
       },
       "bounded:martin:fds": {
-        "baseline_max": 48,
-        "baseline_p95": 41,
-        "stress_max": 53,
+        "baseline_max": 42,
+        "baseline_p95": 40,
+        "stress_max": 58,
         "late_median": 40,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:martin:pids": {
-        "baseline_max": 16,
+        "baseline_max": 15,
         "baseline_p95": 15,
-        "stress_max": 21,
+        "stress_max": 16,
         "late_median": 15,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:martin:threads": {
-        "baseline_max": 16,
+        "baseline_max": 15,
         "baseline_p95": 15,
-        "stress_max": 21,
+        "stress_max": 16,
         "late_median": 15,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:martin:time_wait": {
-        "baseline_max": 24,
-        "baseline_p95": 23,
+        "baseline_max": 25,
+        "baseline_p95": 25,
         "stress_max": 25,
         "late_median": 21,
         "tolerance": 64,
@@ -2273,7 +2182,7 @@
       "bounded:nominatim:established_in": {
         "baseline_max": 2,
         "baseline_p95": 2,
-        "stress_max": 7,
+        "stress_max": 9,
         "late_median": 1,
         "tolerance": 16,
         "verdict": "recovered"
@@ -2281,183 +2190,183 @@
       "bounded:nominatim:established_out": {
         "baseline_max": 0,
         "baseline_p95": 0,
-        "stress_max": 0,
+        "stress_max": 1,
         "late_median": 0,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:nominatim:fds": {
-        "baseline_max": 721,
-        "baseline_p95": 719,
-        "stress_max": 787,
-        "late_median": 782,
-        "tolerance": 72,
+        "baseline_max": 739,
+        "baseline_p95": 728,
+        "stress_max": 739,
+        "late_median": 725,
+        "tolerance": 73,
         "verdict": "recovered"
       },
       "bounded:nominatim:pids": {
-        "baseline_max": 19,
-        "baseline_p95": 18,
-        "stress_max": 20,
+        "baseline_max": 25,
+        "baseline_p95": 20,
+        "stress_max": 25,
         "late_median": 19,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:nominatim:threads": {
-        "baseline_max": 19,
-        "baseline_p95": 18,
-        "stress_max": 20,
+        "baseline_max": 25,
+        "baseline_p95": 20,
+        "stress_max": 25,
         "late_median": 19,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:nominatim:time_wait": {
-        "baseline_max": 27,
+        "baseline_max": 26,
         "baseline_p95": 25,
-        "stress_max": 52,
-        "late_median": 20,
+        "stress_max": 45,
+        "late_median": 21,
         "tolerance": 64,
         "verdict": "recovered"
       },
       "bounded:proxy:established_in": {
-        "baseline_max": 68,
-        "baseline_p95": 68,
-        "stress_max": 650,
-        "late_median": 77,
+        "baseline_max": 72,
+        "baseline_p95": 72,
+        "stress_max": 350,
+        "late_median": 82,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:proxy:established_out": {
-        "baseline_max": 32,
-        "baseline_p95": 32,
-        "stress_max": 700,
+        "baseline_max": 46,
+        "baseline_p95": 37,
+        "stress_max": 145,
         "late_median": 32,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:proxy:fds": {
-        "baseline_max": 110,
-        "baseline_p95": 110,
-        "stress_max": 1431,
-        "late_median": 119,
+        "baseline_max": 128,
+        "baseline_p95": 116,
+        "stress_max": 501,
+        "late_median": 124,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:proxy:pids": {
-        "baseline_max": 11,
-        "baseline_p95": 11,
-        "stress_max": 11,
-        "late_median": 11,
+        "baseline_max": 10,
+        "baseline_p95": 10,
+        "stress_max": 10,
+        "late_median": 10,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:proxy:threads": {
-        "baseline_max": 11,
-        "baseline_p95": 11,
-        "stress_max": 11,
-        "late_median": 11,
+        "baseline_max": 10,
+        "baseline_p95": 10,
+        "stress_max": 10,
+        "late_median": 10,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:proxy:time_wait": {
-        "baseline_max": 28,
-        "baseline_p95": 28,
-        "stress_max": 6049,
-        "late_median": 30,
+        "baseline_max": 75,
+        "baseline_p95": 75,
+        "stress_max": 1337,
+        "late_median": 38,
         "tolerance": 64,
         "verdict": "recovered"
       },
       "bounded:public:established_in": {
-        "baseline_max": 34,
-        "baseline_p95": 34,
-        "stress_max": 396,
-        "late_median": 294,
+        "baseline_max": 32,
+        "baseline_p95": 31,
+        "stress_max": 88,
+        "late_median": 19,
         "tolerance": 16,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:public:established_out": {
-        "baseline_max": 9,
+        "baseline_max": 8,
         "baseline_p95": 8,
-        "stress_max": 16,
+        "stress_max": 29,
         "late_median": 8,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:public:fds": {
-        "baseline_max": 50,
-        "baseline_p95": 49,
-        "stress_max": 411,
-        "late_median": 309,
+        "baseline_max": 47,
+        "baseline_p95": 46,
+        "stress_max": 116,
+        "late_median": 34,
         "tolerance": 16,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:public:pids": {
-        "baseline_max": 13,
-        "baseline_p95": 13,
-        "stress_max": 14,
-        "late_median": 14,
+        "baseline_max": 12,
+        "baseline_p95": 12,
+        "stress_max": 12,
+        "late_median": 12,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:public:threads": {
-        "baseline_max": 13,
-        "baseline_p95": 13,
-        "stress_max": 14,
-        "late_median": 14,
+        "baseline_max": 12,
+        "baseline_p95": 12,
+        "stress_max": 12,
+        "late_median": 12,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:public:time_wait": {
-        "baseline_max": 71,
-        "baseline_p95": 61,
-        "stress_max": 1957,
-        "late_median": 25,
+        "baseline_max": 80,
+        "baseline_p95": 78,
+        "stress_max": 2052,
+        "late_median": 43,
         "tolerance": 64,
         "verdict": "recovered"
       },
       "bounded:release:established_in": {
-        "baseline_max": 6,
-        "baseline_p95": 6,
-        "stress_max": 35,
-        "late_median": 26,
+        "baseline_max": 5,
+        "baseline_p95": 5,
+        "stress_max": 32,
+        "late_median": 4,
         "tolerance": 16,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:release:established_out": {
         "baseline_max": 4,
         "baseline_p95": 4,
-        "stress_max": 9,
+        "stress_max": 10,
         "late_median": 3,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:release:fds": {
-        "baseline_max": 19,
-        "baseline_p95": 19,
-        "stress_max": 50,
-        "late_median": 38,
+        "baseline_max": 18,
+        "baseline_p95": 18,
+        "stress_max": 51,
+        "late_median": 16,
         "tolerance": 16,
-        "verdict": "not_recovered"
+        "verdict": "recovered"
       },
       "bounded:release:pids": {
-        "baseline_max": 10,
-        "baseline_p95": 10,
-        "stress_max": 10,
-        "late_median": 10,
+        "baseline_max": 9,
+        "baseline_p95": 9,
+        "stress_max": 9,
+        "late_median": 9,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:release:threads": {
-        "baseline_max": 10,
-        "baseline_p95": 10,
-        "stress_max": 10,
-        "late_median": 10,
+        "baseline_max": 9,
+        "baseline_p95": 9,
+        "stress_max": 9,
+        "late_median": 9,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:release:time_wait": {
         "baseline_max": 1,
         "baseline_p95": 1,
-        "stress_max": 13,
+        "stress_max": 1,
         "late_median": 0,
         "tolerance": 64,
         "verdict": "recovered"
@@ -2481,24 +2390,24 @@
       "bounded:routing:fds": {
         "baseline_max": 7,
         "baseline_p95": 7,
-        "stress_max": 28,
+        "stress_max": 20,
         "late_median": 7,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:routing:pids": {
-        "baseline_max": 9,
-        "baseline_p95": 9,
-        "stress_max": 16,
-        "late_median": 9,
+        "baseline_max": 8,
+        "baseline_p95": 8,
+        "stress_max": 14,
+        "late_median": 8,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:routing:threads": {
-        "baseline_max": 9,
-        "baseline_p95": 9,
-        "stress_max": 16,
-        "late_median": 9,
+        "baseline_max": 8,
+        "baseline_p95": 8,
+        "stress_max": 14,
+        "late_median": 8,
         "tolerance": 8,
         "verdict": "recovered"
       },
@@ -2527,23 +2436,23 @@
         "verdict": "recovered"
       },
       "bounded:spatial:fds": {
-        "baseline_max": 7,
+        "baseline_max": 15,
         "baseline_p95": 7,
-        "stress_max": 20,
+        "stress_max": 15,
         "late_median": 7,
         "tolerance": 16,
         "verdict": "recovered"
       },
       "bounded:spatial:pids": {
-        "baseline_max": 8,
+        "baseline_max": 13,
         "baseline_p95": 8,
-        "stress_max": 14,
+        "stress_max": 13,
         "late_median": 8,
         "tolerance": 8,
         "verdict": "recovered"
       },
       "bounded:spatial:threads": {
-        "baseline_max": 8,
+        "baseline_max": 14,
         "baseline_p95": 8,
         "stress_max": 14,
         "late_median": 8,
@@ -2577,7 +2486,7 @@
       "bounded:valhalla:fds": {
         "baseline_max": 46,
         "baseline_p95": 46,
-        "stress_max": 65,
+        "stress_max": 47,
         "late_median": 45,
         "tolerance": 16,
         "verdict": "recovered"
@@ -2585,7 +2494,7 @@
       "bounded:valhalla:pids": {
         "baseline_max": 14,
         "baseline_p95": 14,
-        "stress_max": 21,
+        "stress_max": 14,
         "late_median": 14,
         "tolerance": 8,
         "verdict": "recovered"
@@ -2593,7 +2502,7 @@
       "bounded:valhalla:threads": {
         "baseline_max": 14,
         "baseline_p95": 14,
-        "stress_max": 21,
+        "stress_max": 14,
         "late_median": 14,
         "tolerance": 8,
         "verdict": "recovered"
@@ -2609,7 +2518,7 @@
     },
     "coverage": {
       "fast_max_gap_s": 1.3,
-      "fast_samples": 1163,
+      "fast_samples": 1157,
       "slow_max_gap_s": 10.5,
       "slow_samples": 132,
       "slow_errors": 0
@@ -2632,18 +2541,18 @@
         },
         "step_1_5x": {
           "probes": 120,
-          "assessed": 113,
-          "fraction": 0.9416666666666667
+          "assessed": 120,
+          "fraction": 1.0
         },
         "step_2x": {
           "probes": 120,
-          "assessed": 87,
-          "fraction": 0.725
+          "assessed": 120,
+          "fraction": 1.0
         },
         "hold_2_5x": {
           "probes": 180,
-          "assessed": 127,
-          "fraction": 0.7055555555555556
+          "assessed": 180,
+          "fraction": 1.0
         },
         "recovery": {
           "probes": 600,
@@ -2651,15 +2560,15 @@
           "fraction": 1.0
         }
       },
-      "refused_attempts": 5,
+      "refused_attempts": 10,
       "problems": []
     },
     "readback": {
-      "rows": 880,
+      "rows": 1231,
       "lost": 0,
-      "uncertain": 17,
-      "unacknowledged_creates": 16,
-      "refused_attempts": 10,
+      "uncertain": 0,
+      "unacknowledged_creates": 9,
+      "refused_attempts": 25,
       "problems": []
     },
     "sessions": {
@@ -2667,7 +2576,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 164.9,
+        "max_refresh_gap_s": 164.8,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2675,7 +2584,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 164.9,
+        "max_refresh_gap_s": 164.8,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2683,7 +2592,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 165.2,
+        "max_refresh_gap_s": 165.3,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2691,7 +2600,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 169.6,
+        "max_refresh_gap_s": 165.2,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2699,7 +2608,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 167.9,
+        "max_refresh_gap_s": 165.2,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2715,7 +2624,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 167.0,
+        "max_refresh_gap_s": 165.3,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2723,7 +2632,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 165.2,
+        "max_refresh_gap_s": 165.1,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2731,7 +2640,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 164.7,
+        "max_refresh_gap_s": 165.2,
         "failed_passes": 0,
         "stopped": true
       },
@@ -2739,7 +2648,7 @@
         "sign_ins": 2,
         "max_sign_ins_per_hour": 2,
         "refreshes": 11,
-        "max_refresh_gap_s": 166.0,
+        "max_refresh_gap_s": 165.0,
         "failed_passes": 0,
         "stopped": true
       }
@@ -2775,298 +2684,298 @@
       "cleanup_before": true,
       "cleanup_after": true
     },
-    "deleted": 896,
+    "deleted": 1231,
     "scaled": false,
     "rows_sha256": {
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-responses.jsonl.gz": "6b9daca965bf16a17e7222b2ac4266f3bf9c6c01280a22e2bb642608b45bbdc6",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-responses.jsonl.gz": "e798fa708bf88f63013416cf9925e9a2175df29a6f64eac0486ee1a0546050dc",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-responses.jsonl.gz": "619648daaff04982be3af427a3f460467a7a969f93996564f639904b5cba914c",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-responses.jsonl.gz": "c60145702c2f343c9e0067ed4649d964426033e3ee81077ce6a2b2a1284297f7",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-responses.jsonl.gz": "60da3143f0d2a525087f60e3cdd1d0f673a15c91668df35034d33c94227cf20d",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-responses.jsonl.gz": "ebeeaa3f03813271b63af281455e190bf926e6f8bb592da5d8d57c53b607ba06",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-responses.jsonl.gz": "54d190fcea81c8e6d14dbcce49de1d43397c0158d23983719c5b652331ebfd76",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-responses.jsonl.gz": "bfc37b062a76c4598464f1f10aebddb1e522215e9faa2fd59568957f3412112c",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-responses.jsonl.gz": "8b8d5c3558c39008674a399172171125bc74d6bfcaefab2c7a6d32a29f22e06b",
-      "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-responses.jsonl.gz": "1af3af6849e53087a5111aabfce92d08808d4de9c07e13f83db39e44d145ebd5"
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-responses.jsonl.gz": "59b93d0f99a353136f351d626955c4878557b409d3bc10b14c25e37564092914",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-responses.jsonl.gz": "bd60dee3a84bf213f1d8590010c12b1558467e419aa29c3a90fd675c3491fbec",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-responses.jsonl.gz": "e8d60cfbaa0eb3168362a8ffe926eababccd37a139377a6e0e45253a0ad7ef6d",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-responses.jsonl.gz": "62825047397703331f2deddd56bdb96ea14235b854bb03aeac44f9b07fba4bce",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-responses.jsonl.gz": "0b7f978721e131a9ab3db0c30c5498330730be95f2d657c89816a68981e9fe34",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-responses.jsonl.gz": "b51867d40828715e92d1760e7086d1acf30744ec6a37de0c05d4239e7f2d4be8",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-responses.jsonl.gz": "3ec6b5f7d704d51be14fd9681b9194ef4f72adf67a1f6628ee755a598c1c03e0",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-responses.jsonl.gz": "8e409be0ba0b00e701bad4da14203a18345c1961d80b87f004256d6e020ed26c",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-responses.jsonl.gz": "5f5ff1c25a090eccde1da40f182b7ef2fdceff58c817447a7cd827561816b88e",
+      "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-responses.jsonl.gz": "28e461179b229df442d292ca61fa46f822ab17d8bd6b798e174c3d0b3ddacdd5"
     }
   },
   "setup": [
     {
       "correct": true,
-      "elapsed_ms": 108.81245599999966,
+      "elapsed_ms": 111.01410600000008,
       "endpoint": "area_create",
       "status": 200,
       "user": 481
     },
     {
       "correct": true,
-      "elapsed_ms": 82.31065999999964,
+      "elapsed_ms": 79.09877599999982,
       "endpoint": "area_create",
       "status": 200,
       "user": 481
     },
     {
       "correct": true,
-      "elapsed_ms": 40.65578499999992,
+      "elapsed_ms": 29.468983999999637,
       "endpoint": "area_create",
       "status": 200,
       "user": 481
     },
     {
       "correct": true,
-      "elapsed_ms": 20.93037800000002,
+      "elapsed_ms": 22.681193999999778,
       "endpoint": "note_create",
       "status": 200,
       "user": 481
     },
     {
       "correct": true,
-      "elapsed_ms": 85.54745400000002,
+      "elapsed_ms": 74.08292399999982,
       "endpoint": "area_create",
       "status": 200,
       "user": 482
     },
     {
       "correct": true,
-      "elapsed_ms": 31.727131999999983,
+      "elapsed_ms": 25.00085799999988,
       "endpoint": "area_create",
       "status": 200,
       "user": 482
     },
     {
       "correct": true,
-      "elapsed_ms": 21.368703000000096,
+      "elapsed_ms": 39.52248800000007,
       "endpoint": "area_create",
       "status": 200,
       "user": 482
     },
     {
       "correct": true,
-      "elapsed_ms": 14.86567500000001,
+      "elapsed_ms": 29.55382499999996,
       "endpoint": "note_create",
       "status": 200,
       "user": 482
     },
     {
       "correct": true,
-      "elapsed_ms": 89.53573499999993,
+      "elapsed_ms": 96.82255900000018,
       "endpoint": "area_create",
       "status": 200,
       "user": 483
     },
     {
       "correct": true,
-      "elapsed_ms": 50.23304400000006,
+      "elapsed_ms": 57.65355499999987,
       "endpoint": "area_create",
       "status": 200,
       "user": 483
     },
     {
       "correct": true,
-      "elapsed_ms": 40.03741799999989,
+      "elapsed_ms": 22.725354000000152,
       "endpoint": "area_create",
       "status": 200,
       "user": 483
     },
     {
       "correct": true,
-      "elapsed_ms": 40.21573999999964,
+      "elapsed_ms": 24.7366949999996,
       "endpoint": "note_create",
       "status": 200,
       "user": 483
     },
     {
       "correct": true,
-      "elapsed_ms": 83.12074800000028,
+      "elapsed_ms": 75.26661700000022,
       "endpoint": "area_create",
       "status": 200,
       "user": 484
     },
     {
       "correct": true,
-      "elapsed_ms": 36.338299000000006,
+      "elapsed_ms": 52.67446400000017,
       "endpoint": "area_create",
       "status": 200,
       "user": 484
     },
     {
       "correct": true,
-      "elapsed_ms": 72.59811799999989,
+      "elapsed_ms": 39.48048700000027,
       "endpoint": "area_create",
       "status": 200,
       "user": 484
     },
     {
       "correct": true,
-      "elapsed_ms": 67.96406999999999,
+      "elapsed_ms": 34.23651400000017,
       "endpoint": "note_create",
       "status": 200,
       "user": 484
     },
     {
       "correct": true,
-      "elapsed_ms": 143.76142100000015,
+      "elapsed_ms": 84.44975199999999,
       "endpoint": "area_create",
       "status": 200,
       "user": 485
     },
     {
       "correct": true,
-      "elapsed_ms": 36.46106000000009,
+      "elapsed_ms": 19.410761000000093,
       "endpoint": "area_create",
       "status": 200,
       "user": 485
     },
     {
       "correct": true,
-      "elapsed_ms": 31.29776700000002,
+      "elapsed_ms": 18.394428999999946,
       "endpoint": "area_create",
       "status": 200,
       "user": 485
     },
     {
       "correct": true,
-      "elapsed_ms": 24.2142530000001,
+      "elapsed_ms": 13.788862999999765,
       "endpoint": "note_create",
       "status": 200,
       "user": 485
     },
     {
       "correct": true,
-      "elapsed_ms": 21.335982999999942,
+      "elapsed_ms": 91.18186100000003,
       "endpoint": "area_create",
       "status": 200,
       "user": 486
     },
     {
       "correct": true,
-      "elapsed_ms": 18.81631600000037,
+      "elapsed_ms": 39.05484299999989,
       "endpoint": "area_create",
       "status": 200,
       "user": 486
     },
     {
       "correct": true,
-      "elapsed_ms": 26.130592999999863,
+      "elapsed_ms": 34.13367200000039,
       "endpoint": "area_create",
       "status": 200,
       "user": 486
     },
     {
       "correct": true,
-      "elapsed_ms": 14.800795000000107,
+      "elapsed_ms": 23.292199999999866,
       "endpoint": "note_create",
       "status": 200,
       "user": 486
     },
     {
       "correct": true,
-      "elapsed_ms": 48.018821000000116,
+      "elapsed_ms": 95.4865850000001,
       "endpoint": "area_create",
       "status": 200,
       "user": 487
     },
     {
       "correct": true,
-      "elapsed_ms": 19.496723000000202,
+      "elapsed_ms": 37.175263000000086,
       "endpoint": "area_create",
       "status": 200,
       "user": 487
     },
     {
       "correct": true,
-      "elapsed_ms": 19.605445000000145,
+      "elapsed_ms": 30.267351999999846,
       "endpoint": "area_create",
       "status": 200,
       "user": 487
     },
     {
       "correct": true,
-      "elapsed_ms": 15.067956999999751,
+      "elapsed_ms": 21.36333999999988,
       "endpoint": "note_create",
       "status": 200,
       "user": 487
     },
     {
       "correct": true,
-      "elapsed_ms": 46.75908799999979,
+      "elapsed_ms": 26.136509999999817,
       "endpoint": "area_create",
       "status": 200,
       "user": 488
     },
     {
       "correct": true,
-      "elapsed_ms": 41.394912000000204,
+      "elapsed_ms": 20.36853000000019,
       "endpoint": "area_create",
       "status": 200,
       "user": 488
     },
     {
       "correct": true,
-      "elapsed_ms": 17.979027999999744,
+      "elapsed_ms": 24.827895999999782,
       "endpoint": "area_create",
       "status": 200,
       "user": 488
     },
     {
       "correct": true,
-      "elapsed_ms": 13.564941999999974,
+      "elapsed_ms": 25.134298999999828,
       "endpoint": "note_create",
       "status": 200,
       "user": 488
     },
     {
       "correct": true,
-      "elapsed_ms": 46.87864899999977,
+      "elapsed_ms": 79.92814500000031,
       "endpoint": "area_create",
       "status": 200,
       "user": 489
     },
     {
       "correct": true,
-      "elapsed_ms": 44.183220999999776,
+      "elapsed_ms": 23.90644599999996,
       "endpoint": "area_create",
       "status": 200,
       "user": 489
     },
     {
       "correct": true,
-      "elapsed_ms": 19.19108099999994,
+      "elapsed_ms": 20.494091000000026,
       "endpoint": "area_create",
       "status": 200,
       "user": 489
     },
     {
       "correct": true,
-      "elapsed_ms": 14.08302700000013,
+      "elapsed_ms": 15.645522000000256,
       "endpoint": "note_create",
       "status": 200,
       "user": 489
     },
     {
       "correct": true,
-      "elapsed_ms": 48.92795100000012,
+      "elapsed_ms": 47.707572999999684,
       "endpoint": "area_create",
       "status": 200,
       "user": 490
     },
     {
       "correct": true,
-      "elapsed_ms": 49.00359100000014,
+      "elapsed_ms": 41.12326400000029,
       "endpoint": "area_create",
       "status": 200,
       "user": 490
     },
     {
       "correct": true,
-      "elapsed_ms": 19.38884199999984,
+      "elapsed_ms": 19.01431599999978,
       "endpoint": "area_create",
       "status": 200,
       "user": 490
     },
     {
       "correct": true,
-      "elapsed_ms": 14.86511500000006,
+      "elapsed_ms": 13.479739000000336,
       "endpoint": "note_create",
       "status": 200,
       "user": 490
@@ -3078,54 +2987,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 5177.0,
-          "p50_ms": 238.8,
-          "p95_ms": 5177.0,
+          "max_ms": 826.7,
+          "p50_ms": 193.3,
+          "p95_ms": 826.7,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 518.1,
-          "p50_ms": 137.9,
-          "p95_ms": 518.1,
+          "max_ms": 551.1,
+          "p50_ms": 190.1,
+          "p95_ms": 551.1,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 3951.5,
-          "p50_ms": 533.4,
-          "p95_ms": 3951.5,
+          "max_ms": 911.8,
+          "p50_ms": 625.6,
+          "p95_ms": 911.8,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 10943.0,
-          "p50_ms": 302.4,
-          "p95_ms": 10943.0,
+          "max_ms": 613.2,
+          "p50_ms": 279.8,
+          "p95_ms": 613.2,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 107,
-          "max_ms": 13210.8,
-          "p50_ms": 148.2,
-          "p95_ms": 5129.5,
+          "count": 109,
+          "max_ms": 1320.3,
+          "p50_ms": 155.4,
+          "p95_ms": 702.7,
           "statuses": {
-            "200": 107
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 164.9,
+      "max_refresh_gap_s": 164.8,
       "max_sign_ins_per_hour": 2,
-      "passes": 95,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3138,54 +3047,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 5366.0,
-          "p50_ms": 159.7,
-          "p95_ms": 5366.0,
+          "max_ms": 1132.8,
+          "p50_ms": 225.3,
+          "p95_ms": 1132.8,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 446.0,
-          "p50_ms": 108.9,
-          "p95_ms": 446.0,
+          "max_ms": 856.9,
+          "p50_ms": 205.8,
+          "p95_ms": 856.9,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 3184.8,
-          "p50_ms": 367.3,
-          "p95_ms": 3184.8,
+          "max_ms": 986.6,
+          "p50_ms": 227.5,
+          "p95_ms": 986.6,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 8252.4,
-          "p50_ms": 511.1,
-          "p95_ms": 8252.4,
+          "max_ms": 594.1,
+          "p50_ms": 253.1,
+          "p95_ms": 594.1,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 107,
-          "max_ms": 13176.5,
-          "p50_ms": 150.0,
-          "p95_ms": 6181.7,
+          "count": 109,
+          "max_ms": 1069.6,
+          "p50_ms": 141.9,
+          "p95_ms": 704.4,
           "statuses": {
-            "200": 107
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 164.9,
+      "max_refresh_gap_s": 164.8,
       "max_sign_ins_per_hour": 2,
-      "passes": 95,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3198,54 +3107,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 1902.1,
-          "p50_ms": 159.4,
-          "p95_ms": 1902.1,
+          "max_ms": 818.1,
+          "p50_ms": 175.0,
+          "p95_ms": 818.1,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 589.1,
-          "p50_ms": 106.0,
-          "p95_ms": 589.1,
+          "max_ms": 539.3,
+          "p50_ms": 127.3,
+          "p95_ms": 539.3,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 4446.8,
-          "p50_ms": 120.7,
-          "p95_ms": 4446.8,
+          "max_ms": 798.7,
+          "p50_ms": 301.5,
+          "p95_ms": 798.7,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 1858.2,
-          "p50_ms": 569.9,
-          "p95_ms": 1858.2,
+          "max_ms": 629.6,
+          "p50_ms": 317.2,
+          "p95_ms": 629.6,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 108,
-          "max_ms": 13144.2,
-          "p50_ms": 146.5,
-          "p95_ms": 7542.5,
+          "count": 109,
+          "max_ms": 1121.5,
+          "p50_ms": 153.7,
+          "p95_ms": 808.1,
           "statuses": {
-            "200": 108
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 165.2,
+      "max_refresh_gap_s": 165.3,
       "max_sign_ins_per_hour": 2,
-      "passes": 96,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3258,54 +3167,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 5556.0,
-          "p50_ms": 165.4,
-          "p95_ms": 5556.0,
+          "max_ms": 699.7,
+          "p50_ms": 190.3,
+          "p95_ms": 699.7,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 741.4,
-          "p50_ms": 95.9,
-          "p95_ms": 741.4,
+          "max_ms": 525.2,
+          "p50_ms": 218.6,
+          "p95_ms": 525.2,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 4149.4,
-          "p50_ms": 199.1,
-          "p95_ms": 4149.4,
+          "max_ms": 573.6,
+          "p50_ms": 387.5,
+          "p95_ms": 573.6,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 9823.6,
-          "p50_ms": 408.8,
-          "p95_ms": 9823.6,
+          "max_ms": 362.0,
+          "p50_ms": 279.7,
+          "p95_ms": 362.0,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 107,
-          "max_ms": 13190.4,
-          "p50_ms": 154.3,
-          "p95_ms": 5339.2,
+          "count": 109,
+          "max_ms": 1063.7,
+          "p50_ms": 168.1,
+          "p95_ms": 782.0,
           "statuses": {
-            "200": 107
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 169.6,
+      "max_refresh_gap_s": 165.2,
       "max_sign_ins_per_hour": 2,
-      "passes": 95,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3318,54 +3227,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 3559.5,
-          "p50_ms": 190.0,
-          "p95_ms": 3559.5,
+          "max_ms": 822.7,
+          "p50_ms": 111.7,
+          "p95_ms": 822.7,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 396.0,
-          "p50_ms": 157.2,
-          "p95_ms": 396.0,
+          "max_ms": 644.8,
+          "p50_ms": 166.5,
+          "p95_ms": 644.8,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 4238.9,
-          "p50_ms": 181.8,
-          "p95_ms": 4238.9,
+          "max_ms": 551.3,
+          "p50_ms": 202.6,
+          "p95_ms": 551.3,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 10949.7,
-          "p50_ms": 568.6,
-          "p95_ms": 10949.7,
+          "max_ms": 654.2,
+          "p50_ms": 502.2,
+          "p95_ms": 654.2,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 106,
-          "max_ms": 12725.7,
-          "p50_ms": 133.7,
-          "p95_ms": 6470.4,
+          "count": 109,
+          "max_ms": 1316.7,
+          "p50_ms": 162.1,
+          "p95_ms": 765.9,
           "statuses": {
-            "200": 106
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 167.9,
+      "max_refresh_gap_s": 165.2,
       "max_sign_ins_per_hour": 2,
-      "passes": 94,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3378,54 +3287,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 3377.2,
-          "p50_ms": 119.5,
-          "p95_ms": 3377.2,
+          "max_ms": 501.2,
+          "p50_ms": 188.4,
+          "p95_ms": 501.2,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 646.4,
-          "p50_ms": 131.0,
-          "p95_ms": 646.4,
+          "max_ms": 602.1,
+          "p50_ms": 129.8,
+          "p95_ms": 602.1,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 4129.1,
-          "p50_ms": 206.2,
-          "p95_ms": 4129.1,
+          "max_ms": 860.4,
+          "p50_ms": 243.6,
+          "p95_ms": 860.4,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 10930.2,
-          "p50_ms": 420.4,
-          "p95_ms": 10930.2,
+          "max_ms": 931.3,
+          "p50_ms": 335.1,
+          "p95_ms": 931.3,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 107,
-          "max_ms": 13111.1,
-          "p50_ms": 159.3,
-          "p95_ms": 6078.6,
+          "count": 109,
+          "max_ms": 1071.4,
+          "p50_ms": 158.0,
+          "p95_ms": 892.6,
           "statuses": {
-            "200": 107
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
       "max_refresh_gap_s": 165.2,
       "max_sign_ins_per_hour": 2,
-      "passes": 95,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3438,54 +3347,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 3443.8,
-          "p50_ms": 177.4,
-          "p95_ms": 3443.8,
+          "max_ms": 758.2,
+          "p50_ms": 140.6,
+          "p95_ms": 758.2,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 558.9,
-          "p50_ms": 155.1,
-          "p95_ms": 558.9,
+          "max_ms": 533.2,
+          "p50_ms": 111.9,
+          "p95_ms": 533.2,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 4073.8,
-          "p50_ms": 157.0,
-          "p95_ms": 4073.8,
+          "max_ms": 448.7,
+          "p50_ms": 240.2,
+          "p95_ms": 448.7,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 10811.7,
-          "p50_ms": 445.1,
-          "p95_ms": 10811.7,
+          "max_ms": 928.3,
+          "p50_ms": 447.9,
+          "p95_ms": 928.3,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 107,
-          "max_ms": 12407.3,
-          "p50_ms": 156.8,
-          "p95_ms": 6437.1,
+          "count": 109,
+          "max_ms": 1239.4,
+          "p50_ms": 146.3,
+          "p95_ms": 729.9,
           "statuses": {
-            "200": 107
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 167.0,
+      "max_refresh_gap_s": 165.3,
       "max_sign_ins_per_hour": 2,
-      "passes": 95,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3498,54 +3407,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 4302.1,
-          "p50_ms": 149.4,
-          "p95_ms": 4302.1,
+          "max_ms": 594.8,
+          "p50_ms": 157.8,
+          "p95_ms": 594.8,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 505.9,
-          "p50_ms": 216.9,
-          "p95_ms": 505.9,
+          "max_ms": 618.7,
+          "p50_ms": 155.9,
+          "p95_ms": 618.7,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 3271.4,
-          "p50_ms": 337.0,
-          "p95_ms": 3271.4,
+          "max_ms": 774.0,
+          "p50_ms": 271.9,
+          "p95_ms": 774.0,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 1081.7,
-          "p50_ms": 323.8,
-          "p95_ms": 1081.7,
+          "max_ms": 687.8,
+          "p50_ms": 367.8,
+          "p95_ms": 687.8,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 108,
-          "max_ms": 12538.7,
-          "p50_ms": 157.8,
-          "p95_ms": 6420.5,
+          "count": 109,
+          "max_ms": 1057.2,
+          "p50_ms": 147.7,
+          "p95_ms": 743.2,
           "statuses": {
-            "200": 108
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 165.2,
+      "max_refresh_gap_s": 165.1,
       "max_sign_ins_per_hour": 2,
-      "passes": 96,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3558,52 +3467,52 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 1415.5,
-          "p50_ms": 285.9,
-          "p95_ms": 1415.5,
+          "max_ms": 784.5,
+          "p50_ms": 227.5,
+          "p95_ms": 784.5,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 542.9,
-          "p50_ms": 134.7,
-          "p95_ms": 542.9,
+          "max_ms": 549.4,
+          "p50_ms": 124.9,
+          "p95_ms": 549.4,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 1872.4,
-          "p50_ms": 339.0,
-          "p95_ms": 1872.4,
+          "max_ms": 918.8,
+          "p50_ms": 140.1,
+          "p95_ms": 918.8,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 3089.8,
-          "p50_ms": 444.9,
-          "p95_ms": 3089.8,
+          "max_ms": 561.5,
+          "p50_ms": 387.9,
+          "p95_ms": 561.5,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
           "count": 108,
-          "max_ms": 13127.5,
-          "p50_ms": 175.8,
-          "p95_ms": 4825.3,
+          "max_ms": 1174.8,
+          "p50_ms": 152.6,
+          "p95_ms": 792.4,
           "statuses": {
             "200": 108
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 164.7,
+      "max_refresh_gap_s": 165.2,
       "max_sign_ins_per_hour": 2,
       "passes": 96,
       "refreshes": 11,
@@ -3618,54 +3527,54 @@
       "endpoints": {
         "activity": {
           "count": 9,
-          "max_ms": 2486.8,
-          "p50_ms": 203.9,
-          "p95_ms": 2486.8,
+          "max_ms": 680.3,
+          "p50_ms": 180.3,
+          "p95_ms": 680.3,
           "statuses": {
             "200": 9
           }
         },
         "dev_otp_lookup": {
           "count": 2,
-          "max_ms": 496.9,
-          "p50_ms": 199.6,
-          "p95_ms": 496.9,
+          "max_ms": 511.1,
+          "p50_ms": 138.1,
+          "p95_ms": 511.1,
           "statuses": {
             "200": 2
           }
         },
         "login": {
           "count": 2,
-          "max_ms": 817.5,
-          "p50_ms": 373.4,
-          "p95_ms": 817.5,
+          "max_ms": 724.4,
+          "p50_ms": 310.1,
+          "p95_ms": 724.4,
           "statuses": {
             "200": 2
           }
         },
         "otp": {
           "count": 2,
-          "max_ms": 933.2,
-          "p50_ms": 354.9,
-          "p95_ms": 933.2,
+          "max_ms": 1184.6,
+          "p50_ms": 378.7,
+          "p95_ms": 1184.6,
           "statuses": {
             "200": 2
           }
         },
         "session_read": {
-          "count": 108,
-          "max_ms": 12417.1,
-          "p50_ms": 158.2,
-          "p95_ms": 6774.5,
+          "count": 109,
+          "max_ms": 1169.2,
+          "p50_ms": 166.8,
+          "p95_ms": 702.2,
           "statuses": {
-            "200": 108
+            "200": 109
           }
         }
       },
       "failed_passes": 0,
-      "max_refresh_gap_s": 166.0,
+      "max_refresh_gap_s": 165.0,
       "max_sign_ins_per_hour": 2,
-      "passes": 96,
+      "passes": 97,
       "refreshes": 11,
       "secret_refusals": 0,
       "sign_ins": 2,
@@ -3677,30 +3586,30 @@
   },
   "resources": {
     "all": {
-      "cached_min": 17393954816,
+      "cached_min": 17721671680,
       "host": {
         "busy_pct": {
           "max": 100.0,
-          "mean": 71.46
+          "mean": 75.298
         },
         "iowait_pct": {
-          "max": 18.943,
-          "mean": 0.725
+          "max": 2.472,
+          "mean": 0.13
         },
         "steal_pct": {
-          "max": 8.298,
-          "mean": 0.665
+          "max": 3.634,
+          "mean": 0.403
         }
       },
-      "mem_available_min": 19579351040,
+      "mem_available_min": 20015443968,
       "roles": {
         "assets": {
           "cores": {
-            "max": 0.002,
+            "max": 0.003,
             "mean": 0.0
           },
-          "file_max": 143360,
-          "file_min": 143360,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3709,76 +3618,76 @@
         },
         "database": {
           "cores": {
-            "max": 0.303,
-            "mean": 0.063
+            "max": 0.378,
+            "mean": 0.076
           },
-          "file_max": 247963648,
-          "file_min": 244654080,
+          "file_max": 95363072,
+          "file_min": 64937984,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 17.639,
+            "mean": 0.018
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.236,
+            "mean": 0.039
+          },
+          "file_max": 20480,
+          "file_min": 20480,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 9.595,
+            "mean": 0.008
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.776,
+            "mean": 0.471
+          },
+          "file_max": 3665920,
+          "file_min": 3665920,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
             "mean": 0.0
           }
         },
-        "edge": {
-          "cores": {
-            "max": 0.224,
-            "mean": 0.03
-          },
-          "file_max": 16384,
-          "file_min": 16384,
-          "major_faults": 0,
-          "throttled_ms_per_s": {
-            "max": 18.568,
-            "mean": 0.015
-          }
-        },
-        "gateway": {
-          "cores": {
-            "max": 0.878,
-            "mean": 0.435
-          },
-          "file_max": 13463552,
-          "file_min": 13463552,
-          "major_faults": 0,
-          "throttled_ms_per_s": {
-            "max": 0.08,
-            "mean": 0.0
-          }
-        },
         "generator": {
           "cores": {
-            "max": 2.298,
-            "mean": 0.948
+            "max": 2.078,
+            "mean": 0.953
           },
-          "file_max": 228880384,
-          "file_min": 155648,
-          "major_faults": 0,
+          "file_max": 267038720,
+          "file_min": 172032,
+          "major_faults": 2,
           "throttled_ms_per_s": {
-            "max": 7680.384,
-            "mean": 266.606
+            "max": 8643.993,
+            "mean": 183.63
           }
         },
         "martin": {
           "cores": {
-            "max": 0.2,
-            "mean": 0.093
+            "max": 0.174,
+            "mean": 0.096
           },
-          "file_max": 184877056,
-          "file_min": 184877056,
+          "file_max": 12288,
+          "file_min": 12288,
           "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 21.31,
-            "mean": 0.017
+            "max": 0.0,
+            "mean": 0.0
           }
         },
         "nominatim": {
           "cores": {
-            "max": 0.805,
-            "mean": 0.278
+            "max": 0.846,
+            "mean": 0.344
           },
-          "file_max": 734814208,
-          "file_min": 734814208,
+          "file_max": 674426880,
+          "file_min": 674426880,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3787,24 +3696,24 @@
         },
         "proxy": {
           "cores": {
-            "max": 0.943,
-            "mean": 0.219
+            "max": 0.29,
+            "mean": 0.179
           },
-          "file_max": 0,
-          "file_min": 0,
-          "major_faults": 83233,
+          "file_max": 20480,
+          "file_min": 20480,
+          "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 0.3,
+            "max": 0.0,
             "mean": 0.0
           }
         },
         "public": {
           "cores": {
-            "max": 0.35,
-            "mean": 0.183
+            "max": 0.341,
+            "mean": 0.191
           },
-          "file_max": 24576,
-          "file_min": 24576,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3813,21 +3722,21 @@
         },
         "release": {
           "cores": {
-            "max": 0.249,
-            "mean": 0.083
+            "max": 0.315,
+            "mean": 0.1
           },
-          "file_max": 397099008,
-          "file_min": 389758976,
+          "file_max": 342650880,
+          "file_min": 329543680,
           "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 9.814,
-            "mean": 0.008
+            "max": 0.0,
+            "mean": 0.0
           }
         },
         "routing": {
           "cores": {
-            "max": 0.04,
-            "mean": 0.008
+            "max": 0.027,
+            "mean": 0.009
           },
           "file_max": 0,
           "file_min": 0,
@@ -3839,7 +3748,7 @@
         },
         "spatial": {
           "cores": {
-            "max": 0.031,
+            "max": 0.028,
             "mean": 0.008
           },
           "file_max": 0,
@@ -3852,11 +3761,11 @@
         },
         "valhalla": {
           "cores": {
-            "max": 0.612,
-            "mean": 0.201
+            "max": 0.563,
+            "mean": 0.245
           },
-          "file_max": 14286848,
-          "file_min": 14286848,
+          "file_max": 12185600,
+          "file_min": 12185600,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3867,30 +3776,30 @@
       "samples": 1260
     },
     "measured": {
-      "cached_min": 17393954816,
+      "cached_min": 17721671680,
       "host": {
         "busy_pct": {
           "max": 100.0,
-          "mean": 75.555
+          "mean": 79.711
         },
         "iowait_pct": {
-          "max": 18.943,
-          "mean": 0.782
+          "max": 2.472,
+          "mean": 0.133
         },
         "steal_pct": {
-          "max": 8.298,
-          "mean": 0.708
+          "max": 2.004,
+          "mean": 0.423
         }
       },
-      "mem_available_min": 19579351040,
+      "mem_available_min": 20015443968,
       "roles": {
         "assets": {
           "cores": {
-            "max": 0.002,
+            "max": 0.003,
             "mean": 0.0
           },
-          "file_max": 143360,
-          "file_min": 143360,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3899,76 +3808,76 @@
         },
         "database": {
           "cores": {
-            "max": 0.303,
-            "mean": 0.065
+            "max": 0.378,
+            "mean": 0.079
           },
-          "file_max": 247963648,
-          "file_min": 244948992,
+          "file_max": 95363072,
+          "file_min": 66150400,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 17.639,
+            "mean": 0.02
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.236,
+            "mean": 0.042
+          },
+          "file_max": 20480,
+          "file_min": 20480,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 9.595,
+            "mean": 0.008
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.776,
+            "mean": 0.502
+          },
+          "file_max": 3665920,
+          "file_min": 3665920,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
             "mean": 0.0
           }
         },
-        "edge": {
-          "cores": {
-            "max": 0.224,
-            "mean": 0.032
-          },
-          "file_max": 16384,
-          "file_min": 16384,
-          "major_faults": 0,
-          "throttled_ms_per_s": {
-            "max": 18.568,
-            "mean": 0.016
-          }
-        },
-        "gateway": {
-          "cores": {
-            "max": 0.878,
-            "mean": 0.463
-          },
-          "file_max": 13463552,
-          "file_min": 13463552,
-          "major_faults": 0,
-          "throttled_ms_per_s": {
-            "max": 0.08,
-            "mean": 0.0
-          }
-        },
         "generator": {
           "cores": {
-            "max": 1.845,
-            "mean": 1.008
+            "max": 1.741,
+            "mean": 1.015
           },
-          "file_max": 228880384,
-          "file_min": 4755456,
-          "major_faults": 0,
+          "file_max": 267038720,
+          "file_min": 4808704,
+          "major_faults": 2,
           "throttled_ms_per_s": {
-            "max": 1963.833,
-            "mean": 281.06
+            "max": 985.294,
+            "mean": 189.805
           }
         },
         "martin": {
           "cores": {
-            "max": 0.2,
-            "mean": 0.098
+            "max": 0.174,
+            "mean": 0.102
           },
-          "file_max": 184877056,
-          "file_min": 184877056,
+          "file_max": 12288,
+          "file_min": 12288,
           "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 21.31,
-            "mean": 0.018
+            "max": 0.0,
+            "mean": 0.0
           }
         },
         "nominatim": {
           "cores": {
-            "max": 0.805,
-            "mean": 0.295
+            "max": 0.846,
+            "mean": 0.367
           },
-          "file_max": 734814208,
-          "file_min": 734814208,
+          "file_max": 674426880,
+          "file_min": 674426880,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -3977,24 +3886,24 @@
         },
         "proxy": {
           "cores": {
-            "max": 0.943,
-            "mean": 0.235
+            "max": 0.29,
+            "mean": 0.191
           },
-          "file_max": 0,
-          "file_min": 0,
-          "major_faults": 83215,
+          "file_max": 20480,
+          "file_min": 20480,
+          "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 0.3,
+            "max": 0.0,
             "mean": 0.0
           }
         },
         "public": {
           "cores": {
-            "max": 0.35,
-            "mean": 0.195
+            "max": 0.341,
+            "mean": 0.204
           },
-          "file_max": 24576,
-          "file_min": 24576,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4003,21 +3912,21 @@
         },
         "release": {
           "cores": {
-            "max": 0.249,
-            "mean": 0.089
+            "max": 0.315,
+            "mean": 0.107
           },
-          "file_max": 397099008,
-          "file_min": 389758976,
+          "file_max": 342650880,
+          "file_min": 329543680,
           "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 9.814,
-            "mean": 0.009
+            "max": 0.0,
+            "mean": 0.0
           }
         },
         "routing": {
           "cores": {
-            "max": 0.04,
-            "mean": 0.008
+            "max": 0.027,
+            "mean": 0.009
           },
           "file_max": 0,
           "file_min": 0,
@@ -4029,8 +3938,8 @@
         },
         "spatial": {
           "cores": {
-            "max": 0.027,
-            "mean": 0.008
+            "max": 0.028,
+            "mean": 0.009
           },
           "file_max": 0,
           "file_min": 0,
@@ -4042,11 +3951,11 @@
         },
         "valhalla": {
           "cores": {
-            "max": 0.612,
-            "mean": 0.214
+            "max": 0.563,
+            "mean": 0.262
           },
-          "file_max": 14286848,
-          "file_min": 14286848,
+          "file_max": 12185600,
+          "file_min": 12185600,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4057,30 +3966,30 @@
       "samples": 1156
     },
     "warmup": {
-      "cached_min": 17524920320,
+      "cached_min": 18021326848,
       "host": {
         "busy_pct": {
-          "max": 98.501,
-          "mean": 70.256
+          "max": 98.052,
+          "mean": 71.363
         },
         "iowait_pct": {
-          "max": 0.449,
-          "mean": 0.179
+          "max": 0.439,
+          "mean": 0.161
         },
         "steal_pct": {
-          "max": 0.655,
-          "mean": 0.336
+          "max": 0.45,
+          "mean": 0.313
         }
       },
-      "mem_available_min": 20124413952,
+      "mem_available_min": 20371529728,
       "roles": {
         "assets": {
           "cores": {
             "max": 0.0,
             "mean": 0.0
           },
-          "file_max": 143360,
-          "file_min": 143360,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4089,11 +3998,11 @@
         },
         "database": {
           "cores": {
-            "max": 0.138,
-            "mean": 0.055
+            "max": 0.152,
+            "mean": 0.054
           },
-          "file_max": 244948992,
-          "file_min": 244817920,
+          "file_max": 66142208,
+          "file_min": 65593344,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4102,11 +4011,11 @@
         },
         "edge": {
           "cores": {
-            "max": 0.058,
+            "max": 0.038,
             "mean": 0.026
           },
-          "file_max": 16384,
-          "file_min": 16384,
+          "file_max": 20480,
+          "file_min": 20480,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4115,11 +4024,11 @@
         },
         "gateway": {
           "cores": {
-            "max": 0.509,
-            "mean": 0.453
+            "max": 0.518,
+            "mean": 0.485
           },
-          "file_max": 13463552,
-          "file_min": 13463552,
+          "file_max": 3665920,
+          "file_min": 3665920,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4128,24 +4037,24 @@
         },
         "generator": {
           "cores": {
-            "max": 1.732,
-            "mean": 0.919
+            "max": 1.803,
+            "mean": 0.93
           },
-          "file_max": 4546560,
-          "file_min": 319488,
+          "file_max": 4608000,
+          "file_min": 344064,
           "major_faults": 0,
           "throttled_ms_per_s": {
-            "max": 577.754,
-            "mean": 107.695
+            "max": 604.476,
+            "mean": 113.231
           }
         },
         "martin": {
           "cores": {
-            "max": 0.131,
-            "mean": 0.099
+            "max": 0.129,
+            "mean": 0.1
           },
-          "file_max": 184877056,
-          "file_min": 184877056,
+          "file_max": 12288,
+          "file_min": 12288,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4154,11 +4063,11 @@
         },
         "nominatim": {
           "cores": {
-            "max": 0.446,
-            "mean": 0.28
+            "max": 0.406,
+            "mean": 0.285
           },
-          "file_max": 734814208,
-          "file_min": 734814208,
+          "file_max": 674426880,
+          "file_min": 674426880,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4167,12 +4076,12 @@
         },
         "proxy": {
           "cores": {
-            "max": 0.235,
-            "mean": 0.174
+            "max": 0.236,
+            "mean": 0.181
           },
-          "file_max": 0,
-          "file_min": 0,
-          "major_faults": 8,
+          "file_max": 20480,
+          "file_min": 20480,
+          "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
             "mean": 0.0
@@ -4180,11 +4089,11 @@
         },
         "public": {
           "cores": {
-            "max": 0.315,
-            "mean": 0.204
+            "max": 0.277,
+            "mean": 0.199
           },
-          "file_max": 24576,
-          "file_min": 24576,
+          "file_max": 4096,
+          "file_min": 4096,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4193,11 +4102,11 @@
         },
         "release": {
           "cores": {
-            "max": 0.153,
-            "mean": 0.085
+            "max": 0.17,
+            "mean": 0.086
           },
-          "file_max": 397099008,
-          "file_min": 397099008,
+          "file_max": 342650880,
+          "file_min": 342650880,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4206,8 +4115,8 @@
         },
         "routing": {
           "cores": {
-            "max": 0.026,
-            "mean": 0.009
+            "max": 0.023,
+            "mean": 0.008
           },
           "file_max": 0,
           "file_min": 0,
@@ -4219,8 +4128,8 @@
         },
         "spatial": {
           "cores": {
-            "max": 0.024,
-            "mean": 0.009
+            "max": 0.023,
+            "mean": 0.008
           },
           "file_max": 0,
           "file_min": 0,
@@ -4232,11 +4141,11 @@
         },
         "valhalla": {
           "cores": {
-            "max": 0.428,
-            "mean": 0.211
+            "max": 0.403,
+            "mean": 0.21
           },
-          "file_max": 14286848,
-          "file_min": 14286848,
+          "file_max": 12185600,
+          "file_min": 12185600,
           "major_faults": 0,
           "throttled_ms_per_s": {
             "max": 0.0,
@@ -4250,12 +4159,12 @@
   "soak_samples": {
     "errors": 0,
     "in_window": 129,
-    "lines": 143,
+    "lines": 144,
     "max_gap_s": 10.5
   },
   "guard": {
-    "disk_available_min": 39103410176,
-    "memory_available_min": 19562438656,
+    "disk_available_min": 39053180928,
+    "memory_available_min": 20068057088,
     "services": 13,
     "started": true,
     "stopped": true,
@@ -4264,16 +4173,16 @@
   },
   "interrupted": [],
   "response_rows_sha256": {
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-responses.jsonl.gz": "6b9daca965bf16a17e7222b2ac4266f3bf9c6c01280a22e2bb642608b45bbdc6",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-responses.jsonl.gz": "e798fa708bf88f63013416cf9925e9a2175df29a6f64eac0486ee1a0546050dc",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-responses.jsonl.gz": "619648daaff04982be3af427a3f460467a7a969f93996564f639904b5cba914c",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-responses.jsonl.gz": "c60145702c2f343c9e0067ed4649d964426033e3ee81077ce6a2b2a1284297f7",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-responses.jsonl.gz": "60da3143f0d2a525087f60e3cdd1d0f673a15c91668df35034d33c94227cf20d",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-responses.jsonl.gz": "ebeeaa3f03813271b63af281455e190bf926e6f8bb592da5d8d57c53b607ba06",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-responses.jsonl.gz": "54d190fcea81c8e6d14dbcce49de1d43397c0158d23983719c5b652331ebfd76",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-responses.jsonl.gz": "bfc37b062a76c4598464f1f10aebddb1e522215e9faa2fd59568957f3412112c",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-responses.jsonl.gz": "8b8d5c3558c39008674a399172171125bc74d6bfcaefab2c7a6d32a29f22e06b",
-    "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-responses.jsonl.gz": "1af3af6849e53087a5111aabfce92d08808d4de9c07e13f83db39e44d145ebd5"
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-responses.jsonl.gz": "59b93d0f99a353136f351d626955c4878557b409d3bc10b14c25e37564092914",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-responses.jsonl.gz": "bd60dee3a84bf213f1d8590010c12b1558467e419aa29c3a90fd675c3491fbec",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-responses.jsonl.gz": "e8d60cfbaa0eb3168362a8ffe926eababccd37a139377a6e0e45253a0ad7ef6d",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-responses.jsonl.gz": "62825047397703331f2deddd56bdb96ea14235b854bb03aeac44f9b07fba4bce",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-responses.jsonl.gz": "0b7f978721e131a9ab3db0c30c5498330730be95f2d657c89816a68981e9fe34",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-responses.jsonl.gz": "b51867d40828715e92d1760e7086d1acf30744ec6a37de0c05d4239e7f2d4be8",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-responses.jsonl.gz": "3ec6b5f7d704d51be14fd9681b9194ef4f72adf67a1f6628ee755a598c1c03e0",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-responses.jsonl.gz": "8e409be0ba0b00e701bad4da14203a18345c1961d80b87f004256d6e020ed26c",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-responses.jsonl.gz": "5f5ff1c25a090eccde1da40f182b7ef2fdceff58c817447a7cd827561816b88e",
+    "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-responses.jsonl.gz": "28e461179b229df442d292ca61fa46f822ab17d8bd6b798e174c3d0b3ddacdd5"
   },
   "capacity_rated": false,
   "production_ready": false,
