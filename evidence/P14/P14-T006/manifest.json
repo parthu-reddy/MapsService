@@ -11,8 +11,8 @@
     "--seconds",
     "1320"
   ],
-  "started_at_utc": "2026-12-18T01:04:26.051000+00:00",
-  "finished_at_utc": "2026-12-18T01:26:56.166617+00:00",
+  "started_at_utc": "2026-12-18T07:48:34.447000+00:00",
+  "finished_at_utc": "2026-12-18T08:11:04.555438+00:00",
   "inputs_sha256": {
     "scripts/performance/p14_oracle.py": "21cac4ff360605c1b28a993d5698777cfdbd6462e3cf496811f2cae62864ebeb",
     "scripts/performance/oracle_load.py": "72dafc82760f4aa1447eee45af20231e5797aecab1efbbab6970b8ff975df5f4",
@@ -27,291 +27,299 @@
     "tests/performance/test_p14_oracle.py": "4d2e7c85059d556408f8c9ac2625a84be7e2a6aa5f2fc0a32ec47bfec2d21925",
     "tests/performance/test_p14_t006_oracle.py": "73085936a24823a700be333f5d9abc82df5f5ccd1968a4365f557a4d5d0aae79",
     "tests/performance/p14-load.test.mjs": "9122e55b8e5981e0b09aac60a0922732579dd81f7fd6d520c413c179fa13939a",
-    "tests/performance/test_p14_t006_record.py": "8eca410abe9e338a9f86ef204a93d30b84a07e05e6aaa5f3b3bafa9ab7094842",
+    "tests/performance/test_p14_t006_record.py": "24db62c26df700d4ea0f9459fc890d75951fcd2fdb795c81904c1f2f9fd42788",
     "tests/performance/mutations/p14_t006.json": "cca0c1cb39faf36ebf2a861114c132bc32f2b385843b2a69411686349724bf3a",
     "tests/performance/mutations/p14_t006_record.json": "97681677a14e586ac78aa820291a266c7ab3a7ff5731938f204c0d306729ab31",
-    "execution/maps-priority/p14-t006-oracle/record.py": "0ce4fa403581fb07523a69c600060b252c9c361b1988016f81df6e125335c93a",
-    "execution/maps-priority/p14-t006-oracle/DECISIONS.md": "3b641f0a5636be3a09958091996f882a3d30828a3b195ece653802917f86eef0",
+    "execution/maps-priority/p14-t006-oracle/record.py": "1b81109f1721de383d60d66b93e09e36e4ea1ea5019fad452a76683e2fdde757",
+    "execution/maps-priority/p14-t006-oracle/DECISIONS.md": "b30870fcfadd99a569e89f03ec871c4cabc05084301cf5bba3fbf03d85da0fca",
     "execution/maps-priority/p14-t006-oracle/Phase3_StepStress/validation.md": "315e3717916cd2f2312cd0e83c0da7a0baac1dfca3f93775ed87dcee1747b0f4",
     "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
     "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
     "config/deploy/national-services.json": "479279f424e606b0ac82b8e6d5d90b51361db6aa119fd85844bb4ab900db8441",
     "config/deploy/national-search-corpus.json": "3c4e378731767f279f2e714c9a7e198afee1df24a59e5f7211836cbef70f2aa3",
-    "deploy/compose.production.json": "7b342562b8875457a0d84e7d9e51e1cbf11c98476c0e2a15b001e1d526271e47",
-    "deploy/pins/app.env": "25f75b68c01664ca8cd1332c8899e6adebae2042242eb86f9110894d0892bb96",
-    "deploy/pins/gateway.env": "9a599512b146c2c5ddb362314fac93343e7c40c3f18590ae64c8d3254ea5cadd",
-    "deploy/pins/release.env": "9dbec14c22693ef2a66ae2e84d4ab91890d65708ade93b283c96c46548991684",
-    "deploy/pins/valhalla.env": "16756e5cd99962091183da3a53fd57cc8ba845abca5629563e0c973ba14681e1",
-    "deploy/pins/caddy.env": "43ca711ffdafb0fac18cdf33c4b4ffe89539b678bd27b5722bcfa577005af667",
-    "deploy/pins/postgis.env": "55f533c7e6a4806383bf4a2a59ad1bd0268d02c71cffb524d02a990a1a67cebc",
+    "deploy/compose.production.json": "7477e7fec121406566231f53ce30c65ec3abd37b6b7a7fb4ee9cc6fda4ca41bb",
+    "deploy/pins/app.env": "049b2cf9c2f45a9af3fedd9c70a6a60631e7f45d7da62b8925751facc0b3e2e2",
+    "deploy/pins/gateway.env": "6274ce8466154e95eae854b0464ceee87b64ae299ce1564df20a663787c43380",
+    "deploy/pins/release.env": "42bd191ada122397d1a5b0cd12f13e046413f513ffef2e34f51ca8e722743840",
+    "deploy/pins/valhalla.env": "c703f3ddca0cd1d8abce6200e9867248a8094aba8db21a3b0dc72d0a9a220593",
+    "deploy/pins/caddy.env": "d914286ff8b9f80ea3034fdcfca0c8586a28383f48cd3a67056640a7688bf0d0",
+    "deploy/pins/postgis.env": "39dee034f34d55e568dbeffbbe5e5a8bb15570c4aef913012f16cc48883e801a",
     "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
-    "deploy/pins/public.env": "452c236e03f3dc4fdc666ad2ccf64a6b7b1c0ea8fe07cb0a668a7b86c220ebf9",
-    "deploy/pins/nominatim.env": "2a1cb8d635a4deac6a85f95aea746291437ce07b717d3b426dd266666e004413"
+    "deploy/pins/public.env": "850f402870b6aafe259f28a5d840ab97576353412d1f059e50a63ecbe942bef8",
+    "deploy/pins/nominatim.env": "4098c21ae7c6e832cd4f624e9d83c098a8e24e2f48aee8c3ec08daf24ab6b74f"
   },
   "artifacts": [
     {
       "path": "evidence/P14/P14-T006/step-stress-recovery.json",
-      "sha256": "782cc42d69993272dc11777469447af91a40443118f90c494d4c59e2cd452e29"
+      "sha256": "6eb8a854740d0f5919be8d78b98aba987cbb17f75344c7ca50e917b8fc96d809"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/report.json",
-      "sha256": "dd4cac12a40ab79914d0f48fb82ae05cf5cd341bd94e4db0990536ba8de49d3a"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/front-door-check.json",
+      "sha256": "2fc398ad3f695f8529f882d48ff5cbfa553d67089a272156a323ea0c386eb744"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-generator-host-config.json",
-      "sha256": "c7c35c0734c09fd2c0974e85b0104feb4e6a1b109f4eb144d94da125fe33021d"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/record-check.json",
+      "sha256": "c7996d986a322550d92ab4c388f047cec8e5c6f2285bf1e8e057027947374bab"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/report.json",
+      "sha256": "987824b2d8665b561334f93ce4b2ce25dd1bb9703956cf5b67058becb4d778a1"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-generator-host-config.json",
+      "sha256": "60f1189aaeccb51ce611bee334e04ea72c374e7228b859819f330768e8817be9"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-load-result.json",
-      "sha256": "ecdafc9ab452c421307fa2c7b26c63bdde7e0f92b7899108c569ae86927e7e55"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-load-result.json",
+      "sha256": "c24552eb980bffd8af3f419ce2e2215bae56ed347f1fc2d3cd45159a13caef2b"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-sessions.jsonl",
-      "sha256": "b8a91f519bc0301e3cfeaba88717836c87c0e2b0ecc89146ca42483cb9cbe3a9"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-sessions.jsonl",
+      "sha256": "40db8ed5a81e6371f6b06e50b9779e36d00ad36cf72330079de8e61071f0c951"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-stderr.txt",
-      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-0-stdout.txt",
-      "sha256": "1ac8a87b092eafa9c72f15611d0961663f00b95bf55ee21aae264eb66276f6aa"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-generator-host-config.json",
-      "sha256": "46844427b0236d6fc017ae4b683067472ff1bda05707a51d6488cf38bcb14d98"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-keeper-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-load-result.json",
-      "sha256": "c749f50967f7642d0ea1d0a066135e0e8e888ffe16791596a258b8a57fb77499"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-sessions.jsonl",
-      "sha256": "128da277ff547c3e9a80f40cbdb0ca033d6d0b8467c9b827e25ac9fcf64953f5"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-1-stdout.txt",
-      "sha256": "dad0c0a8a248399562be23a47b96e184815b227cd12350bb0f7f32fbad96baec"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-generator-host-config.json",
-      "sha256": "c8790586937eeb400747aeb33eb1abbd0d4c4ed5f1c3ff65992168a6e2538b80"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-keeper-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-load-result.json",
-      "sha256": "7e8e6e3a94e0a0ab5fc29d175c31e636c6e087953ad6124fd10ea16fa2ba0266"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-sessions.jsonl",
-      "sha256": "4467c676f73ca06de8dba27dd9ec30a8d837a5e28940ebdf76f2ccc2c492a4fc"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-2-stdout.txt",
-      "sha256": "3d2c84f1e58012c47f4015173db7e141eb7f7859ebbecf55351866d7df4cc99a"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-generator-host-config.json",
-      "sha256": "1c5666cace4b2f3353fb2144106ae18d45e02bef0bae9e87aae8f81636ff9b59"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-keeper-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-load-result.json",
-      "sha256": "010a3568ce4a853470ff8e2b113b29b20946e18245ecbb84fc324b4da4bdc35f"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-sessions.jsonl",
-      "sha256": "8b5c5ad0d11e2867ac0dfcf2c58bc62d6207eecb8cd23f134f4ed430c8588f0f"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-stderr.txt",
       "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-3-stdout.txt",
-      "sha256": "e258a1825026315d876b9880455702d8514a4a379fa948873ee7d3adee7cd3a8"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-0-stdout.txt",
+      "sha256": "650845a036d4c82d02e795d44129a4471edf39e0df5a30eafb217445fbf21e61"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-generator-host-config.json",
-      "sha256": "76fc67431d464b6f2efa0dcd71ac9ac0dfc2f535ecc656aa3bd4711aca158fdd"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-generator-host-config.json",
+      "sha256": "7a861e2e19ed7e9b223ffc7af4a6d7f01e55123da60e7f22a5008213ecaf7535"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-load-result.json",
-      "sha256": "98d4a5de5ffae5460de55ec00abbffa81d2b3d47524399f267dd8f32be34a52b"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-load-result.json",
+      "sha256": "583473968c7d1076ea8cde50cd804bfa11ce65eb68b167562334797a279e137e"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-sessions.jsonl",
-      "sha256": "9f1ab0250eebcb83efce0a8ad950783cfeefccee5b8c7a16131a6b9c63a95f5a"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-sessions.jsonl",
+      "sha256": "a096590b7933960df28ade9c10f3bf552a2a0c98867b0b51eba2ef6ad27e856a"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-1-stdout.txt",
+      "sha256": "8182df29688bbce8ec002ce49abb8dd3f379d52fec081b479e43ab5a8a5a67ac"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-generator-host-config.json",
+      "sha256": "b10de6c0f7a23b539fff407568267181cf532539687c096f6f956e02d07fa079"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-load-result.json",
+      "sha256": "8956eeee9fe450f5a59b927a3f04244ed12ccccdc6f210bcbde28281a3cb3461"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-sessions.jsonl",
+      "sha256": "1d092e413edd2df165f90fd1702f5a44de89547ff34d9c60dee93c4171249201"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-stderr.txt",
+      "sha256": "6013f0fe214bbca17e1795bbdcb5b0ef2062a654cc0491e136a2c2028186e668"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-2-stdout.txt",
+      "sha256": "399822a7ee3a1954f2e7f75faff0f42f073a03a504dfcbe2e201bc9046fb2c57"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-generator-host-config.json",
+      "sha256": "5cc560e06c75cb57dd600d33bf42fa23d0c24c60e194bb03cdc738a145f5fa38"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-load-result.json",
+      "sha256": "6cdfd82a1d981f5cf4046c24b4ea87ad97c1f70dca7ff19dd0287259a4b7da80"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-sessions.jsonl",
+      "sha256": "c6e88ec63250add5d4daa4e3d1dad59d0e3264221ec8acf7d1b62fa7ee67050c"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-3-stdout.txt",
+      "sha256": "aa5025104ccc22f437a1b3754bb9bd62ef3f4e1c6bb8c49326ac417a977f8362"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-generator-host-config.json",
+      "sha256": "b9ff0b0b3445b0c9c95b5ba1e27d63fdf78e03deb8d82c7d674cf8d1d79cc976"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-load-result.json",
+      "sha256": "d944a576f17e269a55bc9be2840c709faf32bfc0b2da985680a20468b42b810c"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-sessions.jsonl",
+      "sha256": "443b893b386df097fbec0695e0eae2cddbda0d0bbf4f05271f05ec56c84e746b"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-4-stdout.txt",
+      "sha256": "0f1b61f1183bd51f2c421f07f171633711bd852dbb56f4bf748e10d1c8e1f03e"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-generator-host-config.json",
+      "sha256": "a588003102846c3e6df333e80f67959c6729d2397209076299263518d8938be8"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-load-result.json",
+      "sha256": "37115c7d918ae4a9a7f2db269a828267f7c368447a73d4685fa707de1653bdc2"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-sessions.jsonl",
+      "sha256": "0fffad223f20d8b0c7528cc9d78be9414fa0a2bfe927f09f7c613e8375a09e8c"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-stderr.txt",
       "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-4-stdout.txt",
-      "sha256": "24875ca4633681e8f6e448c8ff9bbb0dcf4b0e73801c6e8a43b74e2cd42b501c"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-5-stdout.txt",
+      "sha256": "43773c560cab075090fc9ff21aadfeb6d88445336ff97ed5da54e1623fdec043"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-generator-host-config.json",
-      "sha256": "9d1980ddba6654bd528ce894f71e9d733fd0938cd7c703b483e32242384b04e1"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-generator-host-config.json",
+      "sha256": "946e83b28120bbe58e4a2e9312aa3563a2c941972b85c7572733e4cf371e7dfb"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-load-result.json",
-      "sha256": "79a2eaf2e94dc5060849ee9443ea2735aa19d2adb9e90457de3b64715e755b80"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-load-result.json",
+      "sha256": "18751e80fb30d9327349a5f0103481bfb65a6e3aef178a291265436b4f212ad1"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-sessions.jsonl",
-      "sha256": "9dbfb9c524bfd77f9f888507e13d512846a1f735c62e4c08e3cb5f066a21240b"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-sessions.jsonl",
+      "sha256": "56a3340a21fe04f5af6f2bde4946ab944734a00dca67edc1d8217baedd60551f"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-stderr.txt",
+      "sha256": "5955c87b230809dd0c05561351c1673c211d0f8e22e5d09b2d3859bec58c3724"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-6-stdout.txt",
+      "sha256": "7a415820213f32de2016ef69194bdc5ca406077eddaf8cc0d1b12ef9f36871e9"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-generator-host-config.json",
+      "sha256": "b4d43ebe1d964c434fe3a029208d6ec06288f6b149bed421d36578be5c06b227"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-5-stdout.txt",
-      "sha256": "dfd61e35ad42eec659dd97707980a2c8f00b032f6b9e5daecc11b7b454e8b3ab"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-load-result.json",
+      "sha256": "514e9d7bfa1c9909629208bccf7277b18335f777f3e6a3e2f4bff934220c72db"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-generator-host-config.json",
-      "sha256": "ca166c245d59d54537b0c76ccab26c07e5e0680e4b2bc6b65d186637f759ef9b"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-sessions.jsonl",
+      "sha256": "08c889f87eb0d399b2a8a60d0265c9ce243b5950cc5e4617161bd38344262c9a"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-load-result.json",
-      "sha256": "f464d61ad293ef4768e73b6ec70e54af5446acafd157a44c36b25eeeb1937be2"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-7-stdout.txt",
+      "sha256": "2841bfbe2227aa6e65d28b3ac212644bbe4043b8db44a844ba75e6d6071efb0b"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-sessions.jsonl",
-      "sha256": "08b5b0dcf70cd9b3702bc569061857a8966a46023f751b58085e41293972e862"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-generator-host-config.json",
+      "sha256": "343a9d217aea9f4b9f9149bc9e8348d2bb1f12c3ccbfe5564b1b2845c6a113e5"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-stderr.txt",
-      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-6-stdout.txt",
-      "sha256": "2afa10ba4d2b6c92d416376e3f66247d031e1c57423498846994925123b9ec61"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-generator-host-config.json",
-      "sha256": "900020c75accf20c0a88aa0ef548f89887dc39dce487218d7d93ff56efa4c0b1"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-load-result.json",
-      "sha256": "b5bef6b80b38d84ae0fcedb14a8179ecb6244e84ef84fe0fdade60fe806a4720"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-load-result.json",
+      "sha256": "1f734d0a4a6673a2a250aca29035fad9859309e2cc8b3c953739a748a179cb31"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-sessions.jsonl",
-      "sha256": "178c28359f79b338b641714a3067eaae299b46493ca6d497b8562352123d7101"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-sessions.jsonl",
+      "sha256": "7a22980b19513e6e2bf72057b68996cd8e408544a11e0bd55b1b49451c0ffcdf"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-stderr.txt",
-      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-7-stdout.txt",
-      "sha256": "07f81f6918a4cedc0248e4307a44583de85c81a09a078b9d488cecbf242a1dc0"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-8-stdout.txt",
+      "sha256": "e80bbc9253c8fc699f41715b0e17ed7a2fc0d1238a26650e449efc923882bfc9"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-generator-host-config.json",
-      "sha256": "f9b9ed8cac1d24cc0e43cd3ecc590a13640c46125a8d831262d3dc242a097244"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-generator-host-config.json",
+      "sha256": "808b8f86ff4bef3fcbab0fb35f3174bab9f9402144a70f7afe2ec61ee5b0b802"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-keeper-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-keeper-stderr.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-load-result.json",
-      "sha256": "061352fd6aed61acee7cf9281fe460ea0e9a7baf0620b0146db25d2bdf561aca"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-load-result.json",
+      "sha256": "050b72f7fa04a398fdf465fc26fb78674139b5e951f93750b9b0d67a1c50f7fe"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-sessions.jsonl",
-      "sha256": "77c7afee6ed582cb0b4801576c70c866759272eceb5598e4893a29466fd51127"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-sessions.jsonl",
+      "sha256": "9fb169f22c0245bc960f331519a134522422bf271caef471f1068d67f95e7d03"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-stderr.txt",
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-stderr.txt",
+      "sha256": "9938ce17d937df75870360f9b2530543d83e78824bc785f69779a453902d3a9b"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-9-stdout.txt",
+      "sha256": "0b89d1bd5a66c713e1f720c402898e0feb944b82d05e5d6a124407f3d092c5a9"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-samples.txt.gz",
+      "sha256": "fdcbcb59a4e0b4f2d04194187a1e3b0732c20aef2e57387fa1c66440136e21b4"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-soak-samples.jsonl.gz",
+      "sha256": "8358024da18face525b5a720899a6d694f9004c34f3e219b0d70abace4769318"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-stage.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-8-stdout.txt",
-      "sha256": "fce2d650dfca5c4080f397c0875d81bbf0f5f38e33715ace7577843e091d27fc"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-generator-host-config.json",
-      "sha256": "c7a9e0bac1278f0c7fe30af01dc66dbe2c89668f3ad045b8edd61d333b34495b"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-keeper-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-load-result.json",
-      "sha256": "e0b8585c96e94e30f51d7949ddb859160c7196ecdb431c5e45fa3b088527e715"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-sessions.jsonl",
-      "sha256": "d27a0c97525dbf9001e94a694599159441498bfde4ffa4a4d5c04450faa9b680"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-stderr.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-9-stdout.txt",
-      "sha256": "32ceeaba3e72f61d7e2561df38f173fae11a76ea4a6c21a3d4953f173f529037"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-samples.txt.gz",
-      "sha256": "0b5b1785b72c10b13f8806e50037f950c5b99659ac2b14e1230a4f58f227e3f9"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-soak-samples.jsonl.gz",
-      "sha256": "b68b09517e9bedae47f12b864992dc0034b0bab1b1a7c2b0c82b8a06232b7b89"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-stage.log",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "evidence/P14/P14-T006/generator-runs/20261218T010130Z/stress-stress-guard.jsonl.gz",
-      "sha256": "ad269ed339a0ed13e5b1e68fd13f7e445160f781bbd3c3f7da2eb0126bbc275d"
+      "path": "evidence/P14/P14-T006/generator-runs/20261218T074538Z/stress-stress-guard.jsonl.gz",
+      "sha256": "6f96f2708a887c2bbf42526f046fcaa47f4870ee83128f784371531c50d313d6"
     }
   ],
   "limitations": [
