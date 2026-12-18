@@ -361,3 +361,53 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **Constraint:** the Caddyfile and the proxy image ship together. Rolling back only the proxy image would leave a
     Caddyfile that the old image refuses (CP-124).
   - **CI:** `scripts/dev/ci.py` gains the `proxy-module` stage (`go -C proxy test -race`).
+
+## Rerun with the front door (18 Dec 2026)
+
+- **T22. Run `20261218T074538Z` fails 2 of 15 gates. Both are 1x latency a few milliseconds over target; overload is now
+  refused fast and by name, and resources recover.**
+  - **Deployed:** main `1cf2d70f2`:
+    - pins from publish-images run 50245832667 on `38ac3529b`;
+    - caddy `sha256:1fde238e…`, with `http.handlers.maps_admission` read back in the running proxy along with both
+      Caddyfile blocks;
+    - foundation-checks run 50241192603.
+  - **Repo visibility:** public for the publish only, with the user's yes; private again, read back.
+  - **Calibrations:**
+    - `20261218T072523Z` ran on a stack that had fully restarted 10 minutes before. Every service had restarted with
+      empty caches, so the warm-up gave 803 `PROXY_TILE_BUSY` and 8 `UPSTREAM_TIMEOUT`, and the 1x baseline was slow
+      (host 81% busy). It failed 5 gates.
+    - `20261218T073532Z` ran warm and failed 3 gates: baseline, latency_recovered and resources_recovered.
+    - Both outputs are kept in their run folders (`record-check-scaled.json`, `front-door-check.json`).
+  - **Run of record:** `caffeinate -dims python3 scripts/performance/p14_oracle.py --procedure P14-T006 --seconds 1320`.
+    - Preflight: 0 P14 containers, 20 GB MemAvailable, 37 GB disk free.
+    - `record.py 20261218T074538Z --check` gives verdict failed (`record-check.json`, sha256 `c7996d98…`). Failing gates:
+      baseline_within_adopted_targets and latency_recovered_within_budget.
+
+    | | T18 run of record `010130Z` | T20 rerun `045916Z` | T22 front door `074538Z` |
+    |---|---|---|---|
+    | Failing gates | 4 | 4 | 2 |
+    | Timeouts | 16,913 | 5,928 | 0 |
+    | Unsent offers | 87,685 | 64,548 | 0 |
+    | Explicit refusals | 129 | 1,521 | 77,812 |
+    | Unexplained at the hold, tiles / dynamic | 8,844 / 823 | 2,335 / 194 | 0 / 3 |
+    | backpressure_explicit | fail | fail | pass |
+    | no_offer_dropped | fail | fail | pass |
+    | resources_recovered | fail | pass | pass |
+
+  - **Refusal latency:** `PROXY_TILE_BUSY` headers p95 was 158, 179 and 199 ms at 1.5x, 2x and 2.5x
+    (`front-door-check.json`). T20 had a median of about 1.2 s.
+  - **What still fails:**
+    - **Baseline (1x, before any overload):** the map p95 was 101.7 ms against the 100 ms target. T18 had 99 ms and
+      passed. The host was 72% busy at 1x in every run.
+    - **Recovery:** the map p95 was 111.6 ms and search_poi 427 ms, against targets of 100 ms and about 400 ms. 7 of
+      10 buckets after the 120 s budget missed on map. relative_latency passes, so recovery returns to baseline.
+    - What is left is the stack's 1x latency, at the edge of its targets on this host. Admission costs microseconds per
+      request and is not part of it. Shedding cannot fix it; only faster serving or more CPU can.
+  - **Internal checkpoint (`check_run.py`) misses, recorded as measured:**
+    - 26 recovery refusals, all in the first second after the hold. These are the hold's admitted backlog, and the
+      frozen gate allows them inside the 120 s budget.
+    - A client-side tile in-flight peak of 274 at the hold, against a 256 margin. Client-side counts include answers
+      still being read.
+    - The checkpoint's margins were set before any front-door data and are left unchanged.
+  - **Not in the ledger:** `record.py RUN` still refuses with `already recorded` (T20). The P14-T006 ledger row keeps
+    T18's verdict until the user decides the one-verdict rule.
