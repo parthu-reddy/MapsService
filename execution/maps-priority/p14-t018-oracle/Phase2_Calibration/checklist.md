@@ -10,6 +10,9 @@
         judges memory by the kernel's OOM kills and allows 16 MiB of overshoot.
       - Tooling: `build_drill.py` searched for the builder by the drill's job name, but the container carries its own run
         id, so no cap was read; and `--build-calibration` exited 0 for a rejected build. Both fixed, each seen failing.
-- [ ] Calibration run: exit 0, `built`, `activated` false; seconds, memory peak, workspace peak, lowest free recorded here.
-- [ ] `candidate_timeout_s` fixed in build-plan.json by B8 and committed; Phase3_Build/validation.md unchanged.
-- [ ] Cleanup: work folder 0, builder containers 0.
+- [x] Calibration 2 (run 20261218T152720Z): exit 0, `built`, `activated` false; 2,760.9 s; caps read as `100000 100000` and
+      4,294,967,296 in all samples; memory peak 4,294,971,392 (the same one page over as calibration 1), 0 OOM kills;
+      workspace peak 11,587,535,772 bytes; lowest free 49,443,995,648 bytes; archive 3,346,931,712 bytes.
+- [x] `candidate_timeout_s` = 2,760.9 × 1.5 rounded up to a minute = 4,200 (B8); the run of record is
+      600 + 4,200 + 120 + 1,200 + 300 = 6,420 s.
+- [x] Cleanup: work folder 0, builder containers 0.
