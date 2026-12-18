@@ -49,3 +49,23 @@ Still neither row advanced; no browser cell ran. Causes found and removed, in or
    (last changed in the initial commit) after later savedroutes/routinggraph changes (P13 routing commits). This is a stale
    fixture on main, not a browser issue; regenerating needs `scripts/implementation/record_saved_routes.py`, which needs the
    routing engine. The browsers never started because the owned fixture exits first.
+
+
+## Update 18 December, later: first real browser run
+
+Fixed in this branch (each observed failing first, then passing):
+- `tests/fixtures/savedroutes/native-directions.json` replaced with fresh output of the pinned Valhalla image
+  (`evidence/P09/directions-runs/20261218T070514.901603Z/results/directions.json`); `provenance.json` updated. The
+  native Go tests now pass. `execution/STATE.json` still records the old hash and was not edited.
+- Four probes (`scripts/{directions/browser,mapassets/probe,independentmaps/probe,mapexperience/probe}.py`) used
+  `glyphs/768-1023.pbf` as a must-404 example, but the bundle now ships that range (`internal/mapassets/assets.go`
+  GlyphRanges), so the probe got HTTP 200 (`denied-88`). Now `glyphs/9728-9983.pbf`, a range not shipped.
+- W01 archive rebuilt (`evidence/P06/archive-runs/20261218T070712.220745Z`) after `npm ci` in `experiments/P02`; the
+  matrix wrapper cannot take `--archive-report`, so `scripts/compatibility/probe.py --archive-report <run>/build-a/report.json`
+  was run directly. Needed pulls: Valhalla, PostGIS, Planetiler (private registry), Martin 2.0.0 (ghcr, pinned digest).
+
+Playwright now runs (`evidence/P12/compatibility-browser/20261218T071300.772558Z`): 1 failed, 54 skipped, 0 passed.
+The failing first test, `client.spec.ts:34` (chromium-desktop), cannot find the search field: the page shows
+"Place search is not available yet" because `Workspace.tsx` passes `available={searchAvailable||!!release}` and the owned
+fixture's capabilities say search is unavailable. The suite was written when the fixture had search; the fixture's
+capabilities response (or this test's expectation) must be reconciled. Nothing in Firefox or WebKit has run.
