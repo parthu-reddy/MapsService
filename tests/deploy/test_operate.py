@@ -33,6 +33,9 @@ def scratch_compose(edit):
     return folder
 
 
+BASEMAP_BYTES = '3347722240'  # what `stat` answers for the national basemap, so a mocked deploy passes that gate
+
+
 class Gates(unittest.TestCase):
     def test_the_production_compose_set_passes(self):
         self.assertEqual(operate.gates(ENV), [])
@@ -85,7 +88,7 @@ class Gates(unittest.TestCase):
             return ''
         with mock.patch.object(operate, 'gates', return_value=[]), \
                 mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
-                mock.patch.object(stack.remote, 'run', return_value=''), \
+                mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES), \
                 mock.patch.object(stack, 'remote_compose', side_effect=compose), \
                 mock.patch.object(stack, 'configure', side_effect=lambda *a: order.append('configure') or {'paths_changed': 0}), \
                 mock.patch.object(stack, 'maintain_secrets', side_effect=lambda *a: order.append('secrets')):
@@ -181,7 +184,7 @@ class Order(unittest.TestCase):
         record = lambda name, value=None: (lambda *a, **k: calls.append(name) or value)
         with mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
                 mock.patch.object(stack, 'remote_compose', side_effect=lambda t, script, op, stage, **k: calls.append(stage) or ''), \
-                mock.patch.object(stack.remote, 'run', return_value=''), \
+                mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES), \
                 mock.patch.object(stack, 'configure', record('configure', {'paths_changed': 0})), \
                 mock.patch.object(stack, 'maintain_secrets', record('secrets')), \
                 mock.patch.object(stack, 'running_images', return_value={}), mock.patch.object(stack, 'services', return_value={}), \
@@ -211,7 +214,7 @@ class IdentityChecksEverywhere(unittest.TestCase):
                 stack_.enter_context(patch)
             stack_.enter_context(mock.patch.object(stack.pins, 'load', return_value=({}, [])))
             stack_.enter_context(mock.patch.object(stack, 'remote_compose', return_value=''))
-            stack_.enter_context(mock.patch.object(stack.remote, 'run', return_value=''))
+            stack_.enter_context(mock.patch.object(stack.remote, 'run', return_value=BASEMAP_BYTES))
             stack_.enter_context(mock.patch.object(stack, 'configure', return_value={'paths_changed': 0}))
             stack_.enter_context(mock.patch.object(stack, 'maintain_secrets'))
             stack_.enter_context(mock.patch.object(stack, 'running_images', return_value={}))
@@ -319,7 +322,7 @@ class DeployLog(unittest.TestCase):
 
     def test_a_raising_deploy_records_where_it_stopped(self):
         # 3 Dec 2026: the first deploy raised at pull and left no receipt and no log line.
-        with mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+        with mock.patch.object(stack.pins, 'load', return_value=({}, [])), mock.patch.object(stack, 'require_basemap_fits'), \
                 mock.patch.object(stack, 'environment', return_value='A=1'), mock.patch.object(operate, 'gates', return_value=[]), \
                 mock.patch.object(stack, 'remote_compose', side_effect=stack.remote.RemoteError('remote_failed')):
             with self.assertRaises(stack.remote.RemoteError) as caught:
@@ -339,7 +342,48 @@ class DeployLog(unittest.TestCase):
         self.assertEqual(branch.count('operate.write_log('), 2)
 
 
+class BasemapFits(unittest.TestCase):
+    ARCHIVE = 3347722240  # the national basemap folder on staging, 18 Dec 2026
+
+    def test_the_compose_limit_holds_the_national_basemap(self):
+        self.assertIsNone(operate.basemap_refusal(self.ARCHIVE, operate.martin_limit()))
+
+    def test_an_archive_martin_cannot_cache_is_refused_at_the_byte(self):
+        limit = self.ARCHIVE + operate.MARTIN_HEADROOM
+        self.assertIsNone(operate.basemap_refusal(self.ARCHIVE, limit))
+        self.assertIn('basemap_exceeds_martin_memory', operate.basemap_refusal(self.ARCHIVE + 1, limit))
+        self.assertIn('basemap_exceeds_martin_memory', operate.basemap_refusal(self.ARCHIVE, 256 << 20))  # the limit before
+        for missing in (None, 0):
+            self.assertEqual(operate.basemap_refusal(missing, limit), 'basemap_size_unreadable')
+
+    def test_deploy_refuses_before_it_changes_the_host(self):
+        for size, kind in (('99999999999\n', 'basemap_exceeds_martin_memory'), ('', 'basemap_size_unreadable')):
+            with mock.patch.object(operate, 'gates', return_value=[]), mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+                    mock.patch.object(stack.remote, 'run', return_value=size), mock.patch.object(stack, 'configure') as configure, \
+                    mock.patch.object(stack, 'environment', return_value=''):
+                with self.assertRaisesRegex(stack.CheckFailed, kind):
+                    stack.run_deploy({}, {}, {}, None, {}, 'now')
+                configure.assert_not_called()
+
+
 class Prune(unittest.TestCase):
+    def test_the_previous_release_stays_for_a_rollback(self):
+        registry = 'hyd.ocir.io/axboggo7hxqm/maps'
+        now, before, older = ('sha256:' + c * 64 for c in '987')
+
+        def previous(name):
+            if name == 'assets':
+                raise operate.GateRefused('rollback_unavailable')
+            return f'APP_TAG=t\nAPP_DIGEST={before}\n'
+        listing = ''.join(f'{registry}/app  {d}\n' for d in (now, before, older)) + '---\n'
+        self.assertEqual(operate.rollback_digests(['app', 'assets'], previous), {before})
+        with mock.patch.object(stack.pins, 'load', return_value=({'app': {'digest': now}}, [])), \
+                mock.patch.object(operate, 'previous_pin', previous), \
+                mock.patch.object(stack.operate, 'rollback_digests', lambda names, p=previous, real=operate.rollback_digests: real(names, p)), \
+                mock.patch.object(stack.remote, 'run', return_value=listing) as run:
+            self.assertEqual(stack.prune({'registry': registry}, {}, apply=True)['removed'], [older])
+        self.assertEqual(run.call_args.args[1], f'docker image rm {older}')
+
     def test_only_unreferenced_unused_maps_images(self):
         registry = 'hyd.ocir.io/axboggo7hxqm/maps'
         text = (f'{registry}/app sha256:pinned id1\n{registry}/app sha256:old id2\n{registry}/edge sha256:old2 id3\n'

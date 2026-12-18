@@ -1065,6 +1065,13 @@ def deploy(config, target, images, rollback=None):
         raise
 
 
+def require_basemap_fits(target):
+    text = remote.run(target, f'stat -c %s {SERVER_BASEMAP}/basemap.mbtiles', 'stack_deploy', 'basemap_size', root=True).strip()
+    refusal = operate.basemap_refusal(int(text) if text.isdigit() else None, operate.martin_limit())
+    if refusal:
+        raise CheckFailed(refusal)
+
+
 def run_deploy(config, target, images, rollback, stages, started):
     if rollback:
         (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
@@ -1077,6 +1084,7 @@ def run_deploy(config, target, images, rollback, stages, started):
     refused = operate.gates(env)
     if refused:
         raise CheckFailed('deploy_gates ' + ' '.join(refused))
+    require_basemap_fits(target)
     stages['gates'] = 'checked'
     before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
     images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
@@ -1141,7 +1149,8 @@ def prune(config, target, apply=False):
     found, failures = pins.load()
     if failures:
         raise CheckFailed('; '.join(failures))
-    digests = {pin['digest'] for pin in found.values()}
+    # The current release and the one before it stay on the host, so a rollback never waits for the registry.
+    digests = {pin['digest'] for pin in found.values()} | operate.rollback_digests(found)
     text = remote.run(target, operate.PRUNE_LIST, 'stack_prune', 'list', root=True)
     candidates = operate.prune_candidates(text, config['registry'], digests)
     if apply and candidates:

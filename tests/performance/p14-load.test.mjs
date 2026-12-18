@@ -158,12 +158,13 @@ test('a wrong but plausible answer fails its own endpoint, for every endpoint',a
  const r=await mixedLoad(f.config,{durationMs:ALL_MS});
  assert.equal(r.status,'failed');
  assert.equal(r.setup.length,4*USERS.length,'setup ran before the answers turned wrong');
- for(const [name,e] of Object.entries(r.endpoints)){
-  assert.ok(e.offered>0,name);
+ // A pause of this host over maxLagMs leaves offers unsent, reported under their kind (`write`): those got no answer.
+ const answered=Object.entries(r.endpoints).filter(([,e])=>e.completed>0);
+ for(const [name,e] of answered){
   assert.equal(e.correct,0,`${name}: a wrong answer was counted as correct`);
   assert.equal(e.failed,e.completed,name);
  }
- assert.equal(Object.keys(r.endpoints).length,15);
+ assert.equal(answered.length,15);
 });
 
 test('a refused setup request names its endpoint, user, status and refusal code, and nothing secret',async t=>{
@@ -190,16 +191,16 @@ test('tiles are read in gzip as a browser reads them, judged decoded, with wire 
  // service decoded Martin's stored gzip just for it. A compressible tile shows the two byte counts apart.
  const tile=Buffer.alloc(200000,3),f=await fixture(t,{tile}),rows=[];
  const r=await mixedLoad(f.config,{durationMs:1000,onRow:async row=>rows.push(row)});
- const maps=rows.filter(row=>row.endpoint==='map');
+ const maps=rows.filter(row=>row.endpoint==='map'&&!row.unsent);  // a host pause leaves offers unsent: no bytes to judge
  assert.ok(maps.length>0&&maps.every(row=>row.correct&&row.decoded_bytes===tile.length&&row.bytes===gzipSync(tile).length&&row.bytes<tile.length),'wire and decoded bytes');
  assert.deepEqual([...f.fake.state.tileAccept],['gzip']);
- assert.equal(r.endpoints.map.correct,r.endpoints.map.offered);
+ assert.equal(r.endpoints.map.correct,r.endpoints.map.completed);
  for(const tileEncoding of ['identity','mislabelled']){
   const g=await fixture(t,{tile,tileEncoding}),out=await mixedLoad(g.config,{durationMs:1000});
-  assert.ok(out.endpoints.map.offered>0&&out.endpoints.map.correct===0,tileEncoding+' tile counted as correct');
+  assert.ok(out.endpoints.map.completed>0&&out.endpoints.map.correct===0,tileEncoding+' tile counted as correct');
  }
  const over=await fixture(t,{tile:Buffer.alloc(PROFILES['p14-t005'].maxBodyBytes+1)}),big=await mixedLoad(over.config,{durationMs:1000});
- assert.ok(big.endpoints.map.offered>0&&big.endpoints.map.correct===0,'a decoded tile over the body cap is refused');
+ assert.ok(big.endpoints.map.completed>0&&big.endpoints.map.correct===0,'a decoded tile over the body cap is refused');
 });
 
 test('lost sessions and cancelled offers are reported as unsent, never dropped',async t=>{

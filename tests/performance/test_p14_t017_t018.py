@@ -61,16 +61,16 @@ class CacheDrillScript(unittest.TestCase):
                                                                                                           nominatim=dict(connections_by_state=dict(idle=3), max_connections=40)), [])))
         return lines_of(out)
 
-    def test_each_drop_lands_two_seconds_before_its_burst_and_the_databases_are_read_every_second_around_it(self):
+    def test_each_drop_lands_fifteen_seconds_before_its_burst_and_the_databases_are_read_every_second_around_it(self):
         at = [60000, 200000]
         lines = self.run_drill(at)
         drops = [x for x in lines if x['event'] == 'drop']
-        self.assertEqual([x['planned_ms'] for x in drops], [START * 1000 + t - 2000 for t in at])
+        self.assertEqual([x['planned_ms'] for x in drops], [START * 1000 + t - 15000 for t in at])
         self.assertTrue(all(x['error_kind'] is None and x['started_ms'] - x['planned_ms'] < 1000 and x['done_ms'] <= START * 1000 + at[i] for i, x in enumerate(drops)))
         for d in range(2):
             readings = [x for x in lines if x['event'] == 'databases' and x['drill'] == d]
             self.assertGreaterEqual(len(readings), 120)
-            self.assertLessEqual(len(readings), 132)
+            self.assertLessEqual(len(readings), 142)
         self.assertEqual(lines[-1], dict(lines[-1], event='stopped', drops=2))
         facts = p14_oracle.cache_drill_facts(gzip.compress('\n'.join(json.dumps(x) for x in lines).encode()), START * 1000, at)
         self.assertTrue(facts['started'] and facts['stopped'])
@@ -88,6 +88,32 @@ class CacheDrillScript(unittest.TestCase):
         facts = p14_oracle.cache_drill_facts(gzip.compress('\n'.join(json.dumps(x) for x in lines).encode()), START * 1000, [60000])
         self.assertFalse(facts['drills'][0]['dropped'])
         self.assertGreater(facts['drills'][0]['reading_errors'], 0)
+
+    def test_a_session_answers_over_one_open_process_and_reopens_after_a_failure(self):
+        # `cat`-like stand-ins for `docker exec -i ... psql`: the first answers twice, the second never, the third ends.
+        answer = [sys.executable, '-uc', "import sys\nfor _ in sys.stdin: print('{\"max_connections\": 40}')"]
+        silent, ended = [sys.executable, '-uc', 'import sys; sys.stdin.read()'], [sys.executable, '-c', '']
+        real, opened = cache_drill.subprocess.Popen, []
+
+        def popen(argv, **kwargs):
+            opened.append(argv)
+            return real(script[0], **kwargs)
+        session = cache_drill.Session('nominatim', 'u', 'nominatim', 'select 1', host='/tmp')
+        with mock.patch.object(cache_drill, 'service', side_effect=lambda name: container[0]), mock.patch.object(cache_drill.subprocess, 'Popen', popen):
+            script, container = [answer], ['c1']
+            self.assertEqual([session.read(), session.read()], [dict(max_connections=40)] * 2)
+            self.assertEqual(opened, [['docker', 'exec', '-i', 'c1', 'psql', '-X', '-At', '-h', '/tmp', '-U', 'u', '-d', 'nominatim']])
+            session.close()
+            for script[0], kinds in ((silent, {'no_answer'}), (ended, {'session_ended', 'unexpected_BrokenPipeError'})):
+                with self.assertRaises(cache_drill.ReadFailed) as caught:
+                    session.read(timeout=0.3)
+                self.assertIn(str(caught.exception), kinds)
+                self.assertIsNone(session.process)
+            script[0] = answer
+            self.assertEqual(cache_drill.databases(dict(nominatim=session)), (dict(nominatim=dict(max_connections=40)), []))
+            session.close()
+            container[0] = None
+            self.assertEqual(cache_drill.databases(dict(nominatim=session)), (dict(nominatim=None), ['nominatim:not_running']))
 
     def test_the_controller_and_the_generator_place_the_drills_alike(self):
         procedure = p14_oracle.PROCEDURES['P14-T017']
@@ -186,6 +212,12 @@ def break17_g6(run):
             row['offered_elapsed_ms'] = 500
 
 
+def break17_g6_shed(run):
+    for row in run['rows']:     # explicit refusals of rated traffic after the impact window: not a recovery
+        if row['scheduled_ms'] >= AT17[2] + 130000 and row['kind'] == 'map' and row['scheduled_ms'] % 3000 == 500:
+            row.update(status=503, refusal_code='TILE_BUSY', correct=False)
+
+
 def break17_g7(run):
     run['results'][3]['acl']['rows'][0].update(status=200, correct=False)
 
@@ -220,7 +252,7 @@ DEFECTS17 = {
     'g3_burst_answers_correct_or_explicitly_shed': (break17_g3, break17_g3_retry),
     'g4_databases_never_collapsed': (break17_g4, break17_g4_restart),
     'g5_impact_windows_correct_and_explicit': (break17_g5,),
-    'g6_reference_and_recovery_within_budgets': (break17_g6,),
+    'g6_reference_and_recovery_within_budgets': (break17_g6, break17_g6_shed),
     'g7_no_private_public_mixing': (break17_g7, break17_g7_mixed, break17_g7_storable, break17_g7_cloudflare),
     'g8_no_acknowledged_write_lost': (break17_g8,),
     'g9_safety_release_and_cleanup': (break17_g9, break17_g9_cleanup),

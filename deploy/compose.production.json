@@ -370,7 +370,7 @@
       "profiles": [
         "map-data"
       ],
-      "mem_limit": "256m",
+      "mem_limit": "4096m",
       "cpus": 0.5,
       "networks": [
         "app",

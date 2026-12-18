@@ -12,7 +12,7 @@ Reuse, not rebuild: the P14 controller (`p14_oracle.py`, `oracle_load.py`), the 
    `{at}` placeholder (oracle_load.side_argument) gives the cache drill the shards' shared start; evaluate() asserts the
    bursts are complete, the cache was dropped before each burst and the database readings ran (K2, K6); after the run,
    `cloudflare_check()` (K7).
-3. **VM side** (`cache_drill.py`): drops the page cache 2 s before each instant, reads both databases every second
-   from −10 s to +120 s, writes only numbers and finite classes.
+3. **VM side** (`cache_drill.py`): drops the page cache 15 s before each instant, reads both databases every second
+   from −20 s to +120 s, writes only numbers and finite classes.
 4. **Recorder** (`record.py`): gates 1–9 of Phase3_Drill/validation.md re-derived from raw files.
 5. **Tests and planted defects** (Phase1_Tooling/validation.md).

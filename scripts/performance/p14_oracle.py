@@ -125,7 +125,7 @@ SIDE_SCRIPTS = {'soak-sampler.py': 'scripts/performance/soak_sampler.py', 'stres
                 'cache-drill.py': 'scripts/performance/cache_drill.py', 'build-drill.py': 'scripts/performance/build_drill.py'}
 # P14-T017 (execution/maps-priority/p14-t017-oracle, K1-K10): P14-T005's mix, shards and users for 1,500 s after the
 # warm-up, with three drills at 300, 700 and 1,100 s (DRILL_FRACTIONS of the measured window). The VM-side cache drill
-# drops the host page cache 2 s before each drill instant (K2); at the instant every shard fires DRILL_BURST at once and
+# drops the host page cache 15 s before each drill instant (K2); at the instant every shard fires DRILL_BURST at once and
 # re-sends a refused request at once up to DRILL_RETRIES times (K3, K4). The slow sampler every 10 s, the safety guard
 # (T4's limits) and the drill's own per-second database connection readings around each drill (K6).
 DRILL_PLAN = 'execution/maps-priority/p14-t017-oracle'
@@ -133,6 +133,9 @@ DRILL_SECONDS = 1500
 DRILL_FRACTIONS = (0.2, 7 / 15, 11 / 15)
 DRILL_BURST = dict(map=20, postal=20, search=20, route=20, area_get=0)  # K10: no private burst (user, 18 Dec 2026)
 DRILL_RETRIES = 3
+# 80 simultaneous requests on 0.3 CPU held a shard's rated offers back 340-500 ms (run 20261218T115111Z). One CPU lets the
+# burst through; between bursts a shard still uses about 0.15.
+DRILL_PLACEMENT = dict(PLACEMENT, generator_cpus='1')
 DRILL_ACL = dict(first_ms=5000, step_ms=1000, every_ms=10000)
 DRILL_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
               ('cache-drill.py', 'cache-drill.jsonl', '{at}', '{drills}'))
@@ -180,7 +183,7 @@ PROCEDURES = {
                      runs=ROOT/'evidence/P14/P14-T006/generator-runs', vm_root='/opt/maps/p14-t006/runs', acl=STRESS_ACL,
                      validation=f'{STRESS_PLAN}/Phase3_StepStress/validation.md', decisions=f'{STRESS_PLAN}/DECISIONS.md', side=STRESS_SIDE,
                      keep_rows=False, steps=STRESS_STEPS),
-    'P14-T017': dict(id='P14-T017', profile='p14-t017', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='drill', full_seconds=DRILL_SECONDS,
+    'P14-T017': dict(id='P14-T017', profile='p14-t017', users=load_users.USERS[:6], placement=DRILL_PLACEMENT, full_stage='drill', full_seconds=DRILL_SECONDS,
                      runs=ROOT/'evidence/P14/P14-T017/generator-runs', vm_root='/opt/maps/p14-t017/runs', acl=DRILL_ACL,
                      validation=f'{DRILL_PLAN}/Phase3_Drill/validation.md', decisions=f'{DRILL_PLAN}/DECISIONS.md', side=DRILL_SIDE,
                      keep_rows=False, drills=DRILL_FRACTIONS, sample_s=10),

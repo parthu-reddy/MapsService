@@ -140,7 +140,7 @@ def windows(start_ms, at, end_ms):
 
 def judge_rows(rows, wins, targets):
     """Gates 5 and 6 from the rated traffic: per window, outcomes by population (tiles, dynamic) and per-endpoint p95."""
-    tallies = {name: dict(map=dict(offered=0, unexplained=0, incorrect=0), dynamic=dict(offered=0, unexplained=0, incorrect=0), latency={})
+    tallies = {name: dict(map=dict(offered=0, unexplained=0, unanswered=0, incorrect=0), dynamic=dict(offered=0, unexplained=0, unanswered=0, incorrect=0), latency={})
                for name, _, _ in wins}
     for row in rows:
         at = row['scheduled_ms']
@@ -153,8 +153,9 @@ def judge_rows(rows, wins, targets):
         if row.get('status') == 200:
             if not row.get('correct'):
                 pop['incorrect'] += 1
-        elif not explicit(row):
-            pop['unexplained'] += 1
+        else:
+            pop['unanswered'] += 1
+            pop['unexplained'] += not explicit(row)
         if row.get('status') == 200 and row.get('correct') and 'offered_elapsed_ms' in row:
             t['latency'].setdefault(row['endpoint'], []).append(row['offered_elapsed_ms'])
     out = {}
@@ -165,7 +166,8 @@ def judge_rows(rows, wins, targets):
             if tid in targets and len(values) >= LATENCY_MIN_SAMPLES:
                 lat[endpoint] = dict(p95_ms=p95(values), target_p95_ms=targets[tid]['p95_ms'], samples=len(values), met=p95(values) <= targets[tid]['p95_ms'])
         fractions = {k: (t[k]['unexplained'] / t[k]['offered'] if t[k]['offered'] else None) for k in ('map', 'dynamic')}
-        out[name] = dict(offered={k: t[k]['offered'] for k in ('map', 'dynamic')}, incorrect_2xx=t['map']['incorrect'] + t['dynamic']['incorrect'],
+        unanswered = {k: (t[k]['unanswered'] / t[k]['offered'] if t[k]['offered'] else None) for k in ('map', 'dynamic')}
+        out[name] = dict(unanswered_fraction=unanswered, offered={k: t[k]['offered'] for k in ('map', 'dynamic')}, incorrect_2xx=t['map']['incorrect'] + t['dynamic']['incorrect'],
                          unexplained_fraction=fractions, latency=lat)
     return out
 
@@ -203,7 +205,7 @@ def gates_for(report, results, drill_lines, rows, targets, seconds):
         'g5_impact_windows_correct_and_explicit': len(impact) == len(FRACTIONS) and all(
             w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unexplained_fraction'].values()) for w in impact),
         'g6_reference_and_recovery_within_budgets': len(steady) == len(FRACTIONS) + 1 and all(
-            w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unexplained_fraction'].values()) and
+            w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unanswered_fraction'].values()) and
             w['latency'] and all(v['met'] for v in w['latency'].values()) for w in steady),
         'g7_no_private_public_mixing': acl['breaches'] == 0 and all(x['ok'] for x in acl['per_drill']) and
             all(b['private_mixed'] == 0 and b['public_mixed'] == 0 for b in bursts) and cf.get('private_anonymous_status') == 401 and

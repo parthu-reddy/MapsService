@@ -134,6 +134,18 @@ def previous_pin(name, repo=ROOT):
                           check=True).stdout
 
 
+def rollback_digests(names, previous=previous_pin):
+    """The digest each image would roll back to (`deploy --rollback`), for every image with an earlier pin."""
+    digests = set()
+    for name in names:
+        try:
+            text = previous(name)
+        except GateRefused:
+            continue  # first pin of this image: there is nothing to roll back to
+        digests.update(re.findall(r'sha256:[0-9a-f]{64}', text))
+    return digests
+
+
 # ---------------------------------------------------------------- reconcile
 def reconcile(found, expected, image_results):
     """Declared vs running services and image drift. Returns (results, undeclared)."""
@@ -168,6 +180,29 @@ def write_log(receipts, root, path=DEPLOY_LOG):
         result = 'ok' if record.get('passed') else 'FAILED' + (f" at {record['failed_stage']}" if record.get('failed_stage') else '')
         rows.append((record['started'], log_line(record['started'], record['pins_sha256'], result, receipt.relative_to(root))))
     path.write_text(LOG_HEADER + ''.join(line for _, line in sorted(rows)))
+
+
+# ---------------------------------------------------------------- basemap page cache
+MARTIN_HEADROOM = 256 << 20  # Martin's own memory beside the cached archive: 73 MB measured on staging, 18 Dec 2026
+
+
+def martin_limit(compose=ROOT/'deploy/compose.production.json'):
+    value = json.loads(Path(compose).read_text())['services']['martin']['mem_limit']
+    match = re.fullmatch(r'(\d+)m', value)
+    if not match:
+        raise GateRefused('martin_mem_limit_not_whole_mib')
+    return int(match.group(1)) << 20
+
+
+def basemap_refusal(archive_bytes, limit):
+    """Why this basemap may not be served, or None. A container's file reads are charged to its own memory cgroup, so
+    Martin can keep the archive in the page cache only when its limit holds the whole archive. At 256 MiB against a
+    3.35 GB archive a lost page cache never refilled and a third of the rated tiles were refused until the run ended
+    (P14-T017 run 20261218T115111Z)."""
+    if archive_bytes is None or archive_bytes <= 0:
+        return 'basemap_size_unreadable'
+    need = archive_bytes + MARTIN_HEADROOM
+    return None if need <= limit else f'basemap_exceeds_martin_memory: needs {need} bytes, limit {limit}'
 
 
 # ---------------------------------------------------------------- prune by pin reference

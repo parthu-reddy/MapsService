@@ -13,7 +13,8 @@ source named beside it.
     exercise that refill and says so; it is not a blocker (the procedure needs a cache that can fail, not that one).
   - The generator connects to the proxy on the ingress network and bypasses Cloudflare, so every origin read is already
     an edge miss (as in P14-T005).
-  - **The failure:** `sync; echo 3 > /proc/sys/vm/drop_caches` at 2 s before each burst. It evicts every tile, MBTiles
+  - **The failure:** `sync; echo 3 > /proc/sys/vm/drop_caches` at 15 s before each burst
+    (2 s was too short: dropping 18 GB took 6.6 s in calibration 1). It evicts every tile, MBTiles
     page, Valhalla tile, Nominatim and PostGIS data page from the page cache. It is reversible by itself (the cache
     refills from disk) and needs no restore. shared_buffers are not evicted: that would need DDL (an extension) or a
     database restart, which the procedure does not ask for and which would break the active release. Stated as a limit.
@@ -31,8 +32,8 @@ source named beside it.
   That is the worst client: up to 1,920 requests per drill.
 - **K5. Explicit shed** is a 429 or 503 carrying a finite refusal code. Anything else that is not a correct 200 is an
   unexplained failure.
-- **K6. Database collapse** is judged from one reading a second from 10 s before to 120 s after each burst
-  (`cache_drill.py` → soak-sampler's `database()` for maps and `docker exec psql` for Nominatim): every reading
+- **K6. Database collapse** is judged from one reading a second from 20 s before to 120 s after each burst
+  (`cache_drill.py`, one `psql` session kept open per database: a `docker exec` per reading timed out on the cold disk): every reading
   succeeds, client connections stay below max_connections − 3 (the superuser reserve), and neither database container
   restarts.
 - **K7. Private/public mixing.** Public burst answers must set no cookie and never say `private` (a private burst read,
@@ -40,8 +41,13 @@ source named beside it.
   half of each impact window's probes get their expected refusal. After the run, an anonymous request for a private
   area through Cloudflare answers 401 and is never a cache HIT, and the hot public tile still matches its capture.
 - **K8. Impact and steady windows.** The 120 s after each burst is its impact window: answers correct, unexplained
-  below 0.005 per population (tiles, dynamic). The rest of each interval and the pre-drill reference are steady: the
-  same plus every endpoint's p95 within its workloads.v1.json target (≥ 20 samples).
+  below 0.005 per population (tiles, dynamic). The rest of each interval and the pre-drill reference are steady:
+  no incorrect 2xx, under 0.005 of rated offers not answered 200 **whatever the refusal says** (tightened after
+  calibration 1, where a third of rated tiles were still refused by name and the first wording would have passed), and every endpoint's p95 within its workloads.v1.json target (≥ 20 samples).
+- **K11. Martin holds the basemap (F1).** `mem_limit` 256m → 4096m: archive 3,347,722,240 bytes + 256 MiB for Martin itself
+  (73 MB measured). Limits then total 13 GB of the VM's 24 GB. `stack.py deploy` refuses, before changing the host, a
+  basemap that does not fit (`operate.basemap_refusal`). The drill's shards get 1 CPU each (K3's burst on 0.3 CPU held
+  rated offers back 340–500 ms).
 - **K9. Safety.** P14-T006's stress guard runs beside the drill (stops the generator if memory falls below 2,048 MiB or
   disk below 5,120 MiB, or a serving container restarts). Every fault here is self-reversing; cleanup must leave 0.
 - **K10. Identity load — decided by the user on 18 December 2026: no private burst.** `area_get` is 0 in

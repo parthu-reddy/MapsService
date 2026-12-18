@@ -13,5 +13,5 @@ Passes when:
   profile without them; it fires 20 first attempts per hot public key (none private, K10) per drill per shard at the instant, re-sends only after a
   429/503, at most 3 times;
 - the controller and the generator place the drills at 330,000, 730,000 and 1,130,000 ms for 1,500 s;
-- `cache_drill.py` drops 2 s before each instant, reads ≥ 120 times per drill, and writes no exception text;
+- `cache_drill.py` drops 15 s before each instant, reads ≥ 120 times per drill, and writes no exception text;
 - mutate.py reports every planted defect killed (exit 0), one run at a time.

@@ -14,7 +14,11 @@
       by pages charged outside Martin. After any cache loss (reboot, memory pressure) it cannot be cached again, and
       rated tile traffic is shed with no recovery, while the host had 20.9 GB available.
 - [x] Tooling finding: the generator ran 340–500 ms late at each burst instant (80 rated offers unsent, CPU 0.3 per shard).
-- [ ] Fix F1 (Martin memory limit sized to the basemap), deploy, fix the drill lead/reading rate and the burst lag, recalibrate.
+- [x] Recorder finding: gate 6 accepted named refusals in the steady windows, so a run that never recovered could have
+      passed. It now needs rated offers answered 200 outside the impact windows; calibration 1 fails it (dry run, 18 Dec).
+- [x] Fixes written (K11): Martin 4096m with a deploy check, drop lead 15 s, one open `psql` session per database, 1 CPU
+      per shard. Mutations 8/8 killed (20261218T123124Z).
+- [ ] Deployed to staging; recalibrated.
 - [ ] Controller assertions all true; cleanup 0.
 - [ ] `python3 execution/maps-priority/p14-t017-oracle/record.py <RUN> --check --scaled` judged every gate.
 - [ ] Drop latency, cached ratio, peak connections and generator lag recorded here.

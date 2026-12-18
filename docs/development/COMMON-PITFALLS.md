@@ -5926,3 +5926,15 @@ days, because a journal is read only during a restore.
   Run every live script once before the run of record (CP-115), and stop live sequences at the first failure
   (`set -e`).
 
+## CP-126: A container that serves a file from the page cache needs a memory limit that holds the file
+
+**P14-T017 calibration 1, 18 December 2026** ([record](../../execution/maps-priority/p14-t017-oracle/Phase2_Calibration/checklist.md)):
+Martin had 256 MiB for a 3.35 GB basemap. It was fast for weeks, because the pages had been cached by a process outside
+its container. After one page-cache drop a third of the rated tiles were refused until the run ended, while the host
+had 20.9 GB free: on cgroup v2 a container's file reads are charged to its own limit.
+- **Prevention:** size the limit of a file-serving container as the file plus its own memory. `stack.py deploy` refuses
+  a basemap larger than Martin's limit allows (`operate.basemap_refusal`).
+- Judge recovery by rated requests answered, never by requests "answered or refused by name": permanent shedding passes
+  the second rule.
+- A real-time test must not assume that its host never pauses: the generator reports late offers as unsent, so judge
+  the answers that arrived (`tests/performance/p14-load.test.mjs`).

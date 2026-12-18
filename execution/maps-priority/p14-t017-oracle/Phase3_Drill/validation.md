@@ -24,8 +24,9 @@ area/note → area_metadata, route_short/long, search_text/poi → forward_geoco
    client connections < max_connections − 3; neither `database` nor `nominatim` restarted.
 5. **g5_impact_windows_correct_and_explicit** — in each impact window: no incorrect 2xx, unexplained < 0.005 for tiles
    and for dynamic.
-6. **g6_reference_and_recovery_within_budgets** — in every steady window: as gate 5, and every judged endpoint's p95
-   within its target.
+6. **g6_reference_and_recovery_within_budgets** — in every steady window: no incorrect 2xx, < 0.005 of rated
+   offers without a 200 for tiles and for dynamic (a named refusal counts: the cache loss is over, so the rated load must
+   be served), and every judged endpoint's p95 within its target.
 7. **g7_no_private_public_mixing** — no ACL probe answered 2xx; in each impact window ≥ half its probes got their
    expected answer (foreign → 404 NOT_FOUND, anonymous → 401); no public 200 set a cookie or said `private`; Cloudflare check: anonymous private read 401, not a cache HIT, hot
    tile matches its capture.
