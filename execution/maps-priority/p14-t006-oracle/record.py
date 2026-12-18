@@ -227,8 +227,15 @@ class Rows:
         self.value = yield from self.gen
 
 
+def answer_class(row, cls):
+    """The class of the answer the generator got: a 2xx whose body did not arrive within the timeout was never answered,
+    so it is a timeout, not a wrong answer (T15). cls is the status class the row carries (RATED.status_class, which
+    P14-T005's re-derivation shares and the controller's counts use), kept unchanged for that comparison."""
+    return 'timeout' if cls == '2xx' and row.get('error_kind') == 'timeout' else cls
+
+
 def outcome(row, cls):
-    """ok, explicit (429/503 with a refusal code), incorrect_2xx, unsent or unexplained."""
+    """ok, explicit (429/503 with a refusal code), incorrect_2xx, unsent or unexplained; cls is the answer class."""
     if row.get('unsent'):
         return 'unsent'
     if cls == '2xx':
@@ -285,22 +292,24 @@ def rows_pass(rows, ctx, spec):
             bad.append(f'offer {g}: class {row.get("status_class")} where status gives {cls}')
         if row['logical_actor'] != g % ACTORS:
             bad.append(f'offer {g}: actor {row["logical_actor"]}')
-        out = outcome(row, cls)
+        answer = answer_class(row, cls)
+        out = outcome(row, answer)
         unnamed += row.get('status') in EXPLICIT_STATUSES and not row.get('refusal_code')
-        e = endpoints.setdefault(endpoint, dict(kind=kind, offered=0, correct=0, classes={}, refusals={}, bytes=0, incorrect_2xx=0))
+        e = endpoints.setdefault(endpoint, dict(kind=kind, offered=0, correct=0, classes={}, answers={}, refusals={}, bytes=0, incorrect_2xx=0))
         e['offered'] += 1
         e['correct'] += bool(row.get('correct')) and not row.get('unsent')
         e['classes'][cls] = e['classes'].get(cls, 0) + 1
+        e['answers'][answer] = e['answers'].get(answer, 0) + 1
         e['bytes'] += row.get('bytes') or 0
         e['incorrect_2xx'] += out == 'incorrect_2xx'
         if row.get('refusal_code'):
             e['refusals'][row['refusal_code']] = e['refusals'].get(row['refusal_code'], 0) + 1
         kinds[kind] = kinds.get(kind, 0) + 1
         actors.add(row['logical_actor'])
-        add(windows.setdefault((w, endpoint), tally()), row, cls, out)
+        add(windows.setdefault((w, endpoint), tally()), row, answer, out)
         b = spec.recovery_bucket(row['scheduled_ms'])
         if b is not None:
-            add(buckets.setdefault((b, endpoint), tally()), row, cls, out)
+            add(buckets.setdefault((b, endpoint), tally()), row, answer, out)
         if not row.get('unsent'):
             value = row['offered_elapsed_ms']
             latency.setdefault(('w', w, endpoint), array.array('d')).append(value)
@@ -341,7 +350,7 @@ def rows_pass(rows, ctx, spec):
     for name, e in endpoints.items():
         values = latency.get(('all', name), array.array('d'))
         e.update(measured=len(values), **ranks(values), mean_bytes=round(e.pop('bytes') / e['offered']))
-        e['counts'] = {c: e['classes'].get(c, 0) for c in CLASSES}
+        e['counts'] = {c: e['answers'].get(c, 0) for c in CLASSES}  # by answer: a 2xx whose body timed out counts as a timeout
     return dict(endpoints=endpoints, windows=windows, buckets=buckets, latency=latency, kinds=kinds, actors=len(actors), unnamed_refusals=unnamed,
                 geo={k: len(v - {None}) for k, v in geo.items()}, writes=writes, creates=creates, notes=notes, warmup_rows=warmup_rows)
 
@@ -829,6 +838,9 @@ def summary_of(run, derived, gates):
     return dict(run=run, verdict='failed' if failing else 'passed', failing_gates=failing, counts=derived['counts'], saturation=derived['saturation'],
                 unsent_by_reason=derived['unsent_by_reason'], windows=derived['windows'], time_to_recover_s=derived['time_to_recover_s'],
                 recovery_buckets=[dict(bucket=b['bucket'], passed=b['passed'], failed_endpoints=b['failed_endpoints']) for b in derived['recovery_buckets']],
+                baseline_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['baseline_latency'].items()},
+                recovered_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['recovered_latency'].items()},
+                incorrect_2xx={n: e['incorrect_2xx'] for n, e in derived['endpoints'].items() if e['incorrect_2xx']},
                 relative_latency=derived['relative_latency'], host_busy_mean_pct=derived['host_busy_mean_pct'], limits=derived['limits'],
                 resources_not_recovered={n: v for n, v in derived['resources'].items() if v['verdict'] != 'recovered'},
                 acl={k: derived['acl'][k] for k in ('probes', 'expected', 'breaches', 'windows', 'problems')}, readback=derived['readback'],
