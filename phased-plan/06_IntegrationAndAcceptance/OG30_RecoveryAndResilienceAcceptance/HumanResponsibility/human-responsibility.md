@@ -55,7 +55,7 @@ User decisions:
 - **R4:** name the recovery administrator, and approve building the edge reapproval path.
 - **R5:** name a staging publisher and routing-control authority.
 - **R6:** adopt the session invalidation policy (fence held for the 15-minute absolute expiry).
-- **R7:** confirm reuse of Dev customers 489/490 and the Dev OTP lookup.
+- **R7:** confirm reuse of Dev customers 489/490 and the Dev OTP lookup. *Provided 18 Dec 2026.*
 - **R8:** the expiry alert.
 - **R9:** approve the short invalid-origin-TLS drill.
 - **R10:** the identity state backup, which needs the Food Delivery VM, asked each time.

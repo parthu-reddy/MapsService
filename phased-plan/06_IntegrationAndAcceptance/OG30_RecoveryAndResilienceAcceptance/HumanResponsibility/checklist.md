@@ -32,7 +32,7 @@ No credentials belong in these documents; see the detailed handoff for exact out
 | R4 recovery administrator / reapproval path | missing | `Reapprove` has no caller in `cmd/maps-edge` (checked 17 Dec) |
 | R5 staging publisher and control authority | missing | none in `config/deploy/oracle-staging.json` |
 | R6 session invalidation policy | missing | proposed in `bounds.json` `session_policy`, not adopted |
-| R7 reuse of customers 489/490 and Dev OTP | missing | 14 Dec approval covered load users; this use is new |
+| R7 reuse of customers 489/490 and Dev OTP | provided | user answer 18 Dec 2026, recorded in `docs/development/INPUT-DECISIONS.md` |
 | R8 expiry alert | missing | alerts deferred 3 Dec (`INPUT-DECISIONS.md` item 4) |
 | R9 invalid-origin-TLS drill | missing | not yet asked |
 | R10 identity state backup | missing | Food Delivery VM needs permission each use |
