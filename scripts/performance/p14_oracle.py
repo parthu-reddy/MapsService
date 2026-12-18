@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """P14 load on Oracle staging from one generator in capped shards on the VM: P14-T005 (the adopted small_pilot mix,
-30 minutes), P14-T004 (the source's 500-rps mixed smoke, 60 seconds) and P14-T007 (the small_pilot mix for eight hours).
+30 minutes), P14-T004 (the source's 500-rps mixed smoke, 60 seconds), P14-T007 (the small_pilot mix for eight hours)
+and P14-T006 (the small_pilot mix in rising steps to a saturation hold and back to baseline).
 
     python3 scripts/performance/p14_oracle.py --procedure P14-T005 --seconds N     # bounded; 1800 is the rated run
     python3 scripts/performance/p14_oracle.py --procedure P14-T004 --seconds N     # bounded; 60 is the smoke of record
     python3 scripts/performance/p14_oracle.py --procedure P14-T007 --seconds N     # bounded; 28800 is the soak of record
+    python3 scripts/performance/p14_oracle.py --procedure P14-T006 --seconds N     # bounded (steps scaled); 1320 is the stress of record
     python3 scripts/performance/p14_oracle.py --procedure P14-T004 --summary RUN   # a run's calibration facts
     python3 scripts/performance/p14_oracle.py --record-answers                     # one live answer per endpoint → tests/performance/fixtures
 
@@ -19,6 +21,14 @@ P14-T007 (execution/maps-priority/p14-t007-oracle/, S1-S12): P14-T005's mix, sha
 minute; rows are streamed to evidence, never held; the controller writes a provisional report once the stage is
 launched, so a controller that dies (not only one that loses the VM) can be finished with --resume. Acceptance is the
 recorder's (execution/maps-priority/p14-t007-oracle/record.py), against Phase3_Soak/validation.md.
+
+P14-T006 (execution/maps-priority/p14-t006-oracle/, T1-T12): P14-T005's mix on one stepped open-arrival schedule (STRESS_STEPS:
+300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted
+rate) after the 30 s warm-up, in ten shards of one user each (users 481-490); ACL probes every 10 s per shard across every
+step and a read-back of every acknowledged write; the slow sampler every 10 s; and a VM-side guard (stress_guard.py) that
+kills the run's generators the moment a frozen safe limit is crossed. The controller asserts completeness and tooling;
+acceptance (saturation reached, explicit backpressure, bounded limits, recovery within budget, no write lost, no private
+response mixed) is the recorder's (execution/maps-priority/p14-t006-oracle/record.py), against Phase3_StepStress/validation.md.
 
 P14-T005 plan and decisions: execution/maps-priority/p14-t005-oracle/ (Phase3_Generator; D1–D21). Workload:
 config/operator/production-workload.v1.json, 200 logical tiles/s plus 20 dynamic/s (postal 6, routes 5, search 4, area
@@ -95,6 +105,20 @@ SOAK_PLAN = 'execution/maps-priority/p14-t007-oracle'
 # × shard index; S5 one a minute, the first at 60 s + 10 s × shard index; each while it fits inside the window.
 SMOKE_ACL = dict(first_ms=2000, step_ms=400, every_ms=6000)
 SOAK_ACL = dict(first_ms=60000, step_ms=10000, every_ms=60000)
+# P14-T006 T3-T5: ten shards of one user each (P14-T004 E4/E5). At the 2.5x hold each shard offers 53.75 public requests/s,
+# about half the gateway's 100/s per client, and writes plus relations are 5/s over ten users, 30 a minute each. 64 in
+# flight per shard (640 in all) is above the gateway's 512-connection backend pool, so the stack's own limits meet the
+# saturation, not the generator's (T5).
+STRESS_PLACEMENT = dict(PLACEMENT, shards=10, max_in_flight=64)
+STRESS_PLAN = 'execution/maps-priority/p14-t006-oracle'
+# T2: (measured seconds, multiplier of the adopted rate) after the warm-up: baseline, two rising steps, the saturation
+# hold, the return to baseline. mixed-public-load.mjs PROFILES['p14-t006'].steps is the same with the warm-up first.
+STRESS_STEPS = ((300, 1), (120, 1.5), (120, 2), (180, 2.5), (600, 1))
+# T7: one ACL probe every 10 s per shard, the first at 5 s + 1 s x shard index, so every step holds probes.
+STRESS_ACL = dict(first_ms=5000, step_ms=1000, every_ms=10000)
+# T4: the frozen safe limits the VM-side guard enforces (memory and disk floors in MiB); T8: the slow sampler every 10 s.
+STRESS_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'))
+SIDE_SCRIPTS = {'soak-sampler.py': 'scripts/performance/soak_sampler.py', 'stress-guard.py': 'scripts/performance/stress_guard.py'}
 ACL_PROBES = ('acl_area_get_foreign', 'acl_note_get_foreign', 'acl_area_put_foreign', 'acl_area_get_anonymous')
 PROCEDURES = {
     'P14-T005': dict(id='P14-T005', profile='p14-t005', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='rated', full_seconds=1800,
@@ -107,6 +131,10 @@ PROCEDURES = {
                      runs=ROOT/'evidence/P14/P14-T007/generator-runs', vm_root='/opt/maps/p14-t007/runs', acl=SOAK_ACL,
                      validation=f'{SOAK_PLAN}/Phase3_Soak/validation.md', decisions=f'{SOAK_PLAN}/DECISIONS.md',
                      side=(('soak-sampler.py', 'soak-samples.jsonl'),), keep_rows=False),
+    'P14-T006': dict(id='P14-T006', profile='p14-t006', users=load_users.USERS, placement=STRESS_PLACEMENT, full_stage='stress', full_seconds=1320,
+                     runs=ROOT/'evidence/P14/P14-T006/generator-runs', vm_root='/opt/maps/p14-t006/runs', acl=STRESS_ACL,
+                     validation=f'{STRESS_PLAN}/Phase3_StepStress/validation.md', decisions=f'{STRESS_PLAN}/DECISIONS.md', side=STRESS_SIDE,
+                     keep_rows=False, steps=STRESS_STEPS),
 }
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
@@ -139,6 +167,42 @@ def mix(procedure, workload=None):
     if sum(v for k, v in out.items() if k != 'map') != w['dynamic_rps']:
         raise RuntimeError('workload_mix_inconsistent')
     return out
+
+
+def step_plan(procedure, seconds):
+    """[[seconds, multiplier]] the generator runs, the warm-up first, or None for a single-rate procedure. The full stage
+    is STRESS_STEPS; a bounded stage keeps the multipliers with lengths scaled to its measured seconds (each at least 1 s,
+    the last step taking the rounding)."""
+    steps = procedure.get('steps')
+    if not steps:
+        return None
+    full = sum(n for n, _ in steps)
+    lengths = [max(1, round(n * seconds / full)) for n, _ in steps]
+    lengths[-1] += seconds - sum(lengths)
+    if lengths[-1] < 1:
+        raise RuntimeError('stress_steps_too_short')
+    return [[procedure['placement']['warmup_seconds'], 1]] + [[n, m] for n, (_, m) in zip(lengths, steps)]
+
+
+def offer_schedule(procedure, total_seconds):
+    """(count, at) of the single schedule for a stage of total_seconds (warm-up included): at(g) is offer g's instant in ms
+    after the start, computed as the generator's schedule() computes it."""
+    rate = sum(mix(procedure).values())
+    plan = step_plan(procedure, total_seconds - procedure['placement']['warmup_seconds'])
+    if not plan:
+        return math.ceil(rate * total_seconds), lambda g: g * 1000 / rate
+    starts, firsts, rates, t, n = [], [], [], 0, 0
+    for seconds, multiplier in plan:
+        starts.append(t)
+        firsts.append(n)
+        rates.append(rate * multiplier)
+        t += seconds * 1000
+        n += round(rate * multiplier * seconds)
+
+    def at(g):
+        i = max(k for k, first in enumerate(firsts) if first <= g)
+        return starts[i] + (g - firsts[i]) * 1000 / rates[i]
+    return n, at
 
 
 def owner(procedure, user_index):
@@ -332,6 +396,8 @@ def shard_config(procedure, public, ready, stage, seconds, run_id, ca, at, index
                   users=list(procedure['users']), sessionsFile='/state/sessions.json')
     if procedure['acl']:
         config['aclDir'] = '/results'  # E7: each shard publishes its fixed area and note there and reads its peers'
+    if procedure.get('steps'):
+        config['steps'] = step_plan(procedure, seconds - placement['warmup_seconds'])  # T2: the stepped schedule
     return config
 
 
@@ -423,10 +489,8 @@ def keeper_facts(text, window_end):
 
 
 def expected_kinds(procedure, total_seconds):
-    rates = mix(procedure)
-    rate = sum(rates.values())
-    cyc = load.cycle(rates)
-    count = math.ceil(rate * total_seconds)
+    cyc = load.cycle(mix(procedure))
+    count, _ = offer_schedule(procedure, total_seconds)
     out = {}
     for g in range(count):
         out[cyc[g % len(cyc)]] = out.get(cyc[g % len(cyc)], 0) + 1
@@ -452,11 +516,25 @@ def shard_blocks(results, key):
     return [(r or {}).get(key) for r in results]
 
 
-def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=(), soak_samples=None):
+def guard_facts(data):
+    """The guard's lines (gzip) → whether it started with the serving set, every limit it reported crossed, whether it
+    stopped at the stage's end, and the lowest memory and disk it saw (T4)."""
+    lines = [json.loads(raw) for raw in gzip.decompress(data).splitlines() if raw.strip()]
+    started = next((line for line in lines if line.get('event') == 'started'), None) or {}
+    watched = [line for line in lines if line.get('event') in ('watch', 'tripped')]
+    return dict(started=bool(started) and started.get('error_kind') is None, services=len(started.get('services') or []),
+                tripped=sorted({reason for line in lines if line.get('event') == 'tripped' for reason in line.get('reasons') or []}),
+                stopped=any(line.get('event') == 'stopped' for line in lines), watches=sum(1 for line in lines if line.get('event') == 'watch'),
+                memory_available_min=min((line.get('memory_available_min', line.get('memory_available')) for line in watched), default=None),
+                disk_available_min=min((line.get('disk_available_min', line.get('disk_available')) for line in watched), default=None))
+
+
+def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=(), soak_samples=None, guard=None):
     """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers; row
     facts come from the stage's single pass over its rows (stage['row_facts']). results: each shard's load result, for
     the ACL probes and read-back. P14-T007's controller asserts the run is complete and its tooling held; its acceptance
-    (budgets, growth, recurring failures) is the recorder's (S10). soak_samples: the slow sampler's facts (S7)."""
+    (budgets, growth, recurring failures) is the recorder's (S10). soak_samples: the slow sampler's facts (S7). P14-T006
+    likewise (T10); guard: the safety guard's facts (T4)."""
     placement, users = procedure['placement'], procedure['users']
     total = seconds + placement['warmup_seconds']
     endpoints = stage.get('endpoints') or {}
@@ -468,13 +546,25 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     window_ms = total * 1000
     probes = [row for block in acl for row in ((block or {}).get('rows') or [])]
     if procedure['acl']:
-        a['acl_sample_correct'] = len(acl) == placement['shards'] and all(acl) and \
+        complete = len(acl) == placement['shards'] and all(acl) and \
             [len((b or {}).get('rows') or []) for b in acl] == [len(acl_offsets_ms(procedure, k, window_ms)) for k in range(placement['shards'])] and \
-            len(probes) == expected_acl_probes(procedure, window_ms) and all(row.get('correct') for row in probes)
+            len(probes) == expected_acl_probes(procedure, window_ms)
+        if procedure.get('steps'):
+            # T7: a probe refused or unanswered at saturation assesses nothing; the recorder judges each step's share.
+            # The controller asserts every probe ran and none was answered 2xx (a breach under any load).
+            a['acl_probes_complete_without_breach'] = complete and not any(200 <= (row.get('status') or 0) < 300 for row in probes)
+        else:
+            a['acl_sample_correct'] = complete and all(row.get('correct') for row in probes)
         back = shard_blocks(results, 'readback')
         a['acknowledged_writes_read_back'] = len(back) == placement['shards'] and all(
             b and b.get('complete') is True and b.get('lost') == 0 and b.get('rows') and all(r.get('correct') for r in b['rows']) for b in back)
-    if procedure['id'] == 'P14-T007':
+    if procedure.get('steps'):
+        a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
+        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // 10 - 1 and soak_samples['max_gap_s'] <= 30 and \
+            soak_samples['errors'] == 0
+        a['safety_limits_held'] = bool(guard) and guard['started'] and guard['services'] >= 12 and not guard['tripped'] and guard['stopped']
+    elif procedure['id'] == 'P14-T007':
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
         a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
         a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // 60 - 1 and soak_samples['max_gap_s'] <= 180 and \
@@ -578,9 +668,10 @@ def record_answers():
 # ------------------------------------------------------------------ main
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--procedure', choices=sorted(PROCEDURES), help='P14-T005 (adopted rated mix), P14-T004 (source 500-rps smoke) or P14-T007 (eight-hour soak)')
+    parser.add_argument('--procedure', choices=sorted(PROCEDURES), help='P14-T005 (adopted rated mix), P14-T004 (source 500-rps smoke), P14-T007 (eight-hour soak) '
+                        'or P14-T006 (step stress)')
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up; the procedure\'s full length (1800, 60 or 28800) is its run of record')
+    group.add_argument('--seconds', type=int, help='measured seconds after the warm-up; the procedure\'s full length (1800, 60, 28800 or 1320) is its run of record')
     group.add_argument('--record-answers', action='store_true', help='record one live answer per endpoint as the tests\' fixture')
     group.add_argument('--resume', metavar='RUN_ID', help='finish a run whose controller lost the VM during the stage')
     group.add_argument('--summary', metavar='RUN_ID', help='print a finished run\'s calibration facts (Phase3_Calibration/validation.md)')
@@ -595,8 +686,9 @@ def main(argv=None):
     if args.summary:
         print(json.dumps(summary_facts(json.loads((procedure['runs']/args.summary/'report.json').read_text())), indent=2, sort_keys=True))
         return 0
-    if not 1 <= args.seconds <= procedure['full_seconds']:
-        parser.error(f'--seconds must be 1..{procedure["full_seconds"]}')
+    low = len(procedure.get('steps') or ()) or 1  # a stepped stage needs a whole second for every step
+    if not low <= args.seconds <= procedure['full_seconds']:
+        parser.error(f'--seconds must be {low}..{procedure["full_seconds"]}')
     import stack
     placement, users = procedure['placement'], procedure['users']
     stage_name = procedure['full_stage'] if args.seconds == procedure['full_seconds'] else 'bounded'
@@ -613,6 +705,8 @@ def main(argv=None):
                   decisions=procedure['decisions'], capacity_rated=False, production_ready=False, errors=[])
     if procedure['validation']:
         report.update(validation=procedure['validation'], validation_sha256=load.sha(ROOT/procedure['validation']))
+    if procedure.get('steps'):
+        report['steps'] = step_plan(procedure, args.seconds)  # T2: what every shard runs, warm-up first
     stage = 'prepare'
     try:
         if load.sha(load.NODE) != load.NODE_SHA256:
@@ -622,8 +716,8 @@ def main(argv=None):
         report['inputs'] = dict(cities=[c for c, _, _ in CITIES], tile_requests=len(tile_requests()), postal_codes=[c for c, _, _ in postal],
                                 route_candidates=len(routes), search_corpus_sha256=load.sha(SEARCH_CORPUS))
         files = {'node': (load.NODE, 0o555), 'sampler.sh': (load.SAMPLER.encode(), 0o555), **runner_files()}
-        if procedure['side']:
-            files['soak-sampler.py'] = (ROOT/'scripts/performance/soak_sampler.py', 0o500)
+        for script, *_ in procedure['side']:
+            files[script] = (ROOT/SIDE_SCRIPTS[script], 0o500)
         report['inputs_sha256'] = {name: load.sha(src) if isinstance(src, Path) else hashlib.sha256(src).hexdigest() for name, (src, _) in files.items()}
         run.upload(files, stage)
         load.log('p14_oracle', stage, run_id, run.started)
@@ -713,9 +807,13 @@ def finish(procedure, run, out, report, host, public, summary, extras):
         summary['setup'] += got.get('setup') or []
     window_end = summary['start_epoch'] + seconds + placement['warmup_seconds']
     report['keepers'] = keepers = {shard: keeper_facts(extras.get(shard, {}).get('sessions.jsonl', b'').decode(), window_end) for shard in shards}
-    soak = None
-    for _, output in procedure['side']:
-        report['soak_samples'] = soak = soak_sample_facts((out/f'{stage_name}-{output}.gz').read_bytes(), (window_end - seconds, window_end))
+    soak = guard = None
+    for script, output, *_ in procedure['side']:
+        data = (out/f'{stage_name}-{output}.gz').read_bytes()
+        if script == 'stress-guard.py':
+            report['guard'] = guard = guard_facts(data)
+        else:
+            report['soak_samples'] = soak = soak_sample_facts(data, (window_end - seconds, window_end))
     report['resources'] = summary.pop('resources')
     report['stages'] = {stage_name: summary}
     probes = [row for block in shard_blocks(results, 'acl') for row in ((block or {}).get('rows') or [])]
@@ -735,7 +833,7 @@ def finish(procedure, run, out, report, host, public, summary, extras):
     report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
     report['after'] = after = load.active_data(run, 'active_data_after', host)
     report['passed'], report['assertions'] = evaluate(procedure, summary, keepers, public, report['before'], after, report['cleanup_before'],
-                                                      cleanup_after, seconds, results, soak)
+                                                      cleanup_after, seconds, results, soak, guard)
 
 
 def summary_facts(report):
