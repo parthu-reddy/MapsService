@@ -51,7 +51,8 @@ def load(folder):
 
 
 def gate(state, why, **facts):
-    return dict(state=state, why=why, **facts)
+    # Pass and fail gates carry the condition they test; a failed one says it was not met.
+    return dict(state=state, why=('not met: ' + why) if state == 'fail' else why, **facts)
 
 
 def fenced(matrix):
@@ -122,7 +123,7 @@ def judge(steps, bounds):
 
     # Variant A: history back, scopes reconcile, current state.
     a_scopes = steps['scopes-variant-a']['summary']
-    edge_a = float(steps['edge-fenced-variant-a']['at'])
+    edge_a = float(steps['edge-fenced-variant-a']['requested_at'])  # the edge can reopen before it reports healthy
     repeat_scopes = steps['scopes-variant-a-repeat']['summary']
     preloss, fresh = steps['probe-matrix-variant-a-preloss'], steps['probe-matrix-variant-a-fresh']
     a_bad = reconciled(preloss) + public_ok(preloss, bounds)

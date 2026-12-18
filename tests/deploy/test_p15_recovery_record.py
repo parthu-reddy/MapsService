@@ -62,7 +62,7 @@ def passing():
         'scopes-variant-b': dict(checks=dict(logs_read=True), summary=scopes(kinds={'areas': ['journal_coverage']})),
         'edge-stop-variant-a': dict(checks=dict(no_failed_stage=True, edge_stopped=True), at=str(INCIDENT + 300)),
         'journal-back': dict(checks=dict(no_failed_stage=True, journal_kept=True, journal_restored=True)),
-        'edge-fenced-variant-a': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start)),
+        'edge-fenced-variant-a': dict(checks=dict(no_failed_stage=True, edge_mode=True), at=str(a_start + 3), requested_at=str(a_start)),
         'scopes-variant-a': dict(checks=dict(logs_read=True), summary=scopes(a_start + 6)),
         'probe-matrix-variant-a-preloss': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 30, probes=probes('current'))),
         'probe-matrix-variant-a-fresh': dict(checks=dict(answered=True, probed=True), result=dict(at=a_start + 60, fresh=True, probes=probes('current'))),
@@ -103,6 +103,8 @@ class Recorder(unittest.TestCase):
         self.assertEqual({g['state'] for n, g in verdict['gates'].items() if n not in blocked}, {'pass'})
         self.assertEqual(verdict['result'], 'blocked')
         self.assertEqual(verdict['measured']['data_loss_window_s'], 60.0)
+        # From the start request, not the healthy instant: rehearsal 2 opened every scope before `up --wait` returned.
+        self.assertEqual(verdict['measured']['security_reconciliation_s'], 9.0)
 
     def test_adopted_objectives_are_judged_and_reapproval_still_blocks(self):
         self.adopt(900, 14400)
@@ -141,6 +143,7 @@ class Recorder(unittest.TestCase):
             with self.subTest(gate=gate):
                 verdict = self.judge(steps)
                 self.assertEqual(verdict['gates'][gate]['state'], 'fail')
+                self.assertTrue(verdict['gates'][gate]['why'].startswith('not met: '))
                 self.assertEqual(verdict['result'], 'failed')
 
     def test_a_repeated_or_missing_step_is_not_recordable(self):

@@ -177,6 +177,9 @@ PY
 EDGE_SCRIPT = r"""set -uo pipefail
 C="__COMPOSE__"
 fail() { echo "failed:$1"; exit 0; }
+# A fresh edge can reopen its scopes before `up --wait` sees it healthy, so the request instant is the start of
+# reconciliation (rehearsal 2 measured -0.4 s from the healthy instant).
+[ "__MODE__" = stop ] || echo "edge_start_requested_at=$(date -u +%s.%N)"
 case "__MODE__" in
   stop) $C stop --timeout 25 edge >/dev/null 2>&1 || fail stop; echo "edge_stopped_at=$(date -u +%s.%N)"; exit 0 ;;
   fenced) MAPS_RECOVERY_MODE=fenced $C up --detach --no-deps --force-recreate --wait --wait-timeout 300 edge >/dev/null 2>&1 || fail start ;;
@@ -420,7 +423,8 @@ def main(argv=None):
         text = remote.run(target, render(EDGE_SCRIPT, mode=args.mode, compose=stack.COMPOSE), 'recovery_edge', args.mode, root=True,
                           timeout=600, retain_stderr=False)
         checks, run, step = edge_checks(text, args.mode), args.run, f'edge-{args.mode}-{args.label}'
-        payload = dict(checks=checks, at=lines(text)[0].get('edge_started_at') or lines(text)[0].get('edge_stopped_at'))
+        payload = dict(checks=checks, at=lines(text)[0].get('edge_started_at') or lines(text)[0].get('edge_stopped_at'),
+                       requested_at=lines(text)[0].get('edge_start_requested_at'))
     elif args.action == 'probe':
         import base64
         sys.path.insert(0, str(ROOT/'scripts/performance'))

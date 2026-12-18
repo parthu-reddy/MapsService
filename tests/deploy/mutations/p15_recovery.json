@@ -463,5 +463,35 @@
       "tests.deploy.test_edge_drill"
     ],
     "expect": "test_retire_moves_only_unverifiable_genesis_files_and_keeps_them"
+  },
+  {
+    "name": "reconciliation_from_healthy_instant",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "steps['edge-fenced-variant-a']['requested_at']",
+    "new": "steps['edge-fenced-variant-a']['at']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_a_clean_run_is_blocked_only_by_reapproval_and_unadopted_objectives"
+  },
+  {
+    "name": "failed_gate_reads_as_met",
+    "file": "execution/maps-priority/p15-recovery-oracle/record.py",
+    "old": "('not met: ' + why) if state == 'fail' else why",
+    "new": "why",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_each_defect_fails_its_own_gate"
   }
 ]

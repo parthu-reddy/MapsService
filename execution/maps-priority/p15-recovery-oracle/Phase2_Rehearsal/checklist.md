@@ -53,3 +53,41 @@ first read of the cleaned journal by the edge itself.
 
 ~~**Next:** rehearsal 2, after the user decides R11. Without it, Variant A cannot open on staging, and the rehearsal
 could show only Variant B.~~
+
+## Rehearsal 2: RUN 20261218T102357Z (18 Dec 2026, 10:23–10:31 UTC); every step ran, every reachable gate passed
+
+The soak session cleared the VM at 10:23 UTC. The driver rechecked for load runs (0) and ran the Phase 3 live steps with
+`set -e`; the only change was skipping the 900 s session wait. A failure would have put the edge back to normal; none
+happened. Receipts are under `evidence/P15/recovery-oracle/20261218T102357Z/`.
+`record.py --check` returned **failed**, which a rehearsal is expected to give: it skips the session wait.
+
+| Gate | State | Observed |
+|---|---|---|
+| restore_in_place | pass | dump checksum verified; database restored in 8.4 s; edge left stopped; Martin restarts 0 → 0 |
+| lost_security_update | pass | seed, dump `maps-20261218T102402Z.dump`, acknowledged revoke, incident, all in order; 1 acknowledged write lost; data-loss window 10.0 s |
+| variant_b_stays_fenced | pass | held 61.6 s; all six protected probes 503 `RECOVERY_SECURITY_FENCED`, no canary, no ETag; three public paths 200; all four scopes `journal_coverage` only |
+| variant_b_administrator_reapproval | blocked | not built (R4) |
+| variant_a_reconciled | pass | all four scopes opened between 10:25:35.15 and 10:25:35.24, with no failures logged. Rehearsal 1's `journal_integrity` is gone, so the edge's own loader accepts the journal that R11 (a) cleaned. The pre-loss viewer gets 404 for the area and export; the owner gets 200. |
+| variant_a_fresh_identities | pass | newly signed-in sessions see the same result |
+| replay_idempotent | pass | revoke events: 1 after the first replay, still 1 after a second fenced start; every scope reopened |
+| preloss_sessions_invalidated | fail (expected) | scopes reopened 83 s after the incident, less than the 900 s policy; the pre-loss viewer session was still authenticated but saw no protected data |
+| rpo_rto | blocked | no adopted objectives (R1) |
+
+Afterwards: `edge normal normal`. `stack.py verify` found only `map:release` false, because this worktree lacks the
+local web build. `load_users.py cleanup` deleted 1 area and reported ok.
+
+Recorder faults found and fixed (test + killed mutant; 33/33 in `mutations/20261218T-rehearsal-2`):
+- **Reconciliation time was negative (−0.4 s).** It was measured from the edge's healthy instant, but every scope
+  opened before `up --wait` returned.
+  - Fix: the edge step now stamps `requested_at` before `up`, and the recorder measures from it (mutant
+    `reconciliation_from_healthy_instant`).
+  - This run's receipts lack the stamp and are not edited. Bound for this run: the scopes opened at most 1.3 s after
+    `journal back` finished, and the start request came after that.
+- **A failed gate still showed the pass reason.** Failed gates now read `not met: …` (mutant
+  `failed_gate_reads_as_met`).
+
+K1, measured again: the pre-loss viewer session was still alive in Variant B and in Variant A. On staging's data size, the
+900 s wait is the only thing that makes the session gate pass. Phase 3 keeps that wait.
+
+Phase 2 is done. Every remote script has run on staging and the tooling faults are fixed. The run of record (Phase 3)
+waits on R1, R4, R5 and R6.
