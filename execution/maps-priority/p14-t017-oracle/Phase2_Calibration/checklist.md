@@ -2,7 +2,19 @@
 
 - [x] K10 answered by the user (18 Dec 2026): no private burst.
 - [ ] VM free (no other run on it).
-- [ ] `caffeinate -i python3 scripts/performance/p14_oracle.py --procedure P14-T017 --seconds 600`
+- [x] Calibration 1: `--seconds 600`, run 20261218T115111Z (evidence/P14/P14-T017/generator-runs/). Controller errors none;
+      guard never tripped; cleanup 0. Failed assertions: `cache_dropped_before_every_burst` (drill 0's drop of 18 GB of
+      cache finished after its burst), `database_readings_complete` (108/111/115 readings, under 120: one reading takes
+      over 1 s; 2 reading errors). Databases never near their limits (≤ 11 connections of 100 and 40).
+- [x] **Serving finding F1 (production defect):** from the first drop on, 31–61% of rated tiles were shed `503 TILE_BUSY`
+      for the rest of the run (35,130 TILE_BUSY + 741 PROXY_TILE_BUSY); tile p50 rose from 9 ms to 315–530 ms; host
+      iowait 10–28%. Page cache refilled only to ~2.09 GB (18 GB before). Cause, read on the VM: Martin's cgroup
+      `memory.max` is 268,435,456 (compose `mem_limit: 256m`) and was full (file 186 MB). The national basemap is
+      3,347,722,240 bytes, and on cgroup v2 Martin's reads are charged to Martin. Before the drop the basemap was cached
+      by pages charged outside Martin. After any cache loss (reboot, memory pressure) it cannot be cached again, and
+      rated tile traffic is shed with no recovery, while the host had 20.9 GB available.
+- [x] Tooling finding: the generator ran 340–500 ms late at each burst instant (80 rated offers unsent, CPU 0.3 per shard).
+- [ ] Fix F1 (Martin memory limit sized to the basemap), deploy, fix the drill lead/reading rate and the burst lag, recalibrate.
 - [ ] Controller assertions all true; cleanup 0.
 - [ ] `python3 execution/maps-priority/p14-t017-oracle/record.py <RUN> --check --scaled` judged every gate.
 - [ ] Drop latency, cached ratio, peak connections and generator lag recorded here.
