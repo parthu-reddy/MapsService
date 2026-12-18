@@ -20,6 +20,24 @@ func (l Lease) operationTimeout(normal time.Duration) time.Duration {
 	}
 	return normal
 }
+
+// ShortRouteMetres bounds a short route (workloads.v1.json short_route, "<50 km"), by the straight line through its stops.
+const ShortRouteMetres = 50000
+
+// directionsTimeout is how long one directions request may take. A long country route keeps the country budget. A short
+// one gets every other handler's 4 s: with the graph evicted from the page cache it otherwise held an engine slot for up
+// to 18 s while its client gave up at 5 s with no answer (P14-T017 run 20261218T163717Z).
+func (l Lease) directionsTimeout(points []Point) time.Duration {
+	const normal = 4 * time.Second
+	metres := 0.0
+	for i := 1; i < len(points); i++ {
+		metres += segmentMetres([2]float64{points[i-1].Lon, points[i-1].Lat}, [2]float64{points[i].Lon, points[i].Lat})
+	}
+	if metres < ShortRouteMetres {
+		return normal
+	}
+	return l.operationTimeout(normal)
+}
 func segmentMetres(a, b [2]float64) float64 {
 	const r = math.Pi / 180
 	v := math.Pow(math.Sin((b[1]-a[1])*r/2), 2) + math.Cos(a[1]*r)*math.Cos(b[1]*r)*math.Pow(math.Sin((b[0]-a[0])*r/2), 2)

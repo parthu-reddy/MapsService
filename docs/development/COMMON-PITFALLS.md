@@ -5939,3 +5939,17 @@ had 20.9 GB free: on cgroup v2 a container's file reads are charged to its own l
 - A real-time test must not assume that its host never pauses. Seven generator tests failed under a forced 450 ms pause;
   their fixtures now allow late offers, and lateness keeps its own forced-stall test (`mixed-public-load.test.mjs`).
 - A hosted CI stage must say which test failed: `performance-node` named none, so `ci.py` now prints the file and lines.
+
+## CP-127: A capped build on the serving host still takes its disk and its CPU turns
+
+**P14-T018 run 20261218T170727Z, 18 December 2026** ([decision B11](../../execution/maps-priority/p14-t018-oracle/DECISIONS.md)):
+The national build kept to 1 CPU and 4 GiB, yet the tile p95 went from 79 to 208 ms and signed-in requests failed in
+bursts with `AUTHORITY_UNAVAILABLE`. Its workspace was on the databases' volume: commits waited for the disk while they
+held row locks, and other writers hit the 250 ms `lock_timeout`.
+- **Prevention:** a cap limits how much a build takes, not who goes first. Give it the lowest CPU weight and a workspace
+  on another volume. The preflight compares the volumes (`st_dev`) and refuses a shared one.
+- Measure the disk with a small synchronous write beside the writer (0.6 ms alone, 1,100 ms on the shared volume), not
+  with throughput or `iowait`: the slowest windows had only 7-12% `iowait`.
+- Calibrate every variant a run depends on. The memory variant had never run, and only thrashed until its deadline.
+- A request path needs its own deadline, shorter than its client's. Short country routes had the long routes' 18 s, so
+  after a cache loss clients gave up at 5 s with no answer (P14-T017 run 20261218T163717Z).

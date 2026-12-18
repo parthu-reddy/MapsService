@@ -50,3 +50,16 @@ func TestNativeMemoryTrustsTheKernelLimit(t *testing.T) {
 		})
 	}
 }
+
+func TestOutOfMemoryIsAKernelKillOrTheBasemapJVMsExit(t *testing.T) {
+	for _, c := range []struct {
+		version string
+		exit    int
+		killed  bool
+		want    bool
+	}{{Version, 3, false, true}, {Version, 137, true, true}, {Version, 1, false, false}, {Version, 4, false, false}, {RoutingVersion, 3, false, false}, {RoutingVersion, 137, true, true}} {
+		if got := outOfMemory(Policy{Version: c.version}, c.exit, c.killed); got != c.want {
+			t.Fatalf("%+v: got %v", c, got)
+		}
+	}
+}

@@ -150,7 +150,7 @@ BUILD_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '60'), ('stress-guard.py
               ('stress-guard.py', 'build-guard.jsonl', 'mapsservice.national.job', '2048', '5120'), ('build-drill.py', 'build-drill.jsonl', '{at}', '{build_plan}'))
 BUILD_SOURCE = '/opt/maps/data/search/source/india.osm.pbf'  # national_search.SOURCE: the admitted extract, already on the VM
 BUILD_DATA = '/opt/maps/data'
-BUILD_WORK = '/opt/maps/data/p14-t018/work'
+BUILD_WORK = '/opt/maps/p14-t018/work'  # the boot volume: never the databases' (B11)
 BUILD_BASE_POLICY = ROOT/'config/operator/national-basemap.local.split.policy.json'
 BUILD_PROFILE = ROOT/'pipelines/national-basemap/NationalMapsProfile.java'
 PLANETILER_PIN = ROOT/'internal/nationaltiles/planetiler_pin.go'
@@ -274,11 +274,11 @@ def build_approval(policy_bytes, reviewer, now=None):
                 reviewed_at_utc=stamp, production_authorized=False)
 
 
-def build_jobs(frozen, warmup_seconds, candidate_only=False):
+def build_jobs(frozen, warmup_seconds, calibration=False):
     """[(name, expect, offset seconds after the shared start)]: the candidate after the baseline, then each variant in its own
-    window (B2). Calibration runs the candidate alone at once."""
-    if candidate_only:
-        return [('candidate', 'complete', 0)]
+    window (B2). Calibration runs them one after the other at once."""
+    if calibration:
+        return [('candidate', 'complete', 0)] + [(x['name'], x['expect'], 0) for x in frozen['exhaust']]
     at = warmup_seconds + frozen['baseline_s']
     out = [('candidate', 'complete', at)]
     at += frozen['candidate_timeout_s'] + frozen['candidate_slack_s']
@@ -314,14 +314,14 @@ def build_files(run, frozen, candidate_timeout_s, reviewer, jobs, binary=None):
         files[f'approval-{name}.json'] = (json.dumps(build_approval(policy, reviewer)).encode(), 0o400)
         plan_jobs.append(dict(name=name, expect=expect, offset_s=offset, policy=f'{run.dir}/policy-{name}.json', policy_sha256=hashlib.sha256(policy).hexdigest(),
                               approval=f'{run.dir}/approval-{name}.json'))
-    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}',
-                data_root=BUILD_DATA, jobs=plan_jobs)
+    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}', jobs=plan_jobs)
     files['build-plan.json'] = (json.dumps(plan, indent=1).encode(), 0o400)
     return files
 
 
-# B7: on the VM before any build: the admitted source by hash, the pinned engine image, the data volume's free space and
-# share, no builder container left, and the run's work folder. Prints one `build_preflight=` line of numbers and booleans.
+# B7, B11: on the VM before any build: the admitted source by hash, the pinned engine image, the free space and share of the
+# workspace's volume and of the data volume, that the two are different volumes, no builder container left, and the run's
+# work folder. Prints one `build_preflight=` line of numbers and booleans.
 BUILD_PREFLIGHT = r'''
 import json, os, subprocess, sys
 source, sha, image, data, work = sys.argv[1:6]
@@ -330,30 +330,33 @@ out = {}
 done = subprocess.run(['sha256sum', source], capture_output=True, text=True)
 out['source_admitted'] = done.returncode == 0 and done.stdout.split()[0] == sha
 out['engine_image_present'] = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image], capture_output=True).returncode == 0
-fs = os.statvfs(data)
-out['data_free'], out['data_size'] = fs.f_bavail * fs.f_frsize, fs.f_blocks * fs.f_frsize
-out['data_free_fraction'] = round(out['data_free'] / out['data_size'], 4)
+os.makedirs(work, mode=0o700, exist_ok=False)
+for name, path in (('data', data), ('work', work)):
+    fs = os.statvfs(path)
+    out[name + '_free'], out[name + '_size'] = fs.f_bavail * fs.f_frsize, fs.f_blocks * fs.f_frsize
+    out[name + '_free_fraction'] = round(out[name + '_free'] / out[name + '_size'], 4)
+out['work_on_its_own_volume'] = os.stat(work).st_dev != os.stat(data).st_dev
 out['builders_running'] = len(subprocess.run(['docker', 'ps', '-q', '--filter', 'label=mapsservice.national.job'], capture_output=True, text=True).stdout.split())
 with open('/proc/meminfo') as f:
     out['mem_available'] = next(int(l.split()[1]) * 1024 for l in f if l.startswith('MemAvailable:'))
-os.makedirs(work, mode=0o700, exist_ok=False)
-out['work_created'] = True
-out['fits'] = out['source_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['data_free'] >= need and out['data_free_fraction'] >= 0.2
+out['fits'] = out['source_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['work_on_its_own_volume'] and \
+    out['work_free'] >= need and out['work_free_fraction'] >= 0.2 and out['data_free_fraction'] >= 0.2
 print('build_preflight=' + json.dumps(out, sort_keys=True))
 '''
 
 
 def build_preflight(run):
-    """B7: refuse the run unless the build can start within the adopted eligibility (20 GiB workspace + 8 GiB reserve free,
-    and at least 20% of the data volume free: production-workload.v1.json same_host_eligibility)."""
+    """B7: refuse the run unless the build can start within the adopted eligibility (20 GiB workspace + 8 GiB reserve free on
+    the workspace's own volume, and at least 20% of it and of the data volume free: production-workload.v1.json same_host_eligibility)."""
     base = json.loads(BUILD_BASE_POLICY.read_text())
     need = (20 << 30) + (8 << 30)
     text = run.sh(f"python3 - {BUILD_SOURCE} {base['source_sha256']} '{planetiler_image()}' {BUILD_DATA} {BUILD_WORK}/{run.id} {need} <<'PY'\n{BUILD_PREFLIGHT}\nPY\n",
                   'build_preflight', timeout=600)
     facts = json.loads(text.split('build_preflight=', 1)[1])
     if not facts['fits']:
-        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'engine_image_present') if not facts[k]) +
-                           (',builders_running' if facts['builders_running'] else '') + (',data_free' if facts['data_free'] < need or facts['data_free_fraction'] < 0.2 else ''))
+        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'engine_image_present', 'work_on_its_own_volume') if not facts[k]) +
+                           (',builders_running' if facts['builders_running'] else '') + (',data_free' if facts['data_free_fraction'] < 0.2 else '') +
+                           (',work_free' if facts['work_free'] < need or facts['work_free_fraction'] < 0.2 else ''))
     return facts
 
 
@@ -406,7 +409,10 @@ def build_cleanup(run):
     return {k: int(v) for k, v in (line.split('=') for line in text.split())}
 
 
-def require_built(facts):
+BUILD_EXPECT = dict(memory=('ENGINE_MEMORY_LIMIT',), disk=('JOB_DISK_QUOTA', 'HOST_RESERVE_REACHED'))  # B4
+
+
+def require_built(facts, exhaust):
     """A calibration measures a finished build under proved caps; the seconds of a rejected one fix nothing (B8)."""
     candidate = (facts.get('jobs') or {}).get('candidate') or {}
     result = (candidate.get('exit') or {}).get('result') or {}
@@ -414,17 +420,22 @@ def require_built(facts):
         raise RuntimeError(f"calibration_not_built:{result.get('code') or result.get('status')}")
     if len(candidate.get('caps') or []) != 1:
         raise RuntimeError('calibration_caps_not_read')
+    for x in exhaust:  # run 20261218T170727Z: 1 GiB only thrashed until its deadline, which no calibration had shown
+        ended = ((facts['jobs'].get(x['name']) or {}).get('exit') or {})
+        code = (ended.get('result') or {}).get('code')
+        if code not in BUILD_EXPECT[x['expect']] and not (x['expect'] == 'memory' and ended.get('oom_kills')):
+            raise RuntimeError(f"calibration_{x['name']}_not_contained:{code}")
 
 
 def build_calibration(reviewer):
-    """Phase 2 (B8): the candidate build alone on the VM, no load, with the policy's longest timeout (5,400 s): its seconds,
-    memory peak, workspace peak and the data volume's lowest free space fix build-plan.json's candidate_timeout_s."""
+    """Phase 2 (B8): the candidate build, then each exhaustion variant, on the VM with no load. The candidate has the policy's
+    longest timeout (5,400 s): its seconds, memory peak, workspace peak and the lowest free space fix build-plan.json's candidate_timeout_s."""
     run_id = load.stamp()
     out = ROOT/'evidence/P14/P14-T018/calibration'/run_id
     out.mkdir(parents=True)
     run = load.Run(run_id, '/opt/maps/p14-t018/runs', 'p14_oracle', LABEL)
     frozen = build_plan_frozen()
-    jobs = build_jobs(frozen, 0, candidate_only=True)
+    jobs = build_jobs(frozen, 0, calibration=True)
     report = dict(run_id=run_id, procedure='P14-T018', stage='calibration', frozen_sha256=load.sha(BUILD_FROZEN), jobs=jobs, errors=[], capacity_rated=False,
                   production_ready=False)
     stage = 'prepare'
@@ -436,9 +447,9 @@ def build_calibration(reviewer):
         stage = 'build_preflight'
         report['build_preflight'] = build_preflight(run)
         stage = 'calibration'
-        run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f python3 {run.dir}/build-drill.py {run.dir}/results/calibration-build-drill.jsonl 6000 "
+        run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f python3 {run.dir}/build-drill.py {run.dir}/results/calibration-build-drill.jsonl 6900 "
                f"$(date +%s%3N) {run.dir}/build-plan.json > /dev/null 2>&1 < /dev/null", stage)
-        deadline = time.monotonic() + 6600
+        deadline = time.monotonic() + 7500
         while '"stopped"' not in (run.fetch('results/calibration-build-drill.jsonl', stage, missing_ok=True) or b'').decode():
             if time.monotonic() > deadline:
                 raise RuntimeError('calibration_did_not_finish')
@@ -446,7 +457,7 @@ def build_calibration(reviewer):
         data = run.fetch('results/calibration-build-drill.jsonl', stage)
         (out/'calibration-build-drill.jsonl.gz').write_bytes(gzip.compress(scrub(data)))
         report['build_drill'] = build_drill_facts(gzip.compress(data))
-        require_built(report['build_drill'])
+        require_built(report['build_drill'], frozen['exhaust'])
     except Exception as error:
         report['errors'].append(dict(stage=stage, error_kind=type(error).__name__, detail=str(error)[:120] if isinstance(error, RuntimeError) else None))
     try:
@@ -862,7 +873,7 @@ def cache_drill_facts(data, start_ms, instants_ms):
 
 def build_drill_facts(data):
     """B3-B6: the build drill's lines → each job's start, exit (code, result, memory peak, oom kills, workspace peak,
-    seconds), whether its folder was removed, the data volume's lowest free bytes, and the builder's cgroup caps seen."""
+    seconds), whether its folder was removed, the workspace volume's lowest free bytes, and the builder's cgroup caps seen."""
     lines = jsonl(data)
     jobs = {}
     for line in lines:
@@ -876,7 +887,7 @@ def build_drill_facts(data):
             job['samples'] += 1
             builder = line.get('builder') or {}
             if builder:
-                job['caps'].add((builder.get('cpu_max'), builder.get('memory_max')))
+                job['caps'].add((builder.get('cpu_max'), builder.get('memory_max'), builder.get('cpu_weight')))
                 job['memory_max_seen'] = max(job['memory_max_seen'], builder.get('memory_current') or 0)
         elif line['event'] == 'exit':
             job['exit'] = {k: line.get(k) for k in ('exit_code', 'result', 'memory_peak', 'oom_kills', 'workspace_peak', 'workspace_final', 'seconds')}
@@ -886,9 +897,9 @@ def build_drill_facts(data):
             job['skipped'] = line.get('reason')
     for job in jobs.values():
         job['caps'] = sorted([list(c) for c in job['caps']])
-    free = [line['data_free'] for line in lines if isinstance(line.get('data_free'), int)]
+    free = [line['work_free'] for line in lines if isinstance(line.get('work_free'), int)]
     return dict(started=any(line.get('event') == 'started' for line in lines), stopped=any(line.get('event') == 'stopped' for line in lines),
-                jobs=jobs, data_free_min=min(free, default=None), data_free_start=free[0] if free else None)
+                jobs=jobs, work_free_min=min(free, default=None), work_free_start=free[0] if free else None)
 
 
 def answered(endpoints, wanted):

@@ -71,7 +71,7 @@ func TestFixedNativeArgumentsCannotEnableNetworkOrUnboundResources(t *testing.T)
 	c := Config{Source: "/owned/source.osm.pbf", Profile: "/owned/NationalMapsProfile.java", Output: "/owned/output"}
 	args := dockerArgs(p, c, "maps-national-fixed")
 	joined := strings.Join(args, "\n")
-	for _, expected := range []string{"--network\nnone", "--pull\nnever", "--memory\n4294967296", "--memory-swap\n4294967296", "--cpus\n2", "--read-only", "--cap-drop\nALL", "--log-driver\nnone", "dst=/input/source.osm.pbf,readonly", "--threads=2", "--download=false", "--fetch-wikidata=false", "--maxzoom=14", "-XX:+UseSerialGC", "-XX:MaxDirectMemorySize=268435456", "-XX:ActiveProcessorCount=2", "memory.events", `"$@"`, `exit "$result"`} {
+	for _, expected := range []string{"--network\nnone", "--pull\nnever", "--memory\n4294967296", "--memory-swap\n4294967296", "--cpus\n2", "--cpu-shares\n2", "-XX:+ExitOnOutOfMemoryError", "--read-only", "--cap-drop\nALL", "--log-driver\nnone", "dst=/input/source.osm.pbf,readonly", "--threads=2", "--download=false", "--fetch-wikidata=false", "--maxzoom=14", "-XX:+UseSerialGC", "-XX:MaxDirectMemorySize=268435456", "-XX:ActiveProcessorCount=2", "memory.events", `"$@"`, `exit "$result"`} {
 		if !strings.Contains(joined, expected) {
 			t.Fatal("recipe lost required boundary", expected)
 		}

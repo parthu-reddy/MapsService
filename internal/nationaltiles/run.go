@@ -148,10 +148,10 @@ func dockerArgs(p Policy, c Config, name string) []string {
 	for i, n := range p.Bounds {
 		bounds[i] = strconv.FormatFloat(n, 'g', -1, 64)
 	}
-	jvm := `java -Xmx` + strconv.Itoa(p.HeapMiB) + `m -XX:+UseSerialGC -XX:MaxDirectMemorySize=268435456 -XX:ActiveProcessorCount=` + strconv.Itoa(p.CPUs) + ` -Duser.timezone=UTC -cp @/app/jib-classpath-file /profile/NationalMapsProfile.java`
+	jvm := `java -Xmx` + strconv.Itoa(p.HeapMiB) + `m -XX:+ExitOnOutOfMemoryError -XX:+UseSerialGC -XX:MaxDirectMemorySize=268435456 -XX:ActiveProcessorCount=` + strconv.Itoa(p.CPUs) + ` -Duser.timezone=UTC -cp @/app/jib-classpath-file /profile/NationalMapsProfile.java`
 	worker := jvm + ` "$@"; result=$?; `
 	if p.SplitEncode {
-		worker = jvm + ` "$@" --reuse-featuredb=true --prepare-only=true; result=$?; if [ "$result" = 0 ]; then if [ -f /output/prepare-cache.sha256 ] && [ ! -e /output/basemap.mbtiles ]; then ` + jvm + ` "$@" --reuse-featuredb=true --encode-only=true; result=$?; else result=3; fi; fi; `
+		worker = jvm + ` "$@" --reuse-featuredb=true --prepare-only=true; result=$?; if [ "$result" = 0 ]; then if [ -f /output/prepare-cache.sha256 ] && [ ! -e /output/basemap.mbtiles ]; then ` + jvm + ` "$@" --reuse-featuredb=true --encode-only=true; result=$?; else result=4; fi; fi; `
 	}
 	worker += `cat /sys/fs/cgroup/memory.peak > /output/memory-peak.txt; cat /sys/fs/cgroup/memory.events > /output/memory-events.txt; exit "$result"`
 	geometry := p.GeometryPolicy
@@ -161,9 +161,11 @@ func dockerArgs(p Policy, c Config, name string) []string {
 	return append(containerArgs(p, c, name, "/profile/NationalMapsProfile.java", worker), "--osm-path=/input/source.osm.pbf", "--output=/output/basemap.mbtiles", "--tmpdir=/output/scratch", "--bounds="+strings.Join(bounds, ","), "--minzoom=0", "--maxzoom=14", "--threads="+strconv.Itoa(p.CPUs), "--mmap-temp=false", "--download=false", "--fetch-wikidata=false", "--mbtiles-cache-size=-65536", "--mbtiles-temp-store=FILE", "--geometry-policy="+geometry)
 }
 
-// Fixed resource envelope shared by the independently reviewed native recipes.
+// Fixed resource envelope shared by the independently reviewed native recipes. --cpu-shares 2 is the kernel's lowest
+// weight: --cpus bounds what a build may take, the weight makes it yield to every serving container that wants the CPU
+// (P14-T018 run 20261218T170727Z: at equal weight a one-CPU build took the tile p95 from 79 to 208 ms).
 func containerArgs(p Policy, c Config, name, target, worker string) []string {
-	return []string{"run", "--name", name, "--label", "mapsservice.national.job=" + name, "--pull", "never", "--platform", "linux/arm64", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", strconv.FormatInt(p.MemoryBytes, 10), "--memory-swap", strconv.FormatInt(p.MemoryBytes, 10), "--cpus", strconv.Itoa(p.CPUs), "--pids-limit", "256", "--log-driver", "none", "--tmpfs", "/tmp:rw,exec,size=268435456", "--mount", "type=bind,src=" + c.Source + ",dst=/input/source.osm.pbf,readonly", "--mount", "type=bind,src=" + c.Profile + ",dst=" + target + ",readonly", "--mount", "type=bind,src=" + c.Output + ",dst=/output", "--entrypoint", "/bin/sh", p.Image, "-c", worker, "worker"}
+	return []string{"run", "--name", name, "--label", "mapsservice.national.job=" + name, "--pull", "never", "--platform", "linux/arm64", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", strconv.FormatInt(p.MemoryBytes, 10), "--memory-swap", strconv.FormatInt(p.MemoryBytes, 10), "--cpus", strconv.Itoa(p.CPUs), "--cpu-shares", "2", "--pids-limit", "256", "--log-driver", "none", "--tmpfs", "/tmp:rw,exec,size=268435456", "--mount", "type=bind,src=" + c.Source + ",dst=/input/source.osm.pbf,readonly", "--mount", "type=bind,src=" + c.Profile + ",dst=" + target + ",readonly", "--mount", "type=bind,src=" + c.Output + ",dst=/output", "--entrypoint", "/bin/sh", p.Image, "-c", worker, "worker"}
 }
 
 func geometryRejections(root *os.Root, p Policy) (int, string, error) {
@@ -445,7 +447,7 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 			}
 			if stateErr == nil && json.Unmarshal(stateRaw, &state) == nil {
 				_ = write("native-exit.json", map[string]any{"run_id": id, "exit_code": state.ExitCode, "oom_killed": state.OOMKilled, "running_before_cleanup": state.Running, "elapsed_seconds": time.Since(started).Seconds()})
-				if state.OOMKilled && err != nil && SafeCode(err) == "ENGINE_BUILD_FAILED" {
+				if err != nil && SafeCode(err) == "ENGINE_BUILD_FAILED" && outOfMemory(p, state.ExitCode, state.OOMKilled) {
 					err = fault("ENGINE_MEMORY_LIMIT")
 				}
 			}
@@ -608,4 +610,13 @@ func sealBasemap(ctx context.Context, root *os.Root, p Policy, c Config, id stri
 		result.CacheSHA = sum(cache)
 	}
 	return result, nil
+}
+
+// jvmOutOfMemoryExit is the JVM's exit code under -XX:+ExitOnOutOfMemoryError (dockerArgs).
+const jvmOutOfMemoryExit = 3
+
+// outOfMemory reports a failed build that ran out of memory: the kernel killed it, or the basemap recipe's JVM
+// exhausted its heap inside the container's limit.
+func outOfMemory(p Policy, exitCode int, oomKilled bool) bool {
+	return oomKilled || p.Version == Version && exitCode == jvmOutOfMemoryExit
 }

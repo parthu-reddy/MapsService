@@ -51,6 +51,10 @@ source named beside it.
 - **K12. What calibration 2 corrected (run 20261218T151213Z).** No pass limit changed. The impact window starts at the cache
   drop, not at the burst 15 s later. Page cache is `Cached` − `Shmem`: shared memory cannot be dropped. A session check
   refused by name whose next check passed is a shed request, not a lost session. The slow sampler runs every 60 s.
+- **K13. What run 20261218T163717Z changed (failed: gate 5).** After the second drop 14 of 2,700 dynamic requests had no
+  answer (0.0052; the limit is < 0.005). All were short routes: Valhalla read its evicted graph from disk, and a country
+  route could hold a slot for 18 s while the client gave up at 5 s. A country route whose stops span under 50 km now ends
+  after 4 s with GRAPH_UNAVAILABLE, as every other directions handler does. No gate changed.
 - **K9. Safety.** P14-T006's stress guard runs beside the drill (stops the generator if memory falls below 2,048 MiB or
   disk below 5,120 MiB, or a serving container restarts). Every fault here is self-reversing; cleanup must leave 0.
 - **K10. Identity load — decided by the user on 18 December 2026: no private burst.** `area_get` is 0 in

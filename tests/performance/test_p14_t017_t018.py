@@ -340,7 +340,7 @@ class BuildDrillScript(unittest.TestCase):
 
     def run_drill(self, jobs, outcomes, seconds=4000):
         clock, out, made = Clock(START), self.dir/'drill.jsonl', []
-        plan = dict(binary='/b', source='/s', profile='/p', work=str(self.dir/'work'), data_root=str(self.dir),
+        plan = dict(binary='/b', source='/s', profile='/p', work=str(self.dir/'work'),
                     jobs=[dict(name=n, expect=e, offset_s=o, policy=f'/{n}.json', policy_sha256='a' * 64, approval=f'/{n}.approval.json') for n, e, o in jobs])
         (self.dir/'plan.json').write_text(json.dumps(plan))
 
@@ -349,7 +349,7 @@ class BuildDrillScript(unittest.TestCase):
             made.append(argv)
             return FakeProcess(clock, *outcomes[name], argv[argv.index('--output') + 1])
         build_drill.main([str(out), str(seconds), str(START * 1000), str(self.dir/'plan.json')], sleep=clock.sleep, clock=clock, popen=popen,
-                         read_cgroup=lambda: dict(cpu_usage_usec=1, memory_current=2 * GIB, memory_max=str(4 * GIB), cpu_max='100000 100000'),
+                         read_cgroup=lambda: dict(cpu_usage_usec=1, memory_current=2 * GIB, memory_max=str(4 * GIB), cpu_max='100000 100000', cpu_weight='1'),
                          read_free=lambda path: 80 * GIB)
         return lines_of(out), made
 
@@ -373,7 +373,7 @@ class BuildDrillScript(unittest.TestCase):
         facts = p14_oracle.build_drill_facts(gzip.compress('\n'.join(json.dumps(x) for x in lines).encode()))
         self.assertEqual(sorted(facts['jobs']), ['candidate', 'exhaust_disk'])
         self.assertTrue(all(j['started'] and j['removed'] is True and j['exit'] for j in facts['jobs'].values()))
-        self.assertEqual(facts['jobs']['candidate']['caps'], [['100000 100000', str(4 * GIB)]])
+        self.assertEqual(facts['jobs']['candidate']['caps'], [['100000 100000', str(4 * GIB), '1']])
 
     def test_a_job_still_running_at_the_window_end_is_stopped_and_a_later_one_skipped(self):
         lines, made = self.run_drill([('candidate', 'complete', 10), ('exhaust_memory', 'memory', 200)], dict(candidate=(5000, '', 0)), seconds=100)
@@ -398,13 +398,36 @@ class BuildDrillScript(unittest.TestCase):
 
 class BuildController(unittest.TestCase):
     def test_a_calibration_needs_a_finished_build_and_its_caps(self):
-        def facts(status='built', code=None, caps=([1, 2],)):
-            return dict(jobs=dict(candidate=dict(caps=list(caps), exit=dict(result=dict(status=status, code=code)))))
-        p14_oracle.require_built(facts())
+        def facts(status='built', code=None, caps=([1, 2],), memory='ENGINE_MEMORY_LIMIT', kills=0, disk='JOB_DISK_QUOTA'):
+            return dict(jobs=dict(candidate=dict(caps=list(caps), exit=dict(result=dict(status=status, code=code))), m=ended(memory, kills), d=ended(disk)))
+
+        def ended(code, kills=0):
+            return dict(exit=dict(result=dict(status='rejected', code=code), oom_kills=kills))
+        exhaust = [dict(name='m', expect='memory'), dict(name='d', expect='disk')]
+        p14_oracle.require_built(facts(), exhaust)
+        p14_oracle.require_built(facts(memory='ENGINE_BUILD_FAILED', kills=1), exhaust)
         for bad, text in ((facts('rejected', 'MEMORY_MEASUREMENT_INVALID'), 'calibration_not_built:MEMORY_MEASUREMENT_INVALID'),
-                          (facts(caps=()), 'calibration_caps_not_read'), (dict(jobs={}), 'calibration_not_built')):
+                          (facts(caps=()), 'calibration_caps_not_read'), (dict(jobs={}), 'calibration_not_built'),
+                          (facts(memory='CANCELLED_OR_DEADLINE'), 'calibration_m_not_contained:CANCELLED_OR_DEADLINE'), (facts(disk=None), 'calibration_d_not_contained')):
             with self.assertRaisesRegex(RuntimeError, text):
-                p14_oracle.require_built(bad)
+                p14_oracle.require_built(bad, exhaust)
+
+    def test_the_preflight_refuses_a_workspace_on_the_databases_volume(self):
+        import contextlib
+        import io
+        import os
+        real = os.stat
+        for same, free, fits in ((False, 30 * GIB, True), (True, 30 * GIB, False), (False, 27 * GIB, False)):
+            with self.subTest(same=same, free=free), tempfile.TemporaryDirectory() as folder:
+                data, work, out = folder, folder + '/w', io.StringIO()
+                done = lambda argv, **_: mock.Mock(returncode=0, stdout='abc  x\n' if argv[0] == 'sha256sum' else '')  # noqa: E731
+                stat = lambda path, **k: mock.Mock(st_dev=2 if path == work and not same else 1) if path in (data, work) else real(path, **k)  # noqa: E731
+                with mock.patch('subprocess.run', done), mock.patch('os.stat', stat), mock.patch('os.makedirs'), \
+                        mock.patch('os.statvfs', return_value=mock.Mock(f_bavail=free, f_frsize=1, f_blocks=40 * GIB)), \
+                        mock.patch('builtins.open', mock.mock_open(read_data='MemAvailable: 1 kB\n')), mock.patch('sys.argv', ['-', 's', 'abc', 'i', data, work, str(28 * GIB)]), \
+                        contextlib.redirect_stdout(out):
+                    exec(compile(p14_oracle.BUILD_PREFLIGHT, 'preflight', 'exec'), {})
+                self.assertIs(json.loads(out.getvalue().split('=', 1)[1])['fits'], fits)
 
     FROZEN = dict(json.loads((ROOT/'execution/maps-priority/p14-t018-oracle/build-plan.json').read_text()), candidate_timeout_s=1800)
 
@@ -458,7 +481,7 @@ def run18():
     for job, (a, b) in JOBS18.items():
         lines.append(dict(event='start', job=job, planned_ms=start_ms + a * 1000, started_ms=start_ms + a * 1000))
         cap = str(4 * GIB) if job == 'candidate' else str(GIB)
-        lines += [dict(event='sample', job=job, builder=dict(cpu_max='100000 100000', memory_max=cap, memory_current=GIB)) for _ in range(3)]
+        lines += [dict(event='sample', job=job, builder=dict(cpu_max='100000 100000', memory_max=cap, cpu_weight='1', memory_current=GIB)) for _ in range(3)]
         result = dict(candidate=dict(status='built', code=None, activated=False, archive_bytes=3 * GIB),
                       exhaust_memory=dict(status='rejected', code='ENGINE_MEMORY_LIMIT', activated=False, archive_bytes=None),
                       exhaust_disk=dict(status='rejected', code='JOB_DISK_QUOTA', activated=False, archive_bytes=None))[job]
@@ -471,7 +494,7 @@ def run18():
     results = [dict(acl=dict(rows=[dict(probe='acl_area_get_foreign', scheduled_ms=60000, status=404, refusal_code='NOT_FOUND')]),
                     readback=dict(complete=True, lost=0, rows=[1])) for _ in range(R18.SHARDS)]
     containers = dict(database='0:a', nominatim='0:b')
-    report = dict(stage='build', stages=dict(build=dict(start_epoch=START)), build_preflight=dict(data_free=60 * GIB, data_free_fraction=0.4),
+    report = dict(stage='build', stages=dict(build=dict(start_epoch=START)), build_preflight=dict(work_on_its_own_volume=True, work_free=36 * GIB, work_free_fraction=0.8, data_free_fraction=0.4),
                   before=dict(release='r1', containers=containers), after=dict(release='r1', containers=dict(containers)), guard=dict(tripped=[]),
                   build_guard=dict(tripped=[]), build_cleanup=dict(folder=0, containers=0), cleanup_after=dict(cleanup=dict(remaining=dict(containers=0))),
                   capacity=dict(data_folders=dict(search=1), maps_database=dict(total=10, indexes=4), search_database=dict(total=100, indexes=40),
@@ -491,6 +514,14 @@ def break18_g1(run):
     run['report']['build_preflight']['data_free_fraction'] = 0.15
 
 
+def break18_g1_volume(run):
+    run['report']['build_preflight']['work_on_its_own_volume'] = False
+
+
+def break18_g1_work(run):
+    run['report']['build_preflight']['work_free'] = 27 * GIB
+
+
 def break18_g1_busy(run):
     run['samples'] = samples18(gateway_cores=3.0)
 
@@ -505,6 +536,10 @@ def break18_g2_oom(run):
 
 def break18_g2_caps(run):
     job_line(run, 'candidate', 'sample')['builder']['cpu_max'] = 'max 100000'
+
+
+def break18_g2_weight(run):
+    job_line(run, 'candidate', 'sample')['builder']['cpu_weight'] = '100'
 
 
 def break18_g2_activated(run):
@@ -561,8 +596,8 @@ def break18_g8(run):
 
 
 DEFECTS18 = {
-    'g1_eligible_at_start': (break18_g1, break18_g1_busy),
-    'g2_candidate_built_within_caps': (break18_g2, break18_g2_oom, break18_g2_caps, break18_g2_activated),
+    'g1_eligible_at_start': (break18_g1, break18_g1_volume, break18_g1_work, break18_g1_busy),
+    'g2_candidate_built_within_caps': (break18_g2, break18_g2_oom, break18_g2_caps, break18_g2_weight, break18_g2_activated),
     'g3_serving_interference_bounded_during_candidate': (break18_g3, break18_g3_429),
     'g4_exhaustion_contained': (break18_g4, break18_g4_disk, break18_g4_serving),
     'g5_active_release_intact': (break18_g5, break18_g5_lost),

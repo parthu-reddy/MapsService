@@ -93,7 +93,7 @@
  {
   "name": "record_g2_ignores_caps",
   "file": "execution/maps-priority/p14-t018-oracle/record.py",
-  "old": "candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])}",
+  "old": "candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'], CAPS['cpu_weight'])}",
   "new": "True",
   "command": [
    "python3",
@@ -232,5 +232,44 @@
    "tests.performance.test_p14_t017_t018"
   ],
   "expect": "test_each_gate_fails_alone"
+ },
+ {
+  "name": "recorder_accepts_shared_volume",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "pre.get('work_on_its_own_volume') is True and ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_each_gate"
+ },
+ {
+  "name": "preflight_accepts_shared_volume",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": " and out['work_on_its_own_volume'] and",
+  "new": " and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_the_preflight_refuses"
+ },
+ {
+  "name": "calibration_skips_variants",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "    for x in exhaust:  #",
+  "new": "    for x in []:  #",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_calibration_needs"
  }
 ]

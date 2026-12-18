@@ -51,7 +51,7 @@ func (l Lease) directionsConfigured(parent context.Context, points []Point, opt 
 			return nil, ErrLocationsTooClose
 		}
 	}
-	ctx, cancel := context.WithTimeout(parent, l.operationTimeout(4*time.Second))
+	ctx, cancel := context.WithTimeout(parent, l.directionsTimeout(points))
 	defer cancel()
 	started, attempts, readinessReused, avoidReused := time.Now(), 0, false, false
 	if l.pool.countryBudget {

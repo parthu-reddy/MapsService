@@ -16,3 +16,5 @@
 - [x] `candidate_timeout_s` = 2,760.9 × 1.5 rounded up to a minute = 4,200 (B8); the run of record is
       600 + 4,200 + 120 + 1,200 + 300 = 6,420 s.
 - [x] Cleanup: work folder 0, builder containers 0.
+- [ ] Calibration 3 (B11): the candidate on the boot volume at the lowest CPU weight, then both variants; fixes
+      `candidate_timeout_s` again (4,200 s was measured on the data volume and is withdrawn).

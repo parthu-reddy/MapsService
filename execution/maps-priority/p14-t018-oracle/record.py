@@ -46,9 +46,9 @@ P95_INCREASE_MAX = 0.2                       # gate 3: p95 under the build at mo
 LATENCY_MIN_SAMPLES = 20
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005
 SERVING_UTILISATION_MAX = 0.7                # gate 1: serving cores (generator and builder excluded) / 4 in the baseline
-FREE_FRACTION_MIN = 0.2                      # gate 1: data volume share free at the start
-FREE_BYTES_MIN = (20 << 30) + (8 << 30)      # gate 1: the workspace cap plus the 8 GiB reserve
-CAPS = dict(cpu_max='100000 100000', memory_max=str(4 << 30), workspace=20 << 30)   # gate 2: 1 CPU, 4 GiB, 20 GiB
+FREE_FRACTION_MIN = 0.2                      # gate 1: share free at the start, workspace volume and data volume
+FREE_BYTES_MIN = (20 << 30) + (8 << 30)      # gate 1: the workspace cap plus the 8 GiB reserve, on its volume
+CAPS = dict(cpu_max='100000 100000', cpu_weight='1', memory_max=str(4 << 30), workspace=20 << 30)   # gate 2: 1 CPU at the lowest weight, 4 GiB, 20 GiB
 PEAK_MAX = (4 << 30) + (16 << 20)            # gate 2: memory.peak counts file cache and may pass the limit by a page (F1)
 EXPECT_CODE = dict(memory=('ENGINE_MEMORY_LIMIT',), disk=('JOB_DISK_QUOTA', 'HOST_RESERVE_REACHED'))
 NOT_SERVING = ('generator', 'other')         # the builder's container is `other` (oracle_load.role)
@@ -143,7 +143,7 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
             elif x['event'] == 'removed':
                 j['removed'] = x.get('remaining') is False
             elif x['event'] == 'sample' and x.get('builder'):
-                j['caps'].add((x['builder'].get('cpu_max'), x['builder'].get('memory_max')))
+                j['caps'].add((x['builder'].get('cpu_max'), x['builder'].get('memory_max'), x['builder'].get('cpu_weight')))
     spans = job_windows(drill_lines)
     candidate = jobs.get('candidate') or {}
     wins = {'baseline': (WARMUP_S * 1000, spans.get('candidate', (start_ms + 1e18,))[0] - start_ms)}
@@ -159,11 +159,12 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
     back = [r.get('readback') or {} for r in results]
     cap = capacity_report(report, dict(exit=cx))
     g = {
-        'g1_eligible_at_start': pre.get('data_free_fraction', 0) >= FREE_FRACTION_MIN and pre.get('data_free', 0) >= FREE_BYTES_MIN and
+        'g1_eligible_at_start': pre.get('work_on_its_own_volume') is True and pre.get('data_free_fraction', 0) >= FREE_FRACTION_MIN and
+            pre.get('work_free_fraction', 0) >= FREE_FRACTION_MIN and pre.get('work_free', 0) >= FREE_BYTES_MIN and
             base_util is not None and base_util <= SERVING_UTILISATION_MAX,
         'g2_candidate_built_within_caps': candidate.get('starts') == 1 and cx.get('exit_code') == 0 and (cx.get('result') or {}).get('status') == 'built' and
             (cx.get('result') or {}).get('activated') is False and (cx.get('workspace_peak') or math.inf) <= CAPS['workspace'] and
-            (cx.get('memory_peak') or math.inf) <= PEAK_MAX and cx.get('oom_kills') == 0 and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])},
+            (cx.get('memory_peak') or math.inf) <= PEAK_MAX and cx.get('oom_kills') == 0 and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'], CAPS['cpu_weight'])},
         'g3_serving_interference_bounded_during_candidate': 'candidate' in verdicts and verdicts['candidate'][0],
         'g4_exhaustion_contained': all(
             (jobs.get(v['name']) or {}).get('exit') is not None and (jobs[v['name']]['exit'].get('exit_code') or 0) != 0 and

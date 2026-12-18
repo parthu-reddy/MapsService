@@ -24,7 +24,9 @@
       correct or shed by name; databases peaked at 11 connections; 138-140 readings per drill, no error; no offer unsent.
       Failed on the measurement (K12), and on latency before the first drill (tile p95 117 ms against 100), where about
       half of the slow seconds fell on a run of the slow sampler or the guard.
-- [ ] Calibration 3 with K12.
-- [ ] Controller assertions all true; cleanup 0.
-- [ ] `python3 execution/maps-priority/p14-t017-oracle/record.py <RUN> --check --scaled` judged every gate.
-- [ ] Drop latency, cached ratio, peak connections and generator lag recorded here.
+- [x] Calibration 3 with K12 (run 20261218T161424Z): every controller assertion true, cleanup 0, eight of nine gates pass.
+      Drops 0 ms late, page cache left 19%, 42% and 40%; before the first drill tile p95 50-71 ms and every target met;
+      no rated request unanswered in a steady window. Gate 6 missed two latencies in 25 s windows, which only this scaled
+      run has (`search_poi` 522 ms of 400 with 33 samples; tiles 119 ms of 100). The run of record judges 265 s windows;
+      no limit was changed.
+- [x] `python3 execution/maps-priority/p14-t017-oracle/record.py <RUN> --check --scaled` judged every gate (all three runs).
