@@ -980,3 +980,4 @@ open for Java review) sets the Maps pool to `leasing-strategy: lifo`, `max-idle-
 `MapsStandaloneProfileTest.theUpstreamPoolShrinksAfterABurst` watches a raw-socket backend: one connection carries
 steady traffic, and all of a burst's connections close within 8.5 s. Three planted defects were killed
 (evidence/P14/P14-T006/mutations/load-shedding-gateway-20261218T025135Z). `deploy/java-integration.json` pins it.
+- Merged on the user's request on 18 December 2026: PR #11 into ApiGateway `main` as merge commit `cbb6e729`. `deploy/java-integration.json` keeps `19f5a391`, the tested commit, which is now on `main`.
