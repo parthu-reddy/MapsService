@@ -96,7 +96,7 @@ def main():
             key='asset-'+n.replace('/','-');body,h=get(key,prefix+n,{'Origin':f'https://localhost:{cp}'})
             if hashlib.sha256(body).hexdigest()!=f['sha256'] or h['content-type']!=f['content_type'] or h['access-control-allow-origin']!='*' or 'access-control-allow-credentials'in h or 'immutable'not in h['cache-control']:raise ValueError('asset identity/header '+n)
             get(key+'-304',prefix+n,{'If-None-Match':h['etag']},expected=304)
-        for n in ['catalog','../schema.json','fonts/unknown.ttf','glyphs/768-1023.pbf','styles/streets.json?token=private']:
+        for n in ['catalog','../schema.json','fonts/unknown.ttf','glyphs/9728-9983.pbf','styles/streets.json?token=private']:
             get('denied-'+str(len(report['http'])),prefix+n,expected=404)
         get('write-denied',prefix+'release.json',method='POST',expected=405)
         get('preflight',prefix+'fonts/NotoSansKannada-Regular.ttf',{'Origin':f'https://localhost:{cp}','Access-Control-Request-Method':'GET'},method='OPTIONS',expected=204)

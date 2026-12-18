@@ -8,13 +8,13 @@ import {createHash} from 'node:crypto';
 // saved-route and editor validation requests execute the current Go/PostGIS code.
 test('cold warm viewports and neighbour route edit journeys retain network CPU measurements',async({browser,browserName},info)=>{
  test.setTimeout(240000);expect(browserName).toBe('chromium');
- const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
+ const url=process.env.MAPS_ASSET_CLIENT!,privateURL=process.env.MAPS_PRIVATE_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
  const contractRaw=await fs.readFile(new URL('../../../config/contracts/workloads.v1.json',import.meta.url),'utf8'),contractHash=createHash('sha256').update(contractRaw).digest('hex'),contract=JSON.parse(contractRaw);
  const target=contract.latency_targets.find((r:{id:string})=>r.id==='viewport_usable');
  const profile=contract.device_profile.emulation;
  expect(profile).toEqual({download_mbps:10,upload_mbps:2,rtt_ms:80,cpu_slowdown:4});
  const samples:any[]=[],journeys:any[]=[],network:any[]=[],errors:string[]=[],commands:any[]=[],traces:any[]=[];
- const allowed=new Set([new URL(url).origin,origin]);
+ const allowed=new Set([new URL(url).origin,new URL(privateURL).origin,origin]);
  const quantile=(values:number[],p:number)=>[...values].sort((a,b)=>a-b)[Math.ceil(values.length*p)-1];
  let phase='setup';
  const pixels=async(p:Page)=>{
@@ -85,6 +85,8 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded');await expect(page.getByLabel('Postal page count')).toHaveText('Showing 16 of 17 edge neighbours.');
      journeys.push({iteration,operation:'neighbour',network_inclusive_ms:started()-start,...await detail(browserStart),source:'explicit retained native public HTTPS transport'});
      const fixture=await(await context.request.get(new URL('api/fixture-workflow',url).href)).json();
+     // The client hides saved routes while a national release is attached, so the route and area journeys use the private origin.
+     await page.goto(privateURL+(iteration%2?'?style=dark':''));await expect(page.getByRole('status',{name:'Map status'})).toHaveText(theme+' map ready.',{timeout:25000});
      await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);start=started();browserStart=await browserNow();await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);
      journeys.push({iteration,operation:'route',network_inclusive_ms:started()-start,...await detail(browserStart),source:'actual current native saved-route read'});
      await page.getByRole('button',{name:'Open area studio',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Area studio'});
