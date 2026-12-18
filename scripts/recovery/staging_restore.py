@@ -21,7 +21,8 @@ until `edge fenced` starts a fresh process whose protected scopes start closed (
 serves the restored grants before the fence exists. Martin is not stopped (public map tiles must stay available); its connections end at the drop and it
 reconnects, and the drill records its restart count.
 
-`journal aside` copies the security journal volume to a private tar beside the backups and empties the volume (Variant
+The journal steps run in the database's image: the edge image is distroless (no shell, tar or find), which the first
+rehearsal found (18 Dec 2026). `journal aside` copies the security journal volume to a private tar beside the backups and empties the volume (Variant
 B: history unavailable). `journal back` puts that exact tar back after checking its SHA-256 (Variant A). Both need the
 edge stopped, because it holds the journal file open.
 
@@ -80,7 +81,7 @@ JOURNAL_ASIDE_SCRIPT = r"""set -uo pipefail
 C="__COMPOSE__"
 fail() { echo "failed:$1"; exit 0; }
 [ -z "$($C ps -q --status running edge)" ] || fail edge_running
-dir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))
+dir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
 install -d -m 0700 "$dir"
 docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b "$image" \
   -c "tar -C /j --numeric-owner -cpf /b/$name . && find /j -mindepth 1 -delete" >/dev/null 2>&1 || fail aside
@@ -93,7 +94,7 @@ JOURNAL_BACK_SCRIPT = r"""set -uo pipefail
 C="__COMPOSE__"
 fail() { echo "failed:$1"; exit 0; }
 [ -z "$($C ps -q --status running edge)" ] || fail edge_running
-dir=__BACKUPS__; name=__NAME__; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))
+dir=__BACKUPS__; name=__NAME__; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))
 (cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
 docker run --rm --network none --user 0:0 --entrypoint sh -v __VOLUME__:/j -v "$dir":/b:ro "$image" \
   -c "find /j -mindepth 1 -delete && tar -C /j --numeric-owner -xpf /b/$name" >/dev/null 2>&1 || fail back
@@ -355,6 +356,7 @@ def main(argv=None):
         summary = scope_summary(text)
         checks, run, step = {'logs_read': summary['logs_read']}, args.run, f'scopes-{args.label}'
         payload = dict(checks=checks, summary=summary)
+    payload['failed'] = lines(text)[1]
     path = receipt(run, step, payload)
     ok = all(checks.values())
     print(json.dumps(dict(step=step, ok=ok, checks=checks, receipt=str(path.relative_to(ROOT))), sort_keys=True))

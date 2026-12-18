@@ -34,6 +34,21 @@ probed on the VM.
 - **F8. No publisher or routing-control actor is configured for staging.** `config/deploy/oracle-staging.json` names none.
   The load users 481-490 are customers, owners of their own areas.
 
+- **F9. Staging's security journal cannot be reconciled today (observed 18 Dec 2026, rehearsal 1).**
+  - **Symptom:** with the intact journal mounted, every scope logged `journal_integrity` and none opened.
+  - **Method:** recomputed each instance file's HMAC with the current key, on the VM with host python3. The key never
+    left the VM; only match or mismatch and file dates were printed.
+  - **Result:** 54 files, one genesis line per edge container since 1 Dec.
+    - The four files of 1 Dec 2026 (09:02, 09:12, 12:51 and 16:08 UTC) do not match.
+    - Every file from 2 Dec 06:08 on matches.
+  - **Cause:** OCI Vault took over `maps-security-journal-key` on 2 Dec (commit 6a76d081b), so the earlier files were
+    signed with an earlier key. `securityjournal.Load` fails the whole history on one unauthenticated file, by design
+    ("a partial history is not proof").
+  - **Consequence:** any fenced restore on staging stays closed in all four scopes, so Variant A cannot open.
+  - **What the four files hold:** each is a single genesis line with no mutation entry. Setting them aside would drop
+    no recorded security change.
+  - **Growth:** the volume also gains one file per edge container start, without bound.
+
 ## What was built (Phase 1)
 
 - **B1. `scripts/recovery/staging_restore.py`.** Each drill step is one bounded remote script with named lines and one
@@ -89,6 +104,8 @@ probed on the VM.
 | R9 | **Approve a short invalid-origin-TLS drill.** Swap the origin certificate for a non-matching one for about 5 minutes: Cloudflare must answer 526 and never serve over HTTP. Then put the original back by rename, because the key exists only on the VM (F6). This is a proxy change and a short outage. | F6, F7 | P15-T020 "invalid TLS does not fall back" |
 | R10 | **Identity state backup.** IdentityService data is on the Food Delivery VM, which needs the user's permission each time. P15-T011 restores the Maps-side identity configuration (Vault secrets, adapter config); restoring identity state stays blocked unless the user approves. | memory `food-delivery-vm-ask-each-use`; F5 | P15-T011 identity part |
 
+| R11 | **The four 1 Dec journal files signed with the pre-Vault key (F9).** Options: (a) move them, by script, into a private archive beside the backups on the VM: reversible, and they hold no mutation; (b) also change the product so that a key change starts a new journal generation instead of leaving unverifiable files, since a future key rotation would cause the same failure. The second rehearsal and every Phase 3 Variant A need (a) at least. | F9; MAC comparison 18 Dec 2026 | P15-T031 Variant A, XC-T020, P15-T011, P15-T030 |
+
 Not a user decision, but a risk Phase 2 measures:
 
 - **K1. The restore window may outlast pre-loss sessions.** The viewer's session idles out 5 minutes after its last
@@ -96,3 +113,5 @@ Not a user decision, but a risk Phase 2 measures:
   the Variant B probes replay an expired session rather than a live one. The fence still has to hold, but the
   assertion "pre-loss sessions cannot yield protected data" is then shown only for expired sessions. Phase 2 measures
   the restore time. The run of record states which case it observed.
+  Rehearsal 1 measured it: the database restored in 8.6 s, and the Variant B matrix still had a live pre-loss viewer
+  session, 2.7 min after that session's last use. On staging's current data size K1 does not arise.

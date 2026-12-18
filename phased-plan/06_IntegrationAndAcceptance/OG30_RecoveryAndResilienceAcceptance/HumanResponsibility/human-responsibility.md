@@ -59,6 +59,8 @@ User decisions:
 - **R8:** the expiry alert.
 - **R9:** approve the short invalid-origin-TLS drill.
 - **R10:** the identity state backup, which needs the Food Delivery VM, asked each time.
+- **R11:** set aside the four 1 Dec security-journal files signed with the pre-Vault key, and decide whether a key
+  change should start a new journal generation (found 18 Dec 2026).
 
 Operator decisions:
 - **R2:** off-VM backup storage (H11a bucket, or the Mac).

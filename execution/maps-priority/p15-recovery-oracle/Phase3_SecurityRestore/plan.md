@@ -21,9 +21,12 @@ second run of record after the decisions would need a new RUN and its own justif
 ## Exact live steps (Mac, repository root; one RUN, every step once)
 
 ```
+set -e   # each step exits 1 on a failed check: stop there (the first rehearsal chained past a failed journal step)
+export MAPS_DEPLOY_TARGET=<main checkout>/.tools/deploy/oracle-staging/target.json   # a worktree has no target
 RUN=$(date -u +%Y%m%dT%H%M%SZ); S=scripts/recovery/staging_restore.py
 python3 $S probe seed t0 $RUN                         # owner 489 creates the canary area, grants viewer 490; viewer reads it
 sleep 2; python3 scripts/deploy/stack.py backup --local   # T0: note NAME=maps-<UTC>.dump
+python3 scripts/deploy/stack.py restore-check NAME --local   # the T0 dump restores into scratch before anything is dropped
 python3 $S probe revoke t1 $RUN                       # T1: acknowledged revoke, timed; viewer refused
 python3 $S incident $RUN                              # T2: declared incident start
 python3 $S restore NAME --confirm destroy-maps-data $RUN   # restore T0; edge left stopped

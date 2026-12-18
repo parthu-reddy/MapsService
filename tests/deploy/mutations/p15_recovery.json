@@ -403,5 +403,35 @@
       "tests.deploy.test_edge_drill"
     ],
     "expect": "test_drill_sign_ins_spend_the_shared_budget_and_join_the_cleanup_registry"
+  },
+  {
+    "name": "journal_in_distroless_edge_image",
+    "file": "scripts/recovery/staging_restore.py",
+    "old": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -q database))",
+    "new": "[ -z \"$($C ps -q --status running edge)\" ] || fail edge_running\ndir=__BACKUPS__; name=journal-$(date -u +%Y%m%dT%H%M%SZ).tar; image=$(docker inspect --format '{{.Config.Image}}' $($C ps -aq edge))",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_journal_steps_run_in_an_image_with_a_shell"
+  },
+  {
+    "name": "probe_reads_top_level_code",
+    "file": "scripts/recovery/drill_vm.py",
+    "old": "code=error.get('code') if isinstance(error, dict) else None",
+    "new": "code=body.get('code') if isinstance(body, dict) else None",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_staging_restore",
+      "tests.deploy.test_p15_recovery_record",
+      "tests.deploy.test_edge_drill"
+    ],
+    "expect": "test_reduce_keeps_status_code_leak_and_validator_only"
   }
 ]

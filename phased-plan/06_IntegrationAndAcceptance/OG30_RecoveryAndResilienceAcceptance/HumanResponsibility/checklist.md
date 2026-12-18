@@ -36,3 +36,4 @@ No credentials belong in these documents; see the detailed handoff for exact out
 | R8 expiry alert | missing | alerts deferred 3 Dec (`INPUT-DECISIONS.md` item 4) |
 | R9 invalid-origin-TLS drill | missing | not yet asked |
 | R10 identity state backup | missing | Food Delivery VM needs permission each use |
+| R11 four 1 Dec journal files signed with the pre-Vault key | missing | MAC comparison on the VM, 18 Dec 2026 (p15-recovery-oracle DECISIONS F9) |

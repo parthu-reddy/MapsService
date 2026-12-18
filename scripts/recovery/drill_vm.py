@@ -39,7 +39,9 @@ def protected_paths(area, tag):
 def reduce(status, headers, raw, canaries):
     body = vm.json_body(raw)
     text = raw.decode('utf-8', 'replace')
-    return dict(status=status, code=body.get('code') if isinstance(body, dict) else None,
+    # Maps errors are {"error": {"code": ...}} (internal/platform/httpapi ErrorEnvelope).
+    error = body.get('error') if isinstance(body, dict) else None
+    return dict(status=status, code=error.get('code') if isinstance(error, dict) else None,
                 leaks=any(c in text for c in canaries), etag='etag' in headers)
 
 

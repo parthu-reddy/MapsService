@@ -5908,3 +5908,21 @@ Prevention rules:
   not by the refusal count alone.
 - A Caddyfile that uses a custom directive must ship with the image that provides it: a stock Caddy refuses the whole
   configuration (`tests/deploy/test_proxy_admission.py::test_the_proxy_image_accepts_the_rendered_caddyfile`).
+
+## CP-125: A changed signing key leaves old signed files that fail every later verification
+
+**P15 recovery rehearsal 1, 18 December 2026** ([record](../../execution/maps-priority/p15-recovery-oracle/Phase2_Rehearsal/checklist.md)):
+Staging's security journal could not be reconciled: every recovery scope logged `journal_integrity`. When OCI Vault took
+over `maps-security-journal-key` on 2 Dec, four instance files written on 1 Dec still carried MACs from the earlier key.
+The journal loader rejects the whole history on one unauthenticated file, so nothing could reopen. Nobody saw it for 16
+days, because a journal is read only during a restore.
+- **Prevention:** when a signing or MAC key changes, decide in the same change what happens to data signed with the
+  old key: re-sign it, retire it by script or keep a keyring. Before relying on such history, recompute the MACs on a
+  sample (here, on the VM, with only match or mismatch printed).
+- **Also seen in the same rehearsal:**
+  - a helper container ran in a distroless image, which has no shell;
+  - a chained live sequence (`;`) carried on past a failed step;
+  - a probe read a top-level `code` where Maps errors are `{"error":{"code":...}}`.
+  Run every live script once before the run of record (CP-115), and stop live sequences at the first failure
+  (`set -e`).
+

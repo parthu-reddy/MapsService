@@ -52,6 +52,12 @@ class RestoreScript(unittest.TestCase):
         self.assertIn('label=maps.p14-oracle', rendered())
         self.assertIn('label=maps.p13-oracle', rendered())
 
+    def test_journal_steps_run_in_an_image_with_a_shell(self):
+        # The edge image is distroless; the first staging rehearsal's set-aside failed in it (18 Dec 2026).
+        for script in (sr.JOURNAL_ASIDE_SCRIPT, sr.JOURNAL_BACK_SCRIPT):
+            self.assertIn('$($C ps -q database)', script)
+            self.assertNotIn('ps -aq edge)', script)
+
     def test_unrendered_placeholders_are_refused(self):
         with self.assertRaisesRegex(ValueError, '__NAME__'):
             sr.render(sr.RESTORE_SCRIPT, compose='C', backups='/b')
@@ -119,9 +125,10 @@ class RestoreScript(unittest.TestCase):
 
 class Probe(unittest.TestCase):
     def test_reduce_keeps_status_code_leak_and_validator_only(self):
-        reduced = drill_vm.reduce(503, {'etag': '"x"'}, json.dumps({'code': 'RECOVERY_SECURITY_FENCED', 'note': 'CANARY-1'}).encode(), ['CANARY-1'])
+        reduced = drill_vm.reduce(503, {'etag': '"x"'}, json.dumps({'error': {'code': 'RECOVERY_SECURITY_FENCED', 'message': 'CANARY-1'}}).encode(), ['CANARY-1'])
         self.assertEqual(reduced, dict(status=503, code='RECOVERY_SECURITY_FENCED', leaks=True, etag=True))
         self.assertEqual(drill_vm.reduce(404, {}, b'not json', ['CANARY-1']), dict(status=404, code=None, leaks=False, etag=False))
+        self.assertIsNone(drill_vm.reduce(503, {}, json.dumps({'code': 'RECOVERY_SECURITY_FENCED'}).encode(), [])['code'])
 
     def test_the_probe_covers_every_protected_path_the_recorder_judges(self):
         self.assertEqual(set(drill_vm.protected_paths('a', 't')), set(record.PROTECTED))
