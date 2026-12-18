@@ -37,6 +37,16 @@ def safe_unittest_outcomes(path):
  if not isinstance(outcomes,dict):return {}
  known={'ok','skipped','failed','error','expected_failure','unexpected_success'}
  return {test:outcome for test,outcome in sorted(outcomes.items()) if isinstance(test,str) and re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+',test) and outcome in known}
+def safe_node_failures(output):
+ # node --test names a test in free text, and its assertion prints values. Keep only where the test and its failing
+ # line are: a repository test file that exists, and line numbers (foundation-checks run 50298497494 named none).
+ failures=[]
+ for block in re.split(r'(?m)^test at ',output)[1:]:
+  head=re.match(r'(tests/(?:map|performance)/[A-Za-z0-9_-]+\.test\.mjs):(\d+):\d+\s*$',block.split('\n',1)[0])
+  if not head or not (ROOT/head[1]).is_file():continue
+  line=re.search(re.escape(head[1])+r':(\d+):\d+',block.split('\n',1)[-1])
+  failures.append({'package':head[1],'test':'line '+head[2],'failed_at':'line '+line[1] if line else ''})
+ return failures
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
@@ -45,6 +55,7 @@ def public_summary(commands, errors, complete):
                      for i,c in enumerate(commands)],
          'error_codes':sorted(set(errors))}
 UNITTEST_STAGES=('foundation','maintenance','deploy','performance')
+NODE_STAGES=('map-contracts','performance-node')
 def go_workers(environ,cpus):
  return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'
 def main():
@@ -79,6 +90,9 @@ def main():
    if code:commands[-1]['failed_tests']=[{'package':'tests/'+STAGES[i],'test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
    if STAGES[i]=='deploy':print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
    elif code:print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
+  if STAGES[i] in NODE_STAGES and code:
+   commands[-1]['failed_tests']=safe_node_failures(out)
+   print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
   if STAGES[i]=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)

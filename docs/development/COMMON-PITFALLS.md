@@ -5936,5 +5936,6 @@ had 20.9 GB free: on cgroup v2 a container's file reads are charged to its own l
   a basemap larger than Martin's limit allows (`operate.basemap_refusal`).
 - Judge recovery by rated requests answered, never by requests "answered or refused by name": permanent shedding passes
   the second rule.
-- A real-time test must not assume that its host never pauses: the generator reports late offers as unsent, so judge
-  the answers that arrived (`tests/performance/p14-load.test.mjs`).
+- A real-time test must not assume that its host never pauses. Seven generator tests failed under a forced 450 ms pause;
+  their fixtures now allow late offers, and lateness keeps its own forced-stall test (`mixed-public-load.test.mjs`).
+- A hosted CI stage must say which test failed: `performance-node` named none, so `ci.py` now prints the file and lines.
