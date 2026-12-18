@@ -117,7 +117,7 @@ test('saved area restoration rechecks its reference without replacing a new draf
 for(const fault of ['missing','changed','malformed'])test('restored search '+fault+' detail clears selection and recovers safely',async({page,context})=>{
  await open(page);await select(page);const link=await share(page);
  // The feature is read through the attached release set (.../sets/<release>/search/features/...); a faulted answer still carries its pin.
- const feature=/\/(api\/v1|search)\/features\/osm:node:9102/,pin=(route:any)=>{const set=/\/sets\/([a-f0-9]{64})\//.exec(route.request().url());return set?{'X-Maps-Release':set[1],'X-Maps-Contract':'1'}:{};};
+ const feature=/\/(api\/v1|search)\/features\/osm:node:9102/,pin=(route:any):Record<string,string>=>{const set=/\/sets\/([a-f0-9]{64})\//.exec(route.request().url());return set?{'X-Maps-Release':set[1],'X-Maps-Contract':'1'}:{};};
  await context.route(feature,async route=>{
   if(fault==='missing'){await route.fulfill({status:404,json:{error:{code:'FEATURE_NOT_FOUND'}},headers:pin(route)});return;}
   if(fault==='malformed'){await route.fulfill({status:200,contentType:'application/json',body:'{"secret":"PRIVATE-UPSTREAM-CANARY"',headers:pin(route)});return;}
