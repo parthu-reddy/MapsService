@@ -47,13 +47,14 @@ def plan(start_ms, instants_ms, lead_ms=LEAD_MS):
 
 
 def page_cache():
-    """(Cached, Buffers) bytes from /proc/meminfo."""
+    """(file page cache, Buffers) bytes from /proc/meminfo. `Cached` also counts shared memory (PostgreSQL's buffers), which
+    is not page cache and which no drop can free: over 400 MB on staging (run 20261218T151213Z)."""
     values = {}
     with open('/proc/meminfo') as file:
         for line in file:
             key, value = line.split(':', 1)
             values[key] = int(value.split()[0]) * 1024
-    return values['Cached'], values['Buffers']
+    return values['Cached'] - values['Shmem'], values['Buffers']
 
 
 def drop():
@@ -165,7 +166,10 @@ def main(argv, sleep=time.sleep, clock=time.time, read_cache=page_cache, drop_ca
             except Exception as failure:
                 value, errors = None, ['unexpected_' + type(failure).__name__]
             write(dict(event='databases', drill=window, databases=value, errors=errors))
-            sleep(max(0.0, 1 - (clock() - began)))
+            rest = 1 - (clock() - began)
+            if pending:  # a drop is never late by the rest of a reading's second (871 ms late in run 20261218T151213Z)
+                rest = min(rest, pending[0][1] / 1000 - clock())
+            sleep(max(0.0, rest))
         else:
             sleep(min(1.0, max(0.05, (pending[0][1] - now_ms) / 1000)) if pending else 1.0)
     for session in sessions.values():

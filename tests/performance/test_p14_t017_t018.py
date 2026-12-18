@@ -77,6 +77,17 @@ class CacheDrillScript(unittest.TestCase):
         self.assertTrue(all(x['dropped'] and x['done_before_burst'] and x['readings'] >= 120 and x['reading_errors'] == 0 for x in facts['drills']))
         self.assertEqual(facts['drills'][0]['databases']['maps'], dict(readings=facts['drills'][0]['readings'], max_client_connections=2, max_connections=100))
 
+    def test_the_page_cache_excludes_shared_memory(self):
+        text = 'MemTotal: 100 kB\nBuffers: 5 kB\nCached: 80 kB\nShmem: 30 kB\n'
+        with mock.patch('builtins.open', mock.mock_open(read_data=text)):
+            self.assertEqual(cache_drill.page_cache(), (50 * 1024, 5 * 1024))
+
+    def test_a_drop_planned_between_two_readings_starts_on_its_instant(self):
+        # the drop's plan falls 400 ms after a reading begins
+        drops = [x for x in self.run_drill([60400, 200700]) if x['event'] == 'drop']
+        self.assertEqual(len(drops), 2)
+        self.assertTrue(all(x['started_ms'] - x['planned_ms'] < 50 for x in drops), [x['started_ms'] - x['planned_ms'] for x in drops])
+
     def test_a_failed_drop_and_a_failed_reading_are_finite_classes_never_messages(self):
         def boom():
             raise PermissionError('/proc/sys/vm/drop_caches secret detail')
@@ -218,6 +229,12 @@ def break17_g6_shed(run):
             row.update(status=503, refusal_code='TILE_BUSY', correct=False)
 
 
+def break17_g6_next_drop(run):
+    for row in run['rows']:     # shed in the last seconds before the next drop: still steady, the cache is whole
+        if AT17[1] - 25000 <= row['scheduled_ms'] < AT17[1] - 15000 and row['kind'] == 'map':
+            row.update(status=503, refusal_code='TILE_BUSY', correct=False)
+
+
 def break17_g7(run):
     run['results'][3]['acl']['rows'][0].update(status=200, correct=False)
 
@@ -252,7 +269,7 @@ DEFECTS17 = {
     'g3_burst_answers_correct_or_explicitly_shed': (break17_g3, break17_g3_retry),
     'g4_databases_never_collapsed': (break17_g4, break17_g4_restart),
     'g5_impact_windows_correct_and_explicit': (break17_g5,),
-    'g6_reference_and_recovery_within_budgets': (break17_g6, break17_g6_shed),
+    'g6_reference_and_recovery_within_budgets': (break17_g6, break17_g6_shed, break17_g6_next_drop),
     'g7_no_private_public_mixing': (break17_g7, break17_g7_mixed, break17_g7_storable, break17_g7_cloudflare),
     'g8_no_acknowledged_write_lost': (break17_g8,),
     'g9_safety_release_and_cleanup': (break17_g9, break17_g9_cleanup),

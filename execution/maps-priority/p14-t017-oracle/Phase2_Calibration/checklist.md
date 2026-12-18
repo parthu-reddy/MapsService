@@ -18,7 +18,13 @@
       passed. It now needs rated offers answered 200 outside the impact windows; calibration 1 fails it (dry run, 18 Dec).
 - [x] Fixes written (K11): Martin 4096m with a deploy check, drop lead 15 s, one open `psql` session per database, 1 CPU
       per shard. Mutations 8/8 killed (20261218T123124Z).
-- [ ] Deployed to staging; recalibrated.
+- [x] Deployed to staging (759053cbf): Martin's `memory.max` reads 4,294,967,296 on the VM.
+- [x] Calibration 2: `--seconds 600`, run 20261218T151213Z. **F1 is fixed:** after each cache loss the rated tiles were all
+      answered again within about 30 s (p95 66-86 ms), where calibration 1 refused a third until the end. Burst answers all
+      correct or shed by name; databases peaked at 11 connections; 138-140 readings per drill, no error; no offer unsent.
+      Failed on the measurement (K12), and on latency before the first drill (tile p95 117 ms against 100), where about
+      half of the slow seconds fell on a run of the slow sampler or the guard.
+- [ ] Calibration 3 with K12.
 - [ ] Controller assertions all true; cleanup 0.
 - [ ] `python3 execution/maps-priority/p14-t017-oracle/record.py <RUN> --check --scaled` judged every gate.
 - [ ] Drop latency, cached ratio, peak connections and generator lag recorded here.

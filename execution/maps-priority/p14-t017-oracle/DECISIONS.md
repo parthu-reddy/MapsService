@@ -48,6 +48,9 @@ source named beside it.
   (73 MB measured). Limits then total 13 GB of the VM's 24 GB. `stack.py deploy` refuses, before changing the host, a
   basemap that does not fit (`operate.basemap_refusal`). The drill's shards get 1 CPU each (K3's burst on 0.3 CPU held
   rated offers back 340–500 ms).
+- **K12. What calibration 2 corrected (run 20261218T151213Z).** No pass limit changed. The impact window starts at the cache
+  drop, not at the burst 15 s later. Page cache is `Cached` − `Shmem`: shared memory cannot be dropped. A session check
+  refused by name whose next check passed is a shed request, not a lost session. The slow sampler runs every 60 s.
 - **K9. Safety.** P14-T006's stress guard runs beside the drill (stops the generator if memory falls below 2,048 MiB or
   disk below 5,120 MiB, or a serving container restarts). Every fault here is self-reversing; cleanup must leave 0.
 - **K10. Identity load — decided by the user on 18 December 2026: no private burst.** `area_get` is 0 in

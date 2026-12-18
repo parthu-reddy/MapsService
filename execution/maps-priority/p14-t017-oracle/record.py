@@ -38,7 +38,7 @@ CACHED_AFTER_FRACTION_MAX = 0.5            # gate 1: the page cache really empti
 EXPLICIT = (429, 503)                      # gates 2, 3: an explicit shed is one of these with a refusal code
 READINGS_MIN = 120                         # gate 4: one database reading a second over the 130 s around each drill
 RESERVED_CONNECTIONS = 3                   # gate 4: PostgreSQL's superuser_reserved_connections default
-IMPACT_S = 120                             # gates 5, 6: the 120 s after each burst; the rest of each interval is judged steady
+LEAD_S, IMPACT_S = 15, 120                 # gates 5, 6: from the drop, 15 s before each burst, to 120 s after it; the rest is judged steady
 LATENCY_MIN_SAMPLES = 20                   # gate 6: an endpoint's p95 is judged with at least 20 samples in the window
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005       # gates 5, 6: production-workload.v1.json, tiles and dynamic separately
 ACL_ASSESSED_MIN = 0.5                     # gate 7: at least half the probes in each impact window got their expected answer
@@ -131,10 +131,10 @@ def judge_databases(lines, at, before_containers, after_containers):
 
 def windows(start_ms, at, end_ms):
     """[(name, from, to)] in ms after the start: the pre-drill reference, then each drill's impact and steady windows."""
-    out = [('reference', WARMUP_S * 1000, at[0])]
+    out = [('reference', WARMUP_S * 1000, at[0] - LEAD_S * 1000)]
     for d, t in enumerate(at):
-        nxt = at[d + 1] if d + 1 < len(at) else end_ms
-        out += [(f'impact_{d}', t, t + IMPACT_S * 1000), (f'steady_{d}', t + IMPACT_S * 1000, nxt)]
+        nxt = at[d + 1] - LEAD_S * 1000 if d + 1 < len(at) else end_ms
+        out += [(f'impact_{d}', t - LEAD_S * 1000, t + IMPACT_S * 1000), (f'steady_{d}', t + IMPACT_S * 1000, nxt)]
     return out
 
 
