@@ -1,0 +1,13 @@
+{
+ "capacity_rated": false,
+ "files": {
+  "build-serving-interference.json": "d42066c6727e5938bc54925db6a6eac2526cc4dfbf52be86b79985871749227b",
+  "report.json": "ed779da4fc2948972bd9d72d61bb2f5059b56d89ec7896be99622d845a0f1496"
+ },
+ "production_ready": false,
+ "run_id": "20261218T202320Z",
+ "scenario_id": "P14-T018",
+ "validation": "execution/maps-priority/p14-t018-oracle/Phase3_Build/validation.md",
+ "validation_sha256": "5c24ac1e387be5548082034f30f8fceea55b262d03dea64278928053b6d2139c",
+ "verdict": "failed"
+}

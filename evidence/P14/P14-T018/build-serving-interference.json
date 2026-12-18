@@ -1,0 +1,680 @@
+{
+ "build_plan_sha256": "ae74604d588d971d697adbb82fdd9cecd16999343a4fa73124042dd4ffe775cb",
+ "capacity_rated": false,
+ "derived": {
+  "baseline_serving_utilisation": 0.398,
+  "capacity_report": {
+   "builder_cpus": 1,
+   "builder_memory_peak_bytes": null,
+   "builder_seconds": 4142.6,
+   "candidate_archive_bytes": null,
+   "data_folders": {
+    "area-coverage": 11504915,
+    "basemap": 3347722240,
+    "containerd": 10333612606,
+    "docker": 8517177085,
+    "lost+found": 16384,
+    "national": 5470124628,
+    "p14-t018": 8192,
+    "search": 18991173543
+   },
+   "images_in_use_bytes": 0,
+   "indexes": {
+    "maps_database": {
+     "indexes": 11214848,
+     "total": 46372543
+    },
+    "search_database": {
+     "indexes": 3910549504,
+     "total": 16179878935
+    }
+   },
+   "price": null,
+   "price_reason": "no price is recorded for the staging host; P14-T021 owns the cost envelope",
+   "replicas": {
+    "assets": 1,
+    "database": 1,
+    "edge": 1,
+    "gateway": 1,
+    "martin": 1,
+    "nominatim": 1,
+    "proxy": 1,
+    "public": 1,
+    "release": 1,
+    "routing": 1,
+    "spatial": 1,
+    "valhalla": 1
+   },
+   "retained_rollback_artefacts": {
+    "images_retained": 26,
+    "images_retained_bytes": 15602300000
+   },
+   "scratch_peak_bytes": 11587582215
+  },
+  "interference": {
+   "candidate": {
+    "area_create": {
+     "baseline_p95_ms": 121.82870863634162,
+     "met": false,
+     "p95_ms": 157.2581996365916,
+     "target_p95_ms": 200
+    },
+    "area_get": {
+     "baseline_p95_ms": 82.3735255455249,
+     "met": false,
+     "p95_ms": 106.4917543635238,
+     "target_p95_ms": 200
+    },
+    "area_list": {
+     "baseline_p95_ms": 109.95492518180981,
+     "met": false,
+     "p95_ms": 163.1728013632819,
+     "target_p95_ms": 200
+    },
+    "area_update": {
+     "baseline_p95_ms": 113.11324463633355,
+     "met": false,
+     "p95_ms": 160.2291366364807,
+     "target_p95_ms": 200
+    },
+    "map": {
+     "baseline_p95_ms": 76.74478700000327,
+     "met": false,
+     "p95_ms": 108.6677029998973,
+     "target_p95_ms": 100
+    },
+    "note_create": {
+     "baseline_p95_ms": 80.94935663638171,
+     "met": false,
+     "p95_ms": 123.0685526363086,
+     "target_p95_ms": 200
+    },
+    "note_get": {
+     "baseline_p95_ms": 92.20721018186305,
+     "met": false,
+     "p95_ms": 129.76725518191233,
+     "target_p95_ms": 200
+    },
+    "postal_neighbours": {
+     "baseline_p95_ms": 60.374087363656145,
+     "met": false,
+     "p95_ms": 90.72355736372992,
+     "target_p95_ms": 120
+    },
+    "route_short": {
+     "baseline_p95_ms": 198.6285647272598,
+     "met": false,
+     "p95_ms": 268.2491757273674,
+     "target_p95_ms": 300
+    },
+    "search_poi": {
+     "baseline_p95_ms": 327.71219945448684,
+     "met": false,
+     "p95_ms": 423.55561445467174,
+     "target_p95_ms": 400
+    },
+    "search_reverse": {
+     "baseline_p95_ms": 90.21643245453015,
+     "met": false,
+     "p95_ms": 120.91893145465292,
+     "target_p95_ms": 250
+    },
+    "search_text": {
+     "baseline_p95_ms": 131.99202645453624,
+     "met": false,
+     "p95_ms": 198.89365745463874,
+     "target_p95_ms": 400
+    }
+   },
+   "exhaust_disk": {
+    "area_create": {
+     "baseline_p95_ms": 121.82870863634162,
+     "met": false,
+     "p95_ms": 149.81066863704473,
+     "target_p95_ms": 200
+    },
+    "area_get": {
+     "baseline_p95_ms": 82.3735255455249,
+     "met": true,
+     "p95_ms": 64.61788236256689,
+     "target_p95_ms": 200
+    },
+    "area_list": {
+     "baseline_p95_ms": 109.95492518180981,
+     "met": false,
+     "p95_ms": 161.94601054582745,
+     "target_p95_ms": 200
+    },
+    "area_update": {
+     "baseline_p95_ms": 113.11324463633355,
+     "met": false,
+     "p95_ms": 213.98749163653702,
+     "target_p95_ms": 200
+    },
+    "map": {
+     "baseline_p95_ms": 76.74478700000327,
+     "met": false,
+     "p95_ms": 103.3450882723555,
+     "target_p95_ms": 100
+    },
+    "note_create": {
+     "baseline_p95_ms": 80.94935663638171,
+     "met": false,
+     "p95_ms": 113.47044463641942,
+     "target_p95_ms": 200
+    },
+    "note_get": {
+     "baseline_p95_ms": 92.20721018186305,
+     "met": false,
+     "p95_ms": 127.17554218135774,
+     "target_p95_ms": 200
+    },
+    "postal_neighbours": {
+     "baseline_p95_ms": 60.374087363656145,
+     "met": false,
+     "p95_ms": 100.0550363631919,
+     "target_p95_ms": 120
+    },
+    "route_short": {
+     "baseline_p95_ms": 198.6285647272598,
+     "met": false,
+     "p95_ms": 255.34840372763574,
+     "target_p95_ms": 300
+    },
+    "search_poi": {
+     "baseline_p95_ms": 327.71219945448684,
+     "met": false,
+     "p95_ms": 423.2670834539458,
+     "target_p95_ms": 400
+    },
+    "search_reverse": {
+     "baseline_p95_ms": 90.21643245453015,
+     "met": true,
+     "p95_ms": 104.37895845342427,
+     "target_p95_ms": 250
+    },
+    "search_text": {
+     "baseline_p95_ms": 131.99202645453624,
+     "met": false,
+     "p95_ms": 210.3870894536376,
+     "target_p95_ms": 400
+    }
+   },
+   "exhaust_memory": {
+    "area_create": {
+     "baseline_p95_ms": 121.82870863634162,
+     "met": false,
+     "p95_ms": 155.96907763648778,
+     "target_p95_ms": 200
+    },
+    "area_get": {
+     "baseline_p95_ms": 82.3735255455249,
+     "met": false,
+     "p95_ms": 123.81155736278743,
+     "target_p95_ms": 200
+    },
+    "area_list": {
+     "baseline_p95_ms": 109.95492518180981,
+     "met": false,
+     "p95_ms": 160.70321818161756,
+     "target_p95_ms": 200
+    },
+    "area_update": {
+     "baseline_p95_ms": 113.11324463633355,
+     "met": false,
+     "p95_ms": 164.92847763653845,
+     "target_p95_ms": 200
+    },
+    "map": {
+     "baseline_p95_ms": 76.74478700000327,
+     "met": false,
+     "p95_ms": 104.35188027191907,
+     "target_p95_ms": 100
+    },
+    "note_create": {
+     "baseline_p95_ms": 80.94935663638171,
+     "met": false,
+     "p95_ms": 114.64131663646549,
+     "target_p95_ms": 200
+    },
+    "note_get": {
+     "baseline_p95_ms": 92.20721018186305,
+     "met": false,
+     "p95_ms": 117.48481018189341,
+     "target_p95_ms": 200
+    },
+    "postal_neighbours": {
+     "baseline_p95_ms": 60.374087363656145,
+     "met": false,
+     "p95_ms": 92.3334243632853,
+     "target_p95_ms": 120
+    },
+    "route_short": {
+     "baseline_p95_ms": 198.6285647272598,
+     "met": false,
+     "p95_ms": 260.28979172743857,
+     "target_p95_ms": 300
+    },
+    "search_poi": {
+     "baseline_p95_ms": 327.71219945448684,
+     "met": false,
+     "p95_ms": 424.2409944543615,
+     "target_p95_ms": 400
+    },
+    "search_reverse": {
+     "baseline_p95_ms": 90.21643245453015,
+     "met": false,
+     "p95_ms": 118.07574045378715,
+     "target_p95_ms": 250
+    },
+    "search_text": {
+     "baseline_p95_ms": 131.99202645453624,
+     "met": false,
+     "p95_ms": 196.76264245435596,
+     "target_p95_ms": 400
+    }
+   }
+  },
+  "jobs": {
+   "candidate": {
+    "caps": [
+     [
+      "100000 100000",
+      "4294967296",
+      "1"
+     ]
+    ],
+    "exit": {
+     "exit_code": 1,
+     "memory_peak": null,
+     "oom_kills": null,
+     "result": {
+      "activated": false,
+      "archive_bytes": null,
+      "code": "CANCELLED_OR_DEADLINE",
+      "status": "rejected"
+     },
+     "seconds": 4142.6,
+     "workspace_peak": 11587582215
+    },
+    "removed": true,
+    "starts": 1
+   },
+   "exhaust_disk": {
+    "caps": [
+     [
+      "100000 100000",
+      "4294967296",
+      "1"
+     ]
+    ],
+    "exit": {
+     "exit_code": 1,
+     "memory_peak": null,
+     "oom_kills": null,
+     "result": {
+      "activated": false,
+      "archive_bytes": null,
+      "code": "JOB_DISK_QUOTA",
+      "status": "rejected"
+     },
+     "seconds": 121.3,
+     "workspace_peak": 2203213458
+    },
+    "removed": true,
+    "starts": 1
+   },
+   "exhaust_memory": {
+    "caps": [
+     [
+      "100000 100000",
+      "536870912",
+      "1"
+     ]
+    ],
+    "exit": {
+     "exit_code": 1,
+     "memory_peak": null,
+     "oom_kills": null,
+     "result": {
+      "activated": false,
+      "archive_bytes": null,
+      "code": "CANCELLED_OR_DEADLINE",
+      "status": "rejected"
+     },
+     "seconds": 542.8,
+     "workspace_peak": 3267315330
+    },
+    "removed": true,
+    "starts": 1
+   }
+  },
+  "preflight": {
+   "builders_running": 0,
+   "data_free": 61014671360,
+   "data_free_fraction": 0.5806,
+   "data_size": 105089261568,
+   "engine_image_present": true,
+   "fits": true,
+   "mem_available": 21187616768,
+   "source_admitted": true,
+   "work_free": 39279058944,
+   "work_free_fraction": 0.8136,
+   "work_on_its_own_volume": true,
+   "work_size": 48277495808
+  },
+  "windows": {
+   "baseline": {
+    "incorrect_2xx": 0,
+    "normal_429": 0,
+    "offered": {
+     "dynamic": 12001,
+     "map": 120000
+    },
+    "p95": {
+     "area_create": [
+      121.82870863634162,
+      198
+     ],
+     "area_get": [
+      82.3735255455249,
+      600
+     ],
+     "area_list": [
+      109.95492518180981,
+      600
+     ],
+     "area_update": [
+      113.11324463633355,
+      198
+     ],
+     "map": [
+      76.74478700000327,
+      120000
+     ],
+     "note_create": [
+      80.94935663638171,
+      204
+     ],
+     "note_get": [
+      92.20721018186305,
+      600
+     ],
+     "postal_code": [
+      55.9263740000315,
+      1201
+     ],
+     "postal_neighbours": [
+      60.374087363656145,
+      1200
+     ],
+     "postal_point": [
+      87.50945918186335,
+      1200
+     ],
+     "relation": [
+      99.77376490912866,
+      600
+     ],
+     "route_short": [
+      198.6285647272598,
+      3000
+     ],
+     "search_poi": [
+      327.71219945448684,
+      800
+     ],
+     "search_reverse": [
+      90.21643245453015,
+      800
+     ],
+     "search_text": [
+      131.99202645453624,
+      800
+     ]
+    },
+    "unexplained_fraction": {
+     "dynamic": 0.0,
+     "map": 0.0
+    }
+   },
+   "candidate": {
+    "incorrect_2xx": 0,
+    "normal_429": 0,
+    "offered": {
+     "dynamic": 82853,
+     "map": 828512
+    },
+    "p95": {
+     "area_create": [
+      157.2581996365916,
+      1383
+     ],
+     "area_get": [
+      106.4917543635238,
+      4146
+     ],
+     "area_list": [
+      163.1728013632819,
+      4142
+     ],
+     "area_update": [
+      160.2291366364807,
+      1380
+     ],
+     "map": [
+      108.6677029998973,
+      828512
+     ],
+     "note_create": [
+      123.0685526363086,
+      1380
+     ],
+     "note_get": [
+      129.76725518191233,
+      4140
+     ],
+     "postal_code": [
+      83.14248799998313,
+      8285
+     ],
+     "postal_neighbours": [
+      90.72355736372992,
+      8285
+     ],
+     "postal_point": [
+      123.58121518138796,
+      8285
+     ],
+     "relation": [
+      126.08520790934563,
+      4143
+     ],
+     "route_short": [
+      268.2491757273674,
+      20713
+     ],
+     "search_poi": [
+      423.55561445467174,
+      5523
+     ],
+     "search_reverse": [
+      120.91893145465292,
+      5524
+     ],
+     "search_text": [
+      198.89365745463874,
+      5524
+     ]
+    },
+    "unexplained_fraction": {
+     "dynamic": 0.0,
+     "map": 0.0
+    }
+   },
+   "exhaust_disk": {
+    "incorrect_2xx": 0,
+    "normal_429": 0,
+    "offered": {
+     "dynamic": 2427,
+     "map": 24251
+    },
+    "p95": {
+     "area_create": [
+      149.81066863704473,
+      42
+     ],
+     "area_get": [
+      64.61788236256689,
+      124
+     ],
+     "area_list": [
+      161.94601054582745,
+      120
+     ],
+     "area_update": [
+      213.98749163653702,
+      42
+     ],
+     "map": [
+      103.3450882723555,
+      24251
+     ],
+     "note_create": [
+      113.47044463641942,
+      38
+     ],
+     "note_get": [
+      127.17554218135774,
+      120
+     ],
+     "postal_code": [
+      81.88639799971133,
+      242
+     ],
+     "postal_neighbours": [
+      100.0550363631919,
+      243
+     ],
+     "postal_point": [
+      105.62078918144107,
+      242
+     ],
+     "relation": [
+      113.74607290886343,
+      122
+     ],
+     "route_short": [
+      255.34840372763574,
+      607
+     ],
+     "search_poi": [
+      423.2670834539458,
+      161
+     ],
+     "search_reverse": [
+      104.37895845342427,
+      162
+     ],
+     "search_text": [
+      210.3870894536376,
+      162
+     ]
+    },
+    "unexplained_fraction": {
+     "dynamic": 0.0,
+     "map": 0.0
+    }
+   },
+   "exhaust_memory": {
+    "incorrect_2xx": 0,
+    "normal_429": 0,
+    "offered": {
+     "dynamic": 10856,
+     "map": 108555
+    },
+    "p95": {
+     "area_create": [
+      155.96907763648778,
+      180
+     ],
+     "area_get": [
+      123.81155736278743,
+      546
+     ],
+     "area_list": [
+      160.70321818161756,
+      543
+     ],
+     "area_update": [
+      164.92847763653845,
+      180
+     ],
+     "map": [
+      104.35188027191907,
+      108555
+     ],
+     "note_create": [
+      114.64131663646549,
+      183
+     ],
+     "note_get": [
+      117.48481018189341,
+      540
+     ],
+     "postal_code": [
+      76.96252399962395,
+      1085
+     ],
+     "postal_neighbours": [
+      92.3334243632853,
+      1086
+     ],
+     "postal_point": [
+      123.01167618110776,
+      1085
+     ],
+     "relation": [
+      106.93091290909797,
+      543
+     ],
+     "route_short": [
+      260.28979172743857,
+      2714
+     ],
+     "search_poi": [
+      424.2409944543615,
+      723
+     ],
+     "search_reverse": [
+      118.07574045378715,
+      724
+     ],
+     "search_text": [
+      196.76264245435596,
+      724
+     ]
+    },
+    "unexplained_fraction": {
+     "dynamic": 0.0,
+     "map": 0.0
+    }
+   }
+  }
+ },
+ "gates": {
+  "g1_eligible_at_start": true,
+  "g2_candidate_built_within_caps": false,
+  "g3_serving_interference_bounded_during_candidate": false,
+  "g4_exhaustion_contained": false,
+  "g5_active_release_intact": true,
+  "g6_no_automatic_retry_and_cleaned": true,
+  "g7_guards_held": true,
+  "g8_capacity_report_complete": true
+ },
+ "production_ready": false,
+ "run_id": "20261218T202320Z",
+ "scenario_id": "P14-T018",
+ "validation_sha256": "5c24ac1e387be5548082034f30f8fceea55b262d03dea64278928053b6d2139c",
+ "verdict": "failed"
+}

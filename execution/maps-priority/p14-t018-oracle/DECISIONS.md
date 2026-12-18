@@ -52,6 +52,18 @@ Written 17 December 2026 before any P14-T018 run, with no contact with the stagi
   Limitation: file cache also fills a healthy build's limit (87% of the candidate's samples), so being at the limit is
   evidence only together with the missed deadline. At 512 MiB the workspace grew by about 25 MiB/s for two minutes and
   then by about 2 MiB/s.
+- **B13. Run of record 20261218T202320Z: failed (gates 2, 3 and 4). National builds do not run on the serving host.**
+  - B11 removed the failures: no unexplained or incorrect answer in any window, every session kept, the active release,
+    containers and written data unchanged, guards held, cleanup complete (gates 1, 5, 6, 7 and 8 pass).
+  - Interference is still over the 20% bound on every gated endpoint during the candidate: tiles 76.7 to 108.7 ms (+42%, target
+    100), POI search 327.7 to 423.6 ms (+29%, target 400), text search +51%. Both variants were contained, but the same
+    bound fails in their windows, so gate 4 fails.
+  - The candidate ended on its 4,140 s deadline. Alone it takes 2,731.5 s: at the lowest weight it gets only spare CPU.
+  - Cause: CPU. Idle time fell from 31.8% to 10.6% of 4 CPUs, with 4.1% steal and 4.4% iowait. A smaller CPU share would
+    lengthen a build that already misses its deadline, and a longer deadline would not reduce the interference.
+  - So the adopted default in `config/operator/production-workload.v1.json` applies: a separate build worker. Its exception
+    for same-host builds needs this isolation to pass, and it did not. P14-T018 stays open until it runs with the builder
+    on its own worker. No gate was changed after the run.
 - **U1. User decision (blocks Phase 2 and Phase 3).** `maps-national-tiles` refuses to run without a reviewed approval
   (`DecodeApproval`): schema 1, the policy's SHA-256, the source's SHA-256, source use
   `inactive_local_basemap_development`, `source_use_reviewed` and `resource_limits_authorized` true, a reviewer, a
