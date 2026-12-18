@@ -111,3 +111,20 @@ Not done:
 - P15-T025: weak network, native-script readability and screen-reader checks have no evidence; screen-reader and
   readability judgement need a human. Signed-in real-identity composed workflows on Firefox/WebKit (tests/e2e/maps-live is
   Chromium only). Physical devices stay parked.
+
+## Workflows suite: not a fixture gap, the current client cannot run its journeys (read from source)
+
+`probe_metadata_browser.py --workflows` (65 tests) fails at its first cell in both attempts
+(`evidence/P12/workflow-runs/20261218T081354.393009Z`, then Chromium only `evidence/P12/workflow-browser/20261218T090200.330559Z`):
+`getByLabel('Saved route reference')` is never in the page. Search and PIN lookup work now (the cell passed those steps).
+Cause, from `apps/web/src/map/Workspace.tsx` (the JSX line that renders `SavedRoutePanel`): `{!release&&<><SavedRoutePanel .../></>}`
+and `{!release&&<><RelationsPanel/><AnalysisPanel .../></>}`. When a national release is attached (the only way search,
+PIN lookup and directions are enabled since a718d28c3, because `api.ts` rejects capabilities that report any non-map
+feature as available), the saved-route, relations and analysis panels are not rendered. The suite's journeys combine
+search/PIN/directions with saved-route load, edit, share and relations in one session, so they cannot run against the
+current client with either fixture mode. The `!release&&` guard dates from cda1a8010 (earlier than the national work), so it
+looks long-standing, not a recent accident, but whether search and saved routes are meant to be mutually exclusive on
+the deployed product is a product decision I could not read from the code. Repairing the suite means redesigning the journeys
+into national-mode and private-mode halves (a second ingress mode without the release set, endpoints entered as
+coordinates), not editing selectors. Not done. A first 502 on `/api/v1/auth/session` seen in the first attempt was not
+reproduced in the retry and is not the cause.
