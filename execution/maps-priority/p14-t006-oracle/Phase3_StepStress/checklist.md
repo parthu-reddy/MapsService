@@ -8,3 +8,6 @@
 - [x] `record.py RUN --check` reviewed; `record.py RUN` recorded the verdict: failed, 4 of 15 gates; audit finding exactly the expected one.
 - [x] PROGRESS.md and lessons for each phase.
 - [ ] Own files committed to main and pushed; CI result recorded.
+- [x] Load shedding (T19) shipped: main d64293f61, pins 451d62bc1, ApiGateway 19f5a391 (PR #11). Local `scripts/dev/ci.py` exit 0; foundation-checks 50224039563 and publish-images 50225030632 passed.
+- [x] Rerun 20261218T045916Z after calibrations 20261218T043850Z and 20261218T044928Z. `record.py --check` gives failed: 4 of 15 gates, with resources_recovered now passing (T20).
+- [ ] Recording the rerun: `record.py RUN` refuses because the scenario is already recorded (T20). This needs a decision on the recorder's one-run rule.

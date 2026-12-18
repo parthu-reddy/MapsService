@@ -290,3 +290,48 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **Evidence:** evidence/P14/P14-T006/mutations/load-shedding-*.
   - **What these fixes do not do:** they bound and name overload; they do not raise capacity. The host was 98.8% busy
     at 1.5x. Whether the gates now hold is decided only by the rerun.
+
+## Rerun after load shedding (18 Dec 2026)
+
+- **T20. The rerun `20261218T045916Z` fails 4 of 15 gates. `resources_recovered` now holds; the overload is still not shed fast.**
+  - **Deployed:** main `451d62bc1` (pins from publish-images run 50225030632), gateway `sha256:bd74c983…` from ApiGateway
+    `19f5a391`, public `sha256:bf4d70ca…`. The running digests, the 384 MiB proxy limit and `GOMEMLIMIT=256MiB` were read
+    on the VM before the runs.
+  - **Calibrations (scaled, `--check --scaled`):**
+    - `20261218T043850Z` ran 2 minutes after the gateway started. It failed 5 gates, with the baseline over target.
+      Gateway CPU fell from 0.98 to 0.56 over the run, which is JIT warm-up.
+    - `20261218T044928Z` ran with the JVM warm. Baseline host busy was back to 72% and gateway CPU to 0.48, so the
+      5 s idle limit costs no measurable CPU.
+  - **Command:** `caffeinate -dims python3 scripts/performance/p14_oracle.py --procedure P14-T006 --seconds 1320`. Preflight:
+    0 P14 containers, 20 GB MemAvailable, 37 GB disk free. The controller exited `assertion_failed`, with cleanup ok.
+  - **`record.py 20261218T045916Z --check`** (output kept as `record-check.json` in the run folder, sha256 `7ef53fda…`)
+    gives verdict failed. Failing gates: backpressure_explicit, baseline_within_adopted_targets,
+    latency_recovered_within_budget, no_offer_dropped.
+  - **Against the run of record `20261218T010130Z`:**
+
+    | | Run of record | Rerun |
+    |---|---|---|
+    | Goodput at the hold | 0.296 | 0.51 |
+    | Host busy at the hold | 79% (collapse) | 99% |
+    | Timeouts | 16,913 | 5,928 |
+    | Unsent offers | 87,685 | 64,548 |
+    | Explicit refusals (429 + 503) | 129 | 1,521 |
+    | Unexplained fraction, tiles at the hold | 9.8% | 2.6% |
+    | resources_recovered | failed | passed |
+
+    The proxy took no major faults, and the gateway, public and release connections returned to baseline.
+  - **New failure, baseline_within_adopted_targets:** search_poi baseline p95 was 405 ms, where the run of record had
+    398 ms and passed. The host was 71% busy at baseline in both runs, so this is at the target edge, not a measured
+    regression.
+  - **What still fails, from the warm calibration's rows:**
+    - Refusals arrive late. Median time to headers was about 1.2 s for TILE_BUSY, ROUTING_BUSY and AREA_BUSY alike, up
+      to 4.3 s. Successful tiles had a median of 1,385 ms at the hold, against 7 ms at 1x.
+    - Each service refuses within its own 200 ms wait. The remaining queueing is therefore in front of it: the proxy,
+      edge and gateway, on a host that is 99% CPU-busy at the hold.
+    - Admission inside the backends cannot make a refusal fast while that front path is starved.
+    - The next lever is a bounded in-flight cap at the front door that refuses before TLS-heavy work queues. It must
+      stay above the 384 in flight that P14-T005 needs. The alternative is more CPU.
+  - **Not recorded in the ledger:** `record.py 20261218T045916Z` stops with `already recorded`. The P14-T006 ledger row
+    already holds `failed_on_staging` from the run of record, and the recorder admits one verdict per scenario.
+    - The ledger and `step-stress-recovery.json` are unchanged.
+    - Recording a rerun needs a decision on the recorder's one-run rule. It must not be done by editing recorded bytes.
