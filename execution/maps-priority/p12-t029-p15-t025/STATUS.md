@@ -69,3 +69,15 @@ The failing first test, `client.spec.ts:34` (chromium-desktop), cannot find the 
 "Place search is not available yet" because `Workspace.tsx` passes `available={searchAvailable||!!release}` and the owned
 fixture's capabilities say search is unavailable. The suite was written when the fixture had search; the fixture's
 capabilities response (or this test's expectation) must be reconciled. Nothing in Firefox or WebKit has run.
+
+## Cause of the "Place search is not available yet" failure (read from source, not yet fixed)
+
+Not a one-line capability toggle. In the public-release client (`apps/web/src/main.tsx:25`) `searchAvailable` comes from
+`/api/v1/capabilities`, but `apps/web/src/api.ts:27` rejects any capabilities response where a non-map feature is
+available, so it is always false there. Search, PIN lookup and directions are enabled only by `attachNational`
+(`apps/web/src/map/national.ts`), which needs the public release to publish a national release set: a connectable
+release client, route capabilities (`country_development`), country search options and `attribution.json`.
+The compatibility ingress fixture (`tests/e2e/serve-workspace.mjs` with `tests/fixtures/workflows/replay.json`) predates
+that change (commit a718d28c3, 3 December) and serves none of it. The workflows suite (`tests/e2e/workflows`) uses the same
+search steps and the same fixture, so it is likely stale in the same way; it was not run here. The repair is to teach the
+ingress fixture to serve a retained national release set; that is fixture design work, not a probe tweak.
