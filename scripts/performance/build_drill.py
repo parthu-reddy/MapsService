@@ -52,10 +52,11 @@ def free_bytes(path):
     return fs.f_bavail * fs.f_frsize
 
 
-def builder_cgroup(job):
-    """The running builder container's cgroup readings, or None while it is not running."""
-    ids = run(['docker', 'ps', '-q', '--no-trunc', '--filter', f'label={LABEL}={job}']).stdout.split()
-    if not ids:
+def builder_cgroup():
+    """The running builder container's cgroup readings, or None unless exactly one builder runs. The label's value is the
+    builder's own run id, not the drill's job name; the drill runs one job at a time and the preflight refuses others."""
+    ids = run(['docker', 'ps', '-q', '--no-trunc', '--filter', f'label={LABEL}']).stdout.split()
+    if len(ids) != 1:
         return None
     base = f'/sys/fs/cgroup/system.slice/docker-{ids[0]}.scope'
 
@@ -141,7 +142,7 @@ def main(argv, sleep=time.sleep, clock=time.time, popen=subprocess.Popen, read_c
                 break
             workspace = read_tree(folder) if os.path.isdir(folder) else 0
             peak_workspace = max(peak_workspace, workspace)
-            write(dict(event='sample', job=job['name'], builder=read_cgroup(job['name']), workspace_bytes=workspace, data_free=read_free(plan['data_root'])))
+            write(dict(event='sample', job=job['name'], builder=read_cgroup(), workspace_bytes=workspace, data_free=read_free(plan['data_root'])))
             slept = clock()
             while process.poll() is None and clock() - slept < SAMPLE_S and not stopping:
                 sleep(0.5)

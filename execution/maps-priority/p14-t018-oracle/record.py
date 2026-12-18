@@ -49,6 +49,7 @@ SERVING_UTILISATION_MAX = 0.7                # gate 1: serving cores (generator 
 FREE_FRACTION_MIN = 0.2                      # gate 1: data volume share free at the start
 FREE_BYTES_MIN = (20 << 30) + (8 << 30)      # gate 1: the workspace cap plus the 8 GiB reserve
 CAPS = dict(cpu_max='100000 100000', memory_max=str(4 << 30), workspace=20 << 30)   # gate 2: 1 CPU, 4 GiB, 20 GiB
+PEAK_MAX = (4 << 30) + (16 << 20)            # gate 2: memory.peak counts file cache and may pass the limit by a page (F1)
 EXPECT_CODE = dict(memory=('ENGINE_MEMORY_LIMIT',), disk=('JOB_DISK_QUOTA', 'HOST_RESERVE_REACHED'))
 NOT_SERVING = ('generator', 'other')         # the builder's container is `other` (oracle_load.role)
 
@@ -162,7 +163,7 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
             base_util is not None and base_util <= SERVING_UTILISATION_MAX,
         'g2_candidate_built_within_caps': candidate.get('starts') == 1 and cx.get('exit_code') == 0 and (cx.get('result') or {}).get('status') == 'built' and
             (cx.get('result') or {}).get('activated') is False and (cx.get('workspace_peak') or math.inf) <= CAPS['workspace'] and
-            (cx.get('memory_peak') or math.inf) <= int(CAPS['memory_max']) and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])},
+            (cx.get('memory_peak') or math.inf) <= PEAK_MAX and cx.get('oom_kills') == 0 and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])},
         'g3_serving_interference_bounded_during_candidate': 'candidate' in verdicts and verdicts['candidate'][0],
         'g4_exhaustion_contained': all(
             (jobs.get(v['name']) or {}).get('exit') is not None and (jobs[v['name']]['exit'].get('exit_code') or 0) != 0 and

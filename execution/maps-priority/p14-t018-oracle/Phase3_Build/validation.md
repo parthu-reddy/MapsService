@@ -15,7 +15,8 @@ baseline, against workloads.v1.json targets (P14-T017's mapping).
 1. **g1_eligible_at_start** — preflight data free ≥ 20% and ≥ 28 GiB; serving cores (every role but the generator and
    `other`, which holds the builder) over the baseline ≤ 0.7 × 4.
 2. **g2_candidate_built_within_caps** — the candidate started once, exited 0 with `status: built` and `activated: false`,
-   workspace peak ≤ 20 GiB, memory peak ≤ 4 GiB, and every cgroup sample showed cpu.max `100000 100000` and memory.max
+   workspace peak ≤ 20 GiB, no OOM kill, memory peak ≤ 4 GiB + 16 MiB (`memory.peak` counts file cache and may pass
+   the limit by a page; calibration 1, before any run of record), and every cgroup sample showed cpu.max `100000 100000` and memory.max
    4,294,967,296.
 3. **g3_serving_interference_bounded_during_candidate** — in the candidate's window: every judged endpoint's p95 ≤
    1.2 × its baseline p95 and ≤ its target (at least one endpoint judged); no 429; no incorrect 2xx; any non-200

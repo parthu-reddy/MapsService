@@ -406,6 +406,16 @@ def build_cleanup(run):
     return {k: int(v) for k, v in (line.split('=') for line in text.split())}
 
 
+def require_built(facts):
+    """A calibration measures a finished build under proved caps; the seconds of a rejected one fix nothing (B8)."""
+    candidate = (facts.get('jobs') or {}).get('candidate') or {}
+    result = (candidate.get('exit') or {}).get('result') or {}
+    if result.get('status') != 'built':
+        raise RuntimeError(f"calibration_not_built:{result.get('code') or result.get('status')}")
+    if len(candidate.get('caps') or []) != 1:
+        raise RuntimeError('calibration_caps_not_read')
+
+
 def build_calibration(reviewer):
     """Phase 2 (B8): the candidate build alone on the VM, no load, with the policy's longest timeout (5,400 s): its seconds,
     memory peak, workspace peak and the data volume's lowest free space fix build-plan.json's candidate_timeout_s."""
@@ -436,6 +446,7 @@ def build_calibration(reviewer):
         data = run.fetch('results/calibration-build-drill.jsonl', stage)
         (out/'calibration-build-drill.jsonl.gz').write_bytes(gzip.compress(scrub(data)))
         report['build_drill'] = build_drill_facts(gzip.compress(data))
+        require_built(report['build_drill'])
     except Exception as error:
         report['errors'].append(dict(stage=stage, error_kind=type(error).__name__, detail=str(error)[:120] if isinstance(error, RuntimeError) else None))
     try:

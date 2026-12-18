@@ -193,5 +193,44 @@
    "tests.performance.test_p14_t017_t018"
   ],
   "expect": "Recorder18.test_each_gate_fails_alone"
+ },
+ {
+  "name": "builder_found_by_job_name",
+  "file": "scripts/performance/build_drill.py",
+  "old": "f'label={LABEL}']",
+  "new": "f'label={LABEL}=candidate']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_the_builder_is_found_by_the_label_it_really_carries"
+ },
+ {
+  "name": "calibration_accepts_rejected_build",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "    if result.get('status') != 'built':\n        raise RuntimeError(f\"cal",
+  "new": "    if False:\n        raise RuntimeError(f\"cal",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_calibration_needs_a_finished_build_and_its_caps"
+ },
+ {
+  "name": "record_g2_ignores_oom",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": " and cx.get('oom_kills') == 0",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_each_gate_fails_alone"
  }
 ]

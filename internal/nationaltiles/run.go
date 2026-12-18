@@ -508,15 +508,9 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 	} else {
 		notify("seal_archive")
 	}
-	peakFile, err := root.Open("memory-peak.txt")
+	peak, err := nativeMemory(root, p.MemoryBytes)
 	if err != nil {
-		return nil, fault("MEMORY_MEASUREMENT_INVALID")
-	}
-	peakRaw, err := io.ReadAll(io.LimitReader(peakFile, 65))
-	peakFile.Close()
-	peak, parseErr := strconv.ParseInt(strings.TrimSpace(string(peakRaw)), 10, 64)
-	if err != nil || len(peakRaw) > 64 || parseErr != nil || peak < 1 || peak > p.MemoryBytes {
-		return nil, fault("MEMORY_MEASUREMENT_INVALID")
+		return nil, err
 	}
 	if err := verify(ctx, source, p.SourceBytes, p.SourceSHA); err != nil {
 		return nil, err
@@ -538,6 +532,46 @@ func runNative(parent context.Context, c Config, p Policy, args func(Policy, Con
 		return nil, err
 	}
 	return result, nil
+}
+
+// memoryOvershoot is how far memory.peak may pass the container's limit. memory.peak counts file cache, so a long build
+// always fills its limit, and the kernel charges a page before it reclaims one: a finished national build read one page
+// over 4 GiB with no OOM kill (P14-T018 calibration, 18 December 2026). A peak further over means no limit was applied.
+const memoryOvershoot = 16 << 20
+
+// nativeMemory returns the worker's memory peak. The kernel enforces the limit, so its OOM kills decide whether the
+// build ran out of memory; the peak only has to agree that the limit was in force.
+func nativeMemory(root *os.Root, limit int64) (int64, error) {
+	read := func(name string) (string, bool) {
+		f, err := root.Open(name)
+		if err != nil {
+			return "", false
+		}
+		defer f.Close()
+		raw, err := io.ReadAll(io.LimitReader(f, 1025))
+		return string(raw), err == nil && len(raw) <= 1024
+	}
+	text, ok := read("memory-peak.txt")
+	peak, err := strconv.ParseInt(strings.TrimSpace(text), 10, 64)
+	if !ok || err != nil || peak < 1 || peak > limit+memoryOvershoot {
+		return 0, fault("MEMORY_MEASUREMENT_INVALID")
+	}
+	events, ok := read("memory-events.txt")
+	kills := int64(-1)
+	for _, line := range strings.Split(events, "\n") {
+		if value, found := strings.CutPrefix(line, "oom_kill "); found {
+			if n, err := strconv.ParseInt(value, 10, 64); err == nil {
+				kills = n
+			}
+		}
+	}
+	if !ok || kills < 0 {
+		return 0, fault("MEMORY_MEASUREMENT_INVALID")
+	}
+	if kills > 0 {
+		return 0, fault("ENGINE_MEMORY_LIMIT")
+	}
+	return peak, nil
 }
 
 func sealBasemap(ctx context.Context, root *os.Root, p Policy, c Config, id string, started time.Time, peak int64) (any, error) {

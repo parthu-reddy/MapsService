@@ -137,7 +137,7 @@ func TestNativeLocalCountryRecipeAndOwnedCleanup(t *testing.T) {
 			}
 			result, e := Run(ctx, c)
 			if variant == "success" || variant == "boundary_only" || strings.Contains(variant, "quarantine") || p.SplitEncode {
-				if e != nil || result == nil || result.ArchiveBytes < 16 || result.MemoryPeakBytes <= 0 || result.MemoryPeakBytes > p.MemoryBytes || result.Activated || result.ProductionAdmitted {
+				if e != nil || result == nil || result.ArchiveBytes < 16 || result.MemoryPeakBytes <= 0 || result.MemoryPeakBytes > p.MemoryBytes+memoryOvershoot || result.Activated || result.ProductionAdmitted {
 					t.Fatal("native recipe", result, e)
 				}
 				if strings.Contains(variant, "quarantine") && (result.RejectedGeometries != 1 || result.RejectionSHA == "") {

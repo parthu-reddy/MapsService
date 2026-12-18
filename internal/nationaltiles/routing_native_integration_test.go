@@ -77,7 +77,7 @@ func TestNativeRoutingRecipeAndSharedOwnedCleanup(t *testing.T) {
 			}
 			result, e := RunRouting(ctx, c)
 			if variant == "success" || variant == "split_success" {
-				if e != nil || result == nil || len(result.Files) == 0 || result.GraphBytes < 16 || result.GraphSHA == "" || result.MemoryPeakBytes <= 0 || result.MemoryPeakBytes > p.MemoryBytes || result.Activated || result.Production || result.PolicySHA != c.PolicySHA {
+				if e != nil || result == nil || len(result.Files) == 0 || result.GraphBytes < 16 || result.GraphSHA == "" || result.MemoryPeakBytes <= 0 || result.MemoryPeakBytes > p.MemoryBytes+memoryOvershoot || result.Activated || result.Production || result.PolicySHA != c.PolicySHA {
 					t.Fatal("native graph", result, e)
 				}
 				var recorded RoutingResult

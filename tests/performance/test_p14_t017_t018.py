@@ -332,7 +332,7 @@ class BuildDrillScript(unittest.TestCase):
             made.append(argv)
             return FakeProcess(clock, *outcomes[name], argv[argv.index('--output') + 1])
         build_drill.main([str(out), str(seconds), str(START * 1000), str(self.dir/'plan.json')], sleep=clock.sleep, clock=clock, popen=popen,
-                         read_cgroup=lambda job: dict(cpu_usage_usec=1, memory_current=2 * GIB, memory_max=str(4 * GIB), cpu_max='100000 100000'),
+                         read_cgroup=lambda: dict(cpu_usage_usec=1, memory_current=2 * GIB, memory_max=str(4 * GIB), cpu_max='100000 100000'),
                          read_free=lambda path: 80 * GIB)
         return lines_of(out), made
 
@@ -365,12 +365,30 @@ class BuildDrillScript(unittest.TestCase):
         self.assertEqual((exit_line['exit_code'], exit_line['result']['status']), (-15, 'none'))
         self.assertIn(dict(event='skipped', job='exhaust_memory', reason='window_ended'), [{k: v for k, v in x.items() if k != 't'} for x in lines])
 
+    def test_the_builder_is_found_by_the_label_it_really_carries(self):
+        # run.go labels the container maps-national-<run id>: the drill's job name never matched, so no cap was ever read
+        # (P14-T018 calibration, 18 Dec 2026).
+        self.assertIn('"mapsservice.national.job=" + name', (ROOT/'internal/nationaltiles/run.go').read_text())
+        for ids, found in (('', False), ('a' * 64, True), ('a' * 64 + '\n' + 'b' * 64, False)):
+            with mock.patch.object(build_drill, 'run', return_value=mock.Mock(stdout=ids)) as run:
+                self.assertEqual(build_drill.builder_cgroup() is not None, found)
+            self.assertEqual(run.call_args.args[0][-1], 'label=mapsservice.national.job')
+
     def test_a_result_code_that_is_not_a_finite_code_is_dropped(self):
         self.assertEqual(build_drill.result_line(json.dumps(dict(status='rejected', code='/opt/maps secret', activated=False)))['code'], None)
         self.assertEqual(build_drill.result_line('no json at all')['status'], 'none')
 
 
 class BuildController(unittest.TestCase):
+    def test_a_calibration_needs_a_finished_build_and_its_caps(self):
+        def facts(status='built', code=None, caps=([1, 2],)):
+            return dict(jobs=dict(candidate=dict(caps=list(caps), exit=dict(result=dict(status=status, code=code)))))
+        p14_oracle.require_built(facts())
+        for bad, text in ((facts('rejected', 'MEMORY_MEASUREMENT_INVALID'), 'calibration_not_built:MEMORY_MEASUREMENT_INVALID'),
+                          (facts(caps=()), 'calibration_caps_not_read'), (dict(jobs={}), 'calibration_not_built')):
+            with self.assertRaisesRegex(RuntimeError, text):
+                p14_oracle.require_built(bad)
+
     FROZEN = dict(json.loads((ROOT/'execution/maps-priority/p14-t018-oracle/build-plan.json').read_text()), candidate_timeout_s=1800)
 
     def test_every_policy_is_inside_the_decoder_bounds_and_the_adopted_same_host_caps(self):
@@ -464,6 +482,10 @@ def break18_g2(run):
     job_line(run, 'candidate', 'exit')['workspace_peak'] = 21 * GIB
 
 
+def break18_g2_oom(run):
+    job_line(run, 'candidate', 'exit')['oom_kills'] = 1
+
+
 def break18_g2_caps(run):
     job_line(run, 'candidate', 'sample')['builder']['cpu_max'] = 'max 100000'
 
@@ -523,7 +545,7 @@ def break18_g8(run):
 
 DEFECTS18 = {
     'g1_eligible_at_start': (break18_g1, break18_g1_busy),
-    'g2_candidate_built_within_caps': (break18_g2, break18_g2_caps, break18_g2_activated),
+    'g2_candidate_built_within_caps': (break18_g2, break18_g2_oom, break18_g2_caps, break18_g2_activated),
     'g3_serving_interference_bounded_during_candidate': (break18_g3, break18_g3_429),
     'g4_exhaustion_contained': (break18_g4, break18_g4_disk, break18_g4_serving),
     'g5_active_release_intact': (break18_g5, break18_g5_lost),
