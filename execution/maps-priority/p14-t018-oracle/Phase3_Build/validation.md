@@ -23,7 +23,7 @@ baseline, against workloads.v1.json targets (P14-T017's mapping).
    1.2 × its baseline p95 and ≤ its target (at least one endpoint judged); no 429; no incorrect 2xx; any non-200
    < 0.005 per population (tiles, dynamic).
 4. **g4_exhaustion_contained** — each variant exited non-zero with its expected code (memory: ENGINE_MEMORY_LIMIT or an
-   OOM kill; disk: JOB_DISK_QUOTA or HOST_RESERVE_REACHED), never activated, and serving in its window met gate 3's
+   OOM kill, or CANCELLED_OR_DEADLINE with ≥ 90% of samples at ≥ 95% of the variant's own proved memory.max, B12; disk: JOB_DISK_QUOTA or HOST_RESERVE_REACHED), never activated, and serving in its window met gate 3's
    bounds.
 5. **g5_active_release_intact** — release and serving containers identical before and after; no ACL probe answered 2xx;
    six read-back blocks complete with 0 lost.

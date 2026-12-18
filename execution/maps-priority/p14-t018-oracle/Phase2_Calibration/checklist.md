@@ -16,5 +16,8 @@
 - [x] `candidate_timeout_s` = 2,760.9 × 1.5 rounded up to a minute = 4,200 (B8); the run of record is
       600 + 4,200 + 120 + 1,200 + 300 = 6,420 s.
 - [x] Cleanup: work folder 0, builder containers 0.
-- [ ] Calibration 3 (B11): the candidate on the boot volume at the lowest CPU weight, then both variants; fixes
-      `candidate_timeout_s` again (4,200 s was measured on the data volume and is withdrawn).
+- [x] Calibration 3 (run 20261218T191211Z, B11): candidate `built` in 2,731.5 s on the boot volume (2,760.9 s on the data
+      volume), caps `100000 100000`, weight 1, 4 GiB in all samples, 0 OOM kills, lowest free 27,813,158,912 bytes; disk
+      variant JOB_DISK_QUOTA in 82.7 s. The controller exited 1: the memory variant ended on its deadline, not an OOM.
+- [x] Memory variant explored alone (20261218T200835Z, 20261218T200931Z): B12.
+- [x] `candidate_timeout_s` = 2,731.5 × 1.5 rounded up to a minute = 4,140; the run of record is 6,360 s.

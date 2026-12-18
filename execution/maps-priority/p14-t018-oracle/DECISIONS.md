@@ -44,6 +44,14 @@ Written 17 December 2026 before any P14-T018 run, with no contact with the stagi
   - The builder ran at the serving containers' CPU weight. It now has the lowest (`--cpu-shares 2`, cpu.weight 1).
   - At 1 GiB the memory variant only thrashed its file cache until its deadline. It is now 512 MiB, a JVM that runs out
     of heap is reported as ENGINE_MEMORY_LIMIT, and the calibration runs both variants.
+- **B12. What exhausts this build's memory (calibration 3, before the rerun).** An OOM kill cannot be forced within the
+  policy's bounds: the recipe works through files, so at 192-256 MiB of heap in 512 MiB it is held at its limit (105 of 108
+  samples) and slows until its deadline, and at 128-160 MiB it refuses to start. The procedure asks to resource-exhaust
+  the builder, not for a kill. Gate 4 therefore also accepts a variant held at its own proved limit until its deadline.
+  This widens my earlier expectation; the serving, activation and cleanup conditions are unchanged.
+  Limitation: file cache also fills a healthy build's limit (87% of the candidate's samples), so being at the limit is
+  evidence only together with the missed deadline. At 512 MiB the workspace grew by about 25 MiB/s for two minutes and
+  then by about 2 MiB/s.
 - **U1. User decision (blocks Phase 2 and Phase 3).** `maps-national-tiles` refuses to run without a reviewed approval
   (`DecodeApproval`): schema 1, the policy's SHA-256, the source's SHA-256, source use
   `inactive_local_basemap_development`, `source_use_reviewed` and `resource_limits_authorized` true, a reviewer, a

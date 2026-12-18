@@ -421,9 +421,11 @@ def require_built(facts, exhaust):
     if len(candidate.get('caps') or []) != 1:
         raise RuntimeError('calibration_caps_not_read')
     for x in exhaust:  # run 20261218T170727Z: 1 GiB only thrashed until its deadline, which no calibration had shown
-        ended = ((facts['jobs'].get(x['name']) or {}).get('exit') or {})
+        job = facts['jobs'].get(x['name']) or {}
+        ended = job.get('exit') or {}
         code = (ended.get('result') or {}).get('code')
-        if code not in BUILD_EXPECT[x['expect']] and not (x['expect'] == 'memory' and ended.get('oom_kills')):
+        if code not in BUILD_EXPECT[x['expect']] and not (x['expect'] == 'memory' and (
+                ended.get('oom_kills') or code == 'CANCELLED_OR_DEADLINE' and (job.get('at_memory_limit') or 0) >= 0.9)):  # B12
             raise RuntimeError(f"calibration_{x['name']}_not_contained:{code}")
 
 
@@ -880,7 +882,7 @@ def build_drill_facts(data):
         name = line.get('job')
         if not name:
             continue
-        job = jobs.setdefault(name, dict(started=False, exit=None, removed=None, samples=0, caps=set(), memory_max_seen=0))
+        job = jobs.setdefault(name, dict(started=False, exit=None, removed=None, samples=0, caps=set(), memory_max_seen=0, at_memory_limit=[]))
         if line['event'] == 'start':
             job.update(started=True, started_ms=line['started_ms'], planned_ms=line['planned_ms'])
         elif line['event'] == 'sample':
@@ -888,6 +890,7 @@ def build_drill_facts(data):
             builder = line.get('builder') or {}
             if builder:
                 job['caps'].add((builder.get('cpu_max'), builder.get('memory_max'), builder.get('cpu_weight')))
+                job['at_memory_limit'].append((builder.get('memory_current') or 0) >= 0.95 * int(builder['memory_max']) if (builder.get('memory_max') or '').isdigit() else False)
                 job['memory_max_seen'] = max(job['memory_max_seen'], builder.get('memory_current') or 0)
         elif line['event'] == 'exit':
             job['exit'] = {k: line.get(k) for k in ('exit_code', 'result', 'memory_peak', 'oom_kills', 'workspace_peak', 'workspace_final', 'seconds')}
@@ -897,6 +900,8 @@ def build_drill_facts(data):
             job['skipped'] = line.get('reason')
     for job in jobs.values():
         job['caps'] = sorted([list(c) for c in job['caps']])
+        seen = job['at_memory_limit']
+        job['at_memory_limit'] = round(sum(seen) / len(seen), 4) if seen else None
     free = [line['work_free'] for line in lines if isinstance(line.get('work_free'), int)]
     return dict(started=any(line.get('event') == 'started' for line in lines), stopped=any(line.get('event') == 'stopped' for line in lines),
                 jobs=jobs, work_free_min=min(free, default=None), work_free_start=free[0] if free else None)

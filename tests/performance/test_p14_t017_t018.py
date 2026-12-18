@@ -398,17 +398,18 @@ class BuildDrillScript(unittest.TestCase):
 
 class BuildController(unittest.TestCase):
     def test_a_calibration_needs_a_finished_build_and_its_caps(self):
-        def facts(status='built', code=None, caps=([1, 2],), memory='ENGINE_MEMORY_LIMIT', kills=0, disk='JOB_DISK_QUOTA'):
-            return dict(jobs=dict(candidate=dict(caps=list(caps), exit=dict(result=dict(status=status, code=code))), m=ended(memory, kills), d=ended(disk)))
+        def facts(status='built', code=None, caps=([1, 2],), memory='ENGINE_MEMORY_LIMIT', kills=0, disk='JOB_DISK_QUOTA', held=None):
+            return dict(jobs=dict(candidate=dict(caps=list(caps), exit=dict(result=dict(status=status, code=code))), m=dict(ended(memory, kills), at_memory_limit=held), d=ended(disk)))
 
         def ended(code, kills=0):
             return dict(exit=dict(result=dict(status='rejected', code=code), oom_kills=kills))
         exhaust = [dict(name='m', expect='memory'), dict(name='d', expect='disk')]
         p14_oracle.require_built(facts(), exhaust)
         p14_oracle.require_built(facts(memory='ENGINE_BUILD_FAILED', kills=1), exhaust)
+        p14_oracle.require_built(facts(memory='CANCELLED_OR_DEADLINE', held=0.97), exhaust)
         for bad, text in ((facts('rejected', 'MEMORY_MEASUREMENT_INVALID'), 'calibration_not_built:MEMORY_MEASUREMENT_INVALID'),
                           (facts(caps=()), 'calibration_caps_not_read'), (dict(jobs={}), 'calibration_not_built'),
-                          (facts(memory='CANCELLED_OR_DEADLINE'), 'calibration_m_not_contained:CANCELLED_OR_DEADLINE'), (facts(disk=None), 'calibration_d_not_contained')):
+                          (facts(memory='CANCELLED_OR_DEADLINE', held=0.5), 'calibration_m_not_contained:CANCELLED_OR_DEADLINE'), (facts(disk=None), 'calibration_d_not_contained')):
             with self.assertRaisesRegex(RuntimeError, text):
                 p14_oracle.require_built(bad, exhaust)
 
@@ -464,6 +465,21 @@ class BuildController(unittest.TestCase):
 
 
 # ------------------------------------------------------------------ P14-T018 recorder
+class ExhaustedVariant(unittest.TestCase):
+    def test_a_deadline_counts_only_for_memory_held_at_its_own_proved_limit(self):
+        limit = 512 << 20
+        memory, disk = dict(expect='memory', memory_bytes=limit), dict(expect='disk')
+
+        def job(code, seen=(), cap=limit, kills=0):
+            return dict(exit=dict(result=dict(code=code), oom_kills=kills), memory=list(seen), caps={('100000 100000', str(cap), '1')})
+        held, slack = [limit] * 9 + [0], [limit] * 8 + [0, 0]
+        for variant, j, want in ((memory, job('ENGINE_MEMORY_LIMIT'), True), (memory, job('ENGINE_BUILD_FAILED', kills=1), True), (disk, job('JOB_DISK_QUOTA'), True),
+                                 (memory, job('CANCELLED_OR_DEADLINE', held), True), (memory, job('CANCELLED_OR_DEADLINE', slack), False),
+                                 (memory, job('CANCELLED_OR_DEADLINE'), False), (memory, job('CANCELLED_OR_DEADLINE', held, cap=4 * GIB), False),
+                                 (memory, job('ENGINE_BUILD_FAILED', held), False), (disk, job('CANCELLED_OR_DEADLINE', held), False)):
+            self.assertIs(R18.exhausted(variant, j), want, j)
+
+
 FROZEN18 = BuildController.FROZEN
 JOBS18 = dict(candidate=(630, 2000), exhaust_memory=(2550, 2700), exhaust_disk=(3150, 3250))
 

@@ -132,8 +132,8 @@
  {
   "name": "record_g4_any_failure_code",
   "file": "execution/maps-priority/p14-t018-oracle/record.py",
-  "old": "(jobs[v['name']]['exit'].get('result') or {}).get('code') in EXPECT_CODE[v['expect']]",
-  "new": "True",
+  "old": "            exhausted(v, jobs[v['name']]) and\n",
+  "new": "",
   "command": [
    "python3",
    "-m",
@@ -271,5 +271,31 @@
    "tests.performance.test_p14_t017_t018"
   ],
   "expect": "test_a_calibration_needs"
+ },
+ {
+  "name": "any_deadline_is_exhaustion",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "code == 'CANCELLED_OR_DEADLINE' and held",
+  "new": "code == 'CANCELLED_OR_DEADLINE'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_deadline_counts_only"
+ },
+ {
+  "name": "limit_not_proved",
+  "file": "execution/maps-priority/p14-t018-oracle/record.py",
+  "old": "{c[1] for c in job['caps']} == {str(limit)}",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_deadline_counts_only"
  }
 ]
