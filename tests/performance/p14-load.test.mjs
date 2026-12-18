@@ -13,7 +13,7 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule,uncertainAfter,updatable,areaReadOk} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -32,8 +32,8 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // Areas and notes belong to the user who made them; another user's id answers 404 NOT_FOUND, as the handlers map
 // access.ErrNotFound/ErrDenied (internal/areas/saved_http.go, internal/metadata/http.go). leak answers a foreign read
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
-// keeps the first area update and answers it 503.
-function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
+// keeps the first area update and answers it 503; commitThenStall keeps it and sends its 200 headers but never the body.
+function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,commitThenStall=false,busyGets=[]}={}){
  const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
@@ -79,7 +79,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
    if(req.method==='PUT'){if(req.headers['if-match']!==`"area:${id}:${revision}"`)return json(res,412,{error:{code:'PRECONDITION_FAILED'}});
     const first=state.updates++===0;
     if(!(lose&&first))state.areas.set(id,revision+1);
-    if(commitThenFail&&first)return json(res,503,{error:{code:'AREA_UNAVAILABLE'}});const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+    if(commitThenFail&&first)return json(res,503,{error:{code:'AREA_UNAVAILABLE'}});
+    if(commitThenStall&&first){res.writeHead(200,{'Content-Type':'application/json'});res.write('{');return;}const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
    const shown=bad()?revision+1:revision,v=area(id,shown);return json(res,200,v,{ETag:v.etag});}
   if(url==='/api/v1/metadata/records'){const id=randomUUID();state.notes.set(id,b);state.owners.set(id,user);return json(res,200,{event_id:randomUUID(),resource_id:id,revision:bad()?2:1,epoch:1},{ETag:`"metadata:${id}:${bad()?2:1}"`});}
   if(url.startsWith('/api/v1/metadata/records/')){const id=url.slice(25),note=state.notes.get(id),t=recorded.signed.metadata[0];
@@ -273,6 +274,36 @@ test('P14-T004: read-back finds a lost acknowledged update and accepts an unansw
  assert.equal(unanswered.endpoints.area_update.classes['5xx'],1);
  assert.equal(unanswered.readback.lost,0);assert.equal(unanswered.readback.uncertain,1);
  assert.ok(unanswered.readback.complete&&unanswered.readback.rows.every(x=>x.correct));
+});
+
+test('P14-T006: a write whose answer never arrived whole is uncertain, is not updated again with its old etag, and reads accept its newer revision',()=>{
+ // T13 (calibration 20261218T002145Z): 3 area updates timed out with no status; the server had committed them, so later
+ // reads of those areas expected the old revision (6 response_contract rows) and one update sent the old etag (412).
+ for(const [row,want] of [[{status:undefined,correct:false,error_kind:'timeout'},true],[{status:503,correct:false},true],[{status:200,correct:false,error_kind:'timeout'},true],
+   [{status:200,correct:false,error_kind:'response_contract'},true],[{status:200,correct:true},false],[{status:412,correct:false},false],[{status:429,correct:false},false]])
+  assert.equal(uncertainAfter(row),want,JSON.stringify(row));
+ assert.equal(updatable({revision:1}),true);
+ for(const flag of ['busy','stale','reading','uncertain'])assert.equal(updatable({revision:1,[flag]:true}),false,flag);
+ assert.equal(updatable(null),false);
+ const id='a',etag=r=>`"area:a:${r}"`;
+ assert.equal(areaReadOk({id,revision:1},etag(1),{id},1),true);
+ assert.equal(areaReadOk({id,revision:2},etag(2),{id},1),false,'a certain area at a newer revision is a wrong answer');
+ assert.equal(areaReadOk({id,revision:2},etag(2),{id,uncertain:true},1),true,'an uncertain area may have committed');
+ assert.equal(areaReadOk({id,revision:2},etag(1),{id,uncertain:true},1),false,'the etag must name the revision returned');
+ assert.equal(areaReadOk({id,revision:1},etag(1),{id,uncertain:true},2),false,'never an older revision');
+ assert.equal(areaReadOk({id:'b',revision:1},etag(1),{id},1),false);
+});
+
+test('P14-T006: an update whose 200 body never arrives is uncertain: the next update avoids it and read-back accepts its commit',async t=>{
+ // shard 0 of the smoke profile: user 481 writes every 2 s (create, update, note in turn); the first update (about 2 s)
+ // targets pool area 1 and stalls until the 5 s timeout. The next (about 8 s) would pick the same area again by its
+ // position unless an uncertain area is skipped, and its old etag would get 412.
+ const f=await fixture(t,{smoke:{commitThenStall:true}}),rows=[];
+ const r=await mixedLoad(f.config,{durationMs:10000,onRow:async row=>rows.push(row)});
+ const updates=rows.filter(x=>x.endpoint==='area_update');
+ assert.deepEqual(updates.map(x=>[x.status,x.error_kind]),[[200,'timeout'],[200,'none']]);
+ assert.equal(r.readback.lost,0);assert.equal(r.readback.uncertain,1);
+ assert.ok(r.readback.complete&&r.readback.rows.every(x=>x.correct),JSON.stringify(r.readback.rows));
 });
 
 test('P14-T004: an ACL probe and a read-back refused AREA_BUSY wait as Retry-After says, ask again and count the refusal',async t=>{

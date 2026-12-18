@@ -324,7 +324,12 @@ class EachGate(Fixture):
         maps = self.window('baseline', 'map')
         for row in maps[:len(maps) // 10]:
             row['offered_elapsed_ms'] = 400
-        self.assertEqual(self.failing(), ['baseline_within_adopted_targets'])
+        derived, gates = self.run_it()
+        self.assertEqual(sorted(k for k, v in gates.items() if not v), ['baseline_within_adopted_targets'])
+        # T16: the check summary names the endpoint and its target, so a failing baseline is never read as empty
+        shown = record.summary_of('run', derived, gates)['baseline_latency']
+        self.assertEqual((shown['map']['target'], shown['map']['met']), ('dynamic_public_mvt', False))
+        self.assertTrue(all(v['met'] for e, v in shown.items() if e != 'map'), shown)
         self.rows = copy.deepcopy(self.base_rows)
         self.window('baseline', 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         self.assertEqual(self.failing(), ['baseline_within_adopted_targets'])
@@ -353,6 +358,9 @@ class EachGate(Fixture):
         self.assertEqual(sorted(k for k, v in gates.items() if not v), ['latency_recovered_within_budget'])
         self.assertEqual([b['bucket'] for b in derived['recovery_buckets'] if not b['passed']], [5])
         self.assertEqual(derived['time_to_recover_s'], 18)
+        shown = record.summary_of('run', derived, gates)  # T16: the summary carries every value this gate judged
+        self.assertEqual([b['bucket'] for b in shown['recovery_buckets'] if not b['passed']], [5])
+        self.assertEqual(shown['recovered_latency']['map']['met'], False)
         self.rows = copy.deepcopy(self.base_rows)
         self.bucket(7, 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         self.assertEqual(self.failing(), ['latency_recovered_within_budget'])
@@ -390,7 +398,26 @@ class EachGate(Fixture):
 
     def test_incorrect_2xx(self):
         self.window('step_2x', 'map')[0]['correct'] = False
-        self.assertEqual(self.failing(), ['no_incorrect_2xx'])
+        derived, gates = self.run_it()
+        self.assertEqual(sorted(k for k, v in gates.items() if not v), ['no_incorrect_2xx'])
+        self.assertEqual(record.summary_of('run', derived, gates)['incorrect_2xx'], dict(map=1), 'the summary names the endpoint (T16)')
+
+    def test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer(self):
+        # T15 (calibration 20261218T002145Z): about 400 rows had status 200 and error_kind timeout, the body not read in 5 s.
+        clean, _ = self.run_it()
+        self.window('step_2x', 'map')[0].update(correct=False, error_kind='timeout')
+        derived, gates = self.run_it()
+        self.assertTrue(all(gates.values()), sorted(k for k, v in gates.items() if not v))
+        self.assertEqual((derived['counts']['2xx'], derived['counts']['timeout']), (clean['counts']['2xx'] - 1, clean['counts']['timeout'] + 1))
+        self.assertEqual(derived['endpoints']['map']['classes'], clean['endpoints']['map']['classes'], 'the wire class the controller counted is kept')
+        self.assertEqual(derived['windows']['step_2x']['tiles']['unexplained'], 1)
+        self.rows = copy.deepcopy(self.base_rows)
+        for row in [r for r in self.window('hold_2_5x') if r['kind'] != 'map'][:3]:  # 3 of 450 dynamic offers: 0.0067
+            row.update(correct=False, error_kind='timeout')
+        self.assertEqual(self.failing(), ['backpressure_explicit'], 'an unanswered 2xx counts against the error fraction')
+        self.rows = copy.deepcopy(self.base_rows)
+        self.window('step_2x', 'map')[0].update(correct=False, error_kind='response_contract')
+        self.assertEqual(self.failing(), ['no_incorrect_2xx'], 'a whole body that fails its check is still a wrong answer')
 
     def test_private_response_mixed(self):
         self.results[4]['acl']['rows'][3].update(status=200, refusal_code=None)

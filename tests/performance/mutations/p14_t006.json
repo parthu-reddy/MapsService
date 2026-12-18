@@ -224,5 +224,101 @@
    "tests.performance.test_p14_t006_oracle.Guard"
   ],
   "expect": "test_a_trip_kills_the_generators"
+ },
+ {
+  "name": "generator_uncertain_only_without_status",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(uncertainAfter(row))target.uncertain=true;",
+  "new": "if(row.status===undefined||row.status>=500)target.uncertain=true;",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=200 body never arrives",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: an update whose 200 body never arrives"
+ },
+ {
+  "name": "generator_2xx_timeout_not_uncertain",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "||row.status>=200&&row.status<300);",
+  "new": ");",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "generator_updates_uncertain_area",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "&&!x.reading&&!x.uncertain;",
+  "new": "&&!x.reading;",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=200 body never arrives",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: an update whose 200 body never arrives"
+ },
+ {
+  "name": "generator_read_rejects_newer_uncertain_revision",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "(v.revision===expected||!!target.uncertain&&v.revision>expected)",
+  "new": "v.revision===expected",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "generator_read_etag_of_expected_revision",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "etag===`\"area:${target.id}:${v.revision}\"`",
+  "new": "etag===`\"area:${target.id}:${expected}\"`",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "controller_unsent_labels_judged_as_endpoints",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "UNSENT_LABELS = frozenset(SIGNED_BY_KIND) - {e for names in SIGNED_BY_KIND.values() for e in names}",
+  "new": "UNSENT_LABELS = frozenset()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_unsent_signed_offers_are_counted_per_kind"
+ },
+ {
+  "name": "controller_unsent_labels_unchecked",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "    labels = all(e['offered'] > 0 and e['classes'] == {'unsent': e['offered']} for n, e in endpoints.items() if n in UNSENT_LABELS)",
+  "new": "    labels = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_unsent_signed_offers_are_counted_per_kind"
  }
 ]

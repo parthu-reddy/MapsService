@@ -5838,3 +5838,36 @@ Prevention rules:
   An accepted configuration then fails fast instead of running.
 - When a planted defect survives, first ask whether its check can ever be false once the earlier checks pass. If it
   cannot, remove the redundant check and say so, rather than writing a test for an impossible state.
+
+## CP-121: A write whose answer never arrived whole is treated as not committed
+
+**P14-T006 calibration 1, 18 December 2026** ([DECISIONS T13](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+Run 20261218T002145Z timed out three area updates at saturation, with no status. The server had committed each of them.
+The generator still expected the old revision, so:
+- six later reads of those areas failed their response check (status 200, `response_contract`);
+- one later update sent the old etag and got 412.
+
+Read-back already allowed a newer revision for such a write. The generator's reads and updates did not, and a 2xx whose
+body timed out was not marked uncertain at all.
+
+Prevention rules:
+
+- Mark a write uncertain whenever its answer did not arrive whole: no status, a 5xx, or a 2xx whose body timed out or
+  failed its check. A clean 4xx refusal is not uncertain.
+- Every later use of an uncertain resource must allow the commit:
+  - a read accepts a newer revision, with the etag naming the revision returned;
+  - no update reuses the old etag.
+- Test it with a fake that commits the write and then withholds the answer.
+
+## CP-122: A check summary that omits a judged value is read as the value being empty
+
+**P14-T006 calibration 1, 18 December 2026** ([DECISIONS T16](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+The gate `baseline_within_adopted_targets` failed, and `record.py --check` printed no `baseline_latency`. The reviewer
+concluded the baseline latency was empty and looked for a key mismatch. In fact the summary left the field out: map,
+postal_neighbours and search_poi were simply over their targets.
+
+Prevention rules:
+
+- Every gate a check can fail must print the values it judged and their bounds in the check output.
+- Before diagnosing a failed gate from a summary, confirm the summary carries the gate's inputs. If it does not, rerun
+  the re-derivation and read them there.

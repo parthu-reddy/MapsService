@@ -151,4 +151,92 @@ it). Each limit below was read in the source named beside it.
   - **Not decided here:** P14-T004 E17 ran the generator once from the Food Delivery VM, for P14-T004 only. That
     permission does not extend to this procedure, so that VM is not used.
 
-Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118, CP-119.
+## After calibration 1 (run 20261218T002145Z, 18 Dec 2026)
+
+Calibration 1 failed:
+- controller assertions `every_endpoint_answered` and `per_endpoint_statistics`;
+- recorder gates `backpressure_explicit`, `baseline_within_adopted_targets`, `latency_recovered_within_budget`,
+  `no_incorrect_2xx`, `no_offer_dropped` and `resources_recovered`.
+
+T13–T15 fix measurement or classification, and T16 fixes the check output. T17 answers a question and changes nothing.
+No bound in Phase3_StepStress/validation.md changes. Each fix has a test that failed before it and a planted defect that
+the test kills.
+
+- **T13. A write whose answer never arrived whole is uncertain (generator, every profile).**
+  - **Evidence:**
+    - Users 481, 485 and 489 each had one `area_update` time out with no status, at 116, 118 and 148 s.
+    - All six `area_get` rows that failed their response check (status 200, steps 4–5) belong to those three users,
+      after those updates. User 489's three failures returned the same body.
+    - User 481's next update of that area, at 220 s, sent the old etag and got 412.
+    - Read-back reported `uncertain: 3`, `lost: 0`: the server had committed all three updates.
+  - **Before:** the generator marked an update uncertain only with no status or a 5xx, not a 2xx whose body timed out.
+    It kept reading and updating that area at the revision and etag it had before.
+  - **Now:**
+    - `uncertainAfter` also marks a 2xx that was not read whole and checked.
+    - `updatable` never updates an uncertain area again.
+    - `areaReadOk` accepts a newer revision of an uncertain area, as read-back does, with the etag naming the revision
+      returned.
+  - **Tests and defects:**
+    - The node test "an update whose 200 body never arrives" reproduces the 412 when either old line is restored.
+    - The helper test covers each status.
+    - Five planted defects are killed.
+  - Pitfall CP-121.
+- **T14. Unsent signed-in offers are counted per kind, not judged as endpoints (controller).**
+  - **Evidence:** the stage's endpoints held `area_read` (266 offered, all unsent) and `write` (92, all unsent). A
+    signed-in offer picks its endpoint only when it is sent, so an unsent one carries its kind.
+  - **Now:** `UNSENT_LABELS` (`area_read`, `write`) are left out of `every_endpoint_answered` and
+    `per_endpoint_statistics`. Each label must hold unsent rows only, or `every_endpoint_answered` fails.
+  - `relation` is its own endpoint: its 88 unsent rows stay on it, beside 296 sent.
+  - P14-T004's class counts still read every row, labels included.
+  - The recorder's per-endpoint rows and the controller's report keep the labels, so the unsent count per kind stays
+    visible.
+- **T15. A 2xx whose body did not arrive within 5 s is a timeout (T006 recorder only).**
+  - **Evidence:** 400 rows had status 200 and `error_kind: timeout`, all at the 1.5x to 2.5x steps: map 397,
+    area_list 1, postal_neighbours 1, search_poi 1. `outcome()` counted each as `incorrect_2xx`, but no answer was
+    ever judged.
+  - **Now:** `answer_class` makes such a row a `timeout`. Its outcome is unexplained, so it counts against the error
+    fraction of gates 5, 6 and 8 rather than being hidden. The per-endpoint and total counts use the answer class.
+  - **Unchanged:**
+    - each endpoint's `classes` keep the wire class, which the controller's counts are compared against;
+    - `RATED.status_class` is untouched, since P14-T005's re-derivation depends on it.
+  - **On calibration 1:** 2xx goes from 64,215 to 63,815 and timeouts from 2,473 to 2,873. `no_incorrect_2xx` still
+    fails on the six T13 reads; the generator fix keeps them out of later runs.
+- **T16. The baseline was over its targets, not empty (check output only).**
+  - **Evidence:** `summary_of` printed no `baseline_latency`, so the field looked empty. Re-derived from the rows, all 12
+    mapped endpoints were measured. Three missed their targets at 1x:
+    - map: p95 121.5 ms against 100, and p99 259 ms against 250;
+    - postal_neighbours: p99 285 ms against 250;
+    - search_poi: p95 445 ms against 400.
+  - **Comparison:** P14-T005's rated run had map p95 65.8 ms and the P14-T007 soak 70.5 ms, at the same rate with six
+    shards. Host busy was 73% at this baseline and 66% over the soak.
+  - **Why this run may differ:** the calibration's baseline is 60 s straight after the warm-up, and this procedure runs
+    ten shards. Neither is shown to be the cause.
+  - It stays a finding. The check summary now prints the values every latency and correctness gate judged:
+    `baseline_latency` and `recovered_latency`, each with its target and verdict, and `incorrect_2xx` by endpoint
+    (pitfall CP-122).
+- **T17. The in-flight cap does not stop the procedure reaching service saturation; it is not raised.**
+  - **The cap:** 64 per shard, 640 in all. It binds once a shard's mean latency exceeds 64 ÷ its rate: 1.94 s at 1.5x
+    (33 offers/s a shard) and 1.16 s at the hold (55/s).
+
+    | step | offered/s | correct/s | unsent | timeouts | mean latency | host busy | service CPU |
+    |---|---|---|---|---|---|---|---|
+    | baseline | 220 | 220 | 0 | 0 | 30 ms | 73.2% | 2.61 |
+    | 1.5x | 330 | 310 | 275 | 79 | 1,481 ms | 98.8% | 3.65 |
+    | 2x | 440 | 238 | 4,283 | 415 | 2,558 ms | 90.0% | 3.27 |
+    | 2.5x hold | 550 | 124 | 13,194 | 1,979 | 3,371 ms | 73.3% | 2.59 |
+
+    Service CPU is in CPUs and includes the ten generator shards.
+  - **Saturation came before the cap bound:** the host was 98.8% busy at 1.5x, and latency there was already 50 times
+    the baseline's.
+  - **The hold collapsed:** correct answers fell to 124/s, below the baseline's 220/s. Host busy fell back to 73%, with
+    iowait at 4.2% and steal at 3.0%, and the services used less CPU than at 1.5x.
+  - **The equal busy figures are a coincidence:** the baseline's 73% is the normal 1x load (the soak's was 66% with six
+    shards), and the hold's 73% is the collapse.
+  - **The generators were not the limit:** each used about 0.1 CPU (30 CPU-s in 297 s), with an event-loop utilisation
+    of 0.17.
+  - **Why the cap stays:** raising it would queue more requests behind a collapsed stack, beyond the gateway's
+    512-connection pool (T3), and turn unsent offers into timeouts. Goodput would not rise, and the risk to the VM the
+    generator shares would. The unsent offers follow from the stack answering slowly instead of refusing early: only 29
+    named 429s in the whole run. Gate 4 (`no_offer_dropped`) and gate 5 (`backpressure_explicit`) keep them as findings.
+
+Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118, CP-119, CP-121, CP-122.
