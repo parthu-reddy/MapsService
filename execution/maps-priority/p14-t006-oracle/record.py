@@ -16,6 +16,9 @@ controller, and was fixed in validation.md before the run (CP-117); the report c
   review_maps_core.audit_manifest (a failed run: the not-passed finding only).
 - **Updates:** the ledger row (passed: counts move by one; failed: `failed_on_staging`, counts stay), execution/STATE.json,
   the OG28 checklist entry and validation status.
+- **Reruns:** a failed verdict is superseded by a newer run's when a serving input (compose, Caddyfile, image pins)
+  differs from the recorded receipt's; an identical rerun is refused, and a passed verdict is final. The superseded receipt and report
+  are archived unchanged under evidence/P14/P14-T006/superseded/<run>/, and the ledger row's `attempts` keeps each one.
 `--check` prints the re-derivation and writes nothing. `--scaled` (with --check only) judges a bounded calibration run
 with every window scaled to its length (the steps the controller scaled); it is never a recording.
 """
@@ -25,6 +28,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -87,6 +91,10 @@ INPUTS = ['scripts/performance/p14_oracle.py', 'scripts/performance/oracle_load.
           'tests/performance/mutations/p14_t006_record.json', str(PLAN/'record.py'), str(PLAN/'DECISIONS.md'), str(VALIDATION), BUDGETS_FILE,
           WORKLOAD_FILE, 'config/deploy/national-services.json', 'config/deploy/national-search-corpus.json', 'deploy/compose.production.json'] + \
          [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
+# What the stack served: a rerun is recordable only when one of these differs from the recorded run's receipt (T23).
+SERVING_INPUTS = ['deploy/compose.production.json', 'deploy/Caddyfile.cloudflare'] + \
+                 [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
+INPUTS += [p for p in SERVING_INPUTS if p not in INPUTS]
 LIMITATIONS = [
     'Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix (200 logical '
     'tiles/s plus 20 dynamic operations/s, 25 logical actors) offered on one stepped open-arrival schedule (300 s at 1x, '
@@ -227,8 +235,15 @@ class Rows:
         self.value = yield from self.gen
 
 
+def answer_class(row, cls):
+    """The class of the answer the generator got: a 2xx whose body did not arrive within the timeout was never answered,
+    so it is a timeout, not a wrong answer (T15). cls is the status class the row carries (RATED.status_class, which
+    P14-T005's re-derivation shares and the controller's counts use), kept unchanged for that comparison."""
+    return 'timeout' if cls == '2xx' and row.get('error_kind') == 'timeout' else cls
+
+
 def outcome(row, cls):
-    """ok, explicit (429/503 with a refusal code), incorrect_2xx, unsent or unexplained."""
+    """ok, explicit (429/503 with a refusal code), incorrect_2xx, unsent or unexplained; cls is the answer class."""
     if row.get('unsent'):
         return 'unsent'
     if cls == '2xx':
@@ -285,22 +300,24 @@ def rows_pass(rows, ctx, spec):
             bad.append(f'offer {g}: class {row.get("status_class")} where status gives {cls}')
         if row['logical_actor'] != g % ACTORS:
             bad.append(f'offer {g}: actor {row["logical_actor"]}')
-        out = outcome(row, cls)
+        answer = answer_class(row, cls)
+        out = outcome(row, answer)
         unnamed += row.get('status') in EXPLICIT_STATUSES and not row.get('refusal_code')
-        e = endpoints.setdefault(endpoint, dict(kind=kind, offered=0, correct=0, classes={}, refusals={}, bytes=0, incorrect_2xx=0))
+        e = endpoints.setdefault(endpoint, dict(kind=kind, offered=0, correct=0, classes={}, answers={}, refusals={}, bytes=0, incorrect_2xx=0))
         e['offered'] += 1
         e['correct'] += bool(row.get('correct')) and not row.get('unsent')
         e['classes'][cls] = e['classes'].get(cls, 0) + 1
+        e['answers'][answer] = e['answers'].get(answer, 0) + 1
         e['bytes'] += row.get('bytes') or 0
         e['incorrect_2xx'] += out == 'incorrect_2xx'
         if row.get('refusal_code'):
             e['refusals'][row['refusal_code']] = e['refusals'].get(row['refusal_code'], 0) + 1
         kinds[kind] = kinds.get(kind, 0) + 1
         actors.add(row['logical_actor'])
-        add(windows.setdefault((w, endpoint), tally()), row, cls, out)
+        add(windows.setdefault((w, endpoint), tally()), row, answer, out)
         b = spec.recovery_bucket(row['scheduled_ms'])
         if b is not None:
-            add(buckets.setdefault((b, endpoint), tally()), row, cls, out)
+            add(buckets.setdefault((b, endpoint), tally()), row, answer, out)
         if not row.get('unsent'):
             value = row['offered_elapsed_ms']
             latency.setdefault(('w', w, endpoint), array.array('d')).append(value)
@@ -341,7 +358,7 @@ def rows_pass(rows, ctx, spec):
     for name, e in endpoints.items():
         values = latency.get(('all', name), array.array('d'))
         e.update(measured=len(values), **ranks(values), mean_bytes=round(e.pop('bytes') / e['offered']))
-        e['counts'] = {c: e['classes'].get(c, 0) for c in CLASSES}
+        e['counts'] = {c: e['answers'].get(c, 0) for c in CLASSES}  # by answer: a 2xx whose body timed out counts as a timeout
     return dict(endpoints=endpoints, windows=windows, buckets=buckets, latency=latency, kinds=kinds, actors=len(actors), unnamed_refusals=unnamed,
                 geo={k: len(v - {None}) for k, v in geo.items()}, writes=writes, creates=creates, notes=notes, warmup_rows=warmup_rows)
 
@@ -829,11 +846,83 @@ def summary_of(run, derived, gates):
     return dict(run=run, verdict='failed' if failing else 'passed', failing_gates=failing, counts=derived['counts'], saturation=derived['saturation'],
                 unsent_by_reason=derived['unsent_by_reason'], windows=derived['windows'], time_to_recover_s=derived['time_to_recover_s'],
                 recovery_buckets=[dict(bucket=b['bucket'], passed=b['passed'], failed_endpoints=b['failed_endpoints']) for b in derived['recovery_buckets']],
+                baseline_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['baseline_latency'].items()},
+                recovered_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['recovered_latency'].items()},
+                incorrect_2xx={n: e['incorrect_2xx'] for n, e in derived['endpoints'].items() if e['incorrect_2xx']},
                 relative_latency=derived['relative_latency'], host_busy_mean_pct=derived['host_busy_mean_pct'], limits=derived['limits'],
                 resources_not_recovered={n: v for n, v in derived['resources'].items() if v['verdict'] != 'recovered'},
                 acl={k: derived['acl'][k] for k in ('probes', 'expected', 'breaches', 'windows', 'problems')}, readback=derived['readback'],
                 sessions=derived['sessions'], peak_writes_per_minute=derived['peak_writes_per_minute'], coverage=derived['coverage'],
                 geography=derived['geography'])
+
+
+# Reruns (user decision, 18 December 2026): a failed verdict may be superseded by a newer run's; a passed verdict is final.
+# The superseded receipt and report are archived byte for byte under EVIDENCE/superseded/<run>/, and the ledger row keeps
+# every earlier attempt, so recording a rerun never loses the verdict it replaces.
+RUN_ID = re.compile(r'^\d{8}T\d{6}Z$')
+STATUS = re.compile(r'\*\*Status:\*\* (?:planned / not run\.|(?:passed|failed) on staging, run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.'
+                    r'(?: Superseded: failed run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.)?)')
+
+
+def prior_attempt(row, state_entry, run):
+    """The recorded verdict a rerun supersedes, or None for a first recording."""
+    assert RUN_ID.match(run), f'not a run id: {run}'
+    if row['status'] == 'passed':
+        raise AssertionError('already passed: a passed verdict is final')
+    if row['status'] != 'failed_on_staging':
+        return None
+    previous = (state_entry or {}).get('run_id')
+    assert previous and RUN_ID.match(previous), 'the failed verdict names no run'
+    assert run > previous, f'a rerun must be newer than the recorded run {previous}'
+    return dict(run_id=previous, verdict='failed', decision=row['decision'],
+                receipt=str(EVIDENCE/'superseded'/previous/'manifest.json'))
+
+
+def serving_changes(previous_inputs, current_inputs):
+    """The serving inputs whose hash differs from the recorded run's receipt. A file the old receipt did not hash cannot
+    show a change, so only files both receipts hash are compared."""
+    shared = [p for p in SERVING_INPUTS if p in previous_inputs and p in current_inputs]
+    assert shared, 'the recorded receipt hashes no serving input'
+    changed = sorted(p for p in shared if previous_inputs[p] != current_inputs[p])
+    assert changed, 'identical serving inputs: a rerun on unchanged code and images is refused'
+    return changed
+
+
+def archive_superseded(root, attempt):
+    """Copy the current receipt and report to the superseded folder unchanged, and return their hashes."""
+    folder = root/EVIDENCE/'superseded'/attempt['run_id']
+    assert not folder.exists(), f'{folder} already exists'
+    folder.mkdir(parents=True)
+    hashes = {}
+    for name in ('manifest.json', 'step-stress-recovery.json'):
+        data = (root/EVIDENCE/name).read_bytes()
+        (folder/name).write_bytes(data)
+        hashes[name] = hashlib.sha256(data).hexdigest()
+    recorded = {a['path']: a['sha256'] for a in json.loads((folder/'manifest.json').read_text())['artifacts']}
+    assert recorded.get(str(EVIDENCE/'step-stress-recovery.json')) == hashes['step-stress-recovery.json'], \
+        'the report differs from the one its receipt recorded'
+    assert json.loads((folder/'step-stress-recovery.json').read_text())['run_id'] == attempt['run_id'], 'the report is not the recorded run'
+    return dict(attempt, manifest_sha256=hashes['manifest.json'], report_sha256=hashes['step-stress-recovery.json'])
+
+
+def mark_checklist(body, passed, failing, receipt):
+    """The checklist with the scenario's line marked for this verdict, replacing an earlier failed mark."""
+    old = '- [ ] `' + SID + '` —'
+    lines = [item for item in body.splitlines() if item.startswith(old)]
+    assert len(lines) == 1, 'checklist entry not found once'
+    base = lines[0].split(' **Failed on staging**', 1)[0]
+    mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
+    return body.replace(lines[0], base.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + receipt + ').')
+
+
+def mark_status(line, passed, run, receipt, attempt):
+    """The validation status line for this verdict, naming the failed run it supersedes."""
+    match = STATUS.match(line)
+    assert match, 'unexpected validation status'
+    text = f'**Status:** {"passed" if passed else "failed"} on staging, run {run} ([receipt](../../../{receipt})).'
+    if attempt:
+        text += f' Superseded: failed run {attempt["run_id"]} ([receipt](../../../{attempt["receipt"]})).'
+    return text + line[match.end():]
 
 
 def main(run, *flags):
@@ -849,7 +938,12 @@ def main(run, *flags):
     passed_rows = sum(r['status'] == 'passed' for r in ledger['rows'])
     assert ledger['new_passed'] == passed_rows and ledger['current_passed'] == ledger['baseline_passed'] + passed_rows, 'ledger counts disagree'
     row = next(r for r in ledger['rows'] if r['scenario_id'] == SID)
-    assert row['status'] not in ('passed', 'failed_on_staging'), 'already recorded'
+    state = load('execution/STATE.json')
+    attempt = prior_attempt(row, state['scenarios'].get(SID), run)
+    if attempt:
+        previous_inputs = json.loads((ROOT/EVIDENCE/'manifest.json').read_text())['inputs_sha256']
+        changed = serving_changes(previous_inputs, {p: sha(p) for p in SERVING_INPUTS})
+        attempt = dict(archive_superseded(ROOT, attempt), superseded_because=changed)
     folder = RUNS/run
     report_path = EVIDENCE/'step-stress-recovery.json'
     dump(report_path, dict(
@@ -901,6 +995,8 @@ def main(run, *flags):
                 f'{derived["acl"]["breaches"]}; acknowledged writes lost {derived["readback"]["lost"]}. ')
         text += 'All gates of Phase3_StepStress/validation.md hold. ' if passed else f'Failed gates: {", ".join(failing)}. '
     text += 'One 4-CPU VM serving and generating; no capacity or availability claim.'
+    if attempt:
+        row['attempts'] = row.get('attempts', []) + [attempt]
     if passed:
         row.update(status='passed', verified_receipt=str(manifest_path), decision=text)
         ledger['current_passed'] += 1
@@ -910,26 +1006,18 @@ def main(run, *flags):
         row.update(status='failed_on_staging', verified_receipt=str(manifest_path), decision=text)
     ledger['updated_at_utc'] = datetime.now(timezone.utc).isoformat()
     dump(LEDGER, ledger)
-    state = load('execution/STATE.json')
     state['scenarios'][SID] = dict(status=status if passed else 'failed_on_staging', evidence_path=str(manifest_path), scope=manifest['scope'], run_id=run,
                                    previous_state=state['scenarios'].get(SID))
     dump('execution/STATE.json', state)
     checklist, validation = ROOT/row['checklist_path'], ROOT/row['validation_path']
-    old = '- [ ] `' + SID + '` —'
-    body = checklist.read_text()
-    assert body.count(old) == 1, 'checklist entry not found once'
-    line = next(item for item in body.splitlines() if item.startswith(old))
-    mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
-    checklist.write_text(body.replace(line, line.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + str(manifest_path) + ').'))
+    checklist.write_text(mark_checklist(checklist.read_text(), passed, failing, str(manifest_path)))
     body = validation.read_text()
     head = '### ' + SID + ' '
     section = body[body.index(head):]
     status_line = next(item for item in section.splitlines() if item.startswith('**Status:**'))
-    assert status_line.startswith('**Status:** planned / not run.'), 'unexpected validation status'
-    verdict = 'passed on staging' if passed else 'failed on staging'
-    validation.write_text(body[:body.index(head)] + section.replace(status_line, status_line.replace(
-        '**Status:** planned / not run.', f'**Status:** {verdict}, run {run} ([receipt](../../../{manifest_path})).', 1), 1))
+    validation.write_text(body[:body.index(head)] + section.replace(status_line, mark_status(status_line, passed, run, str(manifest_path), attempt), 1))
     print(json.dumps({'recorded': SID, 'verdict': summary['verdict'], 'failing_gates': failing, 'receipt': str(manifest_path),
+                      'superseded': attempt and attempt['run_id'],
                       'counts': {k: ledger[k] for k in ('current_passed', 'new_passed', 'remaining')}}))
 
 

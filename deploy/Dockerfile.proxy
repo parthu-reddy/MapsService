@@ -5,19 +5,28 @@
 # commit until a release carries it (docs/development/INPUT-DECISIONS.md, 4 December 2026). The module graph is verified
 # through the Go checksum database. The runtime is the official image's layout (users, /data,
 # /config, mime types) with Alpine's fixed packages applied, so only the caddy binary differs.
+# The binary is proxy/cmd/caddy: that commit's standard modules plus the Maps admission handler (proxy/admission, P14-T006
+# front-door admission). proxy/go.mod pins Caddy at that commit's pseudo-version, and go.sum is verified against the
+# checksum database, so the source is the same commit the earlier git checkout built.
 FROM docker.io/library/golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS build
-ADD --keep-git-dir=false https://github.com/caddyserver/caddy.git#31f9f0cb99491fdd1a27f82793b78d216c5b2a76 /src
 WORKDIR /src
-ENV CGO_ENABLED=0 GOTOOLCHAIN=local
-# That commit still requires golang.org/x/crypto v0.58.0, whose GO-2026-5932 (the unmaintained openpgp packages) is fixed
-# in the v0.59.0 release (11 Nov 2026), and golang.org/x/net v0.62.0, whose GO-2026-7051 and GO-2026-7052 are fixed in
-# v0.64.0 (supply-chain-scan run 48808301185, 11 Dec 2026); x/net v0.64.0 requires x/crypto v0.60.0. Raise exactly those
-# modules, then build with the module graph frozen. Go 1.27.5 fixes the standard library's GO-2026-7037/7038/7039/7049/7051/7052, which 1.26.11 carried.
-RUN go get golang.org/x/crypto@v0.60.0 golang.org/x/net@v0.64.0 && go mod tidy \
-    && GOFLAGS=-mod=readonly go build -trimpath -ldflags '-s -w' -o /caddy ./cmd/caddy \
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+COPY proxy/go.mod proxy/go.sum ./
+RUN go mod download && go mod verify
+# Caddy at 31f9f0cb99 still requires golang.org/x/crypto v0.58.0, whose GO-2026-5932 (the unmaintained openpgp packages)
+# is fixed in v0.59.0 (11 Nov 2026), and golang.org/x/net v0.62.0, whose GO-2026-7051 and GO-2026-7052 are fixed in
+# v0.64.0 (supply-chain-scan run 48808301185, 11 Dec 2026); x/net v0.64.0 requires x/crypto v0.60.0. proxy/go.mod
+# requires exactly those, and the assertions below prove the built binary carries them. Go 1.27.5 fixes the standard
+# library's GO-2026-7037/7038/7039/7049/7051/7052, which 1.26.11 carried.
+COPY proxy/admission ./admission
+COPY proxy/cmd ./cmd
+RUN go build -trimpath -ldflags '-s -w' -o /caddy ./cmd/caddy \
     && /caddy version \
+    && /caddy list-modules | grep -qx 'http.handlers.maps_admission' \
+    && go version -m /caddy | grep -q 'github.com/caddyserver/caddy/v2[[:space:]]*v2.11.8-0.20261106223313-31f9f0cb9949' \
     && go version -m /caddy | grep -q 'golang.org/x/crypto[[:space:]]*v0.60.0' \
     && go version -m /caddy | grep -q 'golang.org/x/net[[:space:]]*v0.64.0' \
+    && ! go version -m /caddy | grep -q 'go-jose/go-jose/v3' \
     && go version /caddy | grep -q 'go1.27.5'
 
 FROM docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

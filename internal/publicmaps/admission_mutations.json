@@ -1,0 +1,240 @@
+[
+  {
+    "name": "martin-pool-below-active",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "MaxConnsPerHost: ActiveTiles",
+    "new": "MaxConnsPerHost: 16",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "every active tile reaches Martin at once"
+  },
+  {
+    "name": "queue-unbounded",
+    "file": "internal/publicmaps/admission.go",
+    "old": "pending: make(chan struct{}, active+queued)",
+    "new": "pending: make(chan struct{}, active+queued+1000)",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "BeyondTheQueueIsRefusedAtOnce"
+  },
+  {
+    "name": "queued-wait-unbounded",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\tcase <-timer.C:\n",
+    "new": "\tcase <-time.After(time.Hour):\n",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "AQueuedTileIsRefusedAfterItsWait"
+  },
+  {
+    "name": "refusal-without-retry-after",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\tw.Header().Set(\"Retry-After\", TileBusyRetryAfter)\n",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "BeyondTheQueueIsRefusedAtOnce"
+  },
+  {
+    "name": "refusal-status-unnamed",
+    "file": "internal/publicmaps/admission.go",
+    "old": "httpapi.JSON(w, http.StatusServiceUnavailable",
+    "new": "httpapi.JSON(w, http.StatusBadGateway",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "BeyondTheQueueIsRefusedAtOnce"
+  },
+  {
+    "name": "refusal-code-dropped",
+    "file": "internal/publicmaps/admission.go",
+    "old": "Code: \"TILE_BUSY\"",
+    "new": "Code: \"\"",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "BeyondTheQueueIsRefusedAtOnce"
+  },
+  {
+    "name": "release-leaks-queue-place",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\t\treturn func() { <-g.active; <-g.pending }, \"\"\n\tdefault:",
+    "new": "\t\treturn func() { <-g.active }, \"\"\n\tdefault:",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "ReleasedSlotsAdmitAgain"
+  },
+  {
+    "name": "untrusted-request-id-echoed",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\tif !requestIDPattern.MatchString(requestID) {\n\t\trequestID = \"\"\n\t}\n",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "AnUntrustedRequestIDIsNotEchoed"
+  },
+  {
+    "name": "cancelled-client-counted",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\t\t<-g.pending\n\t\treturn nil, causeCancelled",
+    "new": "\t\t<-g.pending\n\t\tg.refused(&g.queueDeadline, requestID)\n\t\treturn nil, causeCancelled",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "AClientThatLeavesIsNotARefusal"
+  },
+  {
+    "name": "summary-every-refusal",
+    "file": "internal/publicmaps/admission.go",
+    "old": "if now-start < int64(shedLogInterval) || !g.windowStart",
+    "new": "if !g.windowStart",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "OneSummaryPerWindowWithRefusals"
+  },
+  {
+    "name": "summary-without-refusals",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\tif full+deadline == 0 {\n\t\treturn\n\t}\n",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "OneSummaryPerWindowWithRefusals"
+  },
+  {
+    "name": "queued-never-admitted",
+    "file": "internal/publicmaps/admission.go",
+    "old": "\tcase g.active <- struct{}{}:\n\t\traise(&g.queuedWaitPeakMs",
+    "new": "\tcase (chan struct{})(nil) <- struct{}{}:\n\t\traise(&g.queuedWaitPeakMs",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "AQueuedTileIsAdmittedWhenASlotFrees"
+  },
+  {
+    "name": "national-tile-ungated",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
+    "new": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\trelease, refused := func() {}, \"\"",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "the queue fills"
+  },
+  {
+    "name": "live-tile-ungated",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
+    "new": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\trelease, refused := func() {}, \"\"",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
+    ],
+    "expect": "live tile admitted past a full gate"
+  }
+]

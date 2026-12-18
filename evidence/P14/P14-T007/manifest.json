@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "id": "P14-T007",
+  "status": "failed",
+  "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, six rotating signed-in load users) for 28,800 s after a 30 s warm-up, from one schedule in six generator shards on the serving VM, with ACL probes once a minute per shard and a read-back of every acknowledged write. Memory, scratch disk, connections, queues and retry state judged for growth from per-minute samples; full-window and hourly errors, latency and invariants re-derived from raw rows. Does not prove capacity, availability, longer horizons or any other mix.",
+  "command": [
+    "python3",
+    "scripts/performance/p14_oracle.py",
+    "--procedure",
+    "P14-T007",
+    "--seconds",
+    "28800"
+  ],
+  "started_at_utc": "2026-12-17T08:13:40.600000+00:00",
+  "finished_at_utc": "2026-12-17T16:14:10.603787+00:00",
+  "inputs_sha256": {
+    "scripts/performance/p14_oracle.py": "fb0d46ee27b87f76bb0930d03cd88f35e819904092cd3e0501155df2ac15ee12",
+    "scripts/performance/oracle_load.py": "60e43c0c128b966d2fe708571b43b7d33ccd151fb6dcd01d22ba18e76e98a41c",
+    "scripts/performance/soak_sampler.py": "36609f5e38882acf4144bf953d1575e03fc4adf32cab86da1bc9910795709926",
+    "scripts/performance/mixed-public-load.mjs": "bad8ee03210585d6fa2e8e838fa8f07f78dc6880bbb9d2e0657b065fd05c8c89",
+    "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
+    "scripts/performance/load_users.py": "65836796e1041541d058691627268fe844432564bad452ac7c7c8f87db7cadf3",
+    "scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "scripts/performance/p14_keeper.py": "5284f8c68c1f93b5dc9e9a08aedffa44b269f3d0d5a0fbc41e0a3de5063383a8",
+    "tests/performance/test_p14_oracle.py": "4d2e7c85059d556408f8c9ac2625a84be7e2a6aa5f2fc0a32ec47bfec2d21925",
+    "tests/performance/test_p14_t007_oracle.py": "09742b06f758bb3a190f0eb27b52543a57bb37b02fc7de5a706b8041406601c0",
+    "tests/performance/p14-load.test.mjs": "b1b18831a819fbfc8a72d863c7bb804df06f80c85f6a97eaac971443d4eec116",
+    "tests/performance/test_p14_t007_record.py": "dfc30eaf081a96453aba35120b7e9d1893743312172d7331a1deada922fd6012",
+    "tests/performance/mutations/p14_t007.json": "314a7ab714aeea5f73670cdacaa98b04316e4d2ba4920bce84be6a31b1d10924",
+    "tests/performance/mutations/p14_t007_record.json": "849c7a134c1872a1b0c9674098bc1a9aaef4da174caac2cce58d3bc297680281",
+    "execution/maps-priority/p14-t007-oracle/record.py": "383aace80d552681f5de53c819f99f27d06acd95d495fbdff170345848140170",
+    "execution/maps-priority/p14-t007-oracle/DECISIONS.md": "71c5eda0f8840d0076b2f9ba566b1938e982f5ce51f8280cc90f5b53ccde6302",
+    "execution/maps-priority/p14-t007-oracle/Phase3_Soak/validation.md": "94c374b8cbf04756c85891e9378b7c3d382781ad95804c766d807f418fe16f49",
+    "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+    "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+    "config/deploy/national-services.json": "479279f424e606b0ac82b8e6d5d90b51361db6aa119fd85844bb4ab900db8441",
+    "config/deploy/national-search-corpus.json": "3c4e378731767f279f2e714c9a7e198afee1df24a59e5f7211836cbef70f2aa3",
+    "deploy/compose.production.json": "7b342562b8875457a0d84e7d9e51e1cbf11c98476c0e2a15b001e1d526271e47",
+    "deploy/pins/app.env": "25f75b68c01664ca8cd1332c8899e6adebae2042242eb86f9110894d0892bb96",
+    "deploy/pins/gateway.env": "9a599512b146c2c5ddb362314fac93343e7c40c3f18590ae64c8d3254ea5cadd",
+    "deploy/pins/release.env": "9dbec14c22693ef2a66ae2e84d4ab91890d65708ade93b283c96c46548991684",
+    "deploy/pins/valhalla.env": "16756e5cd99962091183da3a53fd57cc8ba845abca5629563e0c973ba14681e1",
+    "deploy/pins/caddy.env": "43ca711ffdafb0fac18cdf33c4b4ffe89539b678bd27b5722bcfa577005af667",
+    "deploy/pins/postgis.env": "55f533c7e6a4806383bf4a2a59ad1bd0268d02c71cffb524d02a990a1a67cebc",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/public.env": "452c236e03f3dc4fdc666ad2ccf64a6b7b1c0ea8fe07cb0a668a7b86c220ebf9",
+    "deploy/pins/nominatim.env": "2a1cb8d635a4deac6a85f95aea746291437ce07b717d3b426dd266666e004413"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T007/eight-hour-soak-report.json",
+      "sha256": "c4389dd692edf673688223cd68f0c09135c493014d6563e2b5a7daa7b2d08789"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/report.json",
+      "sha256": "099f257059594f7c05546e8a292482873987e62a03511d8fd4aab86aea0097b0"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-generator-host-config.json",
+      "sha256": "4235be0e42d5cb19150e63e3aba30887dabc0ce6683ed4cdda6d1f5d3d271c7d"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-load-result.json",
+      "sha256": "1cb54c2231f13062ec76924c16c5ec61e42322b35fa4312fa1d8e9eda6fff391"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-sessions.jsonl",
+      "sha256": "b88a3616fea440c05df849a8306f6c11bffb47f25f99973252c3773bbd8f3ac7"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-stderr.txt",
+      "sha256": "99f19dc0608b84c77dec3a27cdd638e76f478c3f6c95be7254947e69e3dbb876"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-0-stdout.txt",
+      "sha256": "c7ccac24c5d31605fc458961bd1ab2377836d695ea2a95614f34b7965c725c96"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-generator-host-config.json",
+      "sha256": "814d764c30f45646f033c6819560ada3ee1de9cd376a4f0442bd1eda57fa53f2"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-load-result.json",
+      "sha256": "d622d36b80c68249570320d439ad15f0f83618113150a3c852c3484181b70dac"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-sessions.jsonl",
+      "sha256": "c09676d6a701b2c2419899c3f100cf2f93ebf8e796af93bc10f1adcfc2abe78f"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-1-stdout.txt",
+      "sha256": "1dfe647f9f12deb92803941d416d56a6d0e98a1bbe1789fe783c96de11e2beed"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-generator-host-config.json",
+      "sha256": "d59cd2d10b23af33169a71df20b66631aee028978d4de9768b8eb7884a10ffcb"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-load-result.json",
+      "sha256": "ca4f018e13f7bd26faffb5b4c314106ecd626025c9f01f272a1144d0f7a40a56"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-sessions.jsonl",
+      "sha256": "b54f5979655c58d3e903d3fc337fef9c433bd2020de403b1609cab19879ddace"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-stderr.txt",
+      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-2-stdout.txt",
+      "sha256": "c996368a6b22faee5d6d4dce37ad00ecc036285abed3dc66fcb0313bda236a52"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-generator-host-config.json",
+      "sha256": "6032fc9c47d886f91d170907a702edf3ff8083efb485058bf19adaccf5febe6e"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-load-result.json",
+      "sha256": "fac16e266823f6995cc18242a831759fcbab2349622a15f2528222afe39901b9"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-sessions.jsonl",
+      "sha256": "242c0ecea58277bc8a551c53a14cbd4702a8ef2b318fa7835d301ddac5c6ef61"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-stderr.txt",
+      "sha256": "22c02d95e54e5de6004c5c050161fa2bb2568e424623b6d3c014811826e9d9a1"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-3-stdout.txt",
+      "sha256": "3cfcf3d622eaf28e19dfae91c4a486335021945768833e0d20fb49b68553ae04"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-generator-host-config.json",
+      "sha256": "6ed035c3ceb87f0748c65718a31931c13a59b0e595ac2884d4633f4a6867821c"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-load-result.json",
+      "sha256": "01abcd5fd1beb019fe524feeb3b65c892ad21cdbab61b54b4419e03250489b52"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-sessions.jsonl",
+      "sha256": "fba8bc119e91695f49bbee0ac2fce1e321e0682f109851f51fd59cde11fc645b"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-4-stdout.txt",
+      "sha256": "e13157d7a54bb45b3b5170114c700b25e9e677764ab7a85fdfb75c23f40273fd"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-generator-host-config.json",
+      "sha256": "4357d61537503b83c426bfcf13ddc76892d3e68921b3a997b904c703a1931f93"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-load-result.json",
+      "sha256": "406e6e2ec7926f230f95a7cc6d51106bde54aa6952d7da3b0e3f9b08f52c32e8"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-sessions.jsonl",
+      "sha256": "5d4386a22d99dca1f302e605f9dd35b8eed474d42d203c147c3730e089170b30"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-stderr.txt",
+      "sha256": "74cc70a80d613a81ff7cb4b5ce59dd995fdb75f5044009557fc2e93cb705ccfc"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-5-stdout.txt",
+      "sha256": "587e9e2d45b1d795da937282a04bec8d41d43ec61d3fddc6682e1f14ad0a06ae"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-samples.txt.gz",
+      "sha256": "f35a3db27bb9536e933d07483913122ba975d752356bf186d6e3d7fcd7516130"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-soak-samples.jsonl.gz",
+      "sha256": "cd5b6bea72da91e2a4cf1076769082b8a2b1a406b4d1503df9dff119a84d0d81"
+    },
+    {
+      "path": "evidence/P14/P14-T007/generator-runs/20261217T081025Z/soak-stage.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limitations": [
+    "Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix of 200 logical tiles/s plus 20 dynamic operations/s from 25 logical actors for eight hours, in six 0.3-CPU generator shards on the stack ingress network. The generator shares the VM with the stack it measures: no separate generator host exists (user, 16 Dec 2026), and the Mac's link measured 4-27 Mbps (P14-T004 E15/E16). capacity_rated and production_ready stay false.",
+    "No edge or cache is on this path: the origin answered every logical tile; immutable_tile_hit is not measured (D23, D24).",
+    "Growth is judged over eight hours against bounds fixed before the run (S11): a series that grows within them, or that could not reach its container limit within a week at the measured rate, is bounded for this horizon; longer horizons and data volumes beyond eight hours of the rated writes are not proven.",
+    "Load users are six seeded Dev customers signed in through the Dev OTP lookup and kept signed in by each shard's keeper; their writes were removed after the run. Saved routes were not exercised (D2).",
+    "Response rows stay local and are bound by SHA-256 in eight-hour-soak-report.json; the committed run files are the controller report, per-shard results and configs, keeper session rows and both samplers' records."
+  ]
+}

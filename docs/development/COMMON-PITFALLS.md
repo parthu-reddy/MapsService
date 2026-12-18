@@ -5813,6 +5813,16 @@ Prevention rules:
 - A planted defect that survives may be placed where the guard cannot see it (here before the lag clock starts). Check
   its placement against the real defect before you weaken or rewrite the test.
 
+**Recurrence of CP-118, P14-T007 soak, 17 December 2026:** the operator's Mac slept during read-back, because
+`caffeinate -i` stops idle sleep only. The detached VM stage finished unharmed, and the controller collected 7 h later.
+- Run long controllers with `caffeinate -dims` and on mains power.
+- Say so when collection is delayed.
+
+**Addendum to CP-117, P14-T007 S22:** a growth bound that projects a series forward must know the configured caps of
+what it measures. Postgres `shared_buffers` warming toward 128 MiB was judged unbounded growth, so the soak failed on
+a bound that ignored a cap the configuration enforces.
+- Read each container's configured caches before the run and fix them in validation.md.
+
 ## CP-120: A refusal test with no time bound runs the whole stage once a mutant accepts the configuration
 
 **P14-T006 preparation, 17 December 2026** ([Phase 1 checklist](../../execution/maps-priority/p14-t006-oracle/Phase1_Tooling/checklist.md)):
@@ -5828,3 +5838,91 @@ Prevention rules:
   An accepted configuration then fails fast instead of running.
 - When a planted defect survives, first ask whether its check can ever be false once the earlier checks pass. If it
   cannot, remove the redundant check and say so, rather than writing a test for an impossible state.
+
+## CP-121: A write whose answer never arrived whole is treated as not committed
+
+**P14-T006 calibration 1, 18 December 2026** ([DECISIONS T13](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+Run 20261218T002145Z timed out three area updates at saturation, with no status. The server had committed each of them.
+The generator still expected the old revision, so:
+- six later reads of those areas failed their response check (status 200, `response_contract`);
+- one later update sent the old etag and got 412.
+
+Read-back already allowed a newer revision for such a write. The generator's reads and updates did not, and a 2xx whose
+body timed out was not marked uncertain at all.
+
+Prevention rules:
+
+- Mark a write uncertain whenever its answer did not arrive whole: no status, a 5xx, or a 2xx whose body timed out or
+  failed its check. A clean 4xx refusal is not uncertain.
+- Every later use of an uncertain resource must allow the commit:
+  - a read accepts a newer revision, with the etag naming the revision returned;
+  - no update reuses the old etag.
+- Test it with a fake that commits the write and then withholds the answer.
+
+## CP-122: A check summary that omits a judged value is read as the value being empty
+
+**P14-T006 calibration 1, 18 December 2026** ([DECISIONS T16](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+The gate `baseline_within_adopted_targets` failed, and `record.py --check` printed no `baseline_latency`. The reviewer
+concluded the baseline latency was empty and looked for a key mismatch. In fact the summary left the field out: map,
+postal_neighbours and search_poi were simply over their targets.
+
+Prevention rules:
+
+- Every gate a check can fail must print the values it judged and their bounds in the check output.
+- Before diagnosing a failed gate from a summary, confirm the summary carries the gate's inputs. If it does not, rerun
+  the re-derivation and read them there.
+
+## CP-123: A container at its memory limit swaps, and every request through it stalls
+
+**P14-T006 run 20261218T010130Z, 18 December 2026** ([DECISIONS T19](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+Under 2x and 2.5x the rated mix, the Caddy proxy held about 650 client connections. It reached its 160 MiB limit:
+167 MiB current, 127 MiB anon plus 54 MiB of socket buffers. The kernel then swapped its pages out (host swap went from 9
+to 60 MiB) and faulted them back, up to 264 major faults a second. Every endpoint waited 1.5 to 2 s for headers, even
+the postal lookups that cost the spatial service nothing. Goodput fell below the baseline while the host sat 18% idle.
+The guard's "anon + shmem ≤ 90% of the limit" stayed green, because socket buffers are not anon.
+
+Prevention rules:
+- When latency rises on every endpoint at once, check each container's `memory_current` against its limit and its
+  `pgmajfault` rate before blaming CPU or a backend. A front component at its limit stalls everything behind it.
+- Size a connection-holding component's limit from the peak measured under overload, including socket memory. Give a
+  Go component a `GOMEMLIMIT` below the limit that leaves room for the measured socket buffers (test:
+  `tests/deploy/test_operate.py::test_the_proxy_keeps_its_memory_under_overload`).
+- Established connections are not requests in flight: a FIFO client pool keeps idle connections looking busy. Read
+  in-flight counts from the server's own admission, not from socket counts.
+
+## CP-124: Admission behind a starved front path cannot refuse fast
+
+**P14-T006 rerun 20261218T045916Z, 18 December 2026** ([DECISIONS T20, T21](../../execution/maps-priority/p14-t006-oracle/DECISIONS.md)):
+The public service refused tiles within its own 200 ms queue wait (`TILE_BUSY`), and routing and areas refused theirs.
+Yet those refusals reached clients after a median of about 1.2 s, and after up to 4.3 s. The host was 99% CPU-busy at 2.5x,
+and 530–600 tiles queued in the proxy and the gateway in front of the services. A refusal waits in the same queue as
+everything else until it reaches the component that refuses.
+
+Prevention rules:
+- Put admission at the first hop that can refuse cheaply (here the Caddy proxy, `proxy/admission`). A deeper limit alone
+  only protects that component.
+- Size the bounds from measured in-flight peaks, not from generator concurrency settings. P14-T005's "384 in flight" was
+  the generator's ceiling, while its run of record peaked at 48 tiles. Sweep the response rows' intervals to get the
+  peak, and keep a margin above the 1x peak so the baseline is never refused.
+- Judge a shedding change by the refusal's time to headers in the rows (P14-T006 front-door Phase 3 `check_run.py`),
+  not by the refusal count alone.
+- A Caddyfile that uses a custom directive must ship with the image that provides it: a stock Caddy refuses the whole
+  configuration (`tests/deploy/test_proxy_admission.py::test_the_proxy_image_accepts_the_rendered_caddyfile`).
+
+## CP-125: A changed signing key leaves old signed files that fail every later verification
+
+**P15 recovery rehearsal 1, 18 December 2026** ([record](../../execution/maps-priority/p15-recovery-oracle/Phase2_Rehearsal/checklist.md)):
+Staging's security journal could not be reconciled: every recovery scope logged `journal_integrity`. When OCI Vault took
+over `maps-security-journal-key` on 2 Dec, four instance files written on 1 Dec still carried MACs from the earlier key.
+The journal loader rejects the whole history on one unauthenticated file, so nothing could reopen. Nobody saw it for 16
+days, because a journal is read only during a restore.
+- **Prevention:** when a signing or MAC key changes, decide in the same change what happens to data signed with the
+  old key: re-sign it, retire it by script or keep a keyring. Before relying on such history, recompute the MACs on a
+  sample (here, on the VM, with only match or mismatch printed).
+- **Also seen in the same rehearsal:**
+  - a helper container ran in a distroless image, which has no shell;
+  - a chained live sequence (`;`) carried on past a failed step;
+  - a probe read a top-level `code` where Maps errors are `{"error":{"code":...}}`.
+  Run every live script once before the run of record (CP-115), and stop live sequences at the first failure
+  (`set -e`).
+

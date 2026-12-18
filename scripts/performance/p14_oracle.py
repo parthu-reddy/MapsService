@@ -84,6 +84,9 @@ SMOKE_KINDS = dict(tiles='map', postal='postal', routes='route', writes='write')
 SIGNED_ENDPOINTS = ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create', 'relation')
 # Which signed-in endpoints each signed-in kind sends (mixed-public-load.mjs signedOp).
 SIGNED_BY_KIND = dict(area_read=('area_get', 'area_list', 'note_get'), write=('area_create', 'area_update', 'note_create'), relation=('relation',))
+# A signed-in offer picks its endpoint only when it is sent, so the generator labels an unsent one with its kind. Where the
+# kind is not itself an endpoint (area_read, write) the label is the unsent count per kind, never an endpoint (T14).
+UNSENT_LABELS = frozenset(SIGNED_BY_KIND) - {e for names in SIGNED_BY_KIND.values() for e in names}
 # D19: six shards of ~37 offers/s, each inside the gateway's 100 public requests/s per client and each owning one load
 # user. D18: request timeout 5 s and a 30 s warm-up that latency excludes (every warm-up answer must still be correct).
 PLACEMENT = dict(shards=6, generator_cpus='0.3', generator_memory='256m', generator_pids=96, generator_network='maps-staging_ingress',
@@ -872,6 +875,13 @@ def build_drill_facts(data):
                 jobs=jobs, data_free_min=min(free, default=None), data_free_start=free[0] if free else None)
 
 
+def answered(endpoints, wanted):
+    """(real endpoints, whether every offered endpoint is wanted and offered and every unsent label holds unsent rows only)."""
+    real = {n: e for n, e in endpoints.items() if n not in UNSENT_LABELS}
+    labels = all(e['offered'] > 0 and e['classes'] == {'unsent': e['offered']} for n, e in endpoints.items() if n in UNSENT_LABELS)
+    return real, set(real) == wanted and all(e['offered'] > 0 for e in real.values()) and labels
+
+
 def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=(), soak_samples=None, guard=None, extra=None):
     """(passed, assertions) for one stage of the generator. Every assertion is computed from the run's own numbers; row
     facts come from the stage's single pass over its rows (stage['row_facts']). results: each shard's load result, for
@@ -880,9 +890,10 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     likewise (T10); guard: the safety guard's facts (T4)."""
     placement, users = procedure['placement'], procedure['users']
     total = seconds + placement['warmup_seconds']
-    endpoints = stage.get('endpoints') or {}
     signed = {e for kind in mix(procedure) for e in SIGNED_BY_KIND.get(kind, ())}
     wanted = {c['endpoint'] for kind in public for c in public[kind]} | signed
+    offered_by = stage.get('endpoints') or {}  # every row, the unsent labels included: class counts
+    endpoints, every_answered = answered(offered_by, wanted)
     a = {}
     facts = stage.get('row_facts') or {}
     acl = shard_blocks(results, 'acl')
@@ -904,13 +915,13 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     if procedure.get('steps') or procedure.get('drills') or procedure.get('build'):
         every = procedure.get('sample_s', 10)
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
         a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // every - 1 and soak_samples['max_gap_s'] <= 3 * every and \
             soak_samples['errors'] == 0
         a['safety_limits_held'] = bool(guard) and guard['started'] and guard['services'] >= 12 and not guard['tripped'] and guard['stopped']
     elif procedure['id'] == 'P14-T007':
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
         a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // 60 - 1 and soak_samples['max_gap_s'] <= 180 and \
             soak_samples['errors'] == 0
         # S14: every shard ran with V8's heap limited below its container (old space cap plus at most 64 MB young space).
@@ -919,20 +930,20 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     elif procedure['acl']:
         # P14-T004 (Phase4_Smoke/validation.md): 429 is reported, not failed; every other way an offer can go wrong is.
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(endpoints, 'unsent') == 0
-        a['every_offer_answered'] = a['no_dropped_iterations'] and classes(endpoints, 'timeout', 'transport', 'cancelled', 'other') == 0
-        a['source_zero_5xx'] = classes(endpoints, '5xx') == 0 and a['every_offer_answered']
-        dynamic = {n: e for n, e in endpoints.items() if e['kind'] != 'map'}
+        a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(offered_by, 'unsent') == 0
+        a['every_offer_answered'] = a['no_dropped_iterations'] and classes(offered_by, 'timeout', 'transport', 'cancelled', 'other') == 0
+        a['source_zero_5xx'] = classes(offered_by, '5xx') == 0 and a['every_offer_answered']
+        dynamic = {n: e for n, e in offered_by.items() if e['kind'] != 'map'}
         offered = sum(e['offered'] for e in dynamic.values())
         a['dynamic_5xx_timeout_fraction_below_0_005'] = offered > 0 and classes(dynamic, '5xx', 'timeout') / offered < 0.005
         a['no_incorrect_2xx'] = facts.get('rows', 0) > 0 and facts.get('incorrect_2xx') == 0
-        a['no_unexpected_4xx'] = classes(endpoints, '4xx') == 0
+        a['no_unexpected_4xx'] = classes(offered_by, '4xx') == 0
         a['every_429_named'] = facts.get('unnamed_429') == 0
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
     else:
         a['all_offered_work_correct'] = stage.get('status') == 'passed' and stage.get('failed') == 0 and stage.get('unsent') == 0 \
             and stage.get('offered') == stage.get('completed') and stage.get('offered', 0) > 0
-        a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())
+        a['every_endpoint_answered_correctly'] = every_answered and all(e['correct'] == e['offered'] for e in endpoints.values())
     extra = extra or {}
     if procedure.get('drills'):
         # K3/K4: every shard fired every drill's whole burst (first attempts), on the drill instants the generator was given.

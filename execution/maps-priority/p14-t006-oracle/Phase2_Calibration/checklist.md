@@ -1,9 +1,9 @@
 # Phase 2 checklist
 
-- [ ] Preflight: the P14-T007 session says the VM is clear; no `maps.p14-oracle` containers; the stack is healthy; disk
+- [x] Preflight (18 Dec 00:20 UTC: P14-T007 recorded, 0 P14 containers, stack status/verify ok, 19 GB memory, 37 GB disk free): the P14-T007 session says the VM is clear; no `maps.p14-oracle` containers; the stack is healthy; disk
   and memory headroom recorded.
-- [ ] Bounded run (`--seconds 264`) finished; run id recorded here.
-- [ ] validation.md items 1–5 hold (read programmatically from the run's files).
-- [ ] Measurements recorded: 2.5x dispatch lag and `unsent_generator_late`, host busy per step, guard minimums,
+- [x ] Bounded run (`--seconds 264`) finished; run id recorded here. Run 1: 20261218T002145Z. Controller: every_endpoint_answered and per_endpoint_statistics false. Recorder --check --scaled: 6 gates failing. Tooling fixes were sent to the prep session: pseudo-endpoints from unsent signed offers; 200 + body timeout counted as incorrect 2xx; area_get contract under uncertain writes (fixed in ec23751cf, DECISIONS T13–T17). My other two readings were wrong: the baseline latency was not empty, only unprinted, and three endpoints missed their targets at 1x (a real finding); and the in-flight cap did not limit 2.5x, since the services saturated at 1.5x (98.8% host busy). Run 2: 20261218T005211Z, from e75d43754: every controller assertion true, cleanup removed.
+- [x] validation.md items 1–5 hold for run 2: guard 13 services, not tripped, stopped; samples 26 in window, max gap 10.5 s, 0 errors; offered = rows = 84,480; ACL 289/289, 0 breaches; read-back lost 0; record.py --check --scaled exits 0 listing 15 gates (11 hold; failing: backpressure_explicit, latency_recovered_within_budget, no_offer_dropped, resources_recovered).
+- [x] Measurements recorded (run 2): unsent_generator_late 0 (all 14,872 unsent are unsent_capacity), so there is nothing to report under H28-GEN. Host busy 72.3% at baseline, 83.4% in the 2.5x hold, 73.0% recovered. Guard minimums 19.6 GB memory, 39.3 GB disk.
   evidence size and fetch time.
-- [ ] Any tooling fix is committed and its affected tests are rerun before the next bounded run (at most three).
+- [x] Tooling fix after run 1 committed (ec23751cf, merged e75d43754), and its affected suites rerun (Python performance OK, node 34/34) before run 2.

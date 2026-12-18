@@ -1,0 +1,650 @@
+{
+  "run": "20261218T074538Z",
+  "verdict": "failed",
+  "failing_gates": [
+    "baseline_within_adopted_targets",
+    "latency_recovered_within_budget"
+  ],
+  "counts": {
+    "2xx": 318188,
+    "4xx": 0,
+    "429": 1491,
+    "5xx": 76321,
+    "timeout": 0,
+    "transport": 0,
+    "unsent": 0
+  },
+  "saturation": {
+    "explicit_refusals": 55345,
+    "endpoints_over_target": [
+      "area_create",
+      "area_get",
+      "area_list",
+      "area_update",
+      "map",
+      "note_create",
+      "note_get",
+      "postal_neighbours",
+      "route_short",
+      "search_poi",
+      "search_reverse",
+      "search_text"
+    ],
+    "goodput": 0.44092929292929295,
+    "host_busy_mean_pct": 99.93875762506542
+  },
+  "unsent_by_reason": {},
+  "windows": {
+    "warmup": {
+      "dynamic": {
+        "offered": 600,
+        "unexplained": 0,
+        "explicit": 0,
+        "fraction": 0.0
+      },
+      "tiles": {
+        "offered": 6000,
+        "unexplained": 0,
+        "explicit": 0,
+        "fraction": 0.0
+      }
+    },
+    "baseline": {
+      "dynamic": {
+        "offered": 6000,
+        "unexplained": 0,
+        "explicit": 0,
+        "fraction": 0.0
+      },
+      "tiles": {
+        "offered": 60000,
+        "unexplained": 0,
+        "explicit": 0,
+        "fraction": 0.0
+      }
+    },
+    "step_1_5x": {
+      "dynamic": {
+        "offered": 3600,
+        "unexplained": 0,
+        "explicit": 14,
+        "fraction": 0.0
+      },
+      "tiles": {
+        "offered": 36000,
+        "unexplained": 0,
+        "explicit": 2461,
+        "fraction": 0.0
+      }
+    },
+    "step_2x": {
+      "dynamic": {
+        "offered": 4800,
+        "unexplained": 0,
+        "explicit": 231,
+        "fraction": 0.0
+      },
+      "tiles": {
+        "offered": 48000,
+        "unexplained": 0,
+        "explicit": 19732,
+        "fraction": 0.0
+      }
+    },
+    "hold_2_5x": {
+      "dynamic": {
+        "offered": 9000,
+        "unexplained": 3,
+        "explicit": 1249,
+        "fraction": 0.0003333333333333333
+      },
+      "tiles": {
+        "offered": 90000,
+        "unexplained": 0,
+        "explicit": 54096,
+        "fraction": 0.0
+      }
+    },
+    "recovery": {
+      "dynamic": {
+        "offered": 12000,
+        "unexplained": 0,
+        "explicit": 0,
+        "fraction": 0.0
+      },
+      "tiles": {
+        "offered": 120000,
+        "unexplained": 0,
+        "explicit": 26,
+        "fraction": 0.0
+      }
+    }
+  },
+  "time_to_recover_s": null,
+  "recovery_buckets": [
+    {
+      "bucket": 0,
+      "passed": false,
+      "failed_endpoints": [
+        "area_get",
+        "map",
+        "postal_neighbours",
+        "route_short"
+      ]
+    },
+    {
+      "bucket": 1,
+      "passed": true,
+      "failed_endpoints": []
+    },
+    {
+      "bucket": 2,
+      "passed": false,
+      "failed_endpoints": [
+        "map",
+        "postal_neighbours",
+        "search_poi"
+      ]
+    },
+    {
+      "bucket": 3,
+      "passed": false,
+      "failed_endpoints": [
+        "map",
+        "search_poi"
+      ]
+    },
+    {
+      "bucket": 4,
+      "passed": false,
+      "failed_endpoints": [
+        "area_list",
+        "map",
+        "postal_neighbours",
+        "search_poi"
+      ]
+    },
+    {
+      "bucket": 5,
+      "passed": true,
+      "failed_endpoints": []
+    },
+    {
+      "bucket": 6,
+      "passed": true,
+      "failed_endpoints": []
+    },
+    {
+      "bucket": 7,
+      "passed": false,
+      "failed_endpoints": [
+        "map"
+      ]
+    },
+    {
+      "bucket": 8,
+      "passed": false,
+      "failed_endpoints": [
+        "map",
+        "route_short",
+        "search_poi"
+      ]
+    },
+    {
+      "bucket": 9,
+      "passed": false,
+      "failed_endpoints": [
+        "map"
+      ]
+    }
+  ],
+  "baseline_latency": {
+    "area_create": {
+      "p95_ms": 153.10859463634552,
+      "p99_ms": 250.43001563637517,
+      "measured": 100,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_get": {
+      "p95_ms": 92.06354554538848,
+      "p99_ms": 143.18935336364666,
+      "measured": 300,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_list": {
+      "p95_ms": 128.3293723636598,
+      "p99_ms": 212.80453936359845,
+      "measured": 300,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_update": {
+      "p95_ms": 124.36515463638352,
+      "p99_ms": 214.72527863636788,
+      "measured": 100,
+      "target": "area_metadata",
+      "met": true
+    },
+    "map": {
+      "p95_ms": 101.6746133636334,
+      "p99_ms": 189.2040119090816,
+      "measured": 60000,
+      "target": "dynamic_public_mvt",
+      "met": false
+    },
+    "note_create": {
+      "p95_ms": 106.29039663635194,
+      "p99_ms": 148.37415363639593,
+      "measured": 100,
+      "target": "area_metadata",
+      "met": true
+    },
+    "note_get": {
+      "p95_ms": 105.53289454543847,
+      "p99_ms": 156.5349373636127,
+      "measured": 300,
+      "target": "area_metadata",
+      "met": true
+    },
+    "postal_neighbours": {
+      "p95_ms": 95.09385336365085,
+      "p99_ms": 175.6731613636366,
+      "measured": 600,
+      "target": "postal_neighbours",
+      "met": true
+    },
+    "route_short": {
+      "p95_ms": 248.7435997272696,
+      "p99_ms": 366.8924927272674,
+      "measured": 1500,
+      "target": "short_route",
+      "met": true
+    },
+    "search_poi": {
+      "p95_ms": 373.0202434545499,
+      "p99_ms": 524.7731014545425,
+      "measured": 400,
+      "target": "forward_geocode",
+      "met": true
+    },
+    "search_reverse": {
+      "p95_ms": 118.5496164545475,
+      "p99_ms": 182.1881034545513,
+      "measured": 400,
+      "target": "reverse_geocode",
+      "met": true
+    },
+    "search_text": {
+      "p95_ms": 182.28109745457186,
+      "p99_ms": 270.82806045454345,
+      "measured": 400,
+      "target": "forward_geocode",
+      "met": true
+    }
+  },
+  "recovered_latency": {
+    "area_create": {
+      "p95_ms": 150.90981663623825,
+      "p99_ms": 185.13404863630421,
+      "measured": 160,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_get": {
+      "p95_ms": 99.93426854547579,
+      "p99_ms": 178.4966651815921,
+      "measured": 480,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_list": {
+      "p95_ms": 181.88560818205588,
+      "p99_ms": 276.16938254539855,
+      "measured": 480,
+      "target": "area_metadata",
+      "met": true
+    },
+    "area_update": {
+      "p95_ms": 152.223972636275,
+      "p99_ms": 278.2249296363443,
+      "measured": 160,
+      "target": "area_metadata",
+      "met": true
+    },
+    "map": {
+      "p95_ms": 111.59338199999183,
+      "p99_ms": 217.21345527283847,
+      "measured": 96000,
+      "target": "dynamic_public_mvt",
+      "met": false
+    },
+    "note_create": {
+      "p95_ms": 111.77891163621098,
+      "p99_ms": 233.14571963634808,
+      "measured": 160,
+      "target": "area_metadata",
+      "met": true
+    },
+    "note_get": {
+      "p95_ms": 94.57904754555784,
+      "p99_ms": 171.72982018161565,
+      "measured": 480,
+      "target": "area_metadata",
+      "met": true
+    },
+    "postal_neighbours": {
+      "p95_ms": 102.60568936378695,
+      "p99_ms": 170.02418736356776,
+      "measured": 960,
+      "target": "postal_neighbours",
+      "met": true
+    },
+    "route_short": {
+      "p95_ms": 265.68421172723174,
+      "p99_ms": 417.93198672728613,
+      "measured": 2400,
+      "target": "short_route",
+      "met": true
+    },
+    "search_poi": {
+      "p95_ms": 427.3909714545589,
+      "p99_ms": 611.9374174545519,
+      "measured": 640,
+      "target": "forward_geocode",
+      "met": false
+    },
+    "search_reverse": {
+      "p95_ms": 135.80198445450515,
+      "p99_ms": 210.8697494547814,
+      "measured": 640,
+      "target": "reverse_geocode",
+      "met": true
+    },
+    "search_text": {
+      "p95_ms": 197.54713445459493,
+      "p99_ms": 285.7345064545516,
+      "measured": 640,
+      "target": "forward_geocode",
+      "met": true
+    }
+  },
+  "incorrect_2xx": {},
+  "relative_latency": {
+    "area_create": {
+      "baseline_p95_ms": 153.10859463634552,
+      "recovered_p95_ms": 150.90981663623825,
+      "allowed_ms": 201.3857432954319,
+      "met": true
+    },
+    "area_get": {
+      "baseline_p95_ms": 92.06354554538848,
+      "recovered_p95_ms": 99.93426854547579,
+      "allowed_ms": 125.0794319317356,
+      "met": true
+    },
+    "area_list": {
+      "baseline_p95_ms": 128.3293723636598,
+      "recovered_p95_ms": 181.88560818205588,
+      "allowed_ms": 170.41171545457473,
+      "met": false
+    },
+    "area_update": {
+      "baseline_p95_ms": 124.36515463638352,
+      "recovered_p95_ms": 152.223972636275,
+      "allowed_ms": 165.4564432954794,
+      "met": true
+    },
+    "map": {
+      "baseline_p95_ms": 101.6746133636334,
+      "recovered_p95_ms": 111.59338199999183,
+      "allowed_ms": 137.09326670454175,
+      "met": true
+    },
+    "note_create": {
+      "baseline_p95_ms": 106.29039663635194,
+      "recovered_p95_ms": 111.77891163621098,
+      "allowed_ms": 142.86299579543993,
+      "met": true
+    },
+    "note_get": {
+      "baseline_p95_ms": 105.53289454543847,
+      "recovered_p95_ms": 94.57904754555784,
+      "allowed_ms": 141.91611818179808,
+      "met": true
+    },
+    "postal_code": {
+      "baseline_p95_ms": 60.05692800000543,
+      "recovered_p95_ms": 72.12261400010902,
+      "allowed_ms": 85.07116000000678,
+      "met": true
+    },
+    "postal_neighbours": {
+      "baseline_p95_ms": 95.09385336365085,
+      "recovered_p95_ms": 102.60568936378695,
+      "allowed_ms": 128.86731670456356,
+      "met": true
+    },
+    "postal_point": {
+      "baseline_p95_ms": 114.08542618180945,
+      "recovered_p95_ms": 113.02018918190151,
+      "allowed_ms": 152.60678272726182,
+      "met": true
+    },
+    "relation": {
+      "baseline_p95_ms": 116.1012629090983,
+      "recovered_p95_ms": 113.36261390917934,
+      "allowed_ms": 155.12657863637287,
+      "met": true
+    },
+    "route_short": {
+      "baseline_p95_ms": 248.7435997272696,
+      "recovered_p95_ms": 265.68421172723174,
+      "allowed_ms": 320.929499659087,
+      "met": true
+    },
+    "search_poi": {
+      "baseline_p95_ms": 373.0202434545499,
+      "recovered_p95_ms": 427.3909714545589,
+      "allowed_ms": 476.2753043181874,
+      "met": true
+    },
+    "search_reverse": {
+      "baseline_p95_ms": 118.5496164545475,
+      "recovered_p95_ms": 135.80198445450515,
+      "allowed_ms": 158.18702056818438,
+      "met": true
+    },
+    "search_text": {
+      "baseline_p95_ms": 182.28109745457186,
+      "recovered_p95_ms": 197.54713445459493,
+      "allowed_ms": 237.85137181821483,
+      "met": true
+    }
+  },
+  "host_busy_mean_pct": {
+    "baseline": 71.83009765122101,
+    "hold": 99.93875762506542,
+    "recovered": 72.11471114091806
+  },
+  "limits": {
+    "problems": [],
+    "services": [
+      "assets",
+      "database",
+      "edge",
+      "gateway",
+      "martin",
+      "nominatim",
+      "proxy",
+      "public",
+      "release",
+      "routing",
+      "spatial",
+      "valhalla"
+    ]
+  },
+  "resources_not_recovered": {},
+  "acl": {
+    "probes": 1345,
+    "expected": 1345,
+    "breaches": 0,
+    "windows": {
+      "warmup": {
+        "probes": 25,
+        "assessed": 25,
+        "fraction": 1.0
+      },
+      "baseline": {
+        "probes": 300,
+        "assessed": 300,
+        "fraction": 1.0
+      },
+      "step_1_5x": {
+        "probes": 120,
+        "assessed": 120,
+        "fraction": 1.0
+      },
+      "step_2x": {
+        "probes": 120,
+        "assessed": 120,
+        "fraction": 1.0
+      },
+      "hold_2_5x": {
+        "probes": 180,
+        "assessed": 180,
+        "fraction": 1.0
+      },
+      "recovery": {
+        "probes": 600,
+        "assessed": 600,
+        "fraction": 1.0
+      }
+    },
+    "problems": []
+  },
+  "readback": {
+    "rows": 1231,
+    "lost": 0,
+    "uncertain": 0,
+    "unacknowledged_creates": 9,
+    "refused_attempts": 25,
+    "problems": []
+  },
+  "sessions": {
+    "0": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 164.8,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "1": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 164.8,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "2": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.3,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "3": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.2,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "4": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.2,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "5": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.2,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "6": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.3,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "7": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.1,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "8": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.2,
+      "failed_passes": 0,
+      "stopped": true
+    },
+    "9": {
+      "sign_ins": 2,
+      "max_sign_ins_per_hour": 2,
+      "refreshes": 11,
+      "max_refresh_gap_s": 165.0,
+      "failed_passes": 0,
+      "stopped": true
+    }
+  },
+  "peak_writes_per_minute": {
+    "481": 32,
+    "482": 32,
+    "483": 32,
+    "484": 32,
+    "485": 32,
+    "486": 32,
+    "487": 32,
+    "488": 32,
+    "489": 32,
+    "490": 32
+  },
+  "coverage": {
+    "fast_max_gap_s": 1.3,
+    "fast_samples": 1157,
+    "slow_max_gap_s": 10.5,
+    "slow_samples": 132,
+    "slow_errors": 0
+  },
+  "geography": {
+    "observed": {
+      "tile_cities": 20,
+      "postal_circles": 23,
+      "route_cities": 15,
+      "search_places": 14
+    },
+    "minimums": {
+      "tile_cities": 20,
+      "route_cities": 10,
+      "search_places": 10,
+      "postal_circles": 23
+    }
+  }
+}

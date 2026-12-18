@@ -10,6 +10,7 @@ Planted defects: tests/performance/mutations/p14_t006_record.json.
 import copy
 import hashlib
 import importlib.util
+import tempfile
 import json
 import sys
 import unittest
@@ -324,7 +325,12 @@ class EachGate(Fixture):
         maps = self.window('baseline', 'map')
         for row in maps[:len(maps) // 10]:
             row['offered_elapsed_ms'] = 400
-        self.assertEqual(self.failing(), ['baseline_within_adopted_targets'])
+        derived, gates = self.run_it()
+        self.assertEqual(sorted(k for k, v in gates.items() if not v), ['baseline_within_adopted_targets'])
+        # T16: the check summary names the endpoint and its target, so a failing baseline is never read as empty
+        shown = record.summary_of('run', derived, gates)['baseline_latency']
+        self.assertEqual((shown['map']['target'], shown['map']['met']), ('dynamic_public_mvt', False))
+        self.assertTrue(all(v['met'] for e, v in shown.items() if e != 'map'), shown)
         self.rows = copy.deepcopy(self.base_rows)
         self.window('baseline', 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         self.assertEqual(self.failing(), ['baseline_within_adopted_targets'])
@@ -353,6 +359,9 @@ class EachGate(Fixture):
         self.assertEqual(sorted(k for k, v in gates.items() if not v), ['latency_recovered_within_budget'])
         self.assertEqual([b['bucket'] for b in derived['recovery_buckets'] if not b['passed']], [5])
         self.assertEqual(derived['time_to_recover_s'], 18)
+        shown = record.summary_of('run', derived, gates)  # T16: the summary carries every value this gate judged
+        self.assertEqual([b['bucket'] for b in shown['recovery_buckets'] if not b['passed']], [5])
+        self.assertEqual(shown['recovered_latency']['map']['met'], False)
         self.rows = copy.deepcopy(self.base_rows)
         self.bucket(7, 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         self.assertEqual(self.failing(), ['latency_recovered_within_budget'])
@@ -390,7 +399,26 @@ class EachGate(Fixture):
 
     def test_incorrect_2xx(self):
         self.window('step_2x', 'map')[0]['correct'] = False
-        self.assertEqual(self.failing(), ['no_incorrect_2xx'])
+        derived, gates = self.run_it()
+        self.assertEqual(sorted(k for k, v in gates.items() if not v), ['no_incorrect_2xx'])
+        self.assertEqual(record.summary_of('run', derived, gates)['incorrect_2xx'], dict(map=1), 'the summary names the endpoint (T16)')
+
+    def test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer(self):
+        # T15 (calibration 20261218T002145Z): about 400 rows had status 200 and error_kind timeout, the body not read in 5 s.
+        clean, _ = self.run_it()
+        self.window('step_2x', 'map')[0].update(correct=False, error_kind='timeout')
+        derived, gates = self.run_it()
+        self.assertTrue(all(gates.values()), sorted(k for k, v in gates.items() if not v))
+        self.assertEqual((derived['counts']['2xx'], derived['counts']['timeout']), (clean['counts']['2xx'] - 1, clean['counts']['timeout'] + 1))
+        self.assertEqual(derived['endpoints']['map']['classes'], clean['endpoints']['map']['classes'], 'the wire class the controller counted is kept')
+        self.assertEqual(derived['windows']['step_2x']['tiles']['unexplained'], 1)
+        self.rows = copy.deepcopy(self.base_rows)
+        for row in [r for r in self.window('hold_2_5x') if r['kind'] != 'map'][:3]:  # 3 of 450 dynamic offers: 0.0067
+            row.update(correct=False, error_kind='timeout')
+        self.assertEqual(self.failing(), ['backpressure_explicit'], 'an unanswered 2xx counts against the error fraction')
+        self.rows = copy.deepcopy(self.base_rows)
+        self.window('step_2x', 'map')[0].update(correct=False, error_kind='response_contract')
+        self.assertEqual(self.failing(), ['no_incorrect_2xx'], 'a whole body that fails its check is still a wrong answer')
 
     def test_private_response_mixed(self):
         self.results[4]['acl']['rows'][3].update(status=200, refusal_code=None)
@@ -448,6 +476,100 @@ class EachGate(Fixture):
 
     def test_geography(self):
         self.assertEqual(self.failing(ctx=context(minimums=dict(postal_circles=3))), ['geography_minimums'])
+
+
+class Reruns(unittest.TestCase):
+    """A failed verdict may be superseded by a newer run's; a passed verdict is final; nothing recorded is lost."""
+    RECEIPT = 'evidence/P14/P14-T006/manifest.json'
+
+    def test_first_recording_has_no_prior_attempt(self):
+        self.assertIsNone(record.prior_attempt({'status': 'planned', 'decision': None}, None, '20261218T074538Z'))
+
+    def test_a_failed_verdict_is_superseded_only_by_a_newer_run(self):
+        row = {'status': 'failed_on_staging', 'decision': 'first verdict'}
+        attempt = record.prior_attempt(row, {'run_id': '20261218T010130Z'}, '20261218T074538Z')
+        self.assertEqual(attempt, {'run_id': '20261218T010130Z', 'verdict': 'failed', 'decision': 'first verdict',
+                                   'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'})
+        for run in ('20261218T010130Z', '20261217T235959Z'):
+            with self.assertRaisesRegex(AssertionError, 'newer'):
+                record.prior_attempt(row, {'run_id': '20261218T010130Z'}, run)
+        with self.assertRaisesRegex(AssertionError, 'names no run'):
+            record.prior_attempt(row, {}, '20261218T074538Z')
+        with self.assertRaisesRegex(AssertionError, 'not a run id'):
+            record.prior_attempt(row, {'run_id': '20261218T010130Z'}, '../x')
+
+    def test_a_rerun_needs_a_changed_serving_input(self):
+        old = {p: '0' * 64 for p in record.SERVING_INPUTS if p != 'deploy/Caddyfile.cloudflare'}
+        old['scripts/performance/p14_oracle.py'] = '1' * 64
+        new = dict(old, **{'deploy/Caddyfile.cloudflare': '2' * 64, 'scripts/performance/p14_oracle.py': '3' * 64})
+        # Only tooling changed (and a file the old receipt never hashed): the same code and images served.
+        with self.assertRaisesRegex(AssertionError, 'identical serving inputs'):
+            record.serving_changes(old, new)
+        new['deploy/pins/caddy.env'] = '4' * 64
+        new['deploy/pins/gateway.env'] = '5' * 64
+        self.assertEqual(record.serving_changes(old, new), ['deploy/pins/caddy.env', 'deploy/pins/gateway.env'])
+        with self.assertRaisesRegex(AssertionError, 'hashes no serving input'):
+            record.serving_changes({'scripts/performance/p14_oracle.py': '1' * 64}, new)
+        self.assertTrue(set(record.SERVING_INPUTS) <= set(record.INPUTS), 'every serving input is hashed into the receipt')
+
+    def test_a_passed_verdict_is_final(self):
+        with self.assertRaisesRegex(AssertionError, 'already passed'):
+            record.prior_attempt({'status': 'passed', 'decision': 'x'}, {'run_id': '20261218T010130Z'}, '20261218T074538Z')
+
+    def test_the_superseded_receipt_and_report_are_archived_unchanged(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            ev = root/record.EVIDENCE
+            ev.mkdir(parents=True)
+            report = json.dumps({'run_id': '20261218T010130Z', 'verdict': 'failed'}).encode()
+            (ev/'step-stress-recovery.json').write_bytes(report)
+            manifest = json.dumps({'artifacts': [{'path': str(record.EVIDENCE/'step-stress-recovery.json'),
+                                                  'sha256': hashlib.sha256(report).hexdigest()}]}).encode()
+            (ev/'manifest.json').write_bytes(manifest)
+            attempt = {'run_id': '20261218T010130Z', 'verdict': 'failed', 'decision': 'd', 'receipt': 'r'}
+            got = record.archive_superseded(root, attempt)
+            folder = ev/'superseded'/'20261218T010130Z'
+            self.assertEqual((folder/'step-stress-recovery.json').read_bytes(), report)
+            self.assertEqual((folder/'manifest.json').read_bytes(), manifest)
+            self.assertEqual(got['report_sha256'], hashlib.sha256(report).hexdigest())
+            self.assertEqual(got['manifest_sha256'], hashlib.sha256(manifest).hexdigest())
+            with self.assertRaisesRegex(AssertionError, 'already exists'):
+                record.archive_superseded(root, attempt)
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            ev = root/record.EVIDENCE
+            ev.mkdir(parents=True)
+            (ev/'step-stress-recovery.json').write_text(json.dumps({'run_id': '20261218T010130Z'}))
+            (ev/'manifest.json').write_text(json.dumps({'artifacts': [{'path': str(record.EVIDENCE/'step-stress-recovery.json'), 'sha256': '0' * 64}]}))
+            with self.assertRaisesRegex(AssertionError, 'differs'):
+                record.archive_superseded(root, {'run_id': '20261218T010130Z'})
+
+    def test_checklist_and_status_name_the_new_verdict_and_the_superseded_run(self):
+        first = ('x\n- [ ] `P14-T006` — Step stress; execute all variants. **Failed on staging** (a, b) — '
+                 '[receipt](../../../evidence/P14/P14-T006/manifest.json).\ny\n')
+        again = record.mark_checklist(first, False, ['c'], self.RECEIPT)
+        self.assertEqual(again, 'x\n- [ ] `P14-T006` — Step stress; execute all variants. **Failed on staging** (c) — '
+                                '[receipt](../../../evidence/P14/P14-T006/manifest.json).\ny\n')
+        self.assertIn('- [x] `P14-T006` — Step stress; execute all variants. **Passed on staging** — [receipt]',
+                      record.mark_checklist(first, True, [], self.RECEIPT))
+        planned = 'x\n- [ ] `P14-T006` — Step stress; execute all variants.\n'
+        self.assertIn('variants. **Failed on staging** (c) — [receipt]', record.mark_checklist(planned, False, ['c'], self.RECEIPT))
+        status = ('**Status:** failed on staging, run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
+                  '**Category:** recovery.')
+        attempt = {'run_id': '20261218T010130Z', 'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'}
+        new = record.mark_status(status, False, '20261218T074538Z', self.RECEIPT, attempt)
+        self.assertEqual(new, '**Status:** failed on staging, run 20261218T074538Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
+                              'Superseded: failed run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/superseded/'
+                              '20261218T010130Z/manifest.json)). **Category:** recovery.')
+        # A later rerun replaces the superseded note instead of stacking it; a planned status takes the first verdict.
+        newer = dict(attempt, run_id='20261218T074538Z', receipt='evidence/P14/P14-T006/superseded/20261218T074538Z/manifest.json')
+        third = record.mark_status(new, True, '20261219T000000Z', self.RECEIPT, newer)
+        self.assertEqual(third.count('Superseded:'), 1)
+        self.assertTrue(third.endswith(' **Category:** recovery.'))
+        self.assertTrue(record.mark_status('**Status:** planned / not run. **Category:** recovery.', False, '20261218T010130Z',
+                                           self.RECEIPT, None).startswith('**Status:** failed on staging, run 20261218T010130Z'))
+        with self.assertRaisesRegex(AssertionError, 'unexpected validation status'):
+            record.mark_status('**Status:** something else.', False, '20261218T074538Z', self.RECEIPT, None)
 
 
 if __name__ == '__main__':

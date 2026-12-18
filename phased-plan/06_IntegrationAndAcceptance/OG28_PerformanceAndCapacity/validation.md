@@ -166,7 +166,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t006"></a>
 ### P14-T006 — Step stress saturation backpressure and recovery
 
-**Status:** planned / not run. **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R23, R24, U44, U45.
+**Status:** failed on staging, run 20261218T074538Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). Superseded: failed run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json)). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R23, R24, U44, U45.
 
 **Preconditions**
 
@@ -189,7 +189,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t007"></a>
 ### P14-T007 — Eight-hour soak detects growth and recurring failures
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R24, U44, U45.
+**Status:** failed on staging, run 20261217T081025Z ([receipt](../../../evidence/P14/P14-T007/manifest.json)). **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03. **Coverage:** R22, R24, U44, U45.
 
 **Preconditions**
 

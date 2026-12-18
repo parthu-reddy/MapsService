@@ -355,7 +355,8 @@ class Cloudflare(unittest.TestCase):
         fixture = caddy_contract.fixture_caddyfile('192.0.2.7/32')
         options = re.search(r'^\{\n.*?^\}\n', self.CADDY, re.S | re.M).group(0)
         self.assertTrue(fixture.startswith(options.replace('{$MAPS_CLOUDFLARE_RANGES}', '192.0.2.7/32')))
-        self.assertIn('reverse_proxy backend:8080 {\n   header_up X-Forwarded-For {client_ip}\n  }', fixture)
+        # The block may sit inside the admission route, so its indentation is not fixed.
+        self.assertRegex(fixture, r'reverse_proxy backend:8080 \{\n +header_up X-Forwarded-For \{client_ip\}\n +\}')
         with self.assertRaisesRegex(ValueError, 'lacks'):
             caddy_contract.fixture_caddyfile('x', self.CADDY.replace('reverse_proxy gateway:8080', 'reverse_proxy other:1'))
         script = caddy_contract.script('caddy@sha256:' + 'a' * 64)

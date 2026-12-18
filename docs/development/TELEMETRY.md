@@ -438,3 +438,41 @@ response was committed: it refused on every resolved address, reset, or closed e
 `AREA_TIMEOUT` is processing time, never upload time. An `upload body/aborted` event
 followed by `request_body_read deadline_exceeded` is the signature of a fixed timeout
 that still counts the upload.
+
+## Public tile load shedding — 18 December 2026
+
+The public tile service admits at most 32 Martin reads at once, and up to 32 more may wait for 200 ms each. Any other
+tile is answered at once with 503 `TILE_BUSY`, `Retry-After: 1` and `no-store`. The body echoes the request ID only when
+it is the gateway's generated UUID. One refusal per tile would flood the log, so the service writes one `public tile
+load shed` record for each 10 s window that refused anything. The record carries:
+- `operation=public_tile`, `stage=admission`, `error_kind=tile_busy`;
+- `refused_queue_full` and `refused_queue_deadline`;
+- `in_flight_peak`, `in_flight_limit`, `active_limit`, `queued_wait_peak_ms` and `window_ms`;
+- `first_refused_request_id`, which correlates with the gateway's request.
+
+A client that leaves while queued is not counted. No tile address, client address or header value is logged.
+Guards: `internal/publicmaps/admission_test.go`; planted defects in `internal/publicmaps/admission_mutations.json`.
+
+## Proxy load shedding — 18 December 2026
+
+The front proxy (Caddy with `proxy/admission`) bounds each class of gateway request before the gateway sees it:
+
+| Class | Paths | Active | Queued | Wait | Refusal code |
+|---|---|---|---|---|---|
+| tiles | `/terrain/`, `/public/<release>/`, `/assets/<release>/` | 96 | 96 | 100 ms | `PROXY_TILE_BUSY` |
+| api | `/api/` | 48 | 48 | 100 ms | `PROXY_API_BUSY` |
+
+Any other request is answered at once with 503, the class's code, `Retry-After: 1`, `no-store` and the error envelope.
+
+- **Request ID:** the envelope's `request_id` is Caddy's own per-request UUID, the one its access log carries. A client's
+  `X-Request-ID` is never echoed.
+- **Summary record:** one `proxy load shed` record for each 10 s window that refused anything. It carries:
+  - `operation=proxy_admission`, `stage=admission`, `class`, `error_kind=busy` and `code`;
+  - `refused_queue_full` and `refused_queue_deadline`;
+  - `in_flight_peak`, `active_limit`, `queued_limit`, `queued_wait_peak_ms` and `window_ms`;
+  - `first_refused_request_id`.
+- **Not counted or logged:** a client that leaves while queued is not counted. No path, client address or header value
+  is logged.
+- **Guards:**
+  - `proxy/admission/admission_test.go`, with planted defects in `proxy/admission/admission_mutations.json`;
+  - `tests/deploy/test_proxy_admission.py`, with planted defects in `tests/deploy/mutations/p14_t006_front_door.json`.

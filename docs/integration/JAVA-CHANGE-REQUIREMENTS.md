@@ -970,3 +970,14 @@ directions JSON preflight with 403. It was restored as ApiGateway PR #5 and merg
 `application-maps.yml` allows exactly `Content-Type`, and
 `MapsStandaloneProfileTest.approvedPublicDirectionsPreflightAllowsOnlyJsonPost` checks the approved and unapproved
 origins. MapsService must build the gateway from main `7a127e66` or later (CP-086).
+
+## Gateway upstream pool shrinks after overload — 18 December 2026
+
+P14-T006 (run 20261218T010130Z) failed `resources_recovered`. The gateway kept 333 connections to its backends in late
+recovery, against 45 at baseline. Spring Cloud Gateway 5.1.0 leases FIFO with no idle limit, so steady traffic keeps every
+pooled connection busy. ApiGateway `19f5a391` on `codex/maps-production-integration` ([PR #11](https://github.com/parthu-reddy/ApiGateway/pull/11),
+open for Java review) sets the Maps pool to `leasing-strategy: lifo`, `max-idle-time: 5s` and `eviction-interval: 2s`.
+`MapsStandaloneProfileTest.theUpstreamPoolShrinksAfterABurst` watches a raw-socket backend: one connection carries
+steady traffic, and all of a burst's connections close within 8.5 s. Three planted defects were killed
+(evidence/P14/P14-T006/mutations/load-shedding-gateway-20261218T025135Z). `deploy/java-integration.json` pins it.
+- Merged on the user's request on 18 December 2026: PR #11 into ApiGateway `main` as merge commit `cbb6e729`. `deploy/java-integration.json` keeps `19f5a391`, the tested commit, which is now on `main`.

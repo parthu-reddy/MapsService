@@ -2,6 +2,7 @@
 import hashlib
 import contextlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -445,6 +446,19 @@ class GatewayCapacity(unittest.TestCase):
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
         self.assertGreaterEqual(services['public']['cpus'], 2)
         self.assertGreaterEqual(services['proxy']['cpus'], 1)
+
+    def test_the_proxy_keeps_its_memory_under_overload(self):
+        """At 2x and 2.5x the rated mix the proxy held about 650 client connections and reached its 160 MiB limit (167 MiB
+        current: 127 MiB anon plus 54 MiB of socket buffers). The kernel swapped its memory out (host swap 9 -> 60 MiB)
+        and it then took up to 264 major page faults a second, so every request through it stalled and goodput fell to
+        124/s (P14-T006 run 20261218T010130Z). The limit is now at least twice that peak, and GOMEMLIMIT keeps the Go
+        heap below it with room left for the measured socket buffers."""
+        proxy = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['proxy']
+        limit_mib = int(re.fullmatch(r'(\d+)m', proxy['mem_limit']).group(1))
+        heap_mib = int(re.fullmatch(r'(\d+)MiB', proxy['environment']['GOMEMLIMIT']).group(1))
+        self.assertGreaterEqual(limit_mib, 2*167)
+        self.assertLessEqual(heap_mib + 64, limit_mib)
+        self.assertGreaterEqual(heap_mib, 2*127)
 
 if __name__ == '__main__':
     unittest.main()

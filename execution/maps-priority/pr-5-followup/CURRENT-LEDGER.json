@@ -7680,7 +7680,7 @@
       "title": "Step stress saturation backpressure and recovery",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T006",
         "phase_id": "P14",
@@ -7734,8 +7734,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging step stress 20261218T074538Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 55345, hold goodput 0.44092929292929295, hold host busy 99.93875762506542%; 5xx 76321, timeouts 0, transport 0, dropped 0, 429 1491; time to recover None s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget. One 4-CPU VM serving and generating; no capacity or availability claim.",
+      "verified_receipt": "evidence/P14/P14-T006/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -7748,14 +7748,35 @@
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
         "reason": "Full stress/recovery workload includes acknowledged private writes and private response isolation."
-      }
+      },
+      "attempts": [
+        {
+          "run_id": "20261218T010130Z",
+          "verdict": "failed",
+          "decision": "Oracle staging step stress 20261218T010130Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 33, hold goodput 0.2959090909090909, hold host busy 79.21505532252219%; 5xx 4, timeouts 16913, transport 0, dropped 87685, 429 125; time to recover 420.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: backpressure_explicit, latency_recovered_within_budget, no_offer_dropped, resources_recovered. One 4-CPU VM serving and generating; no capacity or availability claim.",
+          "receipt": "evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json",
+          "manifest_sha256": "11eb70b5255fa0da90bbba7cf489d7604233263c7e3018d53e17d75ef33b7a96",
+          "report_sha256": "782cc42d69993272dc11777469447af91a40443118f90c494d4c59e2cd452e29",
+          "superseded_because": [
+            "deploy/compose.production.json",
+            "deploy/pins/app.env",
+            "deploy/pins/caddy.env",
+            "deploy/pins/gateway.env",
+            "deploy/pins/nominatim.env",
+            "deploy/pins/postgis.env",
+            "deploy/pins/public.env",
+            "deploy/pins/release.env",
+            "deploy/pins/valhalla.env"
+          ]
+        }
+      ]
     },
     {
       "scenario_id": "P14-T007",
       "title": "Eight-hour soak detects growth and recurring failures",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T007",
         "phase_id": "P14",
@@ -7808,8 +7829,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging soak 20261217T081025Z: 6342600 offers over 28,800 s after a 30 s warm-up; 5xx 0, timeouts 0, transport 0, dropped 6, 429 0, other 4xx 0; ACL probes 2877, breaches 0; acknowledged writes lost 0; series judged for growth 120, unbounded 1. Failed gates: no_dropped_iterations, no_recurring_failure, no_unexplained_growth. One 4-CPU VM serving and generating; no capacity, availability or longer-horizon claim.",
+      "verified_receipt": "evidence/P14/P14-T007/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -13059,7 +13080,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-16T04:06:51.499878+00:00",
+  "updated_at_utc": "2026-12-18T09:05:45.072277+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

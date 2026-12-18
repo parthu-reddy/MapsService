@@ -1,0 +1,67 @@
+[
+ {
+  "name": "api-class-removed",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "   maps_admission @api api {\n    active 48\n    queued 48\n    wait 100ms\n    code PROXY_API_BUSY\n   }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "test_every_gateway_request_is_in_exactly_one_class"
+ },
+ {
+  "name": "tiles-matcher-misses-terrain",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": " @tiles path_regexp ^/(?:terrain/|(?:public|assets)",
+  "new": " @tiles path_regexp ^/(?:(?:public|assets)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "/terrain/12/1/2.webp"
+ },
+ {
+  "name": "tiles-active-below-peak",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "    active 96\n",
+  "new": "    active 32\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_bounds_clear_the_measured_1x_peaks_and_bound_the_tile_wait"
+  ],
+  "expect": "test_bounds_clear_the_measured_1x_peaks"
+ },
+ {
+  "name": "tiles-queue-too-deep",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "    active 96\n    queued 96\n",
+  "new": "    active 96\n    queued 400\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_bounds_clear_the_measured_1x_peaks_and_bound_the_tile_wait"
+  ],
+  "expect": "not less than 1.0"
+ },
+ {
+  "name": "wrong-code",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "code PROXY_API_BUSY",
+  "new": "code TILE_BUSY",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_each_class_has_its_code_and_bounds_inside_the_validated_range"
+  ],
+  "expect": "PROXY_API_BUSY"
+ }
+]
