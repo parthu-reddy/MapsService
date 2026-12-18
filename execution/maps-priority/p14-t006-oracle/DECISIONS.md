@@ -240,3 +240,24 @@ the test kills.
     named 429s in the whole run. Gate 4 (`no_offer_dropped`) and gate 5 (`backpressure_explicit`) keep them as findings.
 
 Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118, CP-119, CP-121, CP-122.
+- **T18. The step-stress run of record 20261218T010130Z failed 4 of its 15 gates. It is recorded as `failed_on_staging`.**
+  - **Run:** 1,320 s from main e75d43754, started 01:01 UTC on 18 Dec 2026. 396,000 offers in ten shards:
+    1x, 1.5x, 2x, a 2.5x hold, then 600 s back at 1x.
+    - The guard stayed armed on 13 services, never tripped, and stopped cleanly.
+    - Cleanup deleted 896 rows and left 0.
+  - **Held (11 gates):** the 1x baseline met every adopted target, saturation was reached in the hold, limits stayed
+    bounded, and there were no incorrect 2xx. ACL: 1,345 probes, 0 breaches. Read-back: 880 rows, 0 lost (17
+    uncertain). Sessions within budget, coverage complete, geography met.
+  - **Failed (4 gates), all behaviour of the stack under overload:**
+    - `backpressure_explicit`: overload shows up as 16,913 timeouts against 125 named 429s;
+    - `no_offer_dropped`: 87,685 offers were refused at the generator's in-flight cap, because answers slowed instead
+      of being refused early. None was `unsent_generator_late`;
+    - `latency_recovered_within_budget`: answers returned to normal 420 s into the recovery, against a 120 s budget, and
+      some endpoints were still slow (area_list p95 162 ms, against an allowed 152);
+    - `resources_recovered`: by the end, the gateway's outbound connections (45 at baseline, 442 under stress, 333
+      late) and the public service's inbound connections and fds had not returned to baseline.
+  - **Controller assertion `soak_samples_complete` was false.** That is the controller's own count, not the verdict.
+    It demands `seconds // 10 - 1` = 131 ten-second samples, while the sampler's period drifts to about 10.2 s and took
+    129 (max gap 10.5 s). The recorder counts 132 in its window and judges coverage complete. Follow-up: the controller
+    should judge the gap and its own window edges, as the recorder does.
+  - **Audit:** the receipt gives exactly `['Missing passed scoped invocation']`.

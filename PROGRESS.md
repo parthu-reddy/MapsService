@@ -1,3 +1,24 @@
+## P14-T006 fails on Oracle staging: step stress saturates at about 1.5x and recovers late — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). **P14-T006**, the original step-stress, saturation, backpressure and
+recovery procedure, ran on Oracle staging as run of record `20261218T010130Z` and is recorded as **failed on staging**
+([receipt](evidence/P14/P14-T006/manifest.json), [report](evidence/P14/P14-T006/step-stress-recovery.json),
+[decisions T1–T18](execution/maps-priority/p14-t006-oracle/DECISIONS.md)). 11 of 15 gates held.
+
+- **Held:**
+  - the baseline met every adopted target, saturation was reached, and limits stayed bounded;
+  - 0 incorrect 2xx, 1,345 ACL probes with 0 breaches, and 880 writes read back with 0 lost;
+  - the guard never tripped, and cleanup left 0.
+- **Failed:**
+  - **backpressure:** overload became 16,913 timeouts against 125 named 429s;
+  - **dropped offers:** 87,685 offers were refused at the generator's in-flight cap while answers slowed;
+  - **recovery:** latency took 420 s to return, against a 120 s budget;
+  - **resources:** the gateway's and public service's connections and fds had not recovered by the end.
+- **Calibration:** calibration 1 exposed four tooling defects, fixed in e75d43754 (T13–T15). Calibration 2 was clean
+  on Phase 2 items 1–5.
+- **A pass needs changes to the stack:** early load-shedding and connection-pool limits. Rerunning the tooling as it is
+  won't change the result.
+
 ## P14-T007 fails on Oracle staging: eight-hour soak, 6 late drops and one cache-growth series — 18 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change). **P14-T007**, the original eight-hour soak, ran by its procedure on

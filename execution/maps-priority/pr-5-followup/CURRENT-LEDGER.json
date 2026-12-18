@@ -7680,7 +7680,7 @@
       "title": "Step stress saturation backpressure and recovery",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T006",
         "phase_id": "P14",
@@ -7734,8 +7734,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging step stress 20261218T010130Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 33, hold goodput 0.2959090909090909, hold host busy 79.21505532252219%; 5xx 4, timeouts 16913, transport 0, dropped 87685, 429 125; time to recover 420.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: backpressure_explicit, latency_recovered_within_budget, no_offer_dropped, resources_recovered. One 4-CPU VM serving and generating; no capacity or availability claim.",
+      "verified_receipt": "evidence/P14/P14-T006/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -13059,7 +13059,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-17T23:17:39.780616+00:00",
+  "updated_at_utc": "2026-12-18T01:29:44.434698+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
