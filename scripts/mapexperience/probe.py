@@ -102,7 +102,7 @@ def main():
             report['unadmitted_extension']=dict(path='unvalidated-feed.json',sha256=sha(marker),mounted_readonly=True,admitted=False)
             env['MAPS_UNADMITTED_EXTENSION']='owned-unvalidated'
         report['inputs_sha256'].update({str(reference.relative_to(ROOT)):sha(reference),str(archive.relative_to(ROOT)):sha(archive)})
-        mp,pp,ap,httpsp,cp,ep=[port() for _ in range(6)]
+        mp,pp,ap,httpsp,cp,ep,pcp=[port() for _ in range(7)]
         image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['martin']['platforms']['linux/arm64'];report['martin_image']=image
         created=True;call('start-martin',['docker','run','--detach','--name',name,'--label','mapsservice.experience.run='+stamp,'--pull','never','--platform','linux/arm64','--read-only','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--cap-drop','ALL','--security-opt','no-new-privileges:true','--publish',f'127.0.0.1:{mp}:3000','--mount','type=bind,src='+str(snapshot)+',dst=/snapshot,readonly',image,'--workers','2','--cache-size','16','/snapshot/basemap.mbtiles'])
         ready(f'http://127.0.0.1:{mp}/catalog')
@@ -170,7 +170,7 @@ def main():
         call('client-typecheck',['npm','--prefix',ROOT/'apps/web','run','typecheck'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build',ROOT/'apps/web','--config',ROOT/'apps/web/vite.config.ts','--outDir',runtime/'web'])
         (run/'workspace-release.json').write_text(json.dumps(dict(release=release)))
-        ingress=dict(workflowReplay=str(ROOT/'tests/fixtures/workflows/replay.json') if a.workflows else None,area=a.area_url,privateOverlays=a.private_areas,postal=a.postal_url,edge=f'http://127.0.0.1:{ep}',assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',mapsPort=httpsp,clientPort=cp,base=a.base);ingress.update(terrain=f'http://127.0.0.1:{terrain_port}' if a.terrain else None);ingress.update(inspector=f'http://127.0.0.1:{fixture_port}' if a.inspector else None);(runtime/'ingress.json').write_text(json.dumps(ingress))
+        ingress=dict(workflowReplay=str(ROOT/'tests/fixtures/workflows/replay.json') if a.workflows else None,area=a.area_url,privateOverlays=a.private_areas,postal=a.postal_url,edge=f'http://127.0.0.1:{ep}',assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',mapsPort=httpsp,clientPort=cp,privateClientPort=pcp if a.workflows else None,base=a.base);ingress.update(terrain=f'http://127.0.0.1:{terrain_port}' if a.terrain else None);ingress.update(inspector=f'http://127.0.0.1:{fixture_port}' if a.inspector else None);(runtime/'ingress.json').write_text(json.dumps(ingress))
         proxy=start('ingress',['node',pkg/'serve-workspace.mjs',runtime/'web',runtime/'ingress.json',runtime/'ready.json',runtime/'server.crt',runtime/'server.key']);ready(release,proxy)
         context=ssl.create_default_context(cafile=str(runtime/'server.crt'))
         def get(key,path,headers=None,method='GET',expected=200):
@@ -206,7 +206,7 @@ def main():
             style=json.loads(path.read_text());known=json.loads((ROOT/'pipelines/basemap/schema.v1.json').read_text())['layers']
             if {l['source-layer'] for l in style['layers'] if 'source-layer'in l}!=set(known):raise ValueError('style/schema disagreement')
         report['cases_passed'].append('LockedStyleSchemaAndLocalDependencyAgreement')
-        env.update(MAPS_ASSET_CLIENT=f'https://localhost:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'https://localhost:{httpsp}')
+        env.update(MAPS_ASSET_CLIENT=f'https://localhost:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'https://localhost:{httpsp}');env.update(MAPS_PRIVATE_CLIENT=f'https://localhost:{pcp}'+a.base)
         cli=pkg/'node_modules/@playwright/test/cli.js';argv=['node',cli,'test','--config',pkg/('terrain.config.ts' if a.terrain else 'privateareas.config.ts' if a.private_areas else 'areapublication.config.ts' if a.area_publication else 'roads.config.ts' if a.roads else 'compatibility.config.ts' if a.compatibility else 'workflows.config.ts' if a.workflows else 'metadata.config.ts' if a.metadata else 'savedareas.config.ts' if a.saved_areas else 'areas.config.ts' if a.area_url else 'postalexplorer.config.ts' if a.postal_url else 'mapexperience.config.ts')]
         for p in a.project or []:argv+=['--project',p]
         if a.grep:argv+=['--grep',a.grep]

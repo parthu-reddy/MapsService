@@ -128,3 +128,30 @@ the deployed product is a product decision I could not read from the code. Repai
 into national-mode and private-mode halves (a second ingress mode without the release set, endpoints entered as
 coordinates), not editing selectors. Not done. A first 502 on `/api/v1/auth/session` seen in the first attempt was not
 reproduced in the retry and is not the cause.
+
+## Update 18 December (latest): workflows suite repaired; independent-client still open
+
+Workflows suite (`probe_metadata_browser.py --workflows --project chromium-desktop`; it is Chromium-only by design, CDP measurements,
+so a five-project run fails its own `browserName` guard in Firefox):
+- root `/`: `evidence/P12/workflow-runs/20261218T105849.940459Z` (browser `evidence/P12/workflow-browser/20261218T105923.096972Z`): 13/13.
+- `/maps-service/`: `evidence/P12/workflow-runs/20261218T105112.218631Z` (browser `evidence/P12/workflow-browser/20261218T105147.447466Z`): 13/13.
+What changed (each failure seen before its fix):
+1. `serve-workspace.mjs` has a second client origin (`privateClientPort`, `MAPS_PRIVATE_CLIENT`) that does not attach the national
+   release, because the client hides saved-route, relations and analysis panels when a release is attached. Saved-route tests use it;
+   search/PIN/public-link tests use the national origin; the profile test switches origin for its route and area steps.
+2. Session polls revalidate the loaded route (`scopes.ts`), so the "zero saved-route reads per cycle" and "exactly one read per
+   selection" assertions now allow a read only when a session poll can explain it.
+3. Injected feature faults target the release set address and carry its pin headers.
+4. The audit teardown awaited response bodies lost to navigation forever (3 hangs, 35 s / 90 s / 300 s); body reads are bounded to
+   5 s and any response still unsettled fails the test naming its URL.
+5. One run of the sub-path failed in the long-session test (saved route cleared mid-run after a 502 on `/api/v1/auth/session`);
+   the same 502 appeared once in an earlier attempt. Cause not proven. The ingress now opens a fresh upstream connection per
+   request (a reused keep-alive socket the upstream had closed would give exactly this 502) and logs `ingress_proxy` with the error
+   code on any 502. Both final runs above were clean after that change; compatibility was last run before it.
+Firefox keyboard test (sub-path, five repeats, `run-all.sh`): 5/5 passed, `evidence/P12/compatibility-browser` runs listed in
+`/private/tmp` logs were not kept; rerun `run-all.sh` to regenerate.
+Independent-client suite (`independentmaps/probe.py`): Chromium 3 pass, the dense-source test fails: the example client
+(`examples/public-map-client/main.ts`) shows "A public map resource failed" on any map error, and the dense release's neighbouring
+tiles (e.g. z14 11723/7595) return 404 because `hosting.go` answers 404 for tiles absent from the release manifest. Failing run
+`evidence/P06/independent-runs/20261218T101602.382039Z`. Open question: does the rebuilt W01 archive list fewer tiles than the retired one, or should
+an absent tile be an empty tile (the old probe expected 200 empty)? Not decided.
