@@ -31,7 +31,7 @@ def main():
  if args.live_stack:
   project=os.environ.get('MAPS_LIVE_COMPOSE_PROJECT','maps-local-identity')
   if not re.fullmatch(r'maps-(?:local-identity|review-[a-z0-9]+)',project):parser.error('owned Maps Compose project required')
-  local_review=project.startswith('maps-review-') and args.origin=='https://maps-review.test'
+  local_review=project.startswith('maps-review-') and (args.origin=='https://maps-review.test' or re.fullmatch(r'https://localhost:\d+',args.origin or ''))
   if not local_review and (not args.origin or not re.fullmatch(r'https://[a-z0-9-]+\.trycloudflare\.com',args.origin)):parser.error('live stack requires its configured trusted HTTPS origin')
   private=ROOT/'.tools/local-identity/private'
   if json.loads((private/'java-adapter.json').read_text())['public_origin']!=args.origin or json.loads((private/'areas-config.json').read_text())['mode']!='synthetic':parser.error('owned synthetic fixture and exact origin required')

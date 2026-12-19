@@ -22,7 +22,7 @@ from owned_process import run as owned_run, install_cancellation
 
 
 ROOT=stack.ROOT
-IMAGE='maps-local-identity-discovery:local'
+IMAGE=stack.PROJECT+'-discovery:local'
 NATIVE='mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'
 FILES=['plan.json','manifest.json','index.dump','source.osm','source-manifest.json','osm-config.json','config.json']
 _stage='ownership'
@@ -63,7 +63,7 @@ def main():
     args=parser.parse_args()
     if os.environ.get('DOCKER_HOST') or os.environ.get('DOCKER_CONTEXT'):raise ValueError('Default local Docker required')
     endpoint=call('docker','context','inspect','--format','{{.Endpoints.docker.Host}}').decode().strip()
-    owner=call('docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}','maps-local-identity-database-1').decode().strip()
+    owner=call('docker','inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',stack.PROJECT+'-database-1').decode().strip()
     if not endpoint.startswith('unix://') or owner!=stack.PROJECT:raise ValueError('Owned local Maps database required')
     values=dict(line.split('=',1) for line in (stack.RUNTIME/'compose.env').read_text().splitlines() if '='in line and not line.startswith('#'))
     postal=values.get('MAPS_SYNTHETIC_POSTAL_RELEASE','')
@@ -104,11 +104,11 @@ def main():
     _stage='seed'
     remote='/tmp/maps-discovery-seed-'+run_id
     try:
-        call('docker','exec','maps-local-identity-database-1','mkdir',remote)
+        call('docker','exec',stack.PROJECT+'-database-1','mkdir',remote)
         for path,name in [(tools/'maps-discovery','seed'),(acquired,'acquired'),(target,'candidate')]:
-            call('docker','cp',path,'maps-local-identity-database-1:'+remote+'/'+name)
-        binding=json.loads(call('docker','exec','--env','MAPS_LOCAL_DISCOVERY=owned-local','maps-local-identity-database-1',remote+'/seed','seed-local',remote+'/acquired',remote+'/candidate',release,postal))
-    finally:call('docker','exec','maps-local-identity-database-1','rm','-rf','--',remote)
+            call('docker','cp',path,stack.PROJECT+'-database-1:'+remote+'/'+name)
+        binding=json.loads(call('docker','exec','--env','MAPS_LOCAL_DISCOVERY=owned-local',stack.PROJECT+'-database-1',remote+'/seed','seed-local',remote+'/acquired',remote+'/candidate',release,postal))
+    finally:call('docker','exec',stack.PROJECT+'-database-1','rm','-rf','--',remote)
     config={'version':1,'mode':'synthetic','database_file':'/run/maps/routing/coverage-dsn','index_root':'/candidate','index_release':manifest['index_release'],'discovery_release':release,'postal_release':postal,'binding':binding}
     config_file=work/'discovery.json'
     _stage='configuration'
@@ -120,7 +120,7 @@ def main():
     _stage='image'
     stack.image_from(ROOT/'deploy/Dockerfile.discovery',{'maps-discovery':tools/'maps-discovery','maps-probe':tools/'maps-probe','native-init.sh':recipe,'native.py':ROOT/'scripts/discovery/native.py','discovery.sh':ROOT/'deploy/local/discovery.sh'},IMAGE)
     _stage='credential_volume'
-    volume='maps-local-identity-discovery-inputs'
+    volume=stack.PROJECT+'-discovery-inputs'
     check=subprocess.run(['docker','volume','inspect',volume],capture_output=True)
     if check.returncode==0:
         if (json.loads(check.stdout)[0].get('Labels')or{}).get('maps.local.feature')!='discovery':raise ValueError('Discovery volume ownership mismatch')
@@ -134,7 +134,7 @@ def main():
     overlay=ROOT/'deploy/compose.local-discovery.json'
     if overlay not in args:args+=['--file',overlay]
     image_id=call('docker','image','inspect','--format','{{.Id}}',IMAGE).decode().strip()
-    running=subprocess.run(['docker','inspect','--format','{{.Image}} {{if .State.Health}}{{.State.Health.Status}}{{end}}','maps-local-identity-spatial-1'],capture_output=True,text=True)
+    running=subprocess.run(['docker','inspect','--format','{{.Image}} {{if .State.Health}}{{.State.Health.Status}}{{end}}',stack.PROJECT+'-spatial-1'],capture_output=True,text=True)
     reused=running.returncode==0 and running.stdout.strip()==image_id+' healthy'
     if not reused:call(*args,'up','--no-deps','--force-recreate','--detach','--wait','--wait-timeout','120','spatial',timeout=150)
     receipt={'status':'passed','reused_running':reused,'synthetic':True,'production_admitted':False,'index_release':manifest['index_release'],'snapshot_sha256':manifest['snapshot_sha256'],'binding':binding,'operator_scratch_removed':True,'image_id':call('docker','image','inspect','--format','{{.Id}}',IMAGE).decode().strip()}

@@ -22,7 +22,7 @@ ROOT = stack.ROOT
 sys.path.insert(0, str(ROOT / 'tools'))
 from source_intake import ingest
 
-DATABASE = 'maps-local-identity-database-1'
+DATABASE = stack.PROJECT + '-database-1'
 
 
 def call(*args, input=None, timeout=120, env=None):
@@ -105,7 +105,7 @@ def main():
         compose = stack.RUNTIME / 'compose.env'
         lines = [line for line in compose.read_text().splitlines() if not line.startswith('MAPS_SYNTHETIC_POSTAL_RELEASE=')]
         values = dict(line.split('=', 1) for line in lines if '=' in line and not line.startswith('#'))
-        volume = 'maps-local-identity-postal-inputs'
+        volume = stack.PROJECT + '-postal-inputs'
         exists = subprocess.run(['docker','volume','inspect',volume],capture_output=True)
         if exists.returncode == 0:
             owned = json.loads(exists.stdout)[0].get('Labels') or {}

@@ -36,7 +36,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT/'.tools/local-identity'
 PRIVATE = RUNTIME/'private'
 STATE = RUNTIME/'state.json'
-PROJECT = 'maps-local-identity'
+# A review project (maps-review-<id>) is a second, separately owned copy of the stack; the live suite reads the same variable.
+PROJECT = os.environ.get('MAPS_LIVE_COMPOSE_PROJECT', 'maps-local-identity')
+if not re.fullmatch(r'maps-(?:local-identity|review-[a-z0-9]+)', PROJECT):
+    raise SystemExit('MAPS_LIVE_COMPOSE_PROJECT must name an owned Maps project')
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 TOOL_TIMEOUT = 600
 
@@ -323,7 +326,7 @@ def down(_):
     for feature,key in [('postal','MAPS_SYNTHETIC_POSTAL_INPUTS'),('discovery','MAPS_LOCAL_DISCOVERY_INPUTS'),('routing','MAPS_SYNTHETIC_ROUTING_INPUTS')]:
         volume=values.get(key)
         if volume:
-            if volume!='maps-local-identity-'+feature+'-inputs':raise ValueError('Owned local feature volume required')
+            if volume!=PROJECT+'-'+feature+'-inputs':raise ValueError('Owned local feature volume required')
             labels=json.loads(run('docker','volume','inspect','--format','{{json .Labels}}',volume))
             if not isinstance(labels,dict) or labels.get('maps.local.feature')!=feature:raise ValueError('Local feature volume ownership mismatch')
             owned.append(volume)

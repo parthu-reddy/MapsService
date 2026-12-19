@@ -9,6 +9,8 @@ export const origin=process.env.MAPS_SESSION_ORIGIN!;
 const project=process.env.MAPS_LIVE_COMPOSE_PROJECT??'maps-local-identity';
 if(!/^maps-(?:local-identity|review-[a-z0-9]+)$/.test(project))throw Error('Use an owned Maps Compose project');
 const container=(service:string)=>project+'-'+service+'-1';
+// An owned review stack on this machine serves a throwaway certificate, so it may run in every pinned engine.
+export const loopbackReview=project.startsWith('maps-review-')&&/^https:\/\/localhost:\d+$/.test(origin??'');
 export const phone=process.env.MAPS_LIVE_TEST_PHONE!,authority='https://identity.local/maps';
 if(!/^9000[0-9]{6}$/.test(phone))throw Error('Use the runner-owned synthetic account');
 export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -47,7 +49,7 @@ export async function fixtureOwner(){
   if(label!==project)throw Error('Local synthetic fixture ownership mismatch');
  }
  const config=JSON.parse(await readFile(path.join(root,'.tools/local-identity/private/java-adapter.json'),'utf8'));
- const localReview=project.startsWith('maps-review-')&&origin==='https://maps-review.test';
+ const localReview=project.startsWith('maps-review-')&&(origin==='https://maps-review.test'||loopbackReview);
  if(config.public_origin!==origin||!localReview&&!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error('Local preview origin mismatch');
 }
 export async function terrainAdmission(enabled:boolean){
