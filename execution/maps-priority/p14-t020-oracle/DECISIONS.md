@@ -93,3 +93,16 @@ unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy r
 - **P14-T021 recorded passed** with the operator's answers of 19 Dec: host USD 0 (Oracle Always Free), egress USD 0 per TB,
   budget USD 0. The 65.7 TB a month upper bound is the rated load nonstop; whether that fits Oracle's free outbound
   allowance is not checked here.
+
+## Result of 19 Dec 2026, after both gateway fixes
+- Gateway `6cbe61c` (connection life 30 s) was not enough: drill 20261219T073906Z left the added edge replica unused until the
+  kill (g3 failed, g9 had one 502 replay). Cause: Netty cached Docker's 600 s DNS answer. `b769c66` caps the cache at 2 s.
+- **Drill 20261219T084450Z (gateway `b769c66`): every gate passes.** The added edge replica completed 599 requests before the
+  original was killed, the unready replica got none for 18 samples, no replay was wrong.
+- **Policy run 20261219T075900Z (edge fixed at one, Valhalla 1 to 2): p1 to p4 and the shared invariants pass.** Valhalla
+  followed the load: up 1797667545, down 1797667960, up 1797668146, down 1797668391 (epoch seconds), each 60 s or more apart.
+- **Recorded verdict: `incomplete`** (`evidence/P14/P14-T020/scale-failure-drill.json`). The one missing piece is
+  `in_flight_write_replay`: no write was unanswered at the moment of the kill in either drill. This needs a write in flight
+  at the kill, which a rate of about one write a second does not reliably give. Next step if wanted: raise the write share
+  only in a window around the kill, then rerun the drill (about 20 minutes) and record again.
+- The scaling policy unit stays enabled for Valhalla only.

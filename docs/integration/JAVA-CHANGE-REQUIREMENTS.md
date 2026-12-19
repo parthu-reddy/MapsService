@@ -981,3 +981,20 @@ open for Java review) sets the Maps pool to `leasing-strategy: lifo`, `max-idle-
 steady traffic, and all of a burst's connections close within 8.5 s. Three planted defects were killed
 (evidence/P14/P14-T006/mutations/load-shedding-gateway-20261218T025135Z). `deploy/java-integration.json` pins it.
 - Merged on the user's request on 18 December 2026: PR #11 into ApiGateway `main` as merge commit `cbb6e729`. `deploy/java-integration.json` keeps `19f5a391`, the tested commit, which is now on `main`.
+
+## Gateway reaches a replica added by scaling out — 19 December 2026
+
+P14-T020 (drill 20261219T053751Z) showed that an edge replica added to the compose service got no gateway traffic until
+the original was killed. Two causes, fixed by two commits in ApiGateway
+[PR #12](https://github.com/parthu-reddy/ApiGateway/pull/12):
+- `6cbe61c`: `pool.max-life-time: 30s`, because steady traffic keeps one connection busy and idle eviction never
+  replaces it. Test `aSteadilyUsedUpstreamConnectionIsReplacedAfterItsMaximumLifeTime` fails after 45 s without it.
+- `b769c66`: a Maps-profile `HttpClientCustomizer` caps the resolved backend address cache at 2 s and turns on round-robin
+  selection. The first commit alone was not enough (drill 20261219T073906Z: replica ready at 212 s, 0 requests until the
+  kill at 363 s): Reactor Netty cached Docker's DNS answer for its 600 s TTL. Test
+  `aBackendAddressIsRememberedForSecondsAndRotatedBetweenReplicas` fails ("expected PT2S but was PT10M") with the TTL at 600 s.
+- Verified on staging (drill 20261219T084450Z, gateway `b769c66`): the added edge replica completed 599 requests while
+  the original was alive, and no write replay was wrong.
+- Gateway suite: 166 tests, 4 failures, all `OrganisationGatewayRoutesTest` (reads `../Deployment/api-gateway.yml`), the
+  same four as before these commits. Merged on the user's request on 19 December 2026 as merge commit `f7966f99`;
+  `deploy/java-integration.json` pins `b769c66`, which is on `main`.
