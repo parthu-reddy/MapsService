@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 485,
-  "new_passed": 146,
-  "remaining": 22,
+  "current_passed": 486,
+  "new_passed": 147,
+  "remaining": 21,
   "production_ready": false,
   "rows": [
     {
@@ -8439,7 +8439,7 @@
       "title": "Cache failure and stampede do not overwhelm database",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T017",
         "phase_id": "P14",
@@ -8504,8 +8504,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging run 20261219T005603Z: all gates hold. Original procedure executed on Oracle staging (maps.labouffe.in): 25 minutes of the adopted mixed traffic with three drops of the host page cache, each followed by a synchronised burst of hotspot misses above the admission limits. Correct answers, explicit shedding, database connections, recovery, private/public separation and acknowledged writes re-derived from raw rows and samples. Does not prove capacity or availability.",
+      "verified_receipt": "evidence/P14/P14-T017/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
       "java_language_is_not_a_blocker": true,
@@ -8525,7 +8525,7 @@
       "title": "Builders and ingestion cannot consume serving capacity invisibly",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "failed_on_staging",
       "original_procedure": {
         "id": "P14-T018",
         "phase_id": "P14",
@@ -8585,16 +8585,16 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Inspect exact original environment/workload/version prerequisites before selection. The4CPU/24GB/200GB target is supplied; source/workload/retention approval and measured acceptance are separate. Do not repeatedly run bounded fixtures as deployed proof.",
-      "verified_receipt": null,
+      "decision": "Oracle staging run 20261218T202320Z: failed gates: g2_candidate_built_within_caps, g3_serving_interference_bounded_during_candidate, g4_exhaustion_contained. Original procedure executed on Oracle staging (maps.labouffe.in): a capped national basemap build (1 CPU, 4 GiB, lowest CPU weight, its own volume) beside the adopted mixed traffic, then a memory-exhausted and a disk-exhausted build. Serving interference, containment, the active release and the capacity report re-derived from raw rows and samples. Same-host placement only; a separate build worker was not tested.",
+      "verified_receipt": "evidence/P14/P14-T018/manifest.json",
       "depends_on_identity_gateway": false,
       "depends_on_java_or_protected_composition": false,
       "java_language_is_not_a_blocker": true,
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "adopted_rated_workload_or_source",
-      "blocked_by": "No staging environment or adopted deployed workload/recovery acceptance; individual local fixtures do not close the deployed procedure.",
-      "next_action": "Complete local implementation where possible; execute each exact load/recovery variant only on an admitted measured environment.",
+      "blocked_by": "The builder needs a separate worker: on the serving host a national build exceeds the 20% interference bound and its deadline (run 20261218T202320Z).",
+      "next_action": "Operator decision: provision a separate build worker, then rerun the original procedure with the builder on it.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -13080,7 +13080,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-18T09:05:45.072277+00:00",
+  "updated_at_utc": "2026-12-19T01:37:35.573535+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

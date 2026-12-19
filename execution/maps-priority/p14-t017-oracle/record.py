@@ -9,7 +9,7 @@ drill's lines, each shard's burst rows, ACL probes and read-back, the streamed r
 the Cloudflare check. Every bound is restated here and was fixed in validation.md before the run (CP-117); the report
 carries that file's SHA-256 and the recorder refuses a run whose validation.md changed since.
 
-Writes evidence/P14/P14-T017/{cache-stampede-drill.json, manifest.json}. `--check` writes nothing. `--scaled` judges a
+Writes evidence/P14/P14-T017/cache-stampede-drill.json; ../record_staging_result.py then writes the receipt and records. `--check` writes nothing. `--scaled` judges a
 bounded run (its drills scaled with its window) and never records. The ledger, STATE and checklist are updated by the
 session that records, from the printed verdict.
 """
@@ -267,10 +267,6 @@ def main(argv):
     (ROOT/EVIDENCE).mkdir(parents=True, exist_ok=True)
     data = json.dumps(out, indent=1, sort_keys=True).encode() + b'\n'
     (ROOT/EVIDENCE/'cache-stampede-drill.json').write_bytes(data)
-    manifest = dict(scenario_id=SID, run_id=run, verdict=verdict, files={'cache-stampede-drill.json': hashlib.sha256(data).hexdigest(),
-                                                                         'report.json': sha_file(RUNS/run/'report.json')},
-                    validation=str(VALIDATION), validation_sha256=out['validation_sha256'], capacity_rated=False, production_ready=False)
-    (ROOT/EVIDENCE/'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n')
     return 0 if verdict == 'passed' else 2
 
 

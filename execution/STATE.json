@@ -44828,6 +44828,20 @@
         "run_id": "20261218T010130Z",
         "previous_state": null
       }
+    },
+    "P14-T017": {
+      "status": "passed",
+      "evidence_path": "evidence/P14/P14-T017/manifest.json",
+      "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): 25 minutes of the adopted mixed traffic with three drops of the host page cache, each followed by a synchronised burst of hotspot misses above the admission limits. Correct answers, explicit shedding, database connections, recovery, private/public separation and acknowledged writes re-derived from raw rows and samples. Does not prove capacity or availability.",
+      "run_id": "20261219T005603Z",
+      "previous_state": null
+    },
+    "P14-T018": {
+      "status": "failed_on_staging",
+      "evidence_path": "evidence/P14/P14-T018/manifest.json",
+      "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): a capped national basemap build (1 CPU, 4 GiB, lowest CPU weight, its own volume) beside the adopted mixed traffic, then a memory-exhausted and a disk-exhausted build. Serving interference, containment, the active release and the capacity report re-derived from raw rows and samples. Same-host placement only; a separate build worker was not tested.",
+      "run_id": "20261218T202320Z",
+      "previous_state": null
     }
   },
   "external_gates": {

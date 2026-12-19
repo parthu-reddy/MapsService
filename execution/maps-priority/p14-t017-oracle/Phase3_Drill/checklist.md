@@ -8,4 +8,4 @@
       drill causes, and gates 2, 3 and 5 judge them.
 - [x] Observed for the 120 s around each cache loss: 3.5-4.4% of dynamic and 5.4-7.1% of tile requests got no 200, at most
       0.11% of all requests had no explained answer, and the tile p95 reached 259 ms. The steady windows had no refusal and met every target.
-- [ ] Ledger, STATE, OG28 checklist and PROGRESS updated by the recording session: P14-T017 passed.
+- [x] Ledger, STATE, OG28 checklist and PROGRESS updated: P14-T017 passed (486/507).

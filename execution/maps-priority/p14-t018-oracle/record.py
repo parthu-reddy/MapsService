@@ -9,7 +9,7 @@ the per-second sampler, each shard's ACL and read-back blocks, the guards and th
 here and was fixed in validation.md (and build-plan.json) before the run; the report carries both SHA-256s and a run whose
 files changed since is not recordable.
 
-Writes evidence/P14/P14-T018/{build-serving-interference.json, manifest.json}. `--check` writes nothing; `--scaled` judges a
+Writes evidence/P14/P14-T018/build-serving-interference.json; ../record_staging_result.py then writes the receipt and records. `--check` writes nothing; `--scaled` judges a
 bounded run and never records. The session that records updates the ledger, STATE and checklist from the verdict.
 """
 import gzip
@@ -253,10 +253,6 @@ def main(argv):
     (ROOT/EVIDENCE).mkdir(parents=True, exist_ok=True)
     data = json.dumps(out, indent=1, sort_keys=True, default=list).encode() + b'\n'
     (ROOT/EVIDENCE/'build-serving-interference.json').write_bytes(data)
-    manifest = dict(scenario_id=SID, run_id=run, verdict=verdict, files={'build-serving-interference.json': hashlib.sha256(data).hexdigest(),
-                                                                         'report.json': DRILL.sha_file(RUNS/run/'report.json')},
-                    validation=str(VALIDATION), validation_sha256=out['validation_sha256'], capacity_rated=False, production_ready=False)
-    (ROOT/EVIDENCE/'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n')
     return 0 if verdict == 'passed' else 2
 
 

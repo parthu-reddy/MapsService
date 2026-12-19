@@ -1,3 +1,19 @@
+## P14-T017 passes and P14-T018 fails on Oracle staging — 19 December 2026
+
+Ledger **486/507 passed, 21 remaining** (+1: P14-T017).
+
+- **P14-T017**, cache failure and stampede, run `20261219T005603Z`: **passed**, all nine gates
+  ([receipt](evidence/P14/P14-T017/manifest.json)). Three page-cache drops with bursts; database connections peaked at 10, no acknowledged write was
+  lost and no private and public answers mixed. The first run of record (`20261218T163717Z`) failed gate 5: short routes hung behind
+  cold disk reads. A country route under 50 km now ends after 4 s.
+- **P14-T018**, builder isolation, run `20261218T202320Z`: **failed on staging**, gates 2, 3 and 4
+  ([receipt](evidence/P14/P14-T018/manifest.json)). A national build on the serving host raised every gated p95 by more than 20% (tiles 77 to
+  109 ms) and missed its deadline, for lack of CPU. No request failed and the active release was untouched.
+- **Next for P14-T018:** an operator decision on a separate build worker, then a rerun with the builder there
+  ([DECISIONS B13](execution/maps-priority/p14-t018-oracle/DECISIONS.md)). Do not run national builds on the serving host.
+- Deployed: Martin's memory limit sized to the basemap (CP-126) and the short-route deadline (CP-127).
+
+
 ## P14-T006 rerun with load shedding: still failed, 13 of 15 gates hold — 18 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change). On the user's decision, a newer run's verdict replaces a failed one.
