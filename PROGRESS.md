@@ -1,3 +1,18 @@
+## P12-T029 and P15-T025 advance but stay open: five browser profiles pass on fixtures — 19 December 2026
+
+Ledger **488/507 passed, 19 remaining** (no change). [Status](execution/maps-priority/p12-t029-p15-t025/STATUS.md), [not done](execution/maps-priority/p12-t029-p15-t025/UNDONE.md).
+
+- **Passed** in desktop Chromium, Firefox and WebKit and emulated Android and iOS, at `/` and `/maps-service/`: compatibility 16, independent client 10
+  and workflows 13 tests per profile and path. Real sign-in boundaries passed in all five at `/`, with a 3 December gateway jar.
+- **Still needed:** private overlays, downloads, copy link and access control with real accounts in every engine; a person's
+  [screen-reader check](phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md).
+- **Served changes, not deployed yet:** a static release answers an absent tile with an empty 204 (was 404 without CORS, which another origin saw as
+  a network failure); muted text is darker to meet 4.5:1 contrast.
+- **Decision (user, 19 December):** saved routes, area comparison and analysis are meant to be hidden while a national release is attached.
+- **Unproven:** the cause of the old 502 and of the Android listener spikes.
+- **Review:** results recounted from the raw Playwright reports; affected Go, web, map, deploy and contract suites rerun on merged main.
+
+
 ## P14-T023 passes: the old load proof is refused; the current version has no capacity proof — 19 December 2026
 
 Ledger **488/507 passed, 19 remaining** (+1: P14-T023).

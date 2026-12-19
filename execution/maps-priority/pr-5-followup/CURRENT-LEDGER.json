@@ -6303,7 +6303,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
+      "decision": "Open. On 19 December 2026 the public and editor workflows, styles, links, conditional loading and the independent client passed on fixtures in five browser profiles at both base paths, and real sign-in boundaries passed in five profiles with a 3 December gateway jar. Private overlays, downloads, copy link and access control between real accounts have not run in any engine.",
       "verified_receipt": null,
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
@@ -6313,7 +6313,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
-      "next_action": "Use supported browser/emulation scope amendment and actual protected workflow prerequisites; reuse exact-current browser cells, retain distinct WebKit/accessibility obligations.",
+      "next_action": "Build one script that prepares the saved-area and feature fixtures on an owned maps-review stack with the current gateway jar, then run the tests/e2e/maps-live journeys in every engine. See execution/maps-priority/p12-t029-p15-t025/UNDONE.md.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -11054,7 +11054,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/validation.md",
-      "decision": "Physical variants are excluded by the current amendment. Supported browser/profile, protected-workflow, accessibility and adopted resource assertions still need complete current evidence.",
+      "decision": "Open. On 19 December 2026 weak-network, accessible-name, contrast, keyboard and Kannada/Devanagari glyph checks passed in five browser profiles. A person has not run the screen-reader and readability check, and the real-account journeys of P12-T029 have not run.",
       "verified_receipt": null,
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
@@ -11064,7 +11064,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
       "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
-      "next_action": "Use supported browser/emulation scope amendment and actual protected workflow prerequisites; reuse exact-current browser cells, retain distinct WebKit/accessibility obligations.",
+      "next_action": "A person completes OG25 HumanResponsibility/screen-reader-checklist.md; then finish the real-account journeys shared with P12-T029.",
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -13080,7 +13080,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-19T12:09:36.729699+00:00",
+  "updated_at_utc": "2026-12-19T16:30:42.907352+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",
