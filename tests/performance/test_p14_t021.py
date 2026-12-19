@@ -49,6 +49,7 @@ class Envelope(unittest.TestCase):
 
     def test_unprovided_costs_block_the_real_envelope(self):
         env, manifests, rated, seconds, workload = envelope.build(ROOT)
+        env['cost'] = envelope.cost(dict(COSTS, monthly_budget=None), env['egress']['body_bytes_per_second'])  # whatever the file now says
         self.assertEqual(failed(env, manifests, rated, seconds, workload), ['g6_operator_price_and_budget_provided', 'g7_within_budget'])
 
     def test_each_missing_cost_field_blocks(self):
@@ -96,6 +97,7 @@ class Envelope(unittest.TestCase):
             for path in [*env['sources']]:
                 (root/path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(ROOT/path, root/path)
+            (root/envelope.COSTS).write_text(json.dumps(dict(COSTS, monthly_budget=None)))
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(envelope.main(['--record'], root), 2)
             self.assertFalse((root/envelope.EVIDENCE/'capacity-cost-envelope.json').exists())
