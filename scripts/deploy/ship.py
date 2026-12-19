@@ -195,6 +195,12 @@ def ship(skip_publish):
         run(['git', 'fetch', '-q', 'origin'])
         if full_sha('origin/main') == sha:
             raise Failed('pins_not_committed', 'publish-images succeeded but origin/main did not move')
+        # The vulnerability scan used to follow every publish by itself; it is manual now, so ship starts it here, at the
+        # same moment. A scan that cannot be started never blocks a deploy: the failure is logged by stage().
+        try:
+            stage('supply_chain_scan', run, ['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])
+        except Failed:
+            pass
     stage('fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
     deploy = subprocess.run([sys.executable, 'scripts/deploy/stack.py', 'deploy'], cwd=ROOT)
     if deploy.returncode:

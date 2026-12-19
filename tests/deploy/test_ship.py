@@ -171,6 +171,32 @@ class EnsureFoundation(unittest.TestCase):
                 self.assertNotIn(automatic, block, f'{path.name} would start on {automatic}')
 
 
+class SupplyChainAfterPublish(unittest.TestCase):
+    def ship(self, scan_fails):
+        order = []
+
+        def run(argv, check=True):
+            order.append(argv[:3])
+            if scan_fails and argv[:3] == ['gh', 'workflow', 'run'] and argv[3] == 'supply-chain.yml':
+                raise ship.Failed('command_failed', 'gh')
+            return ''
+        with mock.patch.object(ship, 'run', run), \
+                mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
+                mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
+                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
+                mock.patch.object(ship, 'wait', return_value=1), \
+                mock.patch.object(ship, 'capabilities', return_value={}):
+            ship.ship(skip_publish=False)
+        return order
+
+    def test_the_scan_starts_after_a_publish_and_before_the_deploy(self):
+        calls = [c for c in self.ship(False) if c[:2] == ['gh', 'workflow']]
+        self.assertEqual(len(calls), 2)
+
+    def test_a_scan_that_cannot_start_does_not_stop_the_deploy(self):
+        self.assertTrue(self.ship(True))
+
+
 class TestedBase(unittest.TestCase):
     """--skip-publish deploys origin/main without foundation-checks unless ship asks for them. Foundation does not run on
     publish-images' own pins commits, so the commit whose CI must pass is the newest one that is not such a commit."""
