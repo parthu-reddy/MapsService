@@ -7,7 +7,9 @@ import {createHash} from 'node:crypto';
 // search/postal responses are explicit retained native captures at HTTPS ingress;
 // saved-route and editor validation requests execute the current Go/PostGIS code.
 test('cold warm viewports and neighbour route edit journeys retain network CPU measurements',async({browser,browserName},info)=>{
- test.setTimeout(240000);expect(browserName).toBe('chromium');
+ test.setTimeout(240000);
+ // Network and CPU shaping, the request log and the trace are Chrome DevTools features; other engines run the same journeys unshaped.
+ const chrome=browserName==='chromium';
  const url=process.env.MAPS_ASSET_CLIENT!,privateURL=process.env.MAPS_PRIVATE_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
  const contractRaw=await fs.readFile(new URL('../../../config/contracts/workloads.v1.json',import.meta.url),'utf8'),contractHash=createHash('sha256').update(contractRaw).digest('hex'),contract=JSON.parse(contractRaw);
  const target=contract.latency_targets.find((r:{id:string})=>r.id==='viewport_usable');
@@ -26,10 +28,10 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
  try{
   for(let iteration=0;iteration<8;iteration++){
    const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:1000},locale:'en-US',timezoneId:'Asia/Kolkata'});
-   const page=await context.newPage(),cdp=await context.newCDPSession(page);
+   const page=await context.newPage(),cdp=chrome?await context.newCDPSession(page):null;
    await page.addInitScript(()=>{
     const tasks:{start_ms:number;duration_ms:number}[]=[];
-    new PerformanceObserver(list=>{for(const e of list.getEntries())tasks.push({start_ms:e.startTime,duration_ms:e.duration});}).observe({type:'longtask',buffered:true});
+    if(PerformanceObserver.supportedEntryTypes.includes('longtask'))new PerformanceObserver(list=>{for(const e of list.getEntries())tasks.push({start_ms:e.startTime,duration_ms:e.duration});}).observe({type:'longtask',buffered:true});
     (window as any).__profile={tasks,usable:null,pending:true};
     const observer=new MutationObserver(()=>{
      const status=document.querySelector('[aria-label="Map status"]');
@@ -40,28 +42,27 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
    });
    page.on('pageerror',e=>errors.push(e.message));
    page.on('request',r=>{if(!allowed.has(new URL(r.url()).origin))errors.push('unexpected_origin');});
-   cdp.on('Network.requestWillBeSent',e=>network.push({kind:'request',iteration,phase,id:e.requestId,url:e.request.url,method:e.request.method,timestamp:e.timestamp}));
-   cdp.on('Network.requestWillBeSentExtraInfo',e=>network.push({kind:'condition',iteration,phase,id:e.requestId,condition:e.appliedNetworkConditionsId}));
-   cdp.on('Network.responseReceived',e=>network.push({kind:'response',iteration,phase,id:e.requestId,status:e.response.status,url:e.response.url,timing:e.response.timing,from_disk_cache:e.response.fromDiskCache,from_service_worker:e.response.fromServiceWorker,timestamp:e.timestamp}));
-   cdp.on('Network.loadingFinished',e=>network.push({kind:'finished',iteration,phase,id:e.requestId,encoded_bytes:e.encodedDataLength,timestamp:e.timestamp}));
+   cdp?.on('Network.requestWillBeSent',e=>network.push({kind:'request',iteration,phase,id:e.requestId,url:e.request.url,method:e.request.method,timestamp:e.timestamp}));
+   cdp?.on('Network.requestWillBeSentExtraInfo',e=>network.push({kind:'condition',iteration,phase,id:e.requestId,condition:e.appliedNetworkConditionsId}));
+   cdp?.on('Network.responseReceived',e=>network.push({kind:'response',iteration,phase,id:e.requestId,status:e.response.status,url:e.response.url,timing:e.response.timing,from_disk_cache:e.response.fromDiskCache,from_service_worker:e.response.fromServiceWorker,timestamp:e.timestamp}));
+   cdp?.on('Network.loadingFinished',e=>network.push({kind:'finished',iteration,phase,id:e.requestId,encoded_bytes:e.encodedDataLength,timestamp:e.timestamp}));
    try{
-    await cdp.send('Network.enable');
+    await cdp?.send('Network.enable');
     const conditions={urlPattern:'',latency:profile.rtt_ms,downloadThroughput:profile.download_mbps*1000000/8,uploadThroughput:profile.upload_mbps*1000000/8};
-    const rules=await cdp.send('Network.emulateNetworkConditionsByRule',{matchedNetworkConditions:[conditions]});
-    await cdp.send('Emulation.setCPUThrottlingRate',{rate:profile.cpu_slowdown});
-    commands.push({iteration,network:conditions,rule_ids:rules.ruleIds,cpu_slowdown:profile.cpu_slowdown});
-    expect(rules.ruleIds).toHaveLength(1);
+    const rules=cdp?await cdp.send('Network.emulateNetworkConditionsByRule',{matchedNetworkConditions:[conditions]}):null;
+    await cdp?.send('Emulation.setCPUThrottlingRate',{rate:profile.cpu_slowdown});
+    if(rules){commands.push({iteration,network:conditions,rule_ids:rules.ruleIds,cpu_slowdown:profile.cpu_slowdown});expect(rules.ruleIds).toHaveLength(1);}
     // Clear/disable only this owned browser context's HTTP cache. This never
     // claims cold OS buffers, DB pages, engine state or geographical latency.
-    await cdp.send('Network.clearBrowserCache');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
-    const events:any[]=[];cdp.on('Tracing.dataCollected',e=>events.push(...e.value));
-    if(iteration===0)await cdp.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,loading',transferMode:'ReportEvents'});
+    await cdp?.send('Network.clearBrowserCache');await cdp?.send('Network.setCacheDisabled',{cacheDisabled:true});
+    const events:any[]=[];cdp?.on('Tracing.dataCollected',e=>events.push(...e.value));
+    if(iteration===0)await cdp?.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,loading',transferMode:'ReportEvents'});
     const theme=iteration%2?'Dark':'Streets',destination=url+(iteration%2?'?style=dark':'');
     for(const cache of ['cold','warm']){
      phase=cache;
      if(cache==='cold')await page.goto(destination);
      else{
-      await cdp.send('Network.setCacheDisabled',{cacheDisabled:false});
+      await cdp?.send('Network.setCacheDisabled',{cacheDisabled:false});
       await page.evaluate(()=>{(window as any).__profile.usable=null;(window as any).__profile.pending=false;performance.mark('profile-warm-start');});
       await page.getByRole('button',{name:'Retry map',exact:true}).click();
      }
@@ -74,7 +75,7 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      expect(row.elapsed_ms).toBeGreaterThan(0);
      samples.push({iteration,cache,theme,...row});await pixels(page);
     }
-    expect(network.some(r=>r.kind==='condition'&&r.iteration===iteration&&r.condition===rules.ruleIds[0])).toBe(true);
+    if(rules)expect(network.some(r=>r.kind==='condition'&&r.iteration===iteration&&r.condition===rules.ruleIds[0])).toBe(true);
     // Original journeys run once per style under the same shaping, using real
     // controls. They are not direct state writes or Playwright route fulfillments.
     if(iteration<2){
@@ -98,11 +99,11 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
      journeys.push({iteration,operation:'edit',network_inclusive_ms:started()-start,...await detail(browserStart),source:'actual current native Go geometry validation'});
      await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();
     }
-    if(iteration===0){
+    if(iteration===0&&cdp){
      const ended=new Promise<void>(resolve=>cdp.once('Tracing.tracingComplete',()=>resolve()));await cdp.send('Tracing.end');await ended;
      await fs.writeFile(info.outputPath('browser-lab-trace.json'),JSON.stringify({traceEvents:events}));traces.push('browser-lab-trace.json');
     }
-   }finally{await cdp.detach();await context.close();}
+   }finally{await cdp?.detach();await context.close();}
   }
   expect(samples).toHaveLength(16);expect(journeys).toHaveLength(6);expect(errors).toEqual([]);
  }finally{
@@ -110,6 +111,6 @@ test('cold warm viewports and neighbour route edit journeys retain network CPU m
    const rows=samples.filter(r=>r.cache===cache),values=rows.map(r=>r.elapsed_ms),p75=values.length?quantile(values,.75):null,p95=values.length?quantile(values,.95):null;
    return [cache,{count:values.length,p75_ms:p75,p95_ms:p95,p75_target_ms:contract.additional_targets.viewport_p75_ms,p95_target_ms:target.p95_ms,p75_met:p75!==null&&p75<=contract.additional_targets.viewport_p75_ms,p95_met:p95!==null&&p95<=target.p95_ms,long_tasks:rows.reduce((n,r)=>n+r.tasks.length,0),long_task_ms:rows.reduce((n,r)=>n+r.tasks.reduce((s:number,t:any)=>s+t.duration_ms,0),0)}];
   }));
-  await fs.writeFile(info.outputPath('browser-lab-measurements.json'),JSON.stringify({contract_sha256:contractHash,profile,browser:browser.version(),samples,journeys,summaries,network,commands,traces,errors,scope:'Local pinned Chromium 1280x1000 software rendering; network/CPU shaped browser measurements. Warm repeats map in same document retaining loaded application code; HTTP cache hits are observed, never assumed. Cold browser HTTP cache reset, not DB/OS/engine cold. Public postal is retained native HTTPS replay; route/editor are actual current native reads/validation. Timing targets are compared without alteration; misses remain failed performance objectives. No worldwide latency, rated capacity, Java or physical hardware claim.',capacity_rated:false},null,2));
+  await fs.writeFile(info.outputPath('browser-lab-measurements.json'),JSON.stringify({contract_sha256:contractHash,profile,browser:browser.version(),samples,journeys,summaries,network,commands,traces,errors,shaped:chrome,scope:(chrome?'':browser.browserType().name()+' run: UNSHAPED, no network/CPU throttling, request log, long tasks or trace; journeys and data assertions only. Chromium text follows. ')+'Local pinned Chromium 1280x1000 software rendering; network/CPU shaped browser measurements. Warm repeats map in same document retaining loaded application code; HTTP cache hits are observed, never assumed. Cold browser HTTP cache reset, not DB/OS/engine cold. Public postal is retained native HTTPS replay; route/editor are actual current native reads/validation. Timing targets are compared without alteration; misses remain failed performance objectives. No worldwide latency, rated capacity, Java or physical hardware claim.',capacity_rated:false},null,2));
  }
 });
