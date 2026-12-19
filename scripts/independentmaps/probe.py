@@ -29,7 +29,7 @@ def main():
     inputs=[Path(__file__),ROOT/'scripts/mapassets/build.py',ROOT/'scripts/publicmaps/pack.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'go.mod',ROOT/'go.sum',ROOT/'config/technology/P02-candidates.json',ROOT/'pipelines/basemap/schema.v1.json',pkg/'playwright.config.ts',pkg/'independent.config.ts',pkg/'independent-vite.config.ts',pkg/'serve-independent.mjs',pkg/'package.json',pkg/'package-lock.json',ROOT/'apps/web/package.json',ROOT/'apps/web/package-lock.json']
     inputs += [*[p for p in (ROOT/'examples/public-map-client').rglob('*') if p.is_file()],*list((pkg/'independent').glob('*.ts')),*list((ROOT/'experiments/P02/cartographic/fonts').glob('*'))]
     inputs += [*[p for folder in ['internal/mapassets','internal/publicmaps','cmd/maps-assets','cmd/maps-public'] for p in (ROOT/folder).glob('*.go')],*[ROOT/'apps/web/node_modules/maplibre-gl/dist'/n for n in ['maplibre-gl.mjs','maplibre-gl-worker.mjs','maplibre-gl-shared.mjs']]]
-    inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/basemap/seams.py',ROOT/'config/contracts/workloads.v1.json']
+    inputs += [ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/basemap/seams.py',ROOT/'scripts/testing/browser_inventory.py',ROOT/'scripts/basemap/archive_run.py',ROOT/'config/contracts/workloads.v1.json']
     report=dict(status='running',started_at_utc=now(),errors=[],commands=commands,cases_passed=[],http=[],inputs_sha256={str(p.relative_to(ROOT)):sha(p) for p in inputs},selection=dict(projects=a.project or PROJECTS,base=a.base,grep=a.grep,kind='selective' if a.project or a.grep else 'fresh_current_inventory'),scope='Independent MapLibre consumer with no app imports/API, public root/subpath and separate-origin HTTPS, standard and 128-boundary synthetic archives. Local fixture TLS certificate exception is not production TLS acceptance. No identity/private-overlay/full-scenario/physical-device/source/India/production claim.',production_ready=False)
     if a.private_overlay_url:report['scope']='Independent MapLibre viewport with optional actual fixed-principal native GeoJSON fixture, two actors, adopted emulated profiles and scoped renderer/GPU-process memory. No Java authentication, physical hardware, rated capacity, actual-source or production claim.'
     def call(key,argv,timeout=90,required=True):
@@ -178,9 +178,13 @@ def main():
         cli=pkg/'node_modules/@playwright/test/cli.js';argv=['node',cli,'test','--config',pkg/'independent.config.ts']
         for p in a.project or []:argv+=['--project',p]
         if a.grep:argv+=['--grep',a.grep]
+        listed,_=call('browser-inventory',argv+['--list','--reporter=json'],timeout=30)
+        sys.path.insert(0,str(ROOT/'scripts/testing'))
+        from browser_inventory import verify
         _,code=call('browser',argv,timeout=890,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
         if code or result['stats'].get('unexpected') or result['stats'].get('skipped'):raise ValueError('browser inventory failed')
-        if not a.grep and result['stats'].get('expected')!=9*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
+        # Every planned cell ran and passed, however many tests the spec holds.
+        report['passed_cells']=verify(json.loads(listed),result)
         observed=[json.loads(line) for line in (run/'ingress-observations.jsonl').read_text().splitlines()]
         public_observed=[r for r in observed if r['surface']=='public']
         if any(r['cookie'] or r['authorization'] for r in public_observed):raise ValueError('public request sent credentials')
