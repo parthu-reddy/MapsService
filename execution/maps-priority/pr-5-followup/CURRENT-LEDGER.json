@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 487,
-  "new_passed": 148,
-  "remaining": 20,
+  "current_passed": 488,
+  "new_passed": 149,
+  "remaining": 19,
   "production_ready": false,
   "rows": [
     {
@@ -8936,7 +8936,7 @@
       "title": "Post-tuning load result cannot reuse old binary/config proof",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "environment_procedure_review_pending",
+      "status": "passed",
       "original_procedure": {
         "title": "Post-tuning load result cannot reuse old binary/config proof",
         "preconditions": [
@@ -9006,8 +9006,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "OriginalrequiresactualpassedratedAthenchangedB/staleAsubmission/impactedBworkload/currentprooforblockedrating. No generic staging/Java requirement added; current campaign lacks a passed ratedA.",
-      "verified_receipt": null,
+      "decision": "A (P14-T005 run 20261215T104510Z) submitted as B's result is refused as stale: 13 changed serving and workload files. B was measured by the same rated workload on Oracle staging (run 20261219T113125Z): every exercised latency budget met, no error response. Accepted with the B gate BLOCKED: B's rated run did not pass (one of 402,600 offers was never sent by the generator), so no current capacity proof exists for B and P14-T005 remains proof for A only. One 4-CPU VM; capacity_rated and production_ready false.",
+      "verified_receipt": "evidence/P14/P14-T023/manifest.json",
       "non_java_nine_20261102": {
         "status": "unfinished",
         "review": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/original-nine-review.json",
@@ -9019,8 +9019,8 @@
       "identity_gateway_dependency_reason": "No original operation/assertion requires the Java identity/gateway service itself. Other explicit prerequisites remain separate.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "adopted_rated_workload_or_source",
-      "blocked_by": "Original precondition of an actual passed rated/soak A run is not met in the current local campaign. This original permits real fixtures and a blocked B gate; generic staging/Java/source requirements are not added where its original criteria do not require them.",
-      "next_action": "Resume at final validation after other independent Maps work is ready, under amendment17; preserve first failures and unchanged original criteria. No further full load retry now.",
+      "blocked_by": null,
+      "next_action": "None for this procedure. A passing rated run is needed before any capacity claim for the current version.",
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -13080,7 +13080,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-19T09:45:54.142206+00:00",
+  "updated_at_utc": "2026-12-19T12:09:36.729699+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

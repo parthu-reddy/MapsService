@@ -55,7 +55,7 @@ Physical-only `P14-T015` is outside active acceptance by the 27 October user ins
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
 - [x] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants. **Passed** (conditional on the egress cap) — [receipt](../../../evidence/P14/P14-T021/manifest.json).
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
-- [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
+- [x] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants. **Passed on staging**, B capacity gate blocked — [receipt](../../../evidence/P14/P14-T023/manifest.json).
 - [x] `P14-T024` — Client and server proof both match the final release; execute all variants.
 
 ## Participating scenarios

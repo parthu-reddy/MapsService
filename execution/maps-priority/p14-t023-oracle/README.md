@@ -1,7 +1,8 @@
 # P14-T023 — a post-tuning load result cannot reuse the old proof
 
 [Plan](plan.md) · [decisions](DECISIONS.md) · [pass criteria](validation.md) ·
-receipt `evidence/P14/P14-T023/manifest.json` (status `blocked`).
+receipt `evidence/P14/P14-T023/manifest.json`. **Accepted as passed on 19 December 2026 by the coordinator, with B's
+capacity gate blocked** (`accept.py`); the text below is the state before that decision.
 
 ## Result (19 December 2026)
 

@@ -539,7 +539,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t023"></a>
 ### P14-T023 — Post-tuning load result cannot reuse old binary/config proof
 
-**Status:** planned / not run. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03, P14-W04, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
+**Status:** passed on staging, run 20261219T113125Z ([receipt](../../../evidence/P14/P14-T023/manifest.json)); B capacity gate blocked. **Category:** performance. **Stable milestone:** P14. **Work:** P14-W03, P14-W04, P14-W06. **Coverage:** R22, R25, U44, U45, U47.
 
 **Preconditions**
 

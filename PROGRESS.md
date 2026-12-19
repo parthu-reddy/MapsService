@@ -1,3 +1,15 @@
+## P14-T023 passes: the old load proof is refused; the current version has no capacity proof — 19 December 2026
+
+Ledger **488/507 passed, 19 remaining** (+1: P14-T023).
+
+- **P14-T023** ([receipt](evidence/P14/P14-T023/manifest.json), [record](execution/maps-priority/p14-t023-oracle/README.md)): **passed**. P14-T005's
+  receipt, submitted for the current version, is refused as stale: 13 serving and workload files changed.
+- **The current version's capacity gate is blocked.** Its rated run `20261219T113125Z` met every exercised latency budget with no error
+  response, but one of 402,600 offers was never sent (the generator was 261 ms late against 250 ms), so the run did not pass and was not repeated.
+  P14-T005 stays proof for the 15 December version only.
+- **Review:** counts and percentiles were recomputed from the raw rows and agree with the report; all bound hashes match.
+
+
 ## P14-T021 passes, conditionally: the capacity and cost envelope is explicit — 19 December 2026
 
 Ledger **487/507 passed, 20 remaining** (+1: P14-T021).

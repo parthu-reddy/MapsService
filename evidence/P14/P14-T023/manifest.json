@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "P14-T023",
-  "status": "blocked",
+  "status": "passed",
   "started_at_utc": "2026-12-19T11:31:25+00:00",
   "scope": "A (P14-T005 run 20261215T104510Z) submitted as proof for B is refused as stale; B was measured by the same rated workload on Oracle staging and its own receipt judged by the same evaluator. Not a capacity rating and not production acceptance.",
   "command": [
@@ -221,6 +221,7 @@
     }
   ],
   "limitations": [
+    "Accepted with the B gate BLOCKED: B's rated run did not pass (one of 402,600 offers was never sent by the generator), so no current capacity proof exists for B and P14-T005 remains proof for A only.",
     "One 4-CPU arm64 VM serves and generates; no edge cache; capacity_rated and production_ready stay false.",
     "A's receipt predates the required input set, so it does not bind the proxy configuration and four other served files (unbound_inputs); with A's own files it is refused for that alone, not as stale.",
     "The evaluator compares files on disk; deployment of those pins is shown by the images receipt, and hosted files changed by hand on the VM would not be seen.",
