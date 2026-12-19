@@ -1,12 +1,12 @@
 {
  "files": {
-  "capacity-cost-envelope.json": "d150baa04e21017c99e02888f0b1177fbbd95e86751871b2d5a77fc018a8503d"
+  "capacity-cost-envelope.json": "5ac558b91de69b6efb3d43b1d1a8fd4de33ecf0d71c3d7dcdc75e0cbbec77057"
  },
  "scenario_id": "P14-T021",
  "sources": {
   "config/acceptance-deployment-target.json": "9e1dc2d3aff797e3e440b7b858c61a9397d0b36816c287b998f2d9d95bfb66b4",
   "config/deploy/oracle-staging.json": "6ad1bb96e791e1291bdf0a19cb78ae58522510de782a0f8b90085e5e204b7ca0",
-  "config/operator/capacity-cost.v1.json": "44c239953c2df95b8b51a3ee9172ce7710c161a901b40047b690532a79fda200",
+  "config/operator/capacity-cost.v1.json": "13e4f3ac555d3e2f47b1fc305842693728ce2430b214e70fc2a8ebf856ec1379",
   "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
   "evidence/P14/P14-T004/500rps-smoke-report.json": "3af77c59783ffabdbc2197b85621d7ae05d34ce5b631a231f42b40af3927dc3d",
   "evidence/P14/P14-T004/manifest.json": "7b9d1298d3f461e837ad480e4d32b153ba19efd8a8a0db1502e9eda27d900336",

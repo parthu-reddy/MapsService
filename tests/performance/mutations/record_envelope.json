@@ -50,5 +50,31 @@
    "tests.performance.test_record_envelope"
   ],
   "expect": "test_a_passed_envelope_is_recorded"
+ },
+ {
+  "name": "refresh-without-recorded-pass",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "assert row['status'] == 'passed' and row['verified_receipt'] == receipt, 'refresh needs this recorder\\'s recorded pass'",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_refresh_refuses"
+ },
+ {
+  "name": "decision-drops-the-unenforced-condition",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "CONDITIONS: the cap is an operating limit that nothing in the stack enforces, and USD 0 holds for about ",
+  "new": "USD 0 holds for about ",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_refresh_rewrites"
  }
 ]

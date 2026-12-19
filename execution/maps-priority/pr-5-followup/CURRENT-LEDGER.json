@@ -8840,7 +8840,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Envelope derived from recorded runs and the operator's costs on 19 December 2026: USD 0.0 a month with egress capped at 10 TB. Envelope derived from recorded runs, not re-measured: the rated 220 offers/s mix of P14-T005, its host headroom, the response bytes it sent, the data inventory and the operator's costs. Names hardware, regions, data size, mix, availability and limits, and claims no high availability or autoscaled capacity.",
+      "decision": "Envelope derived from recorded runs and the operator's costs on 19 December 2026: USD 0.0 a month with egress capped at 10 TB. CONDITIONS: the cap is an operating limit that nothing in the stack enforces, and USD 0 holds for about 15% of a month at the rated load (65.7 TB sustained against the 10 TB free allowance). The 4 CPU / 24 GB limit is the operator's, confirmed by them (Oracle's public page says 2 OCPUs and 12 GB). Envelope derived from recorded runs, not re-measured: the rated 220 offers/s mix of P14-T005, its host headroom, the response bytes it sent, the data inventory and the operator's costs. Names hardware, regions, data size, mix, availability and limits, and claims no high availability or autoscaled capacity.",
       "verified_receipt": "evidence/P14/P14-T021/manifest.json",
       "depends_on_identity_gateway": false,
       "depends_on_java_or_protected_composition": false,

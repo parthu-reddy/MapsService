@@ -13,7 +13,7 @@ SPEC = importlib.util.spec_from_file_location('record_envelope', ROOT/'execution
 R = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(R)
 SID = 'P14-T021'
-COST = dict(monthly_total_upper_bound=0.0, egress_cap_tb=10, share_of_rated_load_within_cap=0.152, egress_tb_upper_bound=65.7,
+COST = dict(monthly_total_upper_bound=0.0, egress_cap_tb=10, share_of_rated_load_within_cap=0.152, egress_tb_upper_bound=65.7, free_egress_tb=10,
             free_compute=dict(ocpu=4, memory_gb=24))
 
 
@@ -34,15 +34,20 @@ def tree(root, gates=True, drift=False, stale_input=False):
 
 
 class RecordEnvelope(unittest.TestCase):
-    def run_in(self, **kw):
+    def run_in(self, flags=(), prerecorded=False, **kw):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             tree(root, **kw)
+            if prerecorded:
+                book = json.loads((root/'ledger.json').read_text())
+                book['rows'][1].update(status='passed', verified_receipt=str(R.EVIDENCE/'manifest.json'), decision='old')
+                book.update(current_passed=12, new_passed=2, remaining=0)
+                (root/'ledger.json').write_text(json.dumps(book))
             R.ROOT, R.shared.LEDGER, R.shared.STATE = root, 'ledger.json', 'state.json'
             R.shared.ROOT = root
             with contextlib.redirect_stdout(io.StringIO()):
                 try:
-                    R.main()
+                    R.main(*flags)
                 except AssertionError as error:
                     return error, None
             return None, dict(ledger=json.loads((root/'ledger.json').read_text()), checklist=(root/'c.md').read_text(),
@@ -59,6 +64,18 @@ class RecordEnvelope(unittest.TestCase):
         self.assertIn('- [x]', got['checklist'])
         self.assertEqual(got['receipt']['status'], 'passed')
         self.assertIn('egress stays within the 10 TB', ' '.join(got['receipt']['limitations']).replace('a month free allowance', ''))
+
+    def test_refresh_rewrites_only_the_receipt_and_the_decision_of_a_recorded_pass(self):
+        error, got = self.run_in(flags=('--refresh',), prerecorded=True)
+        self.assertIsNone(error)
+        row = got['ledger']['rows'][1]
+        self.assertEqual((got['ledger']['current_passed'], got['ledger']['remaining'], got['state']['scenarios']), (12, 0, {}))
+        self.assertIn('nothing in the stack enforces', row['decision'])
+        self.assertIn('about 15% of a month', row['decision'])
+
+    def test_refresh_refuses_a_row_that_was_never_recorded(self):
+        error, _ = self.run_in(flags=('--refresh',))
+        self.assertIn('refresh needs', str(error))
 
     def test_an_envelope_with_a_failing_gate_is_not_recorded(self):
         error, got = self.run_in(gates=False)

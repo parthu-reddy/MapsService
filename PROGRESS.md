@@ -7,7 +7,7 @@ Ledger **487/507 passed, 20 remaining** (+1: P14-T021).
   inventory and the operator's costs. One VM, no failover, no autoscaled capacity claimed.
 - **Condition:** USD 0 holds only while egress stays within Oracle's free 10 TB a month, 15.2% of the rated load sustained (65.7 TB). The operator
   chose that cap; nothing in the stack enforces it. The host (4 CPUs, 24 GB) is checked against the limits the operator stated; Oracle's Always Free
-  page says 2 OCPUs and 12 GB, so the tenancy's entitlement is unconfirmed.
+  page says 2 OCPUs and 12 GB; the operator confirmed 4 and 24 from their Oracle console (relayed by the P14-T007 session), and that figure is used.
 - **P14-T020 stays open, `incomplete`:** the drill (20261219T084450Z) passes every gate after two ApiGateway fixes (PR 12, merged), the policy run
   passes, and the in-flight write replay variant has not run ([receipt](evidence/P14/P14-T020/manifest.json)).
 

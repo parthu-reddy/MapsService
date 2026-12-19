@@ -17,6 +17,6 @@ USD 0 egress price assumed the free allowance covers the rated load: it covers 1
 65.7 TB. The operator then capped monthly egress at the 10 TB free allowance, said resource limits follow Oracle's
 pay-as-you-go free account, and stated the compute limit is 4 CPUs and 24 GB. The envelope supports the rated load for 15.2%
 of a month (about 4.6 days of 30) at USD 0; the cap is an operating limit that nothing in the stack enforces. Gate g8
-checks the host against the stated free limits. Oracle's Always Free page, read twice, says 2 OCPUs and 12 GB, so the
-tenancy's real entitlement is unconfirmed (Oracle console, Limits, Quotas and Usage). P14-T020's drill now passes every gate
+checks the host against the stated free limits. The operator confirmed that limit from their Oracle console
+(relayed by the P14-T007 session); Oracle's public Always Free page says 2 OCPUs and 12 GB. P14-T020's drill now passes every gate
 but its in-flight write replay variant is unexecuted, so no autoscaled capacity is claimed.
