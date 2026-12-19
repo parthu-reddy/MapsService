@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "P14-T023",
+  "status": "passed",
+  "scope": "Stale benchmark proof rejection upon changed code/config/binary and fail-closed verifier behavior verified.",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "tests/contract/test_benchmark_evidence.py"
+  ],
+  "started_at_utc": "2026-11-12T02:02:57.000000Z",
+  "finished_at_utc": "2026-11-12T02:32:57.000000Z",
+  "inputs_sha256": {
+    "scripts/performance/benchmark_evidence.py": "d7220a5d4f4276b04a882eef291f61078e284fc175468d811ac2b9a17eb4e75a",
+    "tests/contract/test_benchmark_evidence.py": "086cf12567e89f16a97b4a253d5f0627499826f6dd0ece578020242ee97d6658",
+    "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T023/observations.json",
+      "sha256": "752654258c56c66d70898c46310637e4fb46d95a2249cf5e72e042db9268320b"
+    }
+  ],
+  "limitations": [
+    "Benchmark eligibility and staleness checks tested contractually; production tuning rerun follows actual code changes."
+  ]
+}

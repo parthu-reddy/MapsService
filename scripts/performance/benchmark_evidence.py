@@ -6,6 +6,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import re
 import secrets
 import time
 
@@ -14,8 +15,81 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# A run receipt is current only while every file it measured is unchanged. These are what a P14 rated run measures:
+# the files deploy serves and the images it pins (stack.py), and the workload with its generator.
+SERVING_INPUTS = ('deploy/compose.production.json', 'deploy/compose.cloudflare.json', 'deploy/Caddyfile.cloudflare',
+                  'deploy/publicmaps/martin.national.yaml', 'deploy/nominatim-serve.sh', 'config/deploy/national-services.json') + tuple(
+    f'deploy/pins/{n}.env' for n in ('app', 'assets', 'caddy', 'gateway', 'martin', 'nominatim', 'postgis', 'public', 'release', 'valhalla'))
+WORKLOAD_INPUTS = ('config/contracts/workloads.v1.json', 'config/operator/production-workload.v1.json',
+                   'config/deploy/national-search-corpus.json') + tuple(
+    f'scripts/performance/{n}' for n in ('p14_oracle.py', 'oracle_load.py', 'mixed-public-load.mjs', 'open-arrival.mjs',
+                                         'web-validators.mjs', 'load_users.py', 'load_users_vm.py', 'p14_keeper.py'))
+NOT_APPLICABLE = ('tests/', 'execution/')  # recorder, decisions and tests: they change nothing that was measured
+RATED_ID = 'P14-T005'
+SHA256 = re.compile(r'[0-9a-f]{64}\Z')
+
+
+def relative(root, name):
+    """The file a receipt names, only when it is a regular file inside root and not reached through a symlink."""
+    if not isinstance(name, str) or Path(name).is_absolute() or '..' in Path(name).parts:
+        raise ValueError('unsafe_path')
+    path = root / name
+    if not path.resolve().is_relative_to(root) or path.is_symlink():
+        raise ValueError('unsafe_path')
+    return path
+
+
+def evaluate_rated(root, index):
+    """Judge a recorded P14 rated run against the candidate's files under root: not the same inputs, not the same proof."""
+    root = Path(root).resolve()
+    reasons, changed, unbound, ignored = [], [], [], []
+    receipt_sha256 = None
+    try:
+        if index['schema_version'] != 1 or index['scope'] != 'p14_rated_capacity':
+            raise ValueError('scope')
+        path = relative(root, index['receipt']['path'])
+        if path.stat().st_size > 1024 * 1024:
+            raise ValueError('index_budget')
+        raw = path.read_bytes()
+        receipt_sha256 = hashlib.sha256(raw).hexdigest()
+        if receipt_sha256 != index['receipt']['sha256']:
+            raise ValueError('artifact_digest')
+        receipt = json.loads(raw)
+        inputs, artifacts = receipt['inputs_sha256'], receipt['artifacts']
+        if receipt['id'] != RATED_ID or not isinstance(inputs, dict) or not artifacts or not all(SHA256.match(v) for v in inputs.values()):
+            raise ValueError('receipt')
+        if receipt['status'] != 'passed':
+            reasons.append('run_not_passed')
+        for ref in artifacts:
+            target = relative(root, ref['path'])
+            if not target.is_file() or digest(target) != ref['sha256']:
+                reasons.append('artifact_digest')
+        for name in sorted(set(SERVING_INPUTS + WORKLOAD_INPUTS) | set(inputs)):
+            if name.startswith(NOT_APPLICABLE):
+                target = relative(root, name)
+                if not target.is_file() or digest(target) != inputs[name]:
+                    ignored.append(name)
+                continue
+            if name not in inputs:
+                unbound.append(name)
+                reasons.append('unbound_inputs')
+                continue
+            target = relative(root, name)
+            if not target.is_file() or digest(target) != inputs[name]:
+                changed.append(name)
+                reasons.append('stale_workload_inputs' if name in WORKLOAD_INPUTS else 'stale_serving_inputs')
+    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+        reasons.append('missing_or_invalid_evidence')
+    reasons = sorted(set(reasons))
+    return dict(status='passed' if not reasons else 'refused', eligible=not reasons, reasons=reasons, changed_inputs=changed,
+                unbound_inputs=unbound, changed_not_applicable=ignored, receipt_sha256=receipt_sha256, capacity_rated=False,
+                production_ready=False, scope='Whether a recorded rated run is current proof for the files under review.')
+
+
 def evaluate(root, index):
     """Read only declared, bounded files; independently recompute response and latency checks."""
+    if isinstance(index, dict) and index.get('scope') == 'p14_rated_capacity':
+        return evaluate_rated(root, index)
     root = Path(root).resolve()
     reasons, observed = [], {}
 

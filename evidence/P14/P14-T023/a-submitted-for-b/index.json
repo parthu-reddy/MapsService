@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scope": "p14_rated_capacity",
+  "receipt": {
+    "path": "evidence/P14/P14-T005/manifest.json",
+    "sha256": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4"
+  }
+}

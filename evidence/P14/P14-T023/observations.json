@@ -1,0 +1,188 @@
+{
+  "run_id": "20261219T113125Z",
+  "checks": {
+    "a_refused_as_stale_for_b": true,
+    "unchanged_inputs_not_stale": true,
+    "b_gate_follows_b_run": true,
+    "pins_deployed": true,
+    "same_workload": true,
+    "cleanup_left_zero": true
+  },
+  "summary": {
+    "run": "20261219T113125Z",
+    "passed": false,
+    "refusal": "not recordable: report passed=False; report interrupted=None; not all 15 controller assertions true; 1 rows disagree with the schedule, e.g. offer 297252: tile None outside the declared set; map: 1 incorrect rows; stage offered 402600 rows 402600 against the schedule's 402600",
+    "pins_deployed": true,
+    "images_receipts": [
+      "evidence/deploy/oracle-staging/images/20261219T112732Z-images.json",
+      "evidence/deploy/oracle-staging/images/20261219T120656Z-images.json"
+    ],
+    "data_release": {
+      "a": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+      "b": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f"
+    },
+    "asset_release": {
+      "a": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42",
+      "b": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42"
+    },
+    "same_workload": {
+      "cycle": true,
+      "seed": true,
+      "mix": true,
+      "placement": true
+    },
+    "budgets": {
+      "immutable_tile_hit": "not_measured",
+      "dynamic_public_mvt": "met",
+      "postal_neighbours": "met",
+      "area_metadata": "met",
+      "short_route": "met",
+      "long_route": "not_exercised",
+      "matrix_10x10": "not_exercised",
+      "matrix_25x25": "not_exercised",
+      "forward_geocode": "met",
+      "reverse_geocode": "met",
+      "viewport_usable": "not_exercised",
+      "neighbour_highlight": "not_exercised",
+      "dynamic_5xx_timeout_fraction": "met"
+    },
+    "endpoints": {
+      "area_create": {
+        "offered": 612,
+        "correct": 612,
+        "classes": {
+          "2xx": 612
+        },
+        "p95_ms": 126.93904863647185,
+        "p99_ms": 203.67194763629232
+      },
+      "area_get": {
+        "offered": 1830,
+        "correct": 1830,
+        "classes": {
+          "2xx": 1830
+        },
+        "p95_ms": 90.49406354525127,
+        "p99_ms": 165.76466218184214
+      },
+      "area_list": {
+        "offered": 1830,
+        "correct": 1830,
+        "classes": {
+          "2xx": 1830
+        },
+        "p95_ms": 119.19578654543147,
+        "p99_ms": 177.22264818195254
+      },
+      "area_update": {
+        "offered": 612,
+        "correct": 612,
+        "classes": {
+          "2xx": 612
+        },
+        "p95_ms": 115.43848063633777,
+        "p99_ms": 192.50114063633373
+      },
+      "map": {
+        "offered": 366000,
+        "correct": 365999,
+        "classes": {
+          "2xx": 365999,
+          "unsent": 1
+        },
+        "p95_ms": 78.60413472726941,
+        "p99_ms": 148.5117798182182
+      },
+      "note_create": {
+        "offered": 606,
+        "correct": 606,
+        "classes": {
+          "2xx": 606
+        },
+        "p95_ms": 100.71949063637294,
+        "p99_ms": 151.87185863638297
+      },
+      "note_get": {
+        "offered": 1830,
+        "correct": 1830,
+        "classes": {
+          "2xx": 1830
+        },
+        "p95_ms": 102.06390118179843,
+        "p99_ms": 170.77666936349124
+      },
+      "postal_code": {
+        "offered": 3660,
+        "correct": 3660,
+        "classes": {
+          "2xx": 3660
+        },
+        "p95_ms": 52.73613400000613,
+        "p99_ms": 112.72506399999838
+      },
+      "postal_neighbours": {
+        "offered": 3660,
+        "correct": 3660,
+        "classes": {
+          "2xx": 3660
+        },
+        "p95_ms": 62.638454363448545,
+        "p99_ms": 123.31248536333442
+      },
+      "postal_point": {
+        "offered": 3660,
+        "correct": 3660,
+        "classes": {
+          "2xx": 3660
+        },
+        "p95_ms": 89.85230718180537,
+        "p99_ms": 159.77472118195146
+      },
+      "relation": {
+        "offered": 1830,
+        "correct": 1830,
+        "classes": {
+          "2xx": 1830
+        },
+        "p95_ms": 105.97144090913935,
+        "p99_ms": 171.5956729091704
+      },
+      "route_short": {
+        "offered": 9150,
+        "correct": 9150,
+        "classes": {
+          "2xx": 9150
+        },
+        "p95_ms": 210.708672727269,
+        "p99_ms": 339.94281672732905
+      },
+      "search_poi": {
+        "offered": 2440,
+        "correct": 2440,
+        "classes": {
+          "2xx": 2440
+        },
+        "p95_ms": 319.4980714544654,
+        "p99_ms": 445.21498745447025
+      },
+      "search_reverse": {
+        "offered": 2440,
+        "correct": 2440,
+        "classes": {
+          "2xx": 2440
+        },
+        "p95_ms": 88.5488154545892,
+        "p99_ms": 141.57769045454916
+      },
+      "search_text": {
+        "offered": 2440,
+        "correct": 2440,
+        "classes": {
+          "2xx": 2440
+        },
+        "p95_ms": 138.18851545455982,
+        "p99_ms": 232.23756545450306
+      }
+    }
+  }
+}

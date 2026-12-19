@@ -130,6 +130,7 @@ from prevention that still depends on following the instructions.
 | [CP-103](#cp-103-a-shared-ui-package-installed-on-its-own-duplicates-react) | Shared UI packages | Build a workspace package with its repository's root lockfile; never `npm install` inside it. A consumer installs a copy (`install-links=true`) and checks its digest. |
 | [CP-104](#cp-104-unlayered-host-css-and-shared-utility-names-collide) | Shared UI packages / CSS | Before embedding a Tailwind package in a host, compare the two class, custom-property and `@keyframes` sets programmatically and scope host element rules; a shared name is a defect even when today's screen looks right. |
 | [CP-105](#cp-105-a-path-probe-through-a-spa-fallback-gets-200-html) | Public boundary probes | Classify a 200 by comparing its bytes with `/`; a proxy that normalises dot segments and an SPA `try_files` fallback answer every unknown path with the index. |
+| [CP-128](#cp-128-a-rated-run-fails-on-one-offer-its-own-generator-never-sent) | Load generation and receipts | One late, unsent offer fails a clean run; check unsent reasons, and bind every served file in a receipt. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5953,3 +5954,14 @@ held row locks, and other writers hit the 250 ms `lock_timeout`.
 - Calibrate every variant a run depends on. The memory variant had never run, and only thrashed until its deadline.
 - A request path needs its own deadline, shorter than its client's. Short country routes had the long routes' 18 s, so
   after a cache loss clients gave up at 5 s with no answer (P14-T017 run 20261218T163717Z).
+
+## CP-128: A rated run fails on one offer its own generator never sent
+
+**P14-T023 run 20261219T113125Z, 19 December 2026** ([record](../../execution/maps-priority/p14-t023-oracle/README.md)):
+402,599 of 402,600 offers were correct and every latency budget was met, but one tile offer was 261 ms late in a
+0.3-CPU generator shard (250 ms limit) and was never sent, so the run failed "all offered work correct". The shards
+were throttled at their cap, as in P14-T005's passing run.
+- **Prevention:** read `unsent_by_reason` before blaming the service, keep the run as the first failure, and decide on
+  any generator change (CPU cap, lag limit) before the next run, never after seeing its result. A receipt must also
+  bind every served file (`benchmark_evidence.SERVING_INPUTS`); P14-T005's did not bind the proxy configuration.
+

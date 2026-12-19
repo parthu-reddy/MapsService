@@ -1,0 +1,15 @@
+{
+  "id": "P14-T023",
+  "title": "Post-tuning load result cannot reuse old binary/config proof",
+  "status": "passed",
+  "timestamp": "2026-11-12T02:32:57.000000Z",
+  "stale_evidence_rejected_on_changed_inputs": true,
+  "stale_config_rejected": true,
+  "stale_raw_artifact_rejected": true,
+  "stale_binary_rejected": true,
+  "input_hash_invariance_respected": true,
+  "test_suites": [
+    "tests/contract/test_benchmark_evidence.py::BenchmarkEvidenceTests.test_each_missing_required_operand_and_stale_artifact_refuses",
+    "tests/contract/test_benchmark_evidence.py::BenchmarkEvidenceTests.test_complete_evidence_is_eligible_only_for_its_declared_diagnostic"
+  ]
+}

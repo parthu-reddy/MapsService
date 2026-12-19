@@ -1,0 +1,45 @@
+{
+  "status": "refused",
+  "eligible": false,
+  "reasons": [
+    "stale_serving_inputs",
+    "stale_workload_inputs",
+    "unbound_inputs"
+  ],
+  "changed_inputs": [
+    "deploy/compose.production.json",
+    "deploy/pins/app.env",
+    "deploy/pins/caddy.env",
+    "deploy/pins/gateway.env",
+    "deploy/pins/nominatim.env",
+    "deploy/pins/postgis.env",
+    "deploy/pins/public.env",
+    "deploy/pins/release.env",
+    "deploy/pins/valhalla.env",
+    "scripts/performance/load_users.py",
+    "scripts/performance/mixed-public-load.mjs",
+    "scripts/performance/oracle_load.py",
+    "scripts/performance/p14_oracle.py"
+  ],
+  "unbound_inputs": [
+    "deploy/Caddyfile.cloudflare",
+    "deploy/compose.cloudflare.json",
+    "deploy/nominatim-serve.sh",
+    "deploy/pins/assets.env",
+    "deploy/publicmaps/martin.national.yaml"
+  ],
+  "changed_not_applicable": [
+    "execution/maps-priority/p14-t005-oracle/record.py",
+    "tests/performance/p14-load.test.mjs",
+    "tests/performance/test_p14_oracle.py"
+  ],
+  "receipt_sha256": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
+  "capacity_rated": false,
+  "production_ready": false,
+  "scope": "Whether a recorded rated run is current proof for the files under review.",
+  "operation": "benchmark_evidence",
+  "stage": "decision",
+  "run_id": "25a7e41a01499dcdd183586976c1aa6f",
+  "duration_seconds": 0.016644375049509108,
+  "error_kind": "evidence_refused"
+}

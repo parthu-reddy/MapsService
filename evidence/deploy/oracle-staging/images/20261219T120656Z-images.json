@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "images",
+  "pins_sha256": "f50099aa4901d2eb0128b6f710dc45e451384181495bfc3e0e841ff8b295d99c",
+  "checks": {
+    "image:assets": true,
+    "image:database": true,
+    "image:edge": true,
+    "image:gateway": true,
+    "image:martin": true,
+    "image:nominatim": true,
+    "image:proxy": true,
+    "image:public": true,
+    "image:release": true,
+    "image:routing": true,
+    "image:secrets-init": true,
+    "image:spatial": true,
+    "image:valhalla": true
+  }
+}

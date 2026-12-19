@@ -1,0 +1,161 @@
+{
+  "operation": "mutate",
+  "spec": "execution/maps-priority/p14-t023-oracle/mutations.json",
+  "spec_sha256": "07f486f461e94dfe991ea9b3168cf42b38b043d1175adfadafecef6a703be2ee",
+  "baseline": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "tests.contract.test_benchmark_evidence"
+      ],
+      "cwd": "/Users/parthureddy/Documents/MapsService.nosync",
+      "exit_code": 0
+    }
+  ],
+  "results": [
+    {
+      "mutation": "receipt_digest_ignored",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_receipt_other_than_the_one_named_refuses",
+      "first_failures": [
+        "FAIL: test_a_receipt_other_than_the_one_named_refuses (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_a_receipt_other_than_the_one_named_refuses)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['missing_or_invalid_evidence'] != []"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/receipt_digest_ignored.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.467
+    },
+    {
+      "mutation": "foreign_receipt_accepted",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse",
+      "first_failures": [
+        "FAIL: test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['missing_or_invalid_evidence'] != []"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/foreign_receipt_accepted.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.472
+    },
+    {
+      "mutation": "failed_run_accepted",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse",
+      "first_failures": [
+        "FAIL: test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['run_not_passed'] != []"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/failed_run_accepted.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.455
+    },
+    {
+      "mutation": "raw_artifact_unchecked",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse",
+      "first_failures": [
+        "FAIL: test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['artifact_digest'] != []"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/raw_artifact_unchecked.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.469
+    },
+    {
+      "mutation": "unbound_input_accepted",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it",
+      "first_failures": [
+        "FAIL: test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: (['unbound_inputs'], ['deploy/Caddyfile.cloudflare']) != ([], ['deploy/Caddyfile.cloudflare'])"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/unbound_input_accepted.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.451
+    },
+    {
+      "mutation": "changed_input_accepted",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_each_changed_serving_or_workload_file_refuses_the_old_run",
+      "first_failures": [
+        "FAIL: test_an_unlisted_recorded_input_is_still_compared (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_an_unlisted_recorded_input_is_still_compared)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['stale_serving_inputs'] != []",
+        "FAIL: test_each_changed_serving_or_workload_file_refuses_the_old_run (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_each_changed_serving_or_workload_file_refuses_the_old_run) (name='deploy/compose.production.json')",
+        "AssertionError: Tuples differ: (['stale_serving_inputs'], ['deploy/compose.production.json'], False) != ([], [], True)",
+        "FAIL: test_each_changed_serving_or_workload_file_refuses_the_old_run (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_each_changed_serving_or_workload_file_refuses_the_old_run) (name='deploy/compose.cloudflare.json')",
+        "AssertionError: Tuples differ: (['stale_serving_inputs'], ['deploy/compose.cloudflare.json'], False) != ([], [], True)",
+        "FAIL: test_each_changed_serving_or_workload_file_refuses_the_old_run (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_each_changed_serving_or_workload_file_refuses_the_old_run) (name='deploy/Caddyfile.cloudflare')"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/changed_input_accepted.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.399
+    },
+    {
+      "mutation": "only_required_files_compared",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_an_unlisted_recorded_input_is_still_compared",
+      "first_failures": [
+        "FAIL: test_an_unlisted_recorded_input_is_still_compared (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_an_unlisted_recorded_input_is_still_compared)",
+        "Traceback (most recent call last):",
+        "AssertionError: Lists differ: ['stale_serving_inputs'] != []",
+        "FAIL: test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change)",
+        "AssertionError: Tuples differ: ([], True, ['execution/maps-priority/p14-t005-oracle/[47 chars]py']) != ([], True, [])"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/only_required_files_compared.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.544
+    },
+    {
+      "mutation": "proxy_config_not_required",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_a_receipt_that_did_not_bind",
+      "first_failures": [
+        "FAIL: test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: (['unbound_inputs'], ['deploy/Caddyfile.cloudflare']) != ([], [])"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/proxy_config_not_required.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.464
+    },
+    {
+      "mutation": "tests_force_a_rerun",
+      "file": "scripts/performance/benchmark_evidence.py",
+      "exit_code": 1,
+      "outcome": "killed",
+      "expect": "test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change",
+      "first_failures": [
+        "FAIL: test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change (tests.contract.test_benchmark_evidence.RatedRunReceiptTests.test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change)",
+        "Traceback (most recent call last):",
+        "AssertionError: Tuples differ: ([], True, ['execution/maps-priority/p14-t0[57 chars]py']) != (['stale_serving_inputs'], False, [])"
+      ],
+      "log": "evidence/P14/P14-T023/mutations/tests_force_a_rerun.log",
+      "restored_sha256": "c214d35f9a39f7660900078cd9a4279983508ff1eb3c37c9219272c8059fbc09",
+      "elapsed_seconds": 0.472
+    }
+  ]
+}

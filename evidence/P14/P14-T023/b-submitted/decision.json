@@ -1,0 +1,14 @@
+{
+  "status": "refused",
+  "eligible": false,
+  "reasons": [
+    "run_not_passed"
+  ],
+  "changed_inputs": [],
+  "unbound_inputs": [],
+  "changed_not_applicable": [],
+  "receipt_sha256": "e6bc55704c4aeebc1b0d8277d9a281e3a479a49d6915b88d45246cd5a86686fc",
+  "capacity_rated": false,
+  "production_ready": false,
+  "scope": "Whether a recorded rated run is current proof for the files under review."
+}

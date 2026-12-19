@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scope": "p14_rated_capacity",
+  "receipt": {
+    "path": "evidence/P14/P14-T023/b-rated-run-receipt.json",
+    "sha256": "e6bc55704c4aeebc1b0d8277d9a281e3a479a49d6915b88d45246cd5a86686fc"
+  }
+}

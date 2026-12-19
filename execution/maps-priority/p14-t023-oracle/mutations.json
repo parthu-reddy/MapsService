@@ -1,0 +1,119 @@
+[
+ {
+  "name": "receipt_digest_ignored",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "if receipt_sha256 != index['receipt']['sha256']:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_a_receipt_other_than_the_one_named_refuses"
+ },
+ {
+  "name": "foreign_receipt_accepted",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "receipt['id'] != RATED_ID or ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse"
+ },
+ {
+  "name": "failed_run_accepted",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "reasons.append('run_not_passed')",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse"
+ },
+ {
+  "name": "raw_artifact_unchecked",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "reasons.append('artifact_digest')\n",
+  "new": "pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_failed_run_altered_raw_evidence_and_foreign_receipts_refuse"
+ },
+ {
+  "name": "unbound_input_accepted",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "reasons.append('unbound_inputs')",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_a_receipt_that_did_not_bind_a_required_file_is_not_proof_for_it"
+ },
+ {
+  "name": "changed_input_accepted",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "changed.append(name)\n                reasons.append('stale_workload_inputs' if name in WORKLOAD_INPUTS else 'stale_serving_inputs')",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_each_changed_serving_or_workload_file_refuses_the_old_run"
+ },
+ {
+  "name": "only_required_files_compared",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "| set(inputs)",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_an_unlisted_recorded_input_is_still_compared"
+ },
+ {
+  "name": "proxy_config_not_required",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "'deploy/Caddyfile.cloudflare',\n                  'deploy/publicmaps",
+  "new": "'deploy/publicmaps",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_a_receipt_that_did_not_bind"
+ },
+ {
+  "name": "tests_force_a_rerun",
+  "file": "scripts/performance/benchmark_evidence.py",
+  "old": "NOT_APPLICABLE = ('tests/', 'execution/')",
+  "new": "NOT_APPLICABLE = ('nothing/',)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.contract.test_benchmark_evidence"
+  ],
+  "expect": "test_unchanged_inputs_stay_current_even_when_tests_and_recorder_change"
+ }
+]

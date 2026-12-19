@@ -1,0 +1,2199 @@
+{
+  "after": {
+    "containers": {
+      "assets": "0:2026-12-19T08:42:57.978105208Z",
+      "database": "0:2026-12-19T08:42:30.260262635Z",
+      "edge": "0:2026-12-19T08:43:01.257937877Z",
+      "gateway": "0:2026-12-19T08:43:01.438899572Z",
+      "martin": "0:2026-12-19T08:42:37.153187003Z",
+      "nominatim": "0:2026-12-19T08:42:58.527966246Z",
+      "proxy": "0:2026-12-19T08:43:12.104374624Z",
+      "public": "0:2026-12-19T08:42:58.684499006Z",
+      "release": "0:2026-12-19T08:43:04.183692118Z",
+      "routing": "0:2026-12-19T08:42:58.103836604Z",
+      "spatial": "0:2026-12-19T08:42:58.256243721Z",
+      "valhalla": "0:2026-12-19T08:58:51.560376373Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "24",
+      "platform.browser_identity_relays": "12",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "10",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "425",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "1",
+      "spatial.postal_sources": "1",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "assertions": {
+    "active_release_unchanged": true,
+    "actors": true,
+    "all_offered_work_correct": false,
+    "cleanup_after_left_zero": true,
+    "cleanup_before_left_zero": true,
+    "every_endpoint_answered_correctly": false,
+    "every_shard_kept_its_session": true,
+    "mix_offered_as_declared": true,
+    "per_endpoint_statistics": true,
+    "per_user_write_rate_within_quota": true,
+    "serving_never_restarted": true,
+    "session_refreshed_within_3_minutes": true,
+    "setup_correct": true,
+    "sign_ins_within_budget": true,
+    "writes_were_removed": true
+  },
+  "asset_release": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42",
+  "before": {
+    "containers": {
+      "assets": "0:2026-12-19T08:42:57.978105208Z",
+      "database": "0:2026-12-19T08:42:30.260262635Z",
+      "edge": "0:2026-12-19T08:43:01.257937877Z",
+      "gateway": "0:2026-12-19T08:43:01.438899572Z",
+      "martin": "0:2026-12-19T08:42:37.153187003Z",
+      "nominatim": "0:2026-12-19T08:42:58.527966246Z",
+      "proxy": "0:2026-12-19T08:43:12.104374624Z",
+      "public": "0:2026-12-19T08:42:58.684499006Z",
+      "release": "0:2026-12-19T08:43:04.183692118Z",
+      "routing": "0:2026-12-19T08:42:58.103836604Z",
+      "spatial": "0:2026-12-19T08:42:58.256243721Z",
+      "valhalla": "0:2026-12-19T08:58:51.560376373Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "40",
+      "platform.browser_identity_relays": "12",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "10",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "425",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "1",
+      "spatial.postal_sources": "1",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "capacity_rated": false,
+  "cleanup": "removed",
+  "cleanup_after": {
+    "cleanup": {
+      "deleted": 1242,
+      "ok": true,
+      "remaining": {
+        "owned": 0,
+        "spatial.area_publication_reviews": 0,
+        "spatial.area_records": 0,
+        "spatial.area_repair_consents": 0,
+        "spatial.area_revisions": 0,
+        "spatial.delivery_jobs": 0,
+        "spatial.metadata_objects": 0,
+        "spatial.metadata_record_revisions": 0,
+        "spatial.metadata_template_revisions": 0,
+        "spatial.mutation_outbox": 0,
+        "spatial.mutation_receipts": 0,
+        "spatial.permission_events": 0,
+        "spatial.resource_authorities": 0,
+        "spatial.resource_grants": 0,
+        "spatial.resource_invalidations": 0
+      },
+      "subjects": 10
+    },
+    "command": "cleanup",
+    "elapsed_ms": 1947,
+    "error_kind": null
+  },
+  "cleanup_before": {
+    "cleanup": {
+      "deleted": 0,
+      "ok": true,
+      "remaining": {
+        "owned": 0,
+        "spatial.area_publication_reviews": 0,
+        "spatial.area_records": 0,
+        "spatial.area_repair_consents": 0,
+        "spatial.area_revisions": 0,
+        "spatial.delivery_jobs": 0,
+        "spatial.metadata_objects": 0,
+        "spatial.metadata_record_revisions": 0,
+        "spatial.metadata_template_revisions": 0,
+        "spatial.mutation_outbox": 0,
+        "spatial.mutation_receipts": 0,
+        "spatial.permission_events": 0,
+        "spatial.resource_authorities": 0,
+        "spatial.resource_grants": 0,
+        "spatial.resource_invalidations": 0
+      },
+      "subjects": 10
+    },
+    "command": "cleanup",
+    "elapsed_ms": 255,
+    "error_kind": null
+  },
+  "cycle_sha256": "9d250e80328984386b6a9a60f1cf5737b831b32e71fa29f36474237b8a92191e",
+  "decisions": "execution/maps-priority/p14-t005-oracle/DECISIONS.md",
+  "elapsed_seconds": 2091.9,
+  "errors": [],
+  "generator_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+  "inputs": {
+    "cities": [
+      "delhi",
+      "mumbai",
+      "bengaluru",
+      "chennai",
+      "kolkata",
+      "hyderabad",
+      "pune",
+      "ahmedabad",
+      "jaipur",
+      "lucknow",
+      "kochi",
+      "bhubaneswar",
+      "guwahati",
+      "chandigarh",
+      "indore",
+      "patna",
+      "nagpur",
+      "visakhapatnam",
+      "thiruvananthapuram",
+      "srinagar"
+    ],
+    "postal_codes": [
+      "110005",
+      "124107",
+      "142040",
+      "172104",
+      "176306",
+      "181111",
+      "207302",
+      "210421",
+      "221207",
+      "231226",
+      "247666",
+      "283119",
+      "303008",
+      "323304",
+      "327604",
+      "361160",
+      "365560",
+      "400035",
+      "401506",
+      "402101",
+      "402207",
+      "413517",
+      "413714",
+      "416812",
+      "422009",
+      "424102",
+      "431008",
+      "431137",
+      "442603",
+      "443103",
+      "484770",
+      "491557",
+      "505209",
+      "507208",
+      "517125",
+      "523334",
+      "533348",
+      "560016",
+      "561210",
+      "581204",
+      "583111",
+      "585331",
+      "591227",
+      "602025",
+      "605802",
+      "623701",
+      "637021",
+      "671351",
+      "691532",
+      "700137",
+      "753010",
+      "759111",
+      "770074",
+      "784510",
+      "788101",
+      "791002",
+      "793115",
+      "824237",
+      "827001",
+      "829119"
+    ],
+    "route_candidates": 44,
+    "search_corpus_sha256": "3c4e378731767f279f2e714c9a7e198afee1df24a59e5f7211836cbef70f2aa3",
+    "tile_requests": 1200
+  },
+  "inputs_sha256": {
+    "node": "3a988781edde7f1c76751f771cf402e0866fb4a81fbcd0852a2ce2f5bd2ccd37",
+    "runner/apps/web/src/api-schema.d.ts": "e1900b90844a880e97e44accf00409692e613f5d55964c80ccbbdfcd413e6aa7",
+    "runner/apps/web/src/api.ts": "5beb046373b1d7f2f27e42499d0d831b2402d8314f7d9c0d86147ed52d19eaf1",
+    "runner/apps/web/src/areas/composition.ts": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1",
+    "runner/apps/web/src/areas/discovery.ts": "6ed5916d2ba12a1a72d1b0a1ce706ffe275c751ed3083fe64735b7056784bf92",
+    "runner/apps/web/src/areas/document.ts": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0",
+    "runner/apps/web/src/areas/model.ts": "3da8e773d01574b39746d39643f3ca66b117196e36a223fae83bace4bcddd517",
+    "runner/apps/web/src/areas/preview.ts": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9",
+    "runner/apps/web/src/areas/resources.ts": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9",
+    "runner/apps/web/src/areas/response.ts": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9",
+    "runner/apps/web/src/areas/saved.ts": "7063ba96f428bf9e92887981ae74bb80c47f6189dae81b1228ba72637680571c",
+    "runner/apps/web/src/areas/vertices.ts": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2",
+    "runner/apps/web/src/auth-lifecycle.ts": "31fcde16269e88626013901901a43faa64798061900e0923674448b4d0135f34",
+    "runner/apps/web/src/country.ts": "7ab14657d80a6a7331abc2bdfeb9037398fc5ce6bec30f1c8dccf9254203ffc0",
+    "runner/apps/web/src/countryStyle.ts": "76f8f004125927082f6142bacd0ae149e65deb9d6ed4e56d5a07f278c99973fa",
+    "runner/apps/web/src/map-assets/load.ts": "c179e79d45173a28e34bd3ff6487a23a2b99431e6ebd398d3563146c04e97987",
+    "runner/apps/web/src/map/analyses.ts": "7bd7b0bb4ee86f3d082919cc752336a06e0d3526117239e772c581735645711e",
+    "runner/apps/web/src/map/country.ts": "e3ea168ef61c3c47e1e4c8d954a6b077c7005861047b9fc0443e76b115428dbd",
+    "runner/apps/web/src/map/directions.ts": "8866db719989348345f748911dc26cb22589f849c9c296ab5092e3b6f6ae9aa6",
+    "runner/apps/web/src/map/discovery.ts": "cb90d9adba6476e5c0102ca14fb83850de52e998452e0d98a38c8ea702bc4453",
+    "runner/apps/web/src/map/location.ts": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b",
+    "runner/apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
+    "runner/apps/web/src/map/national.ts": "1d3bbb01e9953cb2660e0e0936452f2f6ad89de39ac900fd4f5a29d8b23f94d3",
+    "runner/apps/web/src/map/postal.ts": "7d7a0006bb7c38ea61cb63514dfe29380b6ba6dd5856b07028d4c815d62785fb",
+    "runner/apps/web/src/map/private-areas.ts": "57c6e6ba99dd2cfc0e4e2b0d9401468d9c636fe6397e8ef50ffdc17d03142812",
+    "runner/apps/web/src/map/private-boundaries.ts": "0e8a57550b04a21af4d47a86fdcd0fbb0561091e73b1f1872500320dfc1970a9",
+    "runner/apps/web/src/map/relations.ts": "70c195c8c85871c7f010340ae65f071d90cc9c827a0f12b7705be8e0a9d0db7a",
+    "runner/apps/web/src/map/release.ts": "c4bb5084cc155b7d7286049042012013a390218ba61997c5c92435a45a6bf98c",
+    "runner/apps/web/src/map/resource-observer.ts": "02037dd8e2dd6626df21d904f283e6bcd4d24e4b9677750d670dbe8c4ac1c1a8",
+    "runner/apps/web/src/map/saved-route.ts": "63c23d6ac63503adcc0ed14ab6fb0d4fb48b267e3e189b527bf2897274c1f726",
+    "runner/apps/web/src/map/terrain.ts": "9e7fdc07a9dc200ff8b539319d9f1705eeab365117b6de03c18a889e29e0038d",
+    "runner/apps/web/src/map/view-state.ts": "495ccae4cf15f9592f49a7c766776dd2063126aeba16fd37c12193a8c0bea57a",
+    "runner/apps/web/src/metadata/client.ts": "f203604a1ce794530587eec1dfee6692517eeadceab6f81dc6cae8a5d6d5931b",
+    "runner/apps/web/src/roads/client.ts": "2e9710fb5a0a754675c505873f96d5ad70b798e7917302ef21528f6e26df35f7",
+    "runner/apps/web/src/scopes.ts": "758614681b7a8d6b2366a3871b00be02e74318d0c063f21db2a540cdc6abcb60",
+    "runner/apps/web/src/session-controller.ts": "9f1159bfbb2161b690a068c101d8c5dc93d03f52829a4ecd9f2c2900ca12852e",
+    "runner/apps/web/src/signin-device.ts": "4e5891dd5d344effa7a80d200387bbb940de13c7a1bb38348cd8858894fa5892",
+    "runner/apps/web/src/signin/maps-sign-in.ts": "db6723aa73fe3ad98f992338fe34173ab7c781374724f7636a5d4bc81162bc54",
+    "runner/apps/web/src/signin/useMapsSignIn.ts": "8ddec1eac86f92307e9df51eb6435d8a59ed7ff4ca252d2b32a61bca1642e345",
+    "runner/apps/web/src/vite-env.d.ts": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7",
+    "runner/scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "runner/scripts/performance/mixed-public-load.mjs": "88fcc97bd38484880a5fb32a966c0cbce67ef5dcf635e499b7df428e6cb88ec9",
+    "runner/scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "runner/scripts/performance/p14_keeper.py": "5284f8c68c1f93b5dc9e9a08aedffa44b269f3d0d5a0fbc41e0a3de5063383a8",
+    "runner/scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
+    "sampler.sh": "b32b3e55999261e31f66c83696a0c8b1e0c9b73fc027740f48ede61a2c736072"
+  },
+  "keepers": {
+    "rated-0": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 419.1,
+          "p50_ms": 200.7,
+          "p95_ms": 419.1,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 824.1,
+          "p50_ms": 307.4,
+          "p95_ms": 824.1,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 648.5,
+          "p50_ms": 423.8,
+          "p95_ms": 648.5,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 349.6,
+          "p50_ms": 228.6,
+          "p95_ms": 349.6,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 574.0,
+          "p50_ms": 122.4,
+          "p95_ms": 327.4,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 164.9,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "16bbe95d467fc6f9"
+      ]
+    },
+    "rated-1": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 426.1,
+          "p50_ms": 218.3,
+          "p95_ms": 426.1,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 647.0,
+          "p50_ms": 141.0,
+          "p95_ms": 647.0,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 511.9,
+          "p50_ms": 135.9,
+          "p95_ms": 511.9,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 366.7,
+          "p50_ms": 174.7,
+          "p95_ms": 366.7,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 716.8,
+          "p50_ms": 142.5,
+          "p95_ms": 343.2,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.0,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "e04744624e55f084"
+      ]
+    },
+    "rated-2": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 393.1,
+          "p50_ms": 211.0,
+          "p95_ms": 393.1,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 399.8,
+          "p50_ms": 206.7,
+          "p95_ms": 399.8,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 500.8,
+          "p50_ms": 404.2,
+          "p95_ms": 500.8,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 815.9,
+          "p50_ms": 397.2,
+          "p95_ms": 815.9,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 420.1,
+          "p50_ms": 139.0,
+          "p95_ms": 299.3,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 164.9,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "72f793900d4cac00"
+      ]
+    },
+    "rated-3": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 305.2,
+          "p50_ms": 203.6,
+          "p95_ms": 305.2,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 946.7,
+          "p50_ms": 212.1,
+          "p95_ms": 946.7,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 469.7,
+          "p50_ms": 115.5,
+          "p95_ms": 469.7,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 487.0,
+          "p50_ms": 208.2,
+          "p95_ms": 487.0,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 398.5,
+          "p50_ms": 132.0,
+          "p95_ms": 327.1,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.2,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "305166c65b5e1924"
+      ]
+    },
+    "rated-4": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 429.6,
+          "p50_ms": 183.7,
+          "p95_ms": 429.6,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 734.4,
+          "p50_ms": 227.5,
+          "p95_ms": 734.4,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 827.2,
+          "p50_ms": 202.0,
+          "p95_ms": 827.2,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 302.1,
+          "p50_ms": 197.8,
+          "p95_ms": 302.1,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 513.9,
+          "p50_ms": 140.2,
+          "p95_ms": 317.4,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.1,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "5f090ceafcf9437a"
+      ]
+    },
+    "rated-5": {
+      "endpoints": {
+        "activity": {
+          "count": 12,
+          "max_ms": 569.2,
+          "p50_ms": 183.1,
+          "p95_ms": 569.2,
+          "statuses": {
+            "200": 12
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 3,
+          "max_ms": 663.9,
+          "p50_ms": 151.7,
+          "p95_ms": 663.9,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "login": {
+          "count": 3,
+          "max_ms": 311.5,
+          "p50_ms": 114.6,
+          "p95_ms": 311.5,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "otp": {
+          "count": 3,
+          "max_ms": 344.4,
+          "p50_ms": 306.6,
+          "p95_ms": 344.4,
+          "statuses": {
+            "200": 3
+          }
+        },
+        "session_read": {
+          "count": 144,
+          "max_ms": 585.5,
+          "p50_ms": 136.8,
+          "p95_ms": 288.9,
+          "statuses": {
+            "200": 144
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.0,
+      "max_sign_ins_per_hour": 3,
+      "passes": 127,
+      "refreshes": 15,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 3,
+      "stopped": true,
+      "users": [
+        "036ede96daad83b9"
+      ]
+    }
+  },
+  "load_users": [
+    481,
+    482,
+    483,
+    484,
+    485,
+    486
+  ],
+  "mix": {
+    "area_read": 3,
+    "map": 200,
+    "postal": 6,
+    "relation": 1,
+    "route": 5,
+    "search": 4,
+    "write": 1
+  },
+  "passed": false,
+  "placement": {
+    "generator_cpus": "0.3",
+    "generator_memory": "256m",
+    "generator_network": "maps-staging_ingress",
+    "generator_pids": 96,
+    "keeper_interval_seconds": 15,
+    "max_in_flight": 64,
+    "max_lag_ms": 250,
+    "proxy": "proxy",
+    "shards": 6,
+    "start_lead_seconds": 90,
+    "timeout_ms": 5000,
+    "warmup_seconds": 30
+  },
+  "procedure": "P14-T005",
+  "production_ready": false,
+  "profile": "p14-t005",
+  "readiness": {
+    "cases": {
+      "map": 1169,
+      "postal": 180,
+      "route": 24,
+      "search": 60
+    },
+    "endpoints": [
+      "map",
+      "postal_code",
+      "postal_neighbours",
+      "postal_point",
+      "route_short",
+      "search_poi",
+      "search_reverse",
+      "search_text"
+    ],
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "routes": {
+      "ahmedabad_0": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "ahmedabad_1": {
+        "code": null,
+        "distance_m": 8016,
+        "status": 200
+      },
+      "bengaluru_0": {
+        "code": null,
+        "distance_m": 7579,
+        "status": 200
+      },
+      "bengaluru_1": {
+        "code": null,
+        "distance_m": 8003,
+        "status": 200
+      },
+      "bhubaneswar_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "bhubaneswar_1": {
+        "code": null,
+        "distance_m": 3499,
+        "status": 200
+      },
+      "chandigarh_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chandigarh_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_auto": {
+        "code": null,
+        "distance_m": 42,
+        "status": 200
+      },
+      "delhi_0": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "delhi_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "delhi_auto": {
+        "code": null,
+        "distance_m": 63,
+        "status": 200
+      },
+      "guwahati_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "guwahati_1": {
+        "code": null,
+        "distance_m": 4240,
+        "status": 200
+      },
+      "hyderabad_0": {
+        "code": null,
+        "distance_m": 6207,
+        "status": 200
+      },
+      "hyderabad_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "indore_0": {
+        "code": null,
+        "distance_m": 5938,
+        "status": 200
+      },
+      "indore_1": {
+        "code": null,
+        "distance_m": 4522,
+        "status": 200
+      },
+      "jaipur_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "jaipur_1": {
+        "code": "GRAPH_UNAVAILABLE",
+        "distance_m": null,
+        "status": 503
+      },
+      "kochi_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kochi_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kolkata_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kolkata_1": {
+        "code": null,
+        "distance_m": 4008,
+        "status": 200
+      },
+      "kolkata_auto": {
+        "code": null,
+        "distance_m": 62,
+        "status": 200
+      },
+      "lucknow_0": {
+        "code": null,
+        "distance_m": 5487,
+        "status": 200
+      },
+      "lucknow_1": {
+        "code": null,
+        "distance_m": 4160,
+        "status": 200
+      },
+      "mumbai_0": {
+        "code": null,
+        "distance_m": 6162,
+        "status": 200
+      },
+      "mumbai_1": {
+        "code": null,
+        "distance_m": 3943,
+        "status": 200
+      },
+      "mumbai_auto": {
+        "code": null,
+        "distance_m": 39,
+        "status": 200
+      },
+      "nagpur_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "nagpur_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "patna_0": {
+        "code": null,
+        "distance_m": 8536,
+        "status": 200
+      },
+      "patna_1": {
+        "code": null,
+        "distance_m": 9284,
+        "status": 200
+      },
+      "pune_0": {
+        "code": "PATH_VERIFICATION_UNAVAILABLE",
+        "distance_m": null,
+        "status": 422
+      },
+      "pune_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "srinagar_0": {
+        "code": null,
+        "distance_m": 3466,
+        "status": 200
+      },
+      "srinagar_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "thiruvananthapuram_0": {
+        "code": null,
+        "distance_m": 6873,
+        "status": 200
+      },
+      "thiruvananthapuram_1": {
+        "code": null,
+        "distance_m": 6546,
+        "status": 200
+      },
+      "visakhapatnam_0": {
+        "code": null,
+        "distance_m": 4280,
+        "status": 200
+      },
+      "visakhapatnam_1": {
+        "code": null,
+        "distance_m": 4014.0000000000005,
+        "status": 200
+      }
+    },
+    "tile_release": null,
+    "tile_statuses": {
+      "200": 1169,
+      "204": 31
+    },
+    "tiles": 1169
+  },
+  "resources": {
+    "all": {
+      "cached_min": 15827197952,
+      "host": {
+        "busy_pct": {
+          "max": 99.564,
+          "mean": 65.544
+        },
+        "iowait_pct": {
+          "max": 1.852,
+          "mean": 0.14
+        },
+        "steal_pct": {
+          "max": 2.665,
+          "mean": 0.299
+        }
+      },
+      "mem_available_min": 19109617664,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.002,
+            "mean": 0.0
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.201,
+            "mean": 0.051
+          },
+          "file_max": 48386048,
+          "file_min": 39030784,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.095,
+            "mean": 0.026
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.74,
+            "mean": 0.479
+          },
+          "file_max": 40960,
+          "file_min": 40960,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 1.615,
+            "mean": 0.821
+          },
+          "file_max": 264835072,
+          "file_min": 131072,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 9662.476,
+            "mean": 409.977
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.141,
+            "mean": 0.095
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.53,
+            "mean": 0.265
+          },
+          "file_max": 378490880,
+          "file_min": 378490880,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.276,
+            "mean": 0.165
+          },
+          "file_max": 12288,
+          "file_min": 12288,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.319,
+            "mean": 0.181
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.186,
+            "mean": 0.082
+          },
+          "file_max": 747139072,
+          "file_min": 747139072,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.028,
+            "mean": 0.009
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.027,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.749,
+            "mean": 0.216
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 1703
+    },
+    "measured": {
+      "cached_min": 15833337856,
+      "host": {
+        "busy_pct": {
+          "max": 99.564,
+          "mean": 68.362
+        },
+        "iowait_pct": {
+          "max": 1.852,
+          "mean": 0.144
+        },
+        "steal_pct": {
+          "max": 1.136,
+          "mean": 0.309
+        }
+      },
+      "mem_available_min": 19109617664,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.002,
+            "mean": 0.0
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.194,
+            "mean": 0.052
+          },
+          "file_max": 48386048,
+          "file_min": 39243776,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.095,
+            "mean": 0.027
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.74,
+            "mean": 0.501
+          },
+          "file_max": 40960,
+          "file_min": 40960,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 1.615,
+            "mean": 0.859
+          },
+          "file_max": 264835072,
+          "file_min": 4624384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 3611.187,
+            "mean": 423.236
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.141,
+            "mean": 0.1
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.53,
+            "mean": 0.277
+          },
+          "file_max": 378490880,
+          "file_min": 378490880,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.276,
+            "mean": 0.173
+          },
+          "file_max": 12288,
+          "file_min": 12288,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.319,
+            "mean": 0.19
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.186,
+            "mean": 0.086
+          },
+          "file_max": 747139072,
+          "file_min": 747139072,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.028,
+            "mean": 0.009
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.027,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.749,
+            "mean": 0.226
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 1596
+    },
+    "warmup": {
+      "cached_min": 15827922944,
+      "host": {
+        "busy_pct": {
+          "max": 92.841,
+          "mean": 69.032
+        },
+        "iowait_pct": {
+          "max": 0.231,
+          "mean": 0.143
+        },
+        "steal_pct": {
+          "max": 1.134,
+          "mean": 0.329
+        }
+      },
+      "mem_available_min": 20795088896,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.083,
+            "mean": 0.045
+          },
+          "file_max": 39227392,
+          "file_min": 39137280,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.035,
+            "mean": 0.023
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.637,
+            "mean": 0.529
+          },
+          "file_max": 40960,
+          "file_min": 40960,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 1.487,
+            "mean": 0.885
+          },
+          "file_max": 4448256,
+          "file_min": 253952,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 1853.716,
+            "mean": 465.033
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.133,
+            "mean": 0.099
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.477,
+            "mean": 0.269
+          },
+          "file_max": 378490880,
+          "file_min": 378490880,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.249,
+            "mean": 0.174
+          },
+          "file_max": 12288,
+          "file_min": 12288,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.283,
+            "mean": 0.191
+          },
+          "file_max": 4096,
+          "file_min": 4096,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.159,
+            "mean": 0.085
+          },
+          "file_max": 747139072,
+          "file_min": 747139072,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.024,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.025,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.441,
+            "mean": 0.224
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 27
+    }
+  },
+  "run_id": "20261219T113125Z",
+  "seconds": 1800,
+  "seed": 20261214,
+  "setup_retries": 4,
+  "stage": "rated",
+  "stages": {
+    "rated": {
+      "completed": 402599,
+      "controller_lost_polls": 0,
+      "elapsed_seconds": 1800.0003857160002,
+      "endpoints": {
+        "area_create": {
+          "classes": {
+            "2xx": 612
+          },
+          "completed": 612,
+          "correct": 612,
+          "failed": 0,
+          "kind": "write",
+          "max_ms": 496.4580136365257,
+          "measured": 600,
+          "offered": 612,
+          "p50_ms": 31.32141763647087,
+          "p95_ms": 126.93904863647185,
+          "p99_ms": 203.67194763629232,
+          "refusals": {},
+          "unsent": 0
+        },
+        "area_get": {
+          "classes": {
+            "2xx": 1830
+          },
+          "completed": 1830,
+          "correct": 1830,
+          "failed": 0,
+          "kind": "area_read",
+          "max_ms": 437.48198918183334,
+          "measured": 1800,
+          "offered": 1830,
+          "p50_ms": 18.130409181845607,
+          "p95_ms": 90.49406354525127,
+          "p99_ms": 165.76466218184214,
+          "refusals": {},
+          "unsent": 0
+        },
+        "area_list": {
+          "classes": {
+            "2xx": 1830
+          },
+          "completed": 1830,
+          "correct": 1830,
+          "failed": 0,
+          "kind": "area_read",
+          "max_ms": 292.1284775454551,
+          "measured": 1800,
+          "offered": 1830,
+          "p50_ms": 35.64400254545035,
+          "p95_ms": 119.19578654543147,
+          "p99_ms": 177.22264818195254,
+          "refusals": {},
+          "unsent": 0
+        },
+        "area_update": {
+          "classes": {
+            "2xx": 612
+          },
+          "completed": 612,
+          "correct": 612,
+          "failed": 0,
+          "kind": "write",
+          "max_ms": 337.59774063644,
+          "measured": 600,
+          "offered": 612,
+          "p50_ms": 31.310922636417672,
+          "p95_ms": 115.43848063633777,
+          "p99_ms": 192.50114063633373,
+          "refusals": {},
+          "unsent": 0
+        },
+        "map": {
+          "classes": {
+            "2xx": 365999,
+            "unsent": 1
+          },
+          "completed": 365999,
+          "correct": 365999,
+          "failed": 0,
+          "kind": "map",
+          "max_ms": 916.0086513634305,
+          "measured": 359999,
+          "offered": 366000,
+          "p50_ms": 7.674035181873478,
+          "p95_ms": 78.60413472726941,
+          "p99_ms": 148.5117798182182,
+          "refusals": {},
+          "unsent": 1
+        },
+        "note_create": {
+          "classes": {
+            "2xx": 606
+          },
+          "completed": 606,
+          "correct": 606,
+          "failed": 0,
+          "kind": "write",
+          "max_ms": 216.76999363634968,
+          "measured": 600,
+          "offered": 606,
+          "p50_ms": 21.992688636528328,
+          "p95_ms": 100.71949063637294,
+          "p99_ms": 151.87185863638297,
+          "refusals": {},
+          "unsent": 0
+        },
+        "note_get": {
+          "classes": {
+            "2xx": 1830
+          },
+          "completed": 1830,
+          "correct": 1830,
+          "failed": 0,
+          "kind": "area_read",
+          "max_ms": 419.00905836350285,
+          "measured": 1800,
+          "offered": 1830,
+          "p50_ms": 19.077248363522813,
+          "p95_ms": 102.06390118179843,
+          "p99_ms": 170.77666936349124,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_code": {
+          "classes": {
+            "2xx": 3660
+          },
+          "completed": 3660,
+          "correct": 3660,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 472.1235970000271,
+          "measured": 3600,
+          "offered": 3660,
+          "p50_ms": 4.993490000022575,
+          "p95_ms": 52.73613400000613,
+          "p99_ms": 112.72506399999838,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_neighbours": {
+          "classes": {
+            "2xx": 3660
+          },
+          "completed": 3660,
+          "correct": 3660,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 333.86270436341874,
+          "measured": 3600,
+          "offered": 3660,
+          "p50_ms": 11.249968363670632,
+          "p95_ms": 62.638454363448545,
+          "p99_ms": 123.31248536333442,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_point": {
+          "classes": {
+            "2xx": 3660
+          },
+          "completed": 3660,
+          "correct": 3660,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 586.2164541818202,
+          "measured": 3600,
+          "offered": 3660,
+          "p50_ms": 19.85572518198751,
+          "p95_ms": 89.85230718180537,
+          "p99_ms": 159.77472118195146,
+          "refusals": {},
+          "unsent": 0
+        },
+        "relation": {
+          "classes": {
+            "2xx": 1830
+          },
+          "completed": 1830,
+          "correct": 1830,
+          "failed": 0,
+          "kind": "relation",
+          "max_ms": 648.1044029090554,
+          "measured": 1800,
+          "offered": 1830,
+          "p50_ms": 23.724541908944957,
+          "p95_ms": 105.97144090913935,
+          "p99_ms": 171.5956729091704,
+          "refusals": {},
+          "unsent": 0
+        },
+        "route_short": {
+          "classes": {
+            "2xx": 9150
+          },
+          "completed": 9150,
+          "correct": 9150,
+          "failed": 0,
+          "kind": "route",
+          "max_ms": 816.1196757273283,
+          "measured": 9000,
+          "offered": 9150,
+          "p50_ms": 64.32551872730255,
+          "p95_ms": 210.708672727269,
+          "p99_ms": 339.94281672732905,
+          "refusals": {},
+          "unsent": 0
+        },
+        "search_poi": {
+          "classes": {
+            "2xx": 2440
+          },
+          "completed": 2440,
+          "correct": 2440,
+          "failed": 0,
+          "kind": "search",
+          "max_ms": 734.332321454538,
+          "measured": 2400,
+          "offered": 2440,
+          "p50_ms": 181.78931545457453,
+          "p95_ms": 319.4980714544654,
+          "p99_ms": 445.21498745447025,
+          "refusals": {},
+          "unsent": 0
+        },
+        "search_reverse": {
+          "classes": {
+            "2xx": 2440
+          },
+          "completed": 2440,
+          "correct": 2440,
+          "failed": 0,
+          "kind": "search",
+          "max_ms": 336.403577454621,
+          "measured": 2400,
+          "offered": 2440,
+          "p50_ms": 25.082849454600364,
+          "p95_ms": 88.5488154545892,
+          "p99_ms": 141.57769045454916,
+          "refusals": {},
+          "unsent": 0
+        },
+        "search_text": {
+          "classes": {
+            "2xx": 2440
+          },
+          "completed": 2440,
+          "correct": 2440,
+          "failed": 0,
+          "kind": "search",
+          "max_ms": 559.2629744545557,
+          "measured": 2400,
+          "offered": 2440,
+          "p50_ms": 38.79326545458753,
+          "p95_ms": 138.18851545455982,
+          "p99_ms": 232.23756545450306,
+          "refusals": {},
+          "unsent": 0
+        }
+      },
+      "error_kind": "offered_work_failed",
+      "failed": 0,
+      "first_failure": {
+        "diagnostics": {
+          "cpu_system_us": 16533289,
+          "cpu_user_us": 176302677,
+          "elapsed_ms": 1351406.4279369998,
+          "event_loop": {
+            "active_ms": 284151.35730899655,
+            "idle_ms": 1067254.925027,
+            "max_ms": 163.184639,
+            "p95_ms": 14.262271,
+            "p99_ms": 39.157759,
+            "samples": 120071,
+            "utilization": 0.21026345742438152
+          },
+          "writer": {
+            "failures": 0,
+            "max_ms": 84.00180599998566,
+            "rows": 49544,
+            "total_ms": 8763.391121003777
+          }
+        },
+        "dispatch_lag_ms": 260.81579054519534,
+        "endpoint": "map",
+        "error_kind": "unsent_generator_late",
+        "kind": "map",
+        "operation": "public_load",
+        "pending": 0,
+        "refusal_code": null,
+        "request_id": null,
+        "run_id": "20261219T113125Z",
+        "scheduled_ms": 1351145.4545454546,
+        "sequence": 49544,
+        "stage": "rated",
+        "status": null
+      },
+      "kinds": {
+        "area_read": 5490,
+        "map": 366000,
+        "postal": 10980,
+        "relation": 1830,
+        "route": 9150,
+        "search": 7320,
+        "write": 1830
+      },
+      "logical_actors": 25,
+      "logical_tiles": 366000,
+      "max_in_flight": 120,
+      "missing_files": [],
+      "native_routes": 9150,
+      "offered": 402600,
+      "p95_ms": {
+        "area_read": 104.78488136362284,
+        "map": 78.60413472726941,
+        "postal": 72.38667618180625,
+        "relation": 105.97144090913935,
+        "route": 210.708672727269,
+        "search": 251.63037645455915,
+        "write": 111.05180263636794
+      },
+      "p99_ms": {
+        "area_read": 173.42977918178076,
+        "map": 148.5117798182182,
+        "postal": 133.25542718172073,
+        "relation": 171.5956729091704,
+        "route": 339.94281672732905,
+        "search": 366.0307394544943,
+        "write": 192.50114063633373
+      },
+      "row_facts": {
+        "incorrect_2xx": 0,
+        "rows": 402600,
+        "unnamed_429": 0,
+        "writes_by_user": {
+          "481": 610,
+          "482": 610,
+          "483": 610,
+          "484": 610,
+          "485": 610,
+          "486": 610
+        }
+      },
+      "rows": 402600,
+      "setup": [
+        {
+          "correct": true,
+          "elapsed_ms": 163.9424570000001,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 34.05248100000017,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 22.63724000000002,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 24.75810199999978,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 81.24950099999978,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 24.513378999999986,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 19.101242000000184,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 19.11644299999989,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 64.7431260000003,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 27.797293999999965,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 26.517241000000013,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 17.665827000000263,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 58.61170100000027,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 83.82716800000026,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.332585999999992,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.143833000000086,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 129.38929099999996,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 28.245218999999906,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 25.70879300000024,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.63307799999984,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 69.21221300000025,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 23.543289000000186,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 19.900211000000127,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.90103999999974,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 486
+        }
+      ],
+      "shards": 6,
+      "start_epoch": 1797680062.025,
+      "status": "failed",
+      "unsent": 1
+    }
+  },
+  "start_at_epoch_ms": 1797680062025,
+  "workload": "config/operator/production-workload.v1.json",
+  "workload_sha256": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+  "writes_per_user_per_minute": {
+    "481": 20.0,
+    "482": 20.0,
+    "483": 20.0,
+    "484": 20.0,
+    "485": 20.0,
+    "486": 20.0
+  }
+}
