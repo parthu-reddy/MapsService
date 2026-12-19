@@ -466,5 +466,18 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_the_listener_line"
+ },
+ {
+  "name": "policy-run-leaves-compose-unfilled",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "keep_rows=False, scale=True, steps=POLICY_STEPS,",
+  "new": "keep_rows=False, steps=POLICY_STEPS,",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_every_procedure_that_names"
  }
 ]

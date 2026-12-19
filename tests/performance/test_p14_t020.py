@@ -302,6 +302,14 @@ class EdgeLog(unittest.TestCase):
         self.assertEqual(docker('{"msg":"request_completed"}\n').edge_log('c', 0), (1, False))
 
 
+class Placeholders(unittest.TestCase):
+    def test_every_procedure_that_names_the_compose_command_fills_it(self):
+        for sid, procedure in p14_oracle.PROCEDURES.items():
+            named = any('{compose}' in arg for entry in procedure['side'] for arg in entry)
+            self.assertEqual(named, bool(procedure.get('scale')), sid)
+        self.assertTrue(p14_oracle.PROCEDURES['P14-T020P'].get('scale'))
+
+
 class PolicyRun(unittest.TestCase):
     def test_the_policy_steps_match_the_generator_and_never_exceed_the_rated_load(self):
         procedure = p14_oracle.PROCEDURES['P14-T020P']

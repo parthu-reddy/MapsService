@@ -211,7 +211,7 @@ PROCEDURES = {
     'P14-T020P': dict(id='P14-T020P', profile='p14-t020-policy', users=load_users.USERS, placement=STRESS_PLACEMENT, full_stage='policy', full_seconds=1200,
                       runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,
                       validation=f'{SCALE_PLAN}/Phase3_Drill/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=POLICY_SIDE,
-                      keep_rows=False, steps=POLICY_STEPS, warmup_multiplier=0.5, sample_s=10),
+                      keep_rows=False, scale=True, steps=POLICY_STEPS, warmup_multiplier=0.5, sample_s=10),
 }
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
