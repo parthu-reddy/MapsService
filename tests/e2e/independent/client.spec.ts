@@ -16,7 +16,9 @@ const test=base.extend<{audit:Audit}>({audit:[async({page,context,browser},use,i
  await use(audit);await audit.flush();await fs.mkdir(info.outputDir,{recursive:true});await fs.writeFile(info.outputPath('diagnostics.json'),JSON.stringify(audit,null,2));await info.attach('diagnostics',{path:info.outputPath('diagnostics.json'),contentType:'application/json'});if(!page.isClosed())await info.attach('final-view',{body:await page.screenshot(),contentType:'image/png'});expect(audit.unexpected).toEqual([]);expect(audit.pageErrors).toEqual([]);
 },{auto:true}]});
 const ready=(p:Page,dense=false)=>expect(p.getByRole('status',{name:'Map status'})).toHaveText(dense?'Dense map ready.':'Public map ready.',{timeout:20000});
-async function rows(p:Page){await p.getByText('Rendered public features',{exact:true}).click();const r=JSON.parse(await p.locator('#features').innerText());await p.getByText('Rendered public features',{exact:true}).click();return r;}
+async function rows(p:Page){await p.getByText('Rendered public features',{exact:true}).click();const r=JSON.parse(await p.locator('#features').innerText());
+ // The open feature dump must not widen the page: on a phone a wider layout viewport moves every tap target.
+ expect(await p.evaluate(()=>document.documentElement.scrollWidth),'page is wider than the screen').toBeLessThanOrEqual(p.viewportSize()!.width);await p.getByText('Rendered public features',{exact:true}).click();return r;}
 async function view(p:Page,lon:string,lat:string,z:string){for(const [label,value]of [['Longitude',lon],['Latitude',lat],['Zoom',z]])await p.getByLabel(label,{exact:true}).fill(value);await p.getByRole('button',{name:'Show view',exact:true}).click();}
 test('independent complete HTTPS chain, styles and public presentation filters',async({page,context,audit},info)=>{
  await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);const r=await rows(page);
@@ -175,9 +177,11 @@ test('decoded four-tile corner renders continuous road polygon and one placed la
 });
 
 test('dense sparse zoom payload measurements bind affected client release evidence',async({page,context,audit,browserName},info)=>{
- expect(browserName).toBe('chromium');const cdp=await context.newCDPSession(page);await cdp.send('Performance.enable');
+ // Heap figures come from Chrome DevTools. Other engines expose no equivalent: every other assertion runs in them.
+ const cdp=browserName==='chromium'?await context.newCDPSession(page):null;await cdp?.send('Performance.enable');
  const payloads:any[]=[],captures:Promise<void>[]=[];
- page.on('response',response=>{if(!/\/tiles\/\d+\/.*\.mvt$/.test(response.url()))return;const task=(async()=>{const body=await response.body(),{createHash}=await import('node:crypto');payloads.push({url:response.url(),status:response.status(),body_bytes:body.length,sha256:createHash('sha256').update(body).digest('hex')});})();captures.push(task);});
+ page.on('response',response=>{if(!/\/tiles\/\d+\/.*\.mvt$/.test(response.url()))return;const task=(async()=>{// WebKit can drop a delivered body before it is read; the tile is immutable, so the same bytes are fetched again and marked.
+  let refetched=false;const body=response.status()===204?Buffer.alloc(0):await response.body().catch(async()=>{refetched=true;const again=await page.request.get(response.url());expect(again.status()).toBe(response.status());return again.body();}),{createHash}=await import('node:crypto');payloads.push({refetched,url:response.url(),status:response.status(),body_bytes:body.length,sha256:createHash('sha256').update(body).digest('hex')});})();captures.push(task);});
  await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);
  const measurements:any[]=[];
  for(const phase of ['A','B']){
@@ -185,15 +189,15 @@ test('dense sparse zoom payload measurements bind affected client release eviden
   const cells:any[]=[];
   for(const z of ['0','8','12','14','22']){
    const at=Date.now(),offset=audit.requests.length;await view(page,'77.596','12.974',z);await ready(page,phase==='B');await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-   const {metrics}=await cdp.send('Performance.getMetrics'),m=Object.fromEntries(metrics.map((v:{name:string;value:number})=>[v.name,v.value]));
+   const heap=cdp?Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((v:{name:string;value:number})=>[v.name,v.value])):null;
    const geometry=await rows(page);if(z==='14'&&phase==='B')expect(geometry.boundaries).toEqual(Array.from({length:128},(_,i)=>'osm:way:'+(600+i)).sort());if(z==='14'&&phase==='A')expect(geometry.roads).toContain('osm:way:1');
-   cells.push({zoom:Number(z),network_and_usable_ms:Date.now()-at,requests:audit.requests.length-offset,used_js_heap_bytes:m.JSHeapUsedSize,total_js_heap_bytes:m.JSHeapTotalSize,rendered_ids:geometry});
+   cells.push({zoom:Number(z),network_and_usable_ms:Date.now()-at,requests:audit.requests.length-offset,used_js_heap_bytes:heap?.JSHeapUsedSize??null,total_js_heap_bytes:heap?.JSHeapTotalSize??null,rendered_ids:geometry});
   }
   measurements.push({phase,dataset:phase==='A'?'owned sparse roads/places':'owned dense128boundaries',style:phase==='A'?'streets':'dark',cells});
  }
  await Promise.all(captures);await audit.flush();const bytes=payloads.reduce((n,v)=>n+v.body_bytes,0),oversized=payloads.filter(v=>v.body_bytes>512*1024);
- for(const cell of measurements.flatMap(v=>v.cells)){expect(cell.used_js_heap_bytes).toBeGreaterThan(0);expect(cell.total_js_heap_bytes).toBeGreaterThanOrEqual(cell.used_js_heap_bytes);}
+ for(const cell of cdp?measurements.flatMap(v=>v.cells):[]){expect(cell.used_js_heap_bytes).toBeGreaterThan(0);expect(cell.total_js_heap_bytes).toBeGreaterThanOrEqual(cell.used_js_heap_bytes);}
  for(const r of payloads){const z=Number(r.url.match(/\/tiles\/(\d+)\//)![1]);expect(z).toBeLessThanOrEqual(14);}
- expect(oversized).toEqual([]);expect(payloads.length).toBeGreaterThan(0);await cdp.detach();
- await fs.writeFile(info.outputPath('client-measurements.json'),JSON.stringify({status:'passed',measurements,payloads,total_tile_body_bytes:bytes,review_limit_bytes:512*1024,oversized,required_dense_ids:128,native_maxzoom:14,ui_maxzoom:22,scope:'Recorded owned sparse/dense fixture and actual affected style/data client measurements; renderer JS heap only, no physical/GPU/rated capacity claim.'},null,2));
+ expect(oversized).toEqual([]);expect(payloads.length).toBeGreaterThan(0);await cdp?.detach();
+ await fs.writeFile(info.outputPath('client-measurements.json'),JSON.stringify({status:'passed',measurements,payloads,total_tile_body_bytes:bytes,review_limit_bytes:512*1024,oversized,required_dense_ids:128,native_maxzoom:14,ui_maxzoom:22,scope:'Recorded owned sparse/dense fixture and actual affected style/data client measurements; renderer JS heap only (Chromium; null in other engines), no physical/GPU/rated capacity claim.'},null,2));
 });
