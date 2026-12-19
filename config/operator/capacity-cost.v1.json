@@ -1,10 +1,12 @@
 {
   "schema_version": 1,
-  "note": "P14-T021 operator inputs. Only the operator provides these values; null means not provided. Currency is an ISO 4217 code.",
+  "note": "P14-T021 operator inputs. Only the operator provides these values; null means not provided. Currency is an ISO 4217 code. monthly_free_egress_tb is a provider fact, not an operator choice: 10 TB for Always Free, from https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm (read 19 Dec 2026).",
   "provided_by": "operator, in chat with Claude Code",
   "provided_on": "2026-12-19",
   "currency": "USD",
   "monthly_host_price": 0,
-  "monthly_egress_price_per_tb": 0,
-  "monthly_budget": 0
+  "monthly_egress_price_per_tb": null,
+  "monthly_budget": 0,
+  "monthly_free_egress_tb": 10,
+  "egress_price_note": "19 Dec 2026: the operator answered 0 because the free allowance would cover it. At the rated load run nonstop the egress upper bound is 65.7 TB a month, 55.7 TB above the 10 TB allowance, so that premise does not hold; the price for the part above the allowance is open."
 }

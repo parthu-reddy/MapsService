@@ -46,12 +46,15 @@ def egress(endpoints, seconds):
 
 def cost(costs, bytes_per_second):
     """The month at the sustained rated load, or None until the operator gives a price and a budget."""
-    needed = ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_egress_price_per_tb', 'monthly_budget')
+    needed = ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_egress_price_per_tb', 'monthly_budget',
+              'monthly_free_egress_tb')
     if not costs or any(costs.get(k) is None for k in needed):
         return None
     terabytes = bytes_per_second * 86400 * 30 / 1e12
-    total = costs['monthly_host_price'] + terabytes * costs['monthly_egress_price_per_tb']
+    billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])  # only what exceeds the provider's free allowance is priced
+    total = costs['monthly_host_price'] + billable * costs['monthly_egress_price_per_tb']
     return dict(currency=costs['currency'], host=costs['monthly_host_price'], egress_tb_upper_bound=round(terabytes, 1),
+                free_egress_tb=costs['monthly_free_egress_tb'], billable_egress_tb=round(billable, 1),
                 egress_price_per_tb=costs['monthly_egress_price_per_tb'], monthly_total_upper_bound=round(total, 2),
                 budget=costs['monthly_budget'], within_budget=total <= costs['monthly_budget'])
 

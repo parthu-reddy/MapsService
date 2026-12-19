@@ -1,0 +1,14 @@
+{
+ "capacity_rated": false,
+ "files": {
+  "20261219T075900Z/report.json": "c4a0418c2596704bcaa2cfd570eb0d2fe7fd513708aea8ac11d9c98343ce6c6b",
+  "20261219T084450Z/report.json": "65e78effbe74a82c0cc229b58ff9f922a3bbf4e31f0fed83560e6e4c05585041",
+  "scale-failure-drill.json": "f2d2dbcdee8f2f7dc22c398377fd6b038324cf75626c15ebce1a1521e4ce45d4"
+ },
+ "production_ready": false,
+ "run_id": "20261219T084450Z",
+ "scenario_id": "P14-T020",
+ "validation": "execution/maps-priority/p14-t020-oracle/Phase3_Drill/validation.md",
+ "validation_sha256": "8ed3aed1a8b7e506bef6f85310eb78a7a632d4460a49d2721cba290d12426f32",
+ "verdict": "incomplete"
+}

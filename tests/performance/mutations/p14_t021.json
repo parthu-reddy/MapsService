@@ -154,5 +154,44 @@
    "tests.performance.test_p14_t021"
   ],
   "expect": "test_egress_is_body_bytes_times_offers"
+ },
+ {
+  "name": "free-allowance-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])",
+  "new": "billable = terabytes",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_only_egress_above_the_free_allowance_is_priced"
+ },
+ {
+  "name": "allowance-below-zero-credited",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])",
+  "new": "billable = terabytes - costs['monthly_free_egress_tb']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_only_egress_above_the_free_allowance_is_priced"
+ },
+ {
+  "name": "allowance-field-optional",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "              'monthly_free_egress_tb')",
+  "new": "              )",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_each_missing_cost_field_blocks"
  }
 ]

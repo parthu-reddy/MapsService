@@ -90,9 +90,11 @@ unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy r
 - **`maps-autoscale.service` stays installed and enabled** (Valhalla only), so a deploy starts it; it was stopped on staging
   after the runs and the next deploy restarts it. Valhalla scaling out is harmless to other load runs: an added replica
   only receives traffic.
-- **P14-T021 recorded passed** with the operator's answers of 19 Dec: host USD 0 (Oracle Always Free), egress USD 0 per TB,
-  budget USD 0. The 65.7 TB a month upper bound is the rated load nonstop; whether that fits Oracle's free outbound
-  allowance is not checked here.
+- **P14-T021 is NOT passed (corrected 19 Dec 2026).** An earlier line here said "recorded passed" on the operator's answers
+  (host USD 0, egress USD 0 per TB, budget USD 0), which assumed the free allowance covers the egress. Oracle's own page
+  (docs.oracle.com, Always Free Resources) gives Always Free 10 TB of outbound data a month; the rated load run nonstop is
+  65.7 TB, so 55.7 TB is above the allowance and the USD 0 price does not hold for it. The envelope now models the
+  allowance, the price above it is open, and the verdict is `blocked` (g6, g7). Oracle's overage price was not readable.
 
 ## Result of 19 Dec 2026, after both gateway fixes
 - Gateway `6cbe61c` (connection life 30 s) was not enough: drill 20261219T073906Z left the added edge replica unused until the
