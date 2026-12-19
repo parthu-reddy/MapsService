@@ -12,4 +12,4 @@ Identity-dependent private workflows wait for the final Java integration.
 No current human action blocks isolated browser checks. Source and deployment
 resources remain with their respective owners.
 
-**18 December 2026:** a person still has to run [screen-reader-checklist.md](screen-reader-checklist.md) (P15-T025). It blocks the screen-reader part of that procedure only.
+**19 December 2026:** a person still has to run [screen-reader-checklist.md](screen-reader-checklist.md) (P15-T025). It blocks the screen-reader part of that procedure only.

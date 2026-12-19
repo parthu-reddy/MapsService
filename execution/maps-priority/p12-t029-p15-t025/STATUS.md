@@ -155,3 +155,89 @@ Independent-client suite (`independentmaps/probe.py`): Chromium 3 pass, the dens
 tiles (e.g. z14 11723/7595) return 404 because `hosting.go` answers 404 for tiles absent from the release manifest. Failing run
 `evidence/P06/independent-runs/20261218T101602.382039Z`. Open question: does the rebuilt W01 archive list fewer tiles than the retired one, or should
 an absent tile be an empty tile (the old probe expected 200 empty)? Not decided.
+
+
+## 19 December: run on current code
+
+Neither ledger row is advanced or edited. maps.labouffe.in was not contacted. Commits: `git log main..claude/browser-rows-4e0900`.
+All evidence paths are git-ignored and exist only in this worktree.
+
+### Results (passed/failed/skipped/flaky)
+
+| Suite | chromium-desktop | firefox-desktop | webkit-desktop | android-emulated | ios-emulated | Report |
+| --- | --- | --- | --- | --- | --- | --- |
+| compatibility `/` | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | evidence/P12/compatibility-browser/20261219T133334.232518Z |
+| compatibility `/maps-service/` | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | 16/0/0/0 | evidence/P12/compatibility-browser/20261219T134402.031017Z |
+| independent client `/` | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | evidence/P06/independent-runs/20261219T135412.294293Z |
+| independent client `/maps-service/` | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | 10/0/0/0 | evidence/P06/independent-runs/20261219T135851.564216Z |
+| workflows `/` (13 each) | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | evidence/P12/workflow-browser/: 150020, 140355, 141242, 141607, 142346 |
+| workflows `/maps-service/` (13 each) | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | 13/0/0/0 | evidence/P12/workflow-browser/: 142712, 143423, 143728, 151841, 144643 |
+| real sign-in journey `/` | 1/0/0/0 | 1/0/0/0 | 1/0/0/0 | 1/0/0/0 | 1/0/0/0 | evidence/integration/java-identity/browser/review-compat-20261219T155111Z |
+
+Matrix receipt: `evidence/P12/compatibility-matrix/20261219T133300.723972Z/report.json` (passed, no errors). W01 archive
+rebuilt for the current pins: `evidence/P06/archive-runs/20261219T124700.307149Z`. The long-session test changed twice
+during the workflows runs; it was rerun alone on the final code in every other cell (20261219T152657 to 154340, and
+`/` desktop Chromium in 20261219T155532, passed).
+
+### First failures, causes and fixes
+
+- Independent dense test: tiles absent from the release manifest answered 404 with no CORS header, so a cross-origin
+  client saw `net::ERR_FAILED`. Decision: a listed-archive tile that is absent is an empty tile (`hosting.go` answers 204,
+  CORS `*`, immutable), because the manifest lists every tile of the archive, so absence means "nothing here", as the
+  national path already does. Go test added and seen failing first.
+- Independent suite, other engines: the zoom-payload test read Chromium-only heap figures; WebKit can drop a response
+  body (refetched without cookies, and marked); the example client was wider than an Android screen (CSS fixed, assertion
+  added); the probe expected nine tests per project (now checks the planned inventory). One refetch first carried the test's
+  cookie and failed the credential audit (`20261219T131535`).
+- Contrast: five muted texts were 3.99 to 4.34 against 4.5. Darkened.
+- Long session: the request log started too late (a correct run could fail); Android emulation showed one-sample listener
+  spikes of 40 and 58 in two of three runs (363 and 381 against 343; first failure `20261219T144053`). What held them was
+  not identified. The budget is unchanged and reads the lowest of five collected samples.
+- Local identity stack did not start on main: compose requires six national variables the script never set. Fixed, with a
+  test.
+- One run overlap: a rerun was started while the previous suite's sub-path pass was still running (about 2.5 minutes of two
+  browser suites). Root run `20261219T125022` failed with unrelated resources missing and is not counted.
+
+### Planted defects caught (all restored)
+
+404 for an absent tile (Go test); current() check removed and `--archive-report` dropped (matrix tests); no CSS wrap
+(width assertion, Android); status region without a name; raw "Failed to fetch" shown to the reader; one extra saved-route
+read per cycle; retained event listeners; a required compose variable removed; sign-out that never reached the server.
+The contrast and glyph checks: contrast was seen failing on the real colours; the glyph check has a built-in negative
+control (U+0C8D is reported missing), no planted product defect.
+
+### The 502
+
+Still unproven for that run. The mechanism was reproduced outside the suite: an upstream that closes idle keep-alive
+connections plus a busy proxy event loop gives `ECONNRESET` with a reused socket, and 200 with a fresh one. The ingress
+already opens a fresh connection per request and logs `ingress_proxy` with the error code (on main), so a recurrence would
+be identified.
+
+### Real-identity composed journeys
+
+Run in all five engines on an owned `maps-review-compat` stack (now removed): sign-in, cookie flags, proof and foreign-origin
+refusal, a second tab after sign-out, refusal of the ended credential. Limits: loopback origin with its throwaway
+certificate; base `/` only; **the gateway jar was built on 3 December**, older than ApiGateway `b769c66` (IdentityService jar
+matches `7451e90`), because `mvn -o` lacks a plugin dependency and nothing was downloaded.
+Not run on any engine here: private overlays, downloads, copy link, ACL between actors (`tests/e2e/maps-live` workflows,
+overlays, selection, lifecycle, boundaries, P15-T004, P15-T016). Blocker: they need saved areas and feature fixtures
+(coverage release, `areas_runtime` role and config, postal, discovery, routing and public map data) that no local script
+builds in one step; `maps_session.py --live-stack` also requires all of those services. No `maps-local-identity`
+containers or volumes existed on this Mac at the start of this run; this run did not remove them.
+
+### What a user sees in each mode (owner to confirm; not decided here)
+
+- National release attached (production): map, place search, PIN lookup, directions, public links, the saved-area studio
+  and, except on a static public release, "My areas". Saved routes, compare-areas (relations) and analysis panels are
+  **not** shown.
+- No release attached: saved routes, relations and analysis panels are shown; search says "Place search is not available
+  yet. The map remains available." and there is no PIN lookup or directions.
+
+### Proposed ledger text (not applied)
+
+- P12-T029: "Open. Public and editor workflows, styles, links, conditional loading and the independent client pass in five
+  engine profiles at both base paths on fixtures (19 December). Real sign-in boundaries pass in five profiles with a
+  3 December gateway jar. Private overlays, downloads and copy link with real identities are not run on Firefox or WebKit."
+- P15-T025: "Open. Weak-network, accessible names, contrast, keyboard and Kannada/Devanagari glyph checks pass in five
+  profiles. Screen-reader and readability checks by a person are not done. Real-identity composed journeys as above."
+- `execution/STATE.json` still records `native-directions.json` as `d94865d7…`; the current file hashes to `c1dfc564…fffe`.
