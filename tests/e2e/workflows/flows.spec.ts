@@ -23,11 +23,13 @@ test('long session retains saved route and draft through style remount and nativ
  // Heap, DOM counters, GPU-process memory and snapshots come from Chrome DevTools. Everything else runs in every engine.
  const chrome=browserName==='chromium',cdp=chrome?await context.newCDPSession(page):null,browserCDP=chrome?await browser.newBrowserCDPSession():null;await cdp?.send('HeapProfiler.enable');await cdp?.send('Performance.enable');
  const fixture=await(await context.request.get(new URL('api/fixture-workflow',url).href)).json();
+ // Logged from before the route is loaded, so the poll behind the first revalidation of the loop is on record.
+ const requests:{cycle:number;url:string;method:string}[]=[];let cycle=-1;page.on('request',r=>{if(/\/api\/v1\//.test(r.url()))requests.push({cycle,url:r.url(),method:r.method()});});
  await page.getByLabel('Saved route reference',{exact:true}).fill(fixture.route_id);await page.getByRole('button',{name:'Load saved route',exact:true}).click();await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);await expect.poll(()=>purple(page)).toBeGreaterThan(20);
  await page.getByRole('button',{name:'Open area studio',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Area studio'});
  await dialog.getByText('Import area',{exact:true}).click();await dialog.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Long session retained draft',attributes:{literal:'<script>inert</script>',zero:0},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}}));
  await dialog.getByRole('button',{name:'Preview import',exact:true}).click();await dialog.getByRole('button',{name:'Use imported draft',exact:true}).click();await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();
- const samples:any[]=[],requests:{cycle:number;url:string;method:string}[]=[];let cycle=-1;page.on('request',r=>{if(/\/api\/v1\//.test(r.url()))requests.push({cycle,url:r.url(),method:r.method()});});
+ const samples:any[]=[];
  const snapshot=async()=>{
   await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null;const heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await cdp.send('Memory.getDOMCounters'):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
   const gpuProcesses=browserCDP?(await browserCDP.send('SystemInfo.getProcessInfo')).processInfo.filter((p:{type:string})=>p.type.toLowerCase().includes('gpu')):[];if(chrome)expect(gpuProcesses.length).toBeGreaterThan(0);
@@ -51,9 +53,9 @@ test('long session retains saved route and draft through style remount and nativ
   for(const row of samples){expect(row.workers).toBe(baseline.workers);expect(row.keydown).toBe(baseline.keydown);expect(row.blobURLs).toBe(baseline.blobURLs);expect(row.maps[0].sources).toBe(baseline.maps[0].sources);expect(row.maps[0].layers).toBe(baseline.maps[0].layers);expect(row.maps[0].listeners).toBeLessThanOrEqual(baseline.maps[0].listeners+4);if(chrome){expect(row.heap!).toBeLessThanOrEqual(baseline.heap+12*1024*1024);expect(row.dom!.jsEventListeners).toBeLessThanOrEqual(baseline.dom.jsEventListeners+20);expect(row.dom!.nodes).toBeLessThanOrEqual(baseline.dom.nodes+100);expect(row.gpu_process_rss_bytes).toBeLessThanOrEqual(baseline.gpu_process_rss_bytes+64*1024*1024);}for(const kind of ['Buffer','Texture','Program'] as const)expect(row.gpu[kind]).toBeLessThanOrEqual(baseline.gpu[kind]+8);}
   // No save was requested: renderer/editor cycling must create no mutation.
   expect(requests.filter(r=>['POST','PUT','PATCH','DELETE'].includes(r.method)&&!r.url.includes('/area-editor/import'))).toEqual([]);
-  // Each session poll revalidates the loaded private route once (scopes.ts validateScopes), so a read is allowed only when a
-  // poll preceded it; renderer or editor cycling alone must add none. Reads after cycle i are bounded by polls up to cycle i.
-  for(let i=0;i<24;i++){const reads=requests.filter(r=>r.cycle>=0&&r.cycle<=i&&r.method==='GET'&&r.url.includes('/api/v1/saved-routes/')).length,polls=requests.filter(r=>r.cycle<=i&&r.url.endsWith('/api/v1/auth/session')).length;expect(reads,'saved-route reads up to cycle '+i+' vs session polls '+polls).toBeLessThanOrEqual(polls);}
+  // Each session poll revalidates the loaded private route once (scopes.ts validateScopes). Every read during the cycles
+  // must use up a poll sent before it, with no more than two in hand, so renderer or editor cycling alone can add none.
+  let inHand=0;for(const r of requests){if(r.url.endsWith('/api/v1/auth/session'))inHand=Math.min(2,inHand+1);else if(r.method==='GET'&&r.url.includes('/api/v1/saved-routes/')){if(r.cycle>=0)expect(inHand,'saved-route read without a session poll, cycle '+r.cycle).toBeGreaterThan(0);inHand=Math.max(0,inHand-1);}}
   await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);expect(last.maps[0].sources).toBeGreaterThan(1);complete=true;
  }finally{
   if(!complete&&cdp){
