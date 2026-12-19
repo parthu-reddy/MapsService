@@ -190,14 +190,15 @@ def judge_policy(lines, start_ms):
     decisions = [d for x in lines if x.get('event') == 'policy' for d in x['decisions']]
     scaled = [d for d in decisions if d.get('stage') == 'scaled']
     followed = stable = bool(scaled) and not any(d.get('stage') == 'failed' for d in decisions)
-    for service in ('edge', 'valhalla'):
+    bounds = {s: (r['min'], r['max']) for s, r in json.loads((ROOT/'config/deploy/scaling-policy.json').read_text())['services'].items()}
+    for service in (s for s, (low, high) in bounds.items() if high > low):
         mine = [d for d in scaled if d['service'] == service]
         followed = followed and [d['reason'] for d in mine] == [e[0] for e in EXPECTED] and all(
             low <= d['t'] * 1000 - start_ms < high for d, (_, low, high) in zip(mine, EXPECTED))
         stable = stable and all(b['t'] - a['t'] >= COOLDOWN_S for a, b in zip(mine, mine[1:]))
     for _, replicas in samples_of(lines):
-        for service in ('edge', 'valhalla'):
-            stable = stable and 1 <= sum(1 for r in replicas.values() if r['service'] == service and r['running']) <= 2
+        for service, (low, high) in bounds.items():
+            stable = stable and low <= sum(1 for r in replicas.values() if r['service'] == service and r['running']) <= high
     return followed, stable, scaled
 
 
@@ -213,9 +214,9 @@ def judge_policy_use(lines):
             compatible = compatible and identity(r) == first.setdefault(r['service'], identity(r))
             if i not in originals:
                 seen.setdefault((r['service'], i), []).append(r)
-    edge = sum(r.get('requests', 0) for (s, _), rs in seen.items() if s == 'edge' for r in rs)
+    edge_added = any(s == 'edge' for s, _ in seen)  # the policy must not have scaled edge
     bytes_grown = [rs[-1].get('received', 0) - rs[0].get('received', 0) for (s, _), rs in seen.items() if s == 'valhalla']
-    return compatible and edge > 0 and bool(bytes_grown) and max(bytes_grown) >= TRAFFIC_MIN_BYTES
+    return compatible and not edge_added and bool(bytes_grown) and max(bytes_grown) >= TRAFFIC_MIN_BYTES
 
 
 def policy_gates(report, results, lines, rows):

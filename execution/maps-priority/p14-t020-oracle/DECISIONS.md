@@ -80,3 +80,16 @@ in ApiGateway on `codex/maps-production-integration` (AGENTS.md), separate from 
 was not repeated on the new image: edge would still not scale down (F2) and still gets no traffic from the gateway.
 The recorded verdict in evidence/P14/P14-T020/ remains the first drill plus policy run; this later drill is retained
 unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy restarts it).
+
+## Decisions of 19 Dec 2026 (user: "take necessary decisions")
+- **Gateway:** ApiGateway 6cbe61c (`codex/maps-production-integration`, PR #12) sets `pool.max-life-time: 30s`; the pin in
+  `deploy/java-integration.json` now names it. Verified by its own test; not yet on staging.
+- **Policy scales Valhalla only.** Edge is `min = max = 1` in `config/deploy/scaling-policy.json`: its CPU is a floor, not a
+  load signal (F2). The policy run's judging follows the policy file: only scalable services must follow the steps, and an
+  edge replica added by the policy fails p2 and p3. The drill still replicates edge by hand.
+- **`maps-autoscale.service` stays installed and enabled** (Valhalla only), so a deploy starts it; it was stopped on staging
+  after the runs and the next deploy restarts it. Valhalla scaling out is harmless to other load runs: an added replica
+  only receives traffic.
+- **P14-T021 recorded passed** with the operator's answers of 19 Dec: host USD 0 (Oracle Always Free), egress USD 0 per TB,
+  budget USD 0. The 65.7 TB a month upper bound is the rated load nonstop; whether that fits Oracle's free outbound
+  allowance is not checked here.

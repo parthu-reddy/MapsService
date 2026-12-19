@@ -100,12 +100,12 @@ def drive(fake, seconds=900):
 def policy_fixture():
     report = dict(fixture()[0], procedure='P14-T020P', stage='policy', seconds=1200, stages=dict(policy=dict(start_epoch=0)))
     results = [fixture()[1][0] for _ in range(10)]
-    decisions = [dict(service=s, reason=reason, t=low / 1000 + 100, stage='scaled') for s in ('edge', 'valhalla') for reason, low, _ in record.EXPECTED]
+    decisions = [dict(service=s, reason=reason, t=low / 1000 + 100, stage='scaled') for s in ('valhalla',) for reason, low, _ in record.EXPECTED]
     lines = []
     for t in range(0, 1230, 5):
         replicas = [replica('e1', 'edge', requests=5, listening=True, received=t), replica('v1', 'valhalla', received=t)]
         if 320 <= t < 660:
-            replicas += [replica('e2', 'edge', requests=5, listening=True, received=t), replica('v2', 'valhalla', received=t * 1000)]
+            replicas += [replica('v2', 'valhalla', received=t * 1000)]
         lines.append(dict(event='replicas', t=t, replicas=replicas))
     lines += [dict(event='policy', decisions=decisions),
               dict(event='stopped', actions=0, error_kind=None, replicas=[replica('e1', 'edge'), replica('v1', 'valhalla')])]
@@ -142,14 +142,19 @@ class PolicyGates(unittest.TestCase):
 
     def test_p2_three_replicas(self):
         self.alone('p2_policy_stable_within_bounds', lambda r, s, l, w: l[100]['replicas'].extend(
-            [replica('e2', 'edge'), replica('e3', 'edge')]))
+            [replica('v3', 'valhalla'), replica('v4', 'valhalla')]))
+
+    def test_an_edge_the_policy_added_breaks_its_bound_and_its_decision_list(self):
+        report, results, lines, rows = copy.deepcopy(policy_fixture())
+        lines[100]['replicas'].append(replica('e2', 'edge'))
+        self.assertEqual(self.failed(report, results, lines, rows), ['p2_policy_stable_within_bounds', 'p3_added_replicas_compatible_and_used'])
 
     def test_p3_an_added_replica_without_traffic(self):
         def change(r, s, lines, w):
             for x in lines:
                 for rep in x.get('replicas') or []:
-                    if rep['id'] == 'e2':
-                        rep['requests'] = 0
+                    if rep['id'] == 'v2':
+                        rep['received'] = 0
         self.alone('p3_added_replicas_compatible_and_used', change)
 
     def test_p4_the_policy_leaves_two_edges(self):
@@ -211,8 +216,8 @@ class Policy(unittest.TestCase):
     def test_the_deployed_policy_file_is_bounded_and_has_a_hold_band(self):
         settings = json.loads((ROOT/'config/deploy/scaling-policy.json').read_text())
         self.assertEqual(sorted(settings['services']), ['edge', 'valhalla'])
+        self.assertEqual({s: (r['min'], r['max']) for s, r in settings['services'].items()}, dict(edge=(1, 1), valhalla=(1, 2)))
         for rule in settings['services'].values():
-            self.assertEqual((rule['min'], rule['max']), (1, 2))
             self.assertLess(rule['down_below'], rule['up_above'])
 
 

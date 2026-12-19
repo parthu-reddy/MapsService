@@ -366,8 +366,8 @@
  {
   "name": "idle-replica-accepted",
   "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "return compatible and edge > 0 and",
-  "new": "return compatible and",
+  "old": "return compatible and not edge_added and bool(bytes_grown) and max(bytes_grown) >= TRAFFIC_MIN_BYTES",
+  "new": "return compatible and not edge_added and bool(bytes_grown)",
   "command": [
    "python3",
    "-m",
@@ -479,5 +479,18 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_every_procedure_that_names"
+ },
+ {
+  "name": "edge-scaled-by-policy-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return compatible and not edge_added and",
+  "new": "return compatible and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_an_edge_the_policy_added"
  }
 ]
