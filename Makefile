@@ -183,6 +183,7 @@ catalogue-test:
 .PHONY: compatibility-test
 compatibility-test:
 	$(PYTHON) scripts/compatibility/unit.py
+	$(PYTHON) -m unittest tests/compatibility/test_archive_run.py
 	$(PYTHON) scripts/compatibility/matrix.py
 
 .PHONY: releases-test

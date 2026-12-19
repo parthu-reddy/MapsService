@@ -7,6 +7,8 @@ sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run, install_cancellation
 sys.path.insert(0,str(ROOT/'scripts/publicmaps'))
 from pack import pack
+sys.path.insert(0,str(ROOT/'scripts/basemap'))
+from archive_run import resolve
 sys.path.insert(0,str(ROOT/'scripts/mapassets'))
 from build import build
 
@@ -76,8 +78,7 @@ def main():
         fonts=ROOT/'experiments/P02/cartographic/fonts';bundle=runtime/'bundle';build(bundle);build(runtime/'repeat')
         if {p.relative_to(bundle):sha(p) for p in bundle.rglob('*') if p.is_file()}!={p.relative_to(runtime/'repeat'):sha(p) for p in (runtime/'repeat').rglob('*') if p.is_file()}:raise ValueError('nonreproducible asset bundle')
         report['cases_passed'].append('ReproducibleHashLockedLocalAssetBundle')
-        reference=a.archive_report.resolve() if a.archive_report else ROOT/'evidence/P06/archive-runs/20261020T044240.680458Z/build-a/report.json';source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
-        reference.relative_to(ROOT/'evidence/P06/archive-runs')
+        reference=resolve(a.archive_report);source=json.loads(reference.read_text());archive=reference.parent/'archive/basemap.mbtiles'
         if source['status']!='passed' or sha(archive)!=source['archive']['sha256'] or any(sha(ROOT/n)!=h for n,h in source['inputs_sha256'].items()):raise ValueError('stale W01 archive')
         sys.path.insert(0,str(ROOT/'scripts/basemap'))
         from seams import verify as verify_seams
