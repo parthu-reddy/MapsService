@@ -68,3 +68,15 @@ p2 (changes at least 60 s apart, 1-2 replicas) and p-invariants (errors, ACL, ac
 Unit tests (`rotate_test.go`) show one connection reused inside the age, one new connection after it, and both pools built
 with it; each was watched failing without the fix. **Not verified:** that Docker's DNS answer for two Valhalla replicas
 actually sends a fresh dial to the second one. Only a drill after the new image is on staging shows that (gate g3, p3).
+
+## F1 fix verified on staging; edge scale-out still fails (drill 20261219T053751Z, 19 Dec 2026)
+The routinggraph fix shipped (pins commit 45c49ae40). In the rerun drill the added Valhalla replica received traffic while
+the original lived: 254 KB by 20 s after it was added, 860 KB at 120 s, against 614 bytes in the first drill. Valhalla's
+part of g3 now holds.
+**g3 still fails on the edge:** the added edge replica completed 0 requests before the original was killed, then 45 after.
+The edge receives its requests from the Java ApiGateway, which keeps its connections to one edge replica (this is the
+ApiGateway "pools keep-alive to one edge replica" behaviour noted in the nine-resilience decisions). Fixing it is a change
+in ApiGateway on `codex/maps-production-integration` (AGENTS.md), separate from this repository. Not done. The policy run
+was not repeated on the new image: edge would still not scale down (F2) and still gets no traffic from the gateway.
+The recorded verdict in evidence/P14/P14-T020/ remains the first drill plus policy run; this later drill is retained
+unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy restarts it).
