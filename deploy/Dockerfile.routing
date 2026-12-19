@@ -1,4 +1,4 @@
-FROM hyd.ocir.io/axboggo7hxqm/maps/valhalla:38ac3529b128df6e3c0a773e924d66d725f18928@sha256:fbcfd6c0fb5575932cc93bb4532316a4858a317bd325b9bec88730c4164661a0
+FROM hyd.ocir.io/axboggo7hxqm/maps/valhalla:4d4f48fe34514d907691aca6ed3c3a0a38b442de@sha256:a102fa683f8721aaeceec134ac9c0a122f239eea661cf11f0f28e16a8e4c98d5
 COPY maps-graph /maps-graph
 COPY maps-probe /maps-probe
 USER 65532:65532
