@@ -44,19 +44,36 @@ def egress(endpoints, seconds):
     return sum(e['mean_bytes'] * e['offered'] for e in endpoints.values()) / seconds
 
 
+BOOT_GB, DATA_GB = 47, 100  # the attached volumes; see `volumes` in build()
+
+
 def cost(costs, bytes_per_second):
     """The month at the sustained rated load, or None until the operator gives a price and a budget."""
-    needed = ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_egress_price_per_tb', 'monthly_budget',
-              'monthly_free_egress_tb')
+    needed = ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_budget', 'monthly_free_egress_tb',
+              'monthly_egress_cap_tb', 'free_ocpu', 'free_memory_gb', 'free_block_gb')
     if not costs or any(costs.get(k) is None for k in needed):
         return None
     terabytes = bytes_per_second * 86400 * 30 / 1e12
-    billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])  # only what exceeds the provider's free allowance is priced
-    total = costs['monthly_host_price'] + billable * costs['monthly_egress_price_per_tb']
+    # The operator caps monthly egress; only what is sent beyond the provider's free allowance is priced, and a price is
+    # needed only when the cap lets some of it exceed the allowance.
+    sent = min(terabytes, costs['monthly_egress_cap_tb'])
+    billable = max(0.0, sent - costs['monthly_free_egress_tb'])
+    if billable and costs.get('monthly_egress_price_per_tb') is None:
+        return None
+    price = costs.get('monthly_egress_price_per_tb') or 0
+    total = costs['monthly_host_price'] + billable * price
     return dict(currency=costs['currency'], host=costs['monthly_host_price'], egress_tb_upper_bound=round(terabytes, 1),
-                free_egress_tb=costs['monthly_free_egress_tb'], billable_egress_tb=round(billable, 1),
-                egress_price_per_tb=costs['monthly_egress_price_per_tb'], monthly_total_upper_bound=round(total, 2),
+                free_egress_tb=costs['monthly_free_egress_tb'], egress_cap_tb=costs['monthly_egress_cap_tb'], egress_cap_enforced=False,
+                share_of_rated_load_within_cap=round(min(1.0, costs['monthly_egress_cap_tb'] / terabytes), 3),
+                free_compute=dict(ocpu=costs['free_ocpu'], memory_gb=costs['free_memory_gb'], block_gb=costs['free_block_gb']),
+                billable_egress_tb=round(billable, 1), egress_price_per_tb=price, monthly_total_upper_bound=round(total, 2),
                 budget=costs['monthly_budget'], within_budget=total <= costs['monthly_budget'])
+
+
+def host_within_free(envelope):
+    """The operator prices the host at the provider's free tier, so the host (what the rating was measured on) must fit it."""
+    free, hardware = (envelope['cost'] or {}).get('free_compute'), envelope['hardware']
+    return bool(free) and hardware['cpu_cores'] <= free['ocpu'] and hardware['ram_gb'] <= free['memory_gb'] and hardware['storage_gb'] <= free['block_gb']
 
 
 def build(root=ROOT):
@@ -84,7 +101,7 @@ def build(root=ROOT):
         headroom=dict(host_busy_pct=measured['host']['busy_pct'], mem_available_min_bytes=measured['mem_available_min'],
                       saturation='measured by P14-T006' if passed(manifests['P14-T006']) else 'not measured'),
         hardware=dict(cpu_cores=target['cpu_cores'], ram_gb=target['ram_gb'], architecture=host['docker_apt']['architecture'],
-                      volumes='47 GB boot plus 100 GB data volume (the 200 GB target disk is not what is attached)'),
+                      volumes='47 GB boot plus 100 GB data volume (the 200 GB target disk is not what is attached)', storage_gb=BOOT_GB + DATA_GB),
         regions=dict(host='Oracle Cloud, Maps tenancy in region HYD (VM region not separately recorded)', clients='not measured'),
         data=inventory['datasets'],
         availability=dict(instances_per_service=1, funded_high_availability=False,
@@ -110,6 +127,7 @@ def gates(envelope, manifests, rated, seconds, workload_path):
         'g5_storage_measurements_present': any(d['bytes'] for d in envelope['data']),
         'g6_operator_price_and_budget_provided': envelope['cost'] is not None,
         'g7_within_budget': bool(envelope['cost']) and envelope['cost']['within_budget'],
+        'g8_host_within_the_free_limits_the_price_assumes': host_within_free(envelope),
         'g8_no_funded_ha_claim': envelope['availability']['funded_high_availability'] is False,
     }
 

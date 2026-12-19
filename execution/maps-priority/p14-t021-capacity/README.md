@@ -12,7 +12,7 @@ price per TB of egress, and the monthly budget. A free-tier host is price 0, but
 The envelope's egress figure (25 MB/s of response bodies, about 66 TB a month if sustained) is an upper bound derived
 from the rated run, not a network meter reading.
 
-**Status 19 Dec 2026: blocked on one operator decision (g6, g7).** The operator gave host USD 0, budget USD 0 and egress
+**Status 19 Dec 2026 (final): passed, conditionally** (see the end of this paragraph). Earlier the same day it was blocked on one operator decision (g6, g7). The operator gave host USD 0, budget USD 0 and egress
 USD 0 per TB believing the free allowance covers it. It covers 10 TB a month (Oracle, Always Free Resources); the rated load
 run nonstop is 65.7 TB. So `monthly_free_egress_tb` is 10 and the price per TB of the 55.7 TB above it is null. At 10 TB the
 free allowance carries the rated load for about 15% of a month (about 4.6 days of 30). The operator decides one of: a price

@@ -15,7 +15,7 @@ envelope = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(envelope)
 
 COSTS = dict(schema_version=1, provided_by='operator', provided_on='2026-12-18', currency='USD', monthly_host_price=0, monthly_egress_price_per_tb=1,
-             monthly_budget=1000, monthly_free_egress_tb=0)
+             monthly_budget=1000, monthly_free_egress_tb=0, monthly_egress_cap_tb=1000, free_ocpu=4, free_memory_gb=24, free_block_gb=200)
 
 
 def built():
@@ -50,7 +50,7 @@ class Envelope(unittest.TestCase):
     def test_unprovided_costs_block_the_real_envelope(self):
         env, manifests, rated, seconds, workload = envelope.build(ROOT)
         env['cost'] = envelope.cost(dict(COSTS, monthly_budget=None), env['egress']['body_bytes_per_second'])  # whatever the file now says
-        self.assertEqual(failed(env, manifests, rated, seconds, workload), ['g6_operator_price_and_budget_provided', 'g7_within_budget'])
+        self.assertEqual(failed(env, manifests, rated, seconds, workload), ['g6_operator_price_and_budget_provided', 'g7_within_budget', 'g8_host_within_the_free_limits_the_price_assumes'])
 
     def test_only_egress_above_the_free_allowance_is_priced(self):
         bps = 1e12 / (86400 * 30) * 65.7   # 65.7 TB a month
@@ -61,14 +61,34 @@ class Envelope(unittest.TestCase):
         over = envelope.cost(dict(COSTS, monthly_free_egress_tb=10, monthly_egress_price_per_tb=2, monthly_budget=100), bps)
         self.assertFalse(over['within_budget'])
 
-    def test_the_real_operator_file_names_the_allowance_and_leaves_the_overage_price_to_the_operator(self):
+    def test_a_cap_at_the_allowance_needs_no_price_and_states_the_share_it_supports(self):
+        bps = 1e12 / (86400 * 30) * 65.7
+        cost = envelope.cost(dict(COSTS, monthly_free_egress_tb=10, monthly_egress_cap_tb=10, monthly_egress_price_per_tb=None, monthly_budget=0), bps)
+        self.assertEqual((cost['billable_egress_tb'], cost['monthly_total_upper_bound'], cost['within_budget']), (0.0, 0.0, True))
+        self.assertEqual((cost['share_of_rated_load_within_cap'], cost['egress_cap_enforced']), (0.152, False))
+
+    def test_a_cap_above_the_allowance_needs_a_price(self):
+        bps = 1e12 / (86400 * 30) * 65.7
+        self.assertIsNone(envelope.cost(dict(COSTS, monthly_free_egress_tb=10, monthly_egress_cap_tb=20, monthly_egress_price_per_tb=None), bps))
+        self.assertEqual(envelope.cost(dict(COSTS, monthly_free_egress_tb=10, monthly_egress_cap_tb=20, monthly_egress_price_per_tb=3, monthly_budget=100), bps)['monthly_total_upper_bound'], 30.0)
+
+    def test_a_host_above_the_free_compute_or_storage_limits_fails_its_gate(self):
+        for key, value in (('cpu_cores', 3), ('ram_gb', 13), ('storage_gb', 201)):
+            env = {'cost': envelope.cost(dict(COSTS, free_ocpu=2, free_memory_gb=12, free_block_gb=200), 1),
+                   'hardware': dict(cpu_cores=2, ram_gb=12, storage_gb=200, **{})}
+            self.assertTrue(envelope.host_within_free(env), 'a host exactly at the limits fits')
+            env['hardware'][key] = value
+            self.assertFalse(envelope.host_within_free(env), key)
+        self.assertFalse(envelope.host_within_free({'cost': None, 'hardware': dict(cpu_cores=1, ram_gb=1, storage_gb=1)}))
+
+    def test_the_real_operator_file_caps_egress_at_the_free_allowance(self):
         costs = json.loads((ROOT/envelope.COSTS).read_text())
-        self.assertEqual(costs['monthly_free_egress_tb'], 10)
-        self.assertIsNone(costs['monthly_egress_price_per_tb'])
-        self.assertIsNone(envelope.cost(costs, 1e6), 'a missing price must block, not default to zero')
+        self.assertEqual((costs['monthly_free_egress_tb'], costs['monthly_egress_cap_tb']), (10, 10))
+        self.assertEqual((costs['free_ocpu'], costs['free_memory_gb'], costs['free_block_gb']), (4, 24, 200))
+        self.assertLessEqual(costs['monthly_egress_cap_tb'], costs['monthly_free_egress_tb'], 'a cap above the allowance would be billed')
 
     def test_each_missing_cost_field_blocks(self):
-        for key in ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_egress_price_per_tb', 'monthly_budget', 'monthly_free_egress_tb'):
+        for key in ('provided_by', 'provided_on', 'currency', 'monthly_host_price', 'monthly_egress_price_per_tb', 'monthly_budget', 'monthly_free_egress_tb', 'monthly_egress_cap_tb', 'free_ocpu', 'free_memory_gb', 'free_block_gb'):
             self.assertIsNone(envelope.cost(dict(COSTS, **{key: None}), 1), key)
 
     def alone(self, gate, change):

@@ -158,8 +158,8 @@
  {
   "name": "free-allowance-ignored",
   "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
-  "old": "billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])",
-  "new": "billable = terabytes",
+  "old": "billable = max(0.0, sent - costs['monthly_free_egress_tb'])",
+  "new": "billable = sent",
   "command": [
    "python3",
    "-m",
@@ -171,8 +171,8 @@
  {
   "name": "allowance-below-zero-credited",
   "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
-  "old": "billable = max(0.0, terabytes - costs['monthly_free_egress_tb'])",
-  "new": "billable = terabytes - costs['monthly_free_egress_tb']",
+  "old": "billable = max(0.0, sent - costs['monthly_free_egress_tb'])",
+  "new": "billable = sent - costs['monthly_free_egress_tb']",
   "command": [
    "python3",
    "-m",
@@ -184,8 +184,8 @@
  {
   "name": "allowance-field-optional",
   "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
-  "old": "              'monthly_free_egress_tb')",
-  "new": "              )",
+  "old": "'monthly_egress_cap_tb', 'free_ocpu', 'free_memory_gb', 'free_block_gb')",
+  "new": "'monthly_egress_cap_tb')",
   "command": [
    "python3",
    "-m",
@@ -193,5 +193,57 @@
    "tests.performance.test_p14_t021"
   ],
   "expect": "test_each_missing_cost_field_blocks"
+ },
+ {
+  "name": "cap-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "sent = min(terabytes, costs['monthly_egress_cap_tb'])",
+  "new": "sent = terabytes",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_a_cap_at_the_allowance_needs_no_price"
+ },
+ {
+  "name": "price-not-required-above-allowance",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "if billable and costs.get('monthly_egress_price_per_tb') is None:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_a_cap_above_the_allowance_needs_a_price"
+ },
+ {
+  "name": "host-limits-not-checked",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": "and hardware['cpu_cores'] <= free['ocpu'] and hardware['ram_gb'] <= free['memory_gb'] and hardware['storage_gb'] <= free['block_gb']",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_a_host_above_the_free"
+ },
+ {
+  "name": "memory-limit-ignored",
+  "file": "execution/maps-priority/p14-t021-capacity/envelope.py",
+  "old": " and hardware['ram_gb'] <= free['memory_gb']",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t021"
+  ],
+  "expect": "test_a_host_above_the_free"
  }
 ]

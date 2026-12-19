@@ -1,0 +1,143 @@
+{
+ "availability": {
+  "failure_reserve": "none: there is no second host to fail over to",
+  "funded_high_availability": false,
+  "instances_per_service": 1
+ },
+ "browser": {
+  "P14-T014": true,
+  "P14-T016": true
+ },
+ "cost": {
+  "billable_egress_tb": 0.0,
+  "budget": 0,
+  "currency": "USD",
+  "egress_cap_enforced": false,
+  "egress_cap_tb": 10,
+  "egress_price_per_tb": 0,
+  "egress_tb_upper_bound": 65.7,
+  "free_compute": {
+   "block_gb": 200,
+   "memory_gb": 24,
+   "ocpu": 4
+  },
+  "free_egress_tb": 10,
+  "host": 0,
+  "monthly_total_upper_bound": 0.0,
+  "share_of_rated_load_within_cap": 0.152,
+  "within_budget": true
+ },
+ "data": [
+  {
+   "bytes": 3347718144,
+   "name": "basemap_mbtiles",
+   "pin": "config/deploy/oracle-staging.json map_data.archive_sha256"
+  },
+  {
+   "bytes": 5014695936,
+   "name": "routing_graph_directory",
+   "pin": "config/deploy/national-services.json routing.graph_manifest_sha256"
+  },
+  {
+   "bytes": 5595136,
+   "name": "postal_geometry_index",
+   "pin": "config/deploy/national-services.json postal.index_sha256"
+  },
+  {
+   "bytes": null,
+   "name": "search_database_on_vm",
+   "pin": "config/deploy/national-search.json source_sha256"
+  }
+ ],
+ "egress": {
+  "basis": "mean response body bytes x offers, derived from the rated run",
+  "body_bytes_per_second": 25363125
+ },
+ "gates": {
+  "g1_rating_from_a_passed_full_run": true,
+  "g2_rating_is_not_above_the_passed_mix": true,
+  "g3_names_hardware_regions_data_mix_availability_limits": true,
+  "g4_browser_measurements_present": true,
+  "g5_storage_measurements_present": true,
+  "g6_operator_price_and_budget_provided": true,
+  "g7_within_budget": true,
+  "g8_host_within_the_free_limits_the_price_assumes": true,
+  "g8_no_funded_ha_claim": true
+ },
+ "hardware": {
+  "architecture": "arm64",
+  "cpu_cores": 4,
+  "ram_gb": 24,
+  "storage_gb": 147,
+  "volumes": "47 GB boot plus 100 GB data volume (the 200 GB target disk is not what is attached)"
+ },
+ "headroom": {
+  "host_busy_pct": {
+   "max": 94.82,
+   "mean": 65.029
+  },
+  "mem_available_min_bytes": 20814651392,
+  "saturation": "not measured"
+ },
+ "id": "P14-T021",
+ "limits": [
+  "P14-T006 has no passing record",
+  "P14-T007 has no passing record",
+  "P14-T018 has no passing record",
+  "P14-T020 has no passing record",
+  "one virtual machine: losing it loses the service; no replica, standby or recovery time is rated",
+  "the load generator ran on the served VM; client regions and the Cloudflare path were not measured under load",
+  "no edge cache: the origin answered every tile",
+  "search database size is not recorded",
+  "dynamic cases are the recorded sample; this is not an India dynamic capacity rating"
+ ],
+ "not_claimed": [
+  "national dynamic capacity beyond the recorded cases",
+  "funded high availability",
+  "any rating above the rated offer rate"
+ ],
+ "production_ready": false,
+ "rating": {
+  "actors": 25,
+  "mix": {
+   "area_read": 3,
+   "map": 200,
+   "postal": 6,
+   "relation": 1,
+   "route": 5,
+   "search": 4,
+   "write": 1
+  },
+  "offers_per_second": 220,
+  "run_id": "20261215T104510Z",
+  "seconds": 1800.0,
+  "workload_sha256": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e"
+ },
+ "regions": {
+  "clients": "not measured",
+  "host": "Oracle Cloud, Maps tenancy in region HYD (VM region not separately recorded)"
+ },
+ "schema_version": 1,
+ "sources": {
+  "config/acceptance-deployment-target.json": "9e1dc2d3aff797e3e440b7b858c61a9397d0b36816c287b998f2d9d95bfb66b4",
+  "config/deploy/oracle-staging.json": "6ad1bb96e791e1291bdf0a19cb78ae58522510de782a0f8b90085e5e204b7ca0",
+  "config/operator/capacity-cost.v1.json": "44c239953c2df95b8b51a3ee9172ce7710c161a901b40047b690532a79fda200",
+  "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+  "evidence/P14/P14-T004/500rps-smoke-report.json": "3af77c59783ffabdbc2197b85621d7ae05d34ce5b631a231f42b40af3927dc3d",
+  "evidence/P14/P14-T004/manifest.json": "7b9d1298d3f461e837ad480e4d32b153ba19efd8a8a0db1502e9eda27d900336",
+  "evidence/P14/P14-T005/manifest.json": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
+  "evidence/P14/P14-T005/rated-load-histograms.json": "04508f5ea912d4a500478cc265d33ac53e30e874835ee122e6e38ed6ce017e5c",
+  "evidence/P14/P14-T006/manifest.json": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
+  "evidence/P14/P14-T007/manifest.json": "05bdeec9d03d81e7d938354101987148d663a768f0da391bb6f9c82d35d32cc9",
+  "evidence/P14/P14-T018/manifest.json": "01b3af70f582873416d1e3aae27ff666f600d1328ceaa45b2e8a4ac221d3aa29",
+  "evidence/P14/P14-T020/manifest.json": "e9a2b8d423862ef6b10a355cee3a85d82866264d8e56e4fee5dd246cae59915c",
+  "evidence/P14/scenarios/P14-T014/manifest.json": "bf70349f5acddbf6b2eb103ac7abbb33c67d2f3d2b7a43f990c4ea2f0e25eec7",
+  "evidence/P14/scenarios/P14-T016/manifest.json": "bacd20b9f6519395393a43779419a062f4d6b0b8af4798af4cd6ae4fdc6cf698",
+  "execution/maps-priority/p14-t021-capacity/inventory.json": "adb90c73afc6759a929a1e297e28d3f9222d9ec39a0e39a9fb2fc92ac80811dc"
+ },
+ "tested_above_rating": {
+  "correct_per_second": 341.21666666666664,
+  "offers_per_second": 500,
+  "verdict": "failed"
+ }
+}

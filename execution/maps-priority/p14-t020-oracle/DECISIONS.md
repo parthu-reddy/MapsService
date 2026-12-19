@@ -90,7 +90,12 @@ unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy r
 - **`maps-autoscale.service` stays installed and enabled** (Valhalla only), so a deploy starts it; it was stopped on staging
   after the runs and the next deploy restarts it. Valhalla scaling out is harmless to other load runs: an added replica
   only receives traffic.
-- **P14-T021 is NOT passed (corrected 19 Dec 2026).** An earlier line here said "recorded passed" on the operator's answers
+- **P14-T021 (19 Dec 2026, final): recorded passed, conditionally.** The user decided to cap egress at the 10 TB a month free
+  allowance and to follow Oracle's pay-as-you-go free limits, and stated the compute limit is 4 CPUs and 24 GB. The envelope
+  holds at USD 0 only while egress stays within 10 TB a month, which is 15.2% of the rated load sustained; the cap is an
+  operating limit that nothing enforces. Oracle's page, read twice, says 2 OCPUs and 12 GB, not 4 and 24; the tenancy's real
+  entitlement is unconfirmed (Oracle console, Limits, Quotas and Usage). Earlier text, kept for the history:
+- **P14-T021 was NOT passed (corrected 19 Dec 2026, before the cap decision).** An earlier line here said "recorded passed" on the operator's answers
   (host USD 0, egress USD 0 per TB, budget USD 0), which assumed the free allowance covers the egress. Oracle's own page
   (docs.oracle.com, Always Free Resources) gives Always Free 10 TB of outbound data a month; the rated load run nonstop is
   65.7 TB, so 55.7 TB is above the allowance and the USD 0 price does not hold for it. The envelope now models the

@@ -8,5 +8,10 @@
   "monthly_egress_price_per_tb": null,
   "monthly_budget": 0,
   "monthly_free_egress_tb": 10,
-  "egress_price_note": "19 Dec 2026: the operator answered 0 because the free allowance would cover it. At the rated load run nonstop the egress upper bound is 65.7 TB a month, 55.7 TB above the 10 TB allowance, so that premise does not hold; the price for the part above the allowance is open."
+  "egress_price_note": "19 Dec 2026: the operator first answered a price of 0 believing the free allowance covers the rated load. It covers 10 TB a month; the rated load nonstop is 65.7 TB. The operator then decided to cap monthly egress at the free allowance (10 TB, Oracle Always Free; the pay-as-you-go free figure could not be read and is not used), so nothing is billed and no price is needed. The cap is an operating limit, not a mechanism: nothing in the stack enforces it.",
+  "monthly_egress_cap_tb": 10,
+  "free_ocpu": 4,
+  "free_memory_gb": 24,
+  "free_block_gb": 200,
+  "free_limits_note": "19 Dec 2026, operator: all resource limits follow Oracle's pay-as-you-go free account, and the operator states the compute limit is 4 OCPUs and 24 GB (operator-provided, not confirmed from Oracle's page). Oracle's Always Free Resources page (https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), read twice on 19 Dec 2026, says 'the first 1,500 OCPU hours and 9,000 GB hours per month', equivalent to 2 OCPUs and 12 GB, so the tenancy's entitlement must be checked in the Oracle console (Limits, Quotas and Usage) before this is relied on. The same page gives 200 GB of block and boot volume and 10 TB a month of outbound data."
 }
