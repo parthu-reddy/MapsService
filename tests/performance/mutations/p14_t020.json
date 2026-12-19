@@ -453,5 +453,18 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_a_stopped_replica"
+ },
+ {
+  "name": "listener-line-not-matched",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "LISTENING = ' INFO service listening service=edge '",
+  "new": "LISTENING = '\"msg\":\"service listening\"'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_listener_line"
  }
 ]

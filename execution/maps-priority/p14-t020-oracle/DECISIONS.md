@@ -21,7 +21,7 @@ ApiGateway `19826b6e` `application-maps.yml`, `scripts/performance/mixed-public-
   `maps-autoscale.service`, scales `edge` and `valhalla` between 1 and 2 (`config/deploy/scaling-policy.json`): CPU
   demand above `up_above` for 30 s adds a replica, below `down_below` for 90 s removes one, 60 s cooldown, no growth
   under 4 GiB available, a lost replica is restored, a held rollout lock defers. It costs nothing and claims no capacity.
-- **K9. Thresholds are provisional.** No per-service CPU figure was ever recorded, so the values in the file are
+- **K9. Thresholds (set 19 Dec from rehearsal 20261219T023358Z: edge d = 0.0511, valhalla d = 0.1125).** Method: No per-service CPU figure was ever recorded, so the values in the file are
   placeholders. The rehearsal records each replica's CPU; `record.py <RUN> --demand` prints the demand `d` at the rated
   load and `up_above = 0.87 d`, `down_below = 0.62 d`. They put 1x above, 0.5x below and 0.75x between the thresholds.
 - **K10. Policy run load:** 0.5x, 1x, 0.75x, 0.5x, 1x, 0.5x of the rated 220 offers/s for 1,200 s. Never above the
@@ -31,3 +31,11 @@ ApiGateway `19826b6e` `application-maps.yml`, `scripts/performance/mixed-public-
 
 - **U2. Food Delivery VM use.** As in P14-T005/T007, private requests are validated by labouffe identity on the Food
   Delivery VM. Standing instruction: ask before each use (once per run).
+
+## Rehearsal findings (19 Dec)
+- Run 20261219T022300Z (failed, kept): the safety guard kept one container per service, so the killed replica read as
+  `serving_stopped:edge` and the generators were killed. Fixed (`stress_guard.fold`).
+- Run 20261219T023358Z: every action ran; traffic reached both added replicas (edge 6 MB, Valhalla 5.8 MB received).
+  Its `listening` flag was wrong everywhere: the edge logs that line as plain text, not JSON, so gate g2 would have passed
+  vacuously. Fixed and tested before the run of record. The edge serves only private (area/identity) requests; tiles
+  and search do not pass through it, so its request count is small by design.

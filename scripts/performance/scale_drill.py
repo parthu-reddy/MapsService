@@ -25,6 +25,8 @@ import time
 
 PROJECT = 'maps-staging'
 SAMPLE_S = 5
+# The edge logs this line in the standard logger's text form, once, when its listener opens (read on staging 19 Dec).
+LISTENING = ' INFO service listening service=edge '
 POLICY_UNIT = 'maps-autoscale.service'
 DECISION_KEYS = ('operation', 'service', 't', 'reason', 'running', 'target', 'demand', 'stage', 'error_kind', 'elapsed_seconds')
 SERVICES = ('edge', 'valhalla')
@@ -80,7 +82,7 @@ class Docker:
         done = self.run(argv, 60)
         recent = (done.stdout or '') + (done.stderr or '')
         full = self.run(['docker', 'logs', cid], 60)
-        return recent.count('"msg":"request_completed"'), '"msg":"service listening"' in (full.stdout or '') + (full.stderr or '')
+        return recent.count('"msg":"request_completed"'), LISTENING in (full.stdout or '') + (full.stderr or '')
 
 
 def replica(docker, service, cid, since):

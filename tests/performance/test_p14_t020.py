@@ -58,7 +58,7 @@ class FakeDocker:
             self.containers[argv[-1]]['disconnected'] = False
         elif argv[:2] == ['docker', 'logs']:
             v = self.containers[argv[-1]]
-            out = '' if v['disconnected'] else '"msg":"service listening"\n"msg":"request_completed"\n'
+            out = '' if v['disconnected'] else '2026/12/19 02:43:58 INFO service listening service=edge operation=service_startup stage=listen\n{"msg":"request_completed"}\n'
         elif argv[0] == 'compose':
             start = '--no-start' not in argv
             for i, a in enumerate(argv):
@@ -291,6 +291,15 @@ class GuardReplicas(unittest.TestCase):
         self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([down, down]), start, (0, 0)), ['serving_stopped:edge'])
         self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([up, 'edge 3 false true']), start, (0, 0)), ['serving_restarted:edge'])
         self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([up, 'edge 0 true true']), start, (0, 0)), ['serving_oom_killed:edge'])
+
+
+class EdgeLog(unittest.TestCase):
+    def test_the_listener_line_of_the_real_edge_is_recognised_and_a_request_alone_is_not(self):
+        real = '2026/12/19 02:43:58 INFO service listening service=edge operation=service_startup stage=listen run_id=X duration_seconds=0.2\n'
+        def docker(text):
+            return scale_drill.Docker('c', run=lambda argv, timeout: SimpleNamespace(returncode=0, stdout=text, stderr=''))
+        self.assertEqual(docker(real + '{"msg":"request_completed"}\n').edge_log('c', 0), (1, True))
+        self.assertEqual(docker('{"msg":"request_completed"}\n').edge_log('c', 0), (1, False))
 
 
 class PolicyRun(unittest.TestCase):
