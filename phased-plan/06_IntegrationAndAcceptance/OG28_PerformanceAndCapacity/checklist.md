@@ -53,7 +53,7 @@ Physical-only `P14-T015` is outside active acceptance by the 27 October user ins
 - [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants. **Failed on staging** (g2_candidate_built_within_caps, g3_serving_interference_bounded_during_candidate, g4_exhaustion_contained) — [receipt](../../../evidence/P14/P14-T018/manifest.json).
 - [x] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
-- [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
+- [x] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants. **Passed** (conditional on the egress cap) — [receipt](../../../evidence/P14/P14-T021/manifest.json).
 - [x] `P14-T022` — Performance report preserves failures and reproducible inputs; execute all variants.
 - [ ] `P14-T023` — Post-tuning load result cannot reuse old binary/config proof; execute all variants.
 - [x] `P14-T024` — Client and server proof both match the final release; execute all variants.

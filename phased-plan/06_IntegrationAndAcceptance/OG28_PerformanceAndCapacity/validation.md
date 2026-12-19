@@ -493,7 +493,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t021"></a>
 ### P14-T021 — Measured capacity and cost envelope is explicit
 
-**Status:** planned / not run. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W06. **Coverage:** R22, R24, U44.
+**Status:** passed, envelope derived 19 December 2026 ([receipt](../../../evidence/P14/P14-T021/manifest.json)), conditional on the egress cap. **Category:** data_quality. **Stable milestone:** P14. **Work:** P14-W06. **Coverage:** R22, R24, U44.
 
 **Preconditions**
 

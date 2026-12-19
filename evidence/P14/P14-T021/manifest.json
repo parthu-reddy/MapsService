@@ -1,24 +1,46 @@
 {
- "files": {
-  "capacity-cost-envelope.json": "d150baa04e21017c99e02888f0b1177fbbd95e86751871b2d5a77fc018a8503d"
- },
- "scenario_id": "P14-T021",
- "sources": {
-  "config/acceptance-deployment-target.json": "9e1dc2d3aff797e3e440b7b858c61a9397d0b36816c287b998f2d9d95bfb66b4",
-  "config/deploy/oracle-staging.json": "6ad1bb96e791e1291bdf0a19cb78ae58522510de782a0f8b90085e5e204b7ca0",
-  "config/operator/capacity-cost.v1.json": "44c239953c2df95b8b51a3ee9172ce7710c161a901b40047b690532a79fda200",
-  "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
-  "evidence/P14/P14-T004/500rps-smoke-report.json": "3af77c59783ffabdbc2197b85621d7ae05d34ce5b631a231f42b40af3927dc3d",
-  "evidence/P14/P14-T004/manifest.json": "7b9d1298d3f461e837ad480e4d32b153ba19efd8a8a0db1502e9eda27d900336",
-  "evidence/P14/P14-T005/manifest.json": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
-  "evidence/P14/P14-T005/rated-load-histograms.json": "04508f5ea912d4a500478cc265d33ac53e30e874835ee122e6e38ed6ce017e5c",
-  "evidence/P14/P14-T006/manifest.json": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
-  "evidence/P14/P14-T007/manifest.json": "05bdeec9d03d81e7d938354101987148d663a768f0da391bb6f9c82d35d32cc9",
-  "evidence/P14/P14-T018/manifest.json": "01b3af70f582873416d1e3aae27ff666f600d1328ceaa45b2e8a4ac221d3aa29",
-  "evidence/P14/P14-T020/manifest.json": "e9a2b8d423862ef6b10a355cee3a85d82866264d8e56e4fee5dd246cae59915c",
-  "evidence/P14/scenarios/P14-T014/manifest.json": "bf70349f5acddbf6b2eb103ac7abbb33c67d2f3d2b7a43f990c4ea2f0e25eec7",
-  "evidence/P14/scenarios/P14-T016/manifest.json": "bacd20b9f6519395393a43779419a062f4d6b0b8af4798af4cd6ae4fdc6cf698",
-  "execution/maps-priority/p14-t021-capacity/inventory.json": "adb90c73afc6759a929a1e297e28d3f9222d9ec39a0e39a9fb2fc92ac80811dc"
- },
- "verdict": "passed"
+  "schema_version": 1,
+  "id": "P14-T021",
+  "status": "passed",
+  "scope": "Envelope derived from recorded runs, not re-measured: the rated 220 offers/s mix of P14-T005, its host headroom, the response bytes it sent, the data inventory and the operator's costs. Names hardware, regions, data size, mix, availability and limits, and claims no high availability or autoscaled capacity.",
+  "command": [
+    "python3",
+    "execution/maps-priority/p14-t021-capacity/envelope.py",
+    "--record"
+  ],
+  "started_at_utc": "2026-12-19T09:45:54.100156+00:00",
+  "finished_at_utc": "2026-12-19T09:45:54.100156+00:00",
+  "inputs_sha256": {
+    "config/acceptance-deployment-target.json": "9e1dc2d3aff797e3e440b7b858c61a9397d0b36816c287b998f2d9d95bfb66b4",
+    "config/deploy/oracle-staging.json": "6ad1bb96e791e1291bdf0a19cb78ae58522510de782a0f8b90085e5e204b7ca0",
+    "config/operator/capacity-cost.v1.json": "44c239953c2df95b8b51a3ee9172ce7710c161a901b40047b690532a79fda200",
+    "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+    "evidence/P14/P14-T004/500rps-smoke-report.json": "3af77c59783ffabdbc2197b85621d7ae05d34ce5b631a231f42b40af3927dc3d",
+    "evidence/P14/P14-T004/manifest.json": "7b9d1298d3f461e837ad480e4d32b153ba19efd8a8a0db1502e9eda27d900336",
+    "evidence/P14/P14-T005/manifest.json": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
+    "evidence/P14/P14-T005/rated-load-histograms.json": "04508f5ea912d4a500478cc265d33ac53e30e874835ee122e6e38ed6ce017e5c",
+    "evidence/P14/P14-T006/manifest.json": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
+    "evidence/P14/P14-T007/manifest.json": "05bdeec9d03d81e7d938354101987148d663a768f0da391bb6f9c82d35d32cc9",
+    "evidence/P14/P14-T018/manifest.json": "01b3af70f582873416d1e3aae27ff666f600d1328ceaa45b2e8a4ac221d3aa29",
+    "evidence/P14/P14-T020/manifest.json": "e9a2b8d423862ef6b10a355cee3a85d82866264d8e56e4fee5dd246cae59915c",
+    "evidence/P14/scenarios/P14-T014/manifest.json": "bf70349f5acddbf6b2eb103ac7abbb33c67d2f3d2b7a43f990c4ea2f0e25eec7",
+    "evidence/P14/scenarios/P14-T016/manifest.json": "bacd20b9f6519395393a43779419a062f4d6b0b8af4798af4cd6ae4fdc6cf698",
+    "execution/maps-priority/p14-t021-capacity/inventory.json": "adb90c73afc6759a929a1e297e28d3f9222d9ec39a0e39a9fb2fc92ac80811dc"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T021/capacity-cost-envelope.json",
+      "sha256": "d150baa04e21017c99e02888f0b1177fbbd95e86751871b2d5a77fc018a8503d"
+    },
+    {
+      "path": "evidence/P14/P14-T021/envelope-judgement.json",
+      "sha256": "b1f989c0c10fb0f97bacbedc2b529f48e99edcce0ec1757ee2b7ceb6a822dc91"
+    }
+  ],
+  "limitations": [
+    "The USD 0.0 cost holds only while egress stays within the 10 TB a month free allowance, 15.2% of the rated load sustained (65.7 TB). The cap is an operating limit nothing enforces.",
+    "The host is checked against the operator-stated free limits (4 OCPUs, 24 GB). Oracle's Always Free page says 2 OCPUs and 12 GB, so the tenancy's entitlement is unconfirmed (Oracle console, Limits, Quotas and Usage).",
+    "One virtual machine: no failover is rated. The load generator ran on the served VM. P14-T020 is incomplete (in-flight write replay unexecuted): no autoscaled capacity is claimed.",
+    "capacity_rated false beyond the recorded mix; production_ready false."
+  ]
 }

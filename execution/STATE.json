@@ -44842,6 +44842,13 @@
       "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): a capped national basemap build (1 CPU, 4 GiB, lowest CPU weight, its own volume) beside the adopted mixed traffic, then a memory-exhausted and a disk-exhausted build. Serving interference, containment, the active release and the capacity report re-derived from raw rows and samples. Same-host placement only; a separate build worker was not tested.",
       "run_id": "20261218T202320Z",
       "previous_state": null
+    },
+    "P14-T021": {
+      "status": "passed",
+      "evidence_path": "evidence/P14/P14-T021/manifest.json",
+      "scope": "Envelope derived from recorded runs, not re-measured: the rated 220 offers/s mix of P14-T005, its host headroom, the response bytes it sent, the data inventory and the operator's costs. Names hardware, regions, data size, mix, availability and limits, and claims no high availability or autoscaled capacity.",
+      "run_id": null,
+      "previous_state": null
     }
   },
   "external_gates": {

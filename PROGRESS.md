@@ -1,3 +1,17 @@
+## P14-T021 passes, conditionally: the capacity and cost envelope is explicit — 19 December 2026
+
+Ledger **487/507 passed, 20 remaining** (+1: P14-T021).
+
+- **P14-T021** ([receipt](evidence/P14/P14-T021/manifest.json), [envelope](evidence/P14/P14-T021/capacity-cost-envelope.json)): **passed**, all
+  eight gates. The envelope is derived from recorded runs, not re-measured: rated 220 offers/s mix (P14-T005), host headroom, response bytes, data
+  inventory and the operator's costs. One VM, no failover, no autoscaled capacity claimed.
+- **Condition:** USD 0 holds only while egress stays within Oracle's free 10 TB a month, 15.2% of the rated load sustained (65.7 TB). The operator
+  chose that cap; nothing in the stack enforces it. The host (4 CPUs, 24 GB) is checked against the limits the operator stated; Oracle's Always Free
+  page says 2 OCPUs and 12 GB, so the tenancy's entitlement is unconfirmed.
+- **P14-T020 stays open, `incomplete`:** the drill (20261219T084450Z) passes every gate after two ApiGateway fixes (PR 12, merged), the policy run
+  passes, and the in-flight write replay variant has not run ([receipt](evidence/P14/P14-T020/manifest.json)).
+
+
 ## P14-T017 passes and P14-T018 fails on Oracle staging — 19 December 2026
 
 Ledger **486/507 passed, 21 remaining** (+1: P14-T017).

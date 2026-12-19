@@ -139,7 +139,7 @@ class Envelope(unittest.TestCase):
             (root/envelope.COSTS).write_text(json.dumps(COSTS))
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(envelope.main(['--record'], root), 0)
-            self.assertTrue((root/envelope.EVIDENCE/'manifest.json').exists())
+            self.assertTrue((root/envelope.EVIDENCE/'envelope-judgement.json').exists())
 
 
 if __name__ == '__main__':

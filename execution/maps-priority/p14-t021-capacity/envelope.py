@@ -141,7 +141,7 @@ def main(argv, root=ROOT):
         (root/EVIDENCE).mkdir(parents=True, exist_ok=True)
         data = json.dumps(dict(envelope, gates=results), indent=1, sort_keys=True).encode() + b'\n'
         (root/EVIDENCE/'capacity-cost-envelope.json').write_bytes(data)
-        (root/EVIDENCE/'manifest.json').write_text(json.dumps(dict(scenario_id=SID, verdict='passed', files={'capacity-cost-envelope.json': hashlib.sha256(data).hexdigest()},
+        (root/EVIDENCE/'envelope-judgement.json').write_text(json.dumps(dict(scenario_id=SID, verdict='passed', files={'capacity-cost-envelope.json': hashlib.sha256(data).hexdigest()},
                                                                   sources=envelope['sources']), indent=1, sort_keys=True) + '\n')
     return 2 if failed else 0
 

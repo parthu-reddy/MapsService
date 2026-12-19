@@ -1,0 +1,54 @@
+[
+ {
+  "name": "failing-gate-recorded",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "and all(envelope['gates'].values()), 'envelope not passed'",
+  "new": ", 'envelope not passed'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_an_envelope_with_a_failing_gate"
+ },
+ {
+  "name": "changed-envelope-recorded",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "assert judged['files']['capacity-cost-envelope.json'] == sha(ENVELOPE), 'envelope changed since it was judged'",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_an_envelope_changed_since"
+ },
+ {
+  "name": "audit-skipped",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "assert found == [], found",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_an_input_whose_bytes_changed"
+ },
+ {
+  "name": "counts-not-moved",
+  "file": "execution/maps-priority/p14-t021-capacity/record_envelope.py",
+  "old": "row = shared.update_ledger(ledger, SID, True, receipt, decision, {})",
+  "new": "row = shared.update_ledger(ledger, SID, False, receipt, decision, {})",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_envelope"
+  ],
+  "expect": "test_a_passed_envelope_is_recorded"
+ }
+]
