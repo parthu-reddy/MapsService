@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {test,expect,type BrowserContext} from '@playwright/test';
-import {fixtureOwner,origin,session,signIn,sql,scalar,authority,uuid,phone,identityFault} from './fixtures';
+import {fixtureOwner,origin,session,signIn,sql,scalar,authority,uuid,phone,identityFault,loopbackReview,logout} from './fixtures';
 
 const reviewPolygon={type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]};
 const hostCookieSuffix=createHash('sha256').update('/').digest('hex').slice(0,8);
@@ -229,4 +229,39 @@ test('original P15-T016 Identity outage fails closed and recovers on the owned s
   for(const context of contexts)await context.close();
   await info.attach('identity-outage-observations',{body:Buffer.from(JSON.stringify(observations,null,2)),contentType:'application/json'});
  }
+});
+
+// Needs only IdentityService, the gateway, the edge and the map page, so an owned review stack runs it in every pinned engine.
+test('real sign-in and sign-out hold the same cookie, proof and cross-tab boundaries in every engine',async({page,context,browser},info)=>{
+ if(!process.env.MAPS_LIVE_COMPOSE_PROJECT?.startsWith('maps-review-'))throw Error('Use a fresh owned review stack');
+ test.setTimeout(120000);await fixtureOwner();
+ const own='9000'+String((Number(phone.slice(4))+100+['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated'].indexOf(info.project.name))%1000000).padStart(6,'0');
+ const endSession=origin+'/api/v1/maps-session/logout',ready=(tab:typeof page)=>expect(tab.getByRole('button',{name:/^Sign (in|out)$/}).first()).toBeVisible({timeout:25000});
+ // The map itself is not asserted: this journey also runs on a review stack without map data.
+ await page.goto(origin+'/');await ready(page);await page.bringToFront();
+ expect((await session(context)).authenticated).toBe(false);
+ await signIn(page,own);
+ const active=await session(context);
+ expect(active.authenticated).toBe(true);expect(active.subject).toMatch(uuid);
+ const credential=(await context.cookies(origin)).find(c=>c.name==='__Host-maps-'+hostCookieSuffix);
+ expect({secure:credential?.secure,httpOnly:credential?.httpOnly,sameSite:credential?.sameSite,path:credential?.path}).toEqual({secure:true,httpOnly:true,sameSite:'Strict',path:'/'});
+ expect(await page.evaluate(()=>document.cookie)).not.toContain('__Host-maps-');
+ const second=await context.newPage();await second.goto(origin+'/');await ready(second);
+ await expect(second.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+ const headers=(extra:Record<string,string>)=>({Origin:origin,'Content-Length':'0',...extra});
+ for(const [label,sent] of [['no proof',headers({})],['bogus proof',headers({'X-CSRF-Token':'bogus-proof'})],['foreign origin',headers({Origin:'https://attacker.invalid','X-CSRF-Token':active.csrf})]] as const){
+  expect((await context.request.post(endSession,{data:'',headers:sent})).status(),label).toBe(403);
+ }
+ expect((await session(context)).authenticated).toBe(true);
+ // A stranger without the cookie learns nothing about the signed-in person.
+ const stranger=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
+ try{const seen=await session(stranger);expect(seen.authenticated).toBe(false);expect(JSON.stringify(seen)).not.toContain(active.subject);}finally{await stranger.close();}
+ await page.bringToFront();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
+ await second.bringToFront();
+ await expect(second.getByRole('button',{name:'Sign in',exact:true})).toBeVisible({timeout:25000});
+ expect((await session(context)).authenticated).toBe(false);
+ // The ended credential cannot be replayed.
+ const replay=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
+ try{await replay.addCookies([credential!]);expect((await session(replay)).authenticated).toBe(false);}finally{await replay.close();await logout(context);}
 });

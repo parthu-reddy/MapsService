@@ -1,6 +1,7 @@
 """Phase 9: map-data fixture admission, release binding and transfer reuse (scripts/deploy/stack_build.py)."""
 import hashlib
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -133,6 +134,14 @@ class ReleaseBinding(unittest.TestCase):
         source = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
         self.assertIn('stack_build.check_prepared(', source)
         self.assertNotIn("hashlib.sha256(bundle.read_bytes()", source)
+
+    def test_the_local_stack_sets_every_variable_the_compose_files_require(self):
+        # Compose resolves variables of profiles it does not start, so one missing name stops the local stack.
+        source = (ROOT/'scripts/dev/local_identity_stack.py').read_text()
+        written = set(re.findall(r'\b(MAPS_[A-Z_]+)=', source))
+        for name in ('compose.production.json', 'compose.local-identity.json'):
+            required = set(re.findall(r'\$\{(MAPS_[A-Z_]+):?\?', (ROOT/'deploy'/name).read_text()))
+            self.assertEqual(sorted(required - written), [], name)
 
 
 class TransferReuse(unittest.TestCase):

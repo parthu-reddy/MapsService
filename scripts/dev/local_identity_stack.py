@@ -253,7 +253,9 @@ def write_environment(state, images, repo, origin, port, http_port):
         MAPS_LOCAL_IDENTITY_DB_PASSWORD=state['identity_db_password'],
         MAPS_LOCAL_IDENTITY_HMAC_SECRET=state['hmac_secret'], MAPS_LOCAL_AUCTION_TOKEN_SECRET=state['auction_secret'],
         # Declared by the map-data profile, which this stack does not start; compose still resolves them.
-        MAPS_PUBLIC_IMAGE='unused', MAPS_ASSETS_IMAGE='unused', MAPS_MARTIN_IMAGE='unused', MAPS_MARTIN_DSN='unused')
+        MAPS_PUBLIC_IMAGE='unused', MAPS_ASSETS_IMAGE='unused', MAPS_MARTIN_IMAGE='unused', MAPS_MARTIN_DSN='unused',
+        MAPS_RELEASE_IMAGE='unused', MAPS_VALHALLA_IMAGE='unused', MAPS_NOMINATIM_IMAGE='unused', MAPS_NATIONAL_DIR='unused',
+        MAPS_SEARCH_DIR='unused', MAPS_BASEMAP_DIR='unused')
     env = RUNTIME/'compose.env'
     env.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
     env.chmod(0o600)
