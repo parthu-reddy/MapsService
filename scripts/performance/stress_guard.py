@@ -47,10 +47,17 @@ def serving():
     ids = run(['docker', 'ps', '-aq', '--no-trunc', '--filter', f'label=com.docker.compose.project={PROJECT}']).stdout.split()
     if not ids:
         return {}
+    return fold(run(['docker', 'inspect', '-f', '{{index .Config.Labels "com.docker.compose.service"}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Running}}', *ids]).stdout.splitlines())
+
+
+def fold(lines):
+    """{service: (restarts, OOM-killed, running)} over every replica of a service: the highest restart count, any OOM kill,
+    running while any replica runs. A replica stopped on purpose (P14-T020's drill) is not the service stopped."""
     out = {}
-    for line in run(['docker', 'inspect', '-f', '{{index .Config.Labels "com.docker.compose.service"}} {{.RestartCount}} {{.State.OOMKilled}} {{.State.Running}}', *ids]).stdout.splitlines():
+    for line in lines:
         service, restarts, oom, running = line.split()
-        out[service] = (int(restarts), oom == 'true', running == 'true')
+        before = out.get(service, (0, False, False))
+        out[service] = (max(before[0], int(restarts)), before[1] or oom == 'true', before[2] or running == 'true')
     return out
 
 

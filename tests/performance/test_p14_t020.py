@@ -281,6 +281,18 @@ class Controller(unittest.TestCase):
         self.assertEqual(host.scaled, [])
 
 
+class GuardReplicas(unittest.TestCase):
+    def test_a_stopped_replica_is_not_the_service_stopped_in_either_order(self):
+        import stress_guard
+        up, down = 'edge 0 false true', 'edge 0 false false'
+        start = stress_guard.fold([up])
+        for lines in ([up, down], [down, up]):
+            self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold(lines), start, (0, 0)), [])
+        self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([down, down]), start, (0, 0)), ['serving_stopped:edge'])
+        self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([up, 'edge 3 false true']), start, (0, 0)), ['serving_restarted:edge'])
+        self.assertEqual(stress_guard.breaches(9 << 30, 9 << 30, stress_guard.fold([up, 'edge 0 true true']), start, (0, 0)), ['serving_oom_killed:edge'])
+
+
 class PolicyRun(unittest.TestCase):
     def test_the_policy_steps_match_the_generator_and_never_exceed_the_rated_load(self):
         procedure = p14_oracle.PROCEDURES['P14-T020P']

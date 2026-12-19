@@ -440,5 +440,18 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_demand_is_the_median"
+ },
+ {
+  "name": "guard-last-replica-wins",
+  "file": "scripts/performance/stress_guard.py",
+  "old": "before[2] or running == 'true')",
+  "new": "running == 'true')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_a_stopped_replica"
  }
 ]
