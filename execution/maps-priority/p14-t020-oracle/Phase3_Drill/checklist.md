@@ -1,4 +1,4 @@
-- [ ] Full 900 s drill
-- [ ] Full 1,200 s policy run with calibrated thresholds
-- [ ] record.py verdict for both runs written to evidence/P14/P14-T020/
-- [ ] check-staging after the runs
+- [x] Full 900 s drill (20261219T025934Z: failed g3)
+- [x] Full 1,200 s policy run (20261219T034600Z: failed p1, p3, p4)
+- [x] record.py verdict (failed) written to evidence/P14/P14-T020/
+- [x] staging restored by hand; status all ok

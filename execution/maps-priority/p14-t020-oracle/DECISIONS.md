@@ -39,3 +39,25 @@ ApiGateway `19826b6e` `application-maps.yml`, `scripts/performance/mixed-public-
   Its `listening` flag was wrong everywhere: the edge logs that line as plain text, not JSON, so gate g2 would have passed
   vacuously. Fixed and tested before the run of record. The edge serves only private (area/identity) requests; tiles
   and search do not pass through it, so its request count is small by design.
+
+## Result (19 Dec 2026): P14-T020 failed; recorded in evidence/P14/P14-T020/scale-failure-drill.json
+Drill run 20261219T025934Z (900 s) and policy run 20261219T034600Z (1,200 s) on staging. Failed gates: g3, p1, p3, p4.
+Held: g1 (every action on time), g2 (the unready edge replica ran 18 samples, never listened, served nothing), g4, g5-g11,
+p2 (changes at least 60 s apart, 1-2 replicas) and p-invariants (errors, ACL, acknowledged and replayed writes, cleanup).
+
+- **F1 (service, not tooling): an added Valhalla replica gets no traffic while the original lives.** It received 614 bytes
+  (health checks) over 120 s, then 5.8 MB only after the original was killed. `internal/routinggraph/pool.go` and
+  `regional.go` give each Valhalla host one keep-alive connection (`MaxConnsPerHost = 1`), and under constant load it
+  never closes, so new replicas are never dialled. Scaling Valhalla out therefore adds no capacity. Fix needs a code change
+  in routinggraph (rotate or re-resolve connections), a new image and a deploy: not done.
+- **F2 (policy): edge CPU is not proportional to load.** The edge serves only private (area/identity) requests, about
+  15 per second, and its 0.5-CPU demand is a near-constant floor (about 0.05). The policy scaled edge up at 318 s and never
+  down; staging ended with two edge replicas (p1, p4). Valhalla followed the load exactly: up 323 s, down 713 s, up 924 s,
+  down 1155 s, each in its window, 60 s apart. Edge needs a load-proportional signal (requests from its own log) or no
+  policy.
+- **F3: `in_flight_write_replay` was not exercised.** No write was unanswered when the replica was killed, so that variant is
+  still unexecuted; a pass needs one.
+- **After the runs:** staging was put back by hand to one edge and one Valhalla, all services healthy, and
+  `maps-autoscale.service` was stopped so it cannot add replicas during other load runs. The next deploy starts it again.
+- Harness defects found and fixed on the way (each tested): the guard misread a killed replica as a stopped service; the
+  edge listener line was matched as JSON; the policy procedure left `{compose}` unfilled and lost a run's data.

@@ -11,3 +11,6 @@ Fill `config/operator/capacity-cost.v1.json` (or say it in chat): currency, mont
 price per TB of egress, and the monthly budget. A free-tier host is price 0, but only the user can say what is billed.
 The envelope's egress figure (25 MB/s of response bodies, about 66 TB a month if sustained) is an upper bound derived
 from the rated run, not a network meter reading.
+
+**Status 19 Dec 2026:** unchanged, still blocked only on the operator price and budget (g6, g7). P14-T020 failed, so the
+envelope states that scaling out does not add capacity today (F1 in the T020 DECISIONS) and claims no autoscaled capacity.
