@@ -57,7 +57,7 @@ func newSourceDevelopment(ctx context.Context, engine, graph string, smoke Profi
 		transport.MaxConnsPerHost = slots
 		transport.MaxIdleConnsPerHost = slots
 	}
-	p := &Pool{manifest: Manifest{Release: graph, ProfileSHA: hex.EncodeToString(h[:])}, profile: smoke, base: engine, client: &http.Client{Transport: transport, Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, gate: make(chan struct{}, slots), regionalVerify: verify, regionalAccess: access}
+	p := &Pool{manifest: Manifest{Release: graph, ProfileSHA: hex.EncodeToString(h[:])}, profile: smoke, base: engine, client: engineClient(transport, 4*time.Second), gate: make(chan struct{}, slots), regionalVerify: verify, regionalAccess: access}
 	p.sourcePolicy = policy
 	if policy != nil {
 		p.countryBudget = true

@@ -141,7 +141,7 @@ func New(ctx context.Context, root *os.Root, engine string) (*Pool, error) {
 	transport.MaxIdleConnsPerHost = 1
 	transport.ResponseHeaderTimeout = time.Second
 	transport.DisableCompression = true
-	client := &http.Client{Transport: transport, Timeout: 2 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
+	client := engineClient(transport, 2*time.Second)
 	return &Pool{root: root, manifest: m, profile: p, base: u.Scheme + "://" + u.Host, client: client, gate: make(chan struct{}, 1)}, nil
 }
 func (p *Pool) Close() { p.client.CloseIdleConnections() }

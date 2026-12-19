@@ -61,3 +61,10 @@ p2 (changes at least 60 s apart, 1-2 replicas) and p-invariants (errors, ACL, ac
   `maps-autoscale.service` was stopped so it cannot add replicas during other load runs. The next deploy starts it again.
 - Harness defects found and fixed on the way (each tested): the guard misread a killed replica as a stopped service; the
   edge listener line was matched as JSON; the policy procedure left `{compose}` unfilled and lost a run's data.
+
+## F1 fix (19 Dec 2026, not yet shipped or verified on staging)
+`internal/routinggraph/rotate.go`: every pool reaches its engine through `engineClient`, whose transport marks one request
+`Connection: close` after `ConnectionMaxAge` (30 s), so the next request dials again and resolves the service name anew.
+Unit tests (`rotate_test.go`) show one connection reused inside the age, one new connection after it, and both pools built
+with it; each was watched failing without the fix. **Not verified:** that Docker's DNS answer for two Valhalla replicas
+actually sends a fresh dial to the second one. Only a drill after the new image is on staging shows that (gate g3, p3).
