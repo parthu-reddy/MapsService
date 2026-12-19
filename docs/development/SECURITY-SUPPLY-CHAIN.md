@@ -28,8 +28,9 @@ cache. Record database schema, build date and checksum, not just scanner version
 ## CI scan (no local scanner caches needed)
 
 `.github/workflows/supply-chain.yml` runs `scripts/security/ci_scan.py` on an
-`ubuntu-24.04-arm` runner after every successful `publish-images` run, every
-Monday and on demand, and uploads the report directory as an artifact whether
+`ubuntu-24.04-arm` runner on demand only (`gh workflow run supply-chain.yml --ref main`;
+since 19 December 2026 it no longer follows `publish-images` or runs on Mondays, so run
+it after a publish and regularly), and uploads the report directory as an artifact whether
 the gate passes or fails. It decides with the same `supply_chain.evaluate`.
 
 - **Scanners**: Syft 1.55.0 and Grype 0.121.0, archive and binary SHA-256

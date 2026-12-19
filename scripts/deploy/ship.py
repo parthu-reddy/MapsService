@@ -101,6 +101,17 @@ def tested_base(sha):
     raise Failed('pins_walk_exceeded', sha)
 
 
+def ensure_foundation(sha, tip):
+    """foundation-checks no longer runs on a push (it is manual), so start it for `sha` when it has no run. gh can only
+    dispatch a branch, so only the tip of main can be started; any older commit must already have its run."""
+    if runs('foundation.yml', sha):
+        return 'existing'
+    if sha != tip:
+        raise Failed('foundation_missing', f'{sha}: not the tip of origin/main, so it cannot be started')
+    run(['gh', 'workflow', 'run', 'foundation.yml', '--ref', 'main'])
+    return 'dispatched'
+
+
 def wait(workflow, sha, deadline, after=None, sleep=time.sleep, clock=time.monotonic):
     """Block until the newest `workflow` run for `sha` (created after `after`, an ISO time) completes; return its id.
     Raises Failed('<workflow>_missing'|'<workflow>_timeout'|'<workflow>_failed'|'<workflow>_unobservable')."""
@@ -172,8 +183,11 @@ def ship(skip_publish):
     if skip_publish:
         # 7 Dec 2026: a --skip-publish deploy shipped 55db62a5d, whose foundation run would have failed the repository
         # guard; nothing had run it. Deploying now needs foundation to pass on the newest non-pins commit.
-        stage('foundation', wait, 'foundation.yml', tested_base(sha), FOUNDATION_DEADLINE)
+        tested = tested_base(sha)
+        stage('foundation_run', ensure_foundation, tested, sha)
+        stage('foundation', wait, 'foundation.yml', tested, FOUNDATION_DEADLINE)
     else:
+        stage('foundation_run', ensure_foundation, sha, sha)
         stage('foundation', wait, 'foundation.yml', sha, FOUNDATION_DEADLINE)
         dispatched = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time()-5))
         stage('dispatch', run, ['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main'])

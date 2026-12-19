@@ -1,5 +1,8 @@
 name: foundation-checks
-on: [push, pull_request]
+# Manual only (19 Dec 2026): a push no longer starts it, so a billing refusal or a red run is seen when someone asks for
+# one. scripts/deploy/ship.py starts it for the commit it ships.
+on:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

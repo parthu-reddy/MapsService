@@ -139,6 +139,38 @@ PINS = ['deploy/pins/app.env', 'config/toolchain/stack-images.json', 'internal/n
 A, B, C, D = ('a'*40, 'b'*40, 'c'*40, 'd'*40)
 
 
+class EnsureFoundation(unittest.TestCase):
+    """foundation-checks is manual: ship starts it for the commit it ships, but never invents one for an older commit."""
+
+    def ensure(self, listing, sha, tip):
+        fake, calls = gh([listing])
+        with mock.patch.object(ship, 'run', fake):
+            return ship.ensure_foundation(sha, tip), calls
+
+    def test_a_commit_with_a_run_is_left_alone(self):
+        got, calls = self.ensure([{'databaseId': 1, 'status': 'completed', 'conclusion': 'success', 'createdAt': 'x'}], SHA, SHA)
+        self.assertEqual(got, 'existing')
+        self.assertEqual(len(calls), 1, 'only the listing, no dispatch')
+
+    def test_the_tip_without_a_run_is_dispatched_on_main(self):
+        got, calls = self.ensure([], SHA, SHA)
+        self.assertEqual(got, 'dispatched')
+        self.assertEqual(calls[-1], ['gh', 'workflow', 'run', 'foundation.yml', '--ref', 'main'])
+
+    def test_an_older_commit_without_a_run_fails_by_name(self):
+        with self.assertRaises(ship.Failed) as caught:
+            self.ensure([], SHA, 'a' * 40)
+        self.assertEqual(caught.exception.kind, 'foundation_missing')
+
+    def test_no_workflow_starts_by_itself(self):
+        for path in sorted((Path(__file__).resolve().parents[2]/'.github/workflows').glob('*.yml')):
+            triggers = [line for line in path.read_text().split('\njobs:')[0].splitlines() if not line.lstrip().startswith('#')]
+            block = '\n'.join(triggers).split('\non:', 1)[1]
+            self.assertEqual([x.strip() for x in block.splitlines() if x.strip() and not x.startswith(('permissions', 'concurrency', 'env'))][:1], ['workflow_dispatch:'], path.name)
+            for automatic in ('push', 'pull_request', 'schedule', 'workflow_run'):
+                self.assertNotIn(automatic, block, f'{path.name} would start on {automatic}')
+
+
 class TestedBase(unittest.TestCase):
     """--skip-publish deploys origin/main without foundation-checks unless ship asks for them. Foundation does not run on
     publish-images' own pins commits, so the commit whose CI must pass is the newest one that is not such a commit."""
@@ -167,6 +199,7 @@ class SkipPublish(unittest.TestCase):
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', return_value=A), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
+                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
                 mock.patch.object(ship, 'wait', side_effect=lambda w, s, d: order.append(('wait', w, s))) as waited, \
                 mock.patch.object(ship, 'capabilities', return_value={}):
             ship.ship(skip_publish=True)
@@ -181,6 +214,7 @@ class SkipPublish(unittest.TestCase):
                                   ship.subprocess.CompletedProcess(argv, 0)), \
                 mock.patch.object(ship, 'full_sha', return_value=A), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
+                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
                 mock.patch.object(ship, 'wait', side_effect=ship.Failed('foundation_failed', '1')):
             with self.assertRaises(ship.Failed) as caught:
                 ship.ship(skip_publish=True)
