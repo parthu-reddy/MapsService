@@ -65,6 +65,17 @@ func TestPublicSnapshotGuards(t *testing.T) {
 			t.Fatal("served bytes mutated")
 		}
 	})
+	// The manifest lists every tile of the archive, so a valid address it lacks has nothing in it. That is an empty
+	// tile, as on the national path, and it must be readable cross-origin or a renderer reports a network failure.
+	t.Run("AbsentTileIsEmptyAndCrossOriginReadable", func(t *testing.T) {
+		for _, path := range []string{url + "tiles/14/0/0.mvt", url + "filtered/14/0/0.mvt?layers=roads"} {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+			if w.Code != 204 || w.Body.Len() != 0 || w.Header().Get("Access-Control-Allow-Origin") != "*" || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
+				t.Fatalf("%s: %d %v", path, w.Code, w.Header())
+			}
+		}
+	})
 	t.Run("StrictAddressesAndPrivateCatalogue", func(t *testing.T) {
 		for _, path := range []string{"/catalog", "/maps/public/catalog", url + "../catalog", url + "tiles/15/0/0.mvt", url + "tiles/1/2/0.mvt", url + "tiles/1/01/0.mvt", url + "tiles/1/0/0.mvt?source=private", url + "%73chema.json"} {
 			r := httptest.NewRecorder()

@@ -153,9 +153,9 @@ def main():
         get('credentials-denied',prefix+'release.json',{'Origin':'https://hostile.example','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'},method='OPTIONS',expected=403)
         for query in ['role=admin','highways=primary%27%3BDROP%20TABLE','state=unknown','pois=true']:
             get('public-filter-denied-'+str(len(report['http'])),'/maps/public/'+revision+'/tiles/14/11723/7596.mvt?'+query,expected=404)
-        # A static release serves only the tiles it holds (hosting.go answers 404 for any other address); the
-        # empty-200 tile belongs to the national release path, covered by internal/publicmaps national_test.go.
-        get('absent-tile','/maps/public/'+revision+'/tiles/14/0/0.mvt',{'Origin':f'https://127.0.0.1:{cp}'},expected=404)
+        # An address the manifest does not list is an empty tile the other origin can read, not a network failure.
+        body,headers=get('absent-tile','/maps/public/'+revision+'/tiles/14/0/0.mvt',{'Origin':f'https://127.0.0.1:{cp}'},expected=204)
+        if body or headers.get('access-control-allow-origin')!='*':raise ValueError('absent tile must be an empty public tile')
         encoded=reference.parent/'tiles.json'
         if sha(encoded)!=source['artifacts_sha256']['tiles.json']:raise ValueError('encoded archive bytes changed')
         import base64

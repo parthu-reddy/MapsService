@@ -475,9 +475,10 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 				}
-			} else if tiles, ok = s.tiles[key]; !ok {
-				fail(w, 404)
-				return
+			} else {
+				// The manifest lists every tile of the archive, so an address it lacks holds nothing: an empty tile, as on the national path.
+				tiles, ok = s.tiles[key]
+				empty = !ok
 			}
 			gzipAllowed = true
 			if layers != "" {
