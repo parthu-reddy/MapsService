@@ -232,5 +232,83 @@
    "tests.performance.test_p14_t006_record.Recordable.test_refuses_rows_off_the_stepped_schedule_and_report_disagreement"
   ],
   "expect": "test_refuses_rows_off_the_stepped_schedule"
+ },
+ {
+  "name": "body_timeout_is_incorrect_2xx",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "return 'timeout' if cls == '2xx' and row.get('error_kind') == 'timeout' else cls",
+  "new": "return cls",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+  ],
+  "expect": "test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+ },
+ {
+  "name": "counts_by_wire_class",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "e['counts'] = {c: e['answers'].get(c, 0) for c in CLASSES}",
+  "new": "e['counts'] = {c: e['classes'].get(c, 0) for c in CLASSES}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+  ],
+  "expect": "test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+ },
+ {
+  "name": "windows_by_wire_class",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "add(windows.setdefault((w, endpoint), tally()), row, answer, out)",
+  "new": "add(windows.setdefault((w, endpoint), tally()), row, cls, outcome(row, cls))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+  ],
+  "expect": "test_a_2xx_whose_body_timed_out_is_a_timeout_not_a_wrong_answer"
+ },
+ {
+  "name": "summary_without_baseline_latency",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "                baseline_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['baseline_latency'].items()},\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_baseline_outside_adopted_targets"
+  ],
+  "expect": "test_baseline_outside_adopted_targets"
+ },
+ {
+  "name": "summary_without_recovered_latency",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "                recovered_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['recovered_latency'].items()},\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_latency_not_recovered_after_the_budget"
+  ],
+  "expect": "test_latency_not_recovered_after_the_budget"
+ },
+ {
+  "name": "summary_without_incorrect_endpoints",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "                incorrect_2xx={n: e['incorrect_2xx'] for n, e in derived['endpoints'].items() if e['incorrect_2xx']},\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_incorrect_2xx"
+  ],
+  "expect": "test_incorrect_2xx"
  }
 ]

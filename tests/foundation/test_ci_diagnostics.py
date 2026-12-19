@@ -35,6 +35,19 @@ class HostedDiagnosticsTest(unittest.TestCase):
                 path.write_text(text);self.assertEqual(ci.safe_unittest_outcomes(path),{})
             self.assertEqual(ci.safe_unittest_outcomes(Path(folder)/'missing.json'),{})
 
+    def test_node_failures_give_places_and_never_names_or_values(self):
+        # The layout node 24 --test printed for a forced failure on 18 Dec 2026.
+        private='PRIVATE value'
+        output=('✖ failing tests:\n\ntest at tests/performance/p14-load.test.mjs:156:1\n✖ '+private+' (14116.4ms)\n  AssertionError: '+private+
+                '\n  17 !== 15\n      at TestContext.<anonymous> (file:///home/x/tests/performance/p14-load.test.mjs:166:9)\n\n'
+                'test at tests/performance/absent.test.mjs:1:1\n✖ x\n\ntest at '+private+':2:1\n✖ x\n\ntest at tests/performance/load.test.mjs:9:1\n✖ x\n')
+        actual=ci.safe_node_failures(output)
+        self.assertEqual(actual,[{'package':'tests/performance/p14-load.test.mjs','test':'line 156','failed_at':'line 166'},
+                                 {'package':'tests/performance/load.test.mjs','test':'line 9','failed_at':''}])
+        self.assertNotIn('PRIVATE',json.dumps(actual))
+        self.assertEqual(ci.safe_node_failures(''),[])
+        self.assertTrue(set(ci.NODE_STAGES)<=set(ci.STAGES))
+
     def test_public_summary_never_serializes_private_command_or_raw_logs(self):
         private='PRIVATE-driver-argument'
         row={'argv':[private],'stdout':private,'stderr':private,'exit_code':1,'timed_out':False,'timeout_seconds':120,'elapsed_seconds':.1}

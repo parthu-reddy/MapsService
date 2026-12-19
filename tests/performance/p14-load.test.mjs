@@ -13,7 +13,7 @@ import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
-import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule,drillInstants} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES,assignment,aclOffsets,ACL,schedule,uncertainAfter,updatable,areaReadOk,drillInstants} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -22,6 +22,16 @@ const SIGNED_ENDPOINTS=['area_get','area_list','note_get','area_create','area_up
 const tileBody=Buffer.from('owned tile'),tileRelease='b'.repeat(64),pub=`/public/${'c'.repeat(64)}/tiles/`;
 // The P14 cycle as the controller builds it (oracle_load.cycle of the workload file's mix); test_p14_oracle.py checks
 // that the controller's own cycle has these proportions and that this generator accepts it.
+// The live profiles drop an offer dispatched over 250 ms late. These tests run in real time on shared machines, where the
+// host itself pauses for longer (foundation-checks run 50298497494), so here an offer is sent however late it is and none
+// is refused for being sent together with the ones the pause held back. Lateness has its own test, with a forced stall,
+// in mixed-public-load.test.mjs.
+const P14=Object.entries(PROFILES).filter(([name])=>name.startsWith('p14-'));
+const LIVE_MAX_LAG=P14.map(([name,p])=>[name,p.maxLagMs]),HOST_PAUSE_MS=5000,IN_FLIGHT=512;
+for(const [,p] of P14)p.maxLagMs=HOST_PAUSE_MS;
+test('every live P14 profile refuses to send an offer more than 250 ms late',()=>{
+ assert.deepEqual(LIVE_MAX_LAG.map(([,lag])=>lag),P14.map(()=>250));
+});
 function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.values(mix).reduce((a,b)=>a+b,0),slots=Array(n).fill(null),others=Object.entries(mix).filter(([k])=>k!=='map').sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const step=Math.floor(n/(others.length*Math.max(...others.map(([,v])=>v))));
  others.forEach(([kind,rate],i)=>{for(let j=0;j<rate;j++){let p=(Math.floor(j*n/rate)+i*step)%n;while(slots[p])p=(p+1)%n;slots[p]=kind;}});return slots.map(s=>s??'map');}
@@ -32,9 +42,9 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 // Areas and notes belong to the user who made them; another user's id answers 404 NOT_FOUND, as the handlers map
 // access.ErrNotFound/ErrDenied (internal/areas/saved_http.go, internal/metadata/http.go). leak answers a foreign read
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
-// keeps the first area update and answers it 503.
-function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,busyGets=[]}={}){
- const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0};
+// keeps the first area update and answers it 503; commitThenStall keeps it and sends its 200 headers but never the body.
+function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users=USERS,leak=false,lose=false,commitThenFail=false,commitThenStall=false,busyGets=[]}={}){
+ const P=recorded.public,served={},state={areas:new Map(),notes:new Map(),owners:new Map(),signed:0,busy,tileAccept:new Set(),updates:0,areaGets:0,refuseGets:0,refuseTiles:0};
  for(const name of ['postal_code','postal_neighbours','postal_point','route','search_text','search_reverse','search_poi'])served[name]=Buffer.from(JSON.stringify(P[name].body));
  const release=P.postal_code.release;
  const byPath=new Map(Object.entries(P).map(([name,a])=>[a.path,name]));
@@ -43,6 +53,10 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
  function handle(req,res,body){
   // answers turn wrong only after all 24 setup requests (the fixed resources) were answered correctly
   const url=req.url,wrong=corrupt&&state.signed>=4*users.length,bad=()=>wrong;
+  // refuseTiles: up to n reads of a tile that arrive in a stampede (its 12th and later read within 50 ms: a drill sends
+  // 20 at once, a host pause bunches about 6) are refused as the gateway's per-client limit refuses them (P14-T017)
+  if(url.startsWith(pub)){const now=performance.now(),seen=(state.tileSeen??=new Map()),recent=(seen.get(url)??[]).filter(t=>now-t<50);recent.push(now);seen.set(url,recent);
+   if(state.refuseTiles>0&&recent.length>=12){state.refuseTiles--;return json(res,429,{error:{code:'RATE_LIMITED'}},{'Retry-After':'1'});}}
   if(url.startsWith(pub)){const body=bad()?Buffer.from('another tile'):tile,accept=req.headers['accept-encoding']??'';state.tileAccept.add(accept);
    if(tileEncoding==='mislabelled'||!tileEncoding&&accept==='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease,'Content-Encoding':'gzip'});res.end(tileEncoding?body:gzipSync(body));}
    else{res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);}return;}
@@ -81,7 +95,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
    if(req.method==='PUT'){if(req.headers['if-match']!==`"area:${id}:${revision}"`)return json(res,412,{error:{code:'PRECONDITION_FAILED'}});
     const first=state.updates++===0;
     if(!(lose&&first))state.areas.set(id,revision+1);
-    if(commitThenFail&&first)return json(res,503,{error:{code:'AREA_UNAVAILABLE'}});const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
+    if(commitThenFail&&first)return json(res,503,{error:{code:'AREA_UNAVAILABLE'}});
+    if(commitThenStall&&first){res.writeHead(200,{'Content-Type':'application/json'});res.write('{');return;}const v=area(id,revision+1,{committed_revision:bad()?revision:revision+1,operation_key:req.headers['idempotency-key']});return json(res,200,v,{ETag:v.etag});}
    const shown=bad()?revision+1:revision,v=area(id,shown);return json(res,200,v,{ETag:v.etag});}
   if(url==='/api/v1/metadata/records'){const id=randomUUID();state.notes.set(id,b);state.owners.set(id,user);return json(res,200,{event_id:randomUUID(),resource_id:id,revision:bad()?2:1,epoch:1},{ETag:`"metadata:${id}:${bad()?2:1}"`});}
   if(url.startsWith('/api/v1/metadata/records/')){const id=url.slice(25),note=state.notes.get(id),t=recorded.signed.metadata[0];
@@ -113,7 +128,7 @@ async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEn
           {endpoint:'search_reverse',method:'GET',path:P.search_reverse.path,check:{type:'search',expect_id:null}},
           {endpoint:'search_poi',method:'GET',path:P.search_poi.path,check:{type:'search',expect_id:'osm:way:38750705'}}]};
  const config={profile:'p14-t005',origin:ORIGIN+'/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},stage:'owned-test',runId:'owned-test',seconds:1,
-  rps:220,actors:25,maxInFlight:64,timeoutMs:5000,maxLagMs:250,cycle:cycle(),cases,release:P.postal_code.release,tileRelease,users:USERS,sessionsFile};
+  rps:220,actors:25,maxInFlight:IN_FLIGHT,timeoutMs:5000,maxLagMs:HOST_PAUSE_MS,cycle:cycle(),cases,release:P.postal_code.release,tileRelease,users:USERS,sessionsFile};
  if(smoke){
   // P14-T004: shard 0 alone, its nine peers published as the other shards' setup would publish them (E7)
   const aclDir=await mkdtemp(path.join(os.tmpdir(),'maps-p14-acl-'));
@@ -121,7 +136,7 @@ async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEn
    fake.state.notes.set(note,{subject_id:area,subject_revision:'1'});fake.state.owners.set(note,user);
    await writeFile(path.join(aclDir,`acl-${i}.json`),JSON.stringify({user,index:i,area:{id:area,etag:`"area:${area}:1"`},note}));}
   const {search,...rest}=cases;
-  Object.assign(config,{profile:'p14-t004',rps:500,maxInFlight:48,cycle:cycle('p14-t004'),cases:rest,users:SMOKE_USERS,aclDir,stage:'owned-test',
+  Object.assign(config,{profile:'p14-t004',rps:500,maxInFlight:IN_FLIGHT,cycle:cycle('p14-t004'),cases:rest,users:SMOKE_USERS,aclDir,stage:'owned-test',
    shard:{index:0,count:10,startAtEpochMs:Date.now()+2500}});
  }
  return {config,fake,sessionsFile};
@@ -277,6 +292,36 @@ test('P14-T004: read-back finds a lost acknowledged update and accepts an unansw
  assert.ok(unanswered.readback.complete&&unanswered.readback.rows.every(x=>x.correct));
 });
 
+test('P14-T006: a write whose answer never arrived whole is uncertain, is not updated again with its old etag, and reads accept its newer revision',()=>{
+ // T13 (calibration 20261218T002145Z): 3 area updates timed out with no status; the server had committed them, so later
+ // reads of those areas expected the old revision (6 response_contract rows) and one update sent the old etag (412).
+ for(const [row,want] of [[{status:undefined,correct:false,error_kind:'timeout'},true],[{status:503,correct:false},true],[{status:200,correct:false,error_kind:'timeout'},true],
+   [{status:200,correct:false,error_kind:'response_contract'},true],[{status:200,correct:true},false],[{status:412,correct:false},false],[{status:429,correct:false},false]])
+  assert.equal(uncertainAfter(row),want,JSON.stringify(row));
+ assert.equal(updatable({revision:1}),true);
+ for(const flag of ['busy','stale','reading','uncertain'])assert.equal(updatable({revision:1,[flag]:true}),false,flag);
+ assert.equal(updatable(null),false);
+ const id='a',etag=r=>`"area:a:${r}"`;
+ assert.equal(areaReadOk({id,revision:1},etag(1),{id},1),true);
+ assert.equal(areaReadOk({id,revision:2},etag(2),{id},1),false,'a certain area at a newer revision is a wrong answer');
+ assert.equal(areaReadOk({id,revision:2},etag(2),{id,uncertain:true},1),true,'an uncertain area may have committed');
+ assert.equal(areaReadOk({id,revision:2},etag(1),{id,uncertain:true},1),false,'the etag must name the revision returned');
+ assert.equal(areaReadOk({id,revision:1},etag(1),{id,uncertain:true},2),false,'never an older revision');
+ assert.equal(areaReadOk({id:'b',revision:1},etag(1),{id},1),false);
+});
+
+test('P14-T006: an update whose 200 body never arrives is uncertain: the next update avoids it and read-back accepts its commit',async t=>{
+ // shard 0 of the smoke profile: user 481 writes every 2 s (create, update, note in turn); the first update (about 2 s)
+ // targets pool area 1 and stalls until the 5 s timeout. The next (about 8 s) would pick the same area again by its
+ // position unless an uncertain area is skipped, and its old etag would get 412.
+ const f=await fixture(t,{smoke:{commitThenStall:true}}),rows=[];
+ const r=await mixedLoad(f.config,{durationMs:10000,onRow:async row=>rows.push(row)});
+ const updates=rows.filter(x=>x.endpoint==='area_update');
+ assert.deepEqual(updates.map(x=>[x.status,x.error_kind]),[[200,'timeout'],[200,'none']]);
+ assert.equal(r.readback.lost,0);assert.equal(r.readback.uncertain,1);
+ assert.ok(r.readback.complete&&r.readback.rows.every(x=>x.correct),JSON.stringify(r.readback.rows));
+});
+
 test('P14-T004: an ACL probe and a read-back refused AREA_BUSY wait as Retry-After says, ask again and count the refusal',async t=>{
  // 4.5 s: the only probe (2 s) is area GET 0, refused; its retry about 1 s later is GET 1; read-back's first area GET is 2, refused
  const f=await fixture(t,{smoke:{busyGets:[0,2]}});
@@ -360,7 +405,7 @@ test('P14-T007: at the full eight-hour length the first offer leaves on time',as
 const STRESS=[[30,1],[300,1],[120,1.5],[120,2],[180,2.5],[600,1]];
 async function stressConfig(t,steps){
  const f=await fixture(t,{smoke:{}}),g=await fixture(t);
- return {f,config:{...f.config,profile:'p14-t006',rps:220,maxInFlight:64,cycle:cycle('p14-t006'),cases:{...f.config.cases,search:g.config.cases.search},steps,
+ return {f,config:{...f.config,profile:'p14-t006',rps:220,maxInFlight:IN_FLIGHT,cycle:cycle('p14-t006'),cases:{...f.config.cases,search:g.config.cases.search},steps,
   shard:{...f.config.shard,startAtEpochMs:Date.now()+2500}}};
 }
 test('P14-T006: a shard offers each step at its own rate from the single schedule, names the step, probes and reads back',{timeout:120000},async t=>{
@@ -428,21 +473,25 @@ async function drillConfig(t){
 }
 test('P14-T017: each drill fires every hot request at its instant, re-sends a refused one at once up to three times, and keeps burst rows apart',{timeout:60000},async t=>{
  const {f,config}=await drillConfig(t),drills=[3000,5000,7000],durationMs=9000,rows=[];
- setTimeout(()=>{f.fake.state.refuseGets=30;},config.shard.startAtEpochMs+drills[0]-150-Date.now()).unref();
+ f.fake.state.refuseTiles=30;
  const r=await mixedLoad({...config,drills},{durationMs,onRow:async row=>{if(row.offer!==undefined)rows.push(row);}});
- assert.equal(r.failed,0,JSON.stringify(r.first_failure));assert.equal(r.unsent,0);
+ // A rated read of the hot tile can arrive among the burst's and be refused with them; nothing else may fail.
+ const refused=rows.filter(x=>!x.correct);
+ assert.ok(refused.every(x=>x.kind==='map'&&x.status===429&&x.refusal_code==='RATE_LIMITED'),JSON.stringify(r.first_failure));
+ assert.equal(r.failed,refused.length);assert.equal(r.unsent,0);
  assert.deepEqual(r.drills.instants_ms,drills);
  const b=r.drills.rows,first=b.filter(x=>x.attempt===0);
- for(let d=0;d<3;d++)for(const kind of ['map','postal','search','route','area_get'])
-  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,20,`20 first attempts of ${kind} in drill ${d}`);
+ for(let d=0;d<3;d++)for(const [kind,n] of [['map',20],['postal',20],['search',20],['route',20],['area_get',0]])
+  assert.equal(first.filter(x=>x.drill===d&&x.kind===kind).length,n,`${n} first attempts of ${kind} in drill ${d} (K10: no private burst)`);
  assert.ok(first.every(x=>x.sent_ms>=drills[x.drill]&&x.sent_ms<drills[x.drill]+500),'every first attempt leaves at its drill instant');
  const retried=b.filter(x=>x.attempt>0);
- assert.ok(retried.length>0&&retried.every(x=>x.kind==='area_get'),'the refused area reads were re-sent');
+ assert.ok(retried.length>0&&retried.every(x=>x.kind==='map'),'the refused tile reads were re-sent');
  for(const x of retried){const before=b.find(y=>y.drill===x.drill&&y.kind===x.kind&&y.index===x.index&&y.attempt===x.attempt-1);
-  assert.ok(before&&before.status===429&&before.refusal_code==='AREA_BUSY'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
+  assert.ok(before&&before.status===429&&before.refusal_code==='RATE_LIMITED'&&x.sent_ms-before.sent_ms<1000,'a re-send follows a refusal at once, ignoring Retry-After');}
  assert.ok(b.every(x=>x.attempt<=PROFILES['p14-t017'].drills.retries));
  const last=new Map();for(const x of b){const k=`${x.drill}/${x.kind}/${x.index}`;if(!last.has(k)||last.get(k).attempt<x.attempt)last.set(k,x);}
- assert.ok([...last.values()].every(x=>x.status===200&&x.correct),'every burst request ends answered correctly');
+ assert.ok([...last.values()].every(x=>x.status===200&&x.correct||x.status===429&&x.refusal_code==='RATE_LIMITED'&&x.attempt===PROFILES['p14-t017'].drills.retries),
+  'every burst request ends answered correctly, or still refused after its last retry');
  assert.ok(b.filter(x=>x.status===200).every(x=>x.request_id!==undefined&&'cache_control' in x&&'set_cookie' in x));
  assert.ok(rows.every(x=>x.operation!=='burst')&&rows.length===r.scheduled,'burst rows are not offers');
  assert.ok(r.acl.rows.every(x=>x.correct)&&r.readback.complete&&r.readback.lost===0);

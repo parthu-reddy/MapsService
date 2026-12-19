@@ -10,7 +10,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 # subprocess text remains local: tests may exercise private request values.
 STAGES=('go-version','node-version','npm-version','repository-guard','foundation',
         'map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
-        'go-race','http-contract','api-types','web-build','contracts-check',
+        'go-race','proxy-module','http-contract','api-types','web-build','contracts-check',
         'maintenance','deploy','performance','performance-node')
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
@@ -37,6 +37,16 @@ def safe_unittest_outcomes(path):
  if not isinstance(outcomes,dict):return {}
  known={'ok','skipped','failed','error','expected_failure','unexpected_success'}
  return {test:outcome for test,outcome in sorted(outcomes.items()) if isinstance(test,str) and re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+',test) and outcome in known}
+def safe_node_failures(output):
+ # node --test names a test in free text, and its assertion prints values. Keep only where the test and its failing
+ # line are: a repository test file that exists, and line numbers (foundation-checks run 50298497494 named none).
+ failures=[]
+ for block in re.split(r'(?m)^test at ',output)[1:]:
+  head=re.match(r'(tests/(?:map|performance)/[A-Za-z0-9_-]+\.test\.mjs):(\d+):\d+\s*$',block.split('\n',1)[0])
+  if not head or not (ROOT/head[1]).is_file():continue
+  line=re.search(re.escape(head[1])+r':(\d+):\d+',block.split('\n',1)[-1])
+  failures.append({'package':head[1],'test':'line '+head[2],'failed_at':'line '+line[1] if line else ''})
+ return failures
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
@@ -45,6 +55,7 @@ def public_summary(commands, errors, complete):
                      for i,c in enumerate(commands)],
          'error_codes':sorted(set(errors))}
 UNITTEST_STAGES=('foundation','maintenance','deploy','performance')
+NODE_STAGES=('map-contracts','performance-node')
 def go_workers(environ,cpus):
  return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'
 def main():
@@ -52,7 +63,7 @@ def main():
  # Two Go workers keep a developer's machine responsive; GitHub's runner is ours alone, so it uses every core.
  cores=go_workers(os.environ,os.cpu_count())
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
- sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
+ sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]],['node','--experimental-strip-types','--test','scripts/testing/browser_scopes.mjs'],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],[go,'-C','proxy','test','-race','-count=1','-timeout','120s','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],['node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))]]]
  generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
  public_errors=[]
  def publish(complete=False):
@@ -63,7 +74,7 @@ def main():
   # Cold native/race instrumentation compilation needs its own bounded budget.
   # The performance node suite runs each generator test in real time (P14-T007's soak test alone ~17 s): 115 s on
   # 16 Dec 2026, 120 s (the old budget) on 17 Dec.
-  budget=300 if STAGES[i] in ('go-vet','integration-compile','go-race','performance-node') else 120
+  budget=300 if STAGES[i] in ('go-vet','integration-compile','go-race','proxy-module','performance-node') else 120
   try:
    p=owned_run(argv,cwd=ROOT,env=env,timeout=budget,grace=2);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as exc:
@@ -79,6 +90,9 @@ def main():
    if code:commands[-1]['failed_tests']=[{'package':'tests/'+STAGES[i],'test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
    if STAGES[i]=='deploy':print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
    elif code:print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
+  if STAGES[i] in NODE_STAGES and code:
+   commands[-1]['failed_tests']=safe_node_failures(out)
+   print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
   if STAGES[i]=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)

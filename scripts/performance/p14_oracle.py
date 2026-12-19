@@ -84,6 +84,9 @@ SMOKE_KINDS = dict(tiles='map', postal='postal', routes='route', writes='write')
 SIGNED_ENDPOINTS = ('area_get', 'area_list', 'note_get', 'area_create', 'area_update', 'note_create', 'relation')
 # Which signed-in endpoints each signed-in kind sends (mixed-public-load.mjs signedOp).
 SIGNED_BY_KIND = dict(area_read=('area_get', 'area_list', 'note_get'), write=('area_create', 'area_update', 'note_create'), relation=('relation',))
+# A signed-in offer picks its endpoint only when it is sent, so the generator labels an unsent one with its kind. Where the
+# kind is not itself an endpoint (area_read, write) the label is the unsent count per kind, never an endpoint (T14).
+UNSENT_LABELS = frozenset(SIGNED_BY_KIND) - {e for names in SIGNED_BY_KIND.values() for e in names}
 # D19: six shards of ~37 offers/s, each inside the gateway's 100 public requests/s per client and each owning one load
 # user. D18: request timeout 5 s and a 30 s warm-up that latency excludes (every warm-up answer must still be correct).
 PLACEMENT = dict(shards=6, generator_cpus='0.3', generator_memory='256m', generator_pids=96, generator_network='maps-staging_ingress',
@@ -123,16 +126,19 @@ SIDE_SCRIPTS = {'soak-sampler.py': 'scripts/performance/soak_sampler.py', 'stres
                 'scale-drill.py': 'scripts/performance/scale_drill.py'}
 # P14-T017 (execution/maps-priority/p14-t017-oracle, K1-K10): P14-T005's mix, shards and users for 1,500 s after the
 # warm-up, with three drills at 300, 700 and 1,100 s (DRILL_FRACTIONS of the measured window). The VM-side cache drill
-# drops the host page cache 2 s before each drill instant (K2); at the instant every shard fires DRILL_BURST at once and
-# re-sends a refused request at once up to DRILL_RETRIES times (K3, K4). The slow sampler every 10 s, the safety guard
-# (T4's limits) and the drill's own per-second database connection readings around each drill (K6).
+# drops the host page cache 15 s before each drill instant (K2); at the instant every shard fires DRILL_BURST at once and
+# re-sends a refused request at once up to DRILL_RETRIES times (K3, K4). The slow sampler every 60 s (every 10 s it slowed
+# the tiles it ran beside: run 20261218T151213Z), the safety guard (T4's limits) and the drill's own per-second database connection readings around each drill (K6).
 DRILL_PLAN = 'execution/maps-priority/p14-t017-oracle'
 DRILL_SECONDS = 1500
 DRILL_FRACTIONS = (0.2, 7 / 15, 11 / 15)
-DRILL_BURST = dict(map=20, postal=20, search=20, route=20, area_get=20)
+DRILL_BURST = dict(map=20, postal=20, search=20, route=20, area_get=0)  # K10: no private burst (user, 18 Dec 2026)
 DRILL_RETRIES = 3
+# 80 simultaneous requests on 0.3 CPU held a shard's rated offers back 340-500 ms (run 20261218T115111Z). One CPU lets the
+# burst through; between bursts a shard still uses about 0.15.
+DRILL_PLACEMENT = dict(PLACEMENT, generator_cpus='1')
 DRILL_ACL = dict(first_ms=5000, step_ms=1000, every_ms=10000)
-DRILL_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
+DRILL_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '60'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
               ('cache-drill.py', 'cache-drill.jsonl', '{at}', '{drills}'))
 # P14-T018 (execution/maps-priority/p14-t018-oracle, B1-B9): P14-T005's mix, shards and users through a baseline, the
 # candidate national basemap build (1 CPU, 4 GiB, 20 GiB workspace: the adopted same-host caps) and two exhaustion
@@ -145,7 +151,7 @@ BUILD_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '60'), ('stress-guard.py
               ('stress-guard.py', 'build-guard.jsonl', 'mapsservice.national.job', '2048', '5120'), ('build-drill.py', 'build-drill.jsonl', '{at}', '{build_plan}'))
 BUILD_SOURCE = '/opt/maps/data/search/source/india.osm.pbf'  # national_search.SOURCE: the admitted extract, already on the VM
 BUILD_DATA = '/opt/maps/data'
-BUILD_WORK = '/opt/maps/data/p14-t018/work'
+BUILD_WORK = '/opt/maps/p14-t018/work'  # the boot volume: never the databases' (B11)
 BUILD_BASE_POLICY = ROOT/'config/operator/national-basemap.local.split.policy.json'
 BUILD_PROFILE = ROOT/'pipelines/national-basemap/NationalMapsProfile.java'
 PLANETILER_PIN = ROOT/'internal/nationaltiles/planetiler_pin.go'
@@ -190,10 +196,10 @@ PROCEDURES = {
                      runs=ROOT/'evidence/P14/P14-T006/generator-runs', vm_root='/opt/maps/p14-t006/runs', acl=STRESS_ACL,
                      validation=f'{STRESS_PLAN}/Phase3_StepStress/validation.md', decisions=f'{STRESS_PLAN}/DECISIONS.md', side=STRESS_SIDE,
                      keep_rows=False, steps=STRESS_STEPS),
-    'P14-T017': dict(id='P14-T017', profile='p14-t017', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='drill', full_seconds=DRILL_SECONDS,
+    'P14-T017': dict(id='P14-T017', profile='p14-t017', users=load_users.USERS[:6], placement=DRILL_PLACEMENT, full_stage='drill', full_seconds=DRILL_SECONDS,
                      runs=ROOT/'evidence/P14/P14-T017/generator-runs', vm_root='/opt/maps/p14-t017/runs', acl=DRILL_ACL,
                      validation=f'{DRILL_PLAN}/Phase3_Drill/validation.md', decisions=f'{DRILL_PLAN}/DECISIONS.md', side=DRILL_SIDE,
-                     keep_rows=False, drills=DRILL_FRACTIONS, sample_s=10),
+                     keep_rows=False, drills=DRILL_FRACTIONS, sample_s=60),
     'P14-T018': dict(id='P14-T018', profile='p14-t018', users=load_users.USERS[:6], placement=SOAK_PLACEMENT, full_stage='build', full_seconds=build_seconds(),
                      runs=ROOT/'evidence/P14/P14-T018/generator-runs', vm_root='/opt/maps/p14-t018/runs', acl=SOAK_ACL,
                      validation=f'{BUILD_PLAN}/Phase3_Build/validation.md', decisions=f'{BUILD_PLAN}/DECISIONS.md', side=BUILD_SIDE,
@@ -289,11 +295,11 @@ def build_approval(policy_bytes, reviewer, now=None):
                 reviewed_at_utc=stamp, production_authorized=False)
 
 
-def build_jobs(frozen, warmup_seconds, candidate_only=False):
+def build_jobs(frozen, warmup_seconds, calibration=False):
     """[(name, expect, offset seconds after the shared start)]: the candidate after the baseline, then each variant in its own
-    window (B2). Calibration runs the candidate alone at once."""
-    if candidate_only:
-        return [('candidate', 'complete', 0)]
+    window (B2). Calibration runs them one after the other at once."""
+    if calibration:
+        return [('candidate', 'complete', 0)] + [(x['name'], x['expect'], 0) for x in frozen['exhaust']]
     at = warmup_seconds + frozen['baseline_s']
     out = [('candidate', 'complete', at)]
     at += frozen['candidate_timeout_s'] + frozen['candidate_slack_s']
@@ -329,14 +335,14 @@ def build_files(run, frozen, candidate_timeout_s, reviewer, jobs, binary=None):
         files[f'approval-{name}.json'] = (json.dumps(build_approval(policy, reviewer)).encode(), 0o400)
         plan_jobs.append(dict(name=name, expect=expect, offset_s=offset, policy=f'{run.dir}/policy-{name}.json', policy_sha256=hashlib.sha256(policy).hexdigest(),
                               approval=f'{run.dir}/approval-{name}.json'))
-    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}',
-                data_root=BUILD_DATA, jobs=plan_jobs)
+    plan = dict(binary=f'{run.dir}/maps-national-tiles', source=BUILD_SOURCE, profile=f'{run.dir}/NationalMapsProfile.java', work=f'{BUILD_WORK}/{run.id}', jobs=plan_jobs)
     files['build-plan.json'] = (json.dumps(plan, indent=1).encode(), 0o400)
     return files
 
 
-# B7: on the VM before any build: the admitted source by hash, the pinned engine image, the data volume's free space and
-# share, no builder container left, and the run's work folder. Prints one `build_preflight=` line of numbers and booleans.
+# B7, B11: on the VM before any build: the admitted source by hash, the pinned engine image, the free space and share of the
+# workspace's volume and of the data volume, that the two are different volumes, no builder container left, and the run's
+# work folder. Prints one `build_preflight=` line of numbers and booleans.
 BUILD_PREFLIGHT = r'''
 import json, os, subprocess, sys
 source, sha, image, data, work = sys.argv[1:6]
@@ -345,30 +351,33 @@ out = {}
 done = subprocess.run(['sha256sum', source], capture_output=True, text=True)
 out['source_admitted'] = done.returncode == 0 and done.stdout.split()[0] == sha
 out['engine_image_present'] = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image], capture_output=True).returncode == 0
-fs = os.statvfs(data)
-out['data_free'], out['data_size'] = fs.f_bavail * fs.f_frsize, fs.f_blocks * fs.f_frsize
-out['data_free_fraction'] = round(out['data_free'] / out['data_size'], 4)
+os.makedirs(work, mode=0o700, exist_ok=False)
+for name, path in (('data', data), ('work', work)):
+    fs = os.statvfs(path)
+    out[name + '_free'], out[name + '_size'] = fs.f_bavail * fs.f_frsize, fs.f_blocks * fs.f_frsize
+    out[name + '_free_fraction'] = round(out[name + '_free'] / out[name + '_size'], 4)
+out['work_on_its_own_volume'] = os.stat(work).st_dev != os.stat(data).st_dev
 out['builders_running'] = len(subprocess.run(['docker', 'ps', '-q', '--filter', 'label=mapsservice.national.job'], capture_output=True, text=True).stdout.split())
 with open('/proc/meminfo') as f:
     out['mem_available'] = next(int(l.split()[1]) * 1024 for l in f if l.startswith('MemAvailable:'))
-os.makedirs(work, mode=0o700, exist_ok=False)
-out['work_created'] = True
-out['fits'] = out['source_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['data_free'] >= need and out['data_free_fraction'] >= 0.2
+out['fits'] = out['source_admitted'] and out['engine_image_present'] and out['builders_running'] == 0 and out['work_on_its_own_volume'] and \
+    out['work_free'] >= need and out['work_free_fraction'] >= 0.2 and out['data_free_fraction'] >= 0.2
 print('build_preflight=' + json.dumps(out, sort_keys=True))
 '''
 
 
 def build_preflight(run):
-    """B7: refuse the run unless the build can start within the adopted eligibility (20 GiB workspace + 8 GiB reserve free,
-    and at least 20% of the data volume free: production-workload.v1.json same_host_eligibility)."""
+    """B7: refuse the run unless the build can start within the adopted eligibility (20 GiB workspace + 8 GiB reserve free on
+    the workspace's own volume, and at least 20% of it and of the data volume free: production-workload.v1.json same_host_eligibility)."""
     base = json.loads(BUILD_BASE_POLICY.read_text())
     need = (20 << 30) + (8 << 30)
     text = run.sh(f"python3 - {BUILD_SOURCE} {base['source_sha256']} '{planetiler_image()}' {BUILD_DATA} {BUILD_WORK}/{run.id} {need} <<'PY'\n{BUILD_PREFLIGHT}\nPY\n",
                   'build_preflight', timeout=600)
     facts = json.loads(text.split('build_preflight=', 1)[1])
     if not facts['fits']:
-        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'engine_image_present') if not facts[k]) +
-                           (',builders_running' if facts['builders_running'] else '') + (',data_free' if facts['data_free'] < need or facts['data_free_fraction'] < 0.2 else ''))
+        raise RuntimeError('build_preflight_refused:' + ','.join(k for k in ('source_admitted', 'engine_image_present', 'work_on_its_own_volume') if not facts[k]) +
+                           (',builders_running' if facts['builders_running'] else '') + (',data_free' if facts['data_free_fraction'] < 0.2 else '') +
+                           (',work_free' if facts['work_free'] < need or facts['work_free_fraction'] < 0.2 else ''))
     return facts
 
 
@@ -421,15 +430,35 @@ def build_cleanup(run):
     return {k: int(v) for k, v in (line.split('=') for line in text.split())}
 
 
+BUILD_EXPECT = dict(memory=('ENGINE_MEMORY_LIMIT',), disk=('JOB_DISK_QUOTA', 'HOST_RESERVE_REACHED'))  # B4
+
+
+def require_built(facts, exhaust):
+    """A calibration measures a finished build under proved caps; the seconds of a rejected one fix nothing (B8)."""
+    candidate = (facts.get('jobs') or {}).get('candidate') or {}
+    result = (candidate.get('exit') or {}).get('result') or {}
+    if result.get('status') != 'built':
+        raise RuntimeError(f"calibration_not_built:{result.get('code') or result.get('status')}")
+    if len(candidate.get('caps') or []) != 1:
+        raise RuntimeError('calibration_caps_not_read')
+    for x in exhaust:  # run 20261218T170727Z: 1 GiB only thrashed until its deadline, which no calibration had shown
+        job = facts['jobs'].get(x['name']) or {}
+        ended = job.get('exit') or {}
+        code = (ended.get('result') or {}).get('code')
+        if code not in BUILD_EXPECT[x['expect']] and not (x['expect'] == 'memory' and (
+                ended.get('oom_kills') or code == 'CANCELLED_OR_DEADLINE' and (job.get('at_memory_limit') or 0) >= 0.9)):  # B12
+            raise RuntimeError(f"calibration_{x['name']}_not_contained:{code}")
+
+
 def build_calibration(reviewer):
-    """Phase 2 (B8): the candidate build alone on the VM, no load, with the policy's longest timeout (5,400 s): its seconds,
-    memory peak, workspace peak and the data volume's lowest free space fix build-plan.json's candidate_timeout_s."""
+    """Phase 2 (B8): the candidate build, then each exhaustion variant, on the VM with no load. The candidate has the policy's
+    longest timeout (5,400 s): its seconds, memory peak, workspace peak and the lowest free space fix build-plan.json's candidate_timeout_s."""
     run_id = load.stamp()
     out = ROOT/'evidence/P14/P14-T018/calibration'/run_id
     out.mkdir(parents=True)
     run = load.Run(run_id, '/opt/maps/p14-t018/runs', 'p14_oracle', LABEL)
     frozen = build_plan_frozen()
-    jobs = build_jobs(frozen, 0, candidate_only=True)
+    jobs = build_jobs(frozen, 0, calibration=True)
     report = dict(run_id=run_id, procedure='P14-T018', stage='calibration', frozen_sha256=load.sha(BUILD_FROZEN), jobs=jobs, errors=[], capacity_rated=False,
                   production_ready=False)
     stage = 'prepare'
@@ -441,9 +470,9 @@ def build_calibration(reviewer):
         stage = 'build_preflight'
         report['build_preflight'] = build_preflight(run)
         stage = 'calibration'
-        run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f python3 {run.dir}/build-drill.py {run.dir}/results/calibration-build-drill.jsonl 6000 "
+        run.sh(f"install -d -m 0777 {run.dir}/results && setsid -f python3 {run.dir}/build-drill.py {run.dir}/results/calibration-build-drill.jsonl 6900 "
                f"$(date +%s%3N) {run.dir}/build-plan.json > /dev/null 2>&1 < /dev/null", stage)
-        deadline = time.monotonic() + 6600
+        deadline = time.monotonic() + 7500
         while '"stopped"' not in (run.fetch('results/calibration-build-drill.jsonl', stage, missing_ok=True) or b'').decode():
             if time.monotonic() > deadline:
                 raise RuntimeError('calibration_did_not_finish')
@@ -451,6 +480,7 @@ def build_calibration(reviewer):
         data = run.fetch('results/calibration-build-drill.jsonl', stage)
         (out/'calibration-build-drill.jsonl.gz').write_bytes(gzip.compress(scrub(data)))
         report['build_drill'] = build_drill_facts(gzip.compress(data))
+        require_built(report['build_drill'], frozen['exhaust'])
     except Exception as error:
         report['errors'].append(dict(stage=stage, error_kind=type(error).__name__, detail=str(error)[:120] if isinstance(error, RuntimeError) else None))
     try:
@@ -790,7 +820,9 @@ def keeper_facts(text, window_end):
         values = e.pop('elapsed_ms')
         e.update(p50_ms=load.rank(values, .5), p95_ms=load.rank(values, .95), max_ms=max(values))
     signed = sorted(p['t'] for p in passes for u in p.get('users') or [] if u.get('reused') is False)
-    return dict(passes=len(passes), failed_passes=sum(1 for r in passes if r.get('error_kind')), secret_refusals=sum(1 for r in rows if r.get('error_kind') == 'secret_in_output'),
+    # A session check refused by name whose next check passed: the session was never lost, the front door shed one request.
+    shed = sum(1 for r, after in zip(passes, passes[1:]) if r.get('error_kind') in ('session_status_429', 'session_status_503') and not after.get('error_kind'))
+    return dict(passes=len(passes), failed_passes=sum(1 for r in passes if r.get('error_kind')), shed_then_passed=shed, secret_refusals=sum(1 for r in rows if r.get('error_kind') == 'secret_in_output'),
                 sign_ins=len(signed), max_sign_ins_per_hour=max((sum(1 for t in signed if s <= t < s + 3600) for s in signed), default=0),
                 users=sorted({u.get('subject_hash') for p in passes for u in p.get('users') or []}), refreshes=len(refresh),
                 max_refresh_gap_s=round(max(gaps), 1) if gaps else None, endpoints=by_endpoint, stopped=any(r.get('event') == 'stopped' for r in rows))
@@ -864,21 +896,22 @@ def cache_drill_facts(data, start_ms, instants_ms):
 
 def build_drill_facts(data):
     """B3-B6: the build drill's lines → each job's start, exit (code, result, memory peak, oom kills, workspace peak,
-    seconds), whether its folder was removed, the data volume's lowest free bytes, and the builder's cgroup caps seen."""
+    seconds), whether its folder was removed, the workspace volume's lowest free bytes, and the builder's cgroup caps seen."""
     lines = jsonl(data)
     jobs = {}
     for line in lines:
         name = line.get('job')
         if not name:
             continue
-        job = jobs.setdefault(name, dict(started=False, exit=None, removed=None, samples=0, caps=set(), memory_max_seen=0))
+        job = jobs.setdefault(name, dict(started=False, exit=None, removed=None, samples=0, caps=set(), memory_max_seen=0, at_memory_limit=[]))
         if line['event'] == 'start':
             job.update(started=True, started_ms=line['started_ms'], planned_ms=line['planned_ms'])
         elif line['event'] == 'sample':
             job['samples'] += 1
             builder = line.get('builder') or {}
             if builder:
-                job['caps'].add((builder.get('cpu_max'), builder.get('memory_max')))
+                job['caps'].add((builder.get('cpu_max'), builder.get('memory_max'), builder.get('cpu_weight')))
+                job['at_memory_limit'].append((builder.get('memory_current') or 0) >= 0.95 * int(builder['memory_max']) if (builder.get('memory_max') or '').isdigit() else False)
                 job['memory_max_seen'] = max(job['memory_max_seen'], builder.get('memory_current') or 0)
         elif line['event'] == 'exit':
             job['exit'] = {k: line.get(k) for k in ('exit_code', 'result', 'memory_peak', 'oom_kills', 'workspace_peak', 'workspace_final', 'seconds')}
@@ -888,9 +921,18 @@ def build_drill_facts(data):
             job['skipped'] = line.get('reason')
     for job in jobs.values():
         job['caps'] = sorted([list(c) for c in job['caps']])
-    free = [line['data_free'] for line in lines if isinstance(line.get('data_free'), int)]
+        seen = job['at_memory_limit']
+        job['at_memory_limit'] = round(sum(seen) / len(seen), 4) if seen else None
+    free = [line['work_free'] for line in lines if isinstance(line.get('work_free'), int)]
     return dict(started=any(line.get('event') == 'started' for line in lines), stopped=any(line.get('event') == 'stopped' for line in lines),
-                jobs=jobs, data_free_min=min(free, default=None), data_free_start=free[0] if free else None)
+                jobs=jobs, work_free_min=min(free, default=None), work_free_start=free[0] if free else None)
+
+
+def answered(endpoints, wanted):
+    """(real endpoints, whether every offered endpoint is wanted and offered and every unsent label holds unsent rows only)."""
+    real = {n: e for n, e in endpoints.items() if n not in UNSENT_LABELS}
+    labels = all(e['offered'] > 0 and e['classes'] == {'unsent': e['offered']} for n, e in endpoints.items() if n in UNSENT_LABELS)
+    return real, set(real) == wanted and all(e['offered'] > 0 for e in real.values()) and labels
 
 
 def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, cleanup_after, seconds, results=(), soak_samples=None, guard=None, extra=None):
@@ -901,9 +943,10 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     likewise (T10); guard: the safety guard's facts (T4)."""
     placement, users = procedure['placement'], procedure['users']
     total = seconds + placement['warmup_seconds']
-    endpoints = stage.get('endpoints') or {}
     signed = {e for kind in mix(procedure) for e in SIGNED_BY_KIND.get(kind, ())}
     wanted = {c['endpoint'] for kind in public for c in public[kind]} | signed
+    offered_by = stage.get('endpoints') or {}  # every row, the unsent labels included: class counts
+    endpoints, every_answered = answered(offered_by, wanted)
     a = {}
     facts = stage.get('row_facts') or {}
     acl = shard_blocks(results, 'acl')
@@ -925,13 +968,13 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     if procedure.get('steps') or procedure.get('drills') or procedure.get('build') or procedure.get('scale'):
         every = procedure.get('sample_s', 10)
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
         a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // every - 1 and soak_samples['max_gap_s'] <= 3 * every and \
             soak_samples['errors'] == 0
         a['safety_limits_held'] = bool(guard) and guard['started'] and guard['services'] >= 12 and not guard['tripped'] and guard['stopped']
     elif procedure['id'] == 'P14-T007':
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == facts.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
         a['soak_samples_complete'] = bool(soak_samples) and soak_samples['in_window'] >= seconds // 60 - 1 and soak_samples['max_gap_s'] <= 180 and \
             soak_samples['errors'] == 0
         # S14: every shard ran with V8's heap limited below its container (old space cap plus at most 64 MB young space).
@@ -940,20 +983,20 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     elif procedure['acl']:
         # P14-T004 (Phase4_Smoke/validation.md): 429 is reported, not failed; every other way an offer can go wrong is.
         a['schedule_offered_exactly'] = stage.get('offered') == stage.get('rows') == sum(expected_kinds(procedure, total).values())
-        a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(endpoints, 'unsent') == 0
-        a['every_offer_answered'] = a['no_dropped_iterations'] and classes(endpoints, 'timeout', 'transport', 'cancelled', 'other') == 0
-        a['source_zero_5xx'] = classes(endpoints, '5xx') == 0 and a['every_offer_answered']
-        dynamic = {n: e for n, e in endpoints.items() if e['kind'] != 'map'}
+        a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(offered_by, 'unsent') == 0
+        a['every_offer_answered'] = a['no_dropped_iterations'] and classes(offered_by, 'timeout', 'transport', 'cancelled', 'other') == 0
+        a['source_zero_5xx'] = classes(offered_by, '5xx') == 0 and a['every_offer_answered']
+        dynamic = {n: e for n, e in offered_by.items() if e['kind'] != 'map'}
         offered = sum(e['offered'] for e in dynamic.values())
         a['dynamic_5xx_timeout_fraction_below_0_005'] = offered > 0 and classes(dynamic, '5xx', 'timeout') / offered < 0.005
         a['no_incorrect_2xx'] = facts.get('rows', 0) > 0 and facts.get('incorrect_2xx') == 0
-        a['no_unexpected_4xx'] = classes(endpoints, '4xx') == 0
+        a['no_unexpected_4xx'] = classes(offered_by, '4xx') == 0
         a['every_429_named'] = facts.get('unnamed_429') == 0
-        a['every_endpoint_answered'] = set(endpoints) == wanted and all(e['offered'] > 0 for e in endpoints.values())
+        a['every_endpoint_answered'] = every_answered
     else:
         a['all_offered_work_correct'] = stage.get('status') == 'passed' and stage.get('failed') == 0 and stage.get('unsent') == 0 \
             and stage.get('offered') == stage.get('completed') and stage.get('offered', 0) > 0
-        a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())
+        a['every_endpoint_answered_correctly'] = every_answered and all(e['correct'] == e['offered'] for e in endpoints.values())
     extra = extra or {}
     if procedure.get('drills'):
         # K3/K4: every shard fired every drill's whole burst (first attempts), on the drill instants the generator was given.
@@ -984,7 +1027,7 @@ def evaluate(procedure, stage, keepers, public, before, after, cleanup_before, c
     rates = writes_per_user_per_minute(facts.get('writes_by_user') or {}, total, probes)
     a['per_user_write_rate_within_quota'] = sorted(rates) == sorted(users) and max(rates.values()) <= load_users.PER_USER_WRITE_LIMIT_PER_MINUTE
     a['every_shard_kept_its_session'] = len(keepers) == placement['shards'] and all(
-        k['passes'] > 0 and k['failed_passes'] == 0 and k['secret_refusals'] == 0 and len(k['users']) == 1 and k['stopped'] for k in keepers.values())
+        k['passes'] > 0 and k['failed_passes'] == (k['shed_then_passed'] if procedure.get('drills') else 0) and k['secret_refusals'] == 0 and len(k['users']) == 1 and k['stopped'] for k in keepers.values())
     # The budget is per sliding hour (load_users_vm.sign_ins_allowed); an eight-hour soak signs in about five times an hour.
     a['sign_ins_within_budget'] = all(k['sign_ins'] >= 1 and k['max_sign_ins_per_hour'] <= vm.SIGN_IN_BUDGET for k in keepers.values()) if keepers else False
     a['session_refreshed_within_3_minutes'] = bool(keepers) and all(k['max_refresh_gap_s'] is not None and k['max_refresh_gap_s'] <= SESSION_GAP_S

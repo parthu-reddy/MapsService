@@ -310,7 +310,7 @@ def passing():
     stage = dict(status='passed', offered=sum(kinds.values()), completed=sum(kinds.values()), failed=0, unsent=0, kinds=kinds, endpoints=endpoints,
                  logical_actors=25, setup=[dict(correct=True)] * 24)
     rows = [dict(kind='write', user=u) for u in T005['users'] for _ in range(30)]
-    keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
+    keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, shed_then_passed=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
                for k in range(6)}
     clean = dict(error_kind=None, cleanup=dict(ok=True, subjects=6, deleted=200, remaining={'owned': 0, 'spatial.area_records': 0}))
     data = dict(release='r', containers={'release': '0:t'})
@@ -367,7 +367,7 @@ def passing_smoke():
                  setup=[dict(correct=True)] * 40)
     rows = [dict(kind='write', user=u, status_class='2xx', correct=True) for u in T004['users'] for _ in range(30)] + \
            [dict(kind='map', status_class='2xx', correct=True)] * 5
-    keepers = {f'smoke-{k}': dict(passes=6, failed_passes=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=60.0, stopped=True)
+    keepers = {f'smoke-{k}': dict(passes=6, failed_passes=0, shed_then_passed=0, secret_refusals=0, sign_ins=1, max_sign_ins_per_hour=1, users=['h'], refreshes=2, max_refresh_gap_s=60.0, stopped=True)
                for k in range(10)}
     results = []
     for k in range(10):
@@ -573,6 +573,13 @@ class Evidence(unittest.TestCase):
         # A phone-shaped run inside another number is not a phone (run 20261215T012935Z refused its rows for one).
         for number in (b'"elapsed_ms":3993.4' + phone + b'25', b'"elapsed_ms":7' + phone + b'.5', b'"t":17' + phone + b'3'):
             self.assertEqual(oracle.scrub(number), number)
+
+    def test_a_session_check_counts_as_shed_only_when_refused_by_name_and_then_passed(self):
+        def facts(*kinds):
+            return oracle.keeper_facts('\n'.join(json.dumps({'population': 'keeper', 'pass': i, 'error_kind': k, 't': float(i)}) for i, k in enumerate(kinds)), 10.0)
+        for kinds, failed, shed in (((None, 'session_status_503', None), 1, 1), ((None, 'session_status_503'), 1, 0),
+                                    (('session_status_503', 'session_status_503', None), 2, 1), (('session_status_401', None), 1, 0)):
+            self.assertEqual((facts(*kinds)['failed_passes'], facts(*kinds)['shed_then_passed']), (failed, shed), kinds)
 
     def test_keeper_facts_measure_the_gap_to_the_end_of_the_window(self):
         lines = [dict(population='session', endpoint='login', status=200, t=0.0), dict(population='session', endpoint='activity', status=200, t=170.0),

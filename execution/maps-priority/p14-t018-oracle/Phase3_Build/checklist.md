@@ -1,6 +1,7 @@
 # Phase 3 checklist
 
-- [ ] Phase 2 done; build-plan.json and this validation.md committed and unchanged since.
-- [ ] Fresh U1 approval; run of record with `--seconds <build_seconds>`.
-- [ ] `record.py RUN --check`, then `record.py RUN`: evidence/P14/P14-T018/{build-serving-interference.json, manifest.json}.
-- [ ] Ledger, STATE, OG28 checklist and PROGRESS updated by the recording session.
+- [x] Phase 2 done; build-plan.json and validation.md committed (4d4f48fe3) before the run and unchanged since.
+- [x] U1 approval and runs of record: 20261218T170727Z (not recordable, B11); 20261218T202320Z, 6,360 s, controller passed.
+- [x] `record.py 20261218T202320Z`: verdict `failed`, gates 2, 3 and 4 (B13).
+- [ ] Choose and provision a separate build worker (operator and cost decision), then rerun with the builder on it.
+- [x] Ledger, STATE, OG28 checklist and PROGRESS updated: P14-T018 failed on staging.

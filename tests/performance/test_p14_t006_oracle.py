@@ -248,6 +248,21 @@ class EvaluateStress(unittest.TestCase):
             run[12] = None if change is None else dict(run[12], **change)
             self.assertFalse(base.evaluate(*run)[1]['safety_limits_held'], change)
 
+    def test_unsent_signed_offers_are_counted_per_kind_and_never_judged_as_endpoints(self):
+        # T14 (calibration 20261218T002145Z): 266 area_read and 92 write offers went unsent at saturation and carried
+        # their kind as the endpoint; both endpoint assertions failed by construction.
+        run = passing_stress()
+        run[1]['endpoints'].update(area_read=dict(offered=266, correct=0, measured=0, classes={'unsent': 266}, p50_ms=None, p95_ms=None, p99_ms=None, max_ms=None),
+                                   write=dict(offered=92, correct=0, measured=0, classes={'unsent': 92}, p50_ms=None, p95_ms=None, p99_ms=None, max_ms=None))
+        ok, assertions = base.evaluate(*run)
+        self.assertTrue(ok, [k for k, v in assertions.items() if not v])
+        self.assertEqual(oracle.UNSENT_LABELS, {'area_read', 'write'}, 'relation is its own endpoint; its unsent rows stay on it')
+        for change in (lambda e: e['area_read']['classes'].update(unsent=265, timeout=1), lambda e: e.update(map_extra=dict(e['map'])),
+                       lambda e: e.pop('area_get'), lambda e: e['write'].update(offered=0, classes={})):
+            changed = copy.deepcopy(run)
+            change(changed[1]['endpoints'])
+            self.assertFalse(base.evaluate(*changed)[1]['every_endpoint_answered'], change)
+
 
 if __name__ == '__main__':
     unittest.main()

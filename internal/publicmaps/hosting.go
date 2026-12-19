@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"mapsservice.local/maps/internal/mapsource"
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"math"
@@ -94,6 +95,7 @@ type Hosting struct {
 	snapshots              map[string]*snapshot
 	client                 *http.Client
 	live                   bool
+	tiles                  *tileGate
 }
 
 func hash(b []byte) string              { d := sha256.Sum256(b); return hex.EncodeToString(d[:]) }
@@ -141,7 +143,8 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 	if len(c.RetainedDirectories) > MaxRetained {
 		return nil, errors.New("too many retained snapshots")
 	}
-	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: 16, MaxIdleConnsPerHost: 8, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	h := &Hosting{base: strings.TrimSuffix(public.Path, "/"), martin: c.MartinURL, live: c.LiveFixtures, snapshots: map[string]*snapshot{}, client: &http.Client{Timeout: 4 * time.Second, Transport: &http.Transport{DisableCompression: true, MaxConnsPerHost: ActiveTiles, MaxIdleConnsPerHost: 8, IdleConnTimeout: 30 * time.Second, ResponseHeaderTimeout: 3 * time.Second}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
+		tiles: newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default())}
 	defer h.client.CloseIdleConnections()
 	for i, directory := range append([]string{c.Directory}, c.RetainedDirectories...) {
 		revision, s, err := h.load(ctx, c.PublicURL, directory)
@@ -457,6 +460,14 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			if s.national {
 				if r.Method != "OPTIONS" {
+					release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
+					if release == nil {
+						if refused != causeCancelled {
+							tileBusy(w, r.Header.Get("X-Request-ID"))
+						}
+						return
+					}
+					defer release()
 					decode := layers != "" || encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
 					var err error
 					if tiles, empty, err = h.nationalTile(r.Context(), key, decode); err != nil {
@@ -494,6 +505,14 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if r.Method != "OPTIONS" {
+			release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
+			if release == nil {
+				if refused != causeCancelled {
+					tileBusy(w, r.Header.Get("X-Request-ID"))
+				}
+				return
+			}
+			defer release()
 			body, err := h.fetch(r.Context(), "/public_fixture/"+key+"?revision="+parts[0])
 			if err != nil {
 				fail(w, 503)

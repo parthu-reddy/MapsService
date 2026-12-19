@@ -146,15 +146,16 @@ def main():
             key='asset-'+n.replace('/','-');body,h=get(key,prefix+n,{'Origin':f'https://127.0.0.1:{cp}'})
             if hashlib.sha256(body).hexdigest()!=f['sha256'] or h['content-type']!=f['content_type'] or h['access-control-allow-origin']!='*' or 'access-control-allow-credentials'in h or 'immutable'not in h['cache-control']:raise ValueError('asset identity/header '+n)
             get(key+'-304',prefix+n,{'If-None-Match':h['etag']},expected=304)
-        for n in ['catalog','../schema.json','fonts/unknown.ttf','glyphs/768-1023.pbf','styles/streets.json?token=private']:
+        for n in ['catalog','../schema.json','fonts/unknown.ttf','glyphs/9728-9983.pbf','styles/streets.json?token=private']:
             get('denied-'+str(len(report['http'])),prefix+n,expected=404)
         get('write-denied',prefix+'release.json',method='POST',expected=405)
         get('preflight',prefix+'fonts/NotoSansKannada-Regular.ttf',{'Origin':f'https://127.0.0.1:{cp}','Access-Control-Request-Method':'GET'},method='OPTIONS',expected=204)
         get('credentials-denied',prefix+'release.json',{'Origin':'https://hostile.example','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'},method='OPTIONS',expected=403)
         for query in ['role=admin','highways=primary%27%3BDROP%20TABLE','state=unknown','pois=true']:
             get('public-filter-denied-'+str(len(report['http'])),'/maps/public/'+revision+'/tiles/14/11723/7596.mvt?'+query,expected=404)
-        empty,h=get('empty-tile','/maps/public/'+revision+'/tiles/14/0/0.mvt',{'Origin':f'https://127.0.0.1:{cp}'})
-        if empty or h['content-type']!='application/vnd.mapbox-vector-tile':raise ValueError('empty tile contract')
+        # A static release serves only the tiles it holds (hosting.go answers 404 for any other address); the
+        # empty-200 tile belongs to the national release path, covered by internal/publicmaps national_test.go.
+        get('absent-tile','/maps/public/'+revision+'/tiles/14/0/0.mvt',{'Origin':f'https://127.0.0.1:{cp}'},expected=404)
         encoded=reference.parent/'tiles.json'
         if sha(encoded)!=source['artifacts_sha256']['tiles.json']:raise ValueError('encoded archive bytes changed')
         import base64

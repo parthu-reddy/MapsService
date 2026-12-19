@@ -1,3 +1,87 @@
+## P14-T017 passes and P14-T018 fails on Oracle staging — 19 December 2026
+
+Ledger **486/507 passed, 21 remaining** (+1: P14-T017).
+
+- **P14-T017**, cache failure and stampede, run `20261219T005603Z`: **passed**, all nine gates
+  ([receipt](evidence/P14/P14-T017/manifest.json)). Three page-cache drops with bursts; database connections peaked at 10, no acknowledged write was
+  lost and no private and public answers mixed. The first run of record (`20261218T163717Z`) failed gate 5: short routes hung behind
+  cold disk reads. A country route under 50 km now ends after 4 s.
+- **P14-T018**, builder isolation, run `20261218T202320Z`: **failed on staging**, gates 2, 3 and 4
+  ([receipt](evidence/P14/P14-T018/manifest.json)). A national build on the serving host raised every gated p95 by more than 20% (tiles 77 to
+  109 ms) and missed its deadline, for lack of CPU. No request failed and the active release was untouched.
+- **Next for P14-T018:** an operator decision on a separate build worker, then a rerun with the builder there
+  ([DECISIONS B13](execution/maps-priority/p14-t018-oracle/DECISIONS.md)). Do not run national builds on the serving host.
+- Deployed: Martin's memory limit sized to the basemap (CP-126) and the short-route deadline (CP-127).
+
+
+## P14-T006 rerun with load shedding: still failed, 13 of 15 gates hold — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). On the user's decision, a newer run's verdict replaces a failed one.
+The row now records run of record `20261218T074538Z` as **failed on staging**
+([receipt](evidence/P14/P14-T006/manifest.json), [report](evidence/P14/P14-T006/step-stress-recovery.json),
+[decisions T19–T23](execution/maps-priority/p14-t006-oracle/DECISIONS.md)).
+
+- **Earlier verdict:** `20261218T010130Z` is archived unchanged under
+  [superseded/20261218T010130Z](evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json). The ledger row's
+  `attempts` keeps it with its hashes and the serving inputs that changed (compose and eight image pins).
+- **Recorder rule (`record.py`):** a rerun replaces a failed verdict only when a serving input differs from the
+  recorded receipt's. An identical rerun is refused, and a passed verdict is final.
+- **What changed in the stack (T19, T21):**
+  - **public:** tile admission returns `TILE_BUSY`;
+  - **proxy:** a 384 MiB limit and `GOMEMLIMIT`;
+  - **gateway:** the pool reuses its newest connection first and drops idle ones (ApiGateway PR #11, merged);
+  - **front door:** the proxy caps tiles at 96+96 and the API at 48+48 and refuses beyond that with 503
+    `PROXY_TILE_BUSY` or `PROXY_API_BUSY`.
+- **Now held:** backpressure_explicit (0 unexplained in the hold), no_offer_dropped (0 unsent, 0 timeouts) and
+  resources_recovered. Refusals reach the client with a p95 of 158–199 ms.
+- **Still failed:** two gates on latency at the adopted 1x rate:
+  - baseline_within_adopted_targets: the map p95 was 101.7 ms against 100 ms;
+  - latency_recovered_within_budget: in recovery the map p95 was 111.6 ms and search_poi 427 ms.
+  The host is 72% busy at 1x, so passing needs faster serving or more CPU, not more shedding.
+
+## P14-T006 fails on Oracle staging: step stress saturates at about 1.5x and recovers late — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). **P14-T006**, the original step-stress, saturation, backpressure and
+recovery procedure, ran on Oracle staging as run of record `20261218T010130Z` and is recorded as **failed on staging**
+([receipt](evidence/P14/P14-T006/manifest.json), [report](evidence/P14/P14-T006/step-stress-recovery.json),
+[decisions T1–T18](execution/maps-priority/p14-t006-oracle/DECISIONS.md)). 11 of 15 gates held.
+
+- **Held:**
+  - the baseline met every adopted target, saturation was reached, and limits stayed bounded;
+  - 0 incorrect 2xx, 1,345 ACL probes with 0 breaches, and 880 writes read back with 0 lost;
+  - the guard never tripped, and cleanup left 0.
+- **Failed:**
+  - **backpressure:** overload became 16,913 timeouts against 125 named 429s;
+  - **dropped offers:** 87,685 offers were refused at the generator's in-flight cap while answers slowed;
+  - **recovery:** latency took 420 s to return, against a 120 s budget;
+  - **resources:** the gateway's and public service's connections and fds had not recovered by the end.
+- **Calibration:** calibration 1 exposed four tooling defects, fixed in e75d43754 (T13–T15). Calibration 2 was clean
+  on Phase 2 items 1–5.
+- **A pass needs changes to the stack:** early load-shedding and connection-pool limits. Rerunning the tooling as it is
+  won't change the result.
+
+## P14-T007 fails on Oracle staging: eight-hour soak, 6 late drops and one cache-growth series — 18 December 2026
+
+Ledger **485/507 passed, 22 remaining** (no change). **P14-T007**, the original eight-hour soak, ran by its procedure on
+Oracle staging as run of record `20261217T081025Z` and is recorded as **failed on staging**
+([receipt](evidence/P14/P14-T007/manifest.json), [report](evidence/P14/P14-T007/eight-hour-soak-report.json),
+[decisions S1–S22](execution/maps-priority/p14-t007-oracle/DECISIONS.md)). `record.py` re-derived all 15 gates from
+6,342,600 rows; 12 held.
+
+- **Held:**
+  - 6,342,594 offers answered correctly, with 0 5xx, timeouts, 429s or other 4xx;
+  - latency targets met in the full window and in every hour;
+  - 2,877 ACL probes with 0 breaches, and 19,242 writes read back with 0 lost;
+  - sessions rotated within budget, cleanup left 0, and 119 of 120 series were bounded.
+- **Failed:**
+  - **dropped offers and a recurring failure:** 6 offers were left unsent in hours 2, 3, 4 and 7 because the
+    co-located generator was late;
+  - **growth:** database `shmem` rose from 47 MiB to 107 MiB. That is Postgres's 128 MiB `shared_buffers` still
+    filling (configuration read on the VM), but the rule fixed before the run judges it growth and is not
+    reinterpreted afterwards.
+- **A rerun needs the user's decision:** judge memory against configured caps, and accept the generator's rare late
+  drops or give the generator more CPU or a separate host.
+
 ## P14-T007 soak paused at the user's request; tooling ready for a fresh eight-hour run — 17 December 2026
 
 Ledger **485/507 passed, 22 remaining** (no change): **P14-T007** (the original eight-hour soak) is not recorded.

@@ -57,7 +57,7 @@ export const PROFILES={
  // refused (429/503) burst request, ignoring Retry-After (K3, K4). p14_oracle.py DRILLS derives the same instants.
  'p14-t017':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1530000,
   stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:1530000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,
-  drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:20},retries:3}},
+  drills:{warmupMs:30000,fractions:[0.2,7/15,11/15],burst:{map:20,postal:20,search:20,route:20,area_get:0},retries:3}},
  'p14-t018':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:28800000+60000,
   stages:['bounded','build','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
  // p14-t020: the scale drill (execution/maps-priority/p14-t020-oracle): P14-T005's mix and shards while replicas are
@@ -200,6 +200,12 @@ function validate(c,mode,durationMs){
 // One load user's resources, owned by its shard: A and B are the fixed relations pair (edge neighbours, never
 // updated); the pool takes creates and updates; notes hang off A.
 function square(lon,lat,size=0.002){const r=[[lon,lat],[lon+size,lat],[lon+size,lat+size],[lon,lat+size],[lon,lat]];return {type:'Polygon',coordinates:[r.map(([x,y])=>[Math.round(x*1e6)/1e6,Math.round(y*1e6)/1e6])]};}
+// A write whose answer never arrived whole may have committed: no status (timeout, transport), 5xx, or a 2xx whose body
+// timed out or failed its check. Its area is then uncertain (P14-T006 T13): it is never updated again with the etag it
+// had, and a read of it accepts a newer revision, as read-back does.
+export const uncertainAfter=row=>!row.correct&&(row.status===undefined||row.status>=500||row.status>=200&&row.status<300);
+export const updatable=x=>!!x&&!x.busy&&!x.stale&&!x.reading&&!x.uncertain;
+export const areaReadOk=(v,etag,target,expected)=>v.id===target.id&&(v.revision===expected||!!target.uncertain&&v.revision>expected)&&etag===`"area:${target.id}:${v.revision}"`;
 export function areaPlace(userIndex,slot){
  const lon=77.50+0.01*userIndex,lat=12.95;
  if(slot==='a')return square(lon,lat);
@@ -296,12 +302,12 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
      check:async raw=>{const v=json(raw);await V.snapshot(v);const d=JSON.parse(v.document_json);return v.id===id&&v.revision===1&&d.subject_id===u.a.id&&d.subject_revision==='1';}};}
    const idle=[u.a,...u.pool.filter(x=>x&&!x.busy&&!x.stale)],target=idle[r%idle.length],revision=target.revision;target.reading=(target.reading??0)+1;
    return {endpoint:'area_get',release:()=>{target.reading--;},spec:{method:'GET',path:'/api/v1/areas/'+target.id,headers:read(s)},
-    check:async(raw,response)=>{const v=json(raw);await V.savedSnapshot(v);return v.id===target.id&&v.revision===revision&&response.header('etag')===`"area:${target.id}:${revision}"`;}};
+    check:async(raw,response)=>{const v=json(raw);await V.savedSnapshot(v);return areaReadOk(v,response.header('etag'),target,revision);}};
   }
   const w=u.writes++,op=w%3;
-  if(op===1){const idle=u.pool.filter(x=>x&&!x.busy&&!x.stale&&!x.reading);
+  if(op===1){const idle=u.pool.filter(updatable);
    if(idle.length){const target=idle[w%idle.length],k=key(),next=target.revision+1;target.busy=true;
-    return {endpoint:'area_update',release:row=>{target.busy=false;if(row.status===undefined||row.status>=500)target.uncertain=true;},spec:{method:'PUT',path:'/api/v1/areas/'+target.id,headers:write(s,{'Idempotency-Key':k,'If-Match':target.etag}),
+    return {endpoint:'area_update',release:row=>{target.busy=false;if(uncertainAfter(row))target.uncertain=true;},spec:{method:'PUT',path:'/api/v1/areas/'+target.id,headers:write(s,{'Idempotency-Key':k,'If-Match':target.etag}),
      body:{name:`P14 load ${u.index} pool r${next}`,attributes:{purpose:'p14-t005-load'},geometry:areaPlace(u.index,u.pool.indexOf(target))}},
      check:async(raw,response)=>{const v=json(raw);await V.savedSnapshot(v);
       const ok=v.id===target.id&&v.revision===next&&v.committed_revision===next&&v.etag===`"area:${target.id}:${next}"`&&response.header('etag')===v.etag;

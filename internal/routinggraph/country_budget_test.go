@@ -1,11 +1,13 @@
 package routinggraph
 
 import (
+	"context"
 	"errors"
 	"google.golang.org/protobuf/proto"
 	enginepb "mapsservice.local/maps/internal/nativevalhalla/enginepb"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestCountryBudgetPreservesRegionalLimitsAndQuantizationBoundary(t *testing.T) {
@@ -51,5 +53,36 @@ func TestSourceAvoidPreservesHardRulesAndExactNativeIdentity(t *testing.T) {
 	opt.sourceAvoid = make([]uint64, 65)
 	if _, e = sourceAvoidRequest(routePoints, opt); e == nil {
 		t.Fatal("source avoid unbounded")
+	}
+}
+
+func TestOnlyALongCountryRouteKeepsTheCountryBudget(t *testing.T) {
+	country, regional := Lease{pool: &Pool{countryBudget: true}}, Lease{pool: &Pool{}}
+	start := Point{Lon: 77.59, Lat: 12.97}
+	short, long := []Point{start, {Lon: 77.59, Lat: 13.40}}, []Point{start, {Lon: 77.59, Lat: 13.43}}
+	legs := []Point{start, {Lon: 77.59, Lat: 13.20}, start}
+	for name, c := range map[string]struct {
+		lease  Lease
+		points []Point
+		want   time.Duration
+	}{"short": {country, short, 4 * time.Second}, "long": {country, long, 18 * time.Second}, "every leg counts": {country, legs, 18 * time.Second}, "regional": {regional, long, 4 * time.Second}} {
+		if got := c.lease.directionsTimeout(c.points); got != c.want {
+			t.Fatalf("%s: %v", name, got)
+		}
+	}
+}
+
+// A stalled engine (the graph evicted from the page cache) ends a short route with a named refusal before a client's 5 s.
+func TestAStalledEngineRefusesAShortCountryRouteWithinFourSeconds(t *testing.T) {
+	f := &countryEngine{traceWays: []int{3}, hold: make(chan struct{})}
+	r := countryPool(t, f, func(context.Context) error { return nil })
+	defer close(f.hold)
+	started := time.Now()
+	_, e := r.Directions(context.Background(), routePoints, ProfileOptions{Profile: "car"})
+	if took := time.Since(started); !errors.Is(e, ErrUnavailable) || took > 4900*time.Millisecond {
+		t.Fatalf("%v after %v", e, took)
+	}
+	if s := r.QueueSnapshot(); s.InFlight != 0 {
+		t.Fatalf("slot kept: %+v", s)
 	}
 }

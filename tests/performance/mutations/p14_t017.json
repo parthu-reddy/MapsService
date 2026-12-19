@@ -93,7 +93,7 @@
    "unittest",
    "tests.performance.test_p14_t017_t018"
   ],
-  "expect": "test_each_drop_lands_two_seconds_before"
+  "expect": "test_each_drop_lands_fifteen_seconds_before"
  },
  {
   "name": "cache_drill_leaks_exception_text",
@@ -197,7 +197,7 @@
    "unittest",
    "tests.performance.test_p14_t017_t018"
   ],
-  "expect": "Recorder17.test_each_gate_fails_alone"
+  "expect": "test_a_private_burst_read_must_say_private_and_no_store"
  },
  {
   "name": "record_g8_ignores_lost",
@@ -224,5 +224,151 @@
    "tests.performance.test_p14_t017_t018"
   ],
   "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "record_g6_accepts_named_shedding",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "for f in w['unanswered_fraction'].values()",
+  "new": "for f in w['unexplained_fraction'].values()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "Recorder17.test_each_gate_fails_alone"
+ },
+ {
+  "name": "cache_drill_session_stays_after_failure",
+  "file": "scripts/performance/cache_drill.py",
+  "old": "            self.close()\n            raise failure if",
+  "new": "            raise failure if",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_session_answers_over_one_open_process"
+ },
+ {
+  "name": "martin_limit_back_to_256m",
+  "file": "deploy/compose.production.json",
+  "old": "\"mem_limit\": \"4096m\"",
+  "new": "\"mem_limit\": \"256m\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy",
+   "-p",
+   "test_operate.py"
+  ],
+  "expect": "test_the_compose_limit_holds_the_national_basemap"
+ },
+ {
+  "name": "basemap_headroom_ignored",
+  "file": "scripts/deploy/operate.py",
+  "old": "need = archive_bytes + MARTIN_HEADROOM",
+  "new": "need = archive_bytes",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy",
+   "-p",
+   "test_operate.py"
+  ],
+  "expect": "test_an_archive_martin_cannot_cache_is_refused_at_the_byte"
+ },
+ {
+  "name": "deploy_skips_basemap_gate",
+  "file": "scripts/deploy/stack.py",
+  "old": "    require_basemap_fits(target)\n    stages",
+  "new": "    stages",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy",
+   "-p",
+   "test_operate.py"
+  ],
+  "expect": "test_deploy_refuses_before_it_changes_the_host"
+ },
+ {
+  "name": "prune_drops_the_previous_release",
+  "file": "scripts/deploy/stack.py",
+  "old": " | operate.rollback_digests(found)",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/deploy",
+   "-p",
+   "test_operate.py"
+  ],
+  "expect": "test_the_previous_release_stays_for_a_rollback"
+ },
+ {
+  "name": "record_steady_runs_into_next_drop",
+  "file": "execution/maps-priority/p14-t017-oracle/record.py",
+  "old": "nxt = at[d + 1] - LEAD_S * 1000 if",
+  "new": "nxt = at[d + 1] - 2 * LEAD_S * 1000 if",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_each_gate_fails_alone"
+ },
+ {
+  "name": "page_cache_counts_shared_memory",
+  "file": "scripts/performance/cache_drill.py",
+  "old": "values['Cached'] - values['Shmem']",
+  "new": "values['Cached']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_the_page_cache_excludes_shared_memory"
+ },
+ {
+  "name": "drop_waits_for_the_reading_second",
+  "file": "scripts/performance/cache_drill.py",
+  "old": "                rest = min(rest, pending[0][1] / 1000 - clock())",
+  "new": "                pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t017_t018"
+  ],
+  "expect": "test_a_drop_planned_between_two_readings_starts_on_its_instant"
+ },
+ {
+  "name": "a_lost_session_counts_as_shed",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "r.get('error_kind') in ('session_status_429', 'session_status_503') and not after.get('error_kind')",
+  "new": "r.get('error_kind')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_session_check_counts_as_shed_only"
  }
 ]

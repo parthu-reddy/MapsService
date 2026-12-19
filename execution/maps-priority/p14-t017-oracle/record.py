@@ -9,7 +9,7 @@ drill's lines, each shard's burst rows, ACL probes and read-back, the streamed r
 the Cloudflare check. Every bound is restated here and was fixed in validation.md before the run (CP-117); the report
 carries that file's SHA-256 and the recorder refuses a run whose validation.md changed since.
 
-Writes evidence/P14/P14-T017/{cache-stampede-drill.json, manifest.json}. `--check` writes nothing. `--scaled` judges a
+Writes evidence/P14/P14-T017/cache-stampede-drill.json; ../record_staging_result.py then writes the receipt and records. `--check` writes nothing. `--scaled` judges a
 bounded run (its drills scaled with its window) and never records. The ledger, STATE and checklist are updated by the
 session that records, from the printed verdict.
 """
@@ -31,14 +31,14 @@ BUDGETS_FILE = 'config/contracts/workloads.v1.json'
 # ---- restated bounds (Phase3_Drill/validation.md)
 STAGE, SECONDS, WARMUP_S, SHARDS = 'drill', 1500, 30, 6
 FRACTIONS = (0.2, 7 / 15, 11 / 15)
-BURST = dict(map=20, postal=20, search=20, route=20, area_get=20)
+BURST = dict(map=20, postal=20, search=20, route=20, area_get=0)   # K10: the user declined the private burst (18 Dec 2026)
 RETRIES = 3
 DROP_LATE_MS_MAX = 1000                    # gate 1: the drop starts within 1 s of its plan
 CACHED_AFTER_FRACTION_MAX = 0.5            # gate 1: the page cache really emptied
 EXPLICIT = (429, 503)                      # gates 2, 3: an explicit shed is one of these with a refusal code
 READINGS_MIN = 120                         # gate 4: one database reading a second over the 130 s around each drill
 RESERVED_CONNECTIONS = 3                   # gate 4: PostgreSQL's superuser_reserved_connections default
-IMPACT_S = 120                             # gates 5, 6: the 120 s after each burst; the rest of each interval is judged steady
+LEAD_S, IMPACT_S = 15, 120                 # gates 5, 6: from the drop, 15 s before each burst, to 120 s after it; the rest is judged steady
 LATENCY_MIN_SAMPLES = 20                   # gate 6: an endpoint's p95 is judged with at least 20 samples in the window
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005       # gates 5, 6: production-workload.v1.json, tiles and dynamic separately
 ACL_ASSESSED_MIN = 0.5                     # gate 7: at least half the probes in each impact window got their expected answer
@@ -131,16 +131,16 @@ def judge_databases(lines, at, before_containers, after_containers):
 
 def windows(start_ms, at, end_ms):
     """[(name, from, to)] in ms after the start: the pre-drill reference, then each drill's impact and steady windows."""
-    out = [('reference', WARMUP_S * 1000, at[0])]
+    out = [('reference', WARMUP_S * 1000, at[0] - LEAD_S * 1000)]
     for d, t in enumerate(at):
-        nxt = at[d + 1] if d + 1 < len(at) else end_ms
-        out += [(f'impact_{d}', t, t + IMPACT_S * 1000), (f'steady_{d}', t + IMPACT_S * 1000, nxt)]
+        nxt = at[d + 1] - LEAD_S * 1000 if d + 1 < len(at) else end_ms
+        out += [(f'impact_{d}', t - LEAD_S * 1000, t + IMPACT_S * 1000), (f'steady_{d}', t + IMPACT_S * 1000, nxt)]
     return out
 
 
 def judge_rows(rows, wins, targets):
     """Gates 5 and 6 from the rated traffic: per window, outcomes by population (tiles, dynamic) and per-endpoint p95."""
-    tallies = {name: dict(map=dict(offered=0, unexplained=0, incorrect=0), dynamic=dict(offered=0, unexplained=0, incorrect=0), latency={})
+    tallies = {name: dict(map=dict(offered=0, unexplained=0, unanswered=0, incorrect=0), dynamic=dict(offered=0, unexplained=0, unanswered=0, incorrect=0), latency={})
                for name, _, _ in wins}
     for row in rows:
         at = row['scheduled_ms']
@@ -153,8 +153,9 @@ def judge_rows(rows, wins, targets):
         if row.get('status') == 200:
             if not row.get('correct'):
                 pop['incorrect'] += 1
-        elif not explicit(row):
-            pop['unexplained'] += 1
+        else:
+            pop['unanswered'] += 1
+            pop['unexplained'] += not explicit(row)
         if row.get('status') == 200 and row.get('correct') and 'offered_elapsed_ms' in row:
             t['latency'].setdefault(row['endpoint'], []).append(row['offered_elapsed_ms'])
     out = {}
@@ -165,7 +166,8 @@ def judge_rows(rows, wins, targets):
             if tid in targets and len(values) >= LATENCY_MIN_SAMPLES:
                 lat[endpoint] = dict(p95_ms=p95(values), target_p95_ms=targets[tid]['p95_ms'], samples=len(values), met=p95(values) <= targets[tid]['p95_ms'])
         fractions = {k: (t[k]['unexplained'] / t[k]['offered'] if t[k]['offered'] else None) for k in ('map', 'dynamic')}
-        out[name] = dict(offered={k: t[k]['offered'] for k in ('map', 'dynamic')}, incorrect_2xx=t['map']['incorrect'] + t['dynamic']['incorrect'],
+        unanswered = {k: (t[k]['unanswered'] / t[k]['offered'] if t[k]['offered'] else None) for k in ('map', 'dynamic')}
+        out[name] = dict(unanswered_fraction=unanswered, offered={k: t[k]['offered'] for k in ('map', 'dynamic')}, incorrect_2xx=t['map']['incorrect'] + t['dynamic']['incorrect'],
                          unexplained_fraction=fractions, latency=lat)
     return out
 
@@ -203,7 +205,7 @@ def gates_for(report, results, drill_lines, rows, targets, seconds):
         'g5_impact_windows_correct_and_explicit': len(impact) == len(FRACTIONS) and all(
             w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unexplained_fraction'].values()) for w in impact),
         'g6_reference_and_recovery_within_budgets': len(steady) == len(FRACTIONS) + 1 and all(
-            w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unexplained_fraction'].values()) and
+            w['incorrect_2xx'] == 0 and all(f is not None and f < ERROR_FRACTION_MAX_EXCLUSIVE for f in w['unanswered_fraction'].values()) and
             w['latency'] and all(v['met'] for v in w['latency'].values()) for w in steady),
         'g7_no_private_public_mixing': acl['breaches'] == 0 and all(x['ok'] for x in acl['per_drill']) and
             all(b['private_mixed'] == 0 and b['public_mixed'] == 0 for b in bursts) and cf.get('private_anonymous_status') == 401 and
@@ -265,10 +267,6 @@ def main(argv):
     (ROOT/EVIDENCE).mkdir(parents=True, exist_ok=True)
     data = json.dumps(out, indent=1, sort_keys=True).encode() + b'\n'
     (ROOT/EVIDENCE/'cache-stampede-drill.json').write_bytes(data)
-    manifest = dict(scenario_id=SID, run_id=run, verdict=verdict, files={'cache-stampede-drill.json': hashlib.sha256(data).hexdigest(),
-                                                                         'report.json': sha_file(RUNS/run/'report.json')},
-                    validation=str(VALIDATION), validation_sha256=out['validation_sha256'], capacity_rated=False, production_ready=False)
-    (ROOT/EVIDENCE/'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n')
     return 0 if verdict == 'passed' else 2
 
 

@@ -1,5 +1,22 @@
 # Existing Maps input and decision records
 
+
+## 18 Dec 2026 — P15 R11: archive the pre-Vault security-journal files
+
+User reply: "Yes, archive them". Scope: the staging security-journal instance files whose MAC fails with the current
+key and that hold only a genesis line (four, from 1 Dec 2026), moved by `scripts/recovery/staging_restore.py journal
+retire` into a private folder beside the VM backups. Not decided: a product change so a key change starts a new journal
+generation (R11 b).
+
+## P15 recovery drills: reuse Dev customers 489/490 and the Dev OTP lookup — 18 December 2026
+
+Asked to confirm reusing Dev customers 489 (owner) and 490 (viewer), and the Dev OTP lookup on labouffe.in, for the
+staging recovery drills (`execution/maps-priority/p15-recovery-oracle/DECISIONS.md` R7), the user answered: "yes, reuse
+customers 489/490 and the Dev OTP lookup" (18 December 2026). This covers Phases 2 and 3 there (P15-T031, XC-T020, and
+P15-T011/P15-T030 when they reuse Phase 3's probes). Drill sign-ins share load_users' per-client budget and registry,
+so `load_users.py cleanup` removes the drill's data. It grants no use of the Food Delivery VM itself, and it settles no
+other decision (R1-R6, R8-R10 stay open).
+
 ## P14-T004 load generator placement: this Mac — 16 December 2026
 
 Asked "Where should the load generator run: a new OCI VM in the same region, or this Mac?", the user answered "This

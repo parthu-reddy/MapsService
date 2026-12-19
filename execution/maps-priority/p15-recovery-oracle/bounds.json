@@ -1,0 +1,22 @@
+{
+ "schema_version": 1,
+ "frozen": "17 Dec 2026, before any run. Only public_paths may still be filled, once, by Phase 2 (DECISIONS R7).",
+ "actors": {
+  "owner": 489,
+  "viewer": 490
+ },
+ "public_paths": {
+  "tilejson": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/basemap.json",
+  "tile": "/public/e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb/tiles/14/11723/7596.mvt",
+  "style": "/assets/540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42/styles/streets.json"
+ },
+ "variant_b_hold_s": 60,
+ "reconcile_deadline_s": 120,
+ "session_policy": {
+  "kind": "absolute_expiry",
+  "absolute_expiry_s": 900
+ },
+ "restore_timeout_s": 3600,
+ "objectives_file": "config/operator/recovery-objectives.v1.json",
+ "public_paths_fixed": "18 Dec 2026 10:10 UTC from the live web bundle release.json, its street style and that style's TileJSON; z14 tile over Bengaluru (77.6, 12.98). Each answered 200 through Cloudflare."
+}

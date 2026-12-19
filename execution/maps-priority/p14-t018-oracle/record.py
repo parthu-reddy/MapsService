@@ -9,7 +9,7 @@ the per-second sampler, each shard's ACL and read-back blocks, the guards and th
 here and was fixed in validation.md (and build-plan.json) before the run; the report carries both SHA-256s and a run whose
 files changed since is not recordable.
 
-Writes evidence/P14/P14-T018/{build-serving-interference.json, manifest.json}. `--check` writes nothing; `--scaled` judges a
+Writes evidence/P14/P14-T018/build-serving-interference.json; ../record_staging_result.py then writes the receipt and records. `--check` writes nothing; `--scaled` judges a
 bounded run and never records. The session that records updates the ledger, STATE and checklist from the verdict.
 """
 import gzip
@@ -46,10 +46,12 @@ P95_INCREASE_MAX = 0.2                       # gate 3: p95 under the build at mo
 LATENCY_MIN_SAMPLES = 20
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005
 SERVING_UTILISATION_MAX = 0.7                # gate 1: serving cores (generator and builder excluded) / 4 in the baseline
-FREE_FRACTION_MIN = 0.2                      # gate 1: data volume share free at the start
-FREE_BYTES_MIN = (20 << 30) + (8 << 30)      # gate 1: the workspace cap plus the 8 GiB reserve
-CAPS = dict(cpu_max='100000 100000', memory_max=str(4 << 30), workspace=20 << 30)   # gate 2: 1 CPU, 4 GiB, 20 GiB
+FREE_FRACTION_MIN = 0.2                      # gate 1: share free at the start, workspace volume and data volume
+FREE_BYTES_MIN = (20 << 30) + (8 << 30)      # gate 1: the workspace cap plus the 8 GiB reserve, on its volume
+CAPS = dict(cpu_max='100000 100000', cpu_weight='1', memory_max=str(4 << 30), workspace=20 << 30)   # gate 2: 1 CPU at the lowest weight, 4 GiB, 20 GiB
+PEAK_MAX = (4 << 30) + (16 << 20)            # gate 2: memory.peak counts file cache and may pass the limit by a page (F1)
 EXPECT_CODE = dict(memory=('ENGINE_MEMORY_LIMIT',), disk=('JOB_DISK_QUOTA', 'HOST_RESERVE_REACHED'))
+AT_LIMIT, AT_LIMIT_FRACTION_MIN = 0.95, 0.9  # gate 4: held at its memory limit (B12): 90% of samples at 95% of the proved limit
 NOT_SERVING = ('generator', 'other')         # the builder's container is `other` (oracle_load.role)
 
 
@@ -134,7 +136,7 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
     jobs = {}
     for x in drill_lines:
         if x.get('job'):
-            j = jobs.setdefault(x['job'], dict(starts=0, exit=None, removed=None, caps=set()))
+            j = jobs.setdefault(x['job'], dict(starts=0, exit=None, removed=None, caps=set(), memory=[]))
             if x['event'] == 'start':
                 j['starts'] += 1
             elif x['event'] == 'exit':
@@ -142,7 +144,8 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
             elif x['event'] == 'removed':
                 j['removed'] = x.get('remaining') is False
             elif x['event'] == 'sample' and x.get('builder'):
-                j['caps'].add((x['builder'].get('cpu_max'), x['builder'].get('memory_max')))
+                j['caps'].add((x['builder'].get('cpu_max'), x['builder'].get('memory_max'), x['builder'].get('cpu_weight')))
+                j['memory'].append(x['builder'].get('memory_current') or 0)
     spans = job_windows(drill_lines)
     candidate = jobs.get('candidate') or {}
     wins = {'baseline': (WARMUP_S * 1000, spans.get('candidate', (start_ms + 1e18,))[0] - start_ms)}
@@ -158,15 +161,16 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
     back = [r.get('readback') or {} for r in results]
     cap = capacity_report(report, dict(exit=cx))
     g = {
-        'g1_eligible_at_start': pre.get('data_free_fraction', 0) >= FREE_FRACTION_MIN and pre.get('data_free', 0) >= FREE_BYTES_MIN and
+        'g1_eligible_at_start': pre.get('work_on_its_own_volume') is True and pre.get('data_free_fraction', 0) >= FREE_FRACTION_MIN and
+            pre.get('work_free_fraction', 0) >= FREE_FRACTION_MIN and pre.get('work_free', 0) >= FREE_BYTES_MIN and
             base_util is not None and base_util <= SERVING_UTILISATION_MAX,
         'g2_candidate_built_within_caps': candidate.get('starts') == 1 and cx.get('exit_code') == 0 and (cx.get('result') or {}).get('status') == 'built' and
             (cx.get('result') or {}).get('activated') is False and (cx.get('workspace_peak') or math.inf) <= CAPS['workspace'] and
-            (cx.get('memory_peak') or math.inf) <= int(CAPS['memory_max']) and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'])},
+            (cx.get('memory_peak') or math.inf) <= PEAK_MAX and cx.get('oom_kills') == 0 and candidate.get('caps') == {(CAPS['cpu_max'], CAPS['memory_max'], CAPS['cpu_weight'])},
         'g3_serving_interference_bounded_during_candidate': 'candidate' in verdicts and verdicts['candidate'][0],
         'g4_exhaustion_contained': all(
             (jobs.get(v['name']) or {}).get('exit') is not None and (jobs[v['name']]['exit'].get('exit_code') or 0) != 0 and
-            (((jobs[v['name']]['exit'].get('result') or {}).get('code') in EXPECT_CODE[v['expect']]) or (v['expect'] == 'memory' and (jobs[v['name']]['exit'].get('oom_kills') or 0) > 0)) and
+            exhausted(v, jobs[v['name']]) and
             (jobs[v['name']]['exit'].get('result') or {}).get('activated') is not True and v['name'] in verdicts and verdicts[v['name']][0] for v in variants),
         'g5_active_release_intact': bool((report.get('before') or {}).get('release')) and report['before']['release'] == (report.get('after') or {}).get('release') and
             report['before'].get('containers') == report['after'].get('containers') and acl['breaches'] == 0 and len(back) == SHARDS and
@@ -183,6 +187,21 @@ def gates_for(report, results, drill_lines, rows, samples_text, targets, frozen)
                          ('exit_code', 'result', 'memory_peak', 'oom_kills', 'workspace_peak', 'seconds')}) for k, v in jobs.items()},
                    preflight=pre, capacity_report=cap)
     return g, derived
+
+
+def exhausted(variant, job):
+    """Gate 4: the variant ended on the resource it lacked. The basemap build works through files, so short memory holds it
+    at its limit until its deadline instead of killing it (B12): that counts only with the variant's own limit proved."""
+    ended = job.get('exit') or {}
+    code = (ended.get('result') or {}).get('code')
+    if code in EXPECT_CODE[variant['expect']]:
+        return True
+    if variant['expect'] != 'memory':
+        return False
+    limit, seen = variant['memory_bytes'], job['memory']
+    held = bool(seen) and sum(m >= AT_LIMIT * limit for m in seen) >= AT_LIMIT_FRACTION_MIN * len(seen) and \
+        {c[1] for c in job['caps']} == {str(limit)}
+    return (ended.get('oom_kills') or 0) > 0 or code == 'CANCELLED_OR_DEADLINE' and held
 
 
 def recordable(report, frozen, scaled):
@@ -234,10 +253,6 @@ def main(argv):
     (ROOT/EVIDENCE).mkdir(parents=True, exist_ok=True)
     data = json.dumps(out, indent=1, sort_keys=True, default=list).encode() + b'\n'
     (ROOT/EVIDENCE/'build-serving-interference.json').write_bytes(data)
-    manifest = dict(scenario_id=SID, run_id=run, verdict=verdict, files={'build-serving-interference.json': hashlib.sha256(data).hexdigest(),
-                                                                         'report.json': DRILL.sha_file(RUNS/run/'report.json')},
-                    validation=str(VALIDATION), validation_sha256=out['validation_sha256'], capacity_rated=False, production_ready=False)
-    (ROOT/EVIDENCE/'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n')
     return 0 if verdict == 'passed' else 2
 
 

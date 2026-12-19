@@ -15,4 +15,7 @@
       read said `private` without `no-store`, so `break17_g7_storable` was added. Selective retry `20261217T153006Z`: both
       killed.
 - [x] Affected suites: `unittest discover tests/performance` 206 OK; `p14-load.test.mjs` 21/21; repository_guard passed.
-- [ ] Phase 2 (needs the VM clear and the K10 answer).
+- [x] K10 (18 Dec 2026): `area_get` 0 in the burst; the retry test now uses tile refusals; Recorder17 checks the
+      private-read rule directly. Planted defects rerun: 17/17 killed
+      (`evidence/P14/P14-T017/mutations/20261218T112308Z`).
+- [ ] Phase 2.

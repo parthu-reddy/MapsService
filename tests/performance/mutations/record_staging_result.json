@@ -1,0 +1,41 @@
+[
+ {
+  "name": "recorded_verdict_overwritten",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": "assert row['status'] not in ('passed', 'failed_on_staging') and row['verified_receipt'] is None",
+  "new": "assert True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_a_recorded_verdict"
+ },
+ {
+  "name": "failed_run_counts_as_passed",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": "    if passed:\n        ledger['current_passed']",
+  "new": "    if True:\n        ledger['current_passed']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_only_a_pass"
+ },
+ {
+  "name": "changed_input_bound",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": "hexdigest() == sha(root, path)",
+  "new": "hexdigest()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_an_input_changed"
+ }
+]

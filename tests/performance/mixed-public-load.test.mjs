@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
-import {mixedLoad} from '../../scripts/performance/mixed-public-load.mjs';
+import {mixedLoad,PROFILES} from '../../scripts/performance/mixed-public-load.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
@@ -66,6 +66,8 @@ test('deadline-sized generator retains sub-deadline stalls without invented unse
 // Distinct transport: Oracle staging is reached over HTTPS on loopback with the public host name, trusting exactly the
 // installed origin certificate. Tiles carry the asset service's own release header.
 async function staging(t,{certificateFor='maps.example.test'}={}){
+ // A pause of the host is not what these tests judge: the offers it held back are still sent (the stall test above keeps 250 ms).
+ const profile=PROFILES['p13-t011'],live=profile.maxLagMs;profile.maxLagMs=5000;t.after(()=>{profile.maxLagMs=live;});
  const {mkdtemp,readFile}=await import('node:fs/promises'),os=await import('node:os'),path=await import('node:path'),https=await import('node:https');
  const dir=await mkdtemp(path.join(os.tmpdir(),'maps-load-tls-'));
  await promisify(execFile)('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN='+certificateFor,'-addext','subjectAltName=DNS:'+certificateFor,'-keyout',path.join(dir,'key.pem'),'-out',path.join(dir,'cert.pem')]);
@@ -76,7 +78,7 @@ async function staging(t,{certificateFor='maps.example.test'}={}){
  server.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const pub=`/public/${'c'.repeat(64)}/tiles/`;
- const config={profile:'p13-t011',origin:'https://maps.example.test/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},tileRelease,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:64,timeoutMs:2000,maxLagMs:250,cycle:['route',...Array(40).fill('map')],cases:p13Cases(pub+'14/'),release};
+ const config={profile:'p13-t011',origin:'https://maps.example.test/',connect:{address:'127.0.0.1',port:server.address().port,ca:cert},tileRelease,stage:'owned-test',runId:'owned-test',seconds:1,rps:205,actors:25,maxInFlight:512,timeoutMs:2000,maxLagMs:5000,cycle:['route',...Array(40).fill('map')],cases:p13Cases(pub+'14/'),release};
  return {config,seen};
 }
 test('staging mode reaches HTTPS loopback with the public name and checks each kind of release header',async t=>{

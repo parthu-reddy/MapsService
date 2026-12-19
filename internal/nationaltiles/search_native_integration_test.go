@@ -122,7 +122,7 @@ func TestNativeSearchRecipeAndSharedOwnedCleanup(t *testing.T) {
 			}
 			result, e := RunSearch(ctx, c)
 			if variant == "success" {
-				if e != nil || result == nil || result.Rows < 1 || result.SnapshotBytes < 5 || result.SnapshotSHA == "" || result.MemoryPeakBytes < 1 || result.MemoryPeakBytes > p.MemoryBytes || result.Activated || result.Production {
+				if e != nil || result == nil || result.Rows < 1 || result.SnapshotBytes < 5 || result.SnapshotSHA == "" || result.MemoryPeakBytes < 1 || result.MemoryPeakBytes > p.MemoryBytes+memoryOvershoot || result.Activated || result.Production {
 					t.Fatal("native search", result, e)
 				}
 				var recorded SearchResult

@@ -1,0 +1,119 @@
+[
+ {
+  "name": "passed-not-final",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "        raise AssertionError('already passed: a passed verdict is final')\n",
+  "new": "        pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_passed_verdict_is_final"
+  ],
+  "expect": "already passed"
+ },
+ {
+  "name": "older-run-supersedes",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    assert run > previous, f'a rerun must be newer",
+  "new": "    assert run >= '', f'a rerun must be newer",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_failed_verdict_is_superseded_only_by_a_newer_run"
+  ],
+  "expect": "newer"
+ },
+ {
+  "name": "archive-unchecked",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    assert recorded.get(str(EVIDENCE/'step-stress-recovery.json')) == hashes['step-stress-recovery.json'], \\\n",
+  "new": "    assert True or recorded, \\\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_the_superseded_receipt_and_report_are_archived_unchanged"
+  ],
+  "expect": "differs"
+ },
+ {
+  "name": "archive-overwrites",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    assert not folder.exists(), f'{folder} already exists'\n    folder.mkdir(parents=True)\n",
+  "new": "    folder.mkdir(parents=True, exist_ok=True)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_the_superseded_receipt_and_report_are_archived_unchanged"
+  ],
+  "expect": "already exists"
+ },
+ {
+  "name": "status-stacks-supersessions",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "                    r'(?: Superseded: failed run",
+  "new": "                    r'(?:XX Superseded: failed run",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_checklist_and_status_name_the_new_verdict_and_the_superseded_run"
+  ],
+  "expect": "test_checklist_and_status_name_the_new_verdict"
+ },
+ {
+  "name": "checklist-keeps-old-mark",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    base = lines[0].split(' **Failed on staging**', 1)[0]\n",
+  "new": "    base = lines[0]\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_checklist_and_status_name_the_new_verdict_and_the_superseded_run"
+  ],
+  "expect": "test_checklist_and_status_name_the_new_verdict"
+ },
+ {
+  "name": "identical-rerun-accepted",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    assert changed, 'identical serving inputs",
+  "new": "    assert True or changed, 'identical serving inputs",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "identical serving inputs"
+ },
+ {
+  "name": "tooling-counts-as-serving",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "    shared = [p for p in SERVING_INPUTS if p in previous_inputs and p in current_inputs]",
+  "new": "    shared = [p for p in previous_inputs if p in current_inputs]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "identical serving inputs"
+ },
+ {
+  "name": "caddyfile-not-hashed",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "INPUTS += [p for p in SERVING_INPUTS if p not in INPUTS]",
+  "new": "INPUTS += []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.Reruns.test_a_rerun_needs_a_changed_serving_input"
+  ],
+  "expect": "every serving input is hashed"
+ }
+]

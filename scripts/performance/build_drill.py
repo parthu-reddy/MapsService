@@ -4,14 +4,14 @@
     python3 build_drill.py <output .jsonl> <seconds> <start epoch ms> <plan .json>
 
 The plan (written by p14_oracle.py, execution/maps-priority/p14-t018-oracle B2-B5) names the builder binary
-(maps-national-tiles, the hash-bound operator path), the admitted source, the profile, a work folder on the data volume and
+(maps-national-tiles, the hash-bound operator path), the admitted source, the profile, a work folder on its own volume and
 the jobs in order: the candidate build (expect `complete`), then the exhaustion variants (expect `memory` or `disk`). Each
 job starts at start + its offset, or when the previous job ends if that is later, with its own policy and approval. The
 builder enforces the caps itself: its container gets --cpus, --memory/--memory-swap and the policy's disk budget, which
 its workspace watcher enforces as JOB_DISK_QUOTA (internal/nationaltiles/run.go).
 
 Every 5 s while a job runs it writes a `sample` line: the builder container's cgroup cpu usage, memory.current,
-memory.max and cpu.max, the job's workspace bytes, and the data volume's free bytes. When the job ends it writes an `exit`
+memory.max, cpu.max and cpu.weight, the job's workspace bytes, and the free bytes of the workspace's volume. When the job ends it writes an `exit`
 line: the builder's exit code and its one JSON result line (status, code, activated), the native memory peak and
 oom_kill count the worker saved, the workspace peak, and the seconds it ran. Then it removes the job's folder and says so
 (`removed`): a candidate is never activated or kept (B6). Nothing here retries a job (`automatic_candidate_retries` 0).
@@ -52,10 +52,11 @@ def free_bytes(path):
     return fs.f_bavail * fs.f_frsize
 
 
-def builder_cgroup(job):
-    """The running builder container's cgroup readings, or None while it is not running."""
-    ids = run(['docker', 'ps', '-q', '--no-trunc', '--filter', f'label={LABEL}={job}']).stdout.split()
-    if not ids:
+def builder_cgroup():
+    """The running builder container's cgroup readings, or None unless exactly one builder runs. The label's value is the
+    builder's own run id, not the drill's job name; the drill runs one job at a time and the preflight refuses others."""
+    ids = run(['docker', 'ps', '-q', '--no-trunc', '--filter', f'label={LABEL}']).stdout.split()
+    if len(ids) != 1:
         return None
     base = f'/sys/fs/cgroup/system.slice/docker-{ids[0]}.scope'
 
@@ -67,7 +68,8 @@ def builder_cgroup(job):
             return None
     usage = next((int(line.split()[1]) for line in (read('cpu.stat') or '').splitlines() if line.startswith('usage_usec ')), None)
     current = read('memory.current')
-    return dict(cpu_usage_usec=usage, memory_current=int(current) if current and current.isdigit() else None, memory_max=read('memory.max'), cpu_max=read('cpu.max'))
+    return dict(cpu_usage_usec=usage, memory_current=int(current) if current and current.isdigit() else None, memory_max=read('memory.max'), cpu_max=read('cpu.max'),
+                cpu_weight=read('cpu.weight'))
 
 
 def result_line(stdout):
@@ -121,7 +123,7 @@ def main(argv, sleep=time.sleep, clock=time.time, popen=subprocess.Popen, read_c
         with open(output, 'a') as handle:
             handle.write(json.dumps(dict(t=round(clock(), 3), **line), sort_keys=True) + '\n')
     write(dict(event='started', start_ms=start_ms, jobs=[dict(name=j['name'], expect=j['expect'], offset_s=j['offset_s']) for j in plan['jobs']],
-               data_free=read_free(plan['data_root'])))
+               work_free=read_free(plan['work'])))
     end = clock() + seconds
     for job, planned in schedule(start_ms, plan['jobs']):
         while clock() * 1000 < planned and clock() < end and not stopping:
@@ -141,7 +143,7 @@ def main(argv, sleep=time.sleep, clock=time.time, popen=subprocess.Popen, read_c
                 break
             workspace = read_tree(folder) if os.path.isdir(folder) else 0
             peak_workspace = max(peak_workspace, workspace)
-            write(dict(event='sample', job=job['name'], builder=read_cgroup(job['name']), workspace_bytes=workspace, data_free=read_free(plan['data_root'])))
+            write(dict(event='sample', job=job['name'], builder=read_cgroup(), workspace_bytes=workspace, work_free=read_free(plan['work'])))
             slept = clock()
             while process.poll() is None and clock() - slept < SAMPLE_S and not stopping:
                 sleep(0.5)
@@ -149,7 +151,7 @@ def main(argv, sleep=time.sleep, clock=time.time, popen=subprocess.Popen, read_c
         memory_peak, oom_kills = native_facts(folder)
         final = read_tree(folder) if os.path.isdir(folder) else 0
         write(dict(event='exit', job=job['name'], exit_code=process.returncode, result=result_line(stdout or ''), memory_peak=memory_peak, oom_kills=oom_kills,
-                   workspace_peak=max(peak_workspace, final), workspace_final=final, seconds=round(clock() - began, 1), data_free=read_free(plan['data_root'])))
+                   workspace_peak=max(peak_workspace, final), workspace_final=final, seconds=round(clock() - began, 1), work_free=read_free(plan['work'])))
         shutil.rmtree(folder, ignore_errors=True)
         write(dict(event='removed', job=job['name'], remaining=os.path.exists(folder)))
     write(dict(event='stopped'))

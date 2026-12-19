@@ -151,4 +151,292 @@ it). Each limit below was read in the source named beside it.
   - **Not decided here:** P14-T004 E17 ran the generator once from the Food Delivery VM, for P14-T004 only. That
     permission does not extend to this procedure, so that VM is not used.
 
-Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118, CP-119.
+## After calibration 1 (run 20261218T002145Z, 18 Dec 2026)
+
+Calibration 1 failed:
+- controller assertions `every_endpoint_answered` and `per_endpoint_statistics`;
+- recorder gates `backpressure_explicit`, `baseline_within_adopted_targets`, `latency_recovered_within_budget`,
+  `no_incorrect_2xx`, `no_offer_dropped` and `resources_recovered`.
+
+T13–T15 fix measurement or classification, and T16 fixes the check output. T17 answers a question and changes nothing.
+No bound in Phase3_StepStress/validation.md changes. Each fix has a test that failed before it and a planted defect that
+the test kills.
+
+- **T13. A write whose answer never arrived whole is uncertain (generator, every profile).**
+  - **Evidence:**
+    - Users 481, 485 and 489 each had one `area_update` time out with no status, at 116, 118 and 148 s.
+    - All six `area_get` rows that failed their response check (status 200, steps 4–5) belong to those three users,
+      after those updates. User 489's three failures returned the same body.
+    - User 481's next update of that area, at 220 s, sent the old etag and got 412.
+    - Read-back reported `uncertain: 3`, `lost: 0`: the server had committed all three updates.
+  - **Before:** the generator marked an update uncertain only with no status or a 5xx, not a 2xx whose body timed out.
+    It kept reading and updating that area at the revision and etag it had before.
+  - **Now:**
+    - `uncertainAfter` also marks a 2xx that was not read whole and checked.
+    - `updatable` never updates an uncertain area again.
+    - `areaReadOk` accepts a newer revision of an uncertain area, as read-back does, with the etag naming the revision
+      returned.
+  - **Tests and defects:**
+    - The node test "an update whose 200 body never arrives" reproduces the 412 when either old line is restored.
+    - The helper test covers each status.
+    - Five planted defects are killed.
+  - Pitfall CP-121.
+- **T14. Unsent signed-in offers are counted per kind, not judged as endpoints (controller).**
+  - **Evidence:** the stage's endpoints held `area_read` (266 offered, all unsent) and `write` (92, all unsent). A
+    signed-in offer picks its endpoint only when it is sent, so an unsent one carries its kind.
+  - **Now:** `UNSENT_LABELS` (`area_read`, `write`) are left out of `every_endpoint_answered` and
+    `per_endpoint_statistics`. Each label must hold unsent rows only, or `every_endpoint_answered` fails.
+  - `relation` is its own endpoint: its 88 unsent rows stay on it, beside 296 sent.
+  - P14-T004's class counts still read every row, labels included.
+  - The recorder's per-endpoint rows and the controller's report keep the labels, so the unsent count per kind stays
+    visible.
+- **T15. A 2xx whose body did not arrive within 5 s is a timeout (T006 recorder only).**
+  - **Evidence:** 400 rows had status 200 and `error_kind: timeout`, all at the 1.5x to 2.5x steps: map 397,
+    area_list 1, postal_neighbours 1, search_poi 1. `outcome()` counted each as `incorrect_2xx`, but no answer was
+    ever judged.
+  - **Now:** `answer_class` makes such a row a `timeout`. Its outcome is unexplained, so it counts against the error
+    fraction of gates 5, 6 and 8 rather than being hidden. The per-endpoint and total counts use the answer class.
+  - **Unchanged:**
+    - each endpoint's `classes` keep the wire class, which the controller's counts are compared against;
+    - `RATED.status_class` is untouched, since P14-T005's re-derivation depends on it.
+  - **On calibration 1:** 2xx goes from 64,215 to 63,815 and timeouts from 2,473 to 2,873. `no_incorrect_2xx` still
+    fails on the six T13 reads; the generator fix keeps them out of later runs.
+- **T16. The baseline was over its targets, not empty (check output only).**
+  - **Evidence:** `summary_of` printed no `baseline_latency`, so the field looked empty. Re-derived from the rows, all 12
+    mapped endpoints were measured. Three missed their targets at 1x:
+    - map: p95 121.5 ms against 100, and p99 259 ms against 250;
+    - postal_neighbours: p99 285 ms against 250;
+    - search_poi: p95 445 ms against 400.
+  - **Comparison:** P14-T005's rated run had map p95 65.8 ms and the P14-T007 soak 70.5 ms, at the same rate with six
+    shards. Host busy was 73% at this baseline and 66% over the soak.
+  - **Why this run may differ:** the calibration's baseline is 60 s straight after the warm-up, and this procedure runs
+    ten shards. Neither is shown to be the cause.
+  - It stays a finding. The check summary now prints the values every latency and correctness gate judged:
+    `baseline_latency` and `recovered_latency`, each with its target and verdict, and `incorrect_2xx` by endpoint
+    (pitfall CP-122).
+- **T17. The in-flight cap does not stop the procedure reaching service saturation; it is not raised.**
+  - **The cap:** 64 per shard, 640 in all. It binds once a shard's mean latency exceeds 64 ÷ its rate: 1.94 s at 1.5x
+    (33 offers/s a shard) and 1.16 s at the hold (55/s).
+
+    | step | offered/s | correct/s | unsent | timeouts | mean latency | host busy | service CPU |
+    |---|---|---|---|---|---|---|---|
+    | baseline | 220 | 220 | 0 | 0 | 30 ms | 73.2% | 2.61 |
+    | 1.5x | 330 | 310 | 275 | 79 | 1,481 ms | 98.8% | 3.65 |
+    | 2x | 440 | 238 | 4,283 | 415 | 2,558 ms | 90.0% | 3.27 |
+    | 2.5x hold | 550 | 124 | 13,194 | 1,979 | 3,371 ms | 73.3% | 2.59 |
+
+    Service CPU is in CPUs and includes the ten generator shards.
+  - **Saturation came before the cap bound:** the host was 98.8% busy at 1.5x, and latency there was already 50 times
+    the baseline's.
+  - **The hold collapsed:** correct answers fell to 124/s, below the baseline's 220/s. Host busy fell back to 73%, with
+    iowait at 4.2% and steal at 3.0%, and the services used less CPU than at 1.5x.
+  - **The equal busy figures are a coincidence:** the baseline's 73% is the normal 1x load (the soak's was 66% with six
+    shards), and the hold's 73% is the collapse.
+  - **The generators were not the limit:** each used about 0.1 CPU (30 CPU-s in 297 s), with an event-loop utilisation
+    of 0.17.
+  - **Why the cap stays:** raising it would queue more requests behind a collapsed stack, beyond the gateway's
+    512-connection pool (T3), and turn unsent offers into timeouts. Goodput would not rise, and the risk to the VM the
+    generator shares would. The unsent offers follow from the stack answering slowly instead of refusing early: only 29
+    named 429s in the whole run. Gate 4 (`no_offer_dropped`) and gate 5 (`backpressure_explicit`) keep them as findings.
+
+Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118, CP-119, CP-121, CP-122.
+- **T18. The step-stress run of record 20261218T010130Z failed 4 of its 15 gates. It is recorded as `failed_on_staging`.**
+  - **Run:** 1,320 s from main e75d43754, started 01:01 UTC on 18 Dec 2026. 396,000 offers in ten shards:
+    1x, 1.5x, 2x, a 2.5x hold, then 600 s back at 1x.
+    - The guard stayed armed on 13 services, never tripped, and stopped cleanly.
+    - Cleanup deleted 896 rows and left 0.
+  - **Held (11 gates):** the 1x baseline met every adopted target, saturation was reached in the hold, limits stayed
+    bounded, and there were no incorrect 2xx. ACL: 1,345 probes, 0 breaches. Read-back: 880 rows, 0 lost (17
+    uncertain). Sessions within budget, coverage complete, geography met.
+  - **Failed (4 gates), all behaviour of the stack under overload:**
+    - `backpressure_explicit`: overload shows up as 16,913 timeouts against 125 named 429s;
+    - `no_offer_dropped`: 87,685 offers were refused at the generator's in-flight cap, because answers slowed instead
+      of being refused early. None was `unsent_generator_late`;
+    - `latency_recovered_within_budget`: answers returned to normal 420 s into the recovery, against a 120 s budget, and
+      some endpoints were still slow (area_list p95 162 ms, against an allowed 152);
+    - `resources_recovered`: by the end, the gateway's outbound connections (45 at baseline, 442 under stress, 333
+      late) and the public service's inbound connections and fds had not returned to baseline.
+  - **Controller assertion `soak_samples_complete` was false.** That is the controller's own count, not the verdict.
+    It demands `seconds // 10 - 1` = 131 ten-second samples, while the sampler's period drifts to about 10.2 s and took
+    129 (max gap 10.5 s). The recorder counts 132 in its window and judges coverage complete. Follow-up: the controller
+    should judge the gap and its own window edges, as the recorder does.
+  - **Audit:** the receipt gives exactly `['Missing passed scoped invocation']`.
+
+## Load shedding after the run of record (18 Dec 2026)
+
+- **T19. The overload collapse has three causes in the stack. Each is fixed, and no bound in validation.md changes.**
+  - **Proxy memory (the collapse):**
+    - From 1.5x onwards Caddy held about 650 connections and reached its 160 MiB limit: 167 MiB current, 127 MiB anon
+      plus up to 54 MiB of socket buffers.
+    - The kernel swapped it (host swap 9 → 60 MiB). Its major faults went from about 0/s at baseline to 52, 205 and
+      264/s at 1.5x, 2x and the hold, and back to 0 in recovery. Caddy logged about 5,500 responses aborted mid-body
+      after 5–10 s.
+    - Completed answers of every endpoint waited 1.3–2 s for headers, the cheap postal lookups as well. Goodput fell to
+      124/s while the host sat 18% idle. No other container exceeded its limit.
+    - Fix: the proxy gets a 384 MiB limit and `GOMEMLIMIT=256MiB` (pitfall CP-123).
+  - **No admission on the tile path (91% of the mix):**
+    - `public` had no in-flight bound. Its Martin client allowed 16 connections and a 4 s timeout, so excess tiles
+      queued instead of being refused. 16,913 timeouts were met by only 125 named 429s, all from other endpoints.
+    - Fix: 32 active Martin reads, 32 queued for at most 200 ms, then 503 `TILE_BUSY` with `Retry-After: 1`. The Martin
+      pool now equals the active bound, and a 10 s summary record is logged (TELEMETRY.md).
+  - **Gateway pool never shrank (resources_recovered):**
+    - Spring Cloud Gateway 5.1.0 leases FIFO with no idle limit, so 1x traffic kept all 333 connections busy in late
+      recovery. This also kept public's inbound connections (294) and fds, and release's (26), inflated.
+    - Fix: ApiGateway `19f5a391`, PR #11: LIFO leasing, a 5 s idle limit and a 2 s eviction pass.
+  - **Tests:** each change has a test that failed when its defect was planted:
+    - public admission: 14/14 killed;
+    - proxy limits: 3/3;
+    - gateway pool: 3/3.
+  - **Evidence:** evidence/P14/P14-T006/mutations/load-shedding-*.
+  - **What these fixes do not do:** they bound and name overload; they do not raise capacity. The host was 98.8% busy
+    at 1.5x. Whether the gates now hold is decided only by the rerun.
+
+## Rerun after load shedding (18 Dec 2026)
+
+- **T20. The rerun `20261218T045916Z` fails 4 of 15 gates. `resources_recovered` now holds; the overload is still not shed fast.**
+  - **Deployed:** main `451d62bc1` (pins from publish-images run 50225030632), gateway `sha256:bd74c983…` from ApiGateway
+    `19f5a391`, public `sha256:bf4d70ca…`. The running digests, the 384 MiB proxy limit and `GOMEMLIMIT=256MiB` were read
+    on the VM before the runs.
+  - **Calibrations (scaled, `--check --scaled`):**
+    - `20261218T043850Z` ran 2 minutes after the gateway started. It failed 5 gates, with the baseline over target.
+      Gateway CPU fell from 0.98 to 0.56 over the run, which is JIT warm-up.
+    - `20261218T044928Z` ran with the JVM warm. Baseline host busy was back to 72% and gateway CPU to 0.48, so the
+      5 s idle limit costs no measurable CPU.
+  - **Command:** `caffeinate -dims python3 scripts/performance/p14_oracle.py --procedure P14-T006 --seconds 1320`. Preflight:
+    0 P14 containers, 20 GB MemAvailable, 37 GB disk free. The controller exited `assertion_failed`, with cleanup ok.
+  - **`record.py 20261218T045916Z --check`** (output kept as `record-check.json` in the run folder, sha256 `7ef53fda…`)
+    gives verdict failed. Failing gates: backpressure_explicit, baseline_within_adopted_targets,
+    latency_recovered_within_budget, no_offer_dropped.
+  - **Against the run of record `20261218T010130Z`:**
+
+    | | Run of record | Rerun |
+    |---|---|---|
+    | Goodput at the hold | 0.296 | 0.51 |
+    | Host busy at the hold | 79% (collapse) | 99% |
+    | Timeouts | 16,913 | 5,928 |
+    | Unsent offers | 87,685 | 64,548 |
+    | Explicit refusals (429 + 503) | 129 | 1,521 |
+    | Unexplained fraction, tiles at the hold | 9.8% | 2.6% |
+    | resources_recovered | failed | passed |
+
+    The proxy took no major faults, and the gateway, public and release connections returned to baseline.
+  - **New failure, baseline_within_adopted_targets:** search_poi baseline p95 was 405 ms, where the run of record had
+    398 ms and passed. The host was 71% busy at baseline in both runs, so this is at the target edge, not a measured
+    regression.
+  - **What still fails, from the warm calibration's rows:**
+    - Refusals arrive late. Median time to headers was about 1.2 s for TILE_BUSY, ROUTING_BUSY and AREA_BUSY alike, up
+      to 4.3 s. Successful tiles had a median of 1,385 ms at the hold, against 7 ms at 1x.
+    - Each service refuses within its own 200 ms wait. The remaining queueing is therefore in front of it: the proxy,
+      edge and gateway, on a host that is 99% CPU-busy at the hold.
+    - Admission inside the backends cannot make a refusal fast while that front path is starved.
+    - The next lever is a bounded in-flight cap at the front door that refuses before TLS-heavy work queues. It must
+      stay above the 384 in flight that P14-T005 needs. The alternative is more CPU.
+  - **Not recorded in the ledger:** `record.py 20261218T045916Z` stops with `already recorded`. The P14-T006 ledger row
+    already holds `failed_on_staging` from the run of record, and the recorder admits one verdict per scenario.
+    - The ledger and `step-stress-recovery.json` are unchanged.
+    - Recording a rerun needs a decision on the recorder's one-run rule. It must not be done by editing recorded bytes.
+
+## Front-door admission (18 Dec 2026)
+
+- **T21. Overload is refused at the proxy, before the gateway, with tiles 96+96 and api 48+48 at a 100 ms wait.** The plan is
+  `front-door-admission/`.
+  - **Code:**
+    - `proxy/` is a separate Go module: Caddy at `31f9f0cb99` (pseudo-version `v2.11.8-0.20261106223313-31f9f0cb9949`),
+      x/crypto v0.60.0 and x/net v0.64.0, with no go-jose/v3.
+    - The handler `http.handlers.maps_admission` refuses with 503 `PROXY_TILE_BUSY` or `PROXY_API_BUSY`.
+    - `deploy/Dockerfile.proxy` builds `proxy/cmd/caddy` from the verified module graph instead of the git checkout. The
+      build asserts that the module is linked and that every pinned version is present.
+  - **Bounds:**
+    - They come from the 1x peaks swept from the response rows: P14-T005 had 48 tiles and 8 dynamic requests in flight,
+      and P14-T006 had 57 and 9.
+    - README.md first said 8 for P14-T006's dynamic peak. That was wrong: the warm-up peaked at 9, and the baseline
+      window at 8.
+    - At the rerun's hold capacity of 256 tiles a second, the longest a tile waits in the cap is (96 + 96) / 256 + 0.1 ≈
+      0.85 s.
+  - **Guards seen failing:**
+    - module mutants: 14/14 killed (`evidence/P14/P14-T006/mutations/front-door-proxy-20261218`);
+    - Caddyfile mutants: 5/5 (`front-door-caddyfile-20261218`);
+    - the registry guard, against the old Dockerfile;
+    - the in-image adapt check, against stock Caddy, which refuses the configuration.
+  - **Constraint:** the Caddyfile and the proxy image ship together. Rolling back only the proxy image would leave a
+    Caddyfile that the old image refuses (CP-124).
+  - **CI:** `scripts/dev/ci.py` gains the `proxy-module` stage (`go -C proxy test -race`).
+
+## Rerun with the front door (18 Dec 2026)
+
+- **T22. Run `20261218T074538Z` fails 2 of 15 gates. Both are 1x latency a few milliseconds over target; overload is now
+  refused fast and by name, and resources recover.**
+  - **Deployed:** main `1cf2d70f2`:
+    - pins from publish-images run 50245832667 on `38ac3529b`;
+    - caddy `sha256:1fde238e…`, with `http.handlers.maps_admission` read back in the running proxy along with both
+      Caddyfile blocks;
+    - foundation-checks run 50241192603.
+  - **Repo visibility:** public for the publish only, with the user's yes; private again, read back.
+  - **Calibrations:**
+    - `20261218T072523Z` ran on a stack that had fully restarted 10 minutes before. Every service had restarted with
+      empty caches, so the warm-up gave 803 `PROXY_TILE_BUSY` and 8 `UPSTREAM_TIMEOUT`, and the 1x baseline was slow
+      (host 81% busy). It failed 5 gates.
+    - `20261218T073532Z` ran warm and failed 3 gates: baseline, latency_recovered and resources_recovered.
+    - Both outputs are kept in their run folders (`record-check-scaled.json`, `front-door-check.json`).
+  - **Run of record:** `caffeinate -dims python3 scripts/performance/p14_oracle.py --procedure P14-T006 --seconds 1320`.
+    - Preflight: 0 P14 containers, 20 GB MemAvailable, 37 GB disk free.
+    - `record.py 20261218T074538Z --check` gives verdict failed (`record-check.json`, sha256 `c7996d98…`). Failing gates:
+      baseline_within_adopted_targets and latency_recovered_within_budget.
+
+    | | T18 run of record `010130Z` | T20 rerun `045916Z` | T22 front door `074538Z` |
+    |---|---|---|---|
+    | Failing gates | 4 | 4 | 2 |
+    | Timeouts | 16,913 | 5,928 | 0 |
+    | Unsent offers | 87,685 | 64,548 | 0 |
+    | Explicit refusals | 129 | 1,521 | 77,812 |
+    | Unexplained at the hold, tiles / dynamic | 8,844 / 823 | 2,335 / 194 | 0 / 3 |
+    | backpressure_explicit | fail | fail | pass |
+    | no_offer_dropped | fail | fail | pass |
+    | resources_recovered | fail | pass | pass |
+
+  - **Refusal latency:** `PROXY_TILE_BUSY` headers p95 was 158, 179 and 199 ms at 1.5x, 2x and 2.5x
+    (`front-door-check.json`). T20 had a median of about 1.2 s.
+  - **What still fails:**
+    - **Baseline (1x, before any overload):** the map p95 was 101.7 ms against the 100 ms target. T18 had 99 ms and
+      passed. The host was 72% busy at 1x in every run.
+    - **Recovery:** the map p95 was 111.6 ms and search_poi 427 ms, against targets of 100 ms and about 400 ms. 7 of
+      10 buckets after the 120 s budget missed on map. relative_latency passes, so recovery returns to baseline.
+    - What is left is the stack's 1x latency, at the edge of its targets on this host. Admission costs microseconds per
+      request and is not part of it. Shedding cannot fix it; only faster serving or more CPU can.
+  - **Internal checkpoint (`check_run.py`) misses, recorded as measured:**
+    - 26 recovery refusals, all in the first second after the hold. These are the hold's admitted backlog, and the
+      frozen gate allows them inside the 120 s budget.
+    - A client-side tile in-flight peak of 274 at the hold, against a 256 margin. Client-side counts include answers
+      still being read.
+    - The checkpoint's margins were set before any front-door data and are left unchanged.
+  - **Not in the ledger:** `record.py RUN` still refuses with `already recorded` (T20). The P14-T006 ledger row keeps
+    T18's verdict until the user decides the one-verdict rule.
+
+## Reruns may be recorded (18 Dec 2026)
+
+- **T23. On the user's decision, a newer run's verdict supersedes a failed one. A passed verdict stays final.**
+  - **record.py:**
+    - `prior_attempt` admits a rerun only over `failed_on_staging`, and only for a newer run id.
+    - `archive_superseded` copies the replaced `manifest.json` and `step-stress-recovery.json` unchanged to
+      `evidence/P14/P14-T006/superseded/<run>/`, and checks the report against the hash its receipt recorded.
+    - The ledger row keeps every earlier attempt with both hashes. The checklist and validation status name the new
+      verdict and the run it superseded.
+    - STATE.json keeps its `previous_state` chain.
+  - **Tests:** the `Reruns` tests in `tests/performance/test_p14_t006_record.py`. Planted defects: 6/6 killed
+    (`tests/performance/mutations/p14_t006_reruns.json`, `evidence/P14/P14-T006/mutations/record-reruns-20261218`).
+  - **Recorded:** `record.py 20261218T074538Z` gives failed, with baseline_within_adopted_targets and
+    latency_recovered_within_budget failing (T22), and supersedes `20261218T010130Z`.
+    - The archived copies equal the bytes committed at HEAD (sha256 checked).
+    - Ledger counts are unchanged (current_passed 485, new_passed 146, remaining 22).
+- **T23 addendum (relayed user decision, "Record newest"):** a rerun is recordable only when its serving inputs differ
+  from the recorded run's.
+  - **Check:** `serving_changes` compares `deploy/compose.production.json`, `deploy/Caddyfile.cloudflare` and the nine
+    `deploy/pins/*.env` hashes that both receipts carry, and refuses an identical rerun. The Caddyfile joins the receipt's
+    inputs from now on.
+  - **Tests:** planted defects, 9/9 killed (`evidence/P14/P14-T006/mutations/record-reruns-serving-20261218`).
+  - **Recorded rerun:** `20261218T074538Z` satisfies the check. Compose and eight pins (app, caddy, gateway, nominatim,
+    postgis, public, release, valhalla) differ from `20261218T010130Z`'s receipt. The ledger attempt carries that list
+    as `superseded_because`.
+  - **Other recorders with the same rule:** P13-T011, P14-T004, P14-T005 and P14-T007 each still admit one verdict
+    (`grep -l "already recorded" execution/maps-priority/*/record.py`). This change
+    is kept to P14-T006. The pattern (prior_attempt, serving_changes, archive_superseded) applies to each of them.

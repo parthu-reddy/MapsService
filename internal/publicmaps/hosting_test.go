@@ -6,12 +6,14 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPublicSnapshotGuards(t *testing.T) {
@@ -248,7 +250,7 @@ func TestPublicLiveBoundary(t *testing.T) {
 		_, _ = io.Copy(w, strings.NewReader("mvt"))
 	}))
 	defer up.Close()
-	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client()}
+	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client(), tiles: newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default())}
 	r := httptest.NewRequest("GET", "/public/live/fixtures/2/0/0/0.mvt", nil)
 	r.Host = "attacker.invalid"
 	r.Header.Set("Cookie", "private=secret")
@@ -263,5 +265,14 @@ func TestPublicLiveBoundary(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != 200 || w.Body.String() != "mvt" || w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal("live response")
+	}
+	// A live tile is a Martin read too, so it passes the same admission: with every slot taken it is refused by name.
+	h.tiles = newTileGate(1, 0, TileQueueWait, time.Now, slog.Default())
+	held, _ := h.tiles.enter(context.Background(), "")
+	defer held()
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/public/live/fixtures/2/0/0/0.mvt", nil))
+	if w.Code != 503 || !strings.Contains(w.Body.String(), `"code":"TILE_BUSY"`) {
+		t.Fatalf("live tile admitted past a full gate: %d %s", w.Code, w.Body.String())
 	}
 }

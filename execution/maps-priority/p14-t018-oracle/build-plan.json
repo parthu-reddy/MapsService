@@ -1,9 +1,9 @@
 {
  "baseline_s": 600,
- "candidate_timeout_s": null,
+ "candidate_timeout_s": 4140,
  "candidate_slack_s": 120,
  "exhaust": [
-  {"name": "exhaust_memory", "expect": "memory", "window_s": 600, "timeout_s": 540, "memory_bytes": 1073741824, "heap_mib": 768},
+  {"name": "exhaust_memory", "expect": "memory", "window_s": 600, "timeout_s": 540, "memory_bytes": 536870912, "heap_mib": 256},
   {"name": "exhaust_disk", "expect": "disk", "window_s": 600, "timeout_s": 540, "disk_bytes": 2147483648, "archive_bytes": 1073741824}
  ],
  "recovery_s": 300

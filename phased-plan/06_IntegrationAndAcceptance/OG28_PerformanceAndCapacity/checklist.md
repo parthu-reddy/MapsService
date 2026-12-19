@@ -38,8 +38,8 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P14-T003` — Cold warm and hotspot workloads retain correctness; execute all variants.
 - [ ] `P14-T004` — Original five-hundred-rps mixed smoke; execute all variants. **Failed on staging** (no_dropped_iterations, source_zero_5xx) — [receipt](../../../evidence/P14/P14-T004/manifest.json).
 - [x] `P14-T005` — Thirty-minute rated mixed load; execute all variants. **Passed on staging** — [receipt](../../../evidence/P14/P14-T005/manifest.json).
-- [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants.
-- [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants.
+- [ ] `P14-T006` — Step stress saturation backpressure and recovery; execute all variants. **Failed on staging** (baseline_within_adopted_targets, latency_recovered_within_budget) — [receipt](../../../evidence/P14/P14-T006/manifest.json).
+- [ ] `P14-T007` — Eight-hour soak detects growth and recurring failures; execute all variants. **Failed on staging** (no_dropped_iterations, no_recurring_failure, no_unexplained_growth) — [receipt](../../../evidence/P14/P14-T007/manifest.json).
 - [x] `P14-T008` — Avoid coordinated omission and hidden dropped iterations; execute all variants.
 - [x] `P14-T009` — Mixed public and private actors test cache isolation under load; execute all variants.
 - [x] `P14-T010` — Database pool locks and expensive geometry remain bounded; execute all variants.
@@ -49,8 +49,8 @@ Checked entries describe only the work and proof scope explicitly stated. Origin
 - [x] `P14-T014` — Browser usable viewport under agreed network CPU profile; execute all variants.
 Physical-only `P14-T015` is outside active acceptance by the 27 October user instruction. It is retained in the immutable original catalogue, with separate final device instructions. No passing result is claimed.
 - [x] `P14-T016` — Browser session does not leak layers listeners or GPU memory; execute all variants.
-- [ ] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants.
-- [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants.
+- [x] `P14-T017` — Cache failure and stampede do not overwhelm database; execute all variants. **Passed on staging** — [receipt](../../../evidence/P14/P14-T017/manifest.json).
+- [ ] `P14-T018` — Builders and ingestion cannot consume serving capacity invisibly; execute all variants. **Failed on staging** (g2_candidate_built_within_caps, g3_serving_interference_bounded_during_candidate, g4_exhaustion_contained) — [receipt](../../../evidence/P14/P14-T018/manifest.json).
 - [x] `P14-T019` — Per-endpoint heavy quotas cannot be bypassed; execute all variants. **Passed 26 November 2026** on the owned two-edge Caddy/Java Identity/Java Gateway/Go edge/PostGIS composition; [receipt](../../../evidence/P14/scenarios/P14-T019/nine-resilience/manifest.json), [decisions](../../../execution/maps-priority/nine-resilience/DECISIONS.md). `production_ready=false`.
 - [ ] `P14-T020` — Scaling loss and autoscale oscillation preserve invariants; execute all variants.
 - [ ] `P14-T021` — Measured capacity and cost envelope is explicit; execute all variants.
