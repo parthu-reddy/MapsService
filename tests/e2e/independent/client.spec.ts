@@ -176,12 +176,12 @@ test('decoded four-tile corner renders continuous road polygon and one placed la
  await fs.writeFile(info.outputPath('seam-rendering.json'),JSON.stringify(evidence,null,2));
 });
 
-test('dense sparse zoom payload measurements bind affected client release evidence',async({page,context,audit,browserName},info)=>{
+test('dense sparse zoom payload measurements bind affected client release evidence',async({page,context,audit,browserName,request},info)=>{
  // Heap figures come from Chrome DevTools. Other engines expose no equivalent: every other assertion runs in them.
  const cdp=browserName==='chromium'?await context.newCDPSession(page):null;await cdp?.send('Performance.enable');
  const payloads:any[]=[],captures:Promise<void>[]=[];
  page.on('response',response=>{if(!/\/tiles\/\d+\/.*\.mvt$/.test(response.url()))return;const task=(async()=>{// WebKit can drop a delivered body before it is read; the tile is immutable, so the same bytes are fetched again and marked.
-  let refetched=false;const body=response.status()===204?Buffer.alloc(0):await response.body().catch(async()=>{refetched=true;const again=await page.request.get(response.url());expect(again.status()).toBe(response.status());return again.body();}),{createHash}=await import('node:crypto');payloads.push({refetched,url:response.url(),status:response.status(),body_bytes:body.length,sha256:createHash('sha256').update(body).digest('hex')});})();captures.push(task);});
+  let refetched=false;const body=response.status()===204?Buffer.alloc(0):await response.body().catch(async()=>{refetched=true;const again=await request.get(response.url());/* a cookie-free context: public reads carry no credentials */expect(again.status()).toBe(response.status());return again.body();}),{createHash}=await import('node:crypto');payloads.push({refetched,url:response.url(),status:response.status(),body_bytes:body.length,sha256:createHash('sha256').update(body).digest('hex')});})();captures.push(task);});
  await page.goto(process.env.MAPS_ASSET_CLIENT!);await ready(page);
  const measurements:any[]=[];
  for(const phase of ['A','B']){

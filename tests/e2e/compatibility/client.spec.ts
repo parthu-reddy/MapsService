@@ -117,3 +117,116 @@ test('reduced motion forced colours and large layout retain labels focus and tou
  for(const name of ['Streets','Dark','Locate me','Show coordinate']){const box=await button(page,name).boundingBox();expect(box!.height).toBeGreaterThanOrEqual(44);}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('large-forced-colours.png'),fullPage:false,scale:'css',animations:'disabled'});
 });
+
+// Weak network. The text a user reads must be the application's own: an engine's fetch error ("Failed to fetch",
+// "Load failed", "NetworkError when attempting to fetch resource.") says nothing about what failed or what to do.
+const engineErrorText=/failed to fetch|load failed|networkerror|type ?error|aborted|signal/i;
+const searchURL=/\/(api\/v1|search)\/search\?/;
+const searchStatus=(p:Page)=>p.getByRole('status',{name:'Search status',exact:true});
+async function searchPIN(p:Page){await p.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('123456');await button(p,'Search places').click();}
+
+test('slow network keeps public search PIN directions and area journeys working',async({page,context},info)=>{
+ test.setTimeout(180000);const delayed:string[]=[];
+ await context.route('**/*',async r=>{delayed.push(r.request().url());await new Promise(done=>setTimeout(done,700));await r.fallback().catch(()=>{});});
+ await page.goto(url);await expect(status(page)).toHaveText('Streets map ready.',{timeout:90000});
+ await searchPIN(page);await button(page,'Explore PIN boundary').click();await expect(page.getByRole('status',{name:'Postal status'})).toContainText('loaded',{timeout:20000});
+ await route(page);const dialog=await importArea(page);await dialog.getByRole('button',{name:'Save area',exact:true}).click();await expect(dialog.getByRole('status',{name:'Persistence status'})).toContainText('Saved revision',{timeout:20000});
+ expect(delayed.length).toBeGreaterThan(10);await fs.writeFile(info.outputPath('slow-network.json'),JSON.stringify({added_latency_ms:700,requests:delayed.length}));
+});
+
+test('dropped and stalled requests are reported in readable words and a retry recovers',async({page},info)=>{
+ test.setTimeout(120000);await open(page);const shown:Record<string,string>={};
+ await page.route(searchURL,r=>r.abort('internetdisconnected'),{times:1});await searchPIN(page);
+ await expect(searchStatus(page)).not.toHaveText('Searching…',{timeout:15000});shown.dropped_search=(await searchStatus(page).innerText()).trim();expect(shown.dropped_search).not.toMatch(engineErrorText);expect(shown.dropped_search).toMatch(/unavailable|try again|retry|timed out/i);
+ await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ let release!:()=>void;const stalled=new Promise<void>(done=>release=done);
+ await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchPIN(page);
+ await expect(searchStatus(page)).toHaveText('Search timed out. Try again.',{timeout:15000});release();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ await button(page,'Check routing availability').click();await expect(button(page,'Calculate directions')).toBeEnabled();
+ for(const [i,loc] of recorded.request.locations.entries())for(const [key,label] of [['lon','longitude'],['lat','latitude']])await page.getByLabel(`Stop ${i+1} ${label}`,{exact:true}).fill(String(loc[key]));
+ const directions=page.getByRole('status',{name:'Directions status',exact:true});
+ await page.route(directionsURL,r=>r.abort('internetdisconnected'),{times:1});await button(page,'Calculate directions').click();
+ await expect(directions).not.toHaveText('Calculating directions…',{timeout:15000});shown.dropped_directions=(await directions.innerText()).trim();expect(shown.dropped_directions).not.toMatch(engineErrorText);expect(shown.dropped_directions).toMatch(/unavailable|try again|retry|timed out/i);
+ await routeReplay(page);await button(page,'Calculate directions').click();await expect(page.getByLabel('Selected route summary',{exact:true})).toContainText('Route 1');
+ await fs.writeFile(info.outputPath('dropped-request-text.json'),JSON.stringify(shown,null,2));
+});
+
+// Names, roles and announcements, computed the same way in every engine. A screen reader still has to be tried by a
+// person (HumanResponsibility/screen-reader-checklist.md); this only proves the page gives it something to read.
+async function everyControlIsNamed(scope:Locator){
+ const controls=scope.locator('button:visible,a[href]:visible,input:visible:not([type=hidden]),select:visible,textarea:visible,summary:visible,[tabindex="0"]:visible,canvas[tabindex]:visible');
+ const count=await controls.count();
+ for(let i=0;i<count;i++){const c=controls.nth(i);await expect(c,await c.evaluate(e=>e.outerHTML.slice(0,160))).toHaveAccessibleName(/\S/);}
+ return count;
+}
+// WCAG contrast of each visible run of text against the nearest opaque background behind it.
+const lowContrast=(p:Page)=>p.evaluate(()=>{
+ const rgb=(c:string)=>{const m=c.match(/[\d.]+/g);return m?[+m[0],+m[1],+m[2],m[3]===undefined?1:+m[3]]:[0,0,0,0];};
+ const luminance=(c:number[])=>c.slice(0,3).map(v=>{const s=v/255;return s<=.03928?s/12.92:((s+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ const background=(e:Element|null):number[]=>{for(;e;e=e.parentElement){const c=rgb(getComputedStyle(e).backgroundColor);if(c[3]>=.99)return c;}return [255,255,255,1];};
+ const found:{text:string;ratio:number;needed:number}[]=[];let measured=0;
+ for(const e of document.querySelectorAll<HTMLElement>('body *')){
+  const text=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent!.trim()).join(' ').trim();
+  if(!text||!e.checkVisibility({visibilityProperty:true,opacityProperty:true})||e.closest('.maplibregl-map,canvas,[disabled],[aria-disabled=true],select,option'))continue;
+  const box=e.getBoundingClientRect();if(box.width<2||box.height<2)continue;
+  const style=getComputedStyle(e),a=luminance(rgb(style.color)),b=luminance(background(e)),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+  const size=parseFloat(style.fontSize),needed=size>=24||size>=18.66&&+style.fontWeight>=700?3:4.5;measured++;
+  if(ratio<needed)found.push({text:text.slice(0,60),ratio:Math.round(ratio*100)/100,needed});
+ }
+ return {measured,found};
+});
+
+test('controls, status regions and landmarks are named and announcements reuse their live region',async({page},info)=>{
+ test.setTimeout(150000);await open(page);
+ await expect(page.getByRole('main')).toHaveCount(1);await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+ const workspace=await everyControlIsNamed(page.locator('body'));expect(workspace).toBeGreaterThan(20);
+ for(const region of await page.locator('[role=status],[role=alert]').all())await expect(region,await region.evaluate(e=>e.outerHTML.slice(0,160))).toHaveAccessibleName(/\S/);
+ // A screen reader announces changes inside a region that already exists; a region inserted with its text is often silent.
+ const region=await searchStatus(page).elementHandle();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ expect(await region!.evaluate(e=>e.isConnected&&e.textContent!.trim().length>0)).toBe(true);
+ const dialog=await importArea(page);await expect(dialog).toHaveAccessibleName(/\S/);const studio=await everyControlIsNamed(dialog);expect(studio).toBeGreaterThan(8);
+ await fs.writeFile(info.outputPath('named-controls.json'),JSON.stringify({workspace,studio}));
+});
+
+test('text meets contrast minimums in both themes',async({page},info)=>{
+ await open(page);const results:Record<string,unknown>={};
+ for(const theme of ['Streets','Dark']){await button(page,theme).click();await expect(status(page)).toHaveText(theme+' map ready.',{timeout:25000});await page.mouse.move(0,0);const r=await lowContrast(page);results[theme]=r;expect(r.measured).toBeGreaterThan(20);expect.soft(r.found,theme).toEqual([]);}
+ await fs.writeFile(info.outputPath('contrast.json'),JSON.stringify(results,null,2));
+});
+
+// Script rendering only (multilingual search and locale switching stay parked). The map draws Devanagari and Kannada
+// with the two pinned fonts it serves; page text uses the engine's own fonts.
+function missingFromFont(font:Uint8Array,points:number[]){
+ const d=new DataView(font.buffer,font.byteOffset,font.byteLength),tables=d.getUint16(4);let cmap=0;
+ for(let i=0;i<tables;i++){const at=12+i*16;if(String.fromCharCode(...font.subarray(at,at+4))==='cmap')cmap=d.getUint32(at+8);}
+ const covered=new Set<number>();
+ for(let i=0;i<d.getUint16(cmap+2);i++){const s=cmap+d.getUint32(cmap+4+i*8+4),format=d.getUint16(s);
+  if(format===4){const segments=d.getUint16(s+6)/2,ends=s+14,starts=ends+segments*2+2,deltas=starts+segments*2,offsets=deltas+segments*2;
+   for(let g=0;g<segments;g++){const start=d.getUint16(starts+g*2),end=d.getUint16(ends+g*2),delta=d.getInt16(deltas+g*2),offset=d.getUint16(offsets+g*2);for(const p of points)if(p>=start&&p<=end){const glyph=offset?d.getUint16(offsets+g*2+offset+(p-start)*2):(p+delta)&0xffff;if(glyph)covered.add(p);}}}
+  if(format===12)for(let g=0;g<d.getUint32(s+12);g++){const at=s+16+g*12;for(const p of points)if(p>=d.getUint32(at)&&p<=d.getUint32(at+4))covered.add(p);}
+ }
+ return points.filter(p=>!covered.has(p)).map(p=>'U+'+p.toString(16).toUpperCase().padStart(4,'0'));
+}
+const scripts=[{font:'NotoSansDevanagari-Regular.ttf',words:['परीक्षण','बेंगलुरु'],conjunct:'क्ष'},{font:'NotoSansKannada-Regular.ttf',words:['ಪರೀಕ್ಷೆ','ಬೆಂಗಳೂರು'],conjunct:'ಕ್ಷ'}];
+test('Devanagari and Kannada render with real glyphs and shaped conjuncts',async({page},info)=>{
+ const styles:string[]=[];page.on('response',r=>{if(/\/styles\/streets\.json$/.test(r.url()))styles.push(r.url());});await open(page);expect(styles.length).toBeGreaterThan(0);
+ const evidence:any[]=[];
+ for(const script of scripts){
+  const href=new URL('../fonts/'+script.font,styles[0]).href,response=await page.request.get(href);expect(response.ok()).toBe(true);
+  const points=[...new Set(script.words.join('').split('').map(c=>c.codePointAt(0)!))];
+  expect(missingFromFont(new Uint8Array(await response.body()),points)).toEqual([]);
+  // Negative control for the reader above: an unassigned code point in the Kannada block is reported.
+  expect(missingFromFont(new Uint8Array(await response.body()),[0x0c8d])).toEqual(['U+0C8D']);
+  const drawn=await page.evaluate(async({href,words,conjunct})=>{
+   const face=new FontFace('script-probe',`url(${JSON.stringify(href)})`);await face.load();document.fonts.add(face);
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const c=canvas.getContext('2d',{willReadFrequently:true})!;
+   const bitmap=(text:string,family:string)=>{c.clearRect(0,0,96,96);c.font=`48px ${family}`;c.fillText(text,16,64);return canvas.toDataURL();};
+   const bad:string[]=[],ui=getComputedStyle(document.body).fontFamily;
+   for(const family of ['script-probe',ui]){const box=bitmap('\u{10FFFD}',family),blank=bitmap(' ',family);for(const ch of words.join('').match(/\p{L}/gu)!){const got=bitmap(ch,family);if(got===box||got===blank)bad.push(family+' '+ch.codePointAt(0)!.toString(16));}}
+   c.font='48px script-probe';const shaped=c.measureText(conjunct).width,apart=[...conjunct].reduce((sum,ch)=>sum+c.measureText(ch).width,0);
+   return {bad,shaped,apart,ui};
+  },{href,words:script.words,conjunct:script.conjunct});
+  expect(drawn.bad).toEqual([]);expect(drawn.shaped).toBeLessThan(drawn.apart);evidence.push({font:script.font,...drawn,points});
+ }
+ await fs.writeFile(info.outputPath('script-rendering.json'),JSON.stringify(evidence,null,2));
+});

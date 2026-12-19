@@ -5,3 +5,5 @@
 - [x] Java integration remains deferred until the end.
 
 No human upload is currently requested for isolated browser acceptance.
+
+- [ ] Screen-reader and readability pass for P15-T025 ([screen-reader-checklist.md](screen-reader-checklist.md)): not run, no result provided.
