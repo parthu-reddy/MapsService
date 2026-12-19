@@ -3,4 +3,4 @@
 package nationaltiles
 
 // PlanetilerImage is the published, scanned Planetiler pin; the national basemap policy accepts no other image.
-const PlanetilerImage = "hyd.ocir.io/axboggo7hxqm/maps/planetiler:4d4f48fe34514d907691aca6ed3c3a0a38b442de@sha256:27907a087befb94b942e10396359301eb35e7b37c05e262328f3e79e1f3b6269"
+const PlanetilerImage = "hyd.ocir.io/axboggo7hxqm/maps/planetiler:79f66abbf81cdefc2652d053ea5d89a23fdd0c1a@sha256:5279e8e43a1d29409f38e29708bdcbea0493a310f167d4ee77067bf171a7edcf"

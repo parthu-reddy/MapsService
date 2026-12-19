@@ -3,4 +3,4 @@
 package nationaltiles
 
 // ValhallaImage is the published, scanned Valhalla pin; the national routing policy accepts no other image.
-const ValhallaImage = "hyd.ocir.io/axboggo7hxqm/maps/valhalla:4d4f48fe34514d907691aca6ed3c3a0a38b442de@sha256:a102fa683f8721aaeceec134ac9c0a122f239eea661cf11f0f28e16a8e4c98d5"
+const ValhallaImage = "hyd.ocir.io/axboggo7hxqm/maps/valhalla:79f66abbf81cdefc2652d053ea5d89a23fdd0c1a@sha256:3e7a0e4503a28322b57709360212ef536b33c9d658240cee0d9892986ebff53c"
