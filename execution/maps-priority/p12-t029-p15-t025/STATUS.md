@@ -225,7 +225,7 @@ overlays, selection, lifecycle, boundaries, P15-T004, P15-T016). Blocker: they n
 builds in one step; `maps_session.py --live-stack` also requires all of those services. No `maps-local-identity`
 containers or volumes existed on this Mac at the start of this run; this run did not remove them.
 
-### What a user sees in each mode (owner to confirm; not decided here)
+### What a user sees in each mode (intended: confirmed by the user on 19 December)
 
 - National release attached (production): map, place search, PIN lookup, directions, public links, the saved-area studio
   and, except on a static public release, "My areas". Saved routes, compare-areas (relations) and analysis panels are
