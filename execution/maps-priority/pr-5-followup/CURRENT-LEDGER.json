@@ -7734,7 +7734,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Oracle staging step stress 20261218T074538Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 55345, hold goodput 0.44092929292929295, hold host busy 99.93875762506542%; 5xx 76321, timeouts 0, transport 0, dropped 0, 429 1491; time to recover None s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget. One 4-CPU VM serving and generating; no capacity or availability claim.",
+      "decision": "Oracle staging step stress 20261220T134347Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 58339, hold goodput 0.41069696969696967, hold host busy 99.89734371451932%; 5xx 82450, timeouts 0, transport 0, dropped 0, 429 1203; time to recover None s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget, sessions_within_budget_and_quota. One 4-CPU VM serving and generating; no capacity or availability claim.",
       "verified_receipt": "evidence/P14/P14-T006/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -7757,6 +7757,25 @@
           "receipt": "evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json",
           "manifest_sha256": "11eb70b5255fa0da90bbba7cf489d7604233263c7e3018d53e17d75ef33b7a96",
           "report_sha256": "782cc42d69993272dc11777469447af91a40443118f90c494d4c59e2cd452e29",
+          "superseded_because": [
+            "deploy/compose.production.json",
+            "deploy/pins/app.env",
+            "deploy/pins/caddy.env",
+            "deploy/pins/gateway.env",
+            "deploy/pins/nominatim.env",
+            "deploy/pins/postgis.env",
+            "deploy/pins/public.env",
+            "deploy/pins/release.env",
+            "deploy/pins/valhalla.env"
+          ]
+        },
+        {
+          "run_id": "20261218T074538Z",
+          "verdict": "failed",
+          "decision": "Oracle staging step stress 20261218T074538Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 55345, hold goodput 0.44092929292929295, hold host busy 99.93875762506542%; 5xx 76321, timeouts 0, transport 0, dropped 0, 429 1491; time to recover None s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget. One 4-CPU VM serving and generating; no capacity or availability claim.",
+          "receipt": "evidence/P14/P14-T006/superseded/20261218T074538Z/manifest.json",
+          "manifest_sha256": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
+          "report_sha256": "6eb8a854740d0f5919be8d78b98aba987cbb17f75344c7ca50e917b8fc96d809",
           "superseded_because": [
             "deploy/compose.production.json",
             "deploy/pins/app.env",
@@ -13080,7 +13099,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-20T06:54:16.795692+00:00",
+  "updated_at_utc": "2026-12-20T14:11:38.084037+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

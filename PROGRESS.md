@@ -9,6 +9,15 @@ Ledger **489/507 passed, 18 remaining** (no change).
   Six [planted defects](tests/deploy/mutations/engine_replicas.json) are caught.
 - **Unproven until deployed:** rerun `scale_down_check.py` on staging; it must exit 0.
 
+## 20 Dec 2026: scale-down fix deployed; P14-T006 rerun failed 3 of 15 gates
+
+- The scale-down fix (f9fed47f9) is on staging. `scale_down_check.py`: the release context answered 200 to all 150 requests while Valhalla went from 2 replicas to 1.
+- P14-T006 run `20261220T134347Z`: **failed**, recorded (ledger unchanged at 489 passed, 18 open). No acknowledged write lost, no ACL breach, no incorrect 2xx, no resource or limit gate failed.
+  - `baseline_within_adopted_targets`: map p95 112 ms (target 100), search_poi 424 ms (400).
+  - `latency_recovered_within_budget`: no recovery bucket passed; map and search_poi stay just over target.
+  - `sessions_within_budget_and_quota`: one sign-in was refused with 503 during the 2.5x hold (shard 1, pass 50).
+- Latency is higher than in the 18 Dec run of record at 1x (map 112 vs 102, route_short 284 vs 249 ms p95). The cause is not established.
+
 ## Hourly backup added, off by default, and reviewed — 20 December 2026
 
 Ledger **489/507 passed, 18 remaining** (no change).
