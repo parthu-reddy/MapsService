@@ -1,0 +1,28 @@
+[
+ {
+  "name": "unreachable_counts_as_ready",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "timeout=30).returncode == 0:",
+  "new": "timeout=30).returncode >= 0:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_shipping_waits"
+ },
+ {
+  "name": "never_gives_up_early",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "        if clock() >= end:\n            return False\n",
+  "new": "        if clock() >= end:\n            return True\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_a_repository_that_stays_disabled"
+ }
+]

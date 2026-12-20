@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WINDOW = 40*60
 TRIES = 5
+SETTLE = 3*60
 
 
 def gh(*argv):
@@ -50,6 +51,22 @@ def publish_ended(line):
     except ValueError:
         return False
     return isinstance(record, dict) and record.get('operation') == 'ship' and record.get('stage') == 'publish'
+
+
+def reachable(wait=SETTLE, pause=5, run=subprocess.run, sleep=time.sleep, clock=time.monotonic):
+    """True once git can read the repository. GitHub answers "Your repository is disabled" for a while after a
+    visibility change, and ship.py's first fetch then fails and wastes the window (20 December 2026)."""
+    end = clock()+wait
+    while True:
+        try:
+            if run(['git', 'ls-remote', '--exit-code', 'origin', 'refs/heads/main'], cwd=ROOT, capture_output=True,
+                   timeout=30).returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        if clock() >= end:
+            return False
+        sleep(pause)
 
 
 def supervise(lines, close, window=WINDOW):
@@ -95,10 +112,11 @@ def main():
                                 start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     private, code = False, 1
     try:
-        if change('public'):
+        opened = time.monotonic()
+        if change('public') and reachable():
             ship = subprocess.Popen([sys.executable, 'scripts/deploy/ship.py'], cwd=ROOT, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True)
-            private = supervise(ship.stdout, lambda: change('private'))
+            private = supervise(ship.stdout, lambda: change('private'), WINDOW-(time.monotonic()-opened))
             code = ship.wait()
     finally:
         private = private or change('private')

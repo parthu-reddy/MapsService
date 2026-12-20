@@ -2,6 +2,7 @@
 import json
 import sys
 import threading
+import subprocess
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -61,6 +62,25 @@ class Window(unittest.TestCase):
                 def call(*argv):
                     return SimpleNamespace(stdout=left.pop(0) if argv[1] == 'view' else '')
                 self.assertIs(ship_public.change('private', call, lambda _: None), expected)
+
+
+class Settling(unittest.TestCase):
+    def ask(self, codes, wait=30):
+        now, calls = [0.0], []
+
+        def run(argv, **_):
+            calls.append(argv)
+            return subprocess.CompletedProcess(argv, codes[min(len(calls), len(codes))-1])
+
+        def sleep(seconds):
+            now[0] += seconds
+        return ship_public.reachable(wait, 5, run, sleep, lambda: now[0]), len(calls)
+
+    def test_shipping_waits_until_git_can_read_the_repository(self):
+        self.assertEqual(self.ask([128, 128, 0]), (True, 3))
+
+    def test_a_repository_that_stays_disabled_is_given_up(self):
+        self.assertEqual(self.ask([128]), (False, 7))
 
 
 if __name__ == '__main__':
