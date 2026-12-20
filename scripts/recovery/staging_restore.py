@@ -59,6 +59,8 @@ name=__NAME__; dir=__BACKUPS__
 echo "restore_started_at=$(now)"
 [ -f "$dir/$name" ] && [ -f "$dir/$name.sha256" ] || fail missing_backup
 (cd "$dir" && sha256sum -c --quiet "$name.sha256") || fail checksum
+# The hourly backup takes the same lock: it waits while the database is being replaced.
+exec 9>"$dir/.backup.lock"; flock -w 600 9 || fail backup_running
 echo "backup=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
 # A P13/P14 load run on the VM would be invalidated by a restore (and would invalidate it): refuse while one exists.
 active=$( (docker ps -aq --filter label=maps.p13-oracle; docker ps -aq --filter label=maps.p14-oracle) | wc -l)

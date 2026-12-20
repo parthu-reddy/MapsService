@@ -448,17 +448,39 @@ class Restore(unittest.TestCase):
 
     def test_scripts_render_completely_and_parse(self):
         values = dict(compose='docker compose', project='p', name='latest', source='local', namespace='n', bucket='b',
-                      backups='/opt/maps/backups', version=operate.VERSION_SQL, counts=operate.COUNTS_SQL, keep=14, upload='yes')
-        for script in (operate.RESTORE_SCRIPT, operate.BACKUP_SCRIPT):
+                      backups='/opt/maps/backups', version=operate.VERSION_SQL, counts=operate.COUNTS_SQL,
+                      volume='maps-staging_security_journal', hourly=48, daily=14, calendar='hourly',
+                      run='cnVu', unit='dW5pdA==', timer='dGltZXI=')
+        for script in (operate.RESTORE_SCRIPT, operate.BACKUP_LOCAL_SCRIPT, operate.BACKUP_SCRIPT,
+                       operate.BACKUP_ON_SCRIPT, operate.BACKUP_OFF_SCRIPT, operate.BACKUP_CHECK_SCRIPT, operate.FETCH_SCRIPT):
             rendered = operate.render(script, **values)
             self.assertEqual(subprocess.run(['bash', '-n'], input=rendered, text=True).returncode, 0)
-        with self.assertRaises(operate.GateRefused):
-            operate.render(operate.BACKUP_SCRIPT, compose='c')
+        for script in (operate.BACKUP_SCRIPT, operate.FETCH_SCRIPT):
+            with self.assertRaises(operate.GateRefused):
+                operate.render(script, compose='c')
 
     def test_backup_needs_the_h11a_bucket(self):
-        with self.assertRaises(stack.CheckFailed) as caught:
-            stack.backup({})
-        self.assertIn('H11a', str(caught.exception))
+        # Default config/deploy/backup.json is off: backup refuses before contacting the VM.
+        with mock.patch.object(stack.remote, 'run') as run:
+            with self.assertRaisesRegex(stack.CheckFailed, 'backups_off'):
+                stack.backup({})
+        run.assert_not_called()
+        # Turned on without H11a: backup, schedule_script and deploy all refuse before contacting the VM.
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = Path(folder)/'backup.json'
+            cfg.write_text(json.dumps(dict(enabled=True, on_calendar='hourly', keep_hourly=48, keep_daily=14)))
+            with mock.patch.object(stack, 'BACKUP_CONFIG', cfg), mock.patch.object(stack.remote, 'run') as run:
+                with self.assertRaisesRegex(stack.CheckFailed, 'H11a'):
+                    stack.backup({})
+                with self.assertRaisesRegex(stack.CheckFailed, 'H11a'):
+                    stack.schedule_script({}, stack.backup_settings())
+                with mock.patch.object(operate, 'gates', return_value=[]), \
+                        mock.patch.object(stack.pins, 'load', return_value=({}, [])), \
+                        mock.patch.object(stack, 'place') as place:
+                    with self.assertRaisesRegex(stack.CheckFailed, 'H11a'):
+                        stack.deploy(CONFIG, {}, IMAGES)
+                place.assert_not_called()
+            run.assert_not_called()
         for bad in ({'maps_backup_bucket': 'b; reboot', 'maps_backup_namespace': 'n'},
                     {'maps_backup_bucket': 'b', 'maps_backup_namespace': 'N$'}):
             with self.subTest(bad), self.assertRaises(stack.CheckFailed):
@@ -467,11 +489,191 @@ class Restore(unittest.TestCase):
         with mock.patch.object(stack.remote, 'run', return_value='backup=maps-x.dump') as run:
             stack.backup({}, local=True)
         script = run.call_args[0][1]
-        self.assertIn('if [ "no" = yes ]', script)
-        self.assertLess(script.index('if [ "no" = yes ]'), script.index('oci os object'))
+        self.assertNotIn('oci os object', script)
         for bad in ('../x', 'maps-1.dump; rm -rf /', 'latest '):
             with self.subTest(bad), self.assertRaises(stack.CheckFailed):
                 stack.restore_check({}, bad, local=True)
+                stack.fetch_backup({}, bad)
+
+
+class BackupSchedule(unittest.TestCase):
+    def test_committed_defaults_match_adopted_off_by_default_plan(self):
+        settings = stack.backup_settings()
+        self.assertIs(settings['enabled'], False)
+        objectives = json.loads(stack.OBJECTIVES.read_text())
+        self.assertEqual((objectives['status'], objectives['rpo_s'], objectives['rto_s'], objectives['met_today']),
+                         ('adopted', 3900, 14400, False))
+        # Nothing installed by the schedule touches repo/deploy (which would bump the rollout generation).
+        for script in (operate.BACKUP_ON_SCRIPT, operate.BACKUP_OFF_SCRIPT):
+            self.assertNotIn('repo/deploy', script)
+        self.assertIn('/opt/maps/backups/backup.sh', operate.render(operate.BACKUP_UNIT, backups='/opt/maps/backups'))
+
+    def test_backup_settings_refuses_ambiguous_or_invalid_values(self):
+        base = dict(enabled=False, on_calendar='hourly', keep_hourly=48, keep_daily=14)
+        bad_edits = (dict(enabled='true'), dict(enabled=1), dict(enabled=None),
+                     dict(on_calendar='daily'), dict(keep_hourly=0), dict(keep_daily=-1), dict(keep_hourly=True))
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = Path(folder)/'backup.json'
+            for edit in bad_edits:
+                with self.subTest(edit):
+                    cfg.write_text(json.dumps({**base, **edit}))
+                    with self.assertRaisesRegex(stack.CheckFailed, 'backup_config_invalid'):
+                        stack.backup_settings(cfg)
+
+    def test_backup_checks_for_off_and_on(self):
+        self.assertEqual(operate.backup_checks('timer=inactive\nenabled=absent\n', False, 3900),
+                         {'backup_schedule_off': True})
+        self.assertEqual(operate.backup_checks('timer=inactive\nenabled=not-found\n', False, 3900),
+                         {'backup_schedule_off': True})
+        for bad in ('timer=active\nenabled=enabled\n', 'timer=inactive\nenabled=disabled\n', 'timer=inactive\nenabled=enabled\n'):
+            with self.subTest(bad):
+                self.assertEqual(operate.backup_checks(bad, False, 3900), {'backup_schedule_off': False})
+        self.assertEqual(operate.backup_checks('timer=active\nenabled=enabled\nage=3900\n', True, 3900),
+                         {'backup_timer': True, 'backup_recent': True})
+        self.assertEqual(operate.backup_checks('timer=active\nenabled=enabled\nage=3901\n', True, 3900),
+                         {'backup_timer': True, 'backup_recent': False})
+        self.assertEqual(operate.backup_checks('timer=active\nenabled=enabled\n', True, 3900),
+                         {'backup_timer': True, 'backup_recent': False})
+        self.assertEqual(operate.backup_checks('timer=inactive\nenabled=enabled\nage=10\n', True, 3900),
+                         {'backup_timer': False, 'backup_recent': True})
+
+    def _run_backup(self, journal_files, existing_dumps, *, omit_new_from_list=False, flock_rc=0, keep_hourly=2, keep_daily=2):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        folder = temp.name
+        if True:
+            root = Path(folder)
+            backups, journal, bucket, stub = root/'backups', root/'journal', root/'bucket', root/'bin'
+            backups.mkdir(); journal.mkdir(); bucket.mkdir(); stub.mkdir()
+            for name, content in journal_files.items():
+                (journal/name).write_bytes(content)
+            for name in existing_dumps:
+                (bucket/name).write_bytes(b'old')
+            log = root/'ops.log'
+            (stub/'flock').write_text(f'#!/bin/sh\necho "flock $*" >> "{log}"\nexit {flock_rc}\n')
+            (stub/'docker').write_text(f'''#!/bin/sh
+echo "docker $*" >> "{log}"
+case "$1 $2" in
+  "volume inspect") echo "{journal}" ;;
+  "compose exec") printf 'fake-pg-dump\\n' ;;
+  *) exit 9 ;;
+esac
+''')
+            omit = 'yes' if omit_new_from_list else 'no'
+            (stub/'oci').write_text(f'''#!/bin/sh
+python3 - "$@" <<'PY'
+import json, os, shutil, sys
+args = sys.argv[1:]
+bucket, log, omit = {str(bucket)!r}, {str(log)!r}, {omit!r}
+sub = args[2]
+with open(log, 'a') as out:
+    out.write('oci ' + sub + ' ' + ' '.join(args) + '\\n')
+if sub == 'put':
+    name = args[args.index('--name') + 1]
+    src = args[args.index('--file') + 1]
+    shutil.copy2(src, os.path.join(bucket, name))
+elif sub == 'list':
+    names = sorted(os.listdir(bucket))
+    if omit == 'yes':
+        names = [n for n in names if not n.endswith('.dump') or n in {list(existing_dumps)!r}]
+    print(json.dumps(names))  # compact JSON as well as indented JSON must parse cleanly
+elif sub == 'delete':
+    name = args[args.index('--object-name') + 1]
+    os.remove(os.path.join(bucket, name))
+elif sub == 'get':
+    name = args[args.index('--name') + 1]
+    dst = args[args.index('--file') + 1]
+    shutil.copy2(os.path.join(bucket, name), dst)
+PY
+''')
+            for exe in ('flock', 'docker', 'oci'):
+                (stub/exe).chmod(0o755)
+            script = operate.render(operate.BACKUP_SCRIPT, compose='docker compose', backups=backups,
+                                    namespace='ns', bucket='bk', volume='maps-staging_security_journal',
+                                    hourly=keep_hourly, daily=keep_daily)
+            done = subprocess.run(['bash', '-s'], input=script, text=True, capture_output=True,
+                                  env={'PATH': f'{stub}:{os.path.dirname(sys.executable)}:/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin',
+                                       'HOME': str(root)})
+            ops = log.read_text().splitlines() if log.exists() else []
+            remaining = sorted(os.listdir(bucket))
+            left_work = [p.name for p in backups.iterdir() if p.name.startswith('.upload.')]
+            last_success = (backups/'last-success').exists()
+            saved_tar = None
+            tar_files = [p for p in bucket.iterdir() if p.name.startswith('journal-') and p.name.endswith('.tar')
+                         and p.name not in existing_dumps]
+            if done.returncode == 0 and tar_files:
+                extract = root/'extracted'
+                extract.mkdir()
+                subprocess.run(['tar', '-C', str(extract), '-xpf', str(sorted(tar_files)[-1])], check=True)
+                saved_tar = {p.name: p.read_bytes() for p in extract.iterdir()}
+            return done, ops, remaining, left_work, last_success, saved_tar, backups, bucket, stub
+
+    def test_backup_uploads_dump_last_trims_torn_line_and_prunes_by_hourly_and_daily(self):
+        old_dumps = [
+            'maps-20261201T000000Z.dump', 'maps-20261201T000000Z.dump.sha256',
+            'journal-20261201T000000Z.tar', 'journal-20261201T000000Z.tar.sha256',
+            'maps-20261202T010000Z.dump', 'maps-20261202T010000Z.dump.sha256',
+            'journal-20261202T010000Z.tar', 'journal-20261202T010000Z.tar.sha256',
+            'maps-20261202T020000Z.dump', 'maps-20261202T020000Z.dump.sha256',
+            'journal-20261202T020000Z.tar', 'journal-20261202T020000Z.tar.sha256',
+        ]
+        journal = {'edge.jsonl': b'{"seq":1}\n{"torn":', 'ignore.txt': b'stray'}
+        done, ops, remaining, left_work, last_success, saved_tar, backups, bucket, stub = self._run_backup(
+            journal, old_dumps, keep_hourly=2, keep_daily=2)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        puts = [line.split('--name ')[1].split()[0] for line in ops if line.startswith('oci put ')]
+        stamp = puts[-1].removeprefix('maps-').removesuffix('.dump')
+        self.assertEqual(puts, [f'journal-{stamp}.tar', f'journal-{stamp}.tar.sha256',
+                                f'maps-{stamp}.dump.sha256', f'maps-{stamp}.dump'])
+        self.assertEqual(saved_tar, {'edge.jsonl': b'{"seq":1}\n'})
+        # Keep newest 2 (new stamp + 20261202T020000Z) across 2 days (new day + 20261202):
+        # 20261202T010000Z and 20261201T000000Z are pruned together with their journals and checksums.
+        expected = sorted([
+            f'maps-{stamp}.dump', f'maps-{stamp}.dump.sha256',
+            f'journal-{stamp}.tar', f'journal-{stamp}.tar.sha256',
+            'maps-20261202T020000Z.dump', 'maps-20261202T020000Z.dump.sha256',
+            'journal-20261202T020000Z.tar', 'journal-20261202T020000Z.tar.sha256',
+        ])
+        self.assertEqual(remaining, expected)
+        self.assertEqual(left_work, [])
+        self.assertTrue(last_success)
+        # Fetch verifies checksums before moving files into backups dir, and rejects corrupted bytes.
+        fetch_script = operate.render(operate.FETCH_SCRIPT, backups=backups, namespace='ns', bucket='bk', name='latest')
+        env = {'PATH': f'{stub}:{os.path.dirname(sys.executable)}:/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin', 'HOME': str(backups.parent)}
+        fetched = subprocess.run(['bash', '-s'], input=fetch_script, text=True, capture_output=True, env=env)
+        self.assertEqual(fetched.returncode, 0, fetched.stderr)
+        self.assertTrue((backups/f'maps-{stamp}.dump').exists())
+        self.assertTrue((backups/f'journal-{stamp}.tar').exists())
+        (backups/f'journal-{stamp}.tar').unlink()
+        (bucket/f'journal-{stamp}.tar').write_bytes(b'corrupted')
+        bad_fetch = subprocess.run(['bash', '-s'], input=fetch_script, text=True, capture_output=True, env=env)
+        self.assertNotEqual(bad_fetch.returncode, 0)
+        self.assertFalse((backups/f'journal-{stamp}.tar').exists())
+
+    def test_backup_guards_fail_without_deleting_or_marking_success(self):
+        # Empty/torn-only journal stops before uploading or writing last-success.
+        done, ops, remaining, left_work, last_success, *_ = self._run_backup({'edge.jsonl': b'no-newline'}, [])
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('security_journal_empty', done.stderr)
+        self.assertEqual(remaining, [])
+        self.assertFalse(any(line.startswith('oci ') for line in ops))
+        self.assertFalse(last_success)
+        self.assertEqual(left_work, [])
+        # Listing that omits the new backup deletes nothing and writes no last-success.
+        old = ['maps-20261201T000000Z.dump', 'journal-20261201T000000Z.tar']
+        done, ops, remaining, left_work, last_success, *_ = self._run_backup(
+            {'edge.jsonl': b'{"seq":1}\n'}, old, omit_new_from_list=True, keep_hourly=1, keep_daily=1)
+        self.assertEqual(done.returncode, 5, done.stderr)
+        self.assertIn('backup_not_listed', done.stderr)
+        self.assertFalse(any(line.startswith('oci delete ') for line in ops))
+        self.assertTrue(set(old).issubset(remaining))
+        self.assertFalse(last_success)
+        # Lock timeout exits 3 before touching docker or oci.
+        done, ops, remaining, left_work, last_success, *_ = self._run_backup({'edge.jsonl': b'{"seq":1}\n'}, old, flock_rc=1)
+        self.assertEqual(done.returncode, 3, done.stderr)
+        self.assertIn('backup_lock_timeout', done.stderr)
+        self.assertEqual([line.split()[0] for line in ops], ['flock'])
+        self.assertFalse(last_success)
 
 
 class GatewayCapacity(unittest.TestCase):

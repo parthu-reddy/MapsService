@@ -9,8 +9,8 @@
                                             # on the VM: labouffe identity reachable over mTLS, strangers refused, no stand-in
   python3 scripts/deploy/stack.py status | down | secrets [--check]
   python3 scripts/deploy/stack.py deploy [--expect-noop] [--rollback IMAGE]   # Phase 11: every stage, reusing unchanged ones
-  python3 scripts/deploy/stack.py reconcile [--apply] | prune [--apply] | backup | restore-check NAME|latest [--local]
-  python3 scripts/deploy/stack.py reboot-check
+  python3 scripts/deploy/stack.py reconcile [--apply] | prune [--apply] | backup [--local] | backup-schedule
+  python3 scripts/deploy/stack.py backup-fetch NAME|latest | restore-check NAME|latest [--local] | reboot-check
 
 Images are built only by .github/workflows/publish-images.yml. The web build and certificate helpers are imported from
 scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed (named), 1 error.
@@ -1115,6 +1115,7 @@ def run_deploy(config, target, images, rollback, stages, started):
     refused = operate.gates(env)
     if refused:
         raise CheckFailed('deploy_gates ' + ' '.join(refused))
+    schedule_script(target, backup_settings())  # refuses a switch turned on without a backup location
     require_basemap_fits(target)
     stages['gates'] = 'checked'
     before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
@@ -1141,6 +1142,8 @@ def run_deploy(config, target, images, rollback, stages, started):
     checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
     checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))
     stages['utc'] = 'checked'
+    checks.update(schedule_backups(target))
+    stages['backups'] = 'checked'
     results, detail = public_verify(config, target)
     checks.update(results)
     checks.update(map_verify(config, services(target)))
@@ -1201,11 +1204,60 @@ def backup_bucket(target):
     return bucket, namespace
 
 
+BACKUP_CONFIG = ROOT/'config/deploy/backup.json'
+OBJECTIVES = ROOT/'config/operator/recovery-objectives.v1.json'
+
+
+def backup_settings(path=None):
+    """The backup switch and schedule. Anything but a plain true is off or refused, never guessed."""
+    value = json.loads((path or BACKUP_CONFIG).read_text())
+    counts = [value.get('keep_hourly'), value.get('keep_daily')]
+    if type(value.get('enabled')) is not bool or value.get('on_calendar') != 'hourly' or any(type(n) is not int or n < 1 for n in counts):
+        raise CheckFailed('backup_config_invalid')
+    return value
+
+
+def backup_script(target, settings):
+    if not settings['enabled']:
+        raise CheckFailed('backups_off (config/deploy/backup.json: turned on only when the user provides a backup location)')
+    bucket, namespace = backup_bucket(target)
+    return operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
+                          volume=f'{PROJECT}_security_journal', hourly=settings['keep_hourly'], daily=settings['keep_daily'])
+
+
 def backup(target, local=False):
-    bucket, namespace = ('-', '-') if local else backup_bucket(target)
-    script = operate.render(operate.BACKUP_SCRIPT, compose=COMPOSE, backups=BACKUPS, namespace=namespace, bucket=bucket,
-                            keep=operate.BACKUP_KEEP, upload='no' if local else 'yes')
+    script = operate.render(operate.BACKUP_LOCAL_SCRIPT, compose=COMPOSE, backups=BACKUPS) if local \
+        else backup_script(target, backup_settings())
     return remote.run(target, script, 'stack_backup', 'dump_upload', root=True, timeout=1800, retain_stderr=False).strip()
+
+
+def schedule_script(target, settings):
+    """Installs the hourly timer when the switch is on; removes it when off."""
+    if not settings['enabled']:
+        return operate.render(operate.BACKUP_OFF_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS)
+    encode = lambda text: base64.b64encode(text.encode()).decode()
+    return operate.render(operate.BACKUP_ON_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS, run=encode(backup_script(target, settings)),
+                          unit=encode(operate.render(operate.BACKUP_UNIT, backups=BACKUPS)),
+                          timer=encode(operate.render(operate.BACKUP_TIMER, calendar=settings['on_calendar'])))
+
+
+def backup_status(target, settings):
+    text = remote.run(target, operate.render(operate.BACKUP_CHECK_SCRIPT, name=operate.BACKUP_NAME, backups=BACKUPS), 'stack_backup', 'check', root=True)
+    return operate.backup_checks(text, settings['enabled'], json.loads(OBJECTIVES.read_text())['rpo_s'])
+
+
+def schedule_backups(target):
+    settings = backup_settings()
+    remote.run(target, schedule_script(target, settings), 'stack_backup', 'schedule', root=True)
+    return backup_status(target, settings)
+
+
+def fetch_backup(target, name):
+    if not re.fullmatch(r'latest|maps-[0-9]{8}T[0-9]{6}Z\.dump', name):
+        raise CheckFailed('restore_name_invalid')
+    bucket, namespace = backup_bucket(target)
+    script = operate.render(operate.FETCH_SCRIPT, backups=BACKUPS, namespace=namespace, bucket=bucket, name=name)
+    return remote.run(target, script, 'stack_backup', 'fetch', root=True, timeout=1800, retain_stderr=False).strip()
 
 
 def restore_check(target, name, local=False):
@@ -1271,8 +1323,9 @@ def receipt(kind, payload):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'verify', 'secrets', 'deploy',
-                                           'reconcile', 'prune', 'backup', 'restore-check', 'reboot-check'])
-    parser.add_argument('name', nargs='?', help='restore-check: a backup name (maps-<UTC>.dump) or latest')
+                                           'reconcile', 'prune', 'backup', 'backup-schedule', 'backup-fetch', 'restore-check',
+                                           'reboot-check'])
+    parser.add_argument('name', nargs='?', help='restore-check, backup-fetch: a backup name (maps-<UTC>.dump) or latest')
     parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
     parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
     parser.add_argument('--local', action='store_true', help='backup: dump on the VM only, no upload; restore-check: a dump kept on the VM (drill only)')
@@ -1325,6 +1378,11 @@ def main():
         elif args.action == 'backup':
             print(backup(target, args.local))
             return 0
+        elif args.action == 'backup-fetch':
+            print(fetch_backup(target, args.name or 'latest'))
+            return 0
+        elif args.action == 'backup-schedule':
+            results = schedule_backups(target)
         elif args.action == 'restore-check':
             results, lines = restore_check(target, args.name or 'latest', args.local)
             print('\n'.join(lines))
@@ -1339,6 +1397,7 @@ def main():
             print(receipt('up', dict(**outcome, checks=results)))
         elif args.action == 'status':
             results = status_checks(services(target))
+            results.update(backup_status(target, backup_settings()))
         elif args.action == 'images':
             results = image_checks(running_images(target), images)
             print(receipt('images', dict(checks=results)))

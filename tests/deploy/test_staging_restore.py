@@ -38,7 +38,8 @@ def rendered():
 class RestoreScript(unittest.TestCase):
     def test_writers_stop_before_the_drop_and_the_dump_is_verified_first(self):
         script = rendered()
-        order = [script.index(s) for s in ('sha256sum -c', 'fail other_run_active', 'stop --timeout 25 edge spatial routing',
+        order = [script.index(s) for s in ('sha256sum -c', '.backup.lock', 'fail other_run_active',
+                                           'stop --timeout 25 edge spatial routing',
                                            'DROP DATABASE IF EXISTS maps WITH (FORCE)', 'pg_restore', 'up --detach --no-deps --no-recreate')]
         self.assertEqual(order, sorted(order))
         self.assertIn('--create --exit-on-error', script)

@@ -1,6 +1,6 @@
 """Phase 11: operate, deploy and recover (docs/deployment/OracleStagingDeployment/Phase11_OperateDeployAndRecover).
 
-Called by stack.py (`deploy`, `reconcile`, `prune`, `backup`, `restore-check`, `reboot-check`). The Food Delivery
+Called by stack.py (`deploy`, `reconcile`, `prune`, `backup`, `backup-schedule`, `backup-fetch`, `restore-check`, `reboot-check`). The Food Delivery
 Deployment repository is the standard (`deploy.sh`, `reconcile.sh`, `check_published_ports.py`, `DEPLOY_LOG.md`): a
 healthy container is not deployed until it runs its pinned digest, nothing is removed without `--apply`, and only the
 proxy publishes ports. Every remote step goes through remote.run and is checked by its effect (CP-081).
@@ -17,7 +17,6 @@ COMPOSE_FILES = ('compose.production.json', 'compose.cloudflare.json')
 DEPLOY_LOG = ROOT/'docs/deployment/OracleStagingDeployment/DEPLOY_LOG.md'
 PUBLIC_TARGETS = {'80', '443'}
 LOOPBACK = ('127.0.0.1', '::1')
-BACKUP_KEEP = 14
 RESTORE_PROJECT = 'maps-restore-check'
 
 
@@ -103,7 +102,7 @@ def utc_checks(text):
 
 
 # ---------------------------------------------------------------- deploy stages
-STAGES = ('pins', 'gates', 'configure', 'pull', 'up', 'images', 'utc', 'verify')
+STAGES = ('pins', 'gates', 'configure', 'pull', 'up', 'images', 'utc', 'backups', 'verify')
 MUTATING = ('configure', 'pull', 'up')
 
 
@@ -236,27 +235,159 @@ COUNTS_SQL = ("SELECT n.nspname||'.'||c.relname, (xpath('/row/c/text()', query_t
               "ORDER BY 1")
 VERSION_SQL = 'SELECT coalesce(max(version), 0) FROM maps_migrations.versions'
 
-BACKUP_SCRIPT = r"""set -euo pipefail
+# `backup --local`: a restore drill's input, kept on the VM. It is not a backup.
+BACKUP_LOCAL_SCRIPT = r"""set -euo pipefail
 C="__COMPOSE__"
 dir=__BACKUPS__; install -d -m 0700 "$dir"
 name=maps-$(date -u +%Y%m%dT%H%M%SZ).dump
 $C exec -T database pg_dump -U maps_bootstrap -d maps -Fc > "$dir/$name.tmp"
 mv "$dir/$name.tmp" "$dir/$name"; chmod 0600 "$dir/$name"
 (cd "$dir" && sha256sum "$name" > "$name.sha256")
-# A local dump (`backup --local`) stays on the VM: a restore drill input, not a backup, until H11a names a bucket.
-if [ "__UPLOAD__" = yes ]; then
-for f in "$name" "$name.sha256"; do
-  oci os object put --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --file "$dir/$f" --name "$f" --force >/dev/null
-done
-# Keep the newest __KEEP__ dumps in the bucket (names sort by time).
-oci os object list --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --prefix maps- --all \
-  --query 'data[].name' --raw-output | tr -d '[]", ' | grep -E '^maps-[0-9TZ]+\.dump$' | sort -r | tail -n +$((__KEEP__ + 1)) |
-  while read -r old; do for f in "$old" "$old.sha256"; do
-    oci os object delete --auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__ --object-name "$f" --force >/dev/null
-  done; done
-fi
 ls -1t "$dir"/maps-*.dump | tail -n +2 | while read -r old; do rm -f "$old" "$old.sha256"; done
 echo "backup=$name sha256=$(cut -c1-64 "$dir/$name.sha256")"
+"""
+
+# One backup: the database dump and, taken after it, the security journal, so the journal always covers every revocation
+# the dump is missing. Run by hand (`stack.py backup`) and hourly by BACKUP_TIMER; both run these exact bytes.
+BACKUP_SCRIPT = r"""set -euo pipefail
+umask 077
+C="__COMPOSE__"
+dir=__BACKUPS__; install -d -m 0700 "$dir"
+# staging_restore.py holds this lock while it replaces the database: a half-restored database is never backed up.
+exec 9>"$dir/.backup.lock"; flock -w 600 9 || { echo backup_lock_timeout >&2; exit 3; }
+work=$(mktemp -d "$dir/.upload.XXXXXX"); trap 'rm -rf "$work"' EXIT
+stamp=$(date -u +%Y%m%dT%H%M%SZ); dump=maps-$stamp.dump; journal=journal-$stamp.tar
+$C exec -T database pg_dump -U maps_bootstrap -d maps -Fc </dev/null > "$work/$dump"
+# The edge may be appending. Its loader refuses the whole history over one line without a newline, and a line is only
+# acknowledged once it is complete on disk, so an unfinished last line is left out.
+python3 - "$(docker volume inspect --format '{{.Mountpoint}}' __VOLUME__)" "$work/journal" <<'PY'
+import os
+import sys
+
+source, copy = sys.argv[1:3]
+os.mkdir(copy)
+kept = 0
+for name in sorted(os.listdir(source)):
+    path = os.path.join(source, name)
+    if not name.endswith('.jsonl'):
+        continue
+    with open(path, 'rb') as handle:
+        raw = handle.read()
+    raw = raw[:raw.rfind(b'\n') + 1]
+    if not raw:
+        continue
+    target = os.path.join(copy, name)
+    with open(target, 'wb') as handle:
+        handle.write(raw)
+    found = os.stat(path)
+    os.chown(target, found.st_uid, found.st_gid)
+    os.chmod(target, found.st_mode & 0o7777)
+    kept += 1
+found = os.stat(source)
+os.chown(copy, found.st_uid, found.st_gid)
+os.chmod(copy, found.st_mode & 0o7777)
+if not kept:
+    sys.exit('security_journal_empty')
+PY
+tar -C "$work/journal" --numeric-owner -cpf "$work/$journal" .
+for f in "$dump" "$journal"; do (cd "$work" && sha256sum "$f" > "$f.sha256"); done
+bucket="--auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__"
+# The dump goes last: a dump in the bucket means its journal and both checksums are already there.
+for f in "$journal" "$journal.sha256" "$dump.sha256" "$dump"; do
+  oci os object put $bucket --file "$work/$f" --name "$f" --force </dev/null >/dev/null
+done
+names=$(oci os object list $bucket --all --query 'data[].name' --raw-output </dev/null | python3 -c 'import json, sys; print("\n".join(json.loads(sys.stdin.read().strip() or "[]")))')
+# Kept: the newest __HOURLY__ backups, and the newest of each of the last __DAILY__ days that have one.
+keep=" $(printf '%s\n' "$names" | sed -nE 's/^maps-([0-9]{8}T[0-9]{6}Z)\.dump$/\1/p' | sort -r |
+  awk -v hourly=__HOURLY__ -v daily=__DAILY__ '{ day = substr($0, 1, 8); first = !(day in seen); if (first) { seen[day] = 1; days++ }
+    if (NR <= hourly || (first && days <= daily)) printf "%s ", $0 }')"
+# Nothing is deleted on a listing that does not show the backup just made.
+case "$keep" in *" $stamp "*) ;; *) echo backup_not_listed >&2; exit 5 ;; esac
+for f in $(printf '%s\n' "$names" | sed -nE '/^(maps-[0-9]{8}T[0-9]{6}Z\.dump|journal-[0-9]{8}T[0-9]{6}Z\.tar)(\.sha256)?$/p'); do
+  old=${f#*-}; old=${old%%.*}
+  case "$keep" in *" $old "*) ;; *) oci os object delete $bucket --object-name "$f" --force </dev/null >/dev/null ;; esac
+done
+date -u +%s > "$dir/.last-success.tmp"; mv "$dir/.last-success.tmp" "$dir/last-success"
+echo "backup=$dump journal=$journal sha256=$(cut -c1-64 "$work/$dump.sha256")"
+"""
+
+BACKUP_NAME = 'maps-backup'
+# A failed run (a deploy recreating the database, a network fault) is retried twice, 5 minutes apart.
+BACKUP_UNIT = """[Unit]
+Description=Maps backup (database and security journal)
+After=network-online.target docker.service
+StartLimitIntervalSec=3000
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/bin/bash __BACKUPS__/backup.sh
+TimeoutStartSec=1800
+Restart=on-failure
+RestartSec=300
+"""
+BACKUP_TIMER = """[Unit]
+Description=Maps backup schedule
+
+[Timer]
+OnCalendar=__CALENDAR__
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
+# Installed outside repo/deploy: that folder is part of the rollout generation, so a file there recreates every service.
+BACKUP_ON_SCRIPT = r"""set -euo pipefail
+install -d -m 0700 __BACKUPS__
+put() { echo "$2" | base64 -d > "$1.tmp"; chmod "$3" "$1.tmp"; mv "$1.tmp" "$1"; }
+put __BACKUPS__/backup.sh __RUN__ 0700
+put /etc/systemd/system/__NAME__.service __UNIT__ 0644
+put /etc/systemd/system/__NAME__.timer __TIMER__ 0644
+systemctl daemon-reload
+systemctl enable --quiet __NAME__.timer
+systemctl restart __NAME__.timer
+"""
+BACKUP_OFF_SCRIPT = r"""set -euo pipefail
+if [ -e /etc/systemd/system/__NAME__.timer ]; then systemctl disable --quiet --now __NAME__.timer; fi
+rm -f /etc/systemd/system/__NAME__.timer /etc/systemd/system/__NAME__.service __BACKUPS__/backup.sh
+systemctl daemon-reload
+"""
+BACKUP_CHECK_SCRIPT = r"""timer=$(systemctl is-active __NAME__.timer || true); enabled=$(systemctl is-enabled __NAME__.timer 2>/dev/null || true)
+echo "timer=$timer"
+echo "enabled=${enabled:-absent}"
+last=$(cat __BACKUPS__/last-success 2>/dev/null || true)
+[ -z "$last" ] || echo "age=$(( $(date -u +%s) - last ))"
+"""
+
+
+def backup_checks(text, enabled, max_age):
+    """On: the timer runs and the last backup is no older than the adopted loss limit. Off: no timer exists."""
+    values = dict(line.split('=', 1) for line in text.splitlines() if '=' in line)
+    if not enabled:
+        return {'backup_schedule_off': values.get('timer') == 'inactive' and values.get('enabled') in ('absent', 'not-found')}
+    age = values.get('age', '')
+    return {'backup_timer': values.get('timer') == 'active' and values.get('enabled') == 'enabled',
+            'backup_recent': age.isdigit() and int(age) <= max_age}
+
+
+# Brings one backup back to the VM for staging_restore.py, which replaces the live data only on the user's yes.
+FETCH_SCRIPT = r"""set -euo pipefail
+umask 077
+dir=__BACKUPS__; install -d -m 0700 "$dir"
+work=$(mktemp -d "$dir/.fetch.XXXXXX"); trap 'rm -rf "$work"' EXIT
+bucket="--auth instance_principal --namespace __NAMESPACE__ --bucket-name __BUCKET__"
+name=__NAME__
+[ "$name" != latest ] || name=$(oci os object list $bucket --prefix maps- --all --query 'data[].name' --raw-output </dev/null | python3 -c 'import json, sys; print("\n".join(json.loads(sys.stdin.read().strip() or "[]")))' |
+  sed -nE '/^maps-[0-9]{8}T[0-9]{6}Z\.dump$/p' | sort | tail -1)
+[ -n "$name" ] || { echo no_backup >&2; exit 4; }
+stamp=${name#maps-}; stamp=${stamp%.dump}; journal=journal-$stamp.tar
+for f in "$name" "$name.sha256" "$journal" "$journal.sha256"; do
+  oci os object get $bucket --name "$f" --file "$work/$f" </dev/null >/dev/null
+done
+(cd "$work" && sha256sum -c --quiet "$name.sha256" "$journal.sha256") >&2
+mv "$work"/* "$dir/"
+echo "backup=$name journal=$journal"
 """
 
 RESTORE_SCRIPT = r"""set -uo pipefail

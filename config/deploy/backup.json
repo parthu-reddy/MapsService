@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "description": "Hourly backup of the Maps database and the security journal to a private Object Storage bucket. Off by default (user, 20 December 2026): no backup location exists yet. To turn it on, record maps_backup_bucket and maps_backup_namespace in target.json, set enabled to true, then run stack.py backup, restore-check latest and backup-schedule. Kept: the newest keep_hourly backups, and the newest of each of the last keep_daily days.",
+  "enabled": false,
+  "on_calendar": "hourly",
+  "keep_hourly": 48,
+  "keep_daily": 14
+}
