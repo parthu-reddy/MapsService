@@ -223,8 +223,8 @@
  {
   "name": "wrong-replay-marked-correct",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct});",
-  "new": "status:again.status??null,refusal_code:again.refusal_code??null,correct:true});",
+  "old": "status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct};",
+  "new": "status:again.status??null,refusal_code:again.refusal_code??null,correct:true};",
   "command": [
    "node",
    "--test",
@@ -492,5 +492,161 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_an_edge_the_policy_added"
+ },
+ {
+  "name": "edge-kill-plan-at-360",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "(362, 'edge_kill')",
+  "new": "(360, 'edge_kill')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_edge_victim_is_chosen_early"
+ },
+ {
+  "name": "edge-kill-window-not-quiet",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "EDGE_KILL_PREPARE_BEFORE_S = 7",
+  "new": "EDGE_KILL_PREPARE_BEFORE_S = 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_edge_victim_is_chosen_early"
+ },
+ {
+  "name": "edge-kill-ignores-finished-at",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "killed_at_ms = rfc3339_ms(docker.inspect(cid)['State'].get('FinishedAt'))",
+  "new": "killed_at_ms = 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_edge_victim_is_chosen_early"
+ },
+ {
+  "name": "volley-not-marked-in-replays",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "...(volley?{volley:true}:{}),",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020: volley offsets",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: volley offsets"
+ },
+ {
+  "name": "volley-answered-replayed",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(!unanswered&&(volley||!(row.correct&&answeredWrites++%p.replay.every===0)))return row;",
+  "new": "if(!unanswered&&!(row.correct&&answeredWrites++%p.replay.every===0))return row;",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020: volley offsets",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: volley offsets"
+ },
+ {
+  "name": "created-not-deduplicated",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "for(const id of u.notes)if(id)createdIds.add(id);",
+  "new": "for(let i=0;i<u.notes.length;i++)if(u.notes[i])createdIds.add(u.notes[i]+':'+i);",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020: volley offsets",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: volley offsets"
+ },
+ {
+  "name": "replay-missing-sent-ms",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "sent_ms:row.sent_ms??null,ended_ms:row.ended_ms??null,",
+  "new": "sent_ms:null,ended_ms:row.ended_ms??null,",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern=P14-T020: volley offsets",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T020: volley offsets"
+ },
+ {
+  "name": "g12-extra-resource-ignored",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "ok=is_count(deleted) and have and deleted == total)",
+  "new": "ok=is_count(deleted) and have and deleted >= total)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g12_one_extra_resource_fails"
+ },
+ {
+  "name": "inflight-late-write-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "and sent_ms <= killed_at_ms - IN_FLIGHT_LEAD_MS\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_in_flight_window_accepts_overlap"
+ },
+ {
+  "name": "inflight-early-write-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "and ended_ms >= kill_started_ms):",
+  "new": "):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_in_flight_window_accepts_overlap"
+ },
+ {
+  "name": "inflight-wrong-replay-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "if (row.get('unanswered') is True and row.get('correct') is True",
+  "new": "if (row.get('unanswered') is True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_in_flight_window_accepts_overlap"
+ },
+ {
+  "name": "policy-checked-against-drill-validation",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS, POLICY_VALIDATION)",
+  "new": "problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_the_verdict_needs"
  }
 ]

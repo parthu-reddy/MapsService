@@ -46,10 +46,14 @@ class FakeDocker:
             out = '\n'.join(c for c, v in self.containers.items() if v['service'] == service and (v['running'] or argv[-1] == '-a'))
         elif argv[:2] == ['docker', 'inspect']:
             v = self.containers[argv[2]]
-            out = json.dumps([dict(State=dict(Running=v['running'], Pid=1), Image='sha256:a', Mounts=[],
+            out = json.dumps([dict(State=dict(Running=v['running'], Pid=1, FinishedAt=v.get('finished_at', '0001-01-01T00:00:00Z')), Image='sha256:a', Mounts=[],
                                    Config=dict(Labels={'com.docker.compose.container-number': str(v['number']), 'com.docker.compose.config-hash': 'h'}))])
         elif argv[:2] == ['docker', 'kill']:
-            self.containers[argv[-1]]['running'] = False
+            v = self.containers[argv[-1]]
+            if not v['running']:
+                return SimpleNamespace(returncode=1, stdout='', stderr='container is not running')
+            v['running'] = False
+            v['finished_at'] = '2026-12-20T03:00:00.123456789Z'
         elif argv[:2] == ['docker', 'start']:
             self.containers[argv[-1]]['running'] = True
         elif argv[:3] == ['docker', 'network', 'disconnect']:
@@ -98,7 +102,8 @@ def drive(fake, seconds=900):
 
 
 def policy_fixture():
-    report = dict(fixture()[0], procedure='P14-T020P', stage='policy', seconds=1200, stages=dict(policy=dict(start_epoch=0)))
+    report = dict(fixture()[0], procedure='P14-T020P', stage='policy', seconds=1200,
+                  validation_sha256=record.sha_file(record.POLICY_VALIDATION), stages=dict(policy=dict(start_epoch=0)))
     results = [fixture()[1][0] for _ in range(10)]
     decisions = [dict(service=s, reason=reason, t=low / 1000 + 100, stage='scaled') for s in ('valhalla',) for reason, low, _ in record.EXPECTED]
     lines = []
@@ -334,9 +339,19 @@ class TwoRuns(unittest.TestCase):
             self.assertEqual(record.evaluate_run('d')[2], ['autoscale_oscillation'])
             problems, gates, missing, _ = record.evaluate_run('d', 'p')
             self.assertEqual((problems, missing, all(gates.values())), ([], [], True))
-            self.assertEqual((len([g for g in gates if g.startswith('g')]), len([g for g in gates if g.startswith('p')])), (11, 9))
+            self.assertEqual((len([g for g in gates if g.startswith('g')]), len([g for g in gates if g.startswith('p')])), (12, 9))
             policy[2][-1]['replicas'].append(replica('e2', 'edge'))
             self.assertFalse(record.evaluate_run('d', 'p')[1]['p4_baseline_restored_by_policy'])
+            # Each run is checked against its own validation file: Phase 4 for drill, Phase 3 for policy.
+            self.assertNotEqual(record.VALIDATION, record.POLICY_VALIDATION)
+            self.assertEqual(p14_oracle.PROCEDURES['P14-T020']['validation'], str(record.VALIDATION))
+            self.assertEqual(p14_oracle.PROCEDURES['P14-T020P']['validation'], str(record.POLICY_VALIDATION))
+            self.assertEqual(record.sha_file(record.POLICY_VALIDATION), '8ed3aed1a8b7e506bef6f85310eb78a7a632d4460a49d2721cba290d12426f32')
+            drill[0]['validation_sha256'] = record.sha_file(record.POLICY_VALIDATION)
+            self.assertEqual(record.evaluate_run('d', 'p')[0], ['validation_changed_since_the_run'])
+            drill[0]['validation_sha256'] = record.sha_file(record.VALIDATION)
+            policy[0]['validation_sha256'] = record.sha_file(record.VALIDATION)
+            self.assertEqual(record.evaluate_run('d', 'p')[0], ['validation_changed_since_the_run'])
         finally:
             record.load_run = real
 
@@ -427,6 +442,57 @@ class Drill(unittest.TestCase):
         self.assertTrue(any(c[:3] == ['docker', 'network', 'connect'] for c in fake.calls))
         self.assertIsNone(lines[-1]['error_kind'])
 
+    def test_edge_victim_is_chosen_early_with_no_samples_until_kill_and_kill_times_recorded(self):
+        fake = FakeDocker()
+        clock = Clock()
+        timed = []
+
+        def recording_run(argv, timeout):
+            timed.append((round((clock.now - 1000.0) * 1000), argv))
+            return fake(argv, timeout)
+        docker = scale_drill.Docker('compose', run=recording_run)
+        docker.received = lambda pid: int(clock.now * 1000)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'drill.jsonl'
+            scale_drill.main([str(path), '900', str(int(clock.now * 1000))], docker=docker, sleep=clock.sleep, clock=clock)
+            lines = [json.loads(line) for line in path.read_text().splitlines()]
+        kill = action(lines, 'edge_kill')
+        start_ms = lines[0]['start_ms']
+        self.assertEqual(kill['planned_ms'] - start_ms, 362_000)
+        self.assertEqual(kill['started_ms'], kill['planned_ms'])
+        self.assertEqual(kill['kill_started_ms'], kill['planned_ms'])
+        self.assertEqual(kill['killed_at_ms'], scale_drill.rfc3339_ms('2026-12-20T03:00:00.123456789Z'))
+        self.assertIsNone(scale_drill.rfc3339_ms('0001-01-01T00:00:00Z'))
+        self.assertIsNone(scale_drill.rfc3339_ms(''))
+        # No replica sample starts between 355 s and 362 s.
+        sample_offsets = [x['t'] * 1000 - start_ms for x in lines if x['event'] == 'replicas']
+        self.assertFalse([t for t in sample_offsets if 355_000 <= t < 362_000], sample_offsets)
+        # Victim was chosen at 355 s; at 362 s edge_kill runs only docker kill (followed by docker inspect for FinishedAt),
+        # before the post-kill replica sample starts.
+        at_kill = [argv for t, argv in timed if t == 362_000]
+        self.assertEqual(at_kill[0][:4], ['docker', 'kill', '--signal', 'KILL'])
+        self.assertTrue(at_kill[0][4].startswith(kill['replica']))
+        self.assertEqual(at_kill[1], ['docker', 'inspect', at_kill[0][4]])
+        self.assertTrue(all(argv[:2] != ['docker', 'kill'] for t, argv in timed if 355_000 <= t < 362_000))
+        self.assertTrue(any(t == 355_000 and argv[:2] == ['docker', 'logs'] for t, argv in timed), 'victim selected at 355 s')
+        # If the pre-selected victim stops running before 362 s, edge_kill fails loudly.
+        fake2 = FakeDocker()
+        base = fake2.__call__
+
+        def stop_before_kill(argv, timeout):
+            if argv[:2] == ['docker', 'kill']:
+                fake2.containers[argv[-1]]['running'] = False
+            return base(argv, timeout)
+        clock2 = Clock()
+        docker2 = scale_drill.Docker('compose', run=stop_before_kill)
+        docker2.received = lambda pid: int(clock2.now * 1000)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'drill.jsonl'
+            scale_drill.main([str(path), '370', str(int(clock2.now * 1000))], docker=docker2, sleep=clock2.sleep, clock=clock2)
+            lines2 = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(action(lines2, 'edge_kill')['error_kind'], 'unexpected_RuntimeError')
+        self.assertFalse(record.judge_actions(lines2))
+
 
 def replica(cid, service, **extra):
     return dict(dict(id=cid, service=service, running=True, image='sha256:a', config_hash='h', mounts=[]), **extra)
@@ -435,10 +501,11 @@ def replica(cid, service, **extra):
 def lines_fixture():
     start = 0
     lines = []
-    planned = dict(zip(record.ACTIONS, (120, 210, 360, 420, 480, 600, 660, 780)))
+    planned = dict(zip(record.ACTIONS, (120, 210, 362, 420, 480, 600, 660, 780)))
     for action, s in planned.items():
+        extra = dict(kill_started_ms=start + s * 1000, killed_at_ms=start + s * 1000 + 100) if action == 'edge_kill' else {}
         lines.append(dict(event='action', action=action, planned_ms=start + s * 1000, started_ms=start + s * 1000 + 100, done_ms=start + s * 1000 + 1000,
-                          error_kind=None, replica='e2'))
+                          error_kind=None, replica='e2', **extra))
     for t in range(0, 900, 5):
         replicas = [replica('e1', 'edge', requests=5, listening=True, received=t), replica('v1', 'valhalla', received=t * 100)]
         if 121 <= t <= 210:
@@ -455,10 +522,15 @@ def lines_fixture():
 def fixture():
     report = dict(procedure='P14-T020', stage='drill', seconds=900, validation_sha256=record.sha_file(record.VALIDATION), errors=[], cleanup='removed',
                   assertions=dict(ok=True, serving_never_restarted=False), guard=dict(tripped=[]), before=dict(release='r'), after=dict(release='r'),
-                  cleanup_after=dict(cleanup=dict(remaining=dict(areas=0))))
-    results = [dict(acl=dict(rows=[dict(status=404, correct=True)] * 10),
+                  cleanup_after=dict(cleanup=dict(deleted=6, remaining=dict(areas=0))))
+    results = [dict(created=1,
+                    acl=dict(rows=[dict(status=404, correct=True)] * 10),
                     readback=dict(complete=True, lost=0, rows=[dict(correct=True)]),
-                    replays=dict(rows=[dict(unanswered=k == 0, correct=True) for k in range(3)])) for _ in range(6)]
+                    volley=dict(rows=[dict(endpoint='note_create', status=200, unanswered=False)]),
+                    replays=dict(rows=[dict(unanswered=k == 0, correct=True, endpoint='note_create', volley=k == 0,
+                                            original_status=503 if k == 0 else 200, status=200, refusal_code=None,
+                                            sent_ms=362_050 if k == 0 else 10_000, ended_ms=362_150 if k == 0 else 10_050) for k in range(3)]))
+               for _ in range(6)]
     rows = [dict(kind=kind, status=200, correct=True, scheduled_ms=t * 1000) for t in range(0, 930) for kind in ('map', 'postal')]
     return report, results, lines_fixture(), rows
 
@@ -555,6 +627,38 @@ class Gates(unittest.TestCase):
 
     def test_g11_a_tripped_guard(self):
         self.alone('g11_safety_release_and_cleanup', lambda r, s, l, w: r['guard'].update(tripped=['memory']))
+
+    def test_g12_one_extra_resource_fails(self):
+        self.alone('g12_no_duplicate_resource', lambda r, s, l, w: r['cleanup_after']['cleanup'].update(deleted=7))
+
+    def test_in_flight_window_accepts_overlap_and_rejects_late_early_or_wrong_replay(self):
+        report, results, lines, rows = fixture()
+        gates, missing, derived = record.gates_for(report, results, lines, rows)
+        self.assertTrue(all(gates.values()))
+        self.assertEqual(missing, [])
+        self.assertEqual(derived['kill_started_ms'], 362_000)
+        self.assertEqual(derived['killed_at_ms'], 362_100)
+        self.assertEqual(len(derived['in_flight_writes']), 6)
+        self.assertEqual(derived['volley'], dict(rows=6, unanswered=0, statuses={'200': 6}))
+        # Boundary values: sent_ms == killed_at_ms - 20 and ended_ms == kill_started_ms pass.
+        for r in results:
+            r['replays']['rows'][0].update(sent_ms=362_080, ended_ms=362_000)
+        self.assertEqual(record.gates_for(report, results, lines, rows)[1], [])
+        # Sent too late (killed_at_ms - 19): rejected.
+        for r in results:
+            r['replays']['rows'][0].update(sent_ms=362_081, ended_ms=362_150)
+        self.assertEqual(record.gates_for(report, results, lines, rows)[1], ['in_flight_write_replay'])
+        # Ended before kill started (kill_started_ms - 1): rejected.
+        for r in results:
+            r['replays']['rows'][0].update(sent_ms=361_900, ended_ms=361_999)
+        self.assertEqual(record.gates_for(report, results, lines, rows)[1], ['in_flight_write_replay'])
+        # In window but replay wrong: rejected from in_flight_writes and fails g9.
+        for r in results:
+            r['replays']['rows'][0].update(sent_ms=362_050, ended_ms=362_150, correct=False)
+        gates, missing, derived = record.gates_for(report, results, lines, rows)
+        self.assertFalse(gates['g9_replayed_writes_commit_once'])
+        self.assertEqual(missing, ['in_flight_write_replay'])
+        self.assertEqual(derived['in_flight_writes'], [])
 
     def test_no_lost_answer_leaves_the_in_flight_variant_unexecuted(self):
         report, results, lines, rows = fixture()

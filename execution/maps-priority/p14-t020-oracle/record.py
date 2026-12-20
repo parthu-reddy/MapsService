@@ -11,13 +11,15 @@ every variant of the original procedure is `incomplete`, not passed; the oscilla
 import gzip
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SID = 'P14-T020'
 PLAN = Path('execution/maps-priority/p14-t020-oracle')
-VALIDATION = PLAN/'Phase3_Drill/validation.md'
+VALIDATION = PLAN/'Phase4_InFlightWrite/validation.md'
+POLICY_VALIDATION = PLAN/'Phase3_Drill/validation.md'
 RUNS = Path('evidence/P14/P14-T020/generator-runs')
 EVIDENCE = Path('evidence/P14/P14-T020')
 
@@ -29,6 +31,7 @@ TRAFFIC_MIN_BYTES = 50_000
 ERROR_FRACTION_MAX_EXCLUSIVE = 0.005       # production-workload.v1.json, tiles and dynamic separately
 ACL_ASSESSED_MIN = 0.9
 REPLAYS_MIN = 10
+IN_FLIGHT_LEAD_MS = 20
 RECOVERY_FROM_MS = 800_000                 # 20 s after scale_down (780 s); the window ends at 930 s
 EXPLICIT = (429, 503)
 # The controller compares containers before and after, and samples containers by name: a drill that replaces them
@@ -146,6 +149,50 @@ def judge_replays(results):
                 wrong=sum(1 for r in rows if not r.get('correct')))
 
 
+def is_ms(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def is_count(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def judge_created(report, results):
+    deleted = ((report.get('cleanup_after') or {}).get('cleanup') or {}).get('deleted')
+    counts = [res.get('created') for res in results]
+    have = len(results) == SHARDS and all(is_count(n) for n in counts)
+    total = sum(counts) if have else None
+    return dict(deleted=deleted, created=total, ok=is_count(deleted) and have and deleted == total)
+
+
+def judge_in_flight(lines, results):
+    actions = {x['action']: x for x in lines if x.get('event') == 'action'}
+    kill = actions.get('edge_kill') or {}
+    kill_started_ms, killed_at_ms = kill.get('kill_started_ms'), kill.get('killed_at_ms')
+    matching = []
+    if is_ms(kill_started_ms) and is_ms(killed_at_ms):
+        for shard, res in enumerate(results):
+            for row in ((res.get('replays') or {}).get('rows') or []):
+                sent_ms, ended_ms = row.get('sent_ms'), row.get('ended_ms')
+                if (row.get('unanswered') is True and row.get('correct') is True
+                        and is_ms(sent_ms) and is_ms(ended_ms)
+                        and sent_ms <= killed_at_ms - IN_FLIGHT_LEAD_MS
+                        and ended_ms >= kill_started_ms):
+                    matching.append(dict(shard=shard, endpoint=row.get('endpoint'), volley=bool(row.get('volley')),
+                                         original_status=row.get('original_status'), sent_ms=sent_ms, ended_ms=ended_ms,
+                                         status=row.get('status'), refusal_code=row.get('refusal_code'), correct=row.get('correct')))
+    return dict(kill_started_ms=kill_started_ms, killed_at_ms=killed_at_ms, matching=matching)
+
+
+def judge_volley(results):
+    rows = [r for res in results for r in ((res.get('volley') or {}).get('rows') or [])]
+    statuses = {}
+    for r in rows:
+        k = 'no_status' if r.get('status') is None else str(r['status'])
+        statuses[k] = statuses.get(k, 0) + 1
+    return dict(rows=len(rows), unanswered=sum(1 for r in rows if r.get('unanswered')), statuses=dict(sorted(statuses.items())))
+
+
 def invariants(report, results, traffic, shards):
     """The gates both runs share: errors, ACL, acknowledged and replayed writes, safety and cleanup."""
     acl, replays = judge_acl(results), judge_replays(results)
@@ -168,6 +215,9 @@ def gates_for(report, results, lines, rows):
     replicas = judge_replicas(lines)
     traffic = judge_rows(rows)
     shared, acl, replays = invariants(report, results, traffic, SHARDS)
+    created = judge_created(report, results)
+    in_flight = judge_in_flight(lines, results)
+    volley = judge_volley(results)
     g = {
         'g1_every_action_ran_on_time': judge_actions(lines),
         'g2_unready_replica_served_nothing': replicas['unready_ok'],
@@ -180,9 +230,12 @@ def gates_for(report, results, lines, rows):
         'g9_replayed_writes_commit_once': shared['replayed_writes_commit_once'],
         'g10_baseline_restored': judge_baseline(lines),
         'g11_safety_release_and_cleanup': shared['safety_release_and_cleanup'],
+        'g12_no_duplicate_resource': created['ok'],
     }
-    missing = [] if replays['unanswered'] else ['in_flight_write_replay']
-    return g, missing, dict(replicas=replicas, traffic=traffic, acl=acl, replays=replays)
+    missing = [] if in_flight['matching'] else ['in_flight_write_replay']
+    return g, missing, dict(replicas=replicas, traffic=traffic, acl=acl, replays=replays, created=created,
+                            kill_started_ms=in_flight['kill_started_ms'], killed_at_ms=in_flight['killed_at_ms'],
+                            in_flight_writes=in_flight['matching'], volley=volley)
 
 
 def judge_policy(lines, start_ms):
@@ -248,11 +301,11 @@ def demand(lines, start_ms, window=(40, 115)):
     return {s: sorted(v)[len(v) // 2] if v else None for s, v in rates.items()}
 
 
-def recordable(report, procedure=SID, stage=STAGE, seconds=SECONDS):
+def recordable(report, procedure=SID, stage=STAGE, seconds=SECONDS, validation=VALIDATION):
     problems = []
     if report.get('procedure') != procedure or report.get('stage') != stage or report.get('seconds') != seconds:
         problems.append(f'not_the_full_{stage}_stage')
-    if report.get('validation_sha256') != sha_file(VALIDATION):
+    if report.get('validation_sha256') != sha_file(validation):
         problems.append('validation_changed_since_the_run')
     if report.get('errors'):
         problems.append('controller_errors')
@@ -290,7 +343,7 @@ def evaluate_run(run, policy_run=None):
         missing.append('autoscale_oscillation')
     else:
         report, results, lines, rows = load_run(policy_run, POLICY_SHARDS)
-        problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS)
+        problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS, POLICY_VALIDATION)
         more, derived['policy'] = policy_gates(report, results, lines, rows)
         gates.update(more)
     return problems, gates, missing, derived

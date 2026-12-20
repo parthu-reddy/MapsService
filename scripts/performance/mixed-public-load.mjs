@@ -62,8 +62,11 @@ export const PROFILES={
   stages:['bounded','build','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000},readbackPaceMs:50},
  // p14-t020: the scale drill (execution/maps-priority/p14-t020-oracle): P14-T005's mix and shards while replicas are
  // added, killed and removed; every unanswered write and every fifth answered one is sent again with its own key.
+ // volley adds 3 extra writes per shard (2 note_create, 1 area_create) spread evenly across all shards from 361,900 to
+ // 362,200 ms around the 362 s edge kill, kept out of the mix and regular replay count.
  'p14-t020':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:930000,
-  stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:930000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,replay:{every:5,afterMs:5000}},
+  stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:930000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,replay:{every:5,afterMs:5000},
+  volley:{startMs:361900,endMs:362200,kinds:['note_create','area_create','note_create']}},
  // p14-t020-policy: the same while the deployed replica policy acts: load rises and falls around its thresholds, never above the rated load. Ten
  // shards as in p14-t006.
  'p14-t020-policy':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1230000,
@@ -106,6 +109,18 @@ function validSteps(c,p,rate,durationMs){
 // index (E7); p14-t007 one a minute, the first at 60 s + 10 s × shard index (S5). p14_oracle.py derives the same instants.
 export const ACL={probes:['acl_area_get_foreign','acl_note_get_foreign','acl_area_put_foreign','acl_area_get_anonymous']};
 export function aclOffsets(index,durationMs,profile){const k=PROFILES[profile].acl,out=[];for(let t=k.firstMs+k.shardStepMs*index;t<durationMs;t+=k.everyMs)out.push(t);return out;}
+// P14-T020 Phase 4: volley write offsets for one shard, spread evenly across all shards in [start, start + span].
+export function volleyOffsets(index,durationMs,profile,startMs){
+ const v=PROFILES[profile].volley,shards=PROFILES[profile].shards,start=startMs??v.startMs,span=v.endMs-v.startMs,total=shards*v.kinds.length,out=[];
+ for(let w=0;w<v.kinds.length;w++){const offset=start+Math.round((w*shards+index)*span/(total-1));if(offset<durationMs)out.push({kind:v.kinds[w],offset});}
+ return out;
+}
+function validVolley(c,p){
+ if(!p.volley){if(c.volley!==undefined)throw Error('invalid_volley');return null;}
+ if(c.volley===undefined)return p.volley.startMs;
+ if(!Number.isInteger(c.volley)||c.volley<0||c.stage===p.fullStage&&c.volley!==p.volley.startMs)throw Error('invalid_volley');
+ return c.volley;
+}
 // The answer each probe must get (internal/areas/saved_http.go, internal/metadata/http.go): a foreign resource is
 // NOT_FOUND whether it exists or not; no session is 401.
 const ACL_EXPECT={acl_area_get_foreign:{status:404,code:'NOT_FOUND'},acl_note_get_foreign:{status:404,code:'NOT_FOUND'},acl_area_put_foreign:{status:404,code:'NOT_FOUND'},acl_area_get_anonymous:{status:401,code:null}};
@@ -195,7 +210,7 @@ function validate(c,mode,durationMs){
  if(p.users){
   if(!Array.isArray(c.users)||c.users.length!==p.users||new Set(c.users).size!==p.users||c.users.some(u=>!Number.isInteger(u)||u<1||u>500)||typeof c.sessionsFile!=='string'||!c.sessionsFile.startsWith('/'))throw Error('invalid_load_users');
  }else if(c.users!==undefined)throw Error('invalid_load_users');
- return {p,shard,rate,steps:validSteps(c,p,rate,durationMs),drills:validDrills(c,p,durationMs)};
+ return {p,shard,rate,steps:validSteps(c,p,rate,durationMs),drills:validDrills(c,p,durationMs),volley:validVolley(c,p)};
 }
 // One load user's resources, owned by its shard: A and B are the fixed relations pair (edge neighbours, never
 // updated); the pool takes creates and updates; notes hang off A.
@@ -215,7 +230,7 @@ export function areaPlace(userIndex,slot){
 export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal,onRow=async()=>{}}={}){
  const failedStop=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,failedStop.signal]):failedStop.signal;
  const origin=new URL(c.origin),mode=originMode(c);
- const {p,shard,rate,steps,drills}=validate(c,mode,durationMs),plan=schedule(rate,steps,durationMs);
+ const {p,shard,rate,steps,drills,volley}=validate(c,mode,durationMs),plan=schedule(rate,steps,durationMs);
  const V=p.users||c.profile==='p14-t005'?await import('./web-validators.mjs'):null;
  const request=transport(c,mode);
  const users=c.users??[],assign=assignment(c.cycle,users,shard.count),owned=users.filter((_,u)=>u%shard.count===shard.index);
@@ -252,14 +267,15 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  // answered one are sent again unchanged; the answer must be the one committed result. Returns the row that settles
  // the resource: the replay when it succeeded, else the original.
  const replays=[];let answeredWrites=0;
- async function replayWrite(row,op){
+ async function replayWrite(row,op,{volley=false,onReplay}={}){
   if(!p.replay||row.kind!=='write'||!op.spec.headers?.['Idempotency-Key'])return row;
   const unanswered=row.status===undefined||row.status>=500;
-  if(!unanswered&&!(row.correct&&answeredWrites++%p.replay.every===0))return row;
+  if(!unanswered&&(volley||!(row.correct&&answeredWrites++%p.replay.every===0)))return row;
   if(unanswered)await delay(p.replay.afterMs);
   const again={operation:'replay',endpoint:op.endpoint,user:row.user};
   await exchange(again,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
-  replays.push({endpoint:op.endpoint,original_status:row.status??null,unanswered,status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct});
+  const entry={endpoint:op.endpoint,original_status:row.status??null,unanswered,sent_ms:row.sent_ms??null,ended_ms:row.ended_ms??null,...(volley?{volley:true}:{}),status:again.status??null,refusal_code:again.refusal_code??null,correct:again.correct};
+  replays.push(entry);onReplay?.(entry);
   return again.correct?again:row;
  }
  function releaseIs(response,kind){return response.header('x-maps-release')===(kind==='map'&&mode==='staging'?c.tileRelease:c.release);}
@@ -386,8 +402,8 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(SIGNED.has(row.kind)){const u=state.get(row.user),s=await session(row.user);
    if(!s){row.correct=false;row.unsent=true;row.endpoint=row.kind;row.error_kind='unsent_no_session';row.status_class='unsent';
     unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}return;}
-   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
-    const settled=await replayWrite(row,op);op.release?.(settled);}}
+   else{op=signedOp(row,u,s);row.endpoint=op.endpoint;if(row.kind==='write')row.sent_ms=Date.now();await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
+    if(row.kind==='write')row.ended_ms=Date.now();const settled=await replayWrite(row,op);op.release?.(settled);}}
   else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
   row.offered_elapsed_ms=performance.now()-start-row.scheduled_ms;
   (latency[row.kind]??=[]).push(row.offered_elapsed_ms);(latency['endpoint:'+row.endpoint]??=[]).push(row.offered_elapsed_ms);
@@ -463,6 +479,31 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
    for(const [kind,n] of Object.entries(p.drills.burst))for(let i=0;i<n;i++)drillTasks.push(burstOne(d,kind,i));
   }
  })();
+ // ---- P14-T020 Phase 4: extra writes spread across the edge-kill window to exercise in_flight_write_replay.
+ // Kept out of the streamed rows, the mix and the regular every-fifth replay count; unanswered ones replay via replayWrite.
+ const volleyRows=[],volleyTasks=[];
+ async function volleyWrite(user,kind){
+  const u=state.get(user),s=await session(user);
+  const row={operation:'volley',kind:'write',user,endpoint:kind};
+  if(!s){volleyRows.push({endpoint:kind,user,sent_ms:null,ended_ms:null,status:null,refusal_code:null,correct:false,unanswered:false,replay_status:null,replay_correct:null});return;}
+  const saved=u.writes;u.writes=kind==='note_create'?2:0;const op=signedOp(row,u,s);u.writes=saved;
+  row.endpoint=op.endpoint;row.sent_ms=Date.now();
+  await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
+  row.ended_ms=Date.now();
+  let replayed=null;
+  const settled=await replayWrite(row,op,{volley:true,onReplay:entry=>{replayed=entry;}});
+  op.release?.(settled);
+  volleyRows.push({endpoint:row.endpoint,user,sent_ms:row.sent_ms,ended_ms:row.ended_ms,status:row.status??null,refusal_code:row.refusal_code??null,correct:row.correct,
+   unanswered:row.status===undefined||row.status>=500,replay_status:replayed?.status??null,replay_correct:replayed?.correct??null});
+ }
+ const volleyLoop=(async()=>{
+  if(volley===null||!owned.length)return;
+  for(const {kind,offset} of volleyOffsets(shard.index,durationMs,c.profile,volley)){
+   while(start+offset>performance.now()&&!signal?.aborted){try{await delay(Math.ceil(start+offset-performance.now()),undefined,{signal});}catch{}}
+   if(signal?.aborted)break;
+   volleyTasks.push(volleyWrite(owned[0],kind));
+  }
+ })();
  // ---- E8: after the window, read back every acknowledged area and note of the shard's users, one every readbackPaceMs.
  async function readback(){
   const out={rows:[],lost:0,uncertain:0,unacknowledged_creates:0,refused_attempts:0,complete:false,error_kind:null};
@@ -515,7 +556,9 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  // All scheduled offers span [0,duration); finish the declared window itself.
  while(performance.now()-start<durationMs&&!signal?.aborted)await delay(Math.ceil(durationMs-(performance.now()-start)));
  const measurementElapsed=(performance.now()-start)/1000;
- await aclLoop;await Promise.all(aclTasks);await drillLoop;await Promise.all(drillTasks);
+ await aclLoop;await Promise.all(aclTasks);await drillLoop;await Promise.all(drillTasks);await volleyLoop;await Promise.all(volleyTasks);
+ const createdIds=new Set();
+ for(const u of state.values()){if(u.a?.id)createdIds.add(u.a.id);if(u.b?.id)createdIds.add(u.b.id);for(const x of u.pool)if(x?.id)createdIds.add(x.id);for(const id of u.notes)if(id)createdIds.add(id);}
  const back=p.acl&&!signal?.aborted?await readback():null;
  // A failure can be observed in a microtask before the histogram's timer gets
  // to sample that same stall. Drain it after all measured requests, excluding
@@ -527,7 +570,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
  return {profile:c.profile,stage:c.stage,started_at_utc:startedAt,setup_started_at_utc:new Date(startedAt0).toISOString(),stopped_after_observed_failure:stoppedAfterFailure,elapsed_seconds:measurementElapsed,offered,completed,failed,unsent:unsent+notOffered,unsent_by_reason:{...unsentBy,...(notOffered?{unoffered_after_cancellation:notOffered}:{})},unoffered_after_cancellation:notOffered,scheduled:mine,max_in_flight:maxPending,
   p95_ms:pick(null,'p95_ms'),p99_ms:pick(null,'p99_ms'),kinds,endpoints,setup:setup.map(r=>({user:r.user,endpoint:r.endpoint,status:r.status??null,correct:r.correct,elapsed_ms:r.elapsed_ms})),setup_retries:setupRetries,
   logical_tiles:kinds.map??0,native_routes:kinds.route??0,logical_actors:actors.size,
-  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.acl?{acl:{rows:aclRows},readback:back}:{}),...(p.replay?{replays:{rows:replays}}:{}),...(drills?{drills:{instants_ms:drills,rows:drillRows}}:{}),capacity_rated:false,production_ready:false};
+  status:failed||unsent||notOffered||writer.failures?'failed':'passed',error_kind:writer.failures?'evidence_writer_failed':failed||unsent?'offered_work_failed':'none',diagnostics:diagnostics(),heap:{size_limit_bytes:getHeapStatistics().heap_size_limit,used_bytes:getHeapStatistics().used_heap_size},first_failure:firstFailure,...(p.users?{created:createdIds.size}:{}),...(p.acl?{acl:{rows:aclRows},readback:back}:{}),...(p.replay?{replays:{rows:replays}}:{}),...(p.volley?{volley:{rows:volleyRows}}:{}),...(drills?{drills:{instants_ms:drills,rows:drillRows}}:{}),capacity_rated:false,production_ready:false};
  }finally{loopDelay.disable();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -206,7 +206,7 @@ PROCEDURES = {
                      keep_rows=False, build=True, sample_s=60),
     'P14-T020': dict(id='P14-T020', profile='p14-t020', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='drill', full_seconds=SCALE_SECONDS,
                      runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,
-                     validation=f'{SCALE_PLAN}/Phase3_Drill/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=SCALE_SIDE,
+                     validation=f'{SCALE_PLAN}/Phase4_InFlightWrite/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=SCALE_SIDE,
                      keep_rows=False, scale=True, sample_s=10),
     'P14-T020P': dict(id='P14-T020P', profile='p14-t020-policy', users=load_users.USERS, placement=STRESS_PLACEMENT, full_stage='policy', full_seconds=1200,
                       runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,

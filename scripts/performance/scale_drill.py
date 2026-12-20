@@ -16,7 +16,9 @@ Whatever happens, the last action scales both services back to one replica and r
 It writes only its output file; no address, argument or log line is copied into it.
 """
 import base64
+import datetime
 import json
+import re
 import shlex
 import signal
 import subprocess
@@ -32,8 +34,21 @@ DECISION_KEYS = ('operation', 'service', 't', 'reason', 'running', 'target', 'de
 SERVICES = ('edge', 'valhalla')
 EGRESS = f'{PROJECT}_identity_egress'
 # (seconds after the shared start, action)
-PLAN = ((120, 'edge_add_unready'), (210, 'edge_ready'), (360, 'edge_kill'), (420, 'edge_restore'), (480, 'valhalla_add'),
+PLAN = ((120, 'edge_add_unready'), (210, 'edge_ready'), (362, 'edge_kill'), (420, 'edge_restore'), (480, 'valhalla_add'),
         (600, 'valhalla_kill'), (660, 'valhalla_restore'), (780, 'scale_down'))
+EDGE_KILL_PREPARE_BEFORE_S = 7
+
+
+def rfc3339_ms(text):
+    """Parse Docker's RFC3339Nano timestamp (e.g. State.FinishedAt) to integer epoch ms, truncated."""
+    if not isinstance(text, str) or text.startswith('0001-'):
+        return None
+    match = re.fullmatch(r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})', text)
+    if not match:
+        return None
+    base, frac, zone = match.groups()
+    seconds = round(datetime.datetime.fromisoformat(base + ('+00:00' if zone == 'Z' else zone)).timestamp())
+    return seconds * 1000 + int((frac or '').ljust(3, '0')[:3])
 
 
 def run(argv, timeout=180):
@@ -127,10 +142,19 @@ def act(docker, action, memory, clock=time.time):
         cid = memory.pop('unready')
         docker.check(['docker', 'network', 'connect', EGRESS, cid])
         return dict(replica=cid[:12])
-    if action.endswith('_kill'):
-        service = action.split('_')[0]
-        victim = busiest(docker, service, clock() - 60)
-        docker.check(['docker', 'kill', '--signal', 'KILL', next(c for c in docker.ids(service) if c.startswith(victim['id']))])
+    if action == 'edge_kill':
+        cid = memory.pop('edge_victim', None)
+        if not cid:
+            raise RuntimeError(memory.pop('edge_victim_error', None) or 'no_prepared_victim')
+        kill_started_ms = round(clock() * 1000)
+        docker.check(['docker', 'kill', '--signal', 'KILL', cid])
+        killed_at_ms = rfc3339_ms(docker.inspect(cid)['State'].get('FinishedAt'))
+        if killed_at_ms is None:
+            raise RuntimeError('finished_at_unavailable')
+        return dict(replica=cid[:12], kill_started_ms=kill_started_ms, killed_at_ms=killed_at_ms)
+    if action == 'valhalla_kill':
+        victim = busiest(docker, 'valhalla', clock() - 60)
+        docker.check(['docker', 'kill', '--signal', 'KILL', next(c for c in docker.ids('valhalla') if c.startswith(victim['id']))])
         return dict(replica=victim['id'])
     if action.endswith(('_restore', '_add')):
         docker.scale({action.split('_')[0]: 2})
@@ -194,6 +218,22 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
                     line['error_kind'] = 'unexpected_' + type(failure).__name__
                 write(dict(line, done_ms=round(clock() * 1000)))
                 continue
+            if pending and pending[0][1] == 'edge_kill':
+                kill_ms = start_ms + pending[0][0] * 1000
+                prepare_ms = kill_ms - EDGE_KILL_PREPARE_BEFORE_S * 1000
+                if clock() * 1000 >= prepare_ms:
+                    if 'edge_victim' not in memory:
+                        try:
+                            victim = busiest(docker, 'edge', clock() - 60)
+                            memory['edge_victim'] = next(c for c in docker.ids('edge') if c.startswith(victim['id']))
+                        except Exception as failure:
+                            memory['edge_victim'] = None
+                            memory['edge_victim_error'] = 'unexpected_' + type(failure).__name__
+                    # Start no new sample from 355 s until edge_kill finishes so a slow sample cannot delay the kill.
+                    remaining = (kill_ms - clock() * 1000) / 1000
+                    if remaining > 0:
+                        sleep(min(0.25, remaining))
+                    continue
             began = clock()
             try:
                 value, error = sample(docker, since), None
@@ -201,7 +241,12 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
                 value, error = None, 'unexpected_' + type(failure).__name__
             write(dict(event='replicas', replicas=value, since=round(since, 3), error_kind=error))
             since = began
-            sleep(max(0.2, SAMPLE_S - (clock() - began)))
+            wait = max(0.2, SAMPLE_S - (clock() - began))
+            if pending and pending[0][1] == 'edge_kill':
+                until_prepare = (start_ms + (pending[0][0] - EDGE_KILL_PREPARE_BEFORE_S) * 1000 - clock() * 1000) / 1000
+                if until_prepare < wait:
+                    wait = max(0.0, until_prepare)
+            sleep(wait)
     finally:
         error = None
         if observe:

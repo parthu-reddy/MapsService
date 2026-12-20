@@ -1,0 +1,5 @@
+- [ ] Validation fixed and committed before any run (`Phase4_InFlightWrite/validation.md`)
+- [ ] Unit tests and mutation checks passing before any run
+- [ ] Full 900 s drill run with `in_flight_write_replay` executed and g1–g12 holding
+- [ ] `record.py <DRILL_RUN> 20261219T075900Z --check` checked (no ledger or evidence overwrite)
+- [ ] Staging restored to one edge and one Valhalla, healthy, `maps-autoscale.service` active, cleanup left zero rows

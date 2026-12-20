@@ -113,3 +113,35 @@ unrecorded. Staging restored again; `maps-autoscale.service` stopped (a deploy r
   at the kill, which a rate of about one write a second does not reliably give. Next step if wanted: raise the write share
   only in a window around the kill, then rerun the drill (about 20 minutes) and record again.
 - The scaling policy unit stays enabled for Valhalla only.
+
+## Phase 4: exercising `in_flight_write_replay` (20 Dec 2026, before any Phase 4 run)
+Drill `20261219T084450Z` passed g1–g11 and policy run `20261219T075900Z` passed p1–p4 and its shared invariants,
+leaving `in_flight_write_replay` as the only missing variant because ~1 write/s (24–38 ms median) rarely overlaps the
+kill, and `edge_kill` started 2.4 s late in `20261219T084450Z` after a sample ran past 360 s (followed by a ~1 s victim
+lookup + kill). Inspection also confirmed the 702 read-back rows vs 642 deleted rows in `20261219T084450Z` equalled the
+60 replayed `note_create`s pushing the same id into `u.notes` twice (24 setup + 312 area creates + 306 note creates = 642).
+
+- **A. Deterministic edge kill (`scale_drill.py`).** `edge_kill` moves from 360 s to 362 s. The victim is chosen at
+  about 355 s and stored by full container id in `memory`; no new replica sample starts from 355 s until `edge_kill`
+  finishes, and the pre-355 s sleep is capped to wake at 355 s. At 362.000 s only `docker kill --signal KILL <id>` runs
+  (failing if the victim is no longer running), followed by `docker inspect` for `State.FinishedAt`. The `edge_kill` line
+  records `kill_started_ms` and `killed_at_ms` (epoch ms, RFC3339Nano truncated to ms). `valhalla_kill` is unchanged.
+- **B. Kill-window volley (`mixed-public-load.mjs`, `p14-t020` only).** Three extra writes per shard (2 `note_create`,
+  1 `area_create`, 18 total) are spread evenly across all 6 shards from 361,900 to 362,200 ms using shard index offsets
+  (`slot = w * shards + index`), keeping peak private traffic (~23/s with ~5/s baseline) inside the gateway's 30/s
+  per-client limit and clear of ACL probes (none between 361.0 and 364.9 s). It reuses `signedOp`/`createArea`,
+  `exchange`, `replayWrite` and `op.release`, replays only unanswered volley writes without advancing the regular
+  every-fifth replay count, stays out of the streamed rows and mix, and returns `result.volley.rows`. Every row in
+  `result.replays.rows` now records the original write's `sent_ms` and `ended_ms`, with volley replays marked
+  `volley: true` so g9 covers them. `result.created` reports the count of distinct area and note ids created (including
+  setup). Short `bounded` and `owned-test` runs only fire the volley when their window reaches it, and may pass a
+  smaller `volley` start instant. `p14-t020-policy` is unchanged.
+- **C. Phase 4 validation (`Phase4_InFlightWrite/validation.md`).** Copies drill g1–g11 and adds g12 and the
+  in-flight window rule, fixed and committed before any Phase 4 run. Only `P14-T020` points here; `P14-T020P` and
+  `20261219T075900Z` stay tied to the unmodified `Phase3_Drill/validation.md`
+  (`8ed3aed1a8b7e506bef6f85310eb78a7a632d4460a49d2721cba290d12426f32`).
+- **D. Recorder (`record.py`).** Each run is checked against its own validation file. Adds
+  `g12_no_duplicate_resource` (`cleanup_after.cleanup.deleted == sum(result.created)` over the 6 shards) and narrows
+  `in_flight_write_replay` so it counts as executed only when at least one replayed write was unanswered, had
+  `sent_ms <= killed_at_ms - 20` and `ended_ms >= kill_started_ms`, and replayed correctly; otherwise it stays in
+  `missing`. `derived` records `kill_started_ms`, `killed_at_ms`, `in_flight_writes` and `volley` status counts.
