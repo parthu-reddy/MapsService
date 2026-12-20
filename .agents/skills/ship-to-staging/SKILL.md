@@ -19,6 +19,9 @@ logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
 
 - Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It still waits for
   foundation-checks to pass on the newest commit that is not a publish-images pins commit, and refuses to deploy otherwise.
+- Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
+  `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again when publishing ends, on any
+  failure, or after 40 minutes. The vulnerability scan ship.py starts afterwards is then refused; it does not block the deploy.
 - Run it in the background; it takes 15–20 minutes. Do not hand-chain `gh run list`/`gh run watch` (CP-099).
 
 ## On failure

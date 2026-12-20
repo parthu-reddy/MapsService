@@ -6,7 +6,7 @@ Ledger **488/507 passed, 19 remaining** (no change). [Status](execution/maps-pri
   and workflows 13 tests per profile and path. Real sign-in boundaries passed in all five at `/`, with a 3 December gateway jar.
 - **Still needed:** private overlays, downloads, copy link and access control with real accounts in every engine; a person's
   [screen-reader check](phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md).
-- **Served changes, not deployed yet:** a static release answers an absent tile with an empty 204 (was 404 without CORS, which another origin saw as
+- **Served changes, live since 20 December** (foundation-checks 50567712403, publish-images 50568595154, pins `c6c62bf94`): a static release answers an absent tile with an empty 204 (was 404 without CORS, which another origin saw as
   a network failure); muted text is darker to meet 4.5:1 contrast.
 - **Decision (user, 19 December):** saved routes, area comparison and analysis are meant to be hidden while a national release is attached.
 - **Unproven:** the cause of the old 502 and of the Android listener spikes.
