@@ -1,0 +1,28 @@
+[
+ {
+  "name": "failed_run_is_final",
+  "file": "scripts/deploy/ship.py",
+  "old": "    if any(r['status'] != 'completed' or r['conclusion'] == 'success' for r in old):",
+  "new": "    if old:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship"
+  ],
+  "expect": "test_a_failed_run_is_replaced"
+ },
+ {
+  "name": "no_wait_for_new_run",
+  "file": "scripts/deploy/ship.py",
+  "old": "    while seen and not any(",
+  "new": "    while False and any(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship"
+  ],
+  "expect": "test_a_failed_run_is_replaced"
+ }
+]

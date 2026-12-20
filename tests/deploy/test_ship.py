@@ -152,6 +152,16 @@ class EnsureFoundation(unittest.TestCase):
         self.assertEqual(got, 'existing')
         self.assertEqual(len(calls), 1, 'only the listing, no dispatch')
 
+    def test_a_failed_run_is_replaced_and_awaited(self):
+        """A billing refusal leaves a failed run; on 20 December 2026 ship took it as the verdict and stopped."""
+        failed = {'databaseId': 1, 'status': 'completed', 'conclusion': 'failure', 'createdAt': 'a'}
+        fresh = {'databaseId': 2, 'status': 'queued', 'conclusion': '', 'createdAt': 'b'}
+        fake, calls = gh([[failed], None, [failed], [fresh, failed]])
+        with mock.patch.object(ship, 'run', fake):
+            got = ship.ensure_foundation(SHA, SHA, sleep=lambda _: None)
+        self.assertEqual(got, 'dispatched')
+        self.assertEqual(len(calls), 4, 'listing, dispatch, then two polls until the new run shows')
+
     def test_the_tip_without_a_run_is_dispatched_on_main(self):
         got, calls = self.ensure([], SHA, SHA)
         self.assertEqual(got, 'dispatched')

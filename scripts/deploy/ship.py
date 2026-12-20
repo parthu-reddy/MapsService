@@ -101,14 +101,21 @@ def tested_base(sha):
     raise Failed('pins_walk_exceeded', sha)
 
 
-def ensure_foundation(sha, tip):
+def ensure_foundation(sha, tip, sleep=time.sleep, clock=time.monotonic):
     """foundation-checks no longer runs on a push (it is manual), so start it for `sha` when it has no run. gh can only
     dispatch a branch, so only the tip of main can be started; any older commit must already have its run."""
-    if runs('foundation.yml', sha):
+    old = runs('foundation.yml', sha)
+    if any(r['status'] != 'completed' or r['conclusion'] == 'success' for r in old):
         return 'existing'
     if sha != tip:
         raise Failed('foundation_missing', f'{sha}: not the tip of origin/main, so it cannot be started')
     run(['gh', 'workflow', 'run', 'foundation.yml', '--ref', 'main'])
+    # wait() reads the newest run: after a failed one, return only once the new run is listed, or it judges the old.
+    seen, start = {r['databaseId'] for r in old}, clock()
+    while seen and not any(r['databaseId'] not in seen for r in runs('foundation.yml', sha)):
+        if clock() - start > APPEAR_DEADLINE:
+            raise Failed('foundation_missing', sha)
+        sleep(POLL)
     return 'dispatched'
 
 
