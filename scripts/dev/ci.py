@@ -73,8 +73,8 @@ def main():
   started=time.monotonic();timed_out=False
   # Cold native/race instrumentation compilation needs its own bounded budget.
   # The performance node suite runs each generator test in real time (P14-T007's soak test alone ~17 s): 115 s on
-  # 16 Dec 2026, 120 s (the old budget) on 17 Dec.
-  budget=300 if STAGES[i] in ('go-vet','integration-compile','go-race','proxy-module','performance-node') else 120
+  # 16 Dec 2026, 120 s (the old budget) on 17 Dec, and 322 s once P14-T020 added its cases (20 Dec, over 300 s).
+  budget=600 if STAGES[i]=='performance-node' else 300 if STAGES[i] in ('go-vet','integration-compile','go-race','proxy-module') else 120
   try:
    p=owned_run(argv,cwd=ROOT,env=env,timeout=budget,grace=2);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as exc:

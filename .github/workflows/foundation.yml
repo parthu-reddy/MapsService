@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     # The paths scripts/dev/ci.py uses, so the relay step and ci.py share one Go build and module cache.
     env:
       GOCACHE: ${{ github.workspace }}/.tools/go-cache
