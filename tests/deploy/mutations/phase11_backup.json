@@ -1,0 +1,142 @@
+[
+ {
+  "name": "torn_journal_line_kept",
+  "file": "scripts/deploy/operate.py",
+  "old": "    raw = raw[:raw.rfind(b'\\n') + 1]\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_uploads_dump_last"
+ },
+ {
+  "name": "dump_uploaded_first",
+  "file": "scripts/deploy/operate.py",
+  "old": "for f in \"$journal\" \"$journal.sha256\" \"$dump.sha256\" \"$dump\"; do",
+  "new": "for f in \"$dump\" \"$journal\" \"$journal.sha256\" \"$dump.sha256\"; do",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_uploads_dump_last"
+ },
+ {
+  "name": "old_backups_never_pruned",
+  "file": "scripts/deploy/operate.py",
+  "old": "if (NR <= hourly || (first && days <= daily))",
+  "new": "if (1)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_uploads_dump_last"
+ },
+ {
+  "name": "prune_without_new_backup",
+  "file": "scripts/deploy/operate.py",
+  "old": "echo backup_not_listed >&2; exit 5",
+  "new": "true",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_"
+ },
+ {
+  "name": "lock_failure_ignored",
+  "file": "scripts/deploy/operate.py",
+  "old": "{ echo backup_lock_timeout >&2; exit 3; }",
+  "new": "true",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_"
+ },
+ {
+  "name": "fetch_skips_checksum",
+  "file": "scripts/deploy/operate.py",
+  "old": "(cd \"$work\" && sha256sum -c --quiet \"$name.sha256\" \"$journal.sha256\") >&2\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_uploads_dump_last"
+ },
+ {
+  "name": "stale_backup_counts_recent",
+  "file": "scripts/deploy/operate.py",
+  "old": "int(age) <= max_age",
+  "new": "int(age) >= 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_checks_for_off_and_on"
+ },
+ {
+  "name": "deploy_ignores_missing_location",
+  "file": "scripts/deploy/stack.py",
+  "old": "    schedule_script(target, backup_settings())  # refuses a switch turned on without a backup location\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_needs_the_h11a_bucket"
+ },
+ {
+  "name": "truthy_string_enables",
+  "file": "scripts/deploy/stack.py",
+  "old": "type(value.get('enabled')) is not bool or ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_backup_settings_refuses"
+ },
+ {
+  "name": "restore_without_lock",
+  "file": "scripts/recovery/staging_restore.py",
+  "old": "exec 9>\"$dir/.backup.lock\"; flock -w 600 9 || fail backup_running\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_operate",
+   "tests.deploy.test_staging_restore"
+  ],
+  "expect": "test_writers_stop_before_the_drop"
+ }
+]

@@ -256,9 +256,9 @@
   },
   {
     "name": "local_backup_uploads",
-    "file": "scripts/deploy/operate.py",
-    "old": "if [ \"__UPLOAD__\" = yes ]; then",
-    "new": "if true; then",
+    "file": "scripts/deploy/stack.py",
+    "old": "if local \\\n        else backup_script",
+    "new": "if False \\\n        else backup_script",
     "command": [
       "python3",
       "-m",

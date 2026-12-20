@@ -20,7 +20,8 @@ Data survives reboots and can be restored from off the VM.
    that every image runs in UTC.
 7. **Backups off the VM:** `stack.py backup` runs `pg_dump -Fc` of the Maps database (no identity database in
    production, see Phase 10). It uploads to an OCI Object Storage bucket in the Maps account through the instance
-   principal (H11a), with SHA-256, and keeps the newest 14. `restore-check <backup>` restores into a scratch PostGIS
+   principal (H11a), with SHA-256, together with the security journal. It keeps the newest 48 and the newest of each of
+   the last 14 days, and runs hourly once `config/deploy/backup.json` is switched on (off since 20 December 2026). `restore-check <backup>` restores into a scratch PostGIS
    container (its own project, removed afterwards) and compares schema version and per-table row counts. The Caddy
    `/data` volume is no longer needed for certificates: the origin certificate is a placed file.
 8. **Reboot survival:** `stack.py reboot-check`: reboot, then `host_setup.py --check`, `status --check` and `verify`

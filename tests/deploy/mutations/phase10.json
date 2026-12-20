@@ -272,8 +272,8 @@
   {
     "name": "verify_skips_identity",
     "file": "scripts/deploy/stack.py",
-    "old": "    identity_results, identity_detail = identity_verify(config, target)\n    results.update(identity_results)\n    detail.update(identity_detail)\n    return results, detail",
-    "new": "    identity_results, identity_detail = identity_verify(config, target)\n    detail.update(identity_detail)\n    return results, detail",
+    "old": "    results.update(identity_results)\n    detail.update(identity_detail)\n    # P14-T005",
+    "new": "    detail.update(identity_detail)\n    # P14-T005",
     "command": [
       "python3",
       "-m",
