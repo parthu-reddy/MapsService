@@ -1,0 +1,75 @@
+[
+ {
+  "name": "no_other_replica_asked",
+  "file": "internal/routinggraph/rotate.go",
+  "old": "\treturn r.elsewhere(req, response, err)\n",
+  "new": "\treturn response, err\n",
+  "command": [
+   "go",
+   "test",
+   "./internal/routinggraph/"
+  ],
+  "expect": "TestAStoppingReplicaIsReplacedByAnother"
+ },
+ {
+  "name": "a_503_is_accepted",
+  "file": "internal/routinggraph/rotate.go",
+  "old": "return err != nil || response.StatusCode == http.StatusServiceUnavailable",
+  "new": "return err != nil",
+  "command": [
+   "go",
+   "test",
+   "./internal/routinggraph/"
+  ],
+  "expect": "TestAStoppingReplicaIsReplacedByAnother"
+ },
+ {
+  "name": "a_500_is_retried",
+  "file": "internal/routinggraph/rotate.go",
+  "old": "response.StatusCode == http.StatusServiceUnavailable",
+  "new": "response.StatusCode >= 500",
+  "command": [
+   "go",
+   "test",
+   "./internal/routinggraph/"
+  ],
+  "expect": "TestOtherAnswersAreNotRetried"
+ },
+ {
+  "name": "body_not_repeated",
+  "file": "internal/routinggraph/rotate.go",
+  "old": "\t\t\tagain.Body = body\n",
+  "new": "\t\t\t_ = body\n",
+  "command": [
+   "go",
+   "test",
+   "./internal/routinggraph/"
+  ],
+  "expect": "TestAStoppingReplicaIsReplacedByAnother"
+ },
+ {
+  "name": "names_not_resolved",
+  "file": "internal/routinggraph/rotate.go",
+  "old": "replicas: resolveReplicas}",
+  "new": "replicas: func(context.Context, string) []string { return nil }}",
+  "command": [
+   "go",
+   "test",
+   "./internal/routinggraph/"
+  ],
+  "expect": "TestPoolsReach"
+ },
+ {
+  "name": "any_answer_passes",
+  "file": "scripts/deploy/scale_down_check.py",
+  "old": "set(context['answers']) == {'200'}",
+  "new": "bool(context['answers'])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_scale_down_check"
+  ],
+  "expect": "test_only_an_unbroken_context_passes"
+ }
+]

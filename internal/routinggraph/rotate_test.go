@@ -76,7 +76,11 @@ func TestPoolsReachTheEngineThroughTheRotatingTransportAndRefuseRedirects(t *tes
 		t.Fatal(err)
 	}
 	defer p.Close()
-	if _, ok := p.client.Transport.(*rotating); !ok {
+	transport, ok := p.client.Transport.(*rotating)
+	if !ok {
 		t.Fatalf("New must build its client with engineClient, got %T", p.client.Transport)
+	}
+	if found := transport.replicas(context.Background(), "localhost:8002"); len(found) == 0 {
+		t.Fatal("the pool must find the engine's replicas by name")
 	}
 }

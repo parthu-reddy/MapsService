@@ -1,3 +1,25 @@
+## Routing scale-down no longer fails the release context (fix not yet deployed) — 20 December 2026
+
+Ledger **489/507 passed, 18 remaining** (no change).
+
+- **Found:** both P14-T006 calibrations (`20261220T104500Z`, `20261220T105432Z`) failed when the autoscaler removed the second Valhalla. The stopping
+  replica keeps accepting connections and answers 503 until Docker kills it after 10 s. `scripts/deploy/scale_down_check.py` reproduced it: the
+  release context answered 503 to 64 of 153 requests while the other replica answered every one.
+- **Fixed:** the engine client asks the engine's other addresses after a 503 or a failed connection ([decision T24](execution/maps-priority/p14-t006-oracle/DECISIONS.md)).
+  Six [planted defects](tests/deploy/mutations/engine_replicas.json) are caught.
+- **Unproven until deployed:** rerun `scale_down_check.py` on staging; it must exit 0.
+
+## Hourly backup added, off by default, and reviewed — 20 December 2026
+
+Ledger **489/507 passed, 18 remaining** (no change).
+
+- **Added** (`9f91736a9`): an hourly backup of the database and the security journal to a private bucket, off until a backup location exists
+  ([switch](config/deploy/backup.json)). Adopted limits: at most 65 minutes of loss, recovery within 4 hours; **not met today**.
+- **Review:** the commit had left one planted-defect case unable to run (`local_backup_uploads`); it is updated, as is an older one
+  (`verify_skips_identity`). Ten new [defect cases](tests/deploy/mutations/phase11_backup.json) cover the backup guards; all 12 are caught.
+- **Unproven:** nothing has run on the server. Whether the scheduled job finds the `oci` tool there, and a real upload and restore, are checked
+  when a bucket is configured.
+
 ## P14-T020 passes: a write in progress when a replica is killed takes effect once — 20 December 2026
 
 Ledger **489/507 passed, 18 remaining** (+1: P14-T020).

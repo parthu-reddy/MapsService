@@ -440,3 +440,12 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **Other recorders with the same rule:** P13-T011, P14-T004, P14-T005 and P14-T007 each still admit one verdict
     (`grep -l "already recorded" execution/maps-priority/*/record.py`). This change
     is kept to P14-T006. The pattern (prior_attempt, serving_changes, archive_superseded) applies to each of them.
+
+## Scale-down fault (20 Dec 2026)
+
+- **T24. A replica being removed must not fail a request.** Calibrations `20261220T104500Z` and `20261220T105432Z` were not recordable: the release
+  context failed during the autoscaler's Valhalla scale-down. `valhalla_service` answers 503 while it drains (`drain_seconds` 28) and compose kills
+  it after 10 s. `routinggraph`'s engine client now repeats a request that met a 503 or a connection failure at the engine's other addresses, each
+  on a new connection. With one address the first answer stands. Engine requests only compute, so repeating one is safe.
+  - **Before the fix:** `scripts/deploy/scale_down_check.py` got 503 for 64 of 153 release context requests.
+  - **After:** not yet run; it needs the new images on staging.
