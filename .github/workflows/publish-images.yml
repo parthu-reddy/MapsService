@@ -40,7 +40,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ "${GITHUB_REF}" = refs/heads/main ] || { echo "publish from main only, not ${GITHUB_REF}"; exit 1; }
-          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/foundation.yml/runs?head_sha=${GITHUB_SHA}&status=success" -q .total_count)
+          # Judged by each run's conclusion: the API's status=success filter still listed nothing minutes after a pass.
+          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/foundation.yml/runs?head_sha=${GITHUB_SHA}&per_page=100" -q '[.workflow_runs[] | select(.conclusion == "success")] | length')
           [ "${passed}" -gt 0 ] || { echo "foundation-checks has not passed for ${GITHUB_SHA}"; exit 1; }
       - id: java
         name: Java commits pinned by deploy/java-integration.json

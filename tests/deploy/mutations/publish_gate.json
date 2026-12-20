@@ -1,0 +1,28 @@
+[
+ {
+  "name": "any_run_counts",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "select(.conclusion == \"success\")",
+  "new": "select(true)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_publish_gate"
+  ],
+  "expect": "test_without_a_successful_run"
+ },
+ {
+  "name": "gate_ignores_the_count",
+  "file": ".github/workflows/publish-images.yml",
+  "old": "[ \"${passed}\" -gt 0 ]",
+  "new": "[ \"${passed}\" -ge 0 ]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_publish_gate"
+  ],
+  "expect": "test_without_a_successful_run"
+ }
+]
