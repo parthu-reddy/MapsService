@@ -1,6 +1,6 @@
-"""Record a judged P14-T017 or P14-T018 run in the shared acceptance records.
+"""Record a judged P14-T017, P14-T018 or P14-T020 run in the shared acceptance records.
 
-usage: record_staging_result.py P14-T017|P14-T018 <commit the run used> [--check]
+usage: record_staging_result.py P14-T017|P14-T018|P14-T020 <commit the run used> [--check]
 
 The procedure's own record.py judges the run and writes its report. This reads that report (it never re-judges), writes the
 audited receipt evidence/P14/<id>/manifest.json, and updates the ledger row and counts, execution/STATE.json, and the OG28
@@ -47,6 +47,24 @@ PROCEDURES = {
                      'The memory variant was held at its limit until its deadline, not killed (DECISIONS B12).'],
         fields=dict(blocked_by='The builder needs a separate worker: on the serving host a national build exceeds the 20% interference bound and its deadline (run 20261218T202320Z).',
                     next_action='Operator decision: provision a separate build worker, then rerun the original procedure with the builder on it.')),
+    'P14-T020': dict(
+        plan='p14-t020-oracle/Phase4_InFlightWrite', report='scale-failure-drill.json',
+        inputs=['scripts/performance/scale_drill.py', 'scripts/deploy/autoscale.py', 'config/deploy/scaling-policy.json', 'internal/routinggraph/rotate.go',
+                'execution/maps-priority/p14-t020-oracle/scale-plan.json', 'execution/maps-priority/p14-t020-oracle/Phase3_Drill/validation.md'],
+        args=[], extras=['gateway-at-kill.json'],
+        scope='Original procedure executed on Oracle staging (maps.labouffe.in) in two runs under the adopted mixed traffic. Drill: an unready then ready edge replica and a '
+        'Valhalla replica added, the busiest of each killed, restored and removed, with writes in progress at the edge kill. Policy run: the deployed policy alone while '
+        'load steps around its thresholds. Warm readiness, compatibility, replayed writes, duplicates, ACLs and stability re-derived from raw rows and samples. '
+        'Does not prove capacity or availability.',
+        limitations=['Replicas share one VM, so the loss of a host is not exercised.',
+                     'The policy scales Valhalla only; the edge is held at one replica by policy and was replicated by hand in the drill.',
+                     'The policy run 20261219T075900Z used the previous images. The policy, autoscaler and Valhalla connection code are unchanged since, and the drill repeats an '
+                     'added Valhalla replica taking traffic on the current images.',
+                     'No replica with a different graph was planted, so refusal of an incompatible replica is not exercised.',
+                     'One write met the fixed in-flight rule and a second missed its 20 ms margin by 2 ms. The gateway log shows both were open on edge connections that closed '
+                     'without an answer. Whether either had already committed is not known; the resource count shows each took effect once.',
+                     'The writes lost at the kill were area creations only.'],
+        fields=dict(blocked_by=None, next_action='None for this procedure.')),
 }
 
 
@@ -64,6 +82,12 @@ def bind_inputs(root, commit, paths):
         else:
             changed.append(path)
     return bound, changed
+
+
+def run_ids(judged):
+    """Every run the verdict rests on. A pass with a variant of the original procedure not executed is refused."""
+    assert judged['verdict'] != 'passed' or not judged.get('variants_not_executed'), 'passed with a variant not executed'
+    return [judged['run_id']] + ([judged['policy_run_id']] if judged.get('policy_run_id') else [])
 
 
 def update_ledger(ledger, sid, passed, receipt, decision, fields):
@@ -102,13 +126,13 @@ def main(sid, commit, *flags):
     passed, failing = judged['verdict'] == 'passed', sorted(k for k, v in judged['gates'].items() if not v)
     bound, changed = bind_inputs(ROOT, commit, COMMON + p['inputs'] + [validation])
     start = datetime.fromtimestamp(controller['stages'][controller['stage']]['start_epoch'], timezone.utc)
-    committed = sorted(x for x in (ROOT/folder).iterdir() if not x.name.endswith('-responses.jsonl.gz') and x.name != 'controller.lock')
+    committed = sorted(x for r in run_ids(judged) for x in (ROOT/evidence/'generator-runs'/r).iterdir() if not x.name.endswith('-responses.jsonl.gz') and x.name != 'controller.lock')
     receipt = str(evidence/'manifest.json')
     manifest = dict(
         schema_version=1, id=sid, status=judged['verdict'], scope=p['scope'],
         command=['python3', 'scripts/performance/p14_oracle.py', '--procedure', sid, '--seconds', str(controller['seconds'])] + p['args'],
         started_at_utc=start.isoformat(), finished_at_utc=(start + timedelta(seconds=controller['stages'][controller['stage']]['elapsed_seconds'])).isoformat(),
-        inputs_sha256=bound, artifacts=[dict(path=str(x), sha256=sha(ROOT, x)) for x in [evidence/p['report']] + [c.relative_to(ROOT) for c in committed]],
+        inputs_sha256=bound, artifacts=[dict(path=str(x), sha256=sha(ROOT, x)) for x in [evidence/n for n in (p['report'], *p.get('extras', []))] + [c.relative_to(ROOT) for c in committed]],
         limitations=[HOST, *p['limitations'], LOCAL_ROWS] + ([f'Changed since the run\'s commit {commit}, so not bound: {", ".join(changed)}.'] if changed else []))
     from review_maps_core import Files, audit_manifest
     found = audit_manifest(Files(ROOT), manifest)

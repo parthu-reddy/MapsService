@@ -145,3 +145,12 @@ lookup + kill). Inspection also confirmed the 702 read-back rows vs 642 deleted 
   `in_flight_write_replay` so it counts as executed only when at least one replayed write was unanswered, had
   `sent_ms <= killed_at_ms - 20` and `ended_ms >= kill_started_ms`, and replayed correctly; otherwise it stays in
   `missing`. `derived` records `kill_started_ms`, `killed_at_ms`, `in_flight_writes` and `volley` status counts.
+
+## Result of 20 Dec 2026: passed (drill 20261220T041333Z, policy run 20261219T075900Z)
+- The kill ran at 362.000 s and the edge process ended 55 ms later. Two volley area creations got a 502. One, sent 36 ms before the
+  end, meets the rule; the other, sent 18 ms before, misses the 20 ms margin and is not counted. Both replays were correct.
+- **They were really in progress.** The gateway logged two area writes as `PrematureCloseException` (37 and 62 ms) and two connection
+  errors to the killed edge, all within 42 ms of its end (`evidence/P14/P14-T020/gateway-at-kill.json`, read before the next deploy).
+- **No duplicate:** 24 setup + 618 mix + 18 volley creations = 660 = resources deleted by the cleanup.
+- 197 tile requests were refused as busy, all in the first 4 s of load; the earlier drill had 200 in the same place.
+- **The policy run is reused.** Its images are older, but the policy, autoscaler and `internal/routinggraph` did not change between the builds.

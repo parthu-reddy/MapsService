@@ -6,6 +6,26 @@
    "correct": 557,
    "probes": 557
   },
+  "created": {
+   "created": 660,
+   "deleted": 660,
+   "ok": true
+  },
+  "in_flight_writes": [
+   {
+    "correct": true,
+    "ended_ms": 1797740557200,
+    "endpoint": "area_create",
+    "original_status": 502,
+    "refusal_code": null,
+    "sent_ms": 1797740557101,
+    "shard": 0,
+    "status": 200,
+    "volley": true
+   }
+  ],
+  "kill_started_ms": 1797740557082,
+  "killed_at_ms": 1797740557137,
   "policy": {
    "acl": {
     "breaches": 0,
@@ -89,16 +109,16 @@
    }
   },
   "replays": {
-   "replays": 186,
+   "replays": 188,
    "shards": 6,
-   "unanswered": 0,
+   "unanswered": 2,
    "wrong": 0
   },
   "replicas": {
    "added": {
-    "edge_requests": 599,
+    "edge_requests": 350,
     "valhalla_received_bytes": [
-     132276
+     203136
     ]
    },
    "compatible": true,
@@ -111,7 +131,7 @@
    "populations": {
     "dynamic": {
      "offered": 18600,
-     "unexplained": 2
+     "unexplained": 0
     },
     "map": {
      "offered": 186000,
@@ -121,14 +141,23 @@
    "recovery_failures": 0,
    "recovery_offers": 28600,
    "unexplained_fraction": {
-    "dynamic": 0.00010752688172043011,
+    "dynamic": 0.0,
     "map": 0.0
    }
+  },
+  "volley": {
+   "rows": 18,
+   "statuses": {
+    "200": 16,
+    "502": 2
+   },
+   "unanswered": 2
   }
  },
  "gates": {
   "g10_baseline_restored": true,
   "g11_safety_release_and_cleanup": true,
+  "g12_no_duplicate_resource": true,
   "g1_every_action_ran_on_time": true,
   "g2_unready_replica_served_nothing": true,
   "g3_added_replicas_received_traffic": true,
@@ -150,11 +179,9 @@
  },
  "policy_run_id": "20261219T075900Z",
  "production_ready": false,
- "run_id": "20261219T084450Z",
+ "run_id": "20261220T041333Z",
  "scenario_id": "P14-T020",
- "validation_sha256": "8ed3aed1a8b7e506bef6f85310eb78a7a632d4460a49d2721cba290d12426f32",
- "variants_not_executed": [
-  "in_flight_write_replay"
- ],
- "verdict": "incomplete"
+ "validation_sha256": "909e69cc4e3155a6bbb53b58738686dba600334b8f63b3d92528f125e4c03581",
+ "variants_not_executed": [],
+ "verdict": "passed"
 }

@@ -4714,6 +4714,10 @@ not distinguish the guard. Write each mutant so it still builds and leaves every
 target test a positive control (a valid manifest or bundle that the decoder accepts) so the one changed field is the
 only cause (`execution/maps-priority/release-admin/mutations-edge-1` to `-5`).
 
+**Recurrence, 20 December 2026 (P14-T020):** a mutant of the same size, written in the same second as the file it replaced,
+survived because Python ran the cached bytecode of the old file. `scripts/testing/mutate.py` now runs every command with
+`PYTHONDONTWRITEBYTECODE=1`; `tests/foundation/test_mutate.py` fails without it, whatever the calling shell sets.
+
 ## CP-067: Aim a node-loss drill at the node that is serving
 
 **Nine-resilience P15-T015, 26 November 2026** ([decisions](../../execution/maps-priority/nine-resilience/DECISIONS.md)):

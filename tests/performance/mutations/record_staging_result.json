@@ -37,5 +37,18 @@
    "tests.performance.test_record_staging_result"
   ],
   "expect": "test_an_input_changed"
+ },
+ {
+  "name": "missing_variant_passed",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": "assert judged['verdict'] != 'passed' or not judged.get('variants_not_executed'), 'passed with a variant not executed'",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_every_run_is_bound"
  }
 ]

@@ -57,6 +57,18 @@ class MutateTests(unittest.TestCase):
                 mutate.run_one(dict(entries[0], old='"'), root / 'a', root)
 
 
+    def test_commands_write_no_bytecode_a_mutant_could_be_mistaken_for(self):
+        check = "import sys, guarded; print('FAIL: test_guard'); sys.exit(guarded.x != 1)"
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ):
+            for name in ('PYTHONDONTWRITEBYTECODE', 'PYTHONPYCACHEPREFIX'):  # whatever this suite was started with
+                os.environ.pop(name, None)
+            root = Path(tmp)
+            (root / 'guarded.py').write_text('x = 1\n')
+            (root / 'spec.json').write_text(json.dumps([{'name': 'same-size', 'file': str(root / 'guarded.py'), 'old': 'x = 1', 'new': 'x = 2',
+                                                         'cwd': tmp, 'command': [sys.executable, '-c', check], 'expect': 'test_guard'}]))
+            self.assertEqual(mutate.main([str(root / 'spec.json'), '--out', str(root / 'out')]), 0)
+            self.assertEqual(list(root.rglob('*.pyc')), [])
+
     def start(self, root, journal):
         """Run mutate.py in its own process on a command that waits until the file is mutated."""
         target = root / 'guarded.py'

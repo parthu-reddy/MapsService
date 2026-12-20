@@ -1,0 +1,43 @@
+{
+ "scenario_id": "P14-T020",
+ "run_id": "20261220T041333Z",
+ "source": "maps-staging-gateway-1 warnings, read 20 December 2026; container addresses left out",
+ "window_utc": [
+  "2026-12-20T04:22:36.5Z",
+  "2026-12-20T04:22:44Z"
+ ],
+ "kill_started_ms": 1797740557082,
+ "killed_at_ms": 1797740557137,
+ "warnings": [
+  {
+   "at": "2026-12-20T04:22:37.155336573Z",
+   "message": "The connection observed an error",
+   "peer": "edge"
+  },
+  {
+   "at": "2026-12-20T04:22:37.155372493Z",
+   "message": "The connection observed an error",
+   "peer": "edge"
+  },
+  {
+   "at": "2026-12-20T04:22:37.174633734Z",
+   "message": "maps upstream unavailable",
+   "operation": "maps_upstream",
+   "stage": "exchange",
+   "route": "maps-v1-edge",
+   "maps_operation": "area-collection",
+   "cause": "PrematureCloseException",
+   "elapsed_ms": 37
+  },
+  {
+   "at": "2026-12-20T04:22:37.178581136Z",
+   "message": "maps upstream unavailable",
+   "operation": "maps_upstream",
+   "stage": "exchange",
+   "route": "maps-v1-edge",
+   "maps_operation": "area-collection",
+   "cause": "PrematureCloseException",
+   "elapsed_ms": 62
+  }
+ ]
+}

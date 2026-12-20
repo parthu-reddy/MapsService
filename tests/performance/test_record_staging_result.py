@@ -30,6 +30,12 @@ class RecordStagingResult(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 R.update_ledger(book, 'B', True, 'receipt', 'why', {})
 
+    def test_every_run_is_bound_and_a_pass_with_a_missing_variant_is_refused(self):
+        self.assertEqual(R.run_ids(dict(verdict='passed', run_id='d')), ['d'])
+        self.assertEqual(R.run_ids(dict(verdict='passed', run_id='d', policy_run_id='p', variants_not_executed=[])), ['d', 'p'])
+        with self.assertRaises(AssertionError):
+            R.run_ids(dict(verdict='passed', run_id='d', variants_not_executed=['in_flight_write_replay']))
+
     def test_an_input_changed_since_the_run_is_named_not_bound(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

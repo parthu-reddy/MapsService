@@ -1,3 +1,15 @@
+## P14-T020 passes: a write in progress when a replica is killed takes effect once — 20 December 2026
+
+Ledger **489/507 passed, 18 remaining** (+1: P14-T020).
+
+- **P14-T020** ([receipt](evidence/P14/P14-T020/manifest.json), [record](execution/maps-priority/p14-t020-oracle/DECISIONS.md)): **passed** on Oracle
+  staging, drill `20261220T041333Z` with policy run `20261219T075900Z`. Two area writes were open on the edge replica when it was killed. Both were
+  sent again with the same key and succeeded, and the 660 resources created equal the 660 removed, so nothing was lost or duplicated.
+- **Limits:** one VM, so no host loss; the policy scales Valhalla only; the policy run used the previous images; no capacity or availability claim.
+- **Review:** recomputed from the raw files and the gateway log. All 50 mutations are caught. `mutate.py` no longer lets stale bytecode hide a mutant.
+- **Deploy:** none needed. The change is test tooling; staging already runs the pinned images.
+
+
 ## P12-T029 and P15-T025 advance but stay open: five browser profiles pass on fixtures — 19 December 2026
 
 Ledger **488/507 passed, 19 remaining** (no change). [Status](execution/maps-priority/p12-t029-p15-t025/STATUS.md), [not done](execution/maps-priority/p12-t029-p15-t025/UNDONE.md).

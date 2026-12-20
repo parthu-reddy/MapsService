@@ -42,6 +42,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# A mutant of the same size written in the same second as the file it replaces looks unchanged to Python's bytecode cache,
+# so the old code runs and the mutant survives (P14-T020, 20 Dec 2026). Commands here never write that cache.
+ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
 JOURNAL = Path(os.environ.get('MAPS_MUTATE_JOURNAL', ROOT / '.tools/mutate/pending'))
 
 
@@ -113,7 +116,7 @@ def run_one(entry, out, root=ROOT, timeout=1200, journal=None):
                                        'original': base64.b64encode(original).decode()}))
     try:
         path.write_text(text.replace(entry['old'], entry['new']))
-        proc = subprocess.run(entry['command'], cwd=entry.get('cwd', root), capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(entry['command'], cwd=entry.get('cwd', root), env=ENV, capture_output=True, text=True, timeout=timeout)
     finally:
         path.write_bytes(original)
         if sha(path.read_bytes()) == sha(original):
@@ -157,7 +160,7 @@ def run(args):
     selected = [e for e in spec if not args.names or e['name'] in args.names]
     baseline = []
     for command, cwd in dict.fromkeys((tuple(e['command']), e.get('cwd', str(ROOT))) for e in selected):
-        proc = subprocess.run(list(command), cwd=cwd, capture_output=True, text=True, timeout=1200)
+        proc = subprocess.run(list(command), cwd=cwd, env=ENV, capture_output=True, text=True, timeout=1200)
         baseline.append({'command': list(command), 'cwd': cwd, 'exit_code': proc.returncode})
         if proc.returncode != 0:
             # A suite that already fails would count every mutant as killed.
