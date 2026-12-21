@@ -860,8 +860,9 @@ def summary_of(run, derived, gates):
 # The superseded receipt and report are archived byte for byte under EVIDENCE/superseded/<run>/, and the ledger row keeps
 # every earlier attempt, so recording a rerun never loses the verdict it replaces.
 RUN_ID = re.compile(r'^\d{8}T\d{6}Z$')
-STATUS = re.compile(r'\*\*Status:\*\* (?:planned / not run\.|(?:passed|failed) on staging, run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.'
-                    r'(?: Superseded: failed run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.)?)')
+STATUS = re.compile(r'\*\*Status:\*\* (?:planned / not run\.|open; the pass of run (?P<withdrawn>\d{8}T\d{6}Z) was withdrawn on [^()]* '
+                    r'\(\[decision\]\([^)]*\)\)\.|(?:passed|failed) on staging, run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.'
+                    r'(?: Superseded: (?:failed|withdrawn) run \d{8}T\d{6}Z \(\[receipt\]\([^)]*\)\)\.)?)')
 
 
 def prior_attempt(row, state_entry, run):
@@ -906,22 +907,24 @@ def archive_superseded(root, attempt):
 
 
 def mark_checklist(body, passed, failing, receipt):
-    """The checklist with the scenario's line marked for this verdict, replacing an earlier failed mark."""
+    """The checklist with the scenario's line marked for this verdict, replacing an earlier failed or reopened mark."""
     old = '- [ ] `' + SID + '` —'
     lines = [item for item in body.splitlines() if item.startswith(old)]
     assert len(lines) == 1, 'checklist entry not found once'
-    base = lines[0].split(' **Failed on staging**', 1)[0]
+    base = re.split(r' \*\*(?:Failed on staging\*\*|Open again \()', lines[0], maxsplit=1)[0]
     mark = ('- [x]', ' **Passed on staging**') if passed else ('- [ ]', ' **Failed on staging** (' + ', '.join(failing) + ')')
     return body.replace(lines[0], base.replace('- [ ]', mark[0], 1) + mark[1] + ' — [receipt](../../../' + receipt + ').')
 
 
 def mark_status(line, passed, run, receipt, attempt):
-    """The validation status line for this verdict, naming the failed run it supersedes."""
+    """The validation status line for this verdict, naming the failed or withdrawn run it supersedes."""
     match = STATUS.match(line)
     assert match, 'unexpected validation status'
+    withdrawn = match['withdrawn']
+    assert not withdrawn or (attempt and attempt['run_id'] == withdrawn), f'the ledger row does not keep the withdrawn run {withdrawn}'
     text = f'**Status:** {"passed" if passed else "failed"} on staging, run {run} ([receipt](../../../{receipt})).'
     if attempt:
-        text += f' Superseded: failed run {attempt["run_id"]} ([receipt](../../../{attempt["receipt"]})).'
+        text += f' Superseded: {attempt["verdict"]} run {attempt["run_id"]} ([receipt](../../../{attempt["receipt"]})).'
     return text + line[match.end():]
 
 

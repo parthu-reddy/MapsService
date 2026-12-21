@@ -556,7 +556,7 @@ class Reruns(unittest.TestCase):
         self.assertIn('variants. **Failed on staging** (c) — [receipt]', record.mark_checklist(planned, False, ['c'], self.RECEIPT))
         status = ('**Status:** failed on staging, run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
                   '**Category:** recovery.')
-        attempt = {'run_id': '20261218T010130Z', 'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'}
+        attempt = {'run_id': '20261218T010130Z', 'verdict': 'failed', 'receipt': 'evidence/P14/P14-T006/superseded/20261218T010130Z/manifest.json'}
         new = record.mark_status(status, False, '20261218T074538Z', self.RECEIPT, attempt)
         self.assertEqual(new, '**Status:** failed on staging, run 20261218T074538Z ([receipt](../../../evidence/P14/P14-T006/manifest.json)). '
                               'Superseded: failed run 20261218T010130Z ([receipt](../../../evidence/P14/P14-T006/superseded/'

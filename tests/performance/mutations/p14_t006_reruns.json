@@ -54,8 +54,8 @@
  {
   "name": "status-stacks-supersessions",
   "file": "execution/maps-priority/p14-t006-oracle/record.py",
-  "old": "                    r'(?: Superseded: failed run",
-  "new": "                    r'(?:XX Superseded: failed run",
+  "old": "                    r'(?: Superseded: (?:failed|withdrawn) run",
+  "new": "                    r'(?:XX Superseded: (?:failed|withdrawn) run",
   "command": [
    "python3",
    "-m",
@@ -67,7 +67,7 @@
  {
   "name": "checklist-keeps-old-mark",
   "file": "execution/maps-priority/p14-t006-oracle/record.py",
-  "old": "    base = lines[0].split(' **Failed on staging**', 1)[0]\n",
+  "old": "    base = re.split(r' \\*\\*(?:Failed on staging\\*\\*|Open again \\()', lines[0], maxsplit=1)[0]\n",
   "new": "    base = lines[0]\n",
   "command": [
    "python3",

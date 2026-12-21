@@ -14,5 +14,6 @@ removed). Valhalla runs one replica and no replica policy is deployed (DECISIONS
 `autoscale_oscillation` variant is not applicable. The recorder derives that from the replica count and withdraws it if the
 code, compose or the run gives any count but one.
 
-**Open since 21 December 2026.** The pass of 20 December (drill 20261220T041333Z with policy run 20261219T075900Z) was
-withdrawn when the policy was removed. Its receipt stays in evidence/P14/P14-T020 as history.
+**Passed on 21 December 2026**, drill 20261221T064846Z on the one-replica stack. The pass of 20 December (drill 20261220T041333Z
+with policy run 20261219T075900Z) was withdrawn when the policy was removed; its receipt is in
+`evidence/P14/P14-T020/superseded/20261220T041333Z`.

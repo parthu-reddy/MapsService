@@ -1,6 +1,6 @@
 - [x] Autoscaler, unit, policy file, policy run, calibration phase and Valhalla drill actions removed; Valhalla's replica count derived and tested
 - [x] Unit tests and planted defects pass before any run (`test_p14_t020`, `test_national_services`, `test_stack_rollout`, `test_record_staging_result`, node `p14-load.test.mjs`, `go test ./internal/routinggraph/`; `mutate.py` on `p14_t020.json`, `engine_replicas.json`, `record_staging_result.json`)
-- [ ] Deployed: `maps-autoscale.service` absent, one Valhalla replica (`stack.py deploy`: `no_replica_policy_unit` and `engine_replicas` true)
-- [ ] Full 900 s drill; `record.py <RUN> --check` with g1–g12 holding
+- [x] Deployed 21 December 2026: `maps-autoscale.service` absent, one Valhalla replica (deploy receipt `20261221T064831Z`: `no_replica_policy_unit` and `engine_replicas` true)
+- [x] Full 900 s drill `20261221T064846Z`; `record.py 20261221T064846Z --check`: g1–g12 hold, verdict `passed`
 - [x] User decision (21 December 2026): `autoscale_oscillation` is not applicable with one engine replica; derived in `record.py`, refused with any other count, planted defects caught
-- [ ] Recording and ledger, only after that drill
+- [x] Recorded with `record_staging_result.py P14-T020 48766d715`: receipt, ledger 489/507, STATE.json and OG28; the withdrawn receipt is kept in `superseded/20261220T041333Z`

@@ -187,4 +187,13 @@ The pass of 20 December is withdrawn. P14-T020 is open again; the ledger, STATE.
   load around. `record.py` `oscillation()` derives this from three counts that must each be 1: slots over threads in the code,
   `deploy.replicas` in compose, and the distinct Valhalla containers sampled in the run. Any other count puts the variant
   back in `variants_not_executed`, so the verdict is `incomplete`. `record_staging_result.py` repeats the check before a pass.
-- **Verdict.** P14-T020 stays open until a Phase5_OneEngineReplica drill passes on the deployed change.
+- **Verdict.** P14-T020 stays open until a Phase5_OneEngineReplica drill passes on the deployed change. It did: see the next section.
+
+## Result of 21 Dec 2026: passed (drill 20261221T064846Z, commit 48766d715)
+- All of g1–g12 hold. `autoscale_oscillation` is not applicable: derived 1, compose 1, sampled in the run 1.
+- **The kill.** It ran at 1797836269463 ms and the edge ended 68 ms later. Two of 18 volley creations got a 502. One, sent 31 ms before the
+  end, meets the in-progress rule and its replay was correct.
+- **Replays:** 188, none wrong. **No duplicate:** 660 created, 660 deleted. **ACL probes:** 557, no breach.
+- **Traffic:** no incorrect 2xx. Unexplained answers: 15 of 18,600 dynamic operations and 1 of 186,000 map requests, inside the budget (g5).
+- The withdrawn receipt of 20 December is kept byte for byte in `evidence/P14/P14-T020/superseded/20261220T041333Z`, and the
+  ledger row lists it under `attempts`.

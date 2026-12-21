@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "id": "P14-T020",
+  "status": "passed",
+  "scope": "Original procedure executed on Oracle staging (maps.labouffe.in) in two runs under the adopted mixed traffic. Drill: an unready then ready edge replica and a Valhalla replica added, the busiest of each killed, restored and removed, with writes in progress at the edge kill. Policy run: the deployed policy alone while load steps around its thresholds. Warm readiness, compatibility, replayed writes, duplicates, ACLs and stability re-derived from raw rows and samples. Does not prove capacity or availability.",
+  "command": [
+    "python3",
+    "scripts/performance/p14_oracle.py",
+    "--procedure",
+    "P14-T020",
+    "--seconds",
+    "900"
+  ],
+  "started_at_utc": "2026-12-20T04:16:35.082000+00:00",
+  "finished_at_utc": "2026-12-20T04:31:35.082531+00:00",
+  "inputs_sha256": {
+    "scripts/performance/p14_oracle.py": "86a44f844d14e67937f1ef84d6ce13e9b814c1b4fdc743d776f05e0dffcdad7c",
+    "scripts/performance/oracle_load.py": "0dae654c56008a492db9af73f6e40d3114a165f17c98da1f5335a1c153e85a21",
+    "scripts/performance/soak_sampler.py": "36609f5e38882acf4144bf953d1575e03fc4adf32cab86da1bc9910795709926",
+    "scripts/performance/stress_guard.py": "a419597e02187f215fa21af9b40232c39748e7d67dd286ef7cfa0605e2035676",
+    "scripts/performance/mixed-public-load.mjs": "4bec3c724afef7770193a611e7459be80e754507aac41f802223f272620ca6fb",
+    "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
+    "scripts/performance/load_users.py": "65836796e1041541d058691627268fe844432564bad452ac7c7c8f87db7cadf3",
+    "scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "scripts/performance/p14_keeper.py": "5284f8c68c1f93b5dc9e9a08aedffa44b269f3d0d5a0fbc41e0a3de5063383a8",
+    "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+    "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+    "deploy/compose.production.json": "58aa49432242aa83f6c6f7dbeaf9ddce1fd7cba4d4ed67e3775b95ce75d27fb9",
+    "deploy/Caddyfile.cloudflare": "de65363520d8795137f653372e29d87ceec0633bd95d3d35820abdcf43dfed6c",
+    "deploy/pins/app.env": "57435d5341a7d471f2dc88bf9c9c8fc6dd1796a3084c9cd3b6d5aeccb6f4a200",
+    "deploy/pins/gateway.env": "cc8a73b45470eedb648e80d6b3419238059d953e0240184ca025bb3a37f7b34e",
+    "deploy/pins/release.env": "f9e911d4b8c0acd4c296d9f00be7e4c52ee1bc12980286bd3c5d89ba0f07b6b7",
+    "deploy/pins/valhalla.env": "dd0d9757058115d2518608d8bce7a49f947c0614fd5ea1fe2751c81e9a4f478d",
+    "deploy/pins/caddy.env": "b79857f91f8c7f8edc637d86622d6cf999311d0a02913348a85ee9e379299e2b",
+    "deploy/pins/postgis.env": "6c8c0844158cd8b99b86ae713d41b4fc498898d574f295e03c3debfa88feaf86",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/public.env": "be5c4b73beac8a8a3ec8bacb846ae8390837dac771495d6122a2907302c09566",
+    "deploy/pins/nominatim.env": "26fc7483baa1fbe74d700ea52fa9103cfe990c0696acf69064fdba00c3cd9b9b",
+    "scripts/performance/scale_drill.py": "9f62cc2cbc941ad025390f0980891e00078f3a904eb72c3aae3cd81da53a0ca2",
+    "scripts/deploy/autoscale.py": "a7d8c0da04e25b7040b100608b35f86f1a6f76a4cd45cffbd8d79e1211350db1",
+    "config/deploy/scaling-policy.json": "03e82b0db8b171085398b441818c51be4300938802584a899fdf4137dac8d3a6",
+    "internal/routinggraph/rotate.go": "460905e0b68d43274fe3f008bb410eeb5da4e829ec3597b052e41665d449968a",
+    "execution/maps-priority/p14-t020-oracle/scale-plan.json": "b00ff6d413fe40e99783f7e24866eb9afd99c1916d7c2905ee66f8b89860baa3",
+    "execution/maps-priority/p14-t020-oracle/Phase3_Drill/validation.md": "8ed3aed1a8b7e506bef6f85310eb78a7a632d4460a49d2721cba290d12426f32",
+    "execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/validation.md": "909e69cc4e3155a6bbb53b58738686dba600334b8f63b3d92528f125e4c03581"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T020/scale-failure-drill.json",
+      "sha256": "13a3d592cdc5de8cc68b70a1a0abf56687e673eb071b9cfb3c1f25c9d4e2636a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/gateway-at-kill.json",
+      "sha256": "d6caeac2565973fefd2e60311c629b75d01a50164f49d1468b88e0df61cf1909"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-generator-host-config.json",
+      "sha256": "c05f94c997d0e853355fe2214399616200764954bbc161890ff1c8fe0b8bf958"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-load-result.json",
+      "sha256": "fbdadb4ebb4d9b68907a7388d0b7f7caa87cb73e7e16a0df2b488f2d5a7491de"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-sessions.jsonl",
+      "sha256": "94c95689900b7a61b23a5c2cc61e32e973909aa9f69a71c920c9eafd96bec608"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-0-stdout.txt",
+      "sha256": "42b6aba1dc0e430e8d49bcce4a3aab5338e61056ea9418b2fbc09f2853f074af"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-generator-host-config.json",
+      "sha256": "0808c2824d9b965d3a9c39ca4d0ec23bd54c1daf44662641c8077886023d4e38"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-load-result.json",
+      "sha256": "bcfedcd1e15fcd0049940b2325d7e14f62ad242aec793897b4cf53d0d04fccef"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-sessions.jsonl",
+      "sha256": "cb2bb2430476f7f8fac20a10eaae6ae44a013f40e8491dc36494144a33f0b3ae"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-1-stdout.txt",
+      "sha256": "af35dfa3a9af8126ead8b8c92a6051a727fb4114b2b19620c1f0c2c610d008e8"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-generator-host-config.json",
+      "sha256": "a153d818e071d6024478dc79e60388eda59a63c48fe9c318efdabfdd61cc3f21"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-load-result.json",
+      "sha256": "6ca28ec686df4f44b8eb813fe235e7b488d87c217fd640c83a26f6bee618b012"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-sessions.jsonl",
+      "sha256": "d21d9d50a8dfa0e031cea52b59e08d89619dc083b9caf468eb05bd7f90278b63"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-stderr.txt",
+      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-2-stdout.txt",
+      "sha256": "ffc48a0c12fd9f3aae6d599ebb7f5754de5bb7c4df94d0afa50730f4bfb18e6e"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-generator-host-config.json",
+      "sha256": "d437a086af95d8d958c638f3b7d5e3ba5b4b3fd177ee17e7b15e43977144300e"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-load-result.json",
+      "sha256": "dfa18821cbae3824cd83c2dbf32ebe3bbbed2fc83d7cafe37ad0932edc898b75"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-sessions.jsonl",
+      "sha256": "d2ab5048c7248b94fbcb77b52b5b24bfbe3833911e1aa036cc1f9707023fe486"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-3-stdout.txt",
+      "sha256": "c5e6defa91dc92d2dc1feb349038c84765abd1472784ed6dda18fd9d1e65d58f"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-generator-host-config.json",
+      "sha256": "bcbb038c4431cf3d44e7af28c24c54fd3cff98dcde1965f0f8a51931b613b035"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-load-result.json",
+      "sha256": "d1b1302cace5548ebd6e87512cff87f958ded9a5f6abb35075577c0f36c64c11"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-sessions.jsonl",
+      "sha256": "98038c65df14172f519f25263d9bb7274007d971c677c841cc161dacf1bbf8f7"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-4-stdout.txt",
+      "sha256": "a6a781f9849fd229a558413e8d068b0e9c784830194e25b560c91eb837ccad28"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-generator-host-config.json",
+      "sha256": "b35ee61d94bd4469723d9a9f18eb6f3dbd554fa2be1d261ecd6867cf088f18bc"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-load-result.json",
+      "sha256": "06d38c883df528e5c022f83a4b78332c5a910a4aa2ed171117f889c5337b34f8"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-sessions.jsonl",
+      "sha256": "63f084ca1169c6d6466065524797415e97c3b40789f1893ce9c57cb3af6075ba"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-5-stdout.txt",
+      "sha256": "2b78bfcd2d42f737948b596b0ab698aed0f8af99c1454466c6b6ca224849e79a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-generator-host-config.json",
+      "sha256": "3360a92cb300270f2a812060732b7450c4a6609fa69efe82cfbba5695e6b387c"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-load-result.json",
+      "sha256": "db7f573773e36d854228561f3eca4e2ac9bd03a19c420fa1714a0dd47a993e90"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-sessions.jsonl",
+      "sha256": "5c92ef27ce4c68def2e0a34b9d6508b1ae830beebaa787ade739c3b6516ab553"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-6-stdout.txt",
+      "sha256": "023b3f320c8e4dd03e71e55faf0549a4761dd80bf2b693db3e554958245786fb"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-generator-host-config.json",
+      "sha256": "026c6d1d6eef0cbe8e2fff2f7f633041bf67c1f6020d59575cabd41fe67274d5"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-load-result.json",
+      "sha256": "09a81bcf2ce0dde8f4d7b849156b5633c6750ccf722f5122de30ee06b15e0ac0"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-sessions.jsonl",
+      "sha256": "7ac092b2f4ba59caffcd48cf77a3065308adedaaf7e90030418b87b707249105"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-7-stdout.txt",
+      "sha256": "5324c1b49b2871beccc44fbe09451b9b413d3ee39039d73db49142c93e134eb4"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-generator-host-config.json",
+      "sha256": "f956552de0b9f605fe63881252c7b171e55d431557966428e26b85d1e979729f"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-load-result.json",
+      "sha256": "4762794d637b31a1a173afac6722b735ebc32aef75af1e4b870648f2a53fd382"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-sessions.jsonl",
+      "sha256": "d4a14e5357bab3a8a8c959654c637d6eda111b4ded668599068452868e1795f5"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-stderr.txt",
+      "sha256": "0c964c7645159cf58a73cad5102a24a79323259a7a61cd9c1ded82b066804723"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-8-stdout.txt",
+      "sha256": "f039d88077164bc4cf2c81cad22d23a0459bb86ab5b6d5c8453ac578e430f994"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-generator-host-config.json",
+      "sha256": "675fc72194b0a9952e28ef96d249b94e9c9d0b52232c17b3774b492146d1eb6a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-load-result.json",
+      "sha256": "a687e7de49897aa747957bb3650010b962a71bb7eabac6e28ee5e7b80f47ea31"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-sessions.jsonl",
+      "sha256": "503392da14a102ec8c0c3b711b1280ee1ca7017375f02158e988fe89a6a35a3b"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-9-stdout.txt",
+      "sha256": "a4d2d736c42317d038acb742d6918763b45f64438f1d5b4bf234011a38b6534e"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-samples.txt.gz",
+      "sha256": "49b5bf6edc69b54e2996fb46d6037325ea22a7d7cedda9ffea9c5ee93cc22387"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-scale-drill.jsonl.gz",
+      "sha256": "c1975e9a5824752091d4dd89ad9596628984e1109a30aedcd302e05d4242594e"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-soak-samples.jsonl.gz",
+      "sha256": "4bd324b6665c792abdf54adf56099f84a6214c1941f1495ccfd79083b5986b77"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-stage.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/policy-stress-guard.jsonl.gz",
+      "sha256": "c6161924cce3c99f288db4039cc76b15a425a740659616e520b0d0f352582e96"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261219T075900Z/report.json",
+      "sha256": "c4a0418c2596704bcaa2cfd570eb0d2fe7fd513708aea8ac11d9c98343ce6c6b"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-generator-host-config.json",
+      "sha256": "552de71e48a1e65ad58ad39ed577c70faa7cafbba9f45810c0fbf37aabfd4b42"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-load-result.json",
+      "sha256": "82d47ed62be236c897898a6c9b3a7c07a6b071bad3099e56259ad057aab1728a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-sessions.jsonl",
+      "sha256": "480608bd691d60218c5dec263574f32dac3696b4042baf96cc2fefce97fed1d1"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-stderr.txt",
+      "sha256": "0f7c2f20100f2222f558b6a6e176d61fa2f8e6a77fa22ad431e89bd32239438d"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-0-stdout.txt",
+      "sha256": "4f2b9e213bc4088cfc2f968e281fad14af7ad93e47a88a319e2cf38efd279024"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-generator-host-config.json",
+      "sha256": "49b7d55642bc46cd2237ae7def85709aef5f1b490a96789b868116866b6925ba"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-load-result.json",
+      "sha256": "a1d65991f9ea4dbdad54104aed6686b18370e4f72b166d41daae568a5f3df575"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-sessions.jsonl",
+      "sha256": "250d27830de9a8457a19d8ff6a542a72963acfe640363e30f8ffeee340a4185c"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-stderr.txt",
+      "sha256": "6013f0fe214bbca17e1795bbdcb5b0ef2062a654cc0491e136a2c2028186e668"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-1-stdout.txt",
+      "sha256": "90f8bc519a85a8ab7aca43bbdf0e505342ce0520b783c3691279dc608e78ff66"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-generator-host-config.json",
+      "sha256": "b88a8678871fece4e5039afdb3e535b4ad1d06c70b19ae05fee34d868625d7c6"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-load-result.json",
+      "sha256": "9e2e53a1347976dded5a38d4f9efa927fc6f2cd892bda1098fe5b4f8da246518"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-sessions.jsonl",
+      "sha256": "2320ddbaa6ba7b54611bcfdc331d5bbf80eeb1327bf4eb595b31a85ead894ef8"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-2-stdout.txt",
+      "sha256": "6a8f8ba6e77c79ac4dfb982479b96d4f8c80888ac9122f76c1f58507fabb0b04"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-generator-host-config.json",
+      "sha256": "1fd07505c43bf495fcb89a393cb433e295a1d1b849458113002477d4b222d33c"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-load-result.json",
+      "sha256": "d1dfa9f9bd1079f12769daad886462076de1a61c0546da1767a552b67516f5e8"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-sessions.jsonl",
+      "sha256": "58994050bda773a13685b71eee927e53fca681a6782b4a3672c22554ca321655"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-3-stdout.txt",
+      "sha256": "5d066e712142c90ae225eea0170fbaa33b3f311612348ce660a5161af9ad62c5"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-generator-host-config.json",
+      "sha256": "5bd52bdeb29406083052f8fdbd05166b357b1467ac2779d73b3e35869542198d"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-load-result.json",
+      "sha256": "d4ba4e553c28b08fe01d610b2dd1e4a04e7d5b3019e208de6ddb56ffcf82bf49"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-sessions.jsonl",
+      "sha256": "293ad691492c5d4c187375816fef4d5a8fe9ca1af83116fac962a0962fec1362"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-4-stdout.txt",
+      "sha256": "c1f0b91530259d6ebb896aac57a13c95d5316c92fe2f31e86a91a4f3f676cd3a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-generator-host-config.json",
+      "sha256": "0f28d120e8584326e051effcab4347a50b8dd96642d5b02c7b78e0fb2f9b048a"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-load-result.json",
+      "sha256": "38199462cfc042ac07b178a286f79c53d8742bac337001872081f804fcbdb9b2"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-sessions.jsonl",
+      "sha256": "0f7829e3cca99f9b58862084ef05a4089ecf14a0e66465d333dde7f71f434242"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-5-stdout.txt",
+      "sha256": "dba3944f007f2d2641981026603664e1a988b2782b522b58d71751139eb60694"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-samples.txt.gz",
+      "sha256": "42c8bc99487e81b913151006b6ed19148f0352c28796209e99c891d1f86dd648"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-scale-drill.jsonl.gz",
+      "sha256": "7c81a2d5e8525ba8501c0ffa93971a86ea78bef6700bbbc89e72a0b7b043c041"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-soak-samples.jsonl.gz",
+      "sha256": "d6eb566841abf992de11b661fba1cdb9ab7b1415085599ab27d5c749cc726bfd"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-stage.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/drill-stress-guard.jsonl.gz",
+      "sha256": "5d74a4e3acbb410656261c5c98901153f955b95f04a418565a7c23c594ac1b9f"
+    },
+    {
+      "path": "evidence/P14/P14-T020/generator-runs/20261220T041333Z/report.json",
+      "sha256": "5b73304305ed802dc418e8563ced729ce4b36e825672806deb018d48c1d4b1d6"
+    }
+  ],
+  "limitations": [
+    "Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 logical actors). capacity_rated and production_ready stay false.",
+    "Replicas share one VM, so the loss of a host is not exercised.",
+    "The policy scales Valhalla only; the edge is held at one replica by policy and was replicated by hand in the drill.",
+    "The policy run 20261219T075900Z used the previous images. The policy, autoscaler and Valhalla connection code are unchanged since, and the drill repeats an added Valhalla replica taking traffic on the current images.",
+    "No replica with a different graph was planted, so refusal of an incompatible replica is not exercised.",
+    "One write met the fixed in-flight rule and a second missed its 20 ms margin by 2 ms. The gateway log shows both were open on edge connections that closed without an answer. Whether either had already committed is not known; the resource count shows each took effect once.",
+    "The writes lost at the kill were area creations only.",
+    "Response rows stay local; the committed run files are the controller report, per-shard results, session rows, samplers and guard lines."
+  ]
+}

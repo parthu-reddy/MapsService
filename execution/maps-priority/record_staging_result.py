@@ -118,6 +118,15 @@ def marks(sid):
     return module.mark_checklist, module.mark_status
 
 
+def mark_documents(checklist, body, sid, row, passed, failing, run, receipt):
+    """The OG28 checklist and validation with this verdict; the status names the last attempt the ledger row keeps."""
+    mark_checklist, mark_status = marks(sid)
+    at = body.index(f'### {sid} ')
+    line = next(x for x in body[at:].splitlines() if x.startswith('**Status:**'))
+    attempt = (row.get('attempts') or [None])[-1]
+    return mark_checklist(checklist, passed, failing, receipt), body[:at] + body[at:].replace(line, mark_status(line, passed, run, receipt, attempt), 1)
+
+
 def main(sid, commit, *flags):
     assert flags in ((), ('--check',)), __doc__
     p, evidence = PROCEDURES[sid], Path('evidence/P14')/sid
@@ -145,12 +154,7 @@ def main(sid, commit, *flags):
     ledger, state = (json.loads((ROOT/x).read_text()) for x in (LEDGER, STATE))
     row = update_ledger(ledger, sid, passed, receipt, decision, p['fields'])
     state['scenarios'][sid] = dict(status=row['status'], evidence_path=receipt, scope=p['scope'], run_id=run, previous_state=state['scenarios'].get(sid))
-    mark_checklist, mark_status = marks(sid)
-    checklist = mark_checklist((ROOT/row['checklist_path']).read_text(), passed, failing, receipt)
-    body = (ROOT/row['validation_path']).read_text()
-    at = body.index(f'### {sid} ')
-    line = next(x for x in body[at:].splitlines() if x.startswith('**Status:**'))
-    body = body[:at] + body[at:].replace(line, mark_status(line, passed, run, receipt, None), 1)
+    checklist, body = mark_documents((ROOT/row['checklist_path']).read_text(), (ROOT/row['validation_path']).read_text(), sid, row, passed, failing, run, receipt)
     if not flags:
         for path, value in ((receipt, manifest), (LEDGER, ledger), (STATE, state)):
             (ROOT/path).write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')

@@ -47,6 +47,24 @@ class RecordStagingResult(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 R.run_ids(judged(bad))
 
+    REOPENED = ('- [ ] `P14-T020` — Scaling loss; execute all variants. **Open again (21 Dec 2026):** the pass of 20 Dec was withdrawn '
+                '([decision](../DECISIONS.md)).\n',
+                '### P14-T019 — Other\n**Status:** planned / not run.\n### P14-T020 — Scaling loss\n\n**Status:** open; the pass of run '
+                '20261220T041333Z was withdrawn on 21 December 2026 when the replica policy was removed ([decision](../DECISIONS.md)). **Category:** recovery.\n')
+    WITHDRAWN = dict(run_id='20261220T041333Z', verdict='withdrawn', receipt='evidence/P14/P14-T020/superseded/20261220T041333Z/manifest.json')
+
+    def test_a_reopened_procedure_takes_its_new_verdict_and_names_the_withdrawn_run(self):
+        checklist, body = R.mark_documents(*self.REOPENED, 'P14-T020', dict(attempts=[self.WITHDRAWN]), True, [], '20261221T064846Z', 'new.json')
+        self.assertEqual(checklist, '- [x] `P14-T020` — Scaling loss; execute all variants. **Passed on staging** — [receipt](../../../new.json).\n')
+        self.assertEqual(body, '### P14-T019 — Other\n**Status:** planned / not run.\n### P14-T020 — Scaling loss\n\n**Status:** passed on staging, run '
+                               '20261221T064846Z ([receipt](../../../new.json)). Superseded: withdrawn run 20261220T041333Z ([receipt](../../../'
+                               'evidence/P14/P14-T020/superseded/20261220T041333Z/manifest.json)). **Category:** recovery.\n')
+
+    def test_a_withdrawn_run_the_ledger_does_not_keep_is_refused(self):
+        for row in ({}, dict(attempts=[dict(self.WITHDRAWN, run_id='20261219T041333Z')])):
+            with self.assertRaisesRegex(AssertionError, 'withdrawn run'):
+                R.mark_documents(*self.REOPENED, 'P14-T020', row, True, [], '20261221T064846Z', 'new.json')
+
     def test_an_input_changed_since_the_run_is_named_not_bound(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

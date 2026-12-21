@@ -1,3 +1,15 @@
+## P14-T020 passed on the one-replica stack — 21 December 2026
+
+Ledger **489/507 passed, 18 remaining** (+1: P14-T020).
+
+- **Deployed:** one Valhalla replica and no `maps-autoscale.service`; the deploy's `engine_replicas` and `no_replica_policy_unit` checks are true.
+- **Passed:** drill `20261221T064846Z` holds all 12 gates: 557 ACL probes with no breach, 188 replayed writes with none wrong, 660 resources
+  created and 660 deleted. `autoscale_oscillation` is not applicable with one engine replica
+  ([decision](execution/maps-priority/p14-t020-oracle/DECISIONS.md)).
+- **Fixed in the recorder:** it could not read the status of a reopened procedure and crashed, and would have left "Open again" on the
+  checklist line. It now reads both, names the withdrawn run, and refuses if the ledger row does not keep that run.
+- **Kept:** the withdrawn receipt of 20 December, in `evidence/P14/P14-T020/superseded/20261220T041333Z`.
+
 ## P14-T020 open again: one engine replica, replica policy removed (not deployed) — 21 December 2026
 
 Ledger **488/507 passed, 19 remaining** (P14-T020 reopened).
