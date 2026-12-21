@@ -44820,18 +44820,24 @@
       "status": "failed_on_staging",
       "evidence_path": "evidence/P14/P14-T006/manifest.json",
       "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, ten signed-in load users) offered on one stepped open-arrival schedule: 300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted rate, from ten generator shards on the serving VM, with ACL probes every 10 s per shard, a read-back of every acknowledged write and a safety guard. Saturation, explicit backpressure, bounded limits and recovery within a 120 s budget re-derived from raw rows and samples. Does not prove capacity, availability or any other mix.",
-      "run_id": "20261220T134347Z",
+      "run_id": "20261221T073448Z",
       "previous_state": {
         "status": "failed_on_staging",
         "evidence_path": "evidence/P14/P14-T006/manifest.json",
         "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, ten signed-in load users) offered on one stepped open-arrival schedule: 300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted rate, from ten generator shards on the serving VM, with ACL probes every 10 s per shard, a read-back of every acknowledged write and a safety guard. Saturation, explicit backpressure, bounded limits and recovery within a 120 s budget re-derived from raw rows and samples. Does not prove capacity, availability or any other mix.",
-        "run_id": "20261218T074538Z",
+        "run_id": "20261220T134347Z",
         "previous_state": {
           "status": "failed_on_staging",
           "evidence_path": "evidence/P14/P14-T006/manifest.json",
           "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, ten signed-in load users) offered on one stepped open-arrival schedule: 300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted rate, from ten generator shards on the serving VM, with ACL probes every 10 s per shard, a read-back of every acknowledged write and a safety guard. Saturation, explicit backpressure, bounded limits and recovery within a 120 s budget re-derived from raw rows and samples. Does not prove capacity, availability or any other mix.",
-          "run_id": "20261218T010130Z",
-          "previous_state": null
+          "run_id": "20261218T074538Z",
+          "previous_state": {
+            "status": "failed_on_staging",
+            "evidence_path": "evidence/P14/P14-T006/manifest.json",
+            "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, ten signed-in load users) offered on one stepped open-arrival schedule: 300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted rate, from ten generator shards on the serving VM, with ACL probes every 10 s per shard, a read-back of every acknowledged write and a safety guard. Saturation, explicit backpressure, bounded limits and recovery within a 120 s budget re-derived from raw rows and samples. Does not prove capacity, availability or any other mix.",
+            "run_id": "20261218T010130Z",
+            "previous_state": null
+          }
         }
       }
     },

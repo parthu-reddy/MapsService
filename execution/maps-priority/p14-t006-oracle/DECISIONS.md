@@ -455,3 +455,25 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **Superseded 21 Dec 2026:** Valhalla is fixed at one replica and the autoscaler is removed (P14-T020 DECISIONS, "One engine
     replica"). No replica is removed while serving, so the retry, the 30 s connection rotation and `scale_down_check.py` are deleted. The
     engine client is a plain client on the pool's transport (`internal/routinggraph/engine.go`).
+
+## Rerun on one engine replica (21 Dec 2026)
+
+- **T25. Run `20261221T073448Z` fails 4 of 15 gates and is recorded as failed.** It supersedes `20261220T134347Z`, whose receipt is kept
+  unchanged under `evidence/P14/P14-T006/superseded/`. No gate or target changed.
+  - **Baseline:** search_poi p95 401.3 ms against 400 (21 of 400 requests over, 20 allowed). Every other endpoint meets its target; map is 96 ms.
+  - **Recovery:** six of the eight judged buckets pass. Bucket 2 fails on map, route_short, search_poi and area_list, bucket 8 on search_poi and
+    area_update. The whole recovered window and the comparison with the baseline hold.
+  - **Dropped offer:** 1 of 396,000. A tile offer in the hold came due 260.9 ms late against the generator's 250 ms limit, so it was never sent.
+    The host was 99.9% busy and the generator shares it (T12).
+  - **Sessions:** three keeper passes (shards 0, 5 and 7) met a 503 on `/maps-session/session` in the hold; each next pass succeeded. Session
+    requests share the proxy's api slots with routes and search. The keeper did not log the refusal code, so that the proxy sent the 503s
+    is consistent with the rows, not proven.
+- **Open question for the user: the recovery gate's per-minute rule (gate 8).** Nothing is changed until the user decides.
+  - **The rule:** in each of the eight 60 s buckets, every endpoint with at least 20 requests must meet its p95 and p99 target.
+  - **Same rule on the baseline, before any overload:** it fails in 15 of 20 one-minute buckets over four runs: `20261220T134347Z` 4 of 5,
+    `20261221T003557Z` 5 of 5, `20261221T010755Z` 3 of 5, `20261221T073448Z` 3 of 5. So a failed bucket does not show that recovery failed.
+  - **Why:** the samples are few. area_update has 20 requests a minute, so two slow ones fail the minute. Resampling this run's own 1x
+    search_poi requests, a minute of 80 misses 400 ms 32% of the time.
+  - **Option:** keep the adopted targets over the whole recovered window, and judge each minute on refusals, errors and a clear slowdown
+    from the baseline. It would apply to later runs only; no recorded verdict would change.
+  - **Without a change:** the gate stands as it is, and passing it needs latency well under the targets, not just at them.

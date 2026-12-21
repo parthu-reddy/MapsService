@@ -1,3 +1,17 @@
+## P14-T006 rerun on the one-replica stack failed 4 of 15 gates — 21 December 2026
+
+Ledger **489/507 passed, 18 remaining** (no change).
+
+- **Recorded as failed:** run `20261221T073448Z`. No acknowledged write lost, no ACL breach, no incorrect 2xx, no resource or limit gate failed. The
+  receipt of `20261220T134347Z` is kept in `evidence/P14/P14-T006/superseded/20261220T134347Z`.
+  - `baseline_within_adopted_targets`: search_poi p95 401.3 ms (target 400). Map now passes at 96 ms.
+  - `latency_recovered_within_budget`: 6 of 8 one-minute buckets pass; the whole recovered window meets every target.
+  - `no_offer_dropped`: the load generator, which shares the VM, was 260.9 ms late with 1 of 396,000 offers (limit 250) and never sent it.
+  - `sessions_within_budget_and_quota`: three session checks got a 503 during the 2.5x hold; each next check passed.
+- **Open question for the user:** the recovery gate's per-minute rule also fails 15 of 20 one-minute buckets of normal traffic before any overload.
+  Keep it, or judge latency targets over the whole recovered window? Numbers and the option are in
+  [decision T25](execution/maps-priority/p14-t006-oracle/DECISIONS.md). The gate is unchanged.
+
 ## P14-T020 passed on the one-replica stack — 21 December 2026
 
 Ledger **489/507 passed, 18 remaining** (+1: P14-T020).

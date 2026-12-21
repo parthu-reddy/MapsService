@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "id": "P14-T006",
+  "status": "failed",
+  "scope": "Original procedure executed on Oracle staging (maps.labouffe.in): the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 actors, ten signed-in load users) offered on one stepped open-arrival schedule: 300 s at the adopted rate, 120 s at 1.5x, 120 s at 2x, a 180 s saturation hold at 2.5x, then 600 s back at the adopted rate, from ten generator shards on the serving VM, with ACL probes every 10 s per shard, a read-back of every acknowledged write and a safety guard. Saturation, explicit backpressure, bounded limits and recovery within a 120 s budget re-derived from raw rows and samples. Does not prove capacity, availability or any other mix.",
+  "command": [
+    "python3",
+    "scripts/performance/p14_oracle.py",
+    "--procedure",
+    "P14-T006",
+    "--seconds",
+    "1320"
+  ],
+  "started_at_utc": "2026-12-20T13:46:44.529000+00:00",
+  "finished_at_utc": "2026-12-20T14:09:14.589985+00:00",
+  "inputs_sha256": {
+    "scripts/performance/p14_oracle.py": "86a44f844d14e67937f1ef84d6ce13e9b814c1b4fdc743d776f05e0dffcdad7c",
+    "scripts/performance/oracle_load.py": "0dae654c56008a492db9af73f6e40d3114a165f17c98da1f5335a1c153e85a21",
+    "scripts/performance/soak_sampler.py": "36609f5e38882acf4144bf953d1575e03fc4adf32cab86da1bc9910795709926",
+    "scripts/performance/stress_guard.py": "a419597e02187f215fa21af9b40232c39748e7d67dd286ef7cfa0605e2035676",
+    "scripts/performance/mixed-public-load.mjs": "4bec3c724afef7770193a611e7459be80e754507aac41f802223f272620ca6fb",
+    "scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
+    "scripts/performance/load_users.py": "65836796e1041541d058691627268fe844432564bad452ac7c7c8f87db7cadf3",
+    "scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "scripts/performance/p14_keeper.py": "5284f8c68c1f93b5dc9e9a08aedffa44b269f3d0d5a0fbc41e0a3de5063383a8",
+    "tests/performance/test_p14_oracle.py": "2ac4973617783dc773e9bb55339fdcc9b0ac2b6f8864116e099579a326ea946f",
+    "tests/performance/test_p14_t006_oracle.py": "b2b6c8187820da13b6aa72561169e2b394fedf810ed5bd8157a3908283b96952",
+    "tests/performance/p14-load.test.mjs": "5ed8eebaec90c29b64f80573d5d921180b294713c106f12d433670682282eca0",
+    "tests/performance/test_p14_t006_record.py": "1df1f1977085814a5968caae2fcf038ed83f6386ad887ca4b81b9703da42c9d7",
+    "tests/performance/mutations/p14_t006.json": "cca0c1cb39faf36ebf2a861114c132bc32f2b385843b2a69411686349724bf3a",
+    "tests/performance/mutations/p14_t006_record.json": "97681677a14e586ac78aa820291a266c7ab3a7ff5731938f204c0d306729ab31",
+    "execution/maps-priority/p14-t006-oracle/record.py": "09cb59ac2ec43acb060c83c836417d3e643b4c088b8053c8ee7e0f4ba3242bca",
+    "execution/maps-priority/p14-t006-oracle/DECISIONS.md": "8df9768c01694efc5fd1c6c443d1fb79c87212e125d4af9745db5cf18d96ad77",
+    "execution/maps-priority/p14-t006-oracle/Phase3_StepStress/validation.md": "315e3717916cd2f2312cd0e83c0da7a0baac1dfca3f93775ed87dcee1747b0f4",
+    "config/contracts/workloads.v1.json": "d5a373f3a85c7a80f487b23e004e615d1b177ba826825f650b249e4459f0994b",
+    "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+    "config/deploy/national-services.json": "479279f424e606b0ac82b8e6d5d90b51361db6aa119fd85844bb4ab900db8441",
+    "config/deploy/national-search-corpus.json": "3c4e378731767f279f2e714c9a7e198afee1df24a59e5f7211836cbef70f2aa3",
+    "deploy/compose.production.json": "58aa49432242aa83f6c6f7dbeaf9ddce1fd7cba4d4ed67e3775b95ce75d27fb9",
+    "deploy/pins/app.env": "b3172176de3f7c5d28ba05a3034984d5753548573cf93425b8074d1e819cba50",
+    "deploy/pins/gateway.env": "bcebdc681bc2689e4e09c8b6e5202b463946f13778ffc61c409986e819dbc1db",
+    "deploy/pins/release.env": "f52914a6545961de8640c5aea0d9554fad318c0e8dde523995f5addd658c0b58",
+    "deploy/pins/valhalla.env": "ba7803364707268c3c51e376737bcc458edcfcd27ae84acd7db56645738c0478",
+    "deploy/pins/caddy.env": "6e59cc1bad24980f85cf17d7f7e439e57e21198441640a63e10e24912858925d",
+    "deploy/pins/postgis.env": "195c1684c122fba63ba283ca4f650efd76a5863439095dc4920739f136f0074b",
+    "deploy/pins/martin.env": "da4092094086bece84cc6fe081d7fca406abfd73a6faaa6a744a4ef2b8270817",
+    "deploy/pins/public.env": "2e24b90211b8bd86783a22081a74cb6260e4889447ff36efc93ad3c2d64163b8",
+    "deploy/pins/nominatim.env": "ed6b2d2da41a78f0b7ca74461606b4c4556b9c487cf46df1e62a22b7420598cc",
+    "deploy/Caddyfile.cloudflare": "de65363520d8795137f653372e29d87ceec0633bd95d3d35820abdcf43dfed6c"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P14/P14-T006/step-stress-recovery.json",
+      "sha256": "211599934427cf3131f1f2a29af41d6268127c817a70556450852889f440d432"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/report.json",
+      "sha256": "f5ad4c2b4a2eef7a3833e170b5b320b76220638cbe9d69b214a070e1acca6557"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-generator-host-config.json",
+      "sha256": "3a814000dbb06121fd7d3e3430d00480d65d3169f3f88249efea9184aa1c2051"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-load-result.json",
+      "sha256": "f6e3a6094cd62dd2b28b8806c410ae4a3d7f816b2ff727f50a417ec7f511d689"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-sessions.jsonl",
+      "sha256": "576a469d54f7ac6b9fe748e50c747684071f434714444c7307415a0601995559"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-0-stdout.txt",
+      "sha256": "157bddfc86e19c9188636e37ccbdaba8d64b37d4022ed23b7b085e0123f76ae2"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-generator-host-config.json",
+      "sha256": "92521f3c5ddc67ffd5a191b91a974eed1cbc986a5b8078b0167dd4883f17c8a2"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-load-result.json",
+      "sha256": "3dddc8e1de8526af68e6bb94a43454ed43dee655f827f45566832b1913355e81"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-sessions.jsonl",
+      "sha256": "ec7e3c7f6d7a79429ae666aa115a593170a3ad8c34a61e4a4087d3eaeb3bd344"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-stderr.txt",
+      "sha256": "74cc70a80d613a81ff7cb4b5ce59dd995fdb75f5044009557fc2e93cb705ccfc"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-1-stdout.txt",
+      "sha256": "6462764048b6a5348c1db107ff02bb457184f480a3e56c284c0bff030999371e"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-generator-host-config.json",
+      "sha256": "ff31b9baab4446da8f75b28ae70d39c3aea9a1bd77c3a00a680b31c1bd85b15d"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-load-result.json",
+      "sha256": "f3f9349392f690eea79b6d15d7a354bedce42f24770014daabe79f9492a4fb81"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-sessions.jsonl",
+      "sha256": "c2b3daca9cb2633db66309cf926244e1c70ca4fe0383fcdf5364c9fcb1329c9e"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-stderr.txt",
+      "sha256": "ffbfb20b621a0fb9be101c9886bc0cc7ff09162709dce9f878d8fb70aebe8ad6"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-2-stdout.txt",
+      "sha256": "258e5e1646052653c21c3e5c23fcdd772c77e3a1846b8ebcb4c7d77887d6e328"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-generator-host-config.json",
+      "sha256": "2f5b307271135911013ee593aaa4c4339d7752e3b50b0f071f342d055006d20b"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-load-result.json",
+      "sha256": "c33f9e66893ac3dfcceeeb0e38bece0cacb28c970c38441099c79c11620b19e4"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-sessions.jsonl",
+      "sha256": "092a62cd60f207af5eb1d7d833839d4b16afd0c88623e4fe51eca4b6e80ffe98"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-3-stdout.txt",
+      "sha256": "960dd417570e5449ec77356fe2624179df044a11533d634b2f0d4b054ea48f73"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-generator-host-config.json",
+      "sha256": "81317d9b1e3dd7a0082dd5497686389398b573726bb8e953a75903c5fd72fbad"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-load-result.json",
+      "sha256": "17f22fbb9514508526f181fc4f5b3e70a410ae8d569536106735d861c622863b"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-sessions.jsonl",
+      "sha256": "79890cdc0b00a4faf1319def2941ed24766929124d15eaeac9419f4f92ab20bd"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-stderr.txt",
+      "sha256": "2bea40908ee6c71aaf16edab8819bed3edf920922dc8723e1c125f91cb1f37dc"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-4-stdout.txt",
+      "sha256": "30c54f4da5d9a630503b3af9f6f83f644df5d99b26f5fd579c02c161b2180db3"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-generator-host-config.json",
+      "sha256": "686de8fd3b3032ef8c284217733fdbd9df59db3bbcac1ded4ff5b92a5b34acb0"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-load-result.json",
+      "sha256": "d6e445465c44423f76f5e48b83770ba66f2adc4c1a18e92cbd21643db4bac5cb"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-sessions.jsonl",
+      "sha256": "0ac75c86b8d19dfba8b14758ba2d0546f0853e5762c2ad638da4d1d1691f69f2"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-stderr.txt",
+      "sha256": "5f12e1a2d9d25694dac9ec7aac82699a768b6bc6e2b577b19e4f9b9181d1e194"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-5-stdout.txt",
+      "sha256": "94260d2f8ad13843b3c6619ab54fcb5b3ca4301d08aef8c0daf0c080365a63e1"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-generator-host-config.json",
+      "sha256": "c04de0b15fa5658a9d1d9a310f00c301a3c5ebde356cc409482b2def938dae72"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-load-result.json",
+      "sha256": "b86b97617f9042a9ebdc7f71660cc4102624c037b6d0b1ee4938156085405350"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-sessions.jsonl",
+      "sha256": "e87586d452d3583912426a1e4b7a4b377aac25d54504c20e532b1a7e36ed3c2d"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-stderr.txt",
+      "sha256": "99f19dc0608b84c77dec3a27cdd638e76f478c3f6c95be7254947e69e3dbb876"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-6-stdout.txt",
+      "sha256": "0ae277cae1e19cdd5839f02d8ef8d65583837cfa6044c731e651c0333abe9d3f"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-generator-host-config.json",
+      "sha256": "3fc7273a833e34d1fafa23d056a5932a372184c8e237b217537dbaf563f6cba7"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-load-result.json",
+      "sha256": "592c9880ce5c1dfa30a0b50a3781d6f0b6608e1be90d058ee0f9a7be286730fe"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-sessions.jsonl",
+      "sha256": "db7a9d053d17a2e2e425e84b7f1532d7199aec46ff9a0a8c1ce3a091c6bc8019"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-stderr.txt",
+      "sha256": "117b5be2deb8cbc27114603799c03987a37996cf539fcc045ca804ed7d1cbe62"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-7-stdout.txt",
+      "sha256": "39750c840054d1bea4f48ad26f17e561526f40127029e507b77b77aaa5eecdc8"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-generator-host-config.json",
+      "sha256": "f16abb9cd975a92ee36fac6c76e8115e36feb4d548654b396c2829472ebebd71"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-load-result.json",
+      "sha256": "e6d49a9196e6e44698893e4b6f8639b48609beb2105a5b88a27c3cc750724f42"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-sessions.jsonl",
+      "sha256": "d009d919630faef496200d0dc25d19bac1346711f098f08b795323c0a790ae51"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-8-stdout.txt",
+      "sha256": "5237614c73162d02f20ccaac96355f551b3c8b8049ff369c7ad7bde98d484777"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-generator-host-config.json",
+      "sha256": "0632fe27ae2c01c51e6cab826748ff53bc8f5d668562363ada3a2c57c2770832"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-keeper-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-load-result.json",
+      "sha256": "ce40d38b905c07d646d60c729ae211369dca70048d1dc59941c0d43899346a93"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-sessions.jsonl",
+      "sha256": "100a46e9953ea8bf191de173a3a42177c2149a9450ba37d00be2758951739092"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-stderr.txt",
+      "sha256": "cd128cc5cbab3a1822a7eaceb7e44a5d325f6ed0578d3cd1435ac186b2483ca2"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-9-stdout.txt",
+      "sha256": "173ee7be5399d06327a3bc066535fa31c0f5a0f14b84635c7705520ce366dddb"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-samples.txt.gz",
+      "sha256": "a0c53f343ad7893acb3660299ce1f1860fbf9945329c6aa91792257fdbd1d58a"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-soak-samples.jsonl.gz",
+      "sha256": "75520ede05ba7200c69a29d28ec0e004bcb28b9e830c539d8a18acc083faf605"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-stage.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P14/P14-T006/generator-runs/20261220T134347Z/stress-stress-guard.jsonl.gz",
+      "sha256": "55382583f2b25445ff76668f5bc66a682481e543307ab3bcef85b4c123d46c8c"
+    }
+  ],
+  "limitations": [
+    "Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix (200 logical tiles/s plus 20 dynamic operations/s, 25 logical actors) offered on one stepped open-arrival schedule (300 s at 1x, 120 s at 1.5x, 120 s at 2x, a 180 s hold at 2.5x, 600 s back at 1x) in ten 0.3-CPU generator shards on the stack ingress network. The generator shares the VM it saturates: no separate generator host exists (user, 16 Dec 2026, H28-GEN), so generator lateness at saturation is reported apart from the stack's backpressure (T12). capacity_rated and production_ready stay false.",
+    "Saturation here is this VM's with the co-located generator; the multipliers and the 120 s recovery budget were fixed by the agent before the run (DECISIONS T2, T9), not adopted operator numbers.",
+    "No edge or cache is on this path: the origin answered every logical tile; immutable_tile_hit is not measured (D23, D24).",
+    "Private responses were probed by ACL probes in every step and by id-specific reads; an area list is checked for shape, not membership (T7).",
+    "Load users are ten seeded Dev customers signed in through the Dev OTP lookup and kept signed in by each shard's keeper; their writes were removed after the run. Saved routes were not exercised (D2).",
+    "Response rows stay local and are bound by SHA-256 in step-stress-recovery.json; the committed run files are the controller report, per-shard results and configs, keeper session rows, both samplers' records and the guard's lines."
+  ]
+}

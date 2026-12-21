@@ -1,0 +1,220 @@
+{"elapsed_ms": 207.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838579.534}
+{"elapsed_ms": 344.0, "endpoint": "otp", "population": "session", "status": 200, "t": 1797838579.878}
+{"elapsed_ms": 753.5, "endpoint": "dev_otp_lookup", "population": "session", "status": 200, "t": 1797838580.632}
+{"elapsed_ms": 368.5, "endpoint": "login", "population": "session", "status": 200, "t": 1797838581.001}
+{"elapsed_ms": 115.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838581.117}
+{"error_kind": null, "pass": 0, "population": "keeper", "t": 1797838581.118, "users": [{"elapsed_ms": 1791, "expires_in_s": 270, "reused": false, "steps": [["bind", 200], ["otp", 200], ["dev_otp", 200], ["login", 200], ["session", 200]], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 81.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838594.454}
+{"error_kind": null, "pass": 1, "population": "keeper", "t": 1797838594.454, "users": [{"elapsed_ms": 82, "expires_in_s": 257, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 80.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838609.54}
+{"error_kind": null, "pass": 2, "population": "keeper", "t": 1797838609.541, "users": [{"elapsed_ms": 81, "expires_in_s": 241, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 80.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838624.628}
+{"error_kind": null, "pass": 3, "population": "keeper", "t": 1797838624.628, "users": [{"elapsed_ms": 81, "expires_in_s": 226, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 80.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838639.714}
+{"error_kind": null, "pass": 4, "population": "keeper", "t": 1797838639.715, "users": [{"elapsed_ms": 81, "expires_in_s": 211, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 82.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838654.803}
+{"error_kind": null, "pass": 5, "population": "keeper", "t": 1797838654.803, "users": [{"elapsed_ms": 83, "expires_in_s": 196, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 89.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838669.902}
+{"error_kind": null, "pass": 6, "population": "keeper", "t": 1797838669.903, "users": [{"elapsed_ms": 90, "expires_in_s": 181, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 311.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838685.25}
+{"error_kind": null, "pass": 7, "population": "keeper", "t": 1797838685.25, "users": [{"elapsed_ms": 312, "expires_in_s": 166, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 85.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838700.107}
+{"error_kind": null, "pass": 8, "population": "keeper", "t": 1797838700.108, "users": [{"elapsed_ms": 86, "expires_in_s": 151, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 478.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838715.609}
+{"error_kind": null, "pass": 9, "population": "keeper", "t": 1797838715.609, "users": [{"elapsed_ms": 479, "expires_in_s": 135, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 95.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838730.227}
+{"error_kind": null, "pass": 10, "population": "keeper", "t": 1797838730.228, "users": [{"elapsed_ms": 96, "expires_in_s": 121, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 126.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838745.41}
+{"elapsed_ms": 112.5, "endpoint": "activity", "population": "session", "status": 200, "t": 1797838745.522}
+{"elapsed_ms": 106.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838745.629}
+{"error_kind": null, "pass": 11, "population": "keeper", "t": 1797838745.63, "users": [{"elapsed_ms": 347, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 101.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838760.499}
+{"error_kind": null, "pass": 12, "population": "keeper", "t": 1797838760.5, "users": [{"elapsed_ms": 103, "expires_in_s": 255, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 88.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838775.626}
+{"error_kind": null, "pass": 13, "population": "keeper", "t": 1797838775.627, "users": [{"elapsed_ms": 89, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 216.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838790.873}
+{"error_kind": null, "pass": 14, "population": "keeper", "t": 1797838790.874, "users": [{"elapsed_ms": 217, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 85.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838805.986}
+{"error_kind": null, "pass": 15, "population": "keeper", "t": 1797838805.987, "users": [{"elapsed_ms": 86, "expires_in_s": 210, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 165.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838821.199}
+{"error_kind": null, "pass": 16, "population": "keeper", "t": 1797838821.201, "users": [{"elapsed_ms": 167, "expires_in_s": 194, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 166.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838836.403}
+{"error_kind": null, "pass": 17, "population": "keeper", "t": 1797838836.403, "users": [{"elapsed_ms": 167, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 83.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838851.504}
+{"error_kind": null, "pass": 18, "population": "keeper", "t": 1797838851.505, "users": [{"elapsed_ms": 84, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 204.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838866.747}
+{"error_kind": null, "pass": 19, "population": "keeper", "t": 1797838866.747, "users": [{"elapsed_ms": 205, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 100.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838881.891}
+{"error_kind": null, "pass": 20, "population": "keeper", "t": 1797838881.891, "users": [{"elapsed_ms": 101, "expires_in_s": 134, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 114.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838897.031}
+{"elapsed_ms": 194.8, "endpoint": "activity", "population": "session", "status": 200, "t": 1797838897.227}
+{"elapsed_ms": 168.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838897.395}
+{"error_kind": null, "pass": 21, "population": "keeper", "t": 1797838897.396, "users": [{"elapsed_ms": 479, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 148.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838912.101}
+{"error_kind": null, "pass": 22, "population": "keeper", "t": 1797838912.101, "users": [{"elapsed_ms": 149, "expires_in_s": 255, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 100.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838927.225}
+{"error_kind": null, "pass": 23, "population": "keeper", "t": 1797838927.226, "users": [{"elapsed_ms": 102, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 284.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838942.545}
+{"error_kind": null, "pass": 24, "population": "keeper", "t": 1797838942.545, "users": [{"elapsed_ms": 285, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 182.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838957.507}
+{"error_kind": null, "pass": 25, "population": "keeper", "t": 1797838957.509, "users": [{"elapsed_ms": 185, "expires_in_s": 210, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 286.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838972.85}
+{"error_kind": null, "pass": 26, "population": "keeper", "t": 1797838972.85, "users": [{"elapsed_ms": 287, "expires_in_s": 194, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 196.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797838987.842}
+{"error_kind": null, "pass": 27, "population": "keeper", "t": 1797838987.843, "users": [{"elapsed_ms": 197, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 905.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839003.558}
+{"error_kind": null, "pass": 28, "population": "keeper", "t": 1797839003.562, "users": [{"elapsed_ms": 910, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 287.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839018.185}
+{"error_kind": null, "pass": 29, "population": "keeper", "t": 1797839018.186, "users": [{"elapsed_ms": 288, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 189.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839033.096}
+{"error_kind": null, "pass": 30, "population": "keeper", "t": 1797839033.096, "users": [{"elapsed_ms": 190, "expires_in_s": 134, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 496.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839048.424}
+{"elapsed_ms": 381.9, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839048.807}
+{"elapsed_ms": 295.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839049.102}
+{"error_kind": null, "pass": 31, "population": "keeper", "t": 1797839049.103, "users": [{"elapsed_ms": 1174, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 216.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839063.188}
+{"error_kind": null, "pass": 32, "population": "keeper", "t": 1797839063.189, "users": [{"elapsed_ms": 217, "expires_in_s": 256, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 697.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839078.699}
+{"error_kind": null, "pass": 33, "population": "keeper", "t": 1797839078.703, "users": [{"elapsed_ms": 701, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 725.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839093.758}
+{"error_kind": null, "pass": 34, "population": "keeper", "t": 1797839093.767, "users": [{"elapsed_ms": 735, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 424.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839108.538}
+{"error_kind": null, "pass": 35, "population": "keeper", "t": 1797839108.539, "users": [{"elapsed_ms": 425, "expires_in_s": 210, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 442.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839123.797}
+{"error_kind": null, "pass": 36, "population": "keeper", "t": 1797839123.8, "users": [{"elapsed_ms": 446, "expires_in_s": 195, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 438.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839138.842}
+{"error_kind": null, "pass": 37, "population": "keeper", "t": 1797839138.843, "users": [{"elapsed_ms": 439, "expires_in_s": 180, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 249.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839153.684}
+{"error_kind": null, "pass": 38, "population": "keeper", "t": 1797839153.688, "users": [{"elapsed_ms": 253, "expires_in_s": 165, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 713.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839169.279}
+{"error_kind": null, "pass": 39, "population": "keeper", "t": 1797839169.28, "users": [{"elapsed_ms": 714, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 567.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839184.191}
+{"error_kind": null, "pass": 40, "population": "keeper", "t": 1797839184.192, "users": [{"elapsed_ms": 568, "expires_in_s": 135, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 853.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839199.681}
+{"elapsed_ms": 412.8, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839200.094}
+{"elapsed_ms": 498.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839200.593}
+{"error_kind": null, "pass": 41, "population": "keeper", "t": 1797839200.594, "users": [{"elapsed_ms": 1766, "expires_in_s": 249, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 658.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839214.575}
+{"error_kind": null, "pass": 42, "population": "keeper", "t": 1797839214.578, "users": [{"elapsed_ms": 662, "expires_in_s": 235, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 389.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839229.357}
+{"error_kind": null, "pass": 43, "population": "keeper", "t": 1797839229.358, "users": [{"elapsed_ms": 390, "expires_in_s": 221, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 965.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839244.949}
+{"error_kind": null, "pass": 44, "population": "keeper", "t": 1797839244.952, "users": [{"elapsed_ms": 969, "expires_in_s": 205, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 821.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839259.846}
+{"error_kind": null, "pass": 45, "population": "keeper", "t": 1797839259.846, "users": [{"elapsed_ms": 822, "expires_in_s": 190, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 597.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839274.782}
+{"error_kind": null, "pass": 46, "population": "keeper", "t": 1797839274.785, "users": [{"elapsed_ms": 600, "expires_in_s": 175, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 617.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839289.96}
+{"error_kind": null, "pass": 47, "population": "keeper", "t": 1797839289.961, "users": [{"elapsed_ms": 619, "expires_in_s": 160, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 601.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839305.164}
+{"error_kind": null, "pass": 48, "population": "keeper", "t": 1797839305.164, "users": [{"elapsed_ms": 602, "expires_in_s": 145, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 945.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839320.74}
+{"error_kind": null, "pass": 49, "population": "keeper", "t": 1797839320.743, "users": [{"elapsed_ms": 949, "expires_in_s": 129, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 677.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839335.502}
+{"elapsed_ms": 590.7, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839336.093}
+{"elapsed_ms": 395.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839336.489}
+{"elapsed_ms": 289.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839336.78}
+{"elapsed_ms": 500.0, "endpoint": "otp", "population": "session", "status": 200, "t": 1797839337.281}
+{"elapsed_ms": 233.1, "endpoint": "dev_otp_lookup", "population": "session", "status": 200, "t": 1797839337.514}
+{"elapsed_ms": 728.4, "endpoint": "login", "population": "session", "status": 200, "t": 1797839338.243}
+{"elapsed_ms": 682.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839338.927}
+{"error_kind": null, "pass": 50, "population": "keeper", "t": 1797839338.927, "users": [{"elapsed_ms": 4103, "expires_in_s": 269, "reused": false, "steps": [["bind", 200], ["otp", 200], ["dev_otp", 200], ["login", 200], ["session", 200]], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 692.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839350.661}
+{"error_kind": null, "pass": 51, "population": "keeper", "t": 1797839350.663, "users": [{"elapsed_ms": 694, "expires_in_s": 257, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 693.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839365.693}
+{"error_kind": null, "pass": 52, "population": "keeper", "t": 1797839365.698, "users": [{"elapsed_ms": 697, "expires_in_s": 242, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 555.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839380.592}
+{"error_kind": null, "pass": 53, "population": "keeper", "t": 1797839380.592, "users": [{"elapsed_ms": 556, "expires_in_s": 227, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 618.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839395.799}
+{"error_kind": null, "pass": 54, "population": "keeper", "t": 1797839395.8, "users": [{"elapsed_ms": 619, "expires_in_s": 212, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 1023.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839411.402}
+{"error_kind": null, "pass": 55, "population": "keeper", "t": 1797839411.403, "users": [{"elapsed_ms": 1024, "expires_in_s": 197, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 104.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839425.597}
+{"error_kind": null, "pass": 56, "population": "keeper", "t": 1797839425.598, "users": [{"elapsed_ms": 105, "expires_in_s": 182, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 102.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839440.732}
+{"error_kind": null, "pass": 57, "population": "keeper", "t": 1797839440.734, "users": [{"elapsed_ms": 104, "expires_in_s": 167, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 126.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839455.888}
+{"error_kind": null, "pass": 58, "population": "keeper", "t": 1797839455.889, "users": [{"elapsed_ms": 128, "expires_in_s": 152, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 101.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839471.019}
+{"error_kind": null, "pass": 59, "population": "keeper", "t": 1797839471.02, "users": [{"elapsed_ms": 103, "expires_in_s": 137, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 199.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839486.266}
+{"error_kind": null, "pass": 60, "population": "keeper", "t": 1797839486.274, "users": [{"elapsed_ms": 207, "expires_in_s": 122, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 159.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839501.227}
+{"elapsed_ms": 167.5, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839501.394}
+{"elapsed_ms": 106.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839501.502}
+{"error_kind": null, "pass": 61, "population": "keeper", "t": 1797839501.503, "users": [{"elapsed_ms": 436, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 143.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839516.437}
+{"error_kind": null, "pass": 62, "population": "keeper", "t": 1797839516.438, "users": [{"elapsed_ms": 144, "expires_in_s": 255, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 155.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839531.624}
+{"error_kind": null, "pass": 63, "population": "keeper", "t": 1797839531.625, "users": [{"elapsed_ms": 156, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 106.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839546.791}
+{"error_kind": null, "pass": 64, "population": "keeper", "t": 1797839546.791, "users": [{"elapsed_ms": 107, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 354.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839562.166}
+{"error_kind": null, "pass": 65, "population": "keeper", "t": 1797839562.173, "users": [{"elapsed_ms": 360, "expires_in_s": 209, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 217.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839577.166}
+{"error_kind": null, "pass": 66, "population": "keeper", "t": 1797839577.166, "users": [{"elapsed_ms": 218, "expires_in_s": 194, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 304.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839592.26}
+{"error_kind": null, "pass": 67, "population": "keeper", "t": 1797839592.26, "users": [{"elapsed_ms": 305, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 99.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839607.145}
+{"error_kind": null, "pass": 68, "population": "keeper", "t": 1797839607.145, "users": [{"elapsed_ms": 100, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 85.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839622.296}
+{"error_kind": null, "pass": 69, "population": "keeper", "t": 1797839622.297, "users": [{"elapsed_ms": 86, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 154.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839637.488}
+{"error_kind": null, "pass": 70, "population": "keeper", "t": 1797839637.488, "users": [{"elapsed_ms": 156, "expires_in_s": 134, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 87.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839652.644}
+{"elapsed_ms": 141.8, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839652.787}
+{"elapsed_ms": 102.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839652.89}
+{"error_kind": null, "pass": 71, "population": "keeper", "t": 1797839652.891, "users": [{"elapsed_ms": 334, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 172.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839667.858}
+{"error_kind": null, "pass": 72, "population": "keeper", "t": 1797839667.861, "users": [{"elapsed_ms": 176, "expires_in_s": 255, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 94.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839682.985}
+{"error_kind": null, "pass": 73, "population": "keeper", "t": 1797839682.986, "users": [{"elapsed_ms": 95, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 99.6, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839698.125}
+{"error_kind": null, "pass": 74, "population": "keeper", "t": 1797839698.126, "users": [{"elapsed_ms": 101, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 118.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839713.271}
+{"error_kind": null, "pass": 75, "population": "keeper", "t": 1797839713.271, "users": [{"elapsed_ms": 119, "expires_in_s": 210, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 86.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839728.416}
+{"error_kind": null, "pass": 76, "population": "keeper", "t": 1797839728.416, "users": [{"elapsed_ms": 87, "expires_in_s": 194, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 125.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839743.661}
+{"error_kind": null, "pass": 77, "population": "keeper", "t": 1797839743.661, "users": [{"elapsed_ms": 126, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 131.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839758.824}
+{"error_kind": null, "pass": 78, "population": "keeper", "t": 1797839758.83, "users": [{"elapsed_ms": 138, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 149.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839774.02}
+{"error_kind": null, "pass": 79, "population": "keeper", "t": 1797839774.026, "users": [{"elapsed_ms": 156, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 127.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839789.189}
+{"error_kind": null, "pass": 80, "population": "keeper", "t": 1797839789.189, "users": [{"elapsed_ms": 128, "expires_in_s": 134, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 140.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839804.389}
+{"elapsed_ms": 121.8, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839804.511}
+{"elapsed_ms": 88.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839804.6}
+{"error_kind": null, "pass": 81, "population": "keeper", "t": 1797839804.6, "users": [{"elapsed_ms": 352, "expires_in_s": 270, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 104.2, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839819.53}
+{"error_kind": null, "pass": 82, "population": "keeper", "t": 1797839819.531, "users": [{"elapsed_ms": 105, "expires_in_s": 255, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 82.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839834.651}
+{"error_kind": null, "pass": 83, "population": "keeper", "t": 1797839834.651, "users": [{"elapsed_ms": 83, "expires_in_s": 240, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 99.8, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839849.803}
+{"error_kind": null, "pass": 84, "population": "keeper", "t": 1797839849.805, "users": [{"elapsed_ms": 101, "expires_in_s": 225, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 136.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839865.012}
+{"error_kind": null, "pass": 85, "population": "keeper", "t": 1797839865.013, "users": [{"elapsed_ms": 136, "expires_in_s": 209, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 142.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839880.19}
+{"error_kind": null, "pass": 86, "population": "keeper", "t": 1797839880.19, "users": [{"elapsed_ms": 143, "expires_in_s": 194, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 334.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839895.56}
+{"error_kind": null, "pass": 87, "population": "keeper", "t": 1797839895.56, "users": [{"elapsed_ms": 335, "expires_in_s": 179, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 147.9, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839910.488}
+{"error_kind": null, "pass": 88, "population": "keeper", "t": 1797839910.489, "users": [{"elapsed_ms": 149, "expires_in_s": 164, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 97.0, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839925.624}
+{"error_kind": null, "pass": 89, "population": "keeper", "t": 1797839925.627, "users": [{"elapsed_ms": 100, "expires_in_s": 149, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 166.5, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839940.82}
+{"error_kind": null, "pass": 90, "population": "keeper", "t": 1797839940.821, "users": [{"elapsed_ms": 167, "expires_in_s": 134, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 120.4, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839955.991}
+{"elapsed_ms": 138.9, "endpoint": "activity", "population": "session", "status": 200, "t": 1797839956.13}
+{"elapsed_ms": 174.1, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839956.309}
+{"error_kind": null, "pass": 91, "population": "keeper", "t": 1797839956.309, "users": [{"elapsed_ms": 439, "expires_in_s": 252, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 260.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839971.351}
+{"error_kind": null, "pass": 92, "population": "keeper", "t": 1797839971.352, "users": [{"elapsed_ms": 261, "expires_in_s": 237, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 227.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797839986.357}
+{"error_kind": null, "pass": 93, "population": "keeper", "t": 1797839986.358, "users": [{"elapsed_ms": 228, "expires_in_s": 222, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 306.7, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797840001.441}
+{"error_kind": null, "pass": 94, "population": "keeper", "t": 1797840001.446, "users": [{"elapsed_ms": 312, "expires_in_s": 207, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"elapsed_ms": 134.3, "endpoint": "session_read", "population": "session", "status": 200, "t": 1797840016.397}
+{"error_kind": null, "pass": 95, "population": "keeper", "t": 1797840016.398, "users": [{"elapsed_ms": 135, "expires_in_s": 192, "reused": true, "steps": [], "subject_hash": "c505cdbb748410ae", "user": 489}]}
+{"error_kind": null, "event": "stopped", "passes": 96, "population": "keeper", "t": 1797840031.155}
