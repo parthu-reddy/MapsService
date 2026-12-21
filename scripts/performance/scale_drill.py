@@ -3,16 +3,13 @@
 
     python3 scale_drill.py <output .jsonl> <seconds> <start epoch ms> <base64 of the compose command>
 
-The replica policy unit (maps-autoscale.service) is stopped while the plan runs and started again after it. With the
-fifth argument `observe` nothing is planned or restored: the deployed policy acts alone, and its journal lines of the
-stage are copied into the output at the end.
-
-On the plan below (offsets from the shared start instant) it adds, kills, restores and removes replicas of the two
-services that may be replicated on one host (execution/maps-priority/p14-t020-oracle/scale-plan.json): `edge` and
-`valhalla`. Once every SAMPLE_S it writes each replica's state: running, health, image, compose config hash, mounts,
+On the plan below (offsets from the shared start instant) it adds, kills, restores and removes replicas of `edge`, the
+service that may be replicated on one host (execution/maps-priority/p14-t020-oracle/scale-plan.json). Valhalla runs one
+replica by its compose definition and is only sampled, so a stray second replica is seen. Once every SAMPLE_S it writes
+each replica's state: running, health, image, compose config hash, mounts,
 bytes received on its own network interfaces and, for the edge, requests completed and the first "service listening".
 An added edge replica is first created unready (its identity network disconnected), so the readiness gate is observed.
-Whatever happens, the last action scales both services back to one replica and reconnects any disconnected network.
+Whatever happens, the last action scales the edge back to one replica and reconnects any disconnected network.
 It writes only its output file; no address, argument or log line is copied into it.
 """
 import base64
@@ -29,13 +26,10 @@ PROJECT = 'maps-staging'
 SAMPLE_S = 5
 # The edge logs this line in the standard logger's text form, once, when its listener opens (read on staging 19 Dec).
 LISTENING = ' INFO service listening service=edge '
-POLICY_UNIT = 'maps-autoscale.service'
-DECISION_KEYS = ('operation', 'service', 't', 'reason', 'running', 'target', 'demand', 'stage', 'error_kind', 'elapsed_seconds')
 SERVICES = ('edge', 'valhalla')
 EGRESS = f'{PROJECT}_identity_egress'
 # (seconds after the shared start, action)
-PLAN = ((120, 'edge_add_unready'), (210, 'edge_ready'), (362, 'edge_kill'), (420, 'edge_restore'), (480, 'valhalla_add'),
-        (600, 'valhalla_kill'), (660, 'valhalla_restore'), (780, 'scale_down'))
+PLAN = ((120, 'edge_add_unready'), (210, 'edge_ready'), (362, 'edge_kill'), (420, 'edge_restore'), (780, 'scale_down'))
 EDGE_KILL_PREPARE_BEFORE_S = 7
 
 
@@ -152,46 +146,27 @@ def act(docker, action, memory, clock=time.time):
         if killed_at_ms is None:
             raise RuntimeError('finished_at_unavailable')
         return dict(replica=cid[:12], kill_started_ms=kill_started_ms, killed_at_ms=killed_at_ms)
-    if action == 'valhalla_kill':
-        victim = busiest(docker, 'valhalla', clock() - 60)
-        docker.check(['docker', 'kill', '--signal', 'KILL', next(c for c in docker.ids('valhalla') if c.startswith(victim['id']))])
-        return dict(replica=victim['id'])
-    if action.endswith(('_restore', '_add')):
-        docker.scale({action.split('_')[0]: 2})
+    if action == 'edge_restore':
+        docker.scale(dict(edge=2))
         return {}
     if action == 'scale_down':
-        docker.scale(dict(edge=1, valhalla=1))
+        docker.scale(dict(edge=1))
         return {}
     raise ValueError(action)
 
 
-def decisions(docker, since):
-    """The policy unit's own JSON lines since `since`, only its fixed keys."""
-    out = []
-    for line in docker.check(['journalctl', '-u', POLICY_UNIT, '--since', f'@{since:.0f}', '-o', 'cat', '--no-pager']).splitlines():
-        try:
-            value = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(value, dict) and value.get('operation') == 'autoscale':
-            out.append({k: value.get(k) for k in DECISION_KEYS})
-    return out
-
-
 def restore(docker, memory):
-    """One replica of each service, running, with its networks. Returns the error kind or None."""
+    """One edge replica, running, with its networks. Returns the error kind or None."""
     try:
         if memory.get('unready'):
             docker.run(['docker', 'network', 'connect', EGRESS, memory.pop('unready')], 60)
-        docker.scale(dict(edge=1, valhalla=1))
+        docker.scale(dict(edge=1))
         return None
     except Exception as failure:
         return 'restore_' + type(failure).__name__
 
 
 def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
-    observe = argv[4:5] == ['observe']
-    plan = () if observe else plan
     output, seconds, start_ms = argv[0], int(argv[1]), int(argv[2])
     docker = docker or Docker(base64.b64decode(argv[3]).decode())
     stopping = []
@@ -202,12 +177,7 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
             file.write(json.dumps(dict(t=round(clock(), 3), **line), sort_keys=True) + '\n')
     write(dict(event='started', start_ms=start_ms, plan=[list(x) for x in plan]))
     end, since, pending, memory = clock() + seconds, clock(), list(plan), {}
-    began_at = clock()
     try:
-        if observe:
-            docker.check(['systemctl', 'is-active', POLICY_UNIT])
-        else:
-            docker.run(['systemctl', 'stop', POLICY_UNIT], 60)
         while clock() < end and not stopping:
             if pending and clock() * 1000 >= start_ms + pending[0][0] * 1000:
                 offset, action = pending.pop(0)
@@ -248,15 +218,7 @@ def main(argv, docker=None, sleep=time.sleep, clock=time.time, plan=PLAN):
                     wait = max(0.0, until_prepare)
             sleep(wait)
     finally:
-        error = None
-        if observe:
-            try:
-                write(dict(event='policy', decisions=decisions(docker, began_at)))
-            except Exception as failure:
-                error = 'unexpected_' + type(failure).__name__
-        else:
-            error = restore(docker, memory)
-            docker.run(['systemctl', 'start', POLICY_UNIT], 60)
+        error = restore(docker, memory)
         try:
             final = sample(docker, since)
         except Exception as failure:

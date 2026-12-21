@@ -165,7 +165,7 @@ class Status(unittest.TestCase):
     def test_healthy_stack_passes(self):
         results = stack.status_checks(stack.parse_services(healthy()))
         self.assertEqual([n for n, ok in results.items() if not ok], [])
-        self.assertEqual(len(results), len(stack.expected_services()) + 1)
+        self.assertEqual(len(results), len(stack.expected_services()) + 2)  # and no_unexpected_services, engine_replicas
 
     def test_each_fault_names_its_service(self):
         faults = {
@@ -229,13 +229,33 @@ class BootOrder(unittest.TestCase):
         written = script.index('> __RUNTIME__/applied-generation'.replace('__RUNTIME__', stack.SERVER_RUNTIME))
         for step in ('systemctl daemon-reload', f'systemctl enable --quiet {stack.BOOT_NAME}',
                      f'systemctl start {stack.BOOT_NAME}'):
-            self.assertLess(written, script.index(step), step)
+            self.assertGreater(script.find(step, written), written, step)
         self.assertEqual(subprocess.run(['bash', '-n'], input=script, text=True).returncode, 0)
 
+    def test_a_second_engine_container_fails_the_status_check(self):
+        line = next(x for x in healthy().splitlines() if x.startswith('valhalla '))
+        self.assertTrue(stack.status_checks(stack.parse_services(healthy()))['engine_replicas'])
+        for second in (line, 'valhalla exited none 0 0', 'valhalla running unhealthy 0 0'):
+            for text in (f'{healthy()}\n{second}\n', f'{second}\n{healthy()}\n'):
+                self.assertFalse(stack.status_checks(stack.parse_services(text))['engine_replicas'], text)
+        gone = '\n'.join(x for x in healthy().splitlines() if x != line)
+        self.assertFalse(stack.status_checks(stack.parse_services(gone))['engine_replicas'])
+
     def test_boot_checks(self):
-        self.assertEqual(stack.boot_checks('enabled\nactive\n'), {'boot_unit': True})
+        self.assertEqual(stack.boot_checks('enabled\nactive\nretired-unit-absent\n'), {'boot_unit': True, 'no_replica_policy_unit': True})
+        self.assertEqual(stack.boot_checks('enabled\nactive\nretired-unit-present\n'), {'boot_unit': True, 'no_replica_policy_unit': False})
         for text in ('disabled\ninactive\n', 'enabled\ninactive\n', '', 'not-found\n'):
-            self.assertEqual(stack.boot_checks(text), {'boot_unit': False}, text)
+            self.assertFalse(stack.boot_checks(text)['boot_unit'], text)
+            self.assertFalse(stack.boot_checks(text)['no_replica_policy_unit'], text)
+
+    def test_up_removes_the_retired_replica_policy_unit_before_any_container_changes(self):
+        script = stack.up_script('tools')
+        removal = script.index(f'systemctl disable --now --quiet {stack.RETIRED_UNIT}')
+        self.assertLess(script.index('flock -n 9'), removal)
+        self.assertLess(removal, script.index(f'rm -f /etc/systemd/system/{stack.RETIRED_UNIT}'))
+        self.assertLess(removal, script.index('$C up'))
+        self.assertNotIn('__RETIRED_UNIT__', script)
+        self.assertEqual(subprocess.run(['bash', '-n'], input=script, text=True).returncode, 0)
 
     def test_reboot_check_refuses_without_an_active_unit(self):
         def run(target, script, operation, stage, **_):

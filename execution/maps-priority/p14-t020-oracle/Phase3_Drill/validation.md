@@ -1,5 +1,7 @@
 # Phase 3 validation — gates fixed before any run (CP-117)
 
+History: the gates the runs of 19 December were judged by. Superseded by Phase5_OneEngineReplica/validation.md.
+
 ## Drill run (P14-T020)
 
 The run's report carries this file's SHA-256; a later change makes the run unrecordable.

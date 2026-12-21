@@ -1,5 +1,8 @@
 # Phase 4 — in-flight write replay drill
 
+History: the run of 20 December, judged with the policy run. Withdrawn 21 December 2026 with the policy;
+Phase5_OneEngineReplica holds the current drill.
+
 Run the drill with the pre-selected 362 s edge kill and the 361.9–362.2 s write volley, then judge it against the
 existing policy run `20261219T075900Z` (whose validation remains `Phase3_Drill/validation.md`):
 

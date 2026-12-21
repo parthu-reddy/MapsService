@@ -1,5 +1,8 @@
 # Phase 4 validation — gates fixed before any run (CP-117)
 
+History: the run of 20 December, judged with the policy run. Withdrawn 21 December 2026 with the policy;
+Phase5_OneEngineReplica holds the current drill.
+
 ## Drill run (P14-T020)
 
 The run's report carries this file's SHA-256; a later change makes the run unrecordable.

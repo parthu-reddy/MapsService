@@ -48,22 +48,16 @@ PROCEDURES = {
         fields=dict(blocked_by='The builder needs a separate worker: on the serving host a national build exceeds the 20% interference bound and its deadline (run 20261218T202320Z).',
                     next_action='Operator decision: provision a separate build worker, then rerun the original procedure with the builder on it.')),
     'P14-T020': dict(
-        plan='p14-t020-oracle/Phase4_InFlightWrite', report='scale-failure-drill.json',
-        inputs=['scripts/performance/scale_drill.py', 'scripts/deploy/autoscale.py', 'config/deploy/scaling-policy.json', 'internal/routinggraph/rotate.go',
-                'execution/maps-priority/p14-t020-oracle/scale-plan.json', 'execution/maps-priority/p14-t020-oracle/Phase3_Drill/validation.md'],
-        args=[], extras=['gateway-at-kill.json'],
-        scope='Original procedure executed on Oracle staging (maps.labouffe.in) in two runs under the adopted mixed traffic. Drill: an unready then ready edge replica and a '
-        'Valhalla replica added, the busiest of each killed, restored and removed, with writes in progress at the edge kill. Policy run: the deployed policy alone while '
-        'load steps around its thresholds. Warm readiness, compatibility, replayed writes, duplicates, ACLs and stability re-derived from raw rows and samples. '
-        'Does not prove capacity or availability.',
+        plan='p14-t020-oracle/Phase5_OneEngineReplica', report='scale-failure-drill.json',
+        inputs=['scripts/performance/scale_drill.py', 'scripts/deploy/national_services.py', 'internal/routinggraph/engine.go', 'internal/routinggraph/regional.go',
+                'execution/maps-priority/p14-t020-oracle/record.py',
+                'execution/maps-priority/p14-t020-oracle/scale-plan.json'],
+        args=[],
+        scope='Original procedure executed on Oracle staging (maps.labouffe.in) under the adopted mixed traffic: an unready then ready edge replica added, the '
+        'busiest killed with writes in progress, restored and removed. Warm readiness, compatibility, replayed writes, duplicates and ACLs re-derived from raw '
+        'rows and samples. Does not prove capacity or availability.',
         limitations=['Replicas share one VM, so the loss of a host is not exercised.',
-                     'The policy scales Valhalla only; the edge is held at one replica by policy and was replicated by hand in the drill.',
-                     'The policy run 20261219T075900Z used the previous images. The policy, autoscaler and Valhalla connection code are unchanged since, and the drill repeats an '
-                     'added Valhalla replica taking traffic on the current images.',
-                     'No replica with a different graph was planted, so refusal of an incompatible replica is not exercised.',
-                     'One write met the fixed in-flight rule and a second missed its 20 ms margin by 2 ms. The gateway log shows both were open on edge connections that closed '
-                     'without an answer. Whether either had already committed is not known; the resource count shows each took effect once.',
-                     'The writes lost at the kill were area creations only.'],
+                     'No replica with a different graph was planted, so refusal of an incompatible replica is not exercised.'],
         fields=dict(blocked_by=None, next_action='None for this procedure.')),
 }
 
@@ -85,9 +79,19 @@ def bind_inputs(root, commit, paths):
 
 
 def run_ids(judged):
-    """Every run the verdict rests on. A pass with a variant of the original procedure not executed is refused."""
+    """Every run the verdict rests on. A pass is refused with a variant of the original procedure not executed, or with one
+    called not applicable for any engine replica count (derived, in compose, sampled in the run) other than one."""
     assert judged['verdict'] != 'passed' or not judged.get('variants_not_executed'), 'passed with a variant not executed'
-    return [judged['run_id']] + ([judged['policy_run_id']] if judged.get('policy_run_id') else [])
+    for variant, basis in (judged.get('variants_not_applicable') or {}).items():
+        counts = basis.get('engine_replicas') or {}
+        assert set(counts) == {'derived', 'compose', 'sampled_in_run'} and all(n == 1 for n in counts.values()), f'{variant} is applicable'
+    return [judged['run_id']]
+
+
+def not_applicable(judged):
+    """The receipt's limitation for each variant the judge derived as not applicable."""
+    return [f'Variant {variant} is not applicable (user decision, 21 December 2026): one engine replica by {basis["engine_replicas"]}, so there is no '
+            'scaling threshold to vary load around.' for variant, basis in sorted((judged.get('variants_not_applicable') or {}).items())]
 
 
 def update_ledger(ledger, sid, passed, receipt, decision, fields):
@@ -133,7 +137,7 @@ def main(sid, commit, *flags):
         command=['python3', 'scripts/performance/p14_oracle.py', '--procedure', sid, '--seconds', str(controller['seconds'])] + p['args'],
         started_at_utc=start.isoformat(), finished_at_utc=(start + timedelta(seconds=controller['stages'][controller['stage']]['elapsed_seconds'])).isoformat(),
         inputs_sha256=bound, artifacts=[dict(path=str(x), sha256=sha(ROOT, x)) for x in [evidence/n for n in (p['report'], *p.get('extras', []))] + [c.relative_to(ROOT) for c in committed]],
-        limitations=[HOST, *p['limitations'], LOCAL_ROWS] + ([f'Changed since the run\'s commit {commit}, so not bound: {", ".join(changed)}.'] if changed else []))
+        limitations=[HOST, *p['limitations'], *not_applicable(judged), LOCAL_ROWS] + ([f'Changed since the run\'s commit {commit}, so not bound: {", ".join(changed)}.'] if changed else []))
     from review_maps_core import Files, audit_manifest
     found = audit_manifest(Files(ROOT), manifest)
     assert found == ([] if passed else ['Missing passed scoped invocation']), found

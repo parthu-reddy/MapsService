@@ -470,7 +470,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p14-t020"></a>
 ### P14-T020 — Scaling loss and autoscale oscillation preserve invariants
 
-**Status:** passed on staging, run 20261220T041333Z ([receipt](../../../evidence/P14/P14-T020/manifest.json)). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03, P14-W06. **Coverage:** R22, R23, R24, U44, U46.
+**Status:** open; the pass of run 20261220T041333Z was withdrawn on 21 December 2026 when the replica policy was removed ([decision](../../../execution/maps-priority/p14-t020-oracle/DECISIONS.md)). **Category:** recovery. **Stable milestone:** P14. **Work:** P14-W03, P14-W06. **Coverage:** R22, R23, R24, U44, U46.
 
 **Preconditions**
 

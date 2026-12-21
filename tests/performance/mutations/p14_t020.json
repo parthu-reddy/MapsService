@@ -28,8 +28,8 @@
  {
   "name": "edge-traffic-ignored",
   "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "edge_ok = any(r.get('listening') for r in ready) and edge_requests > 0",
-  "new": "edge_ok = any(r.get('listening') for r in ready)",
+  "old": "out['traffic_ok'] = any(r.get('listening') for r in ready) and edge_requests > 0",
+  "new": "out['traffic_ok'] = any(r.get('listening') for r in ready)",
   "command": [
    "python3",
    "-m",
@@ -37,19 +37,6 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_g3_a_ready_edge_replica_without_traffic"
- },
- {
-  "name": "valhalla-traffic-ignored",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "and grew[0] >= TRAFFIC_MIN_BYTES",
-  "new": "",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_g3_an_added_valhalla_without_traffic"
  },
  {
   "name": "image-not-compared",
@@ -143,19 +130,6 @@
   "expect": "test_g10_two_edges_left_running"
  },
  {
-  "name": "oscillation-gap-hidden",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "        missing.append('autoscale_oscillation')",
-  "new": "        pass",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_the_verdict_needs"
- },
- {
   "name": "incomplete-reads-as-passed",
   "file": "execution/maps-priority/p14-t020-oracle/record.py",
   "old": "return 'incomplete' if missing else 'passed'",
@@ -184,7 +158,7 @@
  {
   "name": "no-restore-on-exit",
   "file": "scripts/performance/scale_drill.py",
-  "old": "        docker.scale(dict(edge=1, valhalla=1))\n        return None\n",
+  "old": "        docker.scale(dict(edge=1))\n        return None\n",
   "new": "        return None\n",
   "command": [
    "python3",
@@ -234,214 +208,6 @@
   "expect": "P14-T020: a server without receipts fails the replay"
  },
  {
-  "name": "no-cooldown",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "if self.changed is not None and now - self.changed < settings['cooldown_seconds']:",
-  "new": "if False:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_noise_around_the_up_threshold"
- },
- {
-  "name": "one-sample-scales-up",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "if not self.samples or now - self.samples[0][0] < window - self.settings['interval_seconds']:",
-  "new": "if not self.samples:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_sustained_demand"
- },
- {
-  "name": "over-max",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "and self.target < rule['max'] and may_grow:",
-  "new": "and may_grow:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_never_above_max"
- },
- {
-  "name": "memory-ignored",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "and may_grow:",
-  "new": "and True:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_never_above_max"
- },
- {
-  "name": "lost-replica-kept-lost",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "if 0 < running < self.target:",
-  "new": "if False:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_a_lost_replica"
- },
- {
-  "name": "demand-per-replica",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "return used / rule['cpu_limit'] if seen else None",
-  "new": "return used / len(ids) / rule['cpu_limit'] if seen else None",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_demand_between_the_thresholds_is_held"
- },
- {
-  "name": "deploy-raced",
-  "file": "scripts/deploy/autoscale.py",
-  "old": "            except BlockingIOError:\n                return False",
-  "new": "            except BlockingIOError:\n                pass",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_a_change_waits"
- },
- {
-  "name": "flap-accepted",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "followed = followed and [d['reason'] for d in mine] == [e[0] for e in EXPECTED] and all(",
-  "new": "followed = followed and all(",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_p1_a_missing_scale_down"
- },
- {
-  "name": "timing-accepted",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "low <= d['t'] * 1000 - start_ms < high for d, (_, low, high) in zip(mine, EXPECTED))",
-  "new": "True for d in mine)",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_p1_a_flap"
- },
- {
-  "name": "cooldown-not-judged",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "stable = stable and all(b['t'] - a['t'] >= COOLDOWN_S for a, b in zip(mine, mine[1:]))",
-  "new": "pass",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_p2_changes_inside"
- },
- {
-  "name": "idle-replica-accepted",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "return compatible and not edge_added and bool(bytes_grown) and max(bytes_grown) >= TRAFFIC_MIN_BYTES",
-  "new": "return compatible and not edge_added and bool(bytes_grown)",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_p3_an_added"
- },
- {
-  "name": "second-run-not-judged",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "        gates.update(more)\n",
-  "new": "",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_the_verdict_needs"
- },
- {
-  "name": "observe-restores",
-  "file": "scripts/performance/scale_drill.py",
-  "old": "    plan = () if observe else plan\n",
-  "new": "",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_observe_mode"
- },
- {
-  "name": "unit-left-stopped",
-  "file": "scripts/performance/scale_drill.py",
-  "old": "            docker.run(['systemctl', 'start', POLICY_UNIT], 60)",
-  "new": "            pass",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_the_policy_unit_is_stopped"
- },
- {
-  "name": "warmup-at-rated",
-  "file": "scripts/performance/p14_oracle.py",
-  "old": "procedure.get('warmup_multiplier', 1)",
-  "new": "1",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_the_policy_steps"
- },
- {
-  "name": "demand-window-ignored",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "if not window[0] <= t - start_ms / 1000 <= window[1]:",
-  "new": "if False:",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_demand_is_the_median"
- },
- {
   "name": "guard-last-replica-wins",
   "file": "scripts/performance/stress_guard.py",
   "old": "before[2] or running == 'true')",
@@ -466,32 +232,6 @@
    "tests.performance.test_p14_t020"
   ],
   "expect": "test_the_listener_line"
- },
- {
-  "name": "policy-run-leaves-compose-unfilled",
-  "file": "scripts/performance/p14_oracle.py",
-  "old": "keep_rows=False, scale=True, steps=POLICY_STEPS,",
-  "new": "keep_rows=False, steps=POLICY_STEPS,",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_every_procedure_that_names"
- },
- {
-  "name": "edge-scaled-by-policy-accepted",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "return compatible and not edge_added and",
-  "new": "return compatible and",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_t020"
-  ],
-  "expect": "test_an_edge_the_policy_added"
  },
  {
   "name": "edge-kill-plan-at-360",
@@ -637,16 +377,107 @@
   "expect": "test_in_flight_window_accepts_overlap"
  },
  {
-  "name": "policy-checked-against-drill-validation",
-  "file": "execution/maps-priority/p14-t020-oracle/record.py",
-  "old": "problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS, POLICY_VALIDATION)",
-  "new": "problems += recordable(report, POLICY_SID, POLICY_STAGE, POLICY_SECONDS)",
+  "name": "drill-scales-valhalla",
+  "file": "scripts/performance/scale_drill.py",
+  "old": "        docker.scale(dict(edge=1))\n        return {}",
+  "new": "        docker.scale(dict(edge=1, valhalla=2))\n        return {}",
   "command": [
    "python3",
    "-m",
    "unittest",
    "tests.performance.test_p14_t020"
   ],
-  "expect": "test_the_verdict_needs"
+  "expect": "test_every_action_runs_in_order_and_the_baseline_returns"
+ },
+ {
+  "name": "second-valhalla-baseline-accepted",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return sorted(r['service'] for r in running) == ['edge', 'valhalla'] and",
+  "new": "return set(r['service'] for r in running) == {'edge', 'valhalla'} and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_g10_a_second_valhalla_left_running"
+ },
+ {
+  "name": "na-hand-set",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "return any(n != 1 for n in counts.values()), counts",
+  "new": "return False, counts",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies_when_the_code_allows_two"
+ },
+ {
+  "name": "na-with-two-derived",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "derived=national_services.engine_replicas()",
+  "new": "derived=1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies_when_the_code_allows_two"
+ },
+ {
+  "name": "na-with-two-in-compose",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "compose=national_services.engine_replicas_declared()",
+  "new": "compose=1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies_when_compose_runs_two"
+ },
+ {
+  "name": "na-with-two-sampled",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "sampled_in_run=len(seen)",
+  "new": "sampled_in_run=1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies_when_the_run_ever_had"
+ },
+ {
+  "name": "na-ignores-stopped-engine",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "if r['service'] == 'valhalla'}",
+  "new": "if r['service'] == 'valhalla' and r['running']}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies_when_the_run_ever_had"
+ },
+ {
+  "name": "oscillation-gap-hidden",
+  "file": "execution/maps-priority/p14-t020-oracle/record.py",
+  "old": "missing + [OSCILLATION] * applicable",
+  "new": "missing",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t020"
+  ],
+  "expect": "test_oscillation_applies"
  }
 ]

@@ -13,6 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import national_services  # noqa: E402
+import stack  # noqa: E402
 
 OSM = 'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'
 POSTAL = 'fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947'
@@ -229,6 +230,28 @@ class ValhallaEngine(unittest.TestCase):
         self.assertIsNotNone(readers)
         self.assertGreaterEqual(int(readers.group(1)), 2, 'valhalla_service gives every worker thread a loki and a thor graph reader')
         self.assertGreaterEqual(int(memory.group(1)) << 20, slots * int(readers.group(1)) * (1 << int(cache.group(1))) + (1 << 30))
+
+    def test_one_replica_is_derived_from_the_slots_and_the_threads_and_is_what_compose_runs(self):
+        """The release service is the engine's only client and sends it at most CountryEngineSlots operations at once; one
+        replica has that many worker threads, so a second only splits the same requests and adds cold tile caches."""
+        self.assertEqual(national_services.engine_replicas(), 1)
+        self.assertEqual(national_services.engine_replicas_declared(), national_services.engine_replicas())
+        with tempfile.TemporaryDirectory() as folder:
+            def derive(slots, threads):
+                regional, compose = Path(folder)/'regional.go', Path(folder)/'compose.json'
+                regional.write_text(f'package routinggraph\n\nconst CountryEngineSlots = {slots}\n')
+                compose.write_text(json.dumps(dict(services=dict(valhalla=dict(command=['/runtime/valhalla.json', threads])))))
+                return national_services.engine_replicas(regional, compose)
+            self.assertEqual((derive(2, '2'), derive(4, '2'), derive(3, '2'), derive(1, '4')), (1, 2, 2, 1))
+            for slots, threads in ((2, '0'), (2, 'x'), ('', '2')):
+                with self.assertRaises(ValueError):
+                    derive(slots, threads)
+        # Nothing on the VM changes the count: no replica policy is shipped or installed.
+        with tempfile.TemporaryDirectory() as runtime, mock.patch.object(stack, 'RUNTIME', Path(runtime)), \
+                mock.patch.object(stack, 'release_config', return_value='{}'):
+            files = stack.managed(stack.load_config(), None, {})
+        self.assertFalse([path for path in files if 'autoscale' in path or 'scaling-policy' in path])
+        self.assertTrue(stack.configure_checks.__code__.co_names.count('engine_replicas_declared'))
 
     def test_freed_search_memory_is_reused_not_returned_to_the_kernel(self):
         """Each search frees its per-tile edge status and label arrays. glibc returning that memory to the kernel made

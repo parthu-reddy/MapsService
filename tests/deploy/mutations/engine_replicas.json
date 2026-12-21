@@ -1,75 +1,172 @@
 [
  {
-  "name": "no_other_replica_asked",
-  "file": "internal/routinggraph/rotate.go",
-  "old": "\treturn r.elsewhere(req, response, err)\n",
-  "new": "\treturn response, err\n",
-  "command": [
-   "go",
-   "test",
-   "./internal/routinggraph/"
-  ],
-  "expect": "TestAStoppingReplicaIsReplacedByAnother"
- },
- {
-  "name": "a_503_is_accepted",
-  "file": "internal/routinggraph/rotate.go",
-  "old": "return err != nil || response.StatusCode == http.StatusServiceUnavailable",
-  "new": "return err != nil",
-  "command": [
-   "go",
-   "test",
-   "./internal/routinggraph/"
-  ],
-  "expect": "TestAStoppingReplicaIsReplacedByAnother"
- },
- {
-  "name": "a_500_is_retried",
-  "file": "internal/routinggraph/rotate.go",
-  "old": "response.StatusCode == http.StatusServiceUnavailable",
-  "new": "response.StatusCode >= 500",
-  "command": [
-   "go",
-   "test",
-   "./internal/routinggraph/"
-  ],
-  "expect": "TestOtherAnswersAreNotRetried"
- },
- {
-  "name": "body_not_repeated",
-  "file": "internal/routinggraph/rotate.go",
-  "old": "\t\t\tagain.Body = body\n",
-  "new": "\t\t\t_ = body\n",
-  "command": [
-   "go",
-   "test",
-   "./internal/routinggraph/"
-  ],
-  "expect": "TestAStoppingReplicaIsReplacedByAnother"
- },
- {
-  "name": "names_not_resolved",
-  "file": "internal/routinggraph/rotate.go",
-  "old": "replicas: resolveReplicas}",
-  "new": "replicas: func(context.Context, string) []string { return nil }}",
-  "command": [
-   "go",
-   "test",
-   "./internal/routinggraph/"
-  ],
-  "expect": "TestPoolsReach"
- },
- {
-  "name": "any_answer_passes",
-  "file": "scripts/deploy/scale_down_check.py",
-  "old": "set(context['answers']) == {'200'}",
-  "new": "bool(context['answers'])",
+  "name": "replicas-floored",
+  "file": "scripts/deploy/national_services.py",
+  "old": "return math.ceil(int(slots.group(1)) / int(command[1]))",
+  "new": "return max(1, int(slots.group(1)) // int(command[1]))",
   "command": [
    "python3",
    "-m",
    "unittest",
-   "tests.deploy.test_scale_down_check"
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
   ],
-  "expect": "test_only_an_unbroken_context_passes"
+  "expect": "test_one_replica_is_derived"
+ },
+ {
+  "name": "bad-threads-accepted",
+  "file": "scripts/deploy/national_services.py",
+  "old": "or not command[1].isdigit() or int(command[1]) < 1:",
+  "new": "or not command[1].isdigit():",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_one_replica_is_derived"
+ },
+ {
+  "name": "compose-replicas-dropped",
+  "file": "deploy/compose.production.json",
+  "old": "      \"deploy\": {\n        \"replicas\": 1\n      },\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_one_replica_is_derived"
+ },
+ {
+  "name": "compose-two-replicas",
+  "file": "deploy/compose.production.json",
+  "old": "        \"replicas\": 1\n",
+  "new": "        \"replicas\": 2\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_one_replica_is_derived"
+ },
+ {
+  "name": "configure-skips-replicas",
+  "file": "scripts/deploy/stack.py",
+  "old": "        'engine_replicas_derived': national_services.engine_replicas_declared() == national_services.engine_replicas(),\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_one_replica_is_derived"
+ },
+ {
+  "name": "retired-unit-kept",
+  "file": "scripts/deploy/stack.py",
+  "old": "  systemctl disable --now --quiet __RETIRED_UNIT__\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_up_removes_the_retired_replica_policy_unit"
+ },
+ {
+  "name": "retired-unit-file-kept",
+  "file": "scripts/deploy/stack.py",
+  "old": "  rm -f /etc/systemd/system/__RETIRED_UNIT__\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_up_removes_the_retired_replica_policy_unit"
+ },
+ {
+  "name": "retired-unit-unchecked",
+  "file": "scripts/deploy/stack.py",
+  "old": "'no_replica_policy_unit': lines[2:3] == ['retired-unit-absent']",
+  "new": "'no_replica_policy_unit': True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_boot_checks"
+ },
+ {
+  "name": "redirect-followed",
+  "file": "internal/routinggraph/engine.go",
+  "old": "CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }",
+  "new": "CheckRedirect: nil",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/routinggraph/",
+   "-run",
+   "TestPoolsReachTheEngine",
+   "-count=1"
+  ],
+  "expect": "TestPoolsReachTheEngine"
+ },
+ {
+  "name": "default-transport",
+  "file": "internal/routinggraph/engine.go",
+  "old": "Transport: transport,",
+  "new": "Transport: http.DefaultTransport,",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "./internal/routinggraph/",
+   "-run",
+   "TestPoolsReachTheEngine",
+   "-count=1"
+  ],
+  "expect": "TestPoolsReachTheEngine"
+ },
+ {
+  "name": "second-engine-not-counted",
+  "file": "scripts/deploy/stack.py",
+  "old": "                seen['replicas'] = replicas\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_a_second_engine_container"
+ },
+ {
+  "name": "engine-count-unchecked",
+  "file": "scripts/deploy/stack.py",
+  "old": "found.get('valhalla', {}).get('replicas') == national_services.engine_replicas()",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_national_services",
+   "tests.deploy.test_stack_rollout"
+  ],
+  "expect": "test_a_second_engine_container"
  }
 ]

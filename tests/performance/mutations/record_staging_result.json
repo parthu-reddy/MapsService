@@ -50,5 +50,31 @@
    "tests.performance.test_record_staging_result"
   ],
   "expect": "test_every_run_is_bound"
+ },
+ {
+  "name": "na-accepted-with-two-replicas",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": " and all(n == 1 for n in counts.values()), f'",
+  "new": "  , f'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_a_variant_is_not_applicable_only"
+ },
+ {
+  "name": "na-accepted-without-basis",
+  "file": "execution/maps-priority/record_staging_result.py",
+  "old": "set(counts) == {'derived', 'compose', 'sampled_in_run'} and ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_record_staging_result"
+  ],
+  "expect": "test_a_variant_is_not_applicable_only"
  }
 ]

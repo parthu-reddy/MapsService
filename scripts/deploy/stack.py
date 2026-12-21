@@ -216,8 +216,6 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/nominatim-serve.sh': ((ROOT/'deploy/nominatim-serve.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
-        f'{SERVER_REPO}/deploy/autoscale.py': ((ROOT/'scripts/deploy/autoscale.py').read_bytes(), 0, 0o644),
-        f'{SERVER_REPO}/deploy/scaling-policy.json': ((ROOT/'config/deploy/scaling-policy.json').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.cloudflare').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
         f'{SERVER_RUNTIME}/private/java-adapter.json': (adapter(state, config).encode(), 0, 0o600),
@@ -310,6 +308,7 @@ def configure_checks(config, target, images):
                                  if needed and name not in SECRET_ENV) and not set(env) - set(required),
         'private_dir_mode': stat_mode(target, f'{SERVER_RUNTIME}/private') == '700:0',
         'caddyfile_identical': files[f'{SERVER_RUNTIME}/Caddyfile'][0] == (ROOT/'deploy/Caddyfile.cloudflare').read_bytes(),
+        'engine_replicas_derived': national_services.engine_replicas_declared() == national_services.engine_replicas(),
     }
     return results, differ
 
@@ -359,6 +358,13 @@ UP_SCRIPT = r"""set -euo pipefail
 # step, consistent with two overlapping runs; a second run now fails at once with a named cause instead.
 exec 9>__RUNTIME__/.up.lock
 flock -n 9 || { echo rollout_in_progress >&2; exit 3; }
+# No replica policy runs on the VM: Valhalla is one replica by its compose definition (see RETIRED_UNIT). A unit left by an
+# earlier deploy is stopped and removed before any container changes, so it cannot scale against this rollout.
+if [ -e /etc/systemd/system/__RETIRED_UNIT__ ]; then
+  systemctl disable --now --quiet __RETIRED_UNIT__
+  rm -f /etc/systemd/system/__RETIRED_UNIT__
+  systemctl daemon-reload
+fi
 C="__COMPOSE__"
 # Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
 # bind mount also pins the source's inode: configure (place) and origin_certificate.py replace files and whole trees by
@@ -465,14 +471,6 @@ if ! echo __BOOT_UNIT_B64__ | base64 -d | cmp -s - "$unit"; then
 fi
 systemctl enable --quiet __BOOT_NAME__
 systemctl is-active --quiet __BOOT_NAME__ || systemctl start __BOOT_NAME__
-# The replica policy (see SCALE_UNIT), restarted on every rollout so it reads the shipped script and policy.
-scale=/etc/systemd/system/__SCALE_NAME__
-if ! echo __SCALE_UNIT_B64__ | base64 -d | cmp -s - "$scale"; then
-  echo __SCALE_UNIT_B64__ | base64 -d > "$scale.tmp" && chmod 0644 "$scale.tmp" && mv "$scale.tmp" "$scale"
-  systemctl daemon-reload
-fi
-systemctl enable --quiet __SCALE_NAME__
-systemctl restart __SCALE_NAME__
 echo "recreated=${R:+1}"
 """
 BOOT_NAME = 'maps-stack.service'
@@ -498,29 +496,18 @@ TimeoutStopSec=600
 [Install]
 WantedBy=multi-user.target
 """
-SCALE_NAME = 'maps-autoscale.service'
-# PartOf and After the boot unit: it starts after the stack and stops before the stack's ordered stop.
-SCALE_UNIT = f"""[Unit]
-Description=Maps replica policy (compose project {PROJECT})
-PartOf={BOOT_NAME}
-After={BOOT_NAME}
-
-[Service]
-Type=simple
-ExecStart=/usr/bin/python3 {SERVER_REPO}/deploy/autoscale.py {SERVER_REPO}/deploy/scaling-policy.json {base64.b64encode(COMPOSE.encode()).decode()}
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-"""
-BOOT_CHECK = f'systemctl is-enabled {BOOT_NAME}; systemctl is-active {BOOT_NAME}; true'
+# The replica policy unit earlier deploys installed (21 Dec 2026: removed with the policy). Valhalla runs one replica
+# because the release service sends it at most CountryEngineSlots operations at once, as many as one replica's worker
+# threads, so a second adds no capacity (tests/deploy/test_national_services.py, ValhallaEngine).
+RETIRED_UNIT = 'maps-autoscale.service'
+BOOT_CHECK = (f'systemctl is-enabled {BOOT_NAME}; systemctl is-active {BOOT_NAME}; '
+              f'[ -e /etc/systemd/system/{RETIRED_UNIT} ] && echo retired-unit-present || echo retired-unit-absent; true')
 
 
 def boot_checks(text):
-    """The boot unit is enabled and active (active means its ordered stop runs at shutdown)."""
+    """The boot unit is enabled and active (active means its ordered stop runs at shutdown), and no replica policy unit is left."""
     lines = text.split()
-    return {'boot_unit': lines[:2] == ['enabled', 'active']}
+    return {'boot_unit': lines[:2] == ['enabled', 'active'], 'no_replica_policy_unit': lines[2:3] == ['retired-unit-absent']}
 # Started, in order, before the final `up`; the final `up` starts exactly the rest.
 STARTED_FIRST = ('database', 'secrets-init', 'martin')
 
@@ -531,7 +518,7 @@ def up_script(tools_image):
     return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
             .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
             .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME)
-            .replace('__SCALE_UNIT_B64__', base64.b64encode(SCALE_UNIT.encode()).decode()).replace('__SCALE_NAME__', SCALE_NAME))
+            .replace('__RETIRED_UNIT__', RETIRED_UNIT))
 
 
 def diagnostics(target, label):
@@ -667,7 +654,7 @@ def image_checks(found, pinned):
 
 
 def services(target):
-    """service -> dict(state, health, exit_code, restarts) from docker inspect of the project's containers."""
+    """service -> dict(state, health, exit_code, restarts, replicas) from docker inspect of the project's containers."""
     script = f"for id in $({COMPOSE} ps -a -q); do docker inspect --format '{STATUS_FORMAT}' $id; done"
     return parse_services(remote.run(target, script, 'stack_status', 'inspect', root=True))
 
@@ -679,10 +666,12 @@ def parse_services(text):
         if len(parts) == 5:
             name, status, health, code, restarts = parts
             seen = found.get(name)
+            replicas = seen['replicas'] + 1 if seen else 1
             # A scaled service has one line per replica: an unhealthy one must not be hidden by a healthy one.
             if seen and (seen['state'] != 'running' or seen['health'] not in ('healthy', 'none') or seen['restarts']):
+                seen['replicas'] = replicas
                 continue
-            found[name] = dict(state=status, health=health, exit_code=int(code), restarts=int(restarts))
+            found[name] = dict(state=status, health=health, exit_code=int(code), restarts=int(restarts), replicas=replicas)
     return found
 
 
@@ -704,6 +693,7 @@ def status_checks(found):
             results[f'service:{name}'] = bool(item) and item['state'] == 'running' and item['health'] in ('healthy', 'none') \
                 and item['restarts'] == 0
     results['no_unexpected_services'] = not set(found) - expected_services()
+    results['engine_replicas'] = found.get('valhalla', {}).get('replicas') == national_services.engine_replicas()
     return results
 
 

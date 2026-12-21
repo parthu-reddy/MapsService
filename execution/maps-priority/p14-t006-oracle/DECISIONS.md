@@ -452,3 +452,6 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   on a new connection. With one address the first answer stands. Engine requests only compute, so repeating one is safe.
   - **Before the fix:** `scripts/deploy/scale_down_check.py` got 503 for 64 of 153 release context requests.
   - **After:** not yet run; it needs the new images on staging.
+  - **Superseded 21 Dec 2026:** Valhalla is fixed at one replica and the autoscaler is removed (P14-T020 DECISIONS, "One engine
+    replica"). No replica is removed while serving, so the retry, the 30 s connection rotation and `scale_down_check.py` are deleted. The
+    engine client is a plain client on the pool's transport (`internal/routinggraph/engine.go`).

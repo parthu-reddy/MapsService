@@ -2,8 +2,17 @@
   "schema_version": 1,
   "host": "one VM (4 CPU, 24 GB)",
   "services": {
-    "edge": {"min": 1, "max": 2, "warm": "listener stays closed until readiness passes (internal/platform/server listenWhenReady)"},
-    "valhalla": {"min": 1, "max": 2, "warm": "compose healthcheck on /status; same read-only graph mount and image digest"}
+    "edge": {
+      "min": 1,
+      "max": 2,
+      "warm": "listener stays closed until readiness passes (internal/platform/server listenWhenReady)"
+    },
+    "valhalla": {
+      "min": 1,
+      "max": 1,
+      "warm": "compose healthcheck on /status",
+      "fixed": "one replica (deploy.replicas, derived from CountryEngineSlots and the engine's worker threads): the release service sends it at most as many operations at once as one replica has threads"
+    }
   },
   "fixed": {
     "gateway": "per-client and aggregate quotas are partitioned by MAPS_GATEWAY_MAXIMUM_REPLICAS (default 1); a second replica without it doubles every limit",
@@ -13,7 +22,9 @@
     "release": "issues and holds release contexts in its own process",
     "spatial": "not drilled: stateless, the same readiness path as edge without private state",
     "routing": "not drilled: stateless hop to the release/engine path",
-    "martin": "not drilled", "public": "not drilled", "assets": "not drilled"
+    "martin": "not drilled",
+    "public": "not drilled",
+    "assets": "not drilled"
   },
-  "policy": "config/deploy/scaling-policy.json (scripts/deploy/autoscale.py, maps-autoscale.service)"
+  "policy": "none, so autoscale_oscillation is not applicable while valhalla max is 1 (derived in record.py): replicas are set by hand (edge, in the drill) or by compose (every other service)"
 }

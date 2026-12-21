@@ -154,3 +154,37 @@ lookup + kill). Inspection also confirmed the 702 read-back rows vs 642 deleted 
 - **No duplicate:** 24 setup + 618 mix + 18 volley creations = 660 = resources deleted by the cleanup.
 - 197 tile requests were refused as busy, all in the first 4 s of load; the earlier drill had 200 in the same place.
 - **The policy run is reused.** Its images are older, but the policy, autoscaler and `internal/routinggraph` did not change between the builds.
+
+## One engine replica; the replica policy is removed (user, 21 December 2026: option A)
+The pass of 20 December is withdrawn. P14-T020 is open again; the ledger, STATE.json and OG28 say so.
+- **Why one replica.** The release service is Valhalla's only client (`scripts/deploy/national_services.py`
+  `release_config`). Its country pool lets `CountryEngineSlots` (2) operations reach the engine at once
+  (`internal/routinggraph/regional.go`), and one replica runs that many worker threads (`command` in
+  `deploy/compose.production.json`). A second replica only splits the same operations and brings its own cold tile caches
+  (4 x 256 MiB). P14-T006 with the same inputs showed this. With two replicas (20261221T003557Z) `route_short` p95 was
+  31 ms worse (+4 to +53) than with one (20261221T010755Z), and medians were equal. Map p95 differed by +3 ms (-10 to
+  +14). The policy added the second replica at 1x by design (K9: `up_above = 0.87 d`), so every rated-load run carried it.
+- **What is fixed.** Valhalla has `deploy.replicas: 1` in compose. `national_services.engine_replicas()` computes
+  ceil(slots / threads). `tests/deploy/test_national_services.py` requires both to be equal, and `stack.py configure`
+  checks it as `engine_replicas_derived`. Raising `CountryEngineSlots` past the threads makes the test fail, so that
+  change has to deal with the count.
+- **What is removed.** The following are gone:
+  - `scripts/deploy/autoscale.py`, `config/deploy/scaling-policy.json` and `maps-autoscale.service`.
+  - Procedure `P14-T020P` and profile `p14-t020-policy`.
+  - `record.py --demand` and the policy gates p1–p4.
+  - The drill's observe mode, its policy-unit stop and start, and its Valhalla add, kill and restore.
+  - `scale_down_check.py`, which existed for Valhalla scale-down.
+  - `internal/routinggraph/rotate.go`, which closed engine connections every 30 s so an added replica got traffic and
+    retried on another replica. It is replaced by `engine.go`, a plain client with the pool's own transport.
+  - Phase2_Calibration.
+- **On the VM.** `stack.py up` stops, disables and deletes a leftover `maps-autoscale.service` before any container
+  changes. `deploy` and `reboot-check` report `no_replica_policy_unit`, and every
+  status check requires the derived number of Valhalla containers (`engine_replicas`). The configure step replaces the deploy tree
+  wholesale, which removes the shipped `autoscale.py` and `scaling-policy.json`.
+- **K1, K8 to K10 no longer apply.** Edge is still drilled by hand, from one to two replicas and back. Valhalla is sampled
+  only, so a stray second replica fails g10.
+- **Oscillation is not applicable (user, 21 December 2026).** With one engine replica there is no scaling threshold to vary
+  load around. `record.py` `oscillation()` derives this from three counts that must each be 1: slots over threads in the code,
+  `deploy.replicas` in compose, and the distinct Valhalla containers sampled in the run. Any other count puts the variant
+  back in `variants_not_executed`, so the verdict is `incomplete`. `record_staging_result.py` repeats the check before a pass.
+- **Verdict.** P14-T020 stays open until a Phase5_OneEngineReplica drill passes on the deployed change.

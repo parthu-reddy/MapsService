@@ -44862,13 +44862,6 @@
       "scope": "A (P14-T005 run 20261215T104510Z) submitted as proof for B is refused as stale; B was measured by the same rated workload on Oracle staging and its own receipt judged by the same evaluator. Not a capacity rating and not production acceptance.",
       "run_id": "20261219T113125Z",
       "previous_state": null
-    },
-    "P14-T020": {
-      "status": "passed",
-      "evidence_path": "evidence/P14/P14-T020/manifest.json",
-      "scope": "Original procedure executed on Oracle staging (maps.labouffe.in) in two runs under the adopted mixed traffic. Drill: an unready then ready edge replica and a Valhalla replica added, the busiest of each killed, restored and removed, with writes in progress at the edge kill. Policy run: the deployed policy alone while load steps around its thresholds. Warm readiness, compatibility, replayed writes, duplicates, ACLs and stability re-derived from raw rows and samples. Does not prove capacity or availability.",
-      "run_id": "20261220T041333Z",
-      "previous_state": null
     }
   },
   "external_gates": {

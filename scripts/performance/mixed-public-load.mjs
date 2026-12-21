@@ -67,11 +67,6 @@ export const PROFILES={
  'p14-t020':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:930000,
   stages:['bounded','drill','owned-test'],fullStage:'drill',fullDurationMs:930000,users:6,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,replay:{every:5,afterMs:5000},
   volley:{startMs:361900,endMs:362200,kinds:['note_create','area_create','note_create']}},
- // p14-t020-policy: the same while the deployed replica policy acts: load rises and falls around its thresholds, never above the rated load. Ten
- // shards as in p14-t006.
- 'p14-t020-policy':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:10,timeoutMs:5000,maxBodyBytes:2**23,maxLagMs:250,maxDurationMs:1230000,
-  stages:['bounded','policy','owned-test'],fullStage:'policy',users:10,acl:{firstMs:5000,shardStepMs:1000,everyMs:10000},readbackPaceMs:100,replay:{every:5,afterMs:5000},
-  steps:[[30,0.5],[180,0.5],[180,1],[180,0.75],[240,0.5],[180,1],[240,0.5]]},
 };
 // The offer schedule: offer g leaves at at(g) ms after the shared start instant. Without steps, one rate (g/rate); with
 // steps, step i offers rate × multiplier_i per second for its length, so the cycle (and with it the mix) is the same in

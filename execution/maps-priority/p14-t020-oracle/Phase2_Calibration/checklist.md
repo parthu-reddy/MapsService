@@ -1,5 +1,0 @@
-- [x] Preflight
-- [x] Policy deployed and active; one replica of each service
-- [x] Bounded run; drill actions all without error; baseline restored
-- [x] Thresholds set from `--demand`, committed and redeployed
-- [x] Every failed gate diagnosed from the run's numbers (tooling fault fixed; service fault reported, not tuned away)

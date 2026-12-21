@@ -169,15 +169,10 @@ def build_seconds(frozen=None):
         return None
     return f['baseline_s'] + f['candidate_timeout_s'] + f['candidate_slack_s'] + sum(x['window_s'] for x in f['exhaust']) + f['recovery_s']
 # P14-T020 (execution/maps-priority/p14-t020-oracle): P14-T005's mix, shards and users for 900 s after the warm-up while
-# the VM-side scale drill adds, kills and removes edge and Valhalla replicas (scale_drill.PLAN). The generator re-sends
+# the VM-side scale drill adds, kills and removes edge replicas (scale_drill.PLAN). The generator re-sends
 # every unanswered write, and every fifth answered one, with its own idempotency key.
 SCALE_PLAN = 'execution/maps-priority/p14-t020-oracle'
 SCALE_SECONDS = 900
-# The deployed policy alone (scale_drill's observe mode) under load stepped around its thresholds; the same steps as
-# mixed-public-load.mjs PROFILES['p14-t020-policy'] after the warm-up.
-POLICY_STEPS = ((180, 0.5), (180, 1), (180, 0.75), (240, 0.5), (180, 1), (240, 0.5))
-POLICY_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
-               ('scale-drill.py', 'scale-drill.jsonl', '{at}', '{compose}', 'observe'))
 SCALE_SIDE = (('soak-sampler.py', 'soak-samples.jsonl', '10'), ('stress-guard.py', 'stress-guard.jsonl', '{label}', '2048', '5120'),
               ('scale-drill.py', 'scale-drill.jsonl', '{at}', '{compose}'))
 ACL_PROBES = ('acl_area_get_foreign', 'acl_note_get_foreign', 'acl_area_put_foreign', 'acl_area_get_anonymous')
@@ -206,12 +201,8 @@ PROCEDURES = {
                      keep_rows=False, build=True, sample_s=60),
     'P14-T020': dict(id='P14-T020', profile='p14-t020', users=load_users.USERS[:6], placement=PLACEMENT, full_stage='drill', full_seconds=SCALE_SECONDS,
                      runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,
-                     validation=f'{SCALE_PLAN}/Phase4_InFlightWrite/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=SCALE_SIDE,
+                     validation=f'{SCALE_PLAN}/Phase5_OneEngineReplica/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=SCALE_SIDE,
                      keep_rows=False, scale=True, sample_s=10),
-    'P14-T020P': dict(id='P14-T020P', profile='p14-t020-policy', users=load_users.USERS, placement=STRESS_PLACEMENT, full_stage='policy', full_seconds=1200,
-                      runs=ROOT/'evidence/P14/P14-T020/generator-runs', vm_root='/opt/maps/p14-t020/runs', acl=DRILL_ACL,
-                      validation=f'{SCALE_PLAN}/Phase3_Drill/validation.md', decisions=f'{SCALE_PLAN}/DECISIONS.md', side=POLICY_SIDE,
-                      keep_rows=False, scale=True, steps=POLICY_STEPS, warmup_multiplier=0.5, sample_s=10),
 }
 # D21: city centres (approximate, public knowledge) for tiles and seeded short urban route pairs.
 CITIES = (('delhi', 77.2090, 28.6139), ('mumbai', 72.8777, 19.0760), ('bengaluru', 77.5946, 12.9716), ('chennai', 80.2707, 13.0827),
@@ -258,7 +249,7 @@ def step_plan(procedure, seconds):
     lengths[-1] += seconds - sum(lengths)
     if lengths[-1] < 1:
         raise RuntimeError('stress_steps_too_short')
-    return [[procedure['placement']['warmup_seconds'], procedure.get('warmup_multiplier', 1)]] + [[n, m] for n, (_, m) in zip(lengths, steps)]
+    return [[procedure['placement']['warmup_seconds'], 1]] + [[n, m] for n, (_, m) in zip(lengths, steps)]
 
 
 def drill_instants(procedure, seconds):

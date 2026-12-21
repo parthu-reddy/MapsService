@@ -550,7 +550,7 @@ test('P14-T020: volley offsets, isolation from the mix, volley replay with the s
  const times=all.flat().map(x=>x.offset).sort((a,b)=>a-b);
  assert.equal(times[0],361900);assert.equal(times.at(-1),362200);
  assert.ok(times.slice(1).every((v,i)=>v-times[i]>=17&&v-times[i]<=18),'evenly spread across 300 ms');
- assert.equal(PROFILES['p14-t020-policy'].volley,undefined);
+ assert.equal(PROFILES['p14-t005'].volley,undefined);
 
  // Short run where the window does not reach 361,900 ms: volley does not run.
  const stored=new Map(),keysSeen=[];let failedFirstNote=false;
@@ -619,7 +619,7 @@ test('P14-T020: volley offsets, isolation from the mix, volley replay with the s
  const noteKeys=keysSeen.filter(k=>k.path==='/api/v1/metadata/records').map(k=>k.key);
  assert.ok(noteKeys.length>=2&&noteKeys.length>new Set(noteKeys).size,'replayed with the same Idempotency-Key');
  assert.equal(rD.created,ownResources(dropped.f.fake.state),'distinct created count equals server resources');
- // Full drill rejects overriding volley; policy profile rejects volley.
+ // Full drill rejects overriding volley; a profile without one rejects it.
  await assert.rejects(mixedLoad({...dropped.config,stage:'drill',volley:3000},{durationMs:930000,signal:AbortSignal.timeout(2000)}),/invalid_volley/);
- await assert.rejects(mixedLoad({...dropped.config,profile:'p14-t020-policy',users:SMOKE_USERS,shard:{...dropped.config.shard,count:10},steps:[[1,0.5],[1,0.5],[1,1],[1,0.75],[1,0.5],[1,1],[1,0.5]],volley:3000},{durationMs:7000,signal:AbortSignal.timeout(2000)}),/invalid_volley/);
+ await assert.rejects(mixedLoad({...dropped.config,profile:'p14-t018',volley:3000},{durationMs:7000,signal:AbortSignal.timeout(2000)}),/invalid_volley/);
 });

@@ -1,3 +1,19 @@
+## P14-T020 open again: one engine replica, replica policy removed (not deployed) — 21 December 2026
+
+Ledger **488/507 passed, 19 remaining** (P14-T020 reopened).
+
+- **Decided (user, option A):** Valhalla runs one replica. A second cannot add capacity: the release service sends it at most
+  `CountryEngineSlots` operations at once, as many as one replica's worker threads. P14-T006 with identical inputs had `route_short`
+  p95 31 ms worse with two replicas than with one ([decision](execution/maps-priority/p14-t020-oracle/DECISIONS.md)).
+- **Changed:** compose pins `deploy.replicas: 1`, derived from the slots and threads and tested. The autoscaler, its unit and policy file,
+  the policy run, the drill's Valhalla actions, `scale_down_check.py` and the rotating engine client are removed. `stack.py up` deletes a
+  leftover `maps-autoscale.service`; `stack.py deploy` and
+  `reboot-check` report `no_replica_policy_unit`, and every status check requires the derived Valhalla count (`engine_replicas`).
+- **Withdrawn:** the 20 December pass rested on the policy run; its receipt stays as history.
+- **Next:** deploy, then the [Phase 5 drill](execution/maps-priority/p14-t020-oracle/Phase5_OneEngineReplica/plan.md). `autoscale_oscillation`
+  is not applicable with one engine replica (user, 21 December 2026). The recorder derives that from the code, compose and the run's
+  samples, and treats the variant as not executed if any of them gives another count.
+
 ## Routing scale-down no longer fails the release context (fix not yet deployed) — 20 December 2026
 
 Ledger **489/507 passed, 18 remaining** (no change).

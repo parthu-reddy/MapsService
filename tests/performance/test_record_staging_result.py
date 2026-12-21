@@ -32,9 +32,20 @@ class RecordStagingResult(unittest.TestCase):
 
     def test_every_run_is_bound_and_a_pass_with_a_missing_variant_is_refused(self):
         self.assertEqual(R.run_ids(dict(verdict='passed', run_id='d')), ['d'])
-        self.assertEqual(R.run_ids(dict(verdict='passed', run_id='d', policy_run_id='p', variants_not_executed=[])), ['d', 'p'])
         with self.assertRaises(AssertionError):
             R.run_ids(dict(verdict='passed', run_id='d', variants_not_executed=['in_flight_write_replay']))
+
+    def test_a_variant_is_not_applicable_only_with_one_engine_replica_everywhere(self):
+        one = dict(derived=1, compose=1, sampled_in_run=1)
+
+        def judged(counts):
+            return dict(verdict='passed', run_id='d', variants_not_executed=[], variants_not_applicable=dict(autoscale_oscillation=dict(engine_replicas=counts)))
+        self.assertEqual(R.run_ids(judged(one)), ['d'])
+        self.assertIn('autoscale_oscillation is not applicable', R.not_applicable(judged(one))[0])
+        self.assertEqual(R.not_applicable(dict(verdict='passed')), [])
+        for bad in (dict(one, derived=2), dict(one, compose=2), dict(one, compose=None), dict(one, sampled_in_run=2), dict(derived=1), {}):
+            with self.assertRaises(AssertionError):
+                R.run_ids(judged(bad))
 
     def test_an_input_changed_since_the_run_is_named_not_bound(self):
         with tempfile.TemporaryDirectory() as folder:

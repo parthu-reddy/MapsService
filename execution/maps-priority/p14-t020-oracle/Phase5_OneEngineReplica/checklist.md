@@ -1,0 +1,6 @@
+- [x] Autoscaler, unit, policy file, policy run, calibration phase and Valhalla drill actions removed; Valhalla's replica count derived and tested
+- [x] Unit tests and planted defects pass before any run (`test_p14_t020`, `test_national_services`, `test_stack_rollout`, `test_record_staging_result`, node `p14-load.test.mjs`, `go test ./internal/routinggraph/`; `mutate.py` on `p14_t020.json`, `engine_replicas.json`, `record_staging_result.json`)
+- [ ] Deployed: `maps-autoscale.service` absent, one Valhalla replica (`stack.py deploy`: `no_replica_policy_unit` and `engine_replicas` true)
+- [ ] Full 900 s drill; `record.py <RUN> --check` with g1–g12 holding
+- [x] User decision (21 December 2026): `autoscale_oscillation` is not applicable with one engine replica; derived in `record.py`, refused with any other count, planted defects caught
+- [ ] Recording and ledger, only after that drill

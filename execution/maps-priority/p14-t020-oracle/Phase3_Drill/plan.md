@@ -1,4 +1,7 @@
-# Phase 3 — the two runs of record
+# Phase 3 — the two runs of record (19 December 2026; history)
+
+The policy run and its procedure `P14-T020P` were removed on 21 December 2026 (DECISIONS, "One engine replica"). The
+commands below no longer run; Phase5_OneEngineReplica holds the current drill.
 
 ```bash
 caffeinate -i python3 scripts/performance/p14_oracle.py --procedure P14-T020 --seconds 900

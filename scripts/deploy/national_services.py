@@ -281,6 +281,28 @@ def search_config(config, manifest=SEARCH_MANIFEST, engine='http://nominatim:808
     return dict(engine_url=engine, manifest=SEARCH_MANIFEST_VM, manifest_sha256=hashlib.sha256(raw).hexdigest())
 
 
+REGIONAL_GO = ROOT/'internal/routinggraph/regional.go'
+COMPOSE_PRODUCTION = ROOT/'deploy/compose.production.json'
+
+
+def engine_replicas(regional=REGIONAL_GO, compose=COMPOSE_PRODUCTION):
+    """Valhalla replicas the release service can use. Its country pool sends at most CountryEngineSlots operations to the
+    engine at once (internal/routinggraph/regional.go) and each replica runs the worker threads its compose command names,
+    so more than ceil(slots / threads) replicas only split the same requests and add cold tile caches (P14-T006
+    20261221T003557Z against 20261221T010755Z). It is the count compose runs (deploy.replicas)."""
+    import re
+    slots = re.search(r'^const CountryEngineSlots = (\d+)$', Path(regional).read_text(), re.M)
+    command = json.loads(Path(compose).read_text())['services']['valhalla']['command']
+    if not slots or len(command) != 2 or not command[1].isdigit() or int(command[1]) < 1:
+        raise ValueError('engine_concurrency_unreadable')
+    return math.ceil(int(slots.group(1)) / int(command[1]))
+
+
+def engine_replicas_declared(compose=COMPOSE_PRODUCTION):
+    """The Valhalla replicas compose runs (deploy.replicas), or None when it names none."""
+    return (json.loads(Path(compose).read_text())['services']['valhalla'].get('deploy') or {}).get('replicas')
+
+
 def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', engine='http://valhalla:8002', search_manifest=SEARCH_MANIFEST):
     """The production-mode internal/releasestartup configuration for the shipped files (stack.py configure writes it)."""
     files, routing = shipment['files'], config['routing']

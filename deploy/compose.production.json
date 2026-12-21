@@ -496,6 +496,9 @@
       ],
       "mem_limit": "2048m",
       "cpus": 2,
+      "deploy": {
+        "replicas": 1
+      },
       "networks": [
         "app"
       ],

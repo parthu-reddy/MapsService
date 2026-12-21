@@ -452,8 +452,8 @@
   {
     "name": "boot_check_always_true",
     "file": "scripts/deploy/stack.py",
-    "old": "return {'boot_unit': lines[:2] == ['enabled', 'active']}",
-    "new": "return {'boot_unit': True}",
+    "old": "return {'boot_unit': lines[:2] == ['enabled', 'active'], 'no_replica_policy_unit'",
+    "new": "return {'boot_unit': True, 'no_replica_policy_unit'",
     "command": [
       "python3",
       "-m",
