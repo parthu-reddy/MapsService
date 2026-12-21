@@ -3,7 +3,7 @@
   "source_file": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/india-261018.osm.pbf",
   "source_sha256": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06",
   "source_bytes": 1711013503,
-  "engine_image": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:61580b059d43af200c0c8e3d134eb0867a16b8b2@sha256:d2baac5acda7aab11f5a2ef9d75b2335e6ea1bb8f0b88365579f24f139d3e6ac",
+  "engine_image": "hyd.ocir.io/axboggo7hxqm/maps/nominatim:42eae8e9169d29508e143e3e77c75caf7fe12551@sha256:abe19b9d8bbc380fffc3576b49e9681b352866298b3bb21821dba4c49153c545",
   "engine_version": "5.3.2",
   "build": {
     "cpus": 4,
