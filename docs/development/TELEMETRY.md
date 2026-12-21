@@ -460,7 +460,10 @@ The front proxy (Caddy with `proxy/admission`) bounds each class of gateway requ
 | Class | Paths | Active | Queued | Wait | Refusal code |
 |---|---|---|---|---|---|
 | tiles | `/terrain/`, `/public/<release>/`, `/assets/<release>/` | 96 | 96 | 100 ms | `PROXY_TILE_BUSY` |
-| api | `/api/` | 48 | 48 | 100 ms | `PROXY_API_BUSY` |
+| session | `/api/v1/maps-session/` | 16 | 16 | 100 ms | `PROXY_SESSION_BUSY` |
+| api | every other `/api/` path | 48 | 48 | 100 ms | `PROXY_API_BUSY` |
+
+Sign-in and session requests have their own slots since 21 December 2026, so a flood of routes or searches cannot refuse them.
 
 Any other request is answered at once with 503, the class's code, `Retry-After: 1`, `no-store` and the error envelope.
 
@@ -475,4 +478,6 @@ Any other request is answered at once with 503, the class's code, `Retry-After: 
   is logged.
 - **Guards:**
   - `proxy/admission/admission_test.go`, with planted defects in `proxy/admission/admission_mutations.json`;
-  - `tests/deploy/test_proxy_admission.py`, with planted defects in `tests/deploy/mutations/p14_t006_front_door.json`.
+  - `tests/deploy/test_proxy_admission.py`, with planted defects in `tests/deploy/mutations/p14_t006_front_door.json` and
+    `tests/deploy/mutations/p14_t006_session_class.json`;
+  - `proxy/cmd/caddy/caddyfile_test.go`, which runs the deployed gateway block in Caddy and fills one class at a time.

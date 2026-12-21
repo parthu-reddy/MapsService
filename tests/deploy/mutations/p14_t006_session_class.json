@@ -1,0 +1,233 @@
+[
+ {
+  "name": "session-class-removed",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "   maps_admission @session session {\n    active 16\n    queued 16\n    wait 100ms\n    code PROXY_SESSION_BUSY\n   }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+ },
+ {
+  "name": "session-still-in-api",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "  not path /api/v1/maps-session/*\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+ },
+ {
+  "name": "session-matcher-misses-login",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": " @session path /api/v1/maps-session/*\n",
+  "new": " @session path /api/v1/maps-session/session\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+ },
+ {
+  "name": "example-without-session-class",
+  "file": "deploy/Caddyfile.production.example",
+  "old": "   maps_admission @session session {\n    active 16\n    queued 16\n    wait 100ms\n    code PROXY_SESSION_BUSY\n   }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+  ],
+  "expect": "test_every_gateway_request_is_in_exactly_one_class_ahead_of_the_gateway"
+ },
+ {
+  "name": "session-active-above-identity-limit",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "    active 16\n    queued 16\n",
+  "new": "    active 24\n    queued 24\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_session_slots_are_the_edges_own_limits"
+  ],
+  "expect": "test_session_slots_are_the_edges_own_limits"
+ },
+ {
+  "name": "identity-limit-changed-alone",
+  "file": "internal/identity/java_client.go",
+  "old": "inflight: make(chan struct{}, 16)",
+  "new": "inflight: make(chan struct{}, 12)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_session_slots_are_the_edges_own_limits"
+  ],
+  "expect": "test_session_slots_are_the_edges_own_limits"
+ },
+ {
+  "name": "edge-slots-changed-alone",
+  "file": "internal/identity/java_relay.go",
+  "old": "admitted: make(chan struct{}, 64)",
+  "new": "admitted: make(chan struct{}, 48)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_session_slots_are_the_edges_own_limits"
+  ],
+  "expect": "test_session_slots_are_the_edges_own_limits"
+ },
+ {
+  "name": "session-active-below-peak",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "    active 16\n    queued 16\n",
+  "new": "    active 10\n    queued 16\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_session_slots_clear_the_measured_session_peaks"
+  ],
+  "expect": "test_session_slots_clear_the_measured_session_peaks"
+ },
+ {
+  "name": "session-queue-dropped",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "    active 16\n    queued 16\n",
+  "new": "    active 16\n    queued 0\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_session_slots_clear_the_measured_session_peaks"
+  ],
+  "expect": "test_session_slots_clear_the_measured_session_peaks"
+ },
+ {
+  "name": "session-refused-as-api",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "code PROXY_SESSION_BUSY",
+  "new": "code PROXY_API_BUSY",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_proxy_admission.ProxyAdmission.test_each_class_has_its_code_and_bounds_inside_the_validated_range"
+  ],
+  "expect": "PROXY_SESSION_BUSY"
+ },
+ {
+  "name": "caddy-session-shares-api-slots",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "  not path /api/v1/maps-session/*\n",
+  "new": "",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./cmd/caddy",
+   "-run",
+   "TestDeployedClassesKeepSessionTrafficApart"
+  ],
+  "expect": "a full api class refused a session request",
+  "cwd": "proxy"
+ },
+ {
+  "name": "caddy-session-refusal-code",
+  "file": "deploy/Caddyfile.cloudflare",
+  "old": "code PROXY_SESSION_BUSY",
+  "new": "code PROXY_API_BUSY",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./cmd/caddy",
+   "-run",
+   "TestDeployedClassesKeepSessionTrafficApart"
+  ],
+  "expect": "want 503 PROXY_SESSION_BUSY",
+  "cwd": "proxy"
+ },
+ {
+  "name": "keeper-drops-refusal-code",
+  "file": "scripts/performance/p14_keeper.py",
+  "old": "                row['refusal_code'] = refusal_code(raw)\n",
+  "new": "                pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle.Keeper.test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+  ],
+  "expect": "test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+ },
+ {
+  "name": "keeper-reads-only-the-proxy-body",
+  "file": "scripts/performance/p14_keeper.py",
+  "old": " else body.get('code')\n",
+  "new": " else None\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle.Keeper.test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+  ],
+  "expect": "test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+ },
+ {
+  "name": "keeper-logs-any-text",
+  "file": "scripts/performance/p14_keeper.py",
+  "old": "isinstance(code, str) and REFUSAL_CODE.fullmatch(code)",
+  "new": "isinstance(code, str)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle.Keeper.test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+  ],
+  "expect": "test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+ },
+ {
+  "name": "keeper-names-an-answer-a-refusal",
+  "file": "scripts/performance/p14_keeper.py",
+  "old": "if status is not None and status >= 400:",
+  "new": "if status is not None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle.Keeper.test_an_answered_or_unreachable_session_request_carries_no_refusal_code"
+  ],
+  "expect": "test_an_answered_or_unreachable_session_request_carries_no_refusal_code"
+ },
+ {
+  "name": "report-loses-refusals",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "e['refusals'][code] = e['refusals'].get(code, 0) + 1",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle.Keeper.test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+  ],
+  "expect": "test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused"
+ }
+]

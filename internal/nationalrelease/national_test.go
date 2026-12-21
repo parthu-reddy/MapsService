@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -169,7 +170,7 @@ func TestAdjacencyRefusals(t *testing.T) {
 }
 
 // engineAnswers are Nominatim 5.3.2 jsonv2 answers by request path and query (shapes recorded from the national build,
-// testdata/nominatim). The fake serves them byte for byte.
+// testdata/nominatim). The fake serves them as recorded, cut to the limit asked for.
 func geocoderFixture(t *testing.T, root string, answers map[string]string) SearchConfig {
 	t.Helper()
 	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -186,6 +187,13 @@ func geocoderFixture(t *testing.T, root string, answers map[string]string) Searc
 		if !ok {
 			http.Error(w, "unexpected "+key, 500)
 			return
+		}
+		if limit, e := strconv.Atoi(r.URL.Query().Get("limit")); e == nil {
+			var rows []json.RawMessage
+			if json.Unmarshal([]byte(body), &rows) == nil && len(rows) > limit {
+				cut, _ := json.Marshal(rows[:limit])
+				body = string(cut)
+			}
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		_, _ = w.Write([]byte(body))

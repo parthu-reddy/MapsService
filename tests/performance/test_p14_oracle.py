@@ -535,6 +535,40 @@ class Keeper(unittest.TestCase):
         self.assertEqual((facts['sign_ins'], facts['failed_passes']), (3, 0))
         self.assertLessEqual(facts['max_refresh_gap_s'], oracle.SESSION_GAP_S)
 
+    def test_a_refused_session_request_is_logged_with_the_code_of_the_hop_that_refused(self):
+        phone = phase2.vm.phone(481)
+        proxy = b'{"error":{"code":"PROXY_SESSION_BUSY","message":"The Maps service is busy. Retry later.","request_id":"r"}}'
+        for raw, code in ((proxy, 'PROXY_SESSION_BUSY'), (b'{"code":"AUTHORITY_UNAVAILABLE"}', 'AUTHORITY_UNAVAILABLE'),
+                          (b'', None), (b'<html>', None), (b'[]', None), (b'{"error":"PROXY_SESSION_BUSY"}', None),
+                          (json.dumps(dict(code=phone)).encode(), None), (json.dumps(dict(code='FREE ' + phone)).encode(), None),
+                          (json.dumps(dict(code='A' * 41)).encode(), None)):
+            with self.subTest(raw=raw):
+                rows = []
+
+                class Refusing:
+                    def maps(self, *_):
+                        return 503, {}, raw
+                status, _, got = keeper.Counted(Refusing(), rows.append).maps('GET', '/api/v1/maps-session/session', phase2.vm.Cookies())
+                self.assertEqual((status, got), (503, raw), 'the answer itself is passed on unchanged')
+                self.assertEqual([(r['endpoint'], r['status'], r['refusal_code']) for r in rows], [('session_read', 503, code)])
+                facts = oracle.keeper_facts(json.dumps(dict(population='session', t=1.0, **rows[0])), 10)
+                self.assertEqual(facts['endpoints']['session_read']['refusals'], {code or 'unnamed': 1})
+
+    def test_an_answered_or_unreachable_session_request_carries_no_refusal_code(self):
+        rows = []
+
+        class Answering:
+            def maps(self, *_):
+                return 200, {}, b'{"code":"NOT_A_REFUSAL"}'
+
+        class Unreachable:
+            def maps(self, *_):
+                raise phase2.vm.Failure('maps_unreachable')
+        keeper.Counted(Answering(), rows.append).maps('GET', '/api/v1/maps-session/session', None)
+        with self.assertRaises(phase2.vm.Failure):
+            keeper.Counted(Unreachable(), rows.append).maps('GET', '/api/v1/maps-session/session', None)
+        self.assertEqual([(r['status'], 'refusal_code' in r) for r in rows], [(200, False), (None, False)])
+
     def test_a_registry_that_does_not_match_the_users_stops_the_keeper(self):
         folder = tempfile.mkdtemp()
         config = dict(phase2.config(folder + '/state', users=(481,)), connect='proxy', subjects_file=folder + '/subjects.json', interval_seconds=15, max_seconds=30)

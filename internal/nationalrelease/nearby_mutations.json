@@ -1,0 +1,138 @@
+[
+ {
+  "name": "short-answer-never-checked",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "if unseenBeyond(rows, lon, lat, reach) {",
+  "new": "if unseenBeyond(rows, lon, lat, reach) || true {",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestNearbyPlacesAreTheSameWithFewerRowsAsked"
+  ],
+  "expect": "page differs from the full answer"
+ },
+ {
+  "name": "degrees-taken-as-north-south",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": " * math.Cos((math.Abs(lat)+nearDegrees)*math.Pi/180)",
+  "new": "",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestNearbyPlacesAreTheSameWithFewerRowsAsked"
+  ],
+  "expect": "page differs from the full answer"
+ },
+ {
+  "name": "reach-is-the-first-place",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "page.Features[limit-1].Distance",
+  "new": "page.Features[0].Distance",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestNearbyPlacesAreTheSameWithFewerRowsAsked"
+  ],
+  "expect": "page differs from the full answer"
+ },
+ {
+  "name": "few-places-need-no-check",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "\t\treach := radius\n",
+  "new": "\t\treach := 0.0\n",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestNearbyPlacesAreTheSameWithFewerRowsAsked"
+  ],
+  "expect": "page differs from the full answer"
+ },
+ {
+  "name": "fewer-rows-means-no-more",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "\tif len(rows) == 0 {\n\t\treturn true",
+  "new": "\tif len(rows) < 15 {\n\t\treturn true",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestAShortAnswerIsNotTakenAsTheLast"
+  ],
+  "expect": "a place behind repeats was lost"
+ },
+ {
+  "name": "further-in-degrees-missed",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "if unseenBeyond(rows, lon, lat, reach) {",
+  "new": "if unseenBeyond(rows, lon, lat, reach) || len(page.Features) == limit {",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestAPlaceFurtherInDegreesButNearerInMetresIsNotMissed"
+  ],
+  "expect": "nearest place missed"
+ },
+ {
+  "name": "always-asks-for-all",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "; first < discovery.PageLimit {",
+  "new": "; first < 0 {",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestTheRecordedCafesNeedOneShortAnswer"
+  ],
+  "expect": "want one answer of 15 rows"
+ },
+ {
+  "name": "never-proven",
+  "file": "internal/nationalrelease/geocoder.go",
+  "old": "return nearest > reach+0.001",
+  "new": "return nearest > reach+1e9",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "120s",
+   "./internal/nationalrelease",
+   "-run",
+   "TestTheRecordedCafesNeedOneShortAnswer"
+  ],
+  "expect": "want one answer of 15 rows"
+ }
+]

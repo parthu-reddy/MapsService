@@ -20,9 +20,15 @@ https://{$MAPS_PUBLIC_HOST} {
  # Front-door admission (P14-T006, front-door-admission/README.md): every gateway request is in exactly one class,
  # and a class beyond its bounds is refused here, before the gateway or any backend spends CPU, with 503, the
  # class's code and Retry-After. route keeps admission ahead of reverse_proxy. The bounds sit at least 1.6x above the
- # measured 1x peaks (tiles 57, dynamic 9) and are asserted by tests/deploy/test_proxy_admission.py.
+ # measured 1x peaks (tiles 57, dynamic 9, session 8) and are asserted by tests/deploy/test_proxy_admission.py.
+ # Sign-in and session traffic has its own slots, so a flood of routes or searches cannot refuse it. Its active bound is
+ # the edge's 16 concurrent Identity calls, and api plus session active is the edge's 64 request slots.
  @tiles path_regexp ^/(?:terrain/|(?:public|assets)/[0-9a-f]{64}/)
- @api path /api/*
+ @session path /api/v1/maps-session/*
+ @api {
+  path /api/*
+  not path /api/v1/maps-session/*
+ }
  handle @gateway {
   route {
    maps_admission @tiles tiles {
@@ -30,6 +36,12 @@ https://{$MAPS_PUBLIC_HOST} {
     queued 96
     wait 100ms
     code PROXY_TILE_BUSY
+   }
+   maps_admission @session session {
+    active 16
+    queued 16
+    wait 100ms
+    code PROXY_SESSION_BUSY
    }
    maps_admission @api api {
     active 48

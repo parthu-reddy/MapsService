@@ -292,24 +292,78 @@ func (g *geocoder) Reverse(ctx context.Context, lon, lat float64, lang string) (
 
 // POIs finds places of one OSM category within radius metres, nearest first. Nominatim searches the category
 // within 0.1 degree of the point (`[class=type] lat,lon`); the radius is applied here on the returned points.
+//
+// Each row costs the engine about 1 ms, so it is first asked for half as many rows again as the caller wants, and for
+// PageLimit rows only when that answer does not prove itself (unseenBeyond). Both give the same page.
 func (g *geocoder) POIs(ctx context.Context, category string, lon, lat, radius float64, lang string, limit int) (discovery.Page, error) {
+	if first := limit + (limit+1)/2; first < discovery.PageLimit {
+		page, rows, e := g.nearby(ctx, category, lon, lat, radius, lang, limit, first)
+		if e != nil {
+			return discovery.Page{}, e
+		}
+		reach := radius
+		if len(page.Features) == limit {
+			reach = *page.Features[limit-1].Distance
+		}
+		if unseenBeyond(rows, lon, lat, reach) {
+			return page, nil
+		}
+	}
+	page, _, e := g.nearby(ctx, category, lon, lat, radius, lang, limit, discovery.PageLimit)
+	return page, e
+}
+
+// nearby asks the engine for at most count rows of the category and returns the page made from them, and the rows.
+func (g *geocoder) nearby(ctx context.Context, category string, lon, lat, radius float64, lang string, limit, count int) (discovery.Page, []place, error) {
 	m := poiCategory.FindStringSubmatch(category)
 	if m == nil {
-		return discovery.Page{}, errEngine
+		return discovery.Page{}, nil, errEngine
 	}
 	var rows []place
 	q := "[" + m[1] + "=" + m[2] + "] " + coord(lat) + "," + coord(lon)
 	if e := g.get(ctx, "/search", url.Values{"q": {q}, "format": {"jsonv2"}, "addressdetails": {"1"}, "countrycodes": {"in"},
-		"limit": {strconv.Itoa(discovery.PageLimit)}, "accept-language": {language(lang)}}, &rows); e != nil || len(rows) > discovery.PageLimit {
-		return discovery.Page{}, errEngine
+		"limit": {strconv.Itoa(count)}, "accept-language": {language(lang)}}, &rows); e != nil || len(rows) > count {
+		return discovery.Page{}, nil, errEngine
 	}
-	keep := rows[:0]
+	keep := make([]place, 0, len(rows))
 	for _, r := range rows {
 		if r.Category == m[1] && r.Type == m[2] {
 			keep = append(keep, r)
 		}
 	}
-	return g.page(keep, &[2]float64{lon, lat}, radius, limit)
+	page, e := g.page(keep, &[2]float64{lon, lat}, radius, limit)
+	return page, rows, e
+}
+
+const (
+	// nearDegrees caps how far away in degrees an unseen row is assumed to be. A row further off is over 17 km away
+	// anywhere in India, beyond every radius (POIRadiusM).
+	nearDegrees = 0.2
+	// coordSlack covers the engine printing, and being asked, coordinates to 7 decimals.
+	coordSlack = 3e-7
+)
+
+// unseenBeyond reports that every place the engine has but did not return is more than reach metres from the point.
+//
+// The engine (5.3.2, search/db_searches/poi_search.py) reads places in order of distance in degrees, drops a repeat of
+// one already read, and stops at the count. So its answer is the start of the longer one, and a place it left out is at
+// least as many degrees away as the last row it returned. A degree is shortest east-west, so that distance is at least
+// the degrees times cos(latitude), taken at the edge of the area furthest from the equator. An answer of fewer rows than
+// asked for does not prove there are no more, because repeats are dropped after the count is applied; no row at all does.
+func unseenBeyond(rows []place, lon, lat, reach float64) bool {
+	if len(rows) == 0 {
+		return true
+	}
+	last := rows[len(rows)-1]
+	x, e1 := strconv.ParseFloat(last.Lon, 64)
+	y, e2 := strconv.ParseFloat(last.Lat, 64)
+	if e1 != nil || e2 != nil {
+		return false
+	}
+	degrees := math.Min(math.Hypot(x-lon, y-lat), nearDegrees) - coordSlack
+	const metresPerDegree = 6371008.8 * math.Pi / 180
+	nearest := degrees * metresPerDegree * math.Cos((math.Abs(lat)+nearDegrees)*math.Pi/180) * 0.999
+	return nearest > reach+0.001 // distances are rounded to a millimetre
 }
 
 func coord(v float64) string { return strconv.FormatFloat(v, 'f', 7, 64) }

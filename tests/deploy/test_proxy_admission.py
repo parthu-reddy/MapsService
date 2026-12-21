@@ -12,9 +12,12 @@ RUNS = {'P14-T005': (ROOT/'evidence/P14/P14-T005/generator-runs/20261215T104510Z
         'P14-T006': (ROOT/'evidence/P14/P14-T006/generator-runs/20261218T045916Z', 'stress', {0, 1})}
 # README.md's recorded 1x peaks (tiles, dynamic) and the rerun's hold capacity in tiles a second.
 RECORDED_PEAKS = {'P14-T005': (48, 8), 'P14-T006': (57, 9)}
+# README.md's recorded peaks of session requests in flight over four P14-T006 runs: at 1x and in the overload steps.
+SESSION_PEAK_1X, SESSION_PEAK_OVERLOAD = 8, 11
+SESSION_RUNS = ROOT/'evidence/P14/P14-T006/generator-runs'
 HOLD_TILES_PER_S = 256.3
 MARGIN, WAIT_BOUND_S = 1.6, 1.0
-CODES = {'tiles': 'PROXY_TILE_BUSY', 'api': 'PROXY_API_BUSY'}
+CODES = {'tiles': 'PROXY_TILE_BUSY', 'session': 'PROXY_SESSION_BUSY', 'api': 'PROXY_API_BUSY'}
 
 
 def blocks(text):
@@ -49,7 +52,9 @@ def find(nodes, predicate):
 
 def admission(text):
     site = next(children for head, children in blocks(text) if head.startswith(('https://', '{$MAPS_PUBLIC_HOST}')))
-    matchers = {head.split()[0]: head.split(None, 2)[1:] for head, children in site if head.startswith('@') and children is None}
+    # A one-line matcher is its words; a block matcher is the list of its lines, all of which must hold.
+    matchers = {head.split()[0]: head.split(None, 2)[1:] if children is None else [line for line, _ in children]
+                for head, children in site if head.startswith('@')}
     handle = next(children for head, children in site if head == 'handle @gateway')
     return site, matchers, handle
 
@@ -72,6 +77,26 @@ def peaks(folder, prefix, steps):
     return peak[1], peak[0]
 
 
+def session_peaks(files, start):
+    """(1x, overload) peaks of session requests in flight, from the keepers' logs. The steps are the frozen plan's: 1x until 330 s
+    and after the recovery budget at 870 s, overload from 330 to 750 s after the start."""
+    events = []
+    for path in files:
+        for line in path.read_text().splitlines():
+            r = json.loads(line) if line.startswith('{') else {}
+            if r.get('population') == 'session' and r['endpoint'] != 'dev_otp_lookup':  # that one goes to labouffe.in
+                events += [(r['t'] - r['elapsed_ms'] / 1000 - start, 1), (r['t'] - start, -1)]
+    events.sort()
+    current, quiet, overload = 0, 0, 0
+    for at, delta in events:
+        current += delta
+        if 330 <= at <= 750:
+            overload = max(overload, current)
+        elif 0 < at < 330 or at > 870:
+            quiet = max(quiet, current)
+    return quiet, overload
+
+
 class ProxyAdmission(unittest.TestCase):
     def setUp(self):
         self.parsed = {path.name: admission(path.read_text()) for path in CADDYFILES}
@@ -82,23 +107,26 @@ class ProxyAdmission(unittest.TestCase):
                 self.assertEqual([head for head, _ in handle], ['route'], 'admission runs inside one route block')
                 route = handle[0][1]
                 heads = [head.split() for head, _ in route]
-                self.assertEqual([h[:3] for h in heads[:2]], [['maps_admission', '@tiles', 'tiles'], ['maps_admission', '@api', 'api']])
-                self.assertEqual(heads[2][0], 'reverse_proxy', 'admission comes before reverse_proxy')
+                self.assertEqual([h[:3] for h in heads[:3]], [['maps_admission', '@tiles', 'tiles'], ['maps_admission', '@session', 'session'],
+                                                              ['maps_admission', '@api', 'api']])
+                self.assertEqual(heads[3][0], 'reverse_proxy', 'admission comes before reverse_proxy')
                 gateway = re.compile(next(children for head, children in site if head == '@gateway')[0][0].split(None, 1)[1])
                 tiles = re.compile(matchers['@tiles'][1]) if matchers['@tiles'][0] == 'path_regexp' else None
                 self.assertIsNotNone(tiles)
-                self.assertEqual(matchers['@api'], ['path', '/api/*'])
-                api = lambda p: p.startswith('/api/')
+                self.assertEqual(matchers['@session'], ['path', '/api/v1/maps-session/*'])
+                self.assertEqual(matchers['@api'], ['path /api/*', 'not path /api/v1/maps-session/*'], 'api is everything else under /api/')
+                session = lambda p: p.startswith('/api/v1/maps-session/')
+                api = lambda p: p.startswith('/api/') and not session(p)
                 h = 'a' * 64
-                for path in ('/api/v1/areas', '/api/v1/routes/calculate', '/terrain/12/1/2.webp', f'/public/{h}/tiles/1/2/3.mvt',
+                for path in ('/api/v1/areas', '/api/v1/maps-session/session', '/api/v1/maps-session/login', '/api/v1/maps-sessions', '/api/v1/routes/calculate', '/terrain/12/1/2.webp', f'/public/{h}/tiles/1/2/3.mvt',
                              f'/public/{h}/basemap.json', f'/assets/{h}/basemap.pmtiles', f'/assets/{h}/schema.json',
                              '/', '/index.html', '/assets/index-abc.js', '/public/x', '/healthz'):
-                    in_gateway, classes = bool(gateway.match(path)), bool(tiles.match(path)) + api(path)
+                    in_gateway, classes = bool(gateway.match(path)), bool(tiles.match(path)) + session(path) + api(path)
                     self.assertEqual(classes, 1 if in_gateway else 0, path)
 
     def test_each_class_has_its_code_and_bounds_inside_the_validated_range(self):
         for name, (_, _, handle) in self.parsed.items():
-            for head, children in handle[0][1][:2]:
+            for head, children in handle[0][1][:3]:
                 cls = head.split()[2]
                 settings = dict(line.split() for line, _ in children)
                 with self.subTest(name, cls=cls):
@@ -128,6 +156,30 @@ class ProxyAdmission(unittest.TestCase):
         self.assertGreaterEqual(api[0], MARGIN * max(p[1] for p in found.values()))
         self.assertLess((tiles[0] + tiles[1]) / HOLD_TILES_PER_S + tiles[2], WAIT_BOUND_S)
 
+    def test_session_slots_are_the_edges_own_limits(self):
+        # The edge resolves a session through at most `inflight` concurrent Identity calls and holds at most `admitted`
+        # requests; one more of either is refused there with 429. Both are read from the code, so a change there fails here.
+        def slots(path, field):
+            found = re.findall(field + r':\s*make\(chan struct\{\}, (\d+)\)', (ROOT/path).read_text())
+            self.assertEqual(len(found), 1, field)
+            return int(found[0])
+        inflight, admitted = slots('internal/identity/java_client.go', 'inflight'), slots('internal/identity/java_relay.go', 'admitted')
+        session, api = self.bounds('session'), self.bounds('api')
+        self.assertEqual(session[0], inflight, 'session active slots are the edge\'s concurrent Identity calls')
+        self.assertEqual(session[0] + api[0], admitted, 'api and session together fill the edge\'s request slots and no more')
+
+    def test_session_slots_clear_the_measured_session_peaks(self):
+        found = {}
+        for run in ('20261220T134347Z', '20261221T073448Z'):  # committed with their receipts
+            start = json.loads((SESSION_RUNS/run/'report.json').read_text())['stages']['stress']['start_epoch']
+            found[run] = session_peaks(sorted((SESSION_RUNS/run).glob('stress-*-sessions.jsonl')), start)
+        self.assertLessEqual(max(p[0] for p in found.values()), SESSION_PEAK_1X)
+        self.assertEqual(max(p[1] for p in found.values()), SESSION_PEAK_OVERLOAD, found)
+        active, queued, _ = self.bounds('session')
+        self.assertGreaterEqual(active, MARGIN * SESSION_PEAK_1X)
+        self.assertGreaterEqual(active, SESSION_PEAK_OVERLOAD, 'no queueing even in the overload steps')
+        self.assertGreaterEqual(queued, active, 'one full batch may wait')
+
     def test_the_proxy_image_accepts_the_rendered_caddyfile(self):
         image = os.environ.get('MAPS_PROXY_IMAGE')
         if not image or not shutil.which('docker'):
@@ -141,7 +193,7 @@ class ProxyAdmission(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr[-600:])
             config = json.loads(done.stdout)
             handlers = json.dumps(config)
-            self.assertEqual(handlers.count('"handler": "maps_admission"'), 2)
+            self.assertEqual(handlers.count('"handler": "maps_admission"'), 3)
 
 
 if __name__ == '__main__':

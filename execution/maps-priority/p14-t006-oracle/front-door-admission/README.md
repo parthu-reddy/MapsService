@@ -53,6 +53,26 @@ P14-T005's "384 in flight" is the generator's concurrency ceiling (six shards of
 run peaked at 48 tiles and 8 dynamic operations, so the cap does not refuse it. That also confirms public's own gate
 (32 active + 32 queued) stays clear of P14-T005.
 
+## Session class (21 December 2026)
+
+Sign-in and session requests (`/api/v1/maps-session/*`) used to share the api slots. In the 2.5x hold of `20261221T073448Z` three session checks
+got a 503 in the seconds when routes and search filled those slots, and earlier runs refused a sign-in the same way. They now have their own class,
+checked before api, and api is everything else under `/api/`.
+
+| Class | Active | Queued | Wait | Code |
+|---|---|---|---|---|
+| Session | 16 | 16 | 100 ms | `PROXY_SESSION_BUSY` |
+
+- **Active 16** is the edge's own limit: `JavaClient.inflight` allows 16 Identity calls at once and the 17th is refused with 429.
+- **16 + 48 (api) = 64**, the edge's `admitted` request slots. The two classes together can fill the edge and never exceed it.
+- **Measured peaks** of session requests in flight, from the keepers' logs of four runs (`20261220T134347Z`, `20261221T003557Z`,
+  `20261221T010755Z`, `20261221T073448Z`): 8 at 1x and 11 in the overload steps, with ten keepers in step. 16 is 2x the first and above the second.
+- **The gateway** already counts session requests as their own population (`MapsGatewayFilter`), so nothing changes there.
+- **Not solved here:** session requests still share the edge's 16 Identity calls with private reads and writes, and the host's CPU. The session
+  keeper now logs the refusal's code, so a later refusal names the hop.
+
+`tests/deploy/test_proxy_admission.py` reads both edge limits from the Go source and the peaks from the committed runs.
+
 ## Phases (dependency order)
 
 1. `Phase1_ProxyAdmissionModule`: the Caddy handler module and a proxy build that includes it.

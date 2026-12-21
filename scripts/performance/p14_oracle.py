@@ -803,9 +803,12 @@ def keeper_facts(text, window_end):
     by_endpoint = {}
     for r in rows:
         if r.get('population') == 'session':
-            e = by_endpoint.setdefault(r['endpoint'], dict(count=0, statuses={}, elapsed_ms=[]))
+            e = by_endpoint.setdefault(r['endpoint'], dict(count=0, statuses={}, refusals={}, elapsed_ms=[]))
             e['count'] += 1
             e['statuses'][str(r.get('status'))] = e['statuses'].get(str(r.get('status')), 0) + 1
+            if 'refusal_code' in r:
+                code = r['refusal_code'] or 'unnamed'
+                e['refusals'][code] = e['refusals'].get(code, 0) + 1
             e['elapsed_ms'].append(r.get('elapsed_ms') or 0)
     for e in by_endpoint.values():
         values = e.pop('elapsed_ms')

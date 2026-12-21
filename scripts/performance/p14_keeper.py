@@ -14,12 +14,14 @@ next pass and two answers of up to 5 s each), and signs in again before the 15-m
 
 stdout is the shard's session population, one JSON line per event, all through load_users_vm.emit, which replaces any
 line holding a phone number, cookie, CSRF token or raw subject with `secret_in_output`:
-  {"population": "session", "t": epoch, "endpoint": "session_read|activity|otp|login|dev_otp_lookup|other", "status": ..., "elapsed_ms": ...}
+  {"population": "session", "t": epoch, "endpoint": "session_read|activity|otp|login|dev_otp_lookup|other", "status": ..., "elapsed_ms": ...,
+   "refusal_code": a refused request's own code, null when the answer names none; only on status 400 and above}
   {"population": "keeper", "t": epoch, "pass": n, "users": [sign_in_all rows: subject_hash, reused, steps...], "error_kind": ...}
 Never a path with a query, a header or a body.
 """
 import json
 import os
+import re
 import signal
 import sys
 import time
@@ -31,19 +33,36 @@ ENDPOINTS = {'/api/v1/maps-session/session': 'session_read', '/api/v1/maps-sessi
              '/api/v1/maps-session/otp': 'otp', '/api/v1/maps-session/login': 'login'}
 
 
+# A refusal names itself in one of two bodies: the proxy's, gateway's and services' {"error": {"code": ...}} or the edge's
+# session handler's {"code": ...}. Only a code of this shape is recorded, never other text from an answer.
+REFUSAL_CODE = re.compile(r'[A-Z][A-Z_]{1,39}')
+
+
+def refusal_code(raw):
+    """The finite code of a refused answer, or None. It tells which hop refused: PROXY_SESSION_BUSY is the front door."""
+    body = vm.json_body(raw)
+    if not isinstance(body, dict):
+        return None
+    code = body['error'].get('code') if isinstance(body.get('error'), dict) else body.get('code')
+    return code if isinstance(code, str) and REFUSAL_CODE.fullmatch(code) else None
+
+
 class Counted:
     """An edge (load_users_vm.Edge on the VM) that records each request as one session-population row: endpoint name,
-    status and elapsed time only."""
+    status, elapsed time and, when refused, the refusal's code."""
     def __init__(self, edge, record):
         self.edge, self.record = edge, record
 
     def maps(self, method, path, cookies, headers=None, body=None):
-        started, status = time.monotonic(), None
+        started, status, raw = time.monotonic(), None, b''
         try:
             status, got, raw = self.edge.maps(method, path, cookies, headers, body)
             return status, got, raw
         finally:
-            self.record(dict(endpoint=ENDPOINTS.get(path, 'other'), status=status, elapsed_ms=round((time.monotonic() - started) * 1000, 1)))
+            row = dict(endpoint=ENDPOINTS.get(path, 'other'), status=status, elapsed_ms=round((time.monotonic() - started) * 1000, 1))
+            if status is not None and status >= 400:
+                row['refusal_code'] = refusal_code(raw)
+            self.record(row)
 
     def dev_otp(self, number):
         started, status = time.monotonic(), None

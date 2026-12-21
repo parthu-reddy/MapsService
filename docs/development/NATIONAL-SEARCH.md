@@ -90,3 +90,17 @@ The prepared optional country-search adapter binds actual sealed bytes, original
 The human approved a measured smaller candidate at `evidence/acceptance/maps93/20261029T102726.387626Z/operator-decision.json`. Original-source extraction produces311,001named settlement nodes (38,113,875bytes) with exact original IDs/names/aliases/point coordinates; this is not a full address/POI index or a Nominatim retry. Separate selected CSV lookup retains165,627office rows/19,586PINs and230invalid coordinate pairs as unavailable. Known codes do not acquire polygons, neighbours or active-office status. Root Chromium/Firefox current6cases pass; subpath verification and local acceptance are in progress. All14sharedCIgates pass at `evidence/P03/ci-runs/20261029T104800.293383Z/report.json`. Original350/507scoped counts and all93Maps procedures remain unchanged. Source/geographic quality/complete addresses, canonical national postal/admin/terrain, Java and deployed/full acceptance remain open.
 
 Final compact result is locally active at8810: `evidence/acceptance/maps93/20261029T102726.387626Z/completion-summary.json`. All source/CI/full12browser and affected4label checks pass with honest scoped reuse; current binary/referenced web assets and all20city/PINsource/livepinHTTPchecks pass. Whole-unit/full-address/geographic/source/Java/deployment/production and all93original Maps procedures remain open. The current decision resolves the compact local candidate only, and starts no additional Nominatim import.
+
+## Nearby places ask for fewer rows (21 December 2026)
+
+`GET /api/v1/release/pois` used to ask Nominatim for 50 rows whatever the caller wanted. It now asks for half as many rows again as the
+caller's limit (15 for the browser's 10) and asks for 50 only when the short answer does not prove itself. The page returned is the same.
+
+- **Why it is safe:** Nominatim 5.3.2 reads a category query in order of distance in degrees (`poi_search.py`), so a short answer is the start of
+  the long one. That order is not the order in metres. The short answer is used only when every unseen place must be further in metres than the
+  last place returned, or than the radius when the page is not full (`unseenBeyond` in `internal/nationalrelease/geocoder.go`).
+- **Measured on staging, one request at a time, 8 rounds, six corpus queries:** 15 rows took 62 to 129 ms at the median, 50 rows 95 to 170 ms. That
+  is 31 to 43 ms less for each query. All six short answers were the start of the long one, gave the same ten places and proved themselves.
+- **When the short answer is not enough** the request costs both queries. None of the six corpus queries needs that.
+- **Not changed:** the 50-row limit itself. A place behind the 50 nearest in degrees is still not seen.
+- **Guards:** `internal/nationalrelease/nearby_test.go`, with planted defects in `internal/nationalrelease/nearby_mutations.json`.

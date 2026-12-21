@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 RUNS = ROOT/'evidence/P14/P14-T006/generator-runs'
-PROXY_CODES = {'PROXY_TILE_BUSY', 'PROXY_API_BUSY'}
+PROXY_CODES = {'PROXY_TILE_BUSY', 'PROXY_SESSION_BUSY', 'PROXY_API_BUSY'}
 QUIET, OVERLOAD = {0, 1, 5}, {2, 3, 4}  # warm-up, baseline, recovery; 1.5x, 2x, 2.5x
 REFUSAL_P95_MS = 300
 TILES_BOUND = 96 + 96
