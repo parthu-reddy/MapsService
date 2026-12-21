@@ -117,8 +117,11 @@ it). Each limit below was read in the source named beside it.
   - The slow sampler (`soak_sampler.py`) runs every **10 s** instead of the soak's 60 s. It records connections
     (established in and out, time-wait), fds, threads, pids, cgroup memory, restarts, database connections by state,
     waiting locks and the mutation outbox, so queues and connection limits can be followed across each step.
-  - In P14-T007's calibrations a slow sample cost at most 896 ms. Every 10 s that is under a tenth of a core, and it is
-    the same on every step.
+  - **20 December:** the sampler was made cheaper, because it was adding to the tail it measures. It had run during about
+    9% of the baseline but 25-37% of the map requests over 100 ms in the four full runs. A sample used about 500 ms of CPU
+    (measured on the VM without load), mostly Docker's container list and a new `docker exec psql` each time. It now finds
+    containers by cgroup and keeps one psql session open: about 100 ms, the same fields, the same 10 s. Runs before this
+    date carry the old cost, so compare their tails with later runs with care.
 - **T9. Recovery budget: 120 s.**
   - After the hold returns to 1x, the stack has 120 s to recover. The rest of the recovery step (480 s, eight 60 s
     buckets) must then hold the adopted baseline (validation gates 8 and 9).

@@ -241,13 +241,94 @@ class SlowSamples(unittest.TestCase):
     def test_the_sampler_writes_whole_lines_until_its_time_or_sigterm(self):
         with tempfile.TemporaryDirectory() as folder:
             now = [0.0]
-            with mock.patch.object(sampler, 'sample', lambda results: dict(t=now[0], containers={}, errors=[])), mock.patch.object(sampler.signal, 'signal'):
+            with mock.patch.object(sampler, 'sample', lambda *_: dict(t=now[0], containers={}, errors=[])), mock.patch.object(sampler.signal, 'signal'):
                 sampler.main([folder + '/s.jsonl', '300', '60'], sleep=lambda s: now.__setitem__(0, now[0] + s), clock=lambda: now[0])
             lines = [json.loads(x) for x in Path(folder + '/s.jsonl').read_text().splitlines()]
             self.assertEqual([x['t'] for x in lines], [0.0, 60.0, 120.0, 180.0, 240.0])
             text = Path(sampler.__file__).read_text()
             self.assertNotIn('remote_address', text)
             self.assertNotIn('print(', text, 'the sampler writes only its own lines')
+
+
+def container(cid, service, pid=1, restarts=0, created='2026-12-01', project='maps-staging'):
+    """The Docker Engine's answer for one container, as far as the sampler reads it."""
+    return dict(Id=cid, Name=f'/{project}-{service}-1', Created=created, RestartCount=restarts, State=dict(Pid=pid),
+                Config=dict(Labels={'com.docker.compose.project': project, 'com.docker.compose.service': service}))
+
+
+class SamplerCost(unittest.TestCase):
+    """The sampler shares the serving VM's CPU: a sample starts no process and never asks the Engine for its list."""
+    def session(self, script, sql='q'):
+        """A session whose 'psql' is a local shell script; each opening is counted in self.opened."""
+        self.opened, self.up = 0, True
+        real = subprocess.Popen
+
+        def popen(argv, **kw):
+            self.opened += 1
+            self.argv = argv
+            return real(['sh', '-c', script], **kw)
+        for patch in (mock.patch.object(sampler.subprocess, 'Popen', popen), mock.patch.object(sampler, 'SQL', sql),
+                      mock.patch.object(sampler.Engine, 'running', lambda engine, service: [container('db1', service)] if self.up else [])):
+            patch.start()
+            self.addCleanup(patch.stop)
+        session = sampler.Session()
+        self.addCleanup(session.close)
+        return session
+
+    def test_one_database_session_answers_every_sample(self):
+        session = self.session('n=0; while read -r q; do n=$((n+1)); echo "{\\"n\\": $n}"; done')
+        self.assertEqual([session.database() for _ in range(3)], [(dict(n=1), None), (dict(n=2), None), (dict(n=3), None)])
+        self.assertEqual(self.opened, 1)
+        self.assertEqual(self.argv[:4], ['docker', 'exec', '-i', 'db1'])
+        process = session.process
+        session.close()
+        self.assertEqual(process.returncode, 0, 'psql ended at the end of its input and was not killed')
+
+    def test_a_session_that_ended_is_replaced_within_the_sample(self):
+        session = self.session('while read -r q; do echo "{\\"ok\\": 1}"; done')
+        session.database()
+        session.process.kill()
+        session.process.wait()
+        self.assertEqual(session.database(), (dict(ok=1), None))
+        self.assertEqual(self.opened, 2)
+
+    def test_a_failed_query_is_an_error_and_the_next_sample_starts_afresh(self):
+        session = self.session('read -r q; exit 3')
+        self.assertEqual(session.database(), (None, 'database_query_failed'))
+        self.assertIsNone(session.process)
+        self.assertIn('ON_ERROR_STOP=1', sampler.Session.ARGV[2], 'a failed query must end psql, or the read waits for its timeout')
+        self.up = False
+        self.assertEqual(session.database(), (None, 'database_not_running'))
+
+    def test_a_late_answer_is_never_read_as_the_next_samples(self):
+        session = self.session('read -r q; sleep 0.4; echo "{\\"late\\": 1}"; read -r q')
+        with mock.patch.object(sampler, 'TIMEOUT_S', 0.1), self.assertRaises(TimeoutError):
+            session.database()
+        self.assertIsNone(session.process)
+
+    def test_containers_are_found_by_cgroup_and_only_the_projects_are_counted(self):
+        with tempfile.TemporaryDirectory() as root:
+            for cid in ('old', 'new', 'db', 'gone', 'gen'):
+                os.makedirs(f'{root}/docker-{cid}.scope')
+                Path(f'{root}/docker-{cid}.scope/pids.current').write_text('4\n')
+            os.makedirs(f'{root}/ssh.service')
+            answers = dict(old=container('old', 'valhalla', restarts=2, created='2026-12-01'), new=container('new', 'valhalla', created='2026-12-02'),
+                           db=container('db', 'database', created='2026-11-01'), gen=container('gen', 'gen', project='p14'))
+            asked = []
+
+            def get(engine, path):
+                asked.append(path)
+                return answers.get(path.split('/')[2])
+            with mock.patch.object(sampler.Engine, 'get', get):
+                group = root + '/docker-{id}.scope'
+                out, error = sampler.containers(proc=root, cgroup=group)
+                self.assertIsNone(error)
+                self.assertEqual({k: (v['restarts'], v['pids']) for k, v in out.items()}, dict(valhalla=(2, 4), database=(0, 4)))
+                self.assertEqual(sorted(asked), sorted(f'/containers/{c}/json' for c in ('old', 'new', 'db', 'gone', 'gen')), 'never the list')
+                self.assertEqual([c['Id'] for c in sampler.Engine().running(cgroup=group)], ['new', 'old', 'db'])
+                self.assertEqual([c['Id'] for c in sampler.Engine().running('database', group)], ['db'])
+                answers.clear()
+                self.assertEqual(sampler.containers(proc=root, cgroup=group), ({}, 'docker_ps_empty'))
 
 
 def passing_soak(seconds=600):

@@ -12,17 +12,28 @@ a failed attempt, dead-lettered) and delivery jobs by state.
 
 It never prints an address, a path argument, a query or a value from a table: sockets are counted, database answers are
 numbers and role names. A failing source is recorded as its own error kind on that line and the sampler goes on.
+
+It shares the VM's CPU with the serving stack it measures, so a sample starts no process: container facts come from the
+Docker Engine's socket, and the database answers over one psql session held open for the whole stage. That session (one
+psql, one backend) is a constant part of the database container's own counts; the connection counts leave it out.
 """
+import glob
+import http.client
 import json
 import os
+import select
 import signal
+import socket
 import subprocess
 import sys
 import time
+import urllib.parse
 
 PROJECT = 'maps-staging'
 CGROUP = '/sys/fs/cgroup/system.slice/docker-{id}.scope'
 VOLUMES = '/var/lib/docker/volumes'
+DOCKER_SOCKET = '/var/run/docker.sock'
+TIMEOUT_S = 30
 SQL = r"""select json_build_object(
  'db_bytes', pg_database_size(current_database()),
  'wal_bytes', (select coalesce(sum(size), 0) from pg_ls_waldir()),
@@ -42,8 +53,36 @@ SQL = r"""select json_build_object(
 TCP_STATES = {'01': 'established', '06': 'time_wait', '0A': 'listen'}
 
 
-def run(argv, timeout=30):
-    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+class Engine(http.client.HTTPConnection):
+    """One connection to the Docker Engine's unix socket."""
+    def __init__(self, path=DOCKER_SOCKET):
+        super().__init__('localhost', timeout=TIMEOUT_S)
+        self.path = path
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.path)
+
+    def get(self, path):
+        """The decoded answer, or None when the container is gone (404)."""
+        self.request('GET', path)
+        answer = self.getresponse()
+        body = answer.read()
+        if answer.status == 404:
+            return None
+        if answer.status != 200:
+            raise http.client.HTTPException('engine refused')
+        return json.loads(body)
+
+    def running(self, service=None, cgroup=CGROUP):
+        """What the Engine knows of the project's running containers (of one service), newest first. They are found by their
+        cgroups and inspected one by one: the Engine's own list costs about twenty times as much as inspecting them all."""
+        head, tail = cgroup.split('{id}')
+        facts = [self.get(f'/containers/{path[len(head):len(path) - len(tail)]}/json') for path in glob.glob(head + '*' + tail)]
+        labels = [(fact, fact['Config']['Labels'] or {}) for fact in facts if fact]  # None: it ended since its cgroup was seen
+        return sorted((fact for fact, label in labels if label.get('com.docker.compose.project') == PROJECT and
+                       service in (None, label.get('com.docker.compose.service'))), key=lambda fact: fact['Created'], reverse=True)
 
 
 def read(path, default=None):
@@ -98,24 +137,25 @@ def service_of(name):
 
 def containers(proc='/proc', cgroup=CGROUP):
     """{service: facts} for the project's running containers."""
-    listed = run(['docker', 'ps', '-q', '--no-trunc', '--filter', f'label=com.docker.compose.project={PROJECT}'])
-    ids = listed.stdout.split()
-    if not ids:
+    engine = Engine()
+    try:
+        facts = engine.running(cgroup=cgroup)
+    finally:
+        engine.close()
+    if not facts:
         return {}, 'docker_ps_empty'
-    inspected = run(['docker', 'inspect', '-f', '{{.Id}} {{.Name}} {{.State.Pid}} {{.RestartCount}}', *ids])
     out = {}
-    for line in inspected.stdout.splitlines():
-        cid, name, pid, restarts = line.split()
-        service = service_of(name)
+    for fact in facts:
+        service = service_of(fact['Name'])
         if service is None:
             continue
-        group = cgroup.format(id=cid)
+        group, pid = cgroup.format(id=fact['Id']), fact['State']['Pid']
         stat = keyed(read(f'{group}/memory.stat'))
         limit = (read(f'{group}/memory.max', '') or '').strip()
         pids = [p for p in (read(f'{group}/cgroup.procs', '') or '').split() if p.isdigit()]
         out[service] = dict(memory_current=int((read(f'{group}/memory.current', '0') or '0').strip() or 0), memory_max=int(limit) if limit.isdigit() else None,
                             anon=stat.get('anon'), shmem=stat.get('shmem'), file=stat.get('file'), sock=stat.get('sock'),
-                            pids=int((read(f'{group}/pids.current', '0') or '0').strip() or 0), restarts=int(restarts),
+                            pids=int((read(f'{group}/pids.current', '0') or '0').strip() or 0), restarts=fact['RestartCount'],
                             **process_counts(proc, pids), **tcp_counts(proc, pid))
     return out, None
 
@@ -144,20 +184,78 @@ def host(results):
                 results_bytes=tree_bytes(results), volumes=volumes)
 
 
-def database():
-    db = run(['docker', 'ps', '-q', '--filter', f'label=com.docker.compose.project={PROJECT}', '--filter', 'label=com.docker.compose.service=database']).stdout.split()
-    if not db:
-        return None, 'database_not_running'
-    user = run(['docker', 'exec', db[0], 'printenv', 'POSTGRES_USER']).stdout.strip()
-    done = run(['docker', 'exec', db[0], 'psql', '-X', '-At', '-U', user, '-d', 'maps', '-c', SQL])
-    if done.returncode:
-        return None, 'database_query_failed'
-    return json.loads(done.stdout), None
+class Session:
+    """The sampler's one psql session, opened on first use and again whenever it has ended (a replaced database container,
+    a failed query: ON_ERROR_STOP makes psql exit)."""
+    ARGV = ('sh', '-c', 'exec psql -X -At -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d maps')
+
+    def __init__(self):
+        self.process = None
+
+    def open(self):
+        engine = Engine()
+        try:
+            db = engine.running('database')
+        finally:
+            engine.close()
+        if db:
+            self.process = subprocess.Popen(['docker', 'exec', '-i', db[0]['Id'], *self.ARGV], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, bufsize=0)
+        return bool(db)
+
+    def ask(self):
+        """The query's one line of JSON, or None when the session ended instead of answering."""
+        try:
+            self.process.stdin.write(SQL.encode() + b';\n')
+        except BrokenPipeError:
+            return None
+        answer, deadline = b'', time.monotonic() + TIMEOUT_S
+        while not answer.endswith(b'\n'):
+            if not select.select([self.process.stdout], [], [], max(0, deadline - time.monotonic()))[0]:
+                raise TimeoutError
+            part = os.read(self.process.stdout.fileno(), 65536)
+            if not part:
+                return None
+            answer += part
+        return json.loads(answer)
+
+    def close(self):
+        process, self.process = self.process, None
+        if process is None:
+            return
+        try:
+            process.stdin.close()  # psql exits at the end of its input
+        except BrokenPipeError:
+            pass
+        try:
+            process.wait(5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+        process.stdout.close()
+
+    def database(self):
+        """A session that ended since the last sample is replaced within this one; a new session that ends is a failure."""
+        try:
+            answer = self.ask() if self.process else None
+            if answer is None:
+                self.close()
+                if not self.open():
+                    return None, 'database_not_running'
+                answer = self.ask()
+        except Exception:
+            self.close()  # a late answer must not be read as the next sample's
+            raise
+        if answer is None:
+            self.close()
+            return None, 'database_query_failed'
+        return answer, None
 
 
-def sample(results):
+def sample(results, session):
+    # The database first, so its session is already open when the first sample counts the database container's processes.
     line, errors = dict(t=round(time.time(), 3)), []
-    for key, source in (('containers', containers), ('host', lambda: (host(results), None)), ('database', database)):
+    for key, source in (('database', session.database), ('containers', containers), ('host', lambda: (host(results), None))):
         try:
             value, error = source()
         except Exception as failure:  # a finite class name only, never the message
@@ -178,14 +276,17 @@ def main(argv, sleep=time.sleep, clock=time.time):
     results = os.path.dirname(os.path.abspath(output))
     stopping = []
     signal.signal(signal.SIGTERM, lambda *_: stopping.append(True))
-    end = clock() + seconds
-    while clock() < end and not stopping:
-        began = clock()
-        line = json.dumps(sample(results), sort_keys=True) + '\n'
-        with open(output, 'a') as file:
-            file.write(line)
-        while not stopping and clock() < min(began + interval, end):
-            sleep(0.5)
+    end, session = clock() + seconds, Session()
+    try:
+        while clock() < end and not stopping:
+            began = clock()
+            line = json.dumps(sample(results, session), sort_keys=True) + '\n'
+            with open(output, 'a') as file:
+                file.write(line)
+            while not stopping and clock() < min(began + interval, end):
+                sleep(0.5)
+    finally:
+        session.close()
     return 0
 
 

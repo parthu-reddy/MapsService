@@ -178,5 +178,109 @@
    "tests/performance/p14-load.test.mjs"
   ],
   "expect": "first-second dispatch lag"
+ },
+ {
+  "name": "sampler_session_per_sample",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "answer = self.ask() if self.process else None",
+  "new": "answer = None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_one_database_session_answers_every_sample"
+ },
+ {
+  "name": "sampler_dead_session_not_replaced",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "            if answer is None:\n                self.close()\n                if not self.open():",
+  "new": "            if answer is None and not self.process:\n                self.close()\n                if not self.open():",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_a_session_that_ended_is_replaced_within_the_sample"
+ },
+ {
+  "name": "sampler_keeps_late_session",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "            self.close()  # a late answer",
+  "new": "            pass  # a late answer",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_a_late_answer_is_never_read_as_the_next_samples"
+ },
+ {
+  "name": "sampler_psql_survives_errors",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "-v ON_ERROR_STOP=1 ",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_a_failed_query_is_an_error_and_the_next_sample_starts_afresh"
+ },
+ {
+  "name": "sampler_counts_other_projects",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "if label.get('com.docker.compose.project') == PROJECT and",
+  "new": "if True and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_containers_are_found_by_cgroup_and_only_the_projects_are_counted"
+ },
+ {
+  "name": "sampler_replica_order",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": ", reverse=True)",
+  "new": ")",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_containers_are_found_by_cgroup_and_only_the_projects_are_counted"
+ },
+ {
+  "name": "sampler_gone_container",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "for fact in facts if fact]",
+  "new": "for fact in facts]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_containers_are_found_by_cgroup_and_only_the_projects_are_counted"
+ },
+ {
+  "name": "sampler_any_database",
+  "file": "scripts/performance/soak_sampler.py",
+  "old": "service in (None, label.get('com.docker.compose.service'))",
+  "new": "True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t007_oracle.SamplerCost"
+  ],
+  "expect": "test_containers_are_found_by_cgroup_and_only_the_projects_are_counted"
  }
 ]
