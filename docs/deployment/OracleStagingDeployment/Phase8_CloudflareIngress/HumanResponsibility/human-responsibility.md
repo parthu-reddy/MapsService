@@ -22,3 +22,32 @@ To keep plain HTTP from reaching the origin at all, add a redirect rule for `map
 redirects. Zone-wide settings (minimum TLS 1.0, Always Use HTTPS off) also affect labouffe.in and are yours to change.
 
 - **Blocks:** public access only. Phases 9 and 11 can proceed through the tunnel meanwhile.
+
+## H8d — Cache rule for public map tiles
+
+Cloudflare picks what to cache by file extension and `.mvt` is not on its default list, so without this rule every tile
+request reaches the VM. The rule lives only in the Cloudflare account. To recreate it: Cloudflare → `labouffe.in` →
+Caching → Cache Rules → **Create rule** (it uses one of the free plan's 10).
+
+| Setting | Value |
+|---|---|
+| Rule name | `Public map tiles` |
+| Match (Custom filter expression → Edit expression) | the expression below |
+| Cache eligibility | Eligible for cache |
+| Edge TTL | Use cache-control header if present, bypass cache if not |
+| Browser TTL | Respect origin TTL |
+| Everything else (cache key, Vary, status code TTL) | not set |
+
+```text
+(http.host eq "maps.labouffe.in" and starts_with(http.request.uri.path, "/public/") and ends_with(http.request.uri.path, ".mvt") and http.request.uri.query eq "")
+```
+
+- **Keep the hostname condition.** The zone also serves the food delivery app. Never use the "Cache everything" template.
+- **The server decides.** Release tiles send `public, max-age=31536000, immutable`; live tiles and errors send `no-store`
+  (`internal/publicmaps/hosting.go`). Requests with a query string do not match.
+- **Check it:** request one tile twice. `cf-cache-status` is `MISS`, then `HIT`, and the `HIT` still carries
+  `access-control-allow-origin: *`. `/` and `/api/` stay `DYNAMIC` or `BYPASS`.
+- **A new map release needs no purge:** the tile URL contains the release's manifest hash.
+- **Withdrawing a release needs a purge** (Caching → Configuration), or Cloudflare may keep serving its tiles. A purge
+  does not reach copies already in browsers.
+- **To undo it:** disable the rule, then purge.

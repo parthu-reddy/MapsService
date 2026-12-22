@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "id": "P12-T029",
+  "verdict": "passed",
+  "base": "/",
+  "profiles": {
+    "chromium-desktop": {
+      "real_accounts": {
+        "P06-T018": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P06-T027": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P07-T034": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P11-T007": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T002": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T003": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "failed"
+          },
+          {
+            "run": "20261222T065047.528188Z",
+            "result": "passed"
+          },
+          {
+            "run": "20261222T065155.396727Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T004": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          },
+          {
+            "run": "20261222T065155.396727Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T004": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T016": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-area": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-route": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ],
+        "sign-in": [
+          {
+            "run": "20261222T063627.553849Z",
+            "result": "passed"
+          }
+        ]
+      },
+      "workflows": {
+        "run": "20261222T082505.439860Z",
+        "passed": 13,
+        "expected": 13
+      },
+      "compatibility": {
+        "run": "20261222T080413.979780Z",
+        "passed": 16,
+        "expected": 16
+      },
+      "graphics_memory_final_check": {
+        "run": "20261222T114308.388749Z"
+      }
+    },
+    "firefox-desktop": {
+      "real_accounts": {
+        "P06-T018": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P06-T027": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P07-T034": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P11-T007": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T002": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T003": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T004": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T004": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T016": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-area": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-route": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ],
+        "sign-in": [
+          {
+            "run": "20261222T065503.459411Z",
+            "result": "passed"
+          }
+        ]
+      },
+      "workflows": {
+        "run": "20261222T074444.021111Z",
+        "passed": 13,
+        "expected": 13
+      },
+      "compatibility": {
+        "run": "20261222T080801.352030Z",
+        "passed": 16,
+        "expected": 16
+      }
+    },
+    "webkit-desktop": {
+      "real_accounts": {
+        "P06-T018": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P06-T027": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P07-T034": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P11-T007": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T002": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T003": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T004": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T004": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T016": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-area": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-route": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ],
+        "sign-in": [
+          {
+            "run": "20261222T070341.962927Z",
+            "result": "passed"
+          }
+        ]
+      },
+      "workflows": {
+        "run": "20261222T074818.185692Z",
+        "passed": 13,
+        "expected": 13
+      },
+      "compatibility": {
+        "run": "20261222T081027.286316Z",
+        "passed": 16,
+        "expected": 16
+      }
+    },
+    "chromium-android-emulated": {
+      "real_accounts": {
+        "P06-T018": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P06-T027": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P07-T034": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P11-T007": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T002": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T003": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T004": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T004": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T016": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-area": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-route": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ],
+        "sign-in": [
+          {
+            "run": "20261222T071057.446359Z",
+            "result": "passed"
+          }
+        ]
+      },
+      "workflows": {
+        "run": "20261222T084254.648068Z",
+        "passed": 13,
+        "expected": 13
+      },
+      "compatibility": {
+        "run": "20261222T081249.783886Z",
+        "passed": 16,
+        "expected": 16
+      },
+      "graphics_memory_final_check": {
+        "run": "20261222T113959.091870Z"
+      }
+    },
+    "webkit-ios-emulated": {
+      "real_accounts": {
+        "P06-T018": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P06-T027": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P07-T034": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P11-T007": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T002": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T003": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P12-T004": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T004": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "P15-T016": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-area": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "lifecycle-route": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ],
+        "sign-in": [
+          {
+            "run": "20261222T072503.107836Z",
+            "result": "passed"
+          }
+        ]
+      },
+      "workflows": {
+        "run": "20261222T080037.997276Z",
+        "passed": 13,
+        "expected": 13
+      },
+      "compatibility": {
+        "run": "20261222T081535.647615Z",
+        "passed": 16,
+        "expected": 16
+      }
+    }
+  },
+  "limitations": [
+    "Emulated phones only; no physical device, GPU or performance claim (physical devices are outside the current scope).",
+    "Real accounts ran at / on an owned local stack with synthetic data and a stand-in release; not at /maps-service/ and not on maps.labouffe.in.",
+    "On 22 December the fixture workflows and compatibility suites ran at /maps-service/ in Chromium desktop only; the other four profiles last passed there on 19 December.",
+    "After the graphics-memory check changed, only its own journey was rerun, on Android and desktop Chromium.",
+    "WebKit desktop once did not draw a saved area after switching to Dark (20261222T061956.301373Z); it did not recur and has no known cause."
+  ]
+}

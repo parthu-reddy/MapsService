@@ -143,7 +143,7 @@ Use the shared fixture/oracle strategy and all explicit case preconditions. Free
 <a id="p12-t029"></a>
 ### P12-T029 — Chromium Firefox WebKit workflow compatibility
 
-**Status:** planned / not run. **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R30, R33, R34, U11, U23, U34, U45.
+**Status:** passed within the declared browser profiles ([receipt](../../../evidence/P12/P12-T029/manifest.json)). **Category:** compatibility. **Stable milestone:** P12. **Work:** P12-W05, P12-W06. **Coverage:** R30, R33, R34, U11, U23, U34, U45.
 
 **Preconditions**
 

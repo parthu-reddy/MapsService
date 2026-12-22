@@ -115,6 +115,11 @@ def instant(text):
     return datetime.fromisoformat(text.replace('Z', '+00:00')).timestamp()
 
 
+def born(path):
+    """When a video file was created, which is when its window opened. Only macOS, where filming runs, gives this."""
+    return path.stat().st_birthtime
+
+
 def slug(title):
     return re.sub(r'\s+', ' ', re.sub(r'[^\w ,.-]', ' ', title.removeprefix('original '))).strip()[:140]
 
@@ -133,7 +138,7 @@ def collect(evidence, suite, folder):
         for child in node.get('suites', []):
             walk(child)
     walk(json.loads(raw.read_text()))
-    others = sorted((evidence/'videos').glob('*.webm'), key=lambda path: path.stat().st_birthtime)
+    others = sorted((evidence/'videos').glob('*.webm'), key=born)
     done = []
     for title, test in rows:
         ran = [result for result in test['results'] if result['status'] != 'skipped']
@@ -147,13 +152,13 @@ def collect(evidence, suite, folder):
         if row['result'] == 'failed':
             row['error'] = re.sub(r'\x1b\[[0-9;]*m', '', (result.get('error') or {}).get('message', '')).strip()[:300]
         own = [Path(note['path']) for note in result['attachments'] if note['name'] == 'video' and note.get('path')]
-        extra = [path for path in others if begin-1 <= path.stat().st_birthtime <= begin+result['duration']/1000+1]
+        extra = [path for path in others if begin-1 <= born(path) <= begin+result['duration']/1000+1]
         others = [path for path in others if path not in extra]
         for number, source in enumerate(own+extra, 1):
             name = slug(title)+('' if number == 1 else f' - window {number}')+'.webm'
             folder.mkdir(parents=True, exist_ok=True)
             # A clone on the same disk: no second copy of the bytes.
-            subprocess.run(['cp', '-c', str(source), str(folder/name)], check=True)
+            subprocess.run(['cp', '-c' if sys.platform == 'darwin' else '--reflink=auto', str(source), str(folder/name)], check=True)
             row['videos'].append({'file': name, 'bytes': source.stat().st_size})
         if not row['videos']:
             row['why_no_video'] = 'the test opened no browser window'

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "P12-T029",
+  "status": "passed",
+  "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
+  "command": [
+    "python3",
+    "scripts/e2e/review_stack.py",
+    "all"
+  ],
+  "started_at_utc": "2026-12-22T06:36:27.553849+00:00",
+  "finished_at_utc": "2026-12-22T11:45:59.941289+00:00",
+  "inputs_sha256": {
+    "tests/e2e/workflows/flows.spec.ts": "4d5921b42c9fb4bf5a688a1a568f3f3001695c7d132f270cb209de9e9021b199",
+    "tests/e2e/workflows/retained.ts": "2ce519eebdbd7243dd9660e2ba6df5493d6e70275d252426ca593773e4960fb2",
+    "tests/e2e/compatibility/client.spec.ts": "3e99d19bac476f8fbe1790fe910fa6d2f0a94eb9c716330997bd624745881699",
+    "tests/e2e/maps-live.config.ts": "8dbd4aa64bf5cf3b6500084bfc86de19dc46229d27778b75e70f77cc8bab4b48",
+    "scripts/e2e/review_stack.py": "ca90da8ea499216ae8187c0554b80a721c75b3d0a8b0f6a2a35814459c046276",
+    "apps/web/package-lock.json": "988833375479795fe9919407c1f51259d61fc748790c577c6a4f362ecb02c20a",
+    "execution/maps-priority/p12-t029-p15-t025/record.py": "72f4102b197e5f1584d94e4b175ddb042dcc6ce025d6c613dad855d602097557"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P12/P12-T029/cross-browser-e2e-matrix.json",
+      "sha256": "7702e527e7f8527cd59a522012882ed88cd1e34a52d1a2f5c3e6d44d95c3e2ba"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T063627.553849Z-journeys/summary.json",
+      "sha256": "f5b8dd51914685e930ef99b7390e5a4057402b883ad7523aa483c06d97d0ab6f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T065047.528188Z-journeys/summary.json",
+      "sha256": "3d02fca2b891976264bf7d478a5b5d497429c337b4e2f10ba86d0f86d5dfffe4"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T065155.396727Z-journeys/summary.json",
+      "sha256": "fbd1fe31b90521aa00667d26612cb4c28408f312fc7915eccd238d43150a2547"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T065503.459411Z-journeys/summary.json",
+      "sha256": "25fb4912859657765167cc9f7733cc667e442308f58bb69dc034210615d0552f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T070341.962927Z-journeys/summary.json",
+      "sha256": "abb5315fdee8526361b8f64bf0944cd9e3e5d2d46df64f650cca64ff993ae009"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T071057.446359Z-journeys/summary.json",
+      "sha256": "002cf0d96fdccc054d67ac7f5145cf6d175e88ccbccd102f5f182cfe7f7122c7"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/review-stack/20261222T072503.107836Z-journeys/summary.json",
+      "sha256": "4325861377848040bcdb0c8a3d8a1710a2ac15bf102f73fd5c5b46f9cfc57f15"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T082505.439860Z/playwright.json",
+      "sha256": "432be0930747c9b6b5d98035a015909f941ca48e08ddcb1b7f404744f257cdfa"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T074444.021111Z/playwright.json",
+      "sha256": "b2bb8c78d2fc04179058e7b8b82e7333f980b3a1674d5471045427d6f054fd33"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T074818.185692Z/playwright.json",
+      "sha256": "f3df1b58c9d9704bb073e3bd6ded697a56b92ba8f1d14059c65dc2d5076879ba"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T084254.648068Z/playwright.json",
+      "sha256": "90a16b999a769b92677df97f59b2ea6791af41109e2b816ddb7507cd22271bfc"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T080037.997276Z/playwright.json",
+      "sha256": "df5140402c04ba7a98c9d9642aff2b4dae97e5e6279701a5121a43cc4301829f"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/compatibility-browser/20261222T080413.979780Z/playwright.json",
+      "sha256": "a228b4a5709e504c3b37b5ecfcb47ac356c13bf8b04e0f80fc3776f7f9a4df49"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/compatibility-browser/20261222T080801.352030Z/playwright.json",
+      "sha256": "ebcf5b544b2078394321614108c15e46bf682b96f1832d3af8ab068251212006"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/compatibility-browser/20261222T081027.286316Z/playwright.json",
+      "sha256": "660284c0acc5c808fc1c42370a39210c04327cdb38cfb785f0d7130e09ad1b77"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/compatibility-browser/20261222T081249.783886Z/playwright.json",
+      "sha256": "3bae2db673ac49d87bf0210f84440f625e066a4793e686edee37f1f3ee92c410"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/compatibility-browser/20261222T081535.647615Z/playwright.json",
+      "sha256": "577c8dc15ddbb9de03bef14635e4174c39b3c77ec54e39c2437cd6e991bbb4a1"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T113959.091870Z/playwright.json",
+      "sha256": "252626b2badb011ea804c38dfb7e3ef7c92ad1c2f94d20aad0b9a3b754060806"
+    },
+    {
+      "path": "evidence/P12/P12-T029/reports/P12/workflow-browser/20261222T114308.388749Z/playwright.json",
+      "sha256": "1505e7e03afe58b06d014a199865b2985f0a88c78372dbd3a19fe97f5a0424b7"
+    }
+  ],
+  "limitations": [
+    "Emulated phones only; no physical device, GPU or performance claim (physical devices are outside the current scope).",
+    "Real accounts ran at / on an owned local stack with synthetic data and a stand-in release; not at /maps-service/ and not on maps.labouffe.in.",
+    "On 22 December the fixture workflows and compatibility suites ran at /maps-service/ in Chromium desktop only; the other four profiles last passed there on 19 December.",
+    "After the graphics-memory check changed, only its own journey was rerun, on Android and desktop Chromium.",
+    "WebKit desktop once did not draw a saved area after switching to Dark (20261222T061956.301373Z); it did not recur and has no known cause."
+  ]
+}

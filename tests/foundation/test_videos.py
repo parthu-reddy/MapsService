@@ -101,9 +101,8 @@ class Page(unittest.TestCase):
         own.write_bytes(b'one')
         second.write_bytes(b'two!')
         begin = videos.instant('2026-12-22T06:00:00.000Z')
-        os.utime(second, (begin+2, begin+2))
         self.report(('original P06-T018 a/b?', 'expected', 5, own), ('original P07-T034 x', 'unexpected', 0, None), ('original P15-T004 y', 'skipped', None, None))
-        with patch.object(Path, 'stat', autospec=True, side_effect=_born(begin+2)):
+        with patch.object(videos, 'born', return_value=begin+2):
             rows = videos.collect(self.run_folder, 'maps-live', self.root/'out')
         self.assertEqual([(row['result'], len(row['videos'])) for row in rows], [('passed', 2), ('failed', 0), ('not run', 0)])
         self.assertEqual([video['file'] for video in rows[0]['videos']], ['P06-T018 a b.webm', 'P06-T018 a b - window 2.webm'])
@@ -115,7 +114,7 @@ class Page(unittest.TestCase):
     def test_a_window_that_belongs_to_no_test_is_an_error(self):
         (self.run_folder/'videos/stray.webm').write_bytes(b'?')
         self.report(('original P06-T018 a', 'expected', 5, None))
-        with self.assertRaisesRegex(SystemExit, 'belong to no test'):
+        with patch.object(videos, 'born', return_value=0), self.assertRaisesRegex(SystemExit, 'belong to no test'):
             videos.collect(self.run_folder, 'maps-live', self.root/'out')
 
     def test_the_page_names_result_duration_and_what_to_look_for_and_escapes_text(self):
@@ -169,19 +168,6 @@ def _loop(text, title):
     """The words of `for(const x of [...])test('title '+x...` that complete a title."""
     found = re.search(r"for\(const \w+ of \[([^\]]+)\]\)test\('"+re.escape(title)+"'", text)
     return found[1] if found else ''
-
-
-def _born(when):
-    """st_birthtime cannot be set, so give the files a chosen birth."""
-    real = os.stat
-
-    class Stat:
-        def __init__(self, inner):
-            self.inner = inner
-
-        def __getattr__(self, name):
-            return when if name == 'st_birthtime' else getattr(self.inner, name)
-    return lambda path, **options: Stat(real(path, **options))
 
 
 if __name__ == '__main__':

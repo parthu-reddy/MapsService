@@ -34,11 +34,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if __name__ == '__main__':
     os.environ.setdefault('MAPS_LIVE_COMPOSE_PROJECT', 'maps-review-live')
-for folder in ('scripts/dev', 'scripts/deploy', 'scripts/publicmaps', 'scripts/basemap'):
+for folder in ('scripts/dev', 'scripts/deploy', 'scripts/publicmaps', 'scripts/basemap', 'scripts/e2e'):
     sys.path.insert(0, str(ROOT/folder))
 import local_identity_stack as stack  # noqa: E402
 import pins  # noqa: E402
 import stack_build  # noqa: E402
+import tags as browser_tags  # noqa: E402
 
 PROJECT = stack.PROJECT
 CLONES = Path.home()/'Documents/MapsDependenciesClones.nosync'
@@ -79,7 +80,7 @@ TAGS = {
     'P06-T027': ('overlays', {'map', 'areas', 'postal'}),
     'P12-T002': ('selection', {'map', 'areas', 'postal', 'search', 'routes', 'roads', 'terrain', 'metadata'}),
     'lifecycle-area': ('lifecycle', {'areas', 'postal', 'search', 'relations', 'terrain', 'session'}),
-    'lifecycle-route': ('lifecycle', {'routes', 'roads', 'metadata'}),
+    'lifecycle-route': ('lifecycle', {'routes', 'roads', 'metadata', 'session'}),
     'P11-T007': ('boundaries', {'areas', 'postal', 'search'}),
     'P07-T034': ('boundaries', {'areas', 'postal', 'relations'}),
     'P15-T004': ('session-security', {'session', 'areas'}),
@@ -88,31 +89,17 @@ TAGS = {
 }
 # Specs in the same folder that need their own preparation and are run with maps_session.py, not from here.
 OTHER_SPECS = {'hostile-content', 'metadata-revocation', 'p05-authorization', 'private-search', 'revocation'}
-# Files that belong to one feature. Anything else that could reach these journeys is shared, and shared means every journey.
-OWNED = [(re.compile(pattern), tag) for pattern, tag in (
-    (r'apps/web/src/areas/|internal/(areas|privateareas)/|apps/web/src/map/(PrivateAreas|SaveSelection|private-areas)\.', 'areas'),
-    (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/map/(PostalExplorer|PostalPointLookup|postal)\.', 'postal'),
-    (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/map/(SearchPanel|CanonicalFeature|discovery)\.', 'search'),
-    (r'internal/savedroutes/|apps/web/src/map/(RoutePanel|SavedRoutePanel|directions|saved-route)\.', 'routes'),
-    (r'internal/(roads|roadnative)/|apps/web/src/roads/', 'roads'),
-    (r'internal/relations/|apps/web/src/map/(RelationsPanel|relations)\.', 'relations'),
-    (r'internal/terrain/|apps/web/src/map/(TerrainControl|terrain)\.', 'terrain'),
-    (r'internal/metadata/|apps/web/src/metadata/', 'metadata'),
-    (r'apps/web/src/(signin/|signin-device\.)', 'session'),
-)]
-UNRELATED = re.compile(r'(docs|execution|phased-plan|evidence|\.agents|\.claude)/|[^/]+\.md$|tests/(?!e2e/|fixtures/)|.*_test\.go$|.*\.test\.tsx?$')
 
 
 def affected(paths):
     """Journeys a set of changed files can affect, and the reason when that is all of them."""
     chosen = set()
     for path in paths:
-        spec = re.fullmatch(r'tests/e2e/maps-live/([a-z0-9-]+)\.spec\.ts', path)
-        tags = {tag for pattern, tag in OWNED if pattern.match(path)}
-        if spec:
-            chosen |= {name for name, (own, _) in TAGS.items() if own == spec[1]}
-        elif UNRELATED.match(path):
+        if browser_tags.UNRELATED.match(path):
             continue
+        specs, tags = browser_tags.specs_of(path) if path.startswith('tests/e2e/') else None, browser_tags.feature_tags(path)
+        if specs:  # a file of another suite chooses nothing here
+            chosen |= {name for name, (own, _) in TAGS.items() if f'{browser_tags.LIVE}/{own}' in specs}
         elif tags:
             chosen |= {name for name, (_, has) in TAGS.items() if has & tags}
         else:
@@ -120,14 +107,9 @@ def affected(paths):
     return [name for name in JOURNEYS if name in chosen], None
 
 
-def changed_files(base):
-    names = lambda *args: subprocess.run(['git', *args, '-z'], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split('\0')
-    return sorted(set(filter(None, names('diff', '--name-only', '--no-renames', '--merge-base', base)+names('ls-files', '--others', '--exclude-standard'))))
-
-
 def select(args):
     if args.changed is not None:
-        paths = changed_files(args.changed)
+        paths = browser_tags.changed_files(args.changed)
         journeys, shared = affected(paths)
         for name in sorted(OTHER_SPECS):
             if f'tests/e2e/maps-live/{name}.spec.ts' in paths:

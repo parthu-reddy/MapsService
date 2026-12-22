@@ -1,0 +1,93 @@
+[
+ {
+  "name": "spec-without-tags",
+  "file": "scripts/e2e/tags.py",
+  "old": "    'terrain/terrain': {'terrain', 'links'},\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_a_browser_test_cannot_be_added_without_tags"
+ },
+ {
+  "name": "new-test-without-tags",
+  "file": "tests/e2e/workflows/flows.spec.ts",
+  "old": "test('PIN boundary",
+  "new": "test('brand new journey',async()=>{});\ntest('PIN boundary",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "brand new journey"
+ },
+ {
+  "name": "missing-feature-tag",
+  "file": "scripts/e2e/tags.py",
+  "old": "'PIN boundary and corner filter': {'postal', 'search', 'links'}",
+  "new": "'PIN boundary and corner filter': {'search', 'links'}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_the_tags_cover_the_controls_a_test_uses"
+ },
+ {
+  "name": "helper-users-forgotten",
+  "file": "scripts/e2e/tags.py",
+  "old": "while before != reached:",
+  "new": "while False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_a_change_to_a_test_or_its_helper"
+ },
+ {
+  "name": "unknown-file-ignored",
+  "file": "scripts/e2e/tags.py",
+  "old": "            return list(tests()), path",
+  "new": "            continue",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_shared_or_unknown_files_choose_everything"
+ },
+ {
+  "name": "shared-setup-ignored",
+  "file": "scripts/e2e/tags.py",
+  "old": "        return None  # several",
+  "new": "        pass  # several",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_a_helper_that_a_suite_set_up_also_uses_is_shared"
+ },
+ {
+  "name": "command-not-narrowed",
+  "file": "scripts/e2e/tags.py",
+  "old": "if command and wanted != whole",
+  "new": "if False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "test_the_printed_command_runs_exactly_the_chosen_tests"
+ }
+]

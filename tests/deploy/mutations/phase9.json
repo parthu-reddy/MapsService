@@ -220,5 +220,70 @@
    "tests/deploy"
   ],
   "expect": "test_only_the_two_admitted_shapes_pass"
+ },
+ {
+  "name": "origin_tiles_failure_is_only_logged",
+  "file": "scripts/deploy/stack.py",
+  "old": "    return failure is None\n",
+  "new": "    return True\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_map_data"
+  ],
+  "expect": "test_a_cached_tile_cannot_hide_a_server_that_serves_none"
+ },
+ {
+  "name": "origin_tiles_accepts_other_bytes",
+  "file": "scripts/deploy/origin_probe.py",
+  "old": "if digest != expected.get(path):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_map_data"
+  ],
+  "expect": "test_a_cached_tile_cannot_hide_a_server_that_serves_none"
+ },
+ {
+  "name": "origin_tiles_accepts_any_status",
+  "file": "scripts/deploy/origin_probe.py",
+  "old": "if error or status != 200:\n            return",
+  "new": "if error:\n            return",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_map_data"
+  ],
+  "expect": "test_a_cached_tile_cannot_hide_a_server_that_serves_none"
+ },
+ {
+  "name": "origin_tiles_accepts_missing_tiles",
+  "file": "scripts/deploy/origin_probe.py",
+  "old": "return None if expected and {row[0] for row in rows} == set(expected) else 'tiles_missing'",
+  "new": "return None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_map_data"
+  ],
+  "expect": "test_an_incomplete_probe_answer_is_a_failure"
+ },
+ {
+  "name": "origin_tiles_reads_one_tile",
+  "file": "scripts/deploy/stack.py",
+  "old": "paths=sorted(expected))",
+  "new": "paths=sorted(expected)[:1])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_map_data"
+  ],
+  "expect": "test_every_pinned_tile_is_read_from_the_server_itself"
  }
 ]

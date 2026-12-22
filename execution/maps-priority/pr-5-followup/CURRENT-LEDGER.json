@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 490,
-  "new_passed": 151,
-  "remaining": 17,
+  "current_passed": 491,
+  "new_passed": 152,
+  "remaining": 16,
   "production_ready": false,
   "rows": [
     {
@@ -6225,7 +6225,7 @@
       "title": "Chromium Firefox WebKit workflow compatibility",
       "owner": "OG25",
       "group": "browser_scope_review",
-      "status": "browser_product_review_pending",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T029",
         "phase_id": "P12",
@@ -6303,8 +6303,8 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/validation.md",
-      "decision": "Open. On 19 December 2026 the public and editor workflows, styles, links, conditional loading and the independent client passed on fixtures in five browser profiles at both base paths, and real sign-in boundaries passed in five profiles with a 3 December gateway jar. Private overlays, downloads, copy link and access control between real accounts have not run in any engine.",
-      "verified_receipt": null,
+      "decision": "Passed 22 December 2026. Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites. Limits: Emulated phones only; no physical device, GPU or performance claim (physical devices are outside the current scope). Real accounts ran at / on an owned local stack with synthetic data and a stand-in release; not at /maps-service/ and not on maps.labouffe.in. On 22 December the fixture workflows and compatibility suites ran at /maps-service/ in Chromium desktop only; the other four profiles last passed there on 19 December. After the graphics-memory check changed, only its own journey was rerun, on Android and desktop Chromium. WebKit desktop once did not draw a saved area after switching to Dark (20261222T061956.301373Z); it did not recur and has no known cause.",
+      "verified_receipt": "evidence/P12/P12-T029/manifest.json",
       "effective_scope": "Supported browser/profile assertions remain; physical-device variants excluded by current scope amendment. Product, ACL and workload requirements remain.",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -6312,8 +6312,8 @@
       "identity_gateway_dependency_reason": "Original steps explicitly require full editor workflows, private overlays and the same ACL assertions.",
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "java_product_or_security_authority",
-      "blocked_by": "Remaining supported-browser/accessibility and composed workflow variants; parked physical-device scope remains separate.",
-      "next_action": "Build one script that prepares the saved-area and feature fixtures on an owned maps-review stack with the current gateway jar, then run the tests/e2e/maps-live journeys in every engine. See execution/maps-priority/p12-t029-p15-t025/UNDONE.md.",
+      "blocked_by": null,
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": true,
@@ -13148,7 +13148,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-22T02:42:46.131630+00:00",
+  "updated_at_utc": "2026-12-22T11:52:58.241598+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

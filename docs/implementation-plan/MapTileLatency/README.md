@@ -2,6 +2,8 @@
 
 Written 22 December 2026. **Phases 1 and 2 are done and Phase 4 is not needed.** With the generator's check fixed, map p95 is
 15.5 ms: most of the measured latency came from the test itself ([result](Phase2_GeneratorCheckCost/plan.md#result-22-december-2026-run-20261222t072624z)). The analysis below was written before.
+**Phase 3's tile goal is also met without a change:** straight after a deploy, no 1x minute after the warm-up is over 25 ms (run `20261222T093741Z`).
+The first ten seconds and search still start cold ([status](Phase3_GatewayColdStart/plan.md)).
 
 **Goal.** In P14-T006, every 60 s bucket at 1x (200 tiles/s plus 20 dynamic/s) has `map` p95 ≤ 100 ms: the five baseline minutes and the eight
 recovered minutes. The original per-minute recovery rule could then be restored. Until then the user's decision T26 stands: recovery is judged on

@@ -52,8 +52,11 @@ anything starts. Origin `https://localhost:8444`, throwaway certificate, base pa
   owned `maps-review-*` stack on `https://localhost`; its throwaway codes are visible, and traces stay off. Never share or
   commit these files. Videos have no sound and do not replace the screen-reader checklist.
 - **Every new browser journey gets tags** (user, 22 December 2026). Add it to `JOURNEYS` and `TAGS` in
-  `scripts/e2e/review_stack.py`, tagged with every feature it touches, and give a new feature folder a line in `OWNED`.
-  `tests/foundation/test_review_stack.py` fails for a test without tags. Five older specs (`OTHER_SPECS`) need their own
+  `scripts/e2e/review_stack.py`, tagged with every feature it touches, and give a new feature folder a line in `OWNED` in `scripts/e2e/tags.py`.
+  `tests/foundation/test_review_stack.py` fails for a test without tags. Every other browser spec is tagged in `SPECS` in
+  `scripts/e2e/tags.py`; the two long suites, workflows and compatibility, test by test. `python3 scripts/e2e/tags.py --changed`
+  prints the affected tests of every suite with the command for each, and starts nothing. `tests/foundation/test_tags.py` fails
+  for a spec without tags, and for a test that uses a feature's own controls without its tag. Five older specs (`OTHER_SPECS`) need their own
   preparation and are still run with `maps_session.py`; tags do not select them.
 - **VoiceOver journeys** (P15-T025) live in `tests/e2e/voiceover`, outside `review_stack.py`: they need no account, speak
   aloud and take the keyboard, so `--changed`, `--tag` and CI never select them. Their feature tags are Playwright tags in

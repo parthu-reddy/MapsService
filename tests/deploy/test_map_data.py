@@ -1,15 +1,21 @@
 """Phase 9: map-data fixture admission, release binding and transfer reuse (scripts/deploy/stack_build.py)."""
+import gzip
 import hashlib
+import http.server
 import json
 import re
+import ssl
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import origin_probe  # noqa: E402
 import stack  # noqa: E402
 import stack_build  # noqa: E402
 
@@ -227,13 +233,107 @@ class MapVerify(unittest.TestCase):
             stack_build.prepare(source, runtime, ORIGIN)
             config = dict(stack.load_config(), public_hostname='maps.example.test')
             with mock.patch.object(stack, 'RUNTIME', Path(runtime)), \
-                    mock.patch('http.client.HTTPSConnection', side_effect=OSError('offline')):
-                ok = stack.map_verify(config, healthy)
-                restarted = stack.map_verify(config, dict(healthy, martin=dict(healthy['martin'], restarts=2)))
+                    mock.patch('http.client.HTTPSConnection', side_effect=OSError('offline')), \
+                    mock.patch.object(stack.remote, 'run', side_effect=stack.remote.RemoteError('ssh_unavailable')):
+                ok = stack.map_verify(config, {}, healthy)
+                restarted = stack.map_verify(config, {}, dict(healthy, martin=dict(healthy['martin'], restarts=2)))
         self.assertTrue(ok['map:profile_health'] and ok['map:admission'])
         self.assertFalse(ok['map:tile'])  # offline: every network check is a named False, never a crash
         self.assertFalse(restarted['map:profile_health'])
         self.assertEqual(set(ok), {f'map:{name}' for name in stack.MAP_CHECKS})
+
+
+class OriginTiles(unittest.TestCase):
+    """Cloudflare caches public tiles (Phase 8 H8d), so the reads through the hostname can pass while the VM serves
+    none. The probe the VM runs is executed here against a real TLS server standing in for the proxy."""
+    HOST = 'maps.example.test'
+    TILES = {(12, 2926, 1707): b'delhi tile', (14, 11723, 7596): b'bengaluru tile'}
+
+    def verify(self, origin):
+        """map_verify with every public read answered correctly, as from a cache; origin(path) -> (status, body)."""
+        rows = [dict(z=z, x=x, y=y, sha256=hashlib.sha256(body).hexdigest()) for (z, x, y), body in self.TILES.items()]
+        snapshot = dict(REAL, version=1, tiles=rows)
+        revision = stack_build.sha256(json.dumps(snapshot).encode())
+        paths = {f'/public/{revision}/tiles/{z}/{x}/{y}.mvt': body for (z, x, y), body in self.TILES.items()}
+        document = json.dumps(dict(tiles=[f'https://{self.HOST}/public/{revision}/tiles/{{z}}/{{x}}/{{y}}.mvt'])).encode()
+        asked = []
+
+        class Cached:
+            def __init__(self, *_, **__):
+                pass
+
+            def request(self, _, path, headers=None):
+                self.path = path
+
+            def getresponse(self):
+                body = paths.get(self.path, document if self.path.endswith('/basemap.json') else b'{}')
+                kind = 'application/json' if self.path.endswith('.json') else stack.VECTOR_TILE
+                return mock.Mock(status=200, headers={'Content-Type': kind, 'ETag': '"e"'}, read=lambda _=None: body)
+
+            def close(self):
+                pass
+
+        class Proxy(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append((self.headers['Host'], self.path))
+                status, body = origin(paths.get(self.path))
+                body = gzip.compress(body)
+                self.send_response(status)
+                self.send_header('Content-Encoding', 'gzip')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_):
+                pass
+
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime, tempfile.TemporaryDirectory() as vm:
+            fixtures(source, snapshot=snapshot, bundle=dict(REAL, version=1))
+            stack_build.prepare(source, runtime, f'https://{self.HOST}')
+            private = Path(vm)/'private'
+            private.mkdir()
+            subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', f'/CN={self.HOST}',
+                            '-addext', f'subjectAltName=DNS:{self.HOST}', '-keyout', private/'origin.key', '-out', private/'origin.crt'],
+                           check=True, capture_output=True)
+            server = http.server.HTTPServer(('127.0.0.1', 0), Proxy)
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(private/'origin.crt', private/'origin.key')
+            server.socket = context.wrap_socket(server.socket, server_side=True)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+
+            def on_vm(_, script, *__, **___):
+                return subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=60, check=True).stdout
+            try:
+                with mock.patch.object(stack, 'RUNTIME', Path(runtime)), mock.patch.object(stack, 'SERVER_RUNTIME', vm), \
+                        mock.patch.object(origin_probe, 'PORT', server.server_address[1]), \
+                        mock.patch('http.client.HTTPSConnection', Cached), mock.patch.object(stack.remote, 'run', side_effect=on_vm):
+                    results = stack.map_verify(dict(stack.load_config(), public_hostname=self.HOST), {}, {})
+            finally:
+                server.shutdown()
+                server.server_close()
+        return results, asked, paths
+
+    def test_a_cached_tile_cannot_hide_a_server_that_serves_none(self):
+        broken = {'refused': lambda body: (503, b''), 'other bytes': lambda body: (200, body + b'!'), 'empty': lambda body: (200, b''),
+                  'right bytes, error status, last tile': lambda body: (200 if body == b'delhi tile' else 502, body)}
+        for label, origin in broken.items():
+            with self.subTest(label):
+                results, asked, _ = self.verify(origin)
+                self.assertTrue(results['map:tile'] and results['map:coverage'])  # what users still get from the cache
+                self.assertIs(results['map:origin_tiles'], False)
+                self.assertTrue(asked)
+
+    def test_every_pinned_tile_is_read_from_the_server_itself(self):
+        results, asked, paths = self.verify(lambda body: (200, body))
+        self.assertIs(results['map:origin_tiles'], True)
+        self.assertEqual(sorted(asked), sorted((self.HOST, path) for path in paths))
+
+    def test_an_incomplete_probe_answer_is_a_failure(self):
+        row = 'tile=' + json.dumps(['/a', 200, 'x', None])
+        self.assertIsNone(origin_probe.tile_failure('noise\n' + row + '\n', {'/a': 'x'}))
+        for output, expected in (('', {'/a': 'x'}), (row, {'/a': 'x', '/b': 'y'}), ('', {})):
+            with self.subTest(output=output, expected=expected):
+                self.assertEqual(origin_probe.tile_failure(output, expected), 'tiles_missing')
 
 
 if __name__ == '__main__':

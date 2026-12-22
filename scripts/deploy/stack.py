@@ -35,6 +35,7 @@ import remote  # noqa: E402
 import pins  # noqa: E402
 import cloudflare_ranges  # noqa: E402
 import origin_certificate  # noqa: E402
+import origin_probe  # noqa: E402
 import stack_build  # noqa: E402
 import national_services  # noqa: E402
 import operate  # noqa: E402
@@ -934,7 +935,7 @@ def verify(config, target, phone=None):
     """`stack.py verify`: the public origin, the map data, the labouffe identity checks and the signed-in areas."""
     results, detail = public_verify(config, target, phone)
     map_data(config)
-    results.update(map_verify(config, services(target)))
+    results.update(map_verify(config, target, services(target)))
     identity_results, identity_detail = identity_verify(config, target)
     results.update(identity_results)
     detail.update(identity_detail)
@@ -963,17 +964,39 @@ def identity_verify(config, target):
 
 
 MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'glyphs', 'admission', 'attribution',
-              'coverage', 'profile_health')
+              'coverage', 'origin_tiles', 'profile_health')
 # The font stack the bundle's styles name; MapLibre asks for glyphs/<this, URL-escaped>/<range>.pbf.
 FONT_STACK = 'Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular'
 GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'  # scripts/mapassets/glyphs.py
 VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
 
 
-def map_verify(config, found):
+def coverage_tiles(snapshot):
+    """The pinned samples a deploy must serve: of the real basemap, every one from zoom 8 up (tiles over India)."""
+    return [t for t in snapshot['tiles'] if t['z'] >= 8] if stack_build.is_real(snapshot) else snapshot['tiles'][-1:]
+
+
+def origin_tiles(target, host, snapshot, snapshot_raw):
+    """The VM itself serves the pinned tiles. Cloudflare caches public tiles (Phase 8 H8d) and their URLs change only with
+    the release, so the reads through the hostname can all pass while Martin or maps-public answers nothing."""
+    started, failure = time.monotonic(), None
+    try:
+        prefix = stack_build.tile_url('', snapshot_raw).removesuffix('basemap.json') + 'tiles'
+        expected = {f"{prefix}/{t['z']}/{t['x']}/{t['y']}.mvt": t['sha256'] for t in coverage_tiles(snapshot)}
+        script = origin_probe.script(origin_probe.TILES, host, f'{SERVER_RUNTIME}/private/origin.crt', paths=sorted(expected))
+        failure = origin_probe.tile_failure(remote.run(target, script, 'stack_verify', 'origin_tiles_probe', root=True), expected)
+    except (remote.RemoteError, stack_build.AdmissionRefused, KeyError, ValueError) as error:
+        failure = getattr(error, 'kind', type(error).__name__)
+    if failure:
+        remote.log('stack_verify', 'origin_tiles', secrets.token_hex(8), started, failure)
+    return failure is None
+
+
+def map_verify(config, target, found):
     """Phase 9, through the public hostname: the TileJSON of the prepared snapshot, one advertised tile (MIME, encoding,
-    range and conditional requests), the asset release the web build embedded, admission of every served manifest, and
-    the map-data services running without restarts. `found` is services(target). Every failure is a named False."""
+    range and conditional requests), the asset release the web build embedded, admission of every served manifest, the
+    same tiles read on the VM past Cloudflare's cache (origin_tiles), and the map-data services running without restarts.
+    `found` is services(target). Every failure is a named False."""
     import http.client
     import ssl
     host, base = config['public_hostname'], origin(config)
@@ -1023,7 +1046,7 @@ def map_verify(config, found):
         results['attribution'] = ('OpenStreetMap' in (document.get('attribution') or '') and 'ODbL' in (document.get('attribution') or '')) \
             if real else 'synthetic' in (document.get('attribution') or '')
         # Tiles over India, through the production chain: every pinned sample from zoom 8 up answers with its own bytes.
-        wide = [t for t in snapshot['tiles'] if t['z'] >= 8] if real else [first]
+        wide = coverage_tiles(snapshot) if real else [first]
         results['coverage'] = bool(wide)
         for t in wide:
             code, tile_headers, tile_body = get(tiles[0][len(base):].replace('{z}', str(t['z'])).replace('{x}', str(t['x'])).replace('{y}', str(t['y'])), {'Accept-Encoding': 'gzip'})
@@ -1052,6 +1075,7 @@ def map_verify(config, found):
         results['admission'] = results['admission'] and served.get('synthetic') is (not real) and served.get('production_admitted') is real
     except (OSError, ValueError, KeyError, IndexError, http.client.HTTPException) as failure:
         remote.log('stack_verify', 'map_data', secrets.token_hex(8), started, type(failure).__name__)
+    results['origin_tiles'] = origin_tiles(target, host, snapshot, snapshot_raw)
     results['profile_health'] = all(found.get(name, {}).get('state') == 'running' and found[name]['restarts'] == 0
                                     for name in ('public', 'assets', 'martin'))
     return {f'map:{name}': value for name, value in results.items()}
@@ -1136,7 +1160,7 @@ def run_deploy(config, target, images, rollback, stages, started):
     stages['backups'] = 'checked'
     results, detail = public_verify(config, target)
     checks.update(results)
-    checks.update(map_verify(config, services(target)))
+    checks.update(map_verify(config, target, services(target)))
     identity_results, identity_detail = identity_verify(config, target)
     checks.update(identity_results)
     detail.update(identity_detail)
@@ -1289,7 +1313,7 @@ def reboot_check(config, target):
             break
         time.sleep(15)
     results, _ = public_verify(config, target)
-    results.update(map_verify(config, services(target)))
+    results.update(map_verify(config, target, services(target)))
     results.update(identity_verify(config, target)[0])
     results.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_reboot', 'boot_unit', root=True)))
     checks = {'host_setup_check': host.returncode == 0, **status, **results}
