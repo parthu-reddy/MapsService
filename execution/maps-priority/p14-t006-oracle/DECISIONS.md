@@ -477,3 +477,13 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **Option:** keep the adopted targets over the whole recovered window, and judge each minute on refusals, errors and a clear slowdown
     from the baseline. It would apply to later runs only; no recorded verdict would change.
   - **Without a change:** the gate stands as it is, and passing it needs latency well under the targets, not just at them.
+- **T26 (user, 22 December 2026). Gate 8 judges recovery latency over the whole recovered window, not minute by minute.** This closes the open question
+  under T25.
+  - **Unchanged:** the targets; no refusal and an unexplained fraction under 0.005 in each of the eight buckets; the whole window's p95 and p99 per
+    endpoint; the comparison with the baseline.
+  - **Changed:** a bucket's latency is reported (`passed`, `failed_endpoints`, time to recover) and no longer decides the gate.
+  - **Why:** the per-minute rule also failed 15 of 20 minutes of ordinary traffic before any overload (T25), so it did not show whether recovery failed.
+  - **What it can hide:** one slow minute among seven good ones, up to what the whole window's p95 and p99 allow.
+  - **From when:** `validation.md` was changed at 01:54:48 UTC, before the next full run started. Earlier runs keep their verdicts, and a run made
+    under the old text is refused by its hash.
+  - **The stricter alternative**, keeping the rule and making map tiles faster, is being planned separately in `docs/implementation-plan/MapTileLatency/`.

@@ -365,8 +365,34 @@ class EachGate(Fixture):
         self.rows = copy.deepcopy(self.base_rows)
         self.bucket(7, 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         self.assertEqual(self.failing(), ['latency_recovered_within_budget'])
+        self.assertEqual([b['bucket'] for b in self.run_it()[0]['recovery_buckets'] if not b['answered']], [7])
+
+    def test_one_slow_minute_is_reported_and_the_whole_window_judged(self):
+        maps = self.bucket(5, 'map')
+        for row in maps[:len(maps) // 16]:
+            row['offered_elapsed_ms'] = 150  # over the 100 ms p95 target for this bucket, not for the window
+        derived, gates = self.run_it()
+        self.assertTrue(all(gates.values()), sorted(k for k, v in gates.items() if not v))
+        slow = derived['recovery_buckets'][5]
+        self.assertEqual((slow['passed'], slow['answered'], slow['failed_endpoints']), (False, True, ['map']))
+        self.assertEqual(derived['time_to_recover_s'], 18)
+
+    def test_a_window_slow_in_every_minute_has_not_recovered(self):
+        first, end = SPEC.starts[record.BASELINE], SPEC.starts[record.BASELINE + 1]
+        base = [r for r in self.rows if first <= r['scheduled_ms'] < end and r['kind'] == 'map']
+        for row in base[:len(base) // 16]:
+            row['offered_elapsed_ms'] = 95  # a baseline just inside the target, so only the target itself can refuse 101 ms
+        for b in range(SPEC.budget_buckets, SPEC.recovery_buckets):
+            maps = self.bucket(b, 'map')
+            for row in maps[:len(maps) // 16]:
+                row['offered_elapsed_ms'] = 101
+        derived, gates = self.run_it()
+        self.assertEqual(sorted(k for k, v in gates.items() if not v), ['latency_recovered_within_budget'])
+        self.assertFalse(derived['recovered_latency']['map']['met'])
+        self.assertTrue(derived['relative_latency']['map']['met'])
 
     def test_slow_recovery_inside_the_budget_passes(self):
+        self.bucket(1, 'route')[0].update(status=429, status_class='429', correct=False, refusal_code='ROUTING_BUSY')
         maps = self.bucket(1, 'map')
         for row in maps[:len(maps) // 10]:
             row['offered_elapsed_ms'] = 400

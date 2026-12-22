@@ -92,11 +92,11 @@ whatever rows exist. No other gate is judged.
    - In each of the eight 60 s buckets:
      - no explicit refusal;
      - the unexplained fraction is < 0.005 per population;
-     - every mapped endpoint with ≥ 20 measured requests in the bucket meets its target's p95 and p99.
+     - latency per bucket is reported, not judged (user's decision, 22 December 2026, T26).
    - Over the whole recovered window, every mapped endpoint meets its target. Every endpoint with ≥ 100 measured requests
      in both the baseline and the recovered window has a recovered p95 ≤ 1.25 × its baseline p95 + 10 ms.
    - The recorder also reports the time to recover: the start of the first 60 s bucket after the return to 1x from
-     which every later bucket passes.
+     which every later bucket passes, its latency included.
 9. **resources_recovered**
    - Mean host CPU busy over the recovered window ≤ the baseline's mean + 10 percentage points.
    - For each bounded series, the late-recovery median must be ≤ the baseline maximum + the tolerance:

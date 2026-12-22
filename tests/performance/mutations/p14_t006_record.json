@@ -80,8 +80,8 @@
  {
   "name": "recovery_buckets_unjudged",
   "file": "execution/maps-priority/p14-t006-oracle/record.py",
-  "old": "all(x['passed'] for x in recovery[spec.budget_buckets:])",
-  "new": "all(x['passed'] for x in recovery[spec.recovery_buckets:])",
+  "old": "all(x['answered'] for x in recovery[spec.budget_buckets:])",
+  "new": "all(x['answered'] for x in recovery[spec.recovery_buckets:])",
   "command": [
    "python3",
    "-m",
@@ -93,8 +93,8 @@
  {
   "name": "recovery_budget_not_granted",
   "file": "execution/maps-priority/p14-t006-oracle/record.py",
-  "old": "all(x['passed'] for x in recovery[spec.budget_buckets:])",
-  "new": "all(x['passed'] for x in recovery)",
+  "old": "all(x['answered'] for x in recovery[spec.budget_buckets:])",
+  "new": "all(x['answered'] for x in recovery)",
   "command": [
    "python3",
    "-m",
@@ -102,6 +102,45 @@
    "tests.performance.test_p14_t006_record.EachGate.test_slow_recovery_inside_the_budget_passes"
   ],
   "expect": "test_slow_recovery_inside_the_budget_passes"
+ },
+ {
+  "name": "recovery_minute_latency_judged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "all(x['answered'] for x in recovery[spec.budget_buckets:])",
+  "new": "all(x['passed'] for x in recovery[spec.budget_buckets:])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_one_slow_minute_is_reported_and_the_whole_window_judged"
+  ],
+  "expect": "test_one_slow_minute_is_reported_and_the_whole_window_judged"
+ },
+ {
+  "name": "recovery_whole_window_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "bool(recovered_latency) and all(v['met'] for v in recovered_latency.values()) and bool(relative)",
+  "new": "bool(recovered_latency) and bool(relative)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_a_window_slow_in_every_minute_has_not_recovered"
+  ],
+  "expect": "test_a_window_slow_in_every_minute_has_not_recovered"
+ },
+ {
+  "name": "recovery_refusals_unjudged",
+  "file": "execution/maps-priority/p14-t006-oracle/record.py",
+  "old": "answered = all(t['explicit'] == 0 and t['offered']",
+  "new": "answered = all(t['offered']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_record.EachGate.test_latency_not_recovered_after_the_budget"
+  ],
+  "expect": "test_latency_not_recovered_after_the_budget"
  },
  {
   "name": "relative_recovery_unjudged",

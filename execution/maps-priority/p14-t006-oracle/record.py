@@ -723,9 +723,10 @@ def rederive(report, rows, results, keepers_text, fast_text, slow, ctx, spec):
     for b in range(spec.recovery_buckets):
         pops = populations(r['buckets'], lambda x, b=b: x == b)
         lat = latency_verdicts(targets, latency, lambda e, b=b: ('b', b, e), BUCKET_MIN_SAMPLES)
-        ok = all(t['explicit'] == 0 and t['offered'] and fraction(t) < ERROR_FRACTION_MAX_EXCLUSIVE for t in pops.values()) and \
-            all(v['met'] is not False for v in lat.values())
-        recovery.append(dict(bucket=b, from_s=round(b * spec.bucket_ms / 1000, 3), passed=ok, populations={p: dict(offered=t['offered'], explicit=t['explicit'],
+        # The gate judges `answered` per bucket and latency over the whole window (T26); `passed` adds the bucket's latency.
+        answered = all(t['explicit'] == 0 and t['offered'] and fraction(t) < ERROR_FRACTION_MAX_EXCLUSIVE for t in pops.values())
+        ok = answered and all(v['met'] is not False for v in lat.values())
+        recovery.append(dict(bucket=b, from_s=round(b * spec.bucket_ms / 1000, 3), passed=ok, answered=answered, populations={p: dict(offered=t['offered'], explicit=t['explicit'],
                              unexplained=t['unexplained']) for p, t in pops.items()}, failed_endpoints=sorted(e for e, v in lat.items() if v['met'] is False)))
     first_good = next((b for b in range(spec.recovery_buckets) if all(x['passed'] for x in recovery[b:])), None)
     recovered_latency = latency_verdicts(targets, latency, lambda e: ('r', e))
@@ -736,7 +737,7 @@ def rederive(report, rows, results, keepers_text, fast_text, slow, ctx, spec):
             b95, a95 = ranks(before)['p95_ms'], ranks(after)['p95_ms']
             relative[name] = dict(baseline_p95_ms=b95, recovered_p95_ms=a95, allowed_ms=RELATIVE_FACTOR * b95 + RELATIVE_SLACK_MS,
                                   met=a95 <= RELATIVE_FACTOR * b95 + RELATIVE_SLACK_MS)
-    gates['latency_recovered_within_budget'] = all(x['passed'] for x in recovery[spec.budget_buckets:]) and \
+    gates['latency_recovered_within_budget'] = all(x['answered'] for x in recovery[spec.budget_buckets:]) and \
         bool(recovered_latency) and all(v['met'] for v in recovered_latency.values()) and bool(relative) and all(v['met'] for v in relative.values())
 
     # 9. Resources recovered.
@@ -845,7 +846,7 @@ def summary_of(run, derived, gates):
         return dict(run=run, verdict='failed', failing_gates=failing, guard=derived['guard'], rows_by_window=derived['rows_by_window'])
     return dict(run=run, verdict='failed' if failing else 'passed', failing_gates=failing, counts=derived['counts'], saturation=derived['saturation'],
                 unsent_by_reason=derived['unsent_by_reason'], windows=derived['windows'], time_to_recover_s=derived['time_to_recover_s'],
-                recovery_buckets=[dict(bucket=b['bucket'], passed=b['passed'], failed_endpoints=b['failed_endpoints']) for b in derived['recovery_buckets']],
+                recovery_buckets=[dict(bucket=b['bucket'], passed=b['passed'], answered=b['answered'], failed_endpoints=b['failed_endpoints']) for b in derived['recovery_buckets']],
                 baseline_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['baseline_latency'].items()},
                 recovered_latency={e: {k: v[k] for k in ('p95_ms', 'p99_ms', 'measured', 'target', 'met')} for e, v in derived['recovered_latency'].items()},
                 incorrect_2xx={n: e['incorrect_2xx'] for n, e in derived['endpoints'].items() if e['incorrect_2xx']},
