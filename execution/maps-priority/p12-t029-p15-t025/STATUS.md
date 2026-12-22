@@ -454,3 +454,25 @@ receipt. P15-T025 stays open. The text first proposed:
 
 - P12-T029: "Twelve composed journeys with real Java accounts pass at `/` in all five browser profiles (22 December), after fixing a reload that lost the saved selection. Public and editor workflows and the independent client pass on fixtures: at `/` in five profiles on the final code; at `/maps-service/` in five for the independent client, and in Chromium desktop only for workflows (the other four last passed on 19 December). Private journeys at `/maps-service/` with real accounts are not run."
 - P15-T025: "Open. Real-account journeys pass 60 of 60 at `/`; compatibility (weak network, names, contrast, keyboard, glyphs) passes at `/` in five profiles, all filmed (22 December). Screen-reader and readability checks by a person are not done."
+
+### To do tonight (22 December): spoken VoiceOver journeys
+
+The user asked to merge the runner as it is and test this tonight. No spoken journey has passed; P15-T025 stays open.
+
+| Run (UTC, under `evidence/P15/P15-T025/voiceover/`) | Result |
+|---|---|
+| `20261222T120551Z`, all journeys | All 8 failed: macOS did not let Claude press keys. The user has since allowed it. |
+| `20261222T121554Z`, all journeys | Stopped at the user's request during set-up. |
+| `20261222T121756Z`, page-load only | Failed in both browsers: "Timed out waiting for VoiceOver to be running". |
+| `20261222T122555Z`, page-load only | The same failure in both browsers. |
+
+Observed in the macOS log: when Guidepup starts VoiceOver (`_ScreenReaderStart(0)`), it exits after about 0.5 s with code 0.
+When the user pressed Command-F5 it stayed on (17:52:08 to at least 17:52:35). Why the two differ is not known.
+
+1. Find out why a start by the runner does not last. Idea, not tried: the user starts VoiceOver with Command-F5 and the
+   runner attaches to it instead of starting it. Today `run` refuses while VoiceOver is on.
+2. With the user at the Mac: `python3 scripts/compatibility/voiceover.py run --user-agreed-to-this-time --journey page-load`.
+3. Only if that works, and the user agrees to the time: the same command without `--journey` (up to 30 minutes).
+4. The user judges the spoken wording before `approve RUN`; afterwards they can turn off the `claude` permission.
+
+Both image lists on `main` name images that are not on this Mac; the runs above used the lists of `64b80522e`.
