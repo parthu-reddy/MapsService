@@ -8,6 +8,8 @@
       "python3",
       "scripts/areageometry/native_oracle.py"
     ],
+    "needs": [".tools/go", ".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
   },
   {
@@ -19,6 +21,8 @@
       "python3",
       "scripts/areageometry/native_oracle.py"
     ],
+    "needs": [".tools/go", ".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
   },
   {
@@ -30,6 +34,8 @@
       "python3",
       "scripts/areageometry/native_oracle.py"
     ],
+    "needs": [".tools/go", ".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "TestAdmittedCoverageCoversAcrossCellSeams"
   },
   {
@@ -41,6 +47,8 @@
       "python3",
       "scripts/areageometry/native_oracle.py"
     ],
+    "needs": [".tools/go", ".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "TestCoverageKindMustMatchConfig"
   },
   {
@@ -52,6 +60,8 @@
       "python3",
       "scripts/areageometry/native_oracle.py"
     ],
+    "needs": [".tools/go", ".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "TestCoverageCellBound"
   },
   {
@@ -398,6 +408,8 @@
       "scripts/deploy/area_coverage.py",
       "selftest"
     ],
+    "needs": [".tools/deploy/oracle-staging/target.json"],
+    "alone": true,
     "expect": "\"points_bounded\": false"
   },
   {

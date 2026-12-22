@@ -1,43 +1,50 @@
 #!/usr/bin/env python3
-"""Prove guards red from a JSON mutation spec: mutate, run, restore, check the kill.
+"""Prove guards red from a JSON mutation spec: in a disposable copy, mutate, run, restore, check the kill.
 
 The spec is a JSON list. Each entry has:
   name      unique mutation name
-  file      repository-relative (or absolute) file to mutate
+  file      repository-relative file to mutate
   old, new  exact snippet and its replacement; `old` must occur exactly once
   command   argv run from `cwd` (default the repository root)
   expect    text the failing output must contain, normally the target test's
             name, so a kill counts only when it lands on the intended
             assertion (COMMON-PITFALLS CP-066)
+  needs     optional ignored paths the command needs, such as apps/web/node_modules; .tools/go is
+            taken from the command itself, and brings its build and module caches
+  alone     optional; true for a command that measures real time
 
-Each distinct command first runs unmutated and must pass; otherwise nothing is
-mutated. For every selected entry it then writes the mutation, runs the command, restores the
-original bytes (also on Ctrl-C, SIGTERM and SIGHUP) and checks the restored SHA-256. The
-outcome is `killed` (non-zero exit and `expect` present), `killed_elsewhere`
-(non-zero exit without `expect`) or `survived`. It writes each output to
-<out>/<name>.log and the results to <out>/mutations.json, and exits 1 unless
-every entry was killed.
+The checkout is never edited. Each worker owns a git worktree of HEAD brought to the checkout's state (changed,
+deleted and untracked files that git does not ignore), under the system's temporary folder. Ignored tools are linked
+into it, never copied; a missing one stops the run by name. A node_modules is a real folder of links, so git ignores
+it in the copy too and a new file in it stays there. The Go caches are shared.
 
-Before a file is mutated, its original bytes are journalled under .tools/mutate/pending
-(MAPS_MUTATE_JOURNAL overrides). One run at a time holds a lock in that directory for its whole
-duration, and a second run exits without touching anything (CP-113); the kernel releases the lock
-however the holder dies, so a journal found under the lock is a dead run's. A run killed outright (SIGKILL, a host crash) leaves the
-mutation in place; the next run restores every journalled file first and reports it. On
-3 Dec 2026 a run killed by a tool timeout left scripts/deploy/stack.py mutated, and a later
-suite run tested the mutant.
+Each distinct command first passes unmutated, or nothing is mutated. A unittest command runs `-k <expect>` first: if
+that fails and shows `expect`, the defect is killed, as the whole command would say. Anything else is decided by the
+whole command, and so is a name that runs no test or a failing one unmutated. Defects run side by side; `node --test` over
+tests/performance and `alone` entries then run one at a time with nothing beside them. After each, the original bytes
+go back and their hash is checked; a copy whose restore fails is discarded.
+
+The outcome is `killed` (non-zero exit and `expect` present), `killed_elsewhere` (non-zero exit without `expect`) or
+`survived`. Each deciding output goes to <out>/<name>.log and the results to <out>/mutations.json; exit 1 unless every
+entry was killed. Ctrl-C, SIGTERM and SIGHUP stop the commands and remove the copies; after a kill the next run removes
+the copies whose owner has gone.
 
   python3 scripts/testing/mutate.py SPEC --out DIR [NAME ...]
 """
 import argparse
-import contextlib
-import fcntl
+import concurrent.futures
 import hashlib
-import base64
+import itertools
 import json
 import os
+import queue
+import re
+import shutil
 import signal
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -45,7 +52,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # A mutant of the same size written in the same second as the file it replaces looks unchanged to Python's bytecode cache,
 # so the old code runs and the mutant survives (P14-T020, 20 Dec 2026). Commands here never write that cache.
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
-JOURNAL = Path(os.environ.get('MAPS_MUTATE_JOURNAL', ROOT / '.tools/mutate/pending'))
+WORKERS = min(4, max(1, (os.cpu_count() or 1) // 2))
+TIMEOUT = 1200
+GO_CACHES = ('.tools/go-cache', '.tools/go-path')
 
 
 def sha(data):
@@ -62,77 +71,305 @@ def failure_lines(output, limit=8):
     return keep[:limit]
 
 
-@contextlib.contextmanager
-def exclusive(journal=None):
-    """Hold the journal's lock for a whole run; exit without touching anything if another run holds it."""
-    journal = Path(journal or JOURNAL)
-    journal.mkdir(parents=True, exist_ok=True)
-    with open(journal / 'lock', 'a+') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            lock.seek(0)
-            raise SystemExit(f'mutate: another run (pid {lock.read().strip() or "unknown"}) is active in this '
-                             f'checkout; wait for it to finish or stop it (lock {journal / "lock"})')
-        lock.truncate(0)
-        lock.write(str(os.getpid()))
-        lock.flush()
-        yield
+def git(where, *args):
+    # No optional locks: a plain `git diff` rewrites the checkout's index.
+    proc = subprocess.run(['git', '--no-optional-locks', '-C', str(where), *args], capture_output=True, start_new_session=True)
+    if proc.returncode:
+        raise SystemExit(f'mutate: git {args[0]} failed: {os.fsdecode(proc.stderr).strip()}')
+    return os.fsdecode(proc.stdout)
 
 
-def recover(journal=None):
-    """Restore every file a killed run left mutated; returns the restored paths. Call under exclusive()."""
-    journal = Path(journal or JOURNAL)
-    restored = []
-    for record_path in sorted(journal.glob('*.json')) if journal.is_dir() else []:
-        record = json.loads(record_path.read_text())
-        original = base64.b64decode(record['original'])
-        if sha(original) != record['sha256']:
-            raise SystemExit(f'{record_path}: journal is corrupt; restore {record["path"]} by hand')
-        Path(record['path']).write_bytes(original)
-        record_path.unlink()
-        restored.append(record['path'])
-    return restored
-
-
-def stop_on_signal(signum, frame):
-    # SIGTERM and SIGHUP end Python without unwinding; as SystemExit, run_one's finally restores the file and
-    # subprocess.run kills the running command.
-    raise SystemExit(128 + signum)
-
-
-def run_one(entry, out, root=ROOT, timeout=1200, journal=None):
-    path = Path(entry['file'])
-    path = path if path.is_absolute() else root / path
-    original = path.read_bytes()
-    text = original.decode()
-    if text.count(entry['old']) != 1:
-        raise SystemExit(f"{entry['name']}: snippet not found exactly once in {entry['file']}")
-    started = time.monotonic()
-    journal = Path(journal or JOURNAL)
-    journal.mkdir(parents=True, exist_ok=True)
-    record_path = journal / (sha(str(path.resolve()).encode()) + '.json')
-    record_path.write_text(json.dumps({'path': str(path.resolve()), 'sha256': sha(original),
-                                       'original': base64.b64encode(original).decode()}))
+def alive(pid):
     try:
-        path.write_text(text.replace(entry['old'], entry['new']))
-        proc = subprocess.run(entry['command'], cwd=entry.get('cwd', root), env=ENV, capture_output=True, text=True, timeout=timeout)
-    finally:
-        path.write_bytes(original)
-        if sha(path.read_bytes()) == sha(original):
-            record_path.unlink(missing_ok=True)
-    if sha(path.read_bytes()) != sha(original):
-        raise SystemExit(f"{entry['name']}: restore failed")
-    output = proc.stdout + proc.stderr
-    log = out / (entry['name'] + '.log')
-    log.write_text(output)
-    if proc.returncode == 0:
-        outcome = 'survived'
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
+class Stopped(Exception):
+    pass
+
+
+class BaselineFailed(Exception):
+    def __init__(self, command, output):
+        super().__init__(command)
+        self.command, self.output = command, output
+
+
+class Copies:
+    """The disposable worktrees of one run, each named for the process that owns it."""
+
+    def __init__(self, links):
+        self.base = Path(tempfile.gettempdir()).resolve() / ('maps-mutate-' + sha(str(ROOT).encode())[:12])
+        self.links, self.made, self.lock, self.numbers = links, set(), threading.Lock(), itertools.count()
+
+    def remove_stale(self):
+        listed = git(ROOT, 'worktree', 'list', '--porcelain').splitlines()
+        registered = {Path(line.removeprefix('worktree ')) for line in listed if line.startswith('worktree ')}
+        for path in {*self.base.glob('*-*'), *(p for p in registered if p.parent == self.base)}:
+            pid = path.name.split('-')[0]
+            # This process has made none yet, so its own number here is a dead run's.
+            if pid.isdigit() and (int(pid) == os.getpid() or not alive(int(pid))):
+                self.remove(path)
+
+    def create(self):
+        with self.lock:
+            self.base.mkdir(exist_ok=True)
+            path = self.base / f'{os.getpid()}-{next(self.numbers)}'
+            self.made.add(path)
+            git(ROOT, 'worktree', 'add', '--quiet', '--detach', '--no-checkout', str(path), 'HEAD')
+        # The checkout's own index, so staged and untracked files are the same to git in the copy.
+        shutil.copyfile(ROOT / git(ROOT, 'rev-parse', '--git-path', 'index').strip(),
+                        path / git(path, 'rev-parse', '--git-path', 'index').strip())
+        git(path, 'checkout-index', '--all', '--force')
+        self.bring_up_to_date(path)
+        for need, source in self.links.items():
+            link(path, need, source)
+        return path
+
+    def bring_up_to_date(self, path):
+        changed = set()
+        for args in (('diff', '--name-only', '--no-renames', '-z', 'HEAD'), ('diff', '--name-only', '--no-renames', '-z'),
+                     ('ls-files', '--others', '--exclude-standard', '-z')):
+            changed.update(n for n in git(ROOT, *args).split('\0') if n and not n.endswith('/'))  # a folder is another repository
+        present = [n for n in sorted(changed) if (ROOT / n).is_symlink() or (ROOT / n).is_file()]
+        for name in sorted(changed):  # removals first, so a file can become a folder
+            target = path / name
+            if target.is_symlink() or target.is_file():
+                target.unlink()
+        for name in present:
+            target = path / name
+            if target.is_dir():
+                shutil.rmtree(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / name, target, follow_symlinks=False)
+
+    def remove(self, path):
+        shutil.rmtree(path, ignore_errors=True)  # unlinks links, never follows them
+        with self.lock:
+            # Twice forced: a run killed during `worktree add` leaves its entry locked.
+            subprocess.run(['git', '-C', str(ROOT), 'worktree', 'remove', '--force', '--force', str(path)],
+                           capture_output=True, start_new_session=True)
+        self.made.discard(path)
+
+    def remove_all(self):
+        with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:  # thousands of files each: side by side
+            list(pool.map(self.remove, list(self.made)))
+        try:
+            self.base.rmdir()
+        except OSError:
+            pass  # another run's copies are in it
+
+
+def link(copy, need, source):
+    target = copy / need
+    if target.exists() or target.is_symlink():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.parent.resolve().is_relative_to(copy):
+        raise SystemExit(f'mutate: {need} lies inside another linked path')
+    if target.name == 'node_modules':
+        target.mkdir()
+        for child in source.iterdir():
+            (target / child.name).symlink_to(child)
     else:
-        outcome = 'killed' if entry['expect'] in output else 'killed_elsewhere'
-    return {'mutation': entry['name'], 'file': entry['file'], 'exit_code': proc.returncode, 'outcome': outcome,
-            'expect': entry['expect'], 'first_failures': failure_lines(output), 'log': str(log),
-            'restored_sha256': sha(original), 'elapsed_seconds': round(time.monotonic() - started, 3)}
+        target.symlink_to(source)
+
+
+def find_links(entries):
+    """{path in a copy: what it links to} for everything the entries need."""
+    links = {}
+    for entry in entries:
+        needs = list(entry.get('needs', []))
+        if any(arg.removeprefix(f'{ROOT}{os.sep}').startswith('.tools/go/') for arg in entry['command']):
+            needs.append('.tools/go')
+        if any(Path(n).is_relative_to('.tools/go') for n in needs):
+            needs += GO_CACHES
+        for need in needs:
+            if Path(need).is_absolute() or '..' in Path(need).parts:
+                raise SystemExit(f"mutate: {entry['name']}: needs must be repository-relative: {need}")
+            # A worktree under .claude/worktrees shares the main checkout's .tools.
+            places = [ROOT, *ROOT.parents] if need.startswith('.tools/') else [ROOT]
+            source = next((p / need for p in places if (p / need).exists()), None)
+            if source:
+                links[need] = source
+            elif need not in GO_CACHES:  # one that is not there yet is made in the copy
+                raise SystemExit(f"mutate: missing {need}, needed by {entry['name']}")
+    return dict(sorted(links.items()))
+
+
+def measures_time(entry):
+    command = entry['command']
+    return Path(command[0]).name == 'node' and '--test' in command and any('tests/performance' in a for a in command)
+
+
+def named_test(entry):
+    """The command narrowed to the expected test, for a unittest command that does not already name just that one."""
+    command = entry['command']
+    unittest_at = any(command[i:i + 2] == ['-m', 'unittest'] for i in range(len(command)))
+    narrowed = unittest_at and not any(arg.endswith('.' + entry['expect']) for arg in command)
+    return [*command, '-k', entry['expect']] if narrowed else None
+
+
+def ran_and_passed(code, output):
+    return code == 0 and re.search(r'^Ran [1-9]\d* tests?\b', output, re.M) is not None
+
+
+def restore(copy, path, original):
+    try:
+        if path.is_symlink() or not path.resolve().is_relative_to(copy):
+            return False  # writing would follow the link out of the copy
+        path.write_bytes(original)
+        return sha(path.read_bytes()) == sha(original)
+    except OSError:
+        return False
+
+
+class Run:
+    def __init__(self, entries, out):
+        self.entries, self.out = entries, out
+        self.stopping, self.lock, self.running = threading.Event(), threading.RLock(), set()
+        self.copies, self.free = Copies(find_links(entries)), queue.Queue()
+        self.named_passes = {}
+
+    def halt(self):
+        with self.lock:
+            self.stopping.set()
+            for proc in self.running:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+
+    def execute(self, copy, command, cwd):
+        """(exit code, output) of the command in the copy; a path into the checkout means the same path in the copy."""
+        def moved(text):
+            return re.sub(re.escape(str(ROOT)) + r'(?=/|$)', lambda _: str(copy), text)
+
+        with self.lock:
+            if self.stopping.is_set():
+                raise Stopped
+            try:
+                proc = subprocess.Popen([moved(a) for a in command], cwd=copy / moved(cwd), env=ENV, text=True,
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            except FileNotFoundError as error:
+                raise SystemExit(f'mutate: missing {error.filename}')
+            self.running.add(proc)
+        try:
+            stdout, stderr = proc.communicate(timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            raise
+        finally:
+            with self.lock:
+                self.running.discard(proc)
+        if self.stopping.is_set():
+            raise Stopped
+        return proc.returncode, stdout + stderr
+
+    def baseline(self, command, cwd):
+        copy = self.free.get()
+        try:
+            code, output = self.execute(copy, list(command), cwd)
+        except subprocess.TimeoutExpired:
+            raise SystemExit('mutate: timed out unmutated: ' + ' '.join(command))
+        finally:
+            self.free.put(copy)
+        if code != 0:
+            # A suite that already fails would count every mutant as killed.
+            raise BaselineFailed(list(command), output)
+        return {'command': list(command), 'cwd': cwd, 'exit_code': code}
+
+    def named_key(self, entry):
+        command = named_test(entry)
+        return command and (tuple(command), entry.get('cwd', str(ROOT)))
+
+    def named_baseline(self, command, cwd):
+        """Narrowed to a name that runs no test, or to one that fails on its own, the command cannot decide anything."""
+        copy = self.free.get()
+        try:
+            self.named_passes[command, cwd] = ran_and_passed(*self.execute(copy, list(command), cwd))
+        except subprocess.TimeoutExpired:
+            self.named_passes[command, cwd] = False
+        finally:
+            self.free.put(copy)
+
+    def decide(self, copy, entry):
+        key = self.named_key(entry)
+        if key and self.named_passes[key]:
+            try:
+                code, output = self.execute(copy, list(key[0]), key[1])
+                if code != 0 and entry['expect'] in output:
+                    return 'named_test', code, output
+            except subprocess.TimeoutExpired:
+                pass
+        try:
+            return ('whole_command', *self.execute(copy, entry['command'], entry.get('cwd', str(ROOT))))
+        except subprocess.TimeoutExpired:
+            raise SystemExit(f"mutate: {entry['name']}: timed out")
+
+    def defect(self, entry):
+        copy = self.free.get()
+        try:
+            started = time.monotonic()
+            path = copy / entry['file'].removeprefix(f'{ROOT}{os.sep}')
+            if not path.resolve().is_relative_to(copy):
+                raise SystemExit(f"mutate: {entry['name']}: {entry['file']} is not a file of this repository")
+            original = path.read_bytes()
+            text = original.decode()
+            if text.count(entry['old']) != 1:
+                raise SystemExit(f"{entry['name']}: snippet not found exactly once in {entry['file']}")
+            try:
+                path.write_bytes(text.replace(entry['old'], entry['new']).encode())
+                decided_by, code, output = self.decide(copy, entry)
+            finally:
+                if not restore(copy, path, original):
+                    self.copies.remove(copy)
+                    if not self.stopping.is_set():
+                        copy = self.copies.create()
+        finally:
+            self.free.put(copy)
+        log = self.out / (entry['name'] + '.log')
+        log.write_text(output)
+        outcome = 'survived' if code == 0 else 'killed' if entry['expect'] in output else 'killed_elsewhere'
+        return {'mutation': entry['name'], 'file': entry['file'], 'exit_code': code, 'outcome': outcome,
+                'decided_by': decided_by, 'expect': entry['expect'], 'first_failures': failure_lines(output),
+                'log': str(log), 'restored_sha256': sha(original), 'elapsed_seconds': round(time.monotonic() - started, 3)}
+
+    def everything(self, pool):
+        """(baseline, results): every baseline before a defect, and nothing beside a command that measures time."""
+        def side_by_side(function, items):
+            futures = [pool.submit(function, *item) for item in items]
+            for future in concurrent.futures.as_completed(futures):
+                future.result()  # the first failure stops the run
+            return [f.result() for f in futures]
+
+        def one_at_a_time(function, items):
+            return [pool.submit(function, *item).result() for item in items]
+
+        def commands(entries):
+            return list(dict.fromkeys((tuple(e['command']), e.get('cwd', str(ROOT))) for e in entries))
+
+        def named(entries):
+            return list(dict.fromkeys(k for k in map(self.named_key, entries) if k))
+
+        alone = [e for e in self.entries if e.get('alone') or measures_time(e)]
+        together = [e for e in self.entries if e not in alone]
+        self.copies.remove_stale()
+        for copy in side_by_side(self.copies.create, [()] * min(WORKERS, len(self.entries))):
+            self.free.put(copy)
+        baseline = side_by_side(self.baseline, [c for c in commands(together) if c not in commands(alone)])
+        baseline += one_at_a_time(self.baseline, commands(alone))
+        side_by_side(self.named_baseline, [k for k in named(together) if k not in named(alone)])
+        one_at_a_time(self.named_baseline, named(alone))
+        results = side_by_side(self.defect, [(e,) for e in together])
+        results += one_at_a_time(self.defect, [(e,) for e in alone])
+        order = [e['name'] for e in self.entries]
+        return baseline, sorted(results, key=lambda r: order.index(r['mutation']))
 
 
 def main(argv=None):
@@ -141,14 +378,6 @@ def main(argv=None):
     ap.add_argument('names', nargs='*')
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args(argv)
-    with exclusive():
-        return run(args)
-
-
-def run(args):
-    restored = recover()
-    if restored:
-        print(json.dumps({'operation': 'mutate', 'stage': 'recover', 'restored': restored}, indent=2))
     spec = json.loads(args.spec.read_text())
     names = [e['name'] for e in spec]
     if len(set(names)) != len(names):
@@ -157,18 +386,33 @@ def run(args):
     if unknown:
         raise SystemExit('unknown mutations: ' + ', '.join(sorted(unknown)))
     args.out.mkdir(parents=True, exist_ok=True)
-    selected = [e for e in spec if not args.names or e['name'] in args.names]
-    baseline = []
-    for command, cwd in dict.fromkeys((tuple(e['command']), e.get('cwd', str(ROOT))) for e in selected):
-        proc = subprocess.run(list(command), cwd=cwd, env=ENV, capture_output=True, text=True, timeout=1200)
-        baseline.append({'command': list(command), 'cwd': cwd, 'exit_code': proc.returncode})
-        if proc.returncode != 0:
-            # A suite that already fails would count every mutant as killed.
-            (args.out / 'baseline.log').write_text(proc.stdout + proc.stderr)
-            print(json.dumps({'operation': 'mutate', 'stage': 'baseline', 'error': 'suite_fails_unmutated',
-                              'command': list(command), 'log': str(args.out / 'baseline.log')}, indent=2))
-            return 1
-    results = [run_one(e, args.out) for e in selected]
+    run = Run([e for e in spec if not args.names or e['name'] in args.names], args.out)
+
+    def stop(signum, frame):
+        if not run.stopping.is_set():  # a second signal must not break off the clean-up
+            run.halt()
+            raise SystemExit(128 + signum)
+
+    # A caught signal is reset in the commands, so they get SIGINT even if this run was started with it ignored.
+    previous = {s: signal.signal(s, stop) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    try:
+        with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+            try:
+                baseline, results = run.everything(pool)
+            except BaseException:
+                run.halt()
+                pool.shutdown(cancel_futures=True)
+                raise
+    except BaselineFailed as failed:
+        (args.out / 'baseline.log').write_text(failed.output)
+        print(json.dumps({'operation': 'mutate', 'stage': 'baseline', 'error': 'suite_fails_unmutated',
+                          'command': failed.command, 'log': str(args.out / 'baseline.log')}, indent=2))
+        return 1
+    finally:
+        run.stopping.set()
+        run.copies.remove_all()
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
     report = {'operation': 'mutate', 'spec': str(args.spec), 'spec_sha256': sha(args.spec.read_bytes()),
               'baseline': baseline, 'results': results}
     (args.out / 'mutations.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -179,6 +423,4 @@ def run(args):
 
 
 if __name__ == '__main__':
-    for signum in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(signum, stop_on_signal)
     sys.exit(main())

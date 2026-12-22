@@ -2,41 +2,15 @@
   {
     "name": "elsewhere-counted-killed",
     "file": "scripts/testing/mutate.py",
-    "old": "outcome = 'killed' if entry['expect'] in output else 'killed_elsewhere'",
-    "new": "outcome = 'killed'",
+    "old": "else 'killed' if entry['expect'] in output else 'killed_elsewhere'",
+    "new": "else 'killed'",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_outcomes_restore_and_exit"
-  },
-  {
-    "name": "mutation-not-restored",
-    "file": "scripts/testing/mutate.py",
-    "old": "    finally:\n        path.write_bytes(original)\n",
-    "new": "    finally:\n        pass\n",
-    "command": [
-      "python3",
-      "-m",
-      "unittest",
-      "tests.foundation.test_mutate"
-    ],
-    "expect": "test_outcomes_restore_and_exit"
-  },
-  {
-    "name": "ambiguous-snippet-accepted",
-    "file": "scripts/testing/mutate.py",
-    "old": "    if text.count(entry['old']) != 1:",
-    "new": "    if text.count(entry['old']) == 0:",
-    "command": [
-      "python3",
-      "-m",
-      "unittest",
-      "tests.foundation.test_mutate"
-    ],
-    "expect": "test_outcomes_restore_and_exit"
+    "expect": "test_outcomes_report_and_exit"
   },
   {
     "name": "survivor-exits-zero",
@@ -49,12 +23,38 @@
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_outcomes_restore_and_exit"
+    "expect": "test_outcomes_report_and_exit"
+  },
+  {
+    "name": "ambiguous-snippet-accepted",
+    "file": "scripts/testing/mutate.py",
+    "old": "if text.count(entry['old']) != 1:",
+    "new": "if text.count(entry['old']) == 0:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_snippet_that_is_not_there"
+  },
+  {
+    "name": "file-outside-copy-accepted",
+    "file": "scripts/testing/mutate.py",
+    "old": "if not path.resolve().is_relative_to(copy):\n                raise",
+    "new": "if False:\n                raise",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_file_outside_the_copy"
   },
   {
     "name": "baseline-skipped",
     "file": "scripts/testing/mutate.py",
-    "old": "        if proc.returncode != 0:\n            # A suite",
+    "old": "        if code != 0:\n            # A suite",
     "new": "        if False:\n            # A suite",
     "command": [
       "python3",
@@ -62,58 +62,331 @@
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_outcomes_restore_and_exit"
+    "expect": "test_a_command_that_fails_unmutated"
   },
   {
-    "name": "second-run-not-refused",
+    "name": "bytecode-written",
     "file": "scripts/testing/mutate.py",
-    "old": "fcntl.LOCK_EX | fcntl.LOCK_NB",
-    "new": "fcntl.LOCK_SH | fcntl.LOCK_NB",
+    "old": "ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')",
+    "new": "ENV = dict(os.environ)",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_a_second_run_leaves_a_live_runs_mutation_alone"
+    "expect": "test_commands_write_no_bytecode"
   },
   {
-    "name": "lock-released-before-the-run",
+    "name": "restore-skipped",
     "file": "scripts/testing/mutate.py",
-    "old": "    with exclusive():\n        return run(args)",
-    "new": "    with exclusive():\n        pass\n    return run(args)",
+    "old": "        path.write_bytes(original)\n        return sha(path.read_bytes()) == sha(original)",
+    "new": "        return True",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_a_second_run_is_refused_before_the_first_mutates"
+    "expect": "test_a_copy_whose_restore_fails"
   },
   {
-    "name": "removed-journal-fatal",
+    "name": "failed-restore-keeps-copy",
     "file": "scripts/testing/mutate.py",
-    "old": "record_path.unlink(missing_ok=True)",
-    "new": "record_path.unlink()",
+    "old": "if not restore(copy, path, original):",
+    "new": "if restore(copy, path, original) is None:",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_a_journal_removed_mid_run_is_tolerated"
+    "expect": "test_a_copy_whose_restore_fails"
   },
   {
-    "name": "dead-run-not-restored",
+    "name": "restore-writes-through-a-link",
     "file": "scripts/testing/mutate.py",
-    "old": "        Path(record['path']).write_bytes(original)\n",
-    "new": "        pass\n",
+    "old": "if path.is_symlink() or not path.resolve().is_relative_to(copy):",
+    "new": "if False:",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.foundation.test_mutate"
     ],
-    "expect": "test_the_next_run_restores_a_file_left_by_sigkill"
+    "expect": "test_a_copy_whose_restore_fails"
+  },
+  {
+    "name": "failing-named-test-decides",
+    "file": "scripts/testing/mutate.py",
+    "old": "if key and self.named_passes[key]:",
+    "new": "if key:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_named_test_that_fails_on_its_own"
+  },
+  {
+    "name": "missing-need-ignored",
+    "file": "scripts/testing/mutate.py",
+    "old": "elif need not in GO_CACHES:",
+    "new": "elif False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_missing_need_is_named"
+  },
+  {
+    "name": "parent-tools-not-searched",
+    "file": "scripts/testing/mutate.py",
+    "old": "places = [ROOT, *ROOT.parents] if",
+    "new": "places = [ROOT] if",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_go_command_gets_the_toolchain"
+  },
+  {
+    "name": "node-modules-linked-whole",
+    "file": "scripts/testing/mutate.py",
+    "old": "if target.name == 'node_modules':",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_needs_are_linked"
+  },
+  {
+    "name": "untracked-files-left-out",
+    "file": "scripts/testing/mutate.py",
+    "old": ",\n                     ('ls-files', '--others', '--exclude-standard', '-z')):",
+    "new": "):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_copy_is_the_checkout"
+  },
+  {
+    "name": "index-not-copied",
+    "file": "scripts/testing/mutate.py",
+    "old": "                        path / git(path, 'rev-parse', '--git-path', 'index').strip())",
+    "new": "                        path / 'unused-index')\n        git(path, 'read-tree', 'HEAD')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_copy_is_the_checkout"
+  },
+  {
+    "name": "checkout-paths-not-moved",
+    "file": "scripts/testing/mutate.py",
+    "old": "return re.sub(re.escape(str(ROOT)) + r'(?=/|$)', lambda _: str(copy), text)",
+    "new": "return text",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_absolute_paths_into_the_checkout"
+  },
+  {
+    "name": "alone-entries-run-side-by-side",
+    "file": "scripts/testing/mutate.py",
+    "old": "alone = [e for e in self.entries if e.get('alone') or measures_time(e)]",
+    "new": "alone = []",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_timed_and_alone_entries"
+  },
+  {
+    "name": "alone-defects-run-together",
+    "file": "scripts/testing/mutate.py",
+    "old": "results += one_at_a_time(self.defect,",
+    "new": "results += side_by_side(self.defect,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_timed_and_alone_entries"
+  },
+  {
+    "name": "alone-baselines-run-together",
+    "file": "scripts/testing/mutate.py",
+    "old": "baseline += one_at_a_time(self.baseline,",
+    "new": "baseline += side_by_side(self.baseline,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_timed_and_alone_entries"
+  },
+  {
+    "name": "node-timing-not-seen",
+    "file": "scripts/testing/mutate.py",
+    "old": "any('tests/performance' in a for a in command)",
+    "new": "False",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_node_tests_over_performance"
+  },
+  {
+    "name": "signal-leaves-commands-running",
+    "file": "scripts/testing/mutate.py",
+    "old": "            for proc in self.running:\n",
+    "new": "            for proc in []:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_signal_stops_the_commands"
+  },
+  {
+    "name": "copies-left-after-a-run",
+    "file": "scripts/testing/mutate.py",
+    "old": "        run.copies.remove_all()\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_outcomes_report_and_exit"
+  },
+  {
+    "name": "sigint-left-ignored",
+    "file": "scripts/testing/mutate.py",
+    "old": "for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}",
+    "new": "for s in (signal.SIGTERM, signal.SIGHUP)}",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_commands_get_sigint"
+  },
+  {
+    "name": "dead-runs-copies-kept",
+    "file": "scripts/testing/mutate.py",
+    "old": "        self.copies.remove_stale()\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_after_a_kill"
+  },
+  {
+    "name": "live-runs-copies-removed",
+    "file": "scripts/testing/mutate.py",
+    "old": "or not alive(int(pid))):",
+    "new": "or True):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_after_a_kill"
+  },
+  {
+    "name": "vanished-copy-not-forgotten",
+    "file": "scripts/testing/mutate.py",
+    "old": "for path in {*self.base.glob('*-*'), *(p for p in registered if p.parent == self.base)}:",
+    "new": "for path in self.base.glob('*-*'):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_dead_runs_copy_that_has_vanished"
+  },
+  {
+    "name": "any-failure-is-a-quick-kill",
+    "file": "scripts/testing/mutate.py",
+    "old": "if code != 0 and entry['expect'] in output:",
+    "new": "if code != 0:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_command_that_dies_saying_nothing"
+  },
+  {
+    "name": "empty-named-run-lets-a-name-decide",
+    "file": "scripts/testing/mutate.py",
+    "old": " and re.search(r'^Ran [1-9]\\d* tests?\\b', output, re.M) is not None",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_only_a_run_of_at_least_one"
+  },
+  {
+    "name": "unmatched-named-test-is-killed",
+    "file": "scripts/testing/mutate.py",
+    "old": "        if key and self.named_passes[key]:\n            try:\n                code, output = self.execute(copy, list(key[0]), key[1])\n                if code != 0 and entry['expect'] in output:",
+    "new": "        if key:\n            try:\n                code, output = self.execute(copy, list(key[0]), key[1])\n                if code != 0:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_an_expect_that_names_no_test"
+  },
+  {
+    "name": "single-test-run-twice",
+    "file": "scripts/testing/mutate.py",
+    "old": "unittest_at and not any(arg.endswith('.' + entry['expect']) for arg in command)",
+    "new": "unittest_at",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_only_unittest_commands"
   }
 ]
