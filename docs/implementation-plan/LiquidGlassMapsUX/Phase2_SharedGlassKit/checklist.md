@@ -101,3 +101,10 @@ component yet.
 The sign-in screen is the one Maps screen the package draws. Its browser tests (`tests/e2e/maps-session`) pass 25 of 25 in five browser
 setups. First failure: `scripts/e2e/maps_session.py` stopped before any test, because its public test address did not serve the app within
 90 seconds. The same tests were then run against the same server on a local HTTPS address with a throwaway certificate.
+
+**Re-pinned after the review, 22 December 2026.** Pull request 8 was merged as `1689b18`. Maps pins its reviewed head `7a8b411`, whose tree is
+the same as the merge commit's. The review fixed a drag lost when the host renders, two second-finger faults, a mouse that leaves the header,
+a swallowed key press after a touch drag, and Safari's Enter that ends a composition. On this pin: `labouffe_ui.py check`,
+`shared_signin_ui.py` phases 1 to 3, `liquid_glass_ux.py phase2 --labouffe` (4 of 4), 53 foundation tests of the pin and the kit, type check
+and web build pass; the gallery passed 70 of 70 on the same package source. `tests/e2e/maps-session` was not run again.
+The design gates named under P2.8 are pushed to RandomDocuments `main` as `aaec872`.
