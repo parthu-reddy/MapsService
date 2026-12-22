@@ -12,6 +12,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P2.4 · Sonnet** (after P2.3): Add `--group` to `scripts/dev/ci.py`, with tests that every stage is in exactly one group and that no option runs all of them.
 - [x] **P2.5 · Sonnet** (after P2.4): Rewrite the foundation workflow as parallel jobs with the strict `verify` job, callable by another workflow. Only the `go`
       job uses the Go cache.
-- [ ] **P2.6 · Sonnet** (after P2.5): Add the phase 2 checks and their planted defects. Run each group alone in a clean worktree.
+- [x] **P2.6 · Sonnet** (after P2.5): Add the phase 2 checks and their planted defects. Run each group alone in a clean worktree.
+      Every group passed alone in a clean copy (`scripts/testing/clean_group.py`). The relay admission step of `go` needs PostgreSQL, which this Mac lacks; the hosted runs of P2.7 cover it.
 - [ ] **P2.7 · Opus** (after P2.6): Review, run the hosted workflow twice, keep the hosted seconds per test and rebalance the shards from them, compare test IDs, rebind the current receipts, commit, write
       `mistakes_and_improvements.md`.
+      Done so far: merged and pushed; suites rerun; P14-T005 and P14-T006 rebound, with P14-T021 and P14-T023, which read T005. P14-T004 and P14-T007 record failed runs,
+      which the audit never accepts, so their bytes stay. **Left:** the two hosted runs, the seconds per test and shards, and the lessons.
