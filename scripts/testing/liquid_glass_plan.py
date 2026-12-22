@@ -21,7 +21,8 @@ PACKAGE = re.compile(r'- \[([ x])\] \*\*(P(\d+)\.(\d+)) · (\w+)\*\* \((ready|af
 CITED = re.compile(r'`((?:apps|cmd|config|contracts|deploy|docs|execution|internal|pipelines|scripts|tests)/[\w./@-]*\.'
                    r'(?:ts|tsx|css|html|json|mjs|go|py|md|sql|yaml|yml|cloudflare|example))(?![\w.])(?::(\d+)(?:-(\d+))?)?')
 CREATES = {
-    'scripts/testing/ui_inventory.mjs': 'P1.1', 'tests/foundation/test_liquid_glass_ux.py': 'P1.1',
+    'scripts/testing/ui_inventory.mjs': 'P1.1', 'tests/map/ui-inventory.test.mjs': 'P1.1', 'tests/map/ux-baseline.test.mjs': 'P1.5',
+    'tests/foundation/test_liquid_glass_ux.py': 'P1.4',
     'scripts/testing/liquid_glass_ux.py': 'P1.4', 'scripts/testing/ux_baseline.mjs': 'P1.5',
     'tests/map/navigation.test.mjs': 'P4.2', 'tests/fixtures/suggest/queries.json': 'P5.1',
     'scripts/testing/goenum.go': 'P6.8', 'tests/deploy/test_mapassets_build.py': 'P8.2',

@@ -9,7 +9,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P9.2 · Sonnet** (after P9.1): Run the five-project matrix and the session journeys. Keep first failures apart
       from retries. Report failures; do not edit product code to make them pass.
 - [ ] **P9.3 · Opus** (after P9.1): List every manifest that pins a changed file and classify it: journey changed, or
-      bytes only. Record the list.
+      bytes only. Read by hand the 19 manifests whose tests could not be recovered (P1.3 record). Record the list.
 - [ ] **P9.4 · Sonnet** (after P9.2, P9.3): Rerun the original procedures whose journey changed, P12-T029 and P15-T025
       included. Report any failure as a defect.
 - [ ] **P9.5 · Sonnet** (after P9.3): Rebind the bytes-only receipts with `rebind_ledger.py`. Run its `--check` first

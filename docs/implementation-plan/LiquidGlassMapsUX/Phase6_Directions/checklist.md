@@ -10,7 +10,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       contracts and saved-route decoding in the same change.
 - [ ] **P6.2 · Sonnet** (after P6.1): Measure India alternates and drag-recalculate time on the Oracle host, against the engine directly. Confirm
       first that nothing else is measuring there.
-- [ ] **P6.3 · Opus** (after P6.2): Review P6.1. Apply the rule in plan §6.2: enable alternates in all four places
+- [ ] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
       together, or record why not.
 - [ ] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
       requests, validation of the new fields, icon for every `type`.

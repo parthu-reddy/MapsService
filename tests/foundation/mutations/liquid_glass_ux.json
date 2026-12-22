@@ -1,0 +1,327 @@
+[
+ {
+  "name": "complete-missing-target-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "problems.append((f'{group} row without a target', subject))",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_ui_row_without_a_target_fails ("
+ },
+ {
+  "name": "complete-unmatched-selectors-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "hand_made = group != 'acceptance' and not matched",
+  "new": "hand_made = group == 'ui'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unmatched_selector_without_a_target_fails ("
+ },
+ {
+  "name": "complete-any-target-shape",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return 'target is not \"kept\", \"removed\", \"outside\" or {component, accessible_name}'",
+  "new": "return None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_each_misshapen_target_fails ("
+ },
+ {
+  "name": "complete-ui-row-outside",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return None if group == 'selectors' else 'target \"outside\" is only for selectors'",
+  "new": "return None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_outside_is_only_for_selectors ("
+ },
+ {
+  "name": "complete-matched-selector-target",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "hand_made = group != 'acceptance' and not matched",
+  "new": "hand_made = group != 'acceptance'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_matched_selector_must_not_have_a_target ("
+ },
+ {
+  "name": "complete-unknown-field-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "problems.append((f'unknown hand-made field {clip(field, 40)!r}', subject))",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unknown_hand_made_field_fails_on_any_row ("
+ },
+ {
+  "name": "complete-empty-group-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    if not rows:\n        return [], [(f'the {group} group is empty'",
+  "new": "    if rows is None:\n        return [], [(f'the {group} group is empty'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_empty_and_missing_groups_fail ("
+ },
+ {
+  "name": "complete-reason-not-required",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "elif row.get('target') in ('removed', 'outside'):",
+  "new": "elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_removed_and_outside_need_a_reason ("
+ },
+ {
+  "name": "current-exit-code-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if result.returncode == 0:\n        return [], clip",
+  "new": "if True:\n        return [], clip",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_stale_map_fails_with_a_bounded_message ("
+ },
+ {
+  "name": "current-missing-node-skips",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return [('node was not found', None)], ''",
+  "new": "return [], 'skipped'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_missing_node_fails_rather_than_skips ("
+ },
+ {
+  "name": "guarded-one-owner-is-enough",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for i in owners['owners'] if i not in proven]",
+  "new": "for i in owners['owners'] if not proven]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_removed_row_needs_a_quote_from_each_owner ("
+ },
+ {
+  "name": "guarded-owners-by-file-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "elif owners['owners_by_file'] and not",
+  "new": "elif False and not",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_owners_by_file_need_one_quote_from_one_of_them ("
+ },
+ {
+  "name": "guarded-removed-rows-skipped",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if row.get('target') != 'removed':",
+  "new": "if True:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unmatched_removed_selector_needs_its_owners_quoted ("
+ },
+ {
+  "name": "guarded-quote-not-verbatim",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if entry['quote'] not in text:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_quotes_are_checked_on_rows_that_are_not_removed ("
+ },
+ {
+  "name": "guarded-short-quote",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "MINIMUM_QUOTE = 15",
+  "new": "MINIMUM_QUOTE = 1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_quotes_are_checked_on_rows_that_are_not_removed ("
+ },
+ {
+  "name": "guarded-evidence-is-quotable",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if tokens[0] not in QUOTABLE:",
+  "new": "if not tokens:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_quotes_are_checked_on_rows_that_are_not_removed ("
+ },
+ {
+  "name": "guarded-unknown-owner-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for i in owners[field] if i not in cases]",
+  "new": "for i in owners[field] if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_owner_without_a_scenario_case_fails_and_is_named ("
+ },
+ {
+  "name": "baseline-missing-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return [(f'{BASELINE} does not exist', None)], ''",
+  "new": "return [], ''",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_missing_baseline_fails ("
+ },
+ {
+  "name": "baseline-schema-errors-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "elif errors:",
+  "new": "elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_schema_errors_from_validate_fail ("
+ },
+ {
+  "name": "baseline-dirty-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if provenance.get('git_dirty') is not False:",
+  "new": "if provenance.get('git_dirty') is None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_dirty_tree_fails ("
+ },
+ {
+  "name": "baseline-commit-not-looked-up",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "'^{commit}'], root).returncode != 0:",
+  "new": "'^{commit}'], root).returncode == -1:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_commit_this_repository_does_not_have_fails ("
+ },
+ {
+  "name": "baseline-any-origin",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if document.get('origin') != ORIGIN:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_another_origin_fails ("
+ },
+ {
+  "name": "gate-stops-at-first-failure",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "describe(problems) if problems else summary}\")\n",
+  "new": "describe(problems) if problems else summary}\")\n        if failed:\n            break\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_every_check_runs_after_the_first_fails ("
+ },
+ {
+  "name": "gate-exits-0-on-failure",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return 1 if failed else 0",
+  "new": "return 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_one_failure_is_enough_for_exit_1 ("
+ },
+ {
+  "name": "gate-unknown-phase-passes",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return 2\n",
+  "new": "return 0\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unknown_phase_is_not_implemented ("
+ }
+]
