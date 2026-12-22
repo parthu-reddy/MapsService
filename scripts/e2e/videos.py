@@ -261,24 +261,34 @@ document.getElementById('bad').addEventListener('change',e=>{document.querySelec
  document.querySelectorAll('details.run').forEach(d=>{d.hidden=e.target.checked&&!d.querySelector('.test:not([hidden])');});});'''
 
 
+def latest(runs):
+    """The last attempt that ran each test; a repeat of some tests keeps the others' earlier result."""
+    last = {}
+    for run in runs:
+        for row in run['tests']:
+            if row['result'] != 'not run' or row['title'] not in last:
+                last[row['title']] = row
+    return list(last.values())
+
+
 def page(runs, name):
     e = html.escape
     total = [row for run in runs for row in run['tests']]
     failed = sum(row['result'] == 'failed' for row in total)
     parts = [f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>P15-T025 test videos</title><style>{STYLE}</style>',
-             f'<h1>P15-T025 test videos</h1><p>Run {e(name)}. {len(total)} tests, {failed} failed. Everything here ran on this Mac against local test data and throwaway accounts.</p>',
+             f'<h1>P15-T025 test videos</h1><p>Run {e(name)}. {len(total)} test runs, {failed} failed; failed attempts stay on this page. Everything here ran on this Mac against local test data and throwaway accounts.</p>',
              '<p>Tests move fast, so videos start at half speed. Some videos sit still while a test checks things that are not visible. '
-             'A test that uses a second account or a signed-out visitor has one video for each window. Recording can slow a browser, so do not judge speed from these videos.</p>'
+             'A test that uses a second account or a signed-out visitor has one video for each window; on the phone profiles the extra windows show the phone screen in the top left corner of a grey frame. Recording can slow a browser, so do not judge speed from these videos.</p>'
              '<p>These videos have no sound. They do not replace the screen-reader checklist, which a person still has to do.</p>']
     parts.append('<table><tr><th>Suite<th>Address<th>'+'<th>'.join(e(p) for p in PROFILES)+'</tr>')
     for suite in SUITES:
         for base in dict.fromkeys(run['base'] for run in runs if run['suite'] == suite):
             row = []
             for profile in PROFILES:
-                tests = [t for run in runs if (run['suite'], run['base'], run['profile']) == (suite, base, profile) for t in run['tests']]
+                tests = latest([run for run in runs if (run['suite'], run['base'], run['profile']) == (suite, base, profile)])
                 row.append(f'{sum(t["result"] == "passed" for t in tests)} of {len(tests)} passed' if tests else 'not recorded')
             parts.append(f'<tr><td>{e(suite)}<td>{e(base)}<td>'+'<td>'.join(row)+'</tr>')
-    parts.append('</table><p class="bar"><label>Speed <select id="speed"><option value="0.25">quarter</option><option value="0.5" selected>half</option><option value="1">normal</option></select></label> '
+    parts.append('</table><p>The table counts the latest attempt of each test.</p><p class="bar"><label>Speed <select id="speed"><option value="0.25">quarter</option><option value="0.5" selected>half</option><option value="1">normal</option></select></label> '
                  '<label><input type="checkbox" id="bad"> Show only tests that did not pass</label></p>')
     for suite, label in SUITES.items():
         mine = [run for run in runs if run['suite'] == suite]

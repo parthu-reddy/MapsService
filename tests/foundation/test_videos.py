@@ -128,6 +128,15 @@ class Page(unittest.TestCase):
         self.assertNotRegex(text, r'https?://')  # plays offline
         self.assertNotIn('<b>', text.replace('<b class', ''))
 
+    def test_the_table_counts_the_latest_attempt_that_ran_each_test(self):
+        def run(attempt, **results):
+            return {'suite': 'workflows', 'base': '/', 'profile': 'firefox-desktop', 'attempt': attempt, 'folder': 'f', 'tests': [
+                {'title': title, 'look_for': 'x', 'result': result, 'why_no_video': 'none', 'videos': []} for title, result in results.items()]}
+        first = run(1, a='passed', b='failed', c='passed')
+        self.assertIn('<td>2 of 3 passed', videos.page([first], 'one'))
+        self.assertIn('<td>3 of 3 passed', videos.page([first, run(2, b='passed')], 'one'))
+        self.assertIn('<td>1 of 3 passed', videos.page([first, run(2, a='failed', b='not run', c='not run')], 'one'))
+
     def test_index_refuses_a_missing_file_and_a_video_that_does_not_play(self):
         out = self.root/'out'
         (out/'f').mkdir(parents=True)
