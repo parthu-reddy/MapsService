@@ -27,5 +27,30 @@
    planned build that was skipped, cancelled or failed stops the run.
 6. **One push step.** The bounded push with one retry is copied for every image. It becomes one local action, which also makes the workflow much shorter.
 
+## The input rule (P3.1, decided 22 December from the source)
+
+Everything is read from one commit with `git ls-tree`/`git show`, never the working folder, so a fingerprint can be recomputed from `_SOURCE` later.
+`config/deploy/images.json` lists every image once: Dockerfile, context, Go commands, platforms, time limit, and whether it carries system packages. The
+fingerprint and the workflow both read it, so a recipe cannot change without the fingerprint changing.
+
+| Image | Inputs besides its own `images.json` entry, its Dockerfile and `.github/actions/push-image` |
+| --- | --- |
+| `app` (edge, spatial, routing, probe), `tools` (maps-db), `public`, `assets`, `release` | `go.mod`, `go.sum`, the Go version and flags (in `images.json`), and the main-module packages each command reaches |
+| `caddy` | `proxy/go.mod`, `proxy/go.sum`, `proxy/admission/**`, `proxy/cmd/**` |
+| `postgis` | `deploy/postgis/**` |
+| `cache`, `redis`, `nominatim`, `planetiler`, `valhalla` (two platforms) | nothing more: base images and downloads are pinned inside the Dockerfile |
+| `gateway` | the ApiGateway and Deployment commits in `deploy/java-integration.json` |
+| `martin` | its `linux/arm64` reference in `config/technology/P02-candidates.json` |
+
+- **Go packages are found without Go.** Imports are read from every non-test `.go` file whatever its build tags, and every tracked non-test file under a reached
+  package's folder counts, embedded or not. That can only list too much, never too little, and takes milliseconds, so the Mac can use it too. A test in the `go`
+  group compares it with `go list -deps` for `linux/arm64` and fails if Go reaches a file the rule does not.
+- `go.work`, `vendor/`, a local `replace`, cgo or a Dockerfile `COPY` outside the listed inputs stop the script with an error: the rule would not cover them.
+- **Pins do not cause builds.** The two generated files in `internal/nationaltiles` are reached by none of the eight served commands (checked with `go list`).
+- **System packages.** All images except the five Go ones and `martin` install or inherit distribution packages, so they are rebuilt when `_BUILT` is older than
+  the refresh age. It is one setting in `images.json`, 7 days unless the user chooses otherwise (D2).
+- **One matrix job builds every planned image** in parallel, one runner each, and hands its digest over as an artifact. `pins` requires the set of digests received to
+  equal the set `gate` planned. Go images restore a compile cache; the provenance check on every binary stays.
+
 **Risks.** A missing input would ship old code while reporting success, the worst failure in this plan. So completeness is tested by changing each kind of input and
 watching the fingerprint change, and Opus owns the rule. Syncing pins also rewrites two Go files in `internal/nationaltiles`; Opus checks which programs that rebuilds.

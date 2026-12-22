@@ -22,5 +22,37 @@
 4. **One SSH connection** shared by a deploy's calls, with its socket in a private folder and closed at the end.
 5. **Public checks side by side,** a few at a time, reusing connections and staying well under the gateway's 100 requests a second per client. Every check stays.
 
+## The restart rule (P5.1, decided 22 December from the source)
+
+Compose stores a config hash on each container and prints the expected one with `config --hash '*'`. An override file generated on the server adds one label per
+service, `maps.inputs`, so image, environment, definition and mounted files all end in that hash. **A service is current when its container's hash equals the expected
+one.** Checked on Compose 5.8.1: a changed label gave a
+new expected hash for that service only, and `up` recreated only it. P5.5 repeats this on the server's version. This replaces the global generation and its `applied-generation` file. Mounts come from `docker compose config --format json`, never from a typed list.
+
+What goes into a service's `maps.inputs`:
+
+1. **Read-only bind mounts:** path, inode, mode and content of every file. Under `/opt/maps/data` (gigabytes) size and modification time replace the content, and the
+   sealed national and search manifests are always hashed.
+2. **Read-only named volumes** (`edge_secrets`, `gateway_secrets`, `database_tls`, `martin_secrets`): their content after `secrets-init` has run. So a changed secret
+   restarts exactly the services that read it, without a hand-kept list of who reads what.
+3. **Compose `secrets` files:** content.
+4. **Read-write mounts are state,** not inputs: `database`, `proxy_data`, `security_journal`, and Nominatim's `build/db`. A test holds exactly this list, so a new one
+   must be decided on purpose.
+5. **`/srv` is read live.** Caddy's `file_server` opens files on each request. Only the folder's inode counts, and `configure` updates files inside it: new files first,
+   `index.html` after its assets, stale files last. **A web-only deploy restarts nothing.**
+
+**Who follows a restart.** A service is also recreated when one it names in `depends_on` or in an environment URL is recreated, repeatedly until nothing is added. Both lists
+come from the resolved Compose file. `secrets-init` is not followed: rule 2 covers it. The gateway's Java client can keep an old address, so this is not left to
+chance. An application change therefore restarts edge, spatial, routing, gateway and proxy. The database, Martin, `public`, `assets`, Valhalla, Nominatim and `release` stay up.
+
+**Sending files.** `configure` sends only what differs. `web` is updated in place as above; `public-maps`, `map-assets` and `release` are each swapped whole only when they
+changed; files in `repo/deploy` are replaced one at a time, because three of them are mounted by inode.
+
+**Secrets.** One pass per deploy. Its eight Vault values are looked up and fetched four at a time instead of one after another. Refusals, formats and file modes stay.
+
+**Cases the tests must cover:** each mounted file changed, replaced with the same bytes, or removed; a rotated secret of each volume; a rollout that stopped half way (the
+next one must finish it, since no "applied" marker can lie); a container recreated by hand; a missing label; a container running an old image; the first rollout, when no
+label exists; a new service; a service whose dependency was recreated; migrations running when nothing restarts.
+
 **Risks.** A service that should restart but does not: this is the 1 December fault again. The mount list is therefore read from the Compose files, not typed by hand, and
 the validation compares what each running container sees with what was deployed.

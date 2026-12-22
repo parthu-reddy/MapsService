@@ -4,7 +4,7 @@ Pitfalls to read first: CP-045, CP-066, CP-100, CP-101, CP-111.
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P5.1 · Opus** (after P1.3): Design the per-service fingerprint: what each service mounts and reads, how secrets installed by `secrets-init` reach it, and which
+- [x] **P5.1 · Opus** (after P1.3): Design the per-service fingerprint: what each service mounts and reads, how secrets installed by `secrets-init` reach it, and which
       services must follow another's restart. Write the failure cases the tests must cover.
 - [ ] **P5.2 · Sonnet** (after P1.5): Share one SSH connection per deploy in `scripts/deploy/remote.py`, with tests for a dropped connection, a stale socket and private
       permissions.

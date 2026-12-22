@@ -19,7 +19,7 @@ PHASES = 7
 FILES = ('plan.md', 'checklist.md', 'validation.md')
 CREATES = {
     'scripts/deploy/pipeline_report.py': 'P1.1', 'tests/deploy/test_pipeline_report.py': 'P1.1',
-    'scripts/testing/pipeline_checks.py': 'P1.4', 'scripts/deploy/image_inputs.py': 'P3.2',
+    'config/deploy/images.json': 'P3.2', 'scripts/testing/pipeline_checks.py': 'P1.4', 'scripts/deploy/image_inputs.py': 'P3.2',
     'tests/deploy/test_image_inputs.py': 'P3.2', 'scripts/deploy/preflight.py': 'P6.1',
     'tests/deploy/test_preflight.py': 'P6.1', 'config/deploy/pipeline-budgets.json': 'P7.1',
 }
