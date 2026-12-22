@@ -41,8 +41,8 @@
  {
   "name": "helper-users-forgotten",
   "file": "scripts/e2e/tags.py",
-  "old": "while before != reached:",
-  "new": "while False:",
+  "old": "| {user for user, used in imports().items() if used & reached}",
+  "new": "",
   "command": [
    "python3",
    "-m",
