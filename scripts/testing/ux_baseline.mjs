@@ -33,16 +33,20 @@ export const PROJECTS={
   'webkit-ios-emulated':{device:'iPhone 13',use:{browserName:'webkit'}},
 };
 const DESKTOP='chromium-desktop';
+/** The test project draws with SwiftShader, on the CPU, which says nothing about a user's frame rate. Gestures therefore
+ * run in the same browser build with its default graphics, and a software renderer fails them. */
+const GRAPHICS={channel:'chromium',chromiumSandbox:true,args:[]};
+export const softwareRenderer=name=>/swiftshader|llvmpipe|software|unavailable/i.test(name);
 
-/** Every input the run types into the site. Bengaluru points: the staging route journey's pair, and address nodes from
- * config/deploy/national-search-corpus.json. Long distance: config/deploy/national-services.json interstate. */
+/** Every input the run types into the site. Bengaluru points: the staging route journey's pair, address nodes from
+ * config/deploy/national-search-corpus.json, and Koramangala to Silk Board on public roads. Long distance: config/deploy/national-services.json interstate. */
 export const INTERACTIONS=[
   {id:'search_submit',kind:'search',query:'MG Road, Bengaluru'},
   {id:'reverse_lookup',kind:'reverse',point:['77.6086452','12.9752131']},
   {id:'pin_lookup',kind:'pin',pin:'560001'},
   {id:'directions_bengaluru_short',kind:'directions',stops:[['77.592','12.97'],['77.608','12.97']]},
   {id:'directions_bengaluru_central',kind:'directions',stops:[['77.6086452','12.9752131'],['77.6392134','12.9648993']]},
-  {id:'directions_bengaluru_east',kind:'directions',stops:[['77.6692897','12.9960418'],['77.7027663','12.9927632']]},
+  {id:'directions_bengaluru_south',kind:'directions',stops:[['77.6226','12.9346'],['77.623','12.9172']]},
   {id:'directions_delhi_bengaluru',kind:'directions',stops:[['77.21561026','28.62951652'],['77.5857517','12.9235041']]},
 ];
 const READY='Streets map ready.';
@@ -335,8 +339,8 @@ async function collect({origin,browsers,samples},{opened,log}){
     const browser=await tools.playwright[browserName].launch({headless:true,...(channel?{channel}:{}),...launchOptions});
     opened.add(browser);
     const stop=breaker();
-    const session=async()=>{
-      const context=await browser.newContext(contextOptions);context.setDefaultTimeout(LIMITS.action);
+    const session=async(from=browser)=>{
+      const context=await from.newContext(contextOptions);context.setDefaultTimeout(LIMITS.action);
       context.on('response',response=>stop.response(answer(response,origin)));
       const page=await context.newPage();await page.addInitScript(watchReady,READY);
       return {context,page};
@@ -369,13 +373,17 @@ async function collect({origin,browsers,samples},{opened,log}){
         const [analysed,responses]=await during(context,origin,async()=>{await open(page,origin);return accessibility(page,tools.axe);});
         entry.accessibility=judgeSample(analysed,responses);
         if(name===DESKTOP){
-          const frames=result.frame_rate=frameRate(await renderer(page),{});
+          const graphics=await tools.playwright[browserName].launch({headless:true,...GRAPHICS});opened.add(graphics);
+          const drawn=await session(graphics);await open(drawn.page,origin);
+          const used=await renderer(drawn.page),frames=result.frame_rate=frameRate(used,{});
           for(const g of Object.keys(GESTURES)){
-            if(stop.reason){frames.gestures[g]=skippedGesture(stop.reason);continue;}
+            const refused=stop.reason??(softwareRenderer(used)?'software renderer: '+used:null);
+            if(refused){frames.gestures[g]=skippedGesture(refused);continue;}
             log(`${name} ${g}`);
-            const [measured,seen]=await during(context,origin,()=>gesture(page,g,result.raw));
+            const [measured,seen]=await during(drawn.context,origin,()=>gesture(drawn.page,g,result.raw));
             frames.gestures[g]=judgeSample(measured,seen);
           }
+          await graphics.close();opened.delete(graphics);
         }
       }catch(e){
         const message=sanitize(e.message);

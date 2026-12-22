@@ -125,7 +125,7 @@
        "pin_lookup",
        "directions_bengaluru_short",
        "directions_bengaluru_central",
-       "directions_bengaluru_east",
+       "directions_bengaluru_south",
        "directions_delhi_bengaluru"
       ]
      },
@@ -932,7 +932,7 @@
       "pin_lookup",
       "directions_bengaluru_short",
       "directions_bengaluru_central",
-      "directions_bengaluru_east",
+      "directions_bengaluru_south",
       "directions_delhi_bengaluru"
      ],
      "properties": {
@@ -951,7 +951,7 @@
       "directions_bengaluru_central": {
        "$ref": "#/$defs/interaction"
       },
-      "directions_bengaluru_east": {
+      "directions_bengaluru_south": {
        "$ref": "#/$defs/interaction"
       },
       "directions_delhi_bengaluru": {

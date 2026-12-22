@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseSync} from '../../apps/web/node_modules/vite/dist/node/index.js';
-import {INTERACTIONS,PROJECTS,SHARED_USE,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,sanitize,serialPredecessors,summarize,validate} from '../../scripts/testing/ux_baseline.mjs';
+import {INTERACTIONS,PROJECTS,SHARED_USE,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,sanitize,serialPredecessors,softwareRenderer,summarize,validate} from '../../scripts/testing/ux_baseline.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'ux-baseline-'));
 process.on('exit',()=>rmSync(root,{recursive:true,force:true}));
@@ -216,4 +216,9 @@ test('browser projects do not drift from tests/e2e/playwright.config.ts',()=>{
     assert.ok(source.includes(from),from);
     assert.throws(()=>agrees(source.replaceAll(from,to)),assert.AssertionError,from);
   }
+});
+
+test('frame rate is refused on a software renderer',()=>{
+  for(const name of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)','llvmpipe (LLVM 15.0.7, 256 bits)','WebGL unavailable'])assert.equal(softwareRenderer(name),true,name);
+  for(const name of ['ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)','ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)'])assert.equal(softwareRenderer(name),false,name);
 });
