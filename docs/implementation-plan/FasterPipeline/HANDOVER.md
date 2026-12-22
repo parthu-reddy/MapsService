@@ -17,8 +17,7 @@ Everything is on `main` and pushed. The worktrees `.claude/worktrees/faster-pipe
 
 ## After phase 2
 
-- **P6.5:** reviewed and accepted with fixes. Old and new runner agree on the 135 Python defects of the seven split-test specs. The new runner is still going through the
-  other specs. The six `p14_phase1` defects that need `target.json` are left to P6.7.
+- **P6.5:** done and ticked. Six `p14_phase1` defects that need `target.json` are left to P6.7.
 - **P3.3 (Sonnet), then P3.5 (Opus).** Notes from the P3.2 review:
   - a pin without `_INPUTS` means "build", because the commits behind today's pins may lack a matching recipe;
   - P3.5 must replace `RecipeMatchesWorkflow` and the builder check in `PushAction` (`tests/deploy/test_image_inputs.py`), and the `file: deploy/...` checks in `test_registry.py`;
