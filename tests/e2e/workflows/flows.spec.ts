@@ -2,6 +2,7 @@ import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {observeResources,resourceCounts} from '../areas/resources';
+import {retainedDOM} from './retained';
 import {execFileSync} from 'node:child_process';
 const url=process.env.MAPS_ASSET_CLIENT!,privateURL=process.env.MAPS_PRIVATE_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,info)=>{
@@ -30,11 +31,8 @@ test('long session retains saved route and draft through style remount and nativ
  await dialog.getByText('Import area',{exact:true}).click();await dialog.getByLabel('Area import JSON',{exact:true}).fill(JSON.stringify({format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Long session retained draft',attributes:{literal:'<script>inert</script>',zero:0},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}}));
  await dialog.getByRole('button',{name:'Preview import',exact:true}).click();await dialog.getByRole('button',{name:'Use imported draft',exact:true}).click();await dialog.getByRole('button',{name:'Close area studio',exact:true}).click();
  const samples:any[]=[];
- // The counter includes listeners of objects not yet collected, which spiked by 40-58 in single samples while nodes,
- // map listeners and key handlers stayed flat. The budget is about retained ones: the lowest of a few collected reads.
- const retainedDOM=async()=>{let low=await cdp!.send('Memory.getDOMCounters');for(let i=0;i<4;i++){await page.waitForTimeout(500);await cdp!.send('HeapProfiler.collectGarbage');const next=await cdp!.send('Memory.getDOMCounters');if(next.jsEventListeners<low.jsEventListeners)low=next;}return low;};
  const snapshot=async()=>{
-  await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null;const heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await retainedDOM():null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
+  await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null;const heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await retainedDOM(page,cdp):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
   const gpuProcesses=browserCDP?(await browserCDP.send('SystemInfo.getProcessInfo')).processInfo.filter((p:{type:string})=>p.type.toLowerCase().includes('gpu')):[];if(chrome)expect(gpuProcesses.length).toBeGreaterThan(0);
   const gpuRSS=gpuProcesses.map((p:{id:number})=>{expect(Number.isSafeInteger(p.id)&&p.id>0).toBe(true);const rss=Number(execFileSync('/bin/ps',['-p',String(p.id),'-o','rss='],{encoding:'utf8',timeout:3000}).trim());expect(rss).toBeGreaterThan(0);return {pid:p.id,rss_bytes:rss*1024};});
   expect(maps).toHaveLength(1);expect(maps[0].role).toBe('workspace');expect(resources.webgl).toBe(1);expect(resources.canvases).toBe(1);return {cycle,heap,dom,...resources,maps,gpu_processes:gpuRSS,gpu_process_rss_bytes:gpuRSS.reduce((n:number,row:{rss_bytes:number})=>n+row.rss_bytes,0)};
