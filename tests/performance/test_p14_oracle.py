@@ -168,6 +168,49 @@ class Workload(unittest.TestCase):
         self.assertTrue(oracle.cloudflare_check('h', 'a', tile, opener(body))['public_tile_matches_capture'], 'recompressed is the same tile')
         self.assertFalse(oracle.cloudflare_check('h', 'a', tile, opener(b'another'))['public_tile_matches_capture'])
 
+    def test_a_drill_checks_the_captured_hot_tile_through_cloudflare_when_finished_or_resumed(self):
+        """finish() itself, on both routes to it; only the VM, the network and the stage's fact readers are stubbed."""
+        drill = oracle.PROCEDURES['P14-T017']
+        stage, capture = drill['full_stage'], ready()
+        public = oracle.cases(capture, POSTAL, oracle.mix(drill))
+        hot = dict(path=capture['tiles'][0]['path'], sha256=capture['tiles'][0]['sha256'])
+        run = types.SimpleNamespace(id='R17', started=0.0, remove=lambda: None, fetch=lambda name, _: json.dumps(
+            dict(area=dict(id='area-1')) if name == 'results/acl-0.json' else dict(cases=public)))
+        checked = []
+
+        def check(host, area_id, tile):
+            checked.append((host, area_id, tile))
+            return dict(public_tile_matches_capture=True)
+
+        def summary():
+            return dict(status='passed', start_epoch=1000.0, resources={}, row_facts=dict(writes_by_user={}))
+
+        def report():
+            return dict(procedure=drill['id'], stage=stage, seconds=drill['full_seconds'], errors=[], before={}, cleanup_before={},
+                        readiness=oracle.readiness_report(capture, public))
+        facts = ('keeper_facts', 'guard_facts', 'cache_drill_facts', 'build_drill_facts', 'soak_sample_facts', 'writes_per_user_per_minute')
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(oracle, cloudflare_check=check, evaluate=lambda *a: (True, {}),
+                                                                       **{name: mock.MagicMock(return_value={}) for name in facts}), \
+                mock.patch.object(oracle.load_users, 'run_vm', lambda command: {}), \
+                mock.patch.multiple(oracle.load, Run=lambda *a: run, wait_stage=lambda *a: None, collect_stage=lambda *a, **k: (summary(), [], {}),
+                                    active_data=lambda *a: {}, public_hostname=lambda: 'maps.test', log=lambda *a, **k: None), \
+                mock.patch.dict(drill, runs=Path(tmp)), contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(oracle, 'ROOT', Path(tmp)):
+            out = Path(tmp)/'R17'
+            out.mkdir()
+            for k in range(drill['placement']['shards']):
+                (out/f'{stage}-{k}-load-result.json').write_text('{}')
+            for _, output, *_ in drill['side']:
+                (out/f'{stage}-{output}.gz').write_bytes(b'')
+            finished = report()
+            oracle.finish(drill, run, out, finished, 'maps.test', public, summary(), {})
+            self.assertEqual(finished['cloudflare_check'], dict(public_tile_matches_capture=True))
+            oracle.launched(out, report(), 1)
+            oracle.resume(drill, 'R17')
+            resumed = json.loads((out/'report.json').read_text())
+            self.assertEqual((resumed['errors'], resumed['cloudflare_check']), ([], dict(public_tile_matches_capture=True)))
+        self.assertEqual(checked, [('maps.test', 'area-1', hot)] * 2)
+
     def test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths(self):
         """Each shard at the bounded and rated lengths plus the warm-up, and the shards together partition the single
         schedule: every offer once, each signed-in offer on its user's shard, each shard under 100/s (CP-112)."""

@@ -17,3 +17,7 @@ The phase is not finished: the calibration, the full run and V2 are open.
 - **A passing test had stopped testing its subject.** "A tile over 2 MiB is still read whole" used a tile of one repeated
   byte. Once tiles came compressed it was a few KiB, and the test passed under a 2 MiB cap. It now uses random bytes,
   and fails under that cap. When an input's encoding changes, rerun the planted defect behind every size test.
+- **The fix for that reader was itself broken.** `finish()` was changed to read `ready`, which it does not have. Its
+  `except Exception` turned the `NameError` into an `error_kind`, so every P14-T017 drill would have lost its Cloudflare
+  check. The test called `cloudflare_check` directly. Review caught it. Test the caller that passes the value, on each
+  route into it (`main` and `--resume`), and check edited files for undefined names.

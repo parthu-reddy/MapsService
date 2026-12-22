@@ -689,8 +689,10 @@ def readiness(run, host, asset_release, postal, routes, stage='readiness'):
 
 
 def readiness_report(ready, public):
-    """What the report keeps of the capture. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size."""
+    """What the report keeps of the capture. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
+    hot_tile is for finish()'s Cloudflare check, which a resumed run reaches without the capture."""
     return dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
+                hot_tile=dict(path=ready['tiles'][0]['path'], sha256=ready['tiles'][0]['sha256']),
                 tile_decoded_bytes=[t['decoded_bytes'] for t in ready['tiles']],
                 routes={r['name']: dict(status=r['status'], code=r['code'], distance_m=r['distance_m']) for r in ready['routes']},
                 cases={k: len(v) for k, v in public.items()},
@@ -1309,7 +1311,7 @@ def finish(procedure, run, out, report, host, public, summary, extras):
     if procedure.get('drills'):
         try:
             area = json.loads(run.fetch('results/acl-0.json', 'cloudflare_check'))['area']['id']
-            report['cloudflare_check'] = cloudflare_check(host, area, ready['tiles'][0])
+            report['cloudflare_check'] = cloudflare_check(host, area, report['readiness']['hot_tile'])
         except Exception as error:
             report['cloudflare_check'] = dict(error_kind=type(error).__name__)
     report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')

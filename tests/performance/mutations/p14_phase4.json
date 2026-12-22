@@ -290,5 +290,18 @@
    "tests.performance.test_p14_t006_oracle.TileLatency"
   ],
   "expect": "test_the_check_cost_uses_the_captured_size"
+ },
+ {
+  "name": "finish_reads_a_capture_it_does_not_have",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "cloudflare_check(host, area, report['readiness']['hot_tile'])",
+  "new": "cloudflare_check(host, area, ready['tiles'][0])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_a_drill_checks_the_captured_hot_tile_through_cloudflare_when_finished_or_resumed"
  }
 ]
