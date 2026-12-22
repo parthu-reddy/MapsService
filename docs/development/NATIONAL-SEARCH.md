@@ -93,7 +93,7 @@ Final compact result is locally active at8810: `evidence/acceptance/maps93/20261
 
 ## Nearby places ask for fewer rows (21 December 2026)
 
-`GET /api/v1/release/pois` used to ask Nominatim for 50 rows whatever the caller wanted. It now asks for half as many rows again as the
+The release `search/pois` request (its URL comes from `/api/v1/release/v1/context`) used to ask Nominatim for 50 rows whatever the caller wanted. It now asks for half as many rows again as the
 caller's limit (15 for the browser's 10) and asks for 50 only when the short answer does not prove itself. The page returned is the same.
 
 - **Why it is safe:** Nominatim 5.3.2 reads a category query in order of distance in degrees (`poi_search.py`), so a short answer is the start of

@@ -487,3 +487,15 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   - **From when:** `validation.md` was changed at 01:54:48 UTC, before the next full run started. Earlier runs keep their verdicts, and a run made
     under the old text is refused by its hash.
   - **The stricter alternative**, keeping the rule and making map tiles faster, is being planned separately in `docs/implementation-plan/MapTileLatency/`.
+- **T27. Run `20261222T015537Z` passes all gates and is recorded as passed.** It supersedes `20261221T073448Z`, whose receipt is kept unchanged under
+  `evidence/P14/P14-T006/superseded/`.
+  - **Serving change under test:** `42eae8e91` (session admission class, 15-row nearby-places query), images pinned in `8a80d00bf`.
+  - **It passes under T26.** Under the per-minute rule that T26 replaced it would have failed: map p95 was 102, 101 and 112 ms in buckets 2, 4 and 6.
+  - **Margin:** map p95 is 92.0 ms at baseline and 92.7 ms over the recovered window, against 100. search_poi is 286 and 297 ms, against 400.
+  - **Sessions and offers:** no keeper pass failed and no offer was dropped. Nothing was changed for the dropped offer of T25, so one clean run does not
+    show that it cannot happen again.
+  - **Warm services only.** The stack had taken a full run and the 264 s bounded run `20261222T014502Z` just before. The first full run after the
+    deploy, `20261222T011433Z`, failed three gates and is not in the ledger: baseline (map 272 ms in its first minute), latency_recovered (per-minute
+    rule) and resources_recovered (`nominatim:fds`, 218 rising to the 784 that earlier runs start near). Latency just after a deploy is not shown to
+    meet the targets.
+  - **Controller exit 2** is `soak_samples_complete` alone (130 samples of 131), which is not a gate and was false in the five earlier full runs.

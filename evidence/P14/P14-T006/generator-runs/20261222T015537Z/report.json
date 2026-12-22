@@ -1,0 +1,2715 @@
+{
+  "acl": {
+    "by_probe": {
+      "acl_area_get_anonymous": 330,
+      "acl_area_get_foreign": 340,
+      "acl_area_put_foreign": 335,
+      "acl_note_get_foreign": 340
+    },
+    "correct": 1345,
+    "expected": 1345,
+    "refused_attempts": 8,
+    "rows": 1345
+  },
+  "after": {
+    "containers": {
+      "assets": "0:2026-12-21T11:56:37.768293724Z",
+      "database": "0:2026-12-21T11:56:09.98804945Z",
+      "edge": "0:2026-12-21T11:56:41.217093255Z",
+      "gateway": "0:2026-12-21T11:56:41.505424069Z",
+      "martin": "0:2026-12-21T11:56:16.859327522Z",
+      "nominatim": "0:2026-12-21T11:56:37.896274204Z",
+      "proxy": "0:2026-12-21T11:56:52.254438391Z",
+      "public": "0:2026-12-21T11:56:38.503145863Z",
+      "release": "0:2026-12-21T11:56:43.850504378Z",
+      "routing": "0:2026-12-21T11:56:38.035328078Z",
+      "spatial": "0:2026-12-21T11:56:38.343444296Z",
+      "valhalla": "0:2026-12-21T11:56:38.215205933Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "40",
+      "platform.browser_identity_relays": "20",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "10",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "425",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "1",
+      "spatial.postal_sources": "1",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "assertions": {
+    "acknowledged_writes_read_back": true,
+    "acl_probes_complete_without_breach": true,
+    "active_release_unchanged": true,
+    "actors": true,
+    "cleanup_after_left_zero": true,
+    "cleanup_before_left_zero": true,
+    "every_endpoint_answered": true,
+    "every_shard_kept_its_session": true,
+    "mix_offered_as_declared": true,
+    "per_endpoint_statistics": true,
+    "per_user_write_rate_within_quota": true,
+    "safety_limits_held": true,
+    "schedule_offered_exactly": true,
+    "serving_never_restarted": true,
+    "session_refreshed_within_3_minutes": true,
+    "setup_correct": true,
+    "sign_ins_within_budget": true,
+    "soak_samples_complete": false,
+    "writes_were_removed": true
+  },
+  "asset_release": "540f1d29efb5f72696efcef94cdfc76c562278be882f95af9bea38aabdcdef42",
+  "before": {
+    "containers": {
+      "assets": "0:2026-12-21T11:56:37.768293724Z",
+      "database": "0:2026-12-21T11:56:09.98804945Z",
+      "edge": "0:2026-12-21T11:56:41.217093255Z",
+      "gateway": "0:2026-12-21T11:56:41.505424069Z",
+      "martin": "0:2026-12-21T11:56:16.859327522Z",
+      "nominatim": "0:2026-12-21T11:56:37.896274204Z",
+      "proxy": "0:2026-12-21T11:56:52.254438391Z",
+      "public": "0:2026-12-21T11:56:38.503145863Z",
+      "release": "0:2026-12-21T11:56:43.850504378Z",
+      "routing": "0:2026-12-21T11:56:38.035328078Z",
+      "spatial": "0:2026-12-21T11:56:38.343444296Z",
+      "valhalla": "0:2026-12-21T11:56:38.215205933Z"
+    },
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "tables": {
+      "ingest.features": "0",
+      "ingest.objects": "0",
+      "ingest.osm_batches": "0",
+      "ingest.osm_features": "0",
+      "ingest.osm_regional_features": "0",
+      "ingest.osm_regional_jobs": "0",
+      "ingest.postal_batches": "0",
+      "ingest.postal_boundaries": "0",
+      "ingest.postal_codes": "0",
+      "ingest.postal_coverage": "0",
+      "ingest.postal_findings": "0",
+      "ingest.postal_offices": "0",
+      "ingest.postal_parts": "0",
+      "ingest.postal_sources": "0",
+      "maps_migrations.versions": "34",
+      "platform.browser_identity_admission": "40",
+      "platform.browser_identity_relays": "10",
+      "platform.catalogue_active": "1",
+      "platform.catalogue_events": "0",
+      "platform.catalogue_jobs": "0",
+      "platform.catalogue_outbox": "0",
+      "platform.catalogue_reviews": "0",
+      "platform.heavy_operation_admission": "0",
+      "platform.layer_catalogue": "0",
+      "platform.release_active": "1",
+      "platform.release_artifacts": "0",
+      "platform.release_events": "0",
+      "platform.release_native_retirements": "0",
+      "platform.release_outbox": "0",
+      "platform.release_sets": "0",
+      "public.spatial_ref_sys": "8500",
+      "routing.actor_authorities": "0",
+      "routing.annotations": "0",
+      "routing.control_epoch": "1",
+      "routing.control_revisions": "0",
+      "routing.controls": "0",
+      "routing.direction_selections": "0",
+      "routing.engineering_fixtures": "0",
+      "routing.graph_upgrade_decisions": "0",
+      "routing.graph_upgrade_items": "0",
+      "routing.graph_upgrade_jobs": "0",
+      "routing.metadata_binding_corrections": "0",
+      "routing.metadata_records": "0",
+      "routing.metadata_revisions": "0",
+      "routing.metadata_template_revisions": "0",
+      "routing.metadata_templates": "0",
+      "routing.mutation_outbox": "0",
+      "routing.mutation_receipts": "0",
+      "routing.path_revisions": "0",
+      "routing.permission_events": "0",
+      "routing.resource_authorities": "0",
+      "routing.resource_grants": "0",
+      "routing.resource_invalidations": "0",
+      "routing.road_assets": "0",
+      "routing.road_graph_catalogs": "0",
+      "routing.road_rebinding_reviews": "0",
+      "routing.road_section_revisions": "0",
+      "routing.road_sections": "0",
+      "routing.saved_route_revisions": "0",
+      "routing.saved_routes": "0",
+      "spatial.actor_authorities": "10",
+      "spatial.area_publication_reviews": "0",
+      "spatial.area_records": "0",
+      "spatial.area_repair_consents": "0",
+      "spatial.area_revisions": "0",
+      "spatial.delivery_job_audit": "0",
+      "spatial.delivery_jobs": "0",
+      "spatial.discovery_features": "0",
+      "spatial.discovery_releases": "0",
+      "spatial.engineering_fixtures": "0",
+      "spatial.machine_clients": "0",
+      "spatial.machine_credentials": "0",
+      "spatial.metadata_objects": "0",
+      "spatial.metadata_record_revisions": "0",
+      "spatial.metadata_template_revisions": "0",
+      "spatial.mutation_outbox": "0",
+      "spatial.mutation_receipts": "0",
+      "spatial.permission_events": "0",
+      "spatial.postal_boundaries": "0",
+      "spatial.postal_codes": "0",
+      "spatial.postal_coverage": "425",
+      "spatial.postal_graph_builds": "0",
+      "spatial.postal_graphs": "0",
+      "spatial.postal_offices": "0",
+      "spatial.postal_relationships": "0",
+      "spatial.postal_releases": "1",
+      "spatial.postal_sources": "1",
+      "spatial.resource_authorities": "0",
+      "spatial.resource_grants": "0",
+      "spatial.resource_invalidations": "0",
+      "tiles_public.engineering_fixtures": "0"
+    }
+  },
+  "capacity_rated": false,
+  "cleanup": "removed",
+  "cleanup_after": {
+    "cleanup": {
+      "deleted": 1227,
+      "ok": true,
+      "remaining": {
+        "owned": 0,
+        "spatial.area_publication_reviews": 0,
+        "spatial.area_records": 0,
+        "spatial.area_repair_consents": 0,
+        "spatial.area_revisions": 0,
+        "spatial.delivery_jobs": 0,
+        "spatial.metadata_objects": 0,
+        "spatial.metadata_record_revisions": 0,
+        "spatial.metadata_template_revisions": 0,
+        "spatial.mutation_outbox": 0,
+        "spatial.mutation_receipts": 0,
+        "spatial.permission_events": 0,
+        "spatial.resource_authorities": 0,
+        "spatial.resource_grants": 0,
+        "spatial.resource_invalidations": 0
+      },
+      "subjects": 10
+    },
+    "command": "cleanup",
+    "elapsed_ms": 2003,
+    "error_kind": null
+  },
+  "cleanup_before": {
+    "cleanup": {
+      "deleted": 0,
+      "ok": true,
+      "remaining": {
+        "owned": 0,
+        "spatial.area_publication_reviews": 0,
+        "spatial.area_records": 0,
+        "spatial.area_repair_consents": 0,
+        "spatial.area_revisions": 0,
+        "spatial.delivery_jobs": 0,
+        "spatial.metadata_objects": 0,
+        "spatial.metadata_record_revisions": 0,
+        "spatial.metadata_template_revisions": 0,
+        "spatial.mutation_outbox": 0,
+        "spatial.mutation_receipts": 0,
+        "spatial.permission_events": 0,
+        "spatial.resource_authorities": 0,
+        "spatial.resource_grants": 0,
+        "spatial.resource_invalidations": 0
+      },
+      "subjects": 10
+    },
+    "command": "cleanup",
+    "elapsed_ms": 277,
+    "error_kind": null
+  },
+  "cycle_sha256": "9d250e80328984386b6a9a60f1cf5737b831b32e71fa29f36474237b8a92191e",
+  "decisions": "execution/maps-priority/p14-t006-oracle/DECISIONS.md",
+  "dropped_iterations": {},
+  "elapsed_seconds": 1700.7,
+  "errors": [],
+  "generator_image": "mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a",
+  "guard": {
+    "disk_available_min": 39066648576,
+    "memory_available_min": 19972243456,
+    "services": 13,
+    "started": true,
+    "stopped": true,
+    "tripped": [],
+    "watches": 140
+  },
+  "inputs": {
+    "cities": [
+      "delhi",
+      "mumbai",
+      "bengaluru",
+      "chennai",
+      "kolkata",
+      "hyderabad",
+      "pune",
+      "ahmedabad",
+      "jaipur",
+      "lucknow",
+      "kochi",
+      "bhubaneswar",
+      "guwahati",
+      "chandigarh",
+      "indore",
+      "patna",
+      "nagpur",
+      "visakhapatnam",
+      "thiruvananthapuram",
+      "srinagar"
+    ],
+    "postal_codes": [
+      "110005",
+      "124107",
+      "142040",
+      "172104",
+      "176306",
+      "181111",
+      "207302",
+      "210421",
+      "221207",
+      "231226",
+      "247666",
+      "283119",
+      "303008",
+      "323304",
+      "327604",
+      "361160",
+      "365560",
+      "400035",
+      "401506",
+      "402101",
+      "402207",
+      "413517",
+      "413714",
+      "416812",
+      "422009",
+      "424102",
+      "431008",
+      "431137",
+      "442603",
+      "443103",
+      "484770",
+      "491557",
+      "505209",
+      "507208",
+      "517125",
+      "523334",
+      "533348",
+      "560016",
+      "561210",
+      "581204",
+      "583111",
+      "585331",
+      "591227",
+      "602025",
+      "605802",
+      "623701",
+      "637021",
+      "671351",
+      "691532",
+      "700137",
+      "753010",
+      "759111",
+      "770074",
+      "784510",
+      "788101",
+      "791002",
+      "793115",
+      "824237",
+      "827001",
+      "829119"
+    ],
+    "route_candidates": 44,
+    "search_corpus_sha256": "3c4e378731767f279f2e714c9a7e198afee1df24a59e5f7211836cbef70f2aa3",
+    "tile_requests": 1200
+  },
+  "inputs_sha256": {
+    "node": "3a988781edde7f1c76751f771cf402e0866fb4a81fbcd0852a2ce2f5bd2ccd37",
+    "runner/apps/web/src/api-schema.d.ts": "e1900b90844a880e97e44accf00409692e613f5d55964c80ccbbdfcd413e6aa7",
+    "runner/apps/web/src/api.ts": "5beb046373b1d7f2f27e42499d0d831b2402d8314f7d9c0d86147ed52d19eaf1",
+    "runner/apps/web/src/areas/composition.ts": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1",
+    "runner/apps/web/src/areas/discovery.ts": "6ed5916d2ba12a1a72d1b0a1ce706ffe275c751ed3083fe64735b7056784bf92",
+    "runner/apps/web/src/areas/document.ts": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0",
+    "runner/apps/web/src/areas/model.ts": "3da8e773d01574b39746d39643f3ca66b117196e36a223fae83bace4bcddd517",
+    "runner/apps/web/src/areas/preview.ts": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9",
+    "runner/apps/web/src/areas/resources.ts": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9",
+    "runner/apps/web/src/areas/response.ts": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9",
+    "runner/apps/web/src/areas/saved.ts": "7063ba96f428bf9e92887981ae74bb80c47f6189dae81b1228ba72637680571c",
+    "runner/apps/web/src/areas/vertices.ts": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2",
+    "runner/apps/web/src/auth-lifecycle.ts": "31fcde16269e88626013901901a43faa64798061900e0923674448b4d0135f34",
+    "runner/apps/web/src/country.ts": "7ab14657d80a6a7331abc2bdfeb9037398fc5ce6bec30f1c8dccf9254203ffc0",
+    "runner/apps/web/src/countryStyle.ts": "76f8f004125927082f6142bacd0ae149e65deb9d6ed4e56d5a07f278c99973fa",
+    "runner/apps/web/src/map-assets/load.ts": "c179e79d45173a28e34bd3ff6487a23a2b99431e6ebd398d3563146c04e97987",
+    "runner/apps/web/src/map/analyses.ts": "7bd7b0bb4ee86f3d082919cc752336a06e0d3526117239e772c581735645711e",
+    "runner/apps/web/src/map/country.ts": "e3ea168ef61c3c47e1e4c8d954a6b077c7005861047b9fc0443e76b115428dbd",
+    "runner/apps/web/src/map/directions.ts": "8866db719989348345f748911dc26cb22589f849c9c296ab5092e3b6f6ae9aa6",
+    "runner/apps/web/src/map/discovery.ts": "cb90d9adba6476e5c0102ca14fb83850de52e998452e0d98a38c8ea702bc4453",
+    "runner/apps/web/src/map/location.ts": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b",
+    "runner/apps/web/src/map/model.ts": "41c3742f2b925808c4dd8c0ac820f12f5f28d952031abc7f9ee3c8696a233f8b",
+    "runner/apps/web/src/map/national.ts": "1d3bbb01e9953cb2660e0e0936452f2f6ad89de39ac900fd4f5a29d8b23f94d3",
+    "runner/apps/web/src/map/postal.ts": "7d7a0006bb7c38ea61cb63514dfe29380b6ba6dd5856b07028d4c815d62785fb",
+    "runner/apps/web/src/map/private-areas.ts": "57c6e6ba99dd2cfc0e4e2b0d9401468d9c636fe6397e8ef50ffdc17d03142812",
+    "runner/apps/web/src/map/private-boundaries.ts": "0e8a57550b04a21af4d47a86fdcd0fbb0561091e73b1f1872500320dfc1970a9",
+    "runner/apps/web/src/map/relations.ts": "70c195c8c85871c7f010340ae65f071d90cc9c827a0f12b7705be8e0a9d0db7a",
+    "runner/apps/web/src/map/release.ts": "c4bb5084cc155b7d7286049042012013a390218ba61997c5c92435a45a6bf98c",
+    "runner/apps/web/src/map/resource-observer.ts": "02037dd8e2dd6626df21d904f283e6bcd4d24e4b9677750d670dbe8c4ac1c1a8",
+    "runner/apps/web/src/map/saved-route.ts": "63c23d6ac63503adcc0ed14ab6fb0d4fb48b267e3e189b527bf2897274c1f726",
+    "runner/apps/web/src/map/terrain.ts": "9e7fdc07a9dc200ff8b539319d9f1705eeab365117b6de03c18a889e29e0038d",
+    "runner/apps/web/src/map/view-state.ts": "495ccae4cf15f9592f49a7c766776dd2063126aeba16fd37c12193a8c0bea57a",
+    "runner/apps/web/src/metadata/client.ts": "f203604a1ce794530587eec1dfee6692517eeadceab6f81dc6cae8a5d6d5931b",
+    "runner/apps/web/src/roads/client.ts": "2e9710fb5a0a754675c505873f96d5ad70b798e7917302ef21528f6e26df35f7",
+    "runner/apps/web/src/scopes.ts": "758614681b7a8d6b2366a3871b00be02e74318d0c063f21db2a540cdc6abcb60",
+    "runner/apps/web/src/session-controller.ts": "9f1159bfbb2161b690a068c101d8c5dc93d03f52829a4ecd9f2c2900ca12852e",
+    "runner/apps/web/src/signin-device.ts": "4e5891dd5d344effa7a80d200387bbb940de13c7a1bb38348cd8858894fa5892",
+    "runner/apps/web/src/signin/maps-sign-in.ts": "db6723aa73fe3ad98f992338fe34173ab7c781374724f7636a5d4bc81162bc54",
+    "runner/apps/web/src/signin/useMapsSignIn.ts": "8ddec1eac86f92307e9df51eb6435d8a59ed7ff4ca252d2b32a61bca1642e345",
+    "runner/apps/web/src/vite-env.d.ts": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7",
+    "runner/scripts/performance/load_users_vm.py": "772aaa3686039f4351195813bd9660a0f9bfce8831285992b03dfff08c73b298",
+    "runner/scripts/performance/mixed-public-load.mjs": "20874995cd6e0b32220843062eb6be4d150d35e14fa79a5c77bc1fb7cafdee30",
+    "runner/scripts/performance/open-arrival.mjs": "acb912379f6182ff17340ed8a6749c2888fadb014430f23c7a98bc5fd14d0823",
+    "runner/scripts/performance/p14_keeper.py": "6e34acad5e6a39a71f3e1f4622d294663582f4efbc71116107904e00e9ebef21",
+    "runner/scripts/performance/web-validators.mjs": "6d25ababf3f9c4d57e69da80b51b1bd8938cadd30d7bd49167020a3ca3b94670",
+    "sampler.sh": "b32b3e55999261e31f66c83696a0c8b1e0c9b73fc027740f48ede61a2c736072",
+    "soak-sampler.py": "0e035e734dd5459600575f6ab27728d16f946c2dc2239623af3c6d8aceabf50b",
+    "stress-guard.py": "a419597e02187f215fa21af9b40232c39748e7d67dd286ef7cfa0605e2035676"
+  },
+  "keepers": {
+    "stress-0": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 503.2,
+          "p50_ms": 150.5,
+          "p95_ms": 503.2,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 727.5,
+          "p50_ms": 261.3,
+          "p95_ms": 727.5,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 1367.2,
+          "p50_ms": 383.7,
+          "p95_ms": 1367.2,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 1020.0,
+          "p50_ms": 309.6,
+          "p95_ms": 1020.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 109,
+          "max_ms": 981.4,
+          "p50_ms": 156.6,
+          "p95_ms": 724.6,
+          "refusals": {},
+          "statuses": {
+            "200": 109
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 164.9,
+      "max_sign_ins_per_hour": 2,
+      "passes": 97,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "16bbe95d467fc6f9"
+      ]
+    },
+    "stress-1": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 1103.4,
+          "p50_ms": 183.5,
+          "p95_ms": 1103.4,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 533.8,
+          "p50_ms": 215.0,
+          "p95_ms": 533.8,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 1060.3,
+          "p50_ms": 474.7,
+          "p95_ms": 1060.3,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 535.4,
+          "p50_ms": 191.8,
+          "p95_ms": 535.4,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 109,
+          "max_ms": 1009.6,
+          "p50_ms": 160.2,
+          "p95_ms": 804.7,
+          "refusals": {},
+          "statuses": {
+            "200": 109
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.5,
+      "max_sign_ins_per_hour": 2,
+      "passes": 97,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "e04744624e55f084"
+      ]
+    },
+    "stress-2": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 634.2,
+          "p50_ms": 185.4,
+          "p95_ms": 634.2,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 464.0,
+          "p50_ms": 169.4,
+          "p95_ms": 464.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 694.0,
+          "p50_ms": 430.2,
+          "p95_ms": 694.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 772.1,
+          "p50_ms": 335.6,
+          "p95_ms": 772.1,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1211.7,
+          "p50_ms": 168.1,
+          "p95_ms": 753.0,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.1,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "72f793900d4cac00"
+      ]
+    },
+    "stress-3": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 710.8,
+          "p50_ms": 308.6,
+          "p95_ms": 710.8,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 625.0,
+          "p50_ms": 171.3,
+          "p95_ms": 625.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 652.3,
+          "p50_ms": 401.1,
+          "p95_ms": 652.3,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 576.4,
+          "p50_ms": 301.0,
+          "p95_ms": 576.4,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1125.1,
+          "p50_ms": 173.7,
+          "p95_ms": 762.8,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.1,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "305166c65b5e1924"
+      ]
+    },
+    "stress-4": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 1198.3,
+          "p50_ms": 247.4,
+          "p95_ms": 1198.3,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 611.5,
+          "p50_ms": 172.1,
+          "p95_ms": 611.5,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 1116.2,
+          "p50_ms": 422.0,
+          "p95_ms": 1116.2,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 1087.0,
+          "p50_ms": 216.0,
+          "p95_ms": 1087.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1028.2,
+          "p50_ms": 172.0,
+          "p95_ms": 778.5,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.3,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "5f090ceafcf9437a"
+      ]
+    },
+    "stress-5": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 867.5,
+          "p50_ms": 237.5,
+          "p95_ms": 867.5,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 386.9,
+          "p50_ms": 149.9,
+          "p95_ms": 386.9,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 942.9,
+          "p50_ms": 184.0,
+          "p95_ms": 942.9,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 512.5,
+          "p50_ms": 492.7,
+          "p95_ms": 512.5,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1006.7,
+          "p50_ms": 156.5,
+          "p95_ms": 684.6,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.5,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "036ede96daad83b9"
+      ]
+    },
+    "stress-6": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 719.1,
+          "p50_ms": 189.5,
+          "p95_ms": 719.1,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 394.3,
+          "p50_ms": 158.3,
+          "p95_ms": 394.3,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 646.0,
+          "p50_ms": 205.2,
+          "p95_ms": 646.0,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 766.3,
+          "p50_ms": 479.2,
+          "p95_ms": 766.3,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1069.3,
+          "p50_ms": 169.9,
+          "p95_ms": 886.4,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.9,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "2e0960af80f888bf"
+      ]
+    },
+    "stress-7": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 751.7,
+          "p50_ms": 218.2,
+          "p95_ms": 751.7,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 594.6,
+          "p50_ms": 169.9,
+          "p95_ms": 594.6,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 579.6,
+          "p50_ms": 402.4,
+          "p95_ms": 579.6,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 662.8,
+          "p50_ms": 208.1,
+          "p95_ms": 662.8,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 1059.8,
+          "p50_ms": 183.6,
+          "p95_ms": 816.1,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.2,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "c9c2ba74ad4b8653"
+      ]
+    },
+    "stress-8": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 913.6,
+          "p50_ms": 241.5,
+          "p95_ms": 913.6,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 456.7,
+          "p50_ms": 126.7,
+          "p95_ms": 456.7,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 524.3,
+          "p50_ms": 138.4,
+          "p95_ms": 524.3,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 677.9,
+          "p50_ms": 484.0,
+          "p95_ms": 677.9,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 955.0,
+          "p50_ms": 171.9,
+          "p95_ms": 702.6,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.1,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "c505cdbb748410ae"
+      ]
+    },
+    "stress-9": {
+      "endpoints": {
+        "activity": {
+          "count": 9,
+          "max_ms": 1021.6,
+          "p50_ms": 253.8,
+          "p95_ms": 1021.6,
+          "refusals": {},
+          "statuses": {
+            "200": 9
+          }
+        },
+        "dev_otp_lookup": {
+          "count": 2,
+          "max_ms": 676.8,
+          "p50_ms": 105.4,
+          "p95_ms": 676.8,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "login": {
+          "count": 2,
+          "max_ms": 724.2,
+          "p50_ms": 392.1,
+          "p95_ms": 724.2,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "otp": {
+          "count": 2,
+          "max_ms": 723.5,
+          "p50_ms": 303.7,
+          "p95_ms": 723.5,
+          "refusals": {},
+          "statuses": {
+            "200": 2
+          }
+        },
+        "session_read": {
+          "count": 108,
+          "max_ms": 961.5,
+          "p50_ms": 180.4,
+          "p95_ms": 724.6,
+          "refusals": {},
+          "statuses": {
+            "200": 108
+          }
+        }
+      },
+      "failed_passes": 0,
+      "max_refresh_gap_s": 165.9,
+      "max_sign_ins_per_hour": 2,
+      "passes": 96,
+      "refreshes": 11,
+      "secret_refusals": 0,
+      "shed_then_passed": 0,
+      "sign_ins": 2,
+      "stopped": true,
+      "users": [
+        "ebc2e34e533ea8b6"
+      ]
+    }
+  },
+  "load_users": [
+    481,
+    482,
+    483,
+    484,
+    485,
+    486,
+    487,
+    488,
+    489,
+    490
+  ],
+  "mix": {
+    "area_read": 3,
+    "map": 200,
+    "postal": 6,
+    "relation": 1,
+    "route": 5,
+    "search": 4,
+    "write": 1
+  },
+  "passed": false,
+  "placement": {
+    "generator_cpus": "0.3",
+    "generator_memory": "256m",
+    "generator_network": "maps-staging_ingress",
+    "generator_pids": 96,
+    "keeper_interval_seconds": 15,
+    "max_in_flight": 64,
+    "max_lag_ms": 250,
+    "proxy": "proxy",
+    "shards": 10,
+    "start_lead_seconds": 90,
+    "timeout_ms": 5000,
+    "warmup_seconds": 30
+  },
+  "procedure": "P14-T006",
+  "production_ready": false,
+  "profile": "p14-t006",
+  "readback": {
+    "complete": true,
+    "lost": 0,
+    "refused_attempts": 16,
+    "rows": 1227,
+    "unacknowledged_creates": 13,
+    "uncertain": 0
+  },
+  "readiness": {
+    "cases": {
+      "map": 1169,
+      "postal": 180,
+      "route": 24,
+      "search": 60
+    },
+    "endpoints": [
+      "map",
+      "postal_code",
+      "postal_neighbours",
+      "postal_point",
+      "route_short",
+      "search_poi",
+      "search_reverse",
+      "search_text"
+    ],
+    "release": "6d805f89fb168ee9ebd7bcf51a2144979da96623381040184bfac42b78a4560f",
+    "routes": {
+      "ahmedabad_0": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "ahmedabad_1": {
+        "code": null,
+        "distance_m": 8016,
+        "status": 200
+      },
+      "bengaluru_0": {
+        "code": null,
+        "distance_m": 7579,
+        "status": 200
+      },
+      "bengaluru_1": {
+        "code": null,
+        "distance_m": 8003,
+        "status": 200
+      },
+      "bhubaneswar_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "bhubaneswar_1": {
+        "code": null,
+        "distance_m": 3499,
+        "status": 200
+      },
+      "chandigarh_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chandigarh_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "chennai_auto": {
+        "code": null,
+        "distance_m": 42,
+        "status": 200
+      },
+      "delhi_0": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "delhi_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "delhi_auto": {
+        "code": null,
+        "distance_m": 63,
+        "status": 200
+      },
+      "guwahati_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "guwahati_1": {
+        "code": null,
+        "distance_m": 4240,
+        "status": 200
+      },
+      "hyderabad_0": {
+        "code": null,
+        "distance_m": 6207,
+        "status": 200
+      },
+      "hyderabad_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "indore_0": {
+        "code": null,
+        "distance_m": 5938,
+        "status": 200
+      },
+      "indore_1": {
+        "code": null,
+        "distance_m": 4522,
+        "status": 200
+      },
+      "jaipur_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "jaipur_1": {
+        "code": "GRAPH_UNAVAILABLE",
+        "distance_m": null,
+        "status": 503
+      },
+      "kochi_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kochi_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kolkata_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "kolkata_1": {
+        "code": null,
+        "distance_m": 4008,
+        "status": 200
+      },
+      "kolkata_auto": {
+        "code": null,
+        "distance_m": 62,
+        "status": 200
+      },
+      "lucknow_0": {
+        "code": null,
+        "distance_m": 5487,
+        "status": 200
+      },
+      "lucknow_1": {
+        "code": null,
+        "distance_m": 4160,
+        "status": 200
+      },
+      "mumbai_0": {
+        "code": null,
+        "distance_m": 6162,
+        "status": 200
+      },
+      "mumbai_1": {
+        "code": null,
+        "distance_m": 3943,
+        "status": 200
+      },
+      "mumbai_auto": {
+        "code": null,
+        "distance_m": 39,
+        "status": 200
+      },
+      "nagpur_0": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "nagpur_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "patna_0": {
+        "code": null,
+        "distance_m": 8536,
+        "status": 200
+      },
+      "patna_1": {
+        "code": null,
+        "distance_m": 9284,
+        "status": 200
+      },
+      "pune_0": {
+        "code": "PATH_VERIFICATION_UNAVAILABLE",
+        "distance_m": null,
+        "status": 422
+      },
+      "pune_1": {
+        "code": "ROUTE_ACCESS_REJECTED",
+        "distance_m": null,
+        "status": 422
+      },
+      "srinagar_0": {
+        "code": null,
+        "distance_m": 3466,
+        "status": 200
+      },
+      "srinagar_1": {
+        "code": "NO_NEARBY_ROAD",
+        "distance_m": null,
+        "status": 422
+      },
+      "thiruvananthapuram_0": {
+        "code": null,
+        "distance_m": 6873,
+        "status": 200
+      },
+      "thiruvananthapuram_1": {
+        "code": null,
+        "distance_m": 6546,
+        "status": 200
+      },
+      "visakhapatnam_0": {
+        "code": null,
+        "distance_m": 4280,
+        "status": 200
+      },
+      "visakhapatnam_1": {
+        "code": null,
+        "distance_m": 4014.0000000000005,
+        "status": 200
+      }
+    },
+    "tile_release": null,
+    "tile_statuses": {
+      "200": 1169,
+      "204": 31
+    },
+    "tiles": 1169
+  },
+  "resources": {
+    "all": {
+      "cached_min": 18221428736,
+      "host": {
+        "busy_pct": {
+          "max": 100.0,
+          "mean": 74.253
+        },
+        "iowait_pct": {
+          "max": 2.237,
+          "mean": 0.125
+        },
+        "steal_pct": {
+          "max": 3.856,
+          "mean": 0.405
+        }
+      },
+      "mem_available_min": 19964260352,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.004,
+            "mean": 0.0
+          },
+          "file_max": 2322432,
+          "file_min": 2322432,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.289,
+            "mean": 0.066
+          },
+          "file_max": 110759936,
+          "file_min": 83652608,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.214,
+            "mean": 0.038
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 75.045,
+            "mean": 0.061
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.839,
+            "mean": 0.509
+          },
+          "file_max": 22708224,
+          "file_min": 22708224,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 2.168,
+            "mean": 0.954
+          },
+          "file_max": 261799936,
+          "file_min": 172032,
+          "major_faults": 1,
+          "throttled_ms_per_s": {
+            "max": 7228.179,
+            "mean": 188.506
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.172,
+            "mean": 0.098
+          },
+          "file_max": 2256896,
+          "file_min": 2256896,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.716,
+            "mean": 0.281
+          },
+          "file_max": 512778240,
+          "file_min": 512778240,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.283,
+            "mean": 0.183
+          },
+          "file_max": 28672,
+          "file_min": 28672,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.348,
+            "mean": 0.191
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.322,
+            "mean": 0.099
+          },
+          "file_max": 983375872,
+          "file_min": 975249408,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.027,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.026,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.6,
+            "mean": 0.268
+          },
+          "file_max": 166899712,
+          "file_min": 166899712,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 1264
+    },
+    "measured": {
+      "cached_min": 18221428736,
+      "host": {
+        "busy_pct": {
+          "max": 100.0,
+          "mean": 78.6
+        },
+        "iowait_pct": {
+          "max": 2.237,
+          "mean": 0.129
+        },
+        "steal_pct": {
+          "max": 2.0,
+          "mean": 0.425
+        }
+      },
+      "mem_available_min": 19964260352,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.004,
+            "mean": 0.0
+          },
+          "file_max": 2322432,
+          "file_min": 2322432,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.289,
+            "mean": 0.069
+          },
+          "file_max": 110759936,
+          "file_min": 84652032,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.214,
+            "mean": 0.041
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 75.045,
+            "mean": 0.066
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.839,
+            "mean": 0.542
+          },
+          "file_max": 22708224,
+          "file_min": 22708224,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 1.823,
+            "mean": 1.014
+          },
+          "file_max": 261799936,
+          "file_min": 4796416,
+          "major_faults": 1,
+          "throttled_ms_per_s": {
+            "max": 1222.446,
+            "mean": 196.13
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.172,
+            "mean": 0.103
+          },
+          "file_max": 2256896,
+          "file_min": 2256896,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.716,
+            "mean": 0.299
+          },
+          "file_max": 512778240,
+          "file_min": 512778240,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.283,
+            "mean": 0.195
+          },
+          "file_max": 28672,
+          "file_min": 28672,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.348,
+            "mean": 0.203
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.322,
+            "mean": 0.106
+          },
+          "file_max": 983375872,
+          "file_min": 975249408,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.026,
+            "mean": 0.009
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.026,
+            "mean": 0.009
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.6,
+            "mean": 0.286
+          },
+          "file_max": 166899712,
+          "file_min": 166899712,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 1161
+    },
+    "warmup": {
+      "cached_min": 18392109056,
+      "host": {
+        "busy_pct": {
+          "max": 95.556,
+          "mean": 69.754
+        },
+        "iowait_pct": {
+          "max": 0.447,
+          "mean": 0.144
+        },
+        "steal_pct": {
+          "max": 0.895,
+          "mean": 0.315
+        }
+      },
+      "mem_available_min": 20333350912,
+      "roles": {
+        "assets": {
+          "cores": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "file_max": 2322432,
+          "file_min": 2322432,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "database": {
+          "cores": {
+            "max": 0.083,
+            "mean": 0.045
+          },
+          "file_max": 84619264,
+          "file_min": 84307968,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "edge": {
+          "cores": {
+            "max": 0.036,
+            "mean": 0.025
+          },
+          "file_max": 16384,
+          "file_min": 16384,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "gateway": {
+          "cores": {
+            "max": 0.58,
+            "mean": 0.517
+          },
+          "file_max": 22708224,
+          "file_min": 22708224,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "generator": {
+          "cores": {
+            "max": 1.954,
+            "mean": 0.915
+          },
+          "file_max": 4591616,
+          "file_min": 368640,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 635.475,
+            "mean": 113.275
+          }
+        },
+        "martin": {
+          "cores": {
+            "max": 0.133,
+            "mean": 0.1
+          },
+          "file_max": 2256896,
+          "file_min": 2256896,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "nominatim": {
+          "cores": {
+            "max": 0.374,
+            "mean": 0.228
+          },
+          "file_max": 512778240,
+          "file_min": 512778240,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "proxy": {
+          "cores": {
+            "max": 0.237,
+            "mean": 0.184
+          },
+          "file_max": 28672,
+          "file_min": 28672,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "public": {
+          "cores": {
+            "max": 0.26,
+            "mean": 0.191
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "release": {
+          "cores": {
+            "max": 0.144,
+            "mean": 0.085
+          },
+          "file_max": 983375872,
+          "file_min": 983375872,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "routing": {
+          "cores": {
+            "max": 0.024,
+            "mean": 0.009
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "spatial": {
+          "cores": {
+            "max": 0.023,
+            "mean": 0.008
+          },
+          "file_max": 0,
+          "file_min": 0,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        },
+        "valhalla": {
+          "cores": {
+            "max": 0.478,
+            "mean": 0.239
+          },
+          "file_max": 166899712,
+          "file_min": 166899712,
+          "major_faults": 0,
+          "throttled_ms_per_s": {
+            "max": 0.0,
+            "mean": 0.0
+          }
+        }
+      },
+      "samples": 26
+    }
+  },
+  "run_id": "20261222T015537Z",
+  "seconds": 1320,
+  "seed": 20261214,
+  "setup_retries": 1,
+  "soak_samples": {
+    "errors": 0,
+    "in_window": 130,
+    "lines": 145,
+    "max_gap_s": 10.3
+  },
+  "stage": "stress",
+  "stages": {
+    "stress": {
+      "completed": 396000,
+      "controller_lost_polls": 0,
+      "elapsed_seconds": 1320.000546488,
+      "endpoints": {
+        "area_create": {
+          "classes": {
+            "2xx": 587,
+            "429": 13
+          },
+          "completed": 600,
+          "correct": 587,
+          "failed": 13,
+          "kind": "write",
+          "max_ms": 1260.9851444545202,
+          "measured": 590,
+          "offered": 600,
+          "p50_ms": 115.62179663637653,
+          "p95_ms": 675.8094184546499,
+          "p99_ms": 845.642947454704,
+          "refusals": {
+            "AREA_BUSY": 13
+          },
+          "unsent": 0
+        },
+        "area_get": {
+          "classes": {
+            "2xx": 1781,
+            "429": 19
+          },
+          "completed": 1800,
+          "correct": 1781,
+          "failed": 19,
+          "kind": "area_read",
+          "max_ms": 1084.9913088181056,
+          "measured": 1770,
+          "offered": 1800,
+          "p50_ms": 78.44409427267965,
+          "p95_ms": 595.5558065454243,
+          "p99_ms": 789.2144272726728,
+          "refusals": {
+            "AREA_BUSY": 19
+          },
+          "unsent": 0
+        },
+        "area_list": {
+          "classes": {
+            "2xx": 1739,
+            "429": 61
+          },
+          "completed": 1800,
+          "correct": 1739,
+          "failed": 61,
+          "kind": "area_read",
+          "max_ms": 1498.0671165453969,
+          "measured": 1770,
+          "offered": 1800,
+          "p50_ms": 116.95080654555932,
+          "p95_ms": 823.283288818202,
+          "p99_ms": 1079.6159818181768,
+          "refusals": {
+            "AREA_BUSY": 61
+          },
+          "unsent": 0
+        },
+        "area_update": {
+          "classes": {
+            "2xx": 590,
+            "429": 10
+          },
+          "completed": 600,
+          "correct": 590,
+          "failed": 10,
+          "kind": "write",
+          "max_ms": 940.134232454584,
+          "measured": 590,
+          "offered": 600,
+          "p50_ms": 103.2819568181294,
+          "p95_ms": 675.9665364546236,
+          "p99_ms": 846.4311214545742,
+          "refusals": {
+            "AREA_BUSY": 10
+          },
+          "unsent": 0
+        },
+        "map": {
+          "classes": {
+            "2xx": 286746,
+            "5xx": 73254
+          },
+          "completed": 360000,
+          "correct": 286746,
+          "failed": 73254,
+          "kind": "map",
+          "max_ms": 1779.5448622726835,
+          "measured": 354000,
+          "offered": 360000,
+          "p50_ms": 79.74930954538286,
+          "p95_ms": 686.1344792727614,
+          "p99_ms": 935.9525213636225,
+          "refusals": {
+            "PROXY_TILE_BUSY": 73254
+          },
+          "unsent": 0
+        },
+        "note_create": {
+          "classes": {
+            "2xx": 600
+          },
+          "completed": 600,
+          "correct": 600,
+          "failed": 0,
+          "kind": "write",
+          "max_ms": 833.2891884546261,
+          "measured": 590,
+          "offered": 600,
+          "p50_ms": 94.91456263628788,
+          "p95_ms": 588.4285074545769,
+          "p99_ms": 729.8827394545078,
+          "refusals": {},
+          "unsent": 0
+        },
+        "note_get": {
+          "classes": {
+            "2xx": 1800
+          },
+          "completed": 1800,
+          "correct": 1800,
+          "failed": 0,
+          "kind": "area_read",
+          "max_ms": 977.2394748182269,
+          "measured": 1770,
+          "offered": 1800,
+          "p50_ms": 77.85376518184785,
+          "p95_ms": 599.3780340909725,
+          "p99_ms": 762.7245581818279,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_code": {
+          "classes": {
+            "2xx": 3600
+          },
+          "completed": 3600,
+          "correct": 3600,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 1101.0227640001103,
+          "measured": 3540,
+          "offered": 3600,
+          "p50_ms": 44.19899100001203,
+          "p95_ms": 578.112945000059,
+          "p99_ms": 747.1551839999156,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_neighbours": {
+          "classes": {
+            "2xx": 3600
+          },
+          "completed": 3600,
+          "correct": 3600,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 1414.4558155453997,
+          "measured": 3540,
+          "offered": 3600,
+          "p50_ms": 69.18143836365198,
+          "p95_ms": 707.6167575455038,
+          "p99_ms": 933.1961845454061,
+          "refusals": {},
+          "unsent": 0
+        },
+        "postal_point": {
+          "classes": {
+            "2xx": 3600
+          },
+          "completed": 3600,
+          "correct": 3600,
+          "failed": 0,
+          "kind": "postal",
+          "max_ms": 1378.0485052727163,
+          "measured": 3540,
+          "offered": 3600,
+          "p50_ms": 89.5052671818994,
+          "p95_ms": 652.795868090936,
+          "p99_ms": 869.146426272695,
+          "refusals": {},
+          "unsent": 0
+        },
+        "relation": {
+          "classes": {
+            "2xx": 1800
+          },
+          "completed": 1800,
+          "correct": 1800,
+          "failed": 0,
+          "kind": "relation",
+          "max_ms": 1291.0614643635927,
+          "measured": 1770,
+          "offered": 1800,
+          "p50_ms": 96.61122890934348,
+          "p95_ms": 631.6853689393611,
+          "p99_ms": 822.2521983636543,
+          "refusals": {},
+          "unsent": 0
+        },
+        "route_short": {
+          "classes": {
+            "2xx": 7968,
+            "429": 1032
+          },
+          "completed": 9000,
+          "correct": 7968,
+          "failed": 1032,
+          "kind": "route",
+          "max_ms": 2207.438095091027,
+          "measured": 8850,
+          "offered": 9000,
+          "p50_ms": 223.86584972729906,
+          "p95_ms": 1223.7246870909585,
+          "p99_ms": 1580.1905090908986,
+          "refusals": {
+            "ROUTING_BUSY": 1032
+          },
+          "unsent": 0
+        },
+        "search_poi": {
+          "classes": {
+            "2xx": 2392,
+            "429": 8
+          },
+          "completed": 2400,
+          "correct": 2392,
+          "failed": 8,
+          "kind": "search",
+          "max_ms": 2399.7386841818225,
+          "measured": 2360,
+          "offered": 2400,
+          "p50_ms": 271.5286524545518,
+          "p95_ms": 1284.8431921817828,
+          "p99_ms": 1695.0269111818634,
+          "refusals": {
+            "SEARCH_BUSY": 8
+          },
+          "unsent": 0
+        },
+        "search_reverse": {
+          "classes": {
+            "2xx": 2391,
+            "429": 9
+          },
+          "completed": 2400,
+          "correct": 2391,
+          "failed": 9,
+          "kind": "search",
+          "max_ms": 1519.5173151817871,
+          "measured": 2360,
+          "offered": 2400,
+          "p50_ms": 100.81150245456956,
+          "p95_ms": 822.6494921818376,
+          "p99_ms": 1084.0283831817796,
+          "refusals": {
+            "SEARCH_BUSY": 9
+          },
+          "unsent": 0
+        },
+        "search_text": {
+          "classes": {
+            "2xx": 2388,
+            "429": 11,
+            "5xx": 1
+          },
+          "completed": 2400,
+          "correct": 2388,
+          "failed": 12,
+          "kind": "search",
+          "max_ms": 1714.7435811817413,
+          "measured": 2360,
+          "offered": 2400,
+          "p50_ms": 147.53282145457342,
+          "p95_ms": 902.5250631818781,
+          "p99_ms": 1197.4608531818958,
+          "refusals": {
+            "PROXY_API_BUSY": 1,
+            "SEARCH_BUSY": 11
+          },
+          "unsent": 0
+        }
+      },
+      "error_kind": "offered_work_failed",
+      "failed": 74418,
+      "first_failure": {
+        "diagnostics": {
+          "cpu_system_us": 2701858,
+          "cpu_user_us": 27246749,
+          "elapsed_ms": 333525.760878,
+          "event_loop": {
+            "active_ms": 41601.74289598662,
+            "idle_ms": 291923.87142,
+            "max_ms": 114.229247,
+            "p95_ms": 12.926975,
+            "p99_ms": 23.068671,
+            "samples": 30963,
+            "utilization": 0.12473327717664459
+          },
+          "writer": {
+            "failures": 0,
+            "max_ms": 18.409948999993503,
+            "rows": 7361,
+            "total_ms": 1271.1837929988105
+          }
+        },
+        "dispatch_lag_ms": 1.3074639090918936,
+        "endpoint": "map",
+        "error_kind": "response_contract",
+        "kind": "map",
+        "operation": "public_load",
+        "pending": 17,
+        "refusal_code": "PROXY_TILE_BUSY",
+        "request_id": null,
+        "run_id": "20261222T015537Z",
+        "scheduled_ms": 333409.0909090909,
+        "sequence": 7374,
+        "stage": "stress",
+        "status": 503
+      },
+      "kinds": {
+        "area_read": 5400,
+        "map": 360000,
+        "postal": 10800,
+        "relation": 1800,
+        "route": 9000,
+        "search": 7200,
+        "write": 1800
+      },
+      "logical_actors": 25,
+      "logical_tiles": 360000,
+      "max_in_flight": 333,
+      "missing_files": [],
+      "native_routes": 9000,
+      "offered": 396000,
+      "p95_ms": {
+        "area_read": 678.0668783636065,
+        "map": 686.1344792727614,
+        "postal": 643.4832829999505,
+        "relation": 631.6853689393611,
+        "route": 1223.7246870909585,
+        "search": 1047.57632318174,
+        "write": 652.7470514546148
+      },
+      "p99_ms": {
+        "area_read": 933.9065805453574,
+        "map": 935.9525213636225,
+        "postal": 869.6768161818618,
+        "relation": 822.2521983636543,
+        "route": 1580.1905090908986,
+        "search": 1444.9993381819222,
+        "write": 810.8789454546059
+      },
+      "row_facts": {
+        "incorrect_2xx": 0,
+        "rows": 396000,
+        "unnamed_429": 0,
+        "writes_by_user": {
+          "481": 360,
+          "482": 360,
+          "483": 360,
+          "484": 360,
+          "485": 360,
+          "486": 360,
+          "487": 360,
+          "488": 360,
+          "489": 360,
+          "490": 360
+        }
+      },
+      "rows": 396000,
+      "setup": [
+        {
+          "correct": true,
+          "elapsed_ms": 109.79411100000016,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 26.588318999999956,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 36.24346000000014,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.029140000000098,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 481
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 82.37990300000001,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 26.246514999999818,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 40.72878700000001,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 23.378125000000182,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 482
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 85.16141299999981,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 43.320054000000255,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 19.000278999999864,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 15.633723999999802,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 483
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 62.893618999999944,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.565826000000015,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.06606899999997,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 14.270629999999983,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 484
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 59.958428999999796,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 34.47764199999983,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 27.53656799999999,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 22.31735400000025,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 485
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 76.30948000000035,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 26.35127599999987,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 30.545321000000058,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 23.705648999999994,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 486
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 46.94361200000003,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 487
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.89251800000011,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 487
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 18.23347100000001,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 487
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 13.123696999999993,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 487
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 47.8945819999999,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 488
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.553945999999996,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 488
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 27.967133000000103,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 488
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 20.452933999999914,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 488
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 52.75331299999971,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 489
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 62.63353599999982,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 489
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 19.288882000000285,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 489
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 12.987055999999939,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 489
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 64.26275400000031,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 490
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.322944000000007,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 490
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 21.216141999999763,
+          "endpoint": "area_create",
+          "status": 200,
+          "user": 490
+        },
+        {
+          "correct": true,
+          "elapsed_ms": 16.7020550000002,
+          "endpoint": "note_create",
+          "status": 200,
+          "user": 490
+        }
+      ],
+      "shards": 10,
+      "start_epoch": 1797904725.765,
+      "status": "failed",
+      "unsent": 0
+    }
+  },
+  "start_at_epoch_ms": 1797904725765,
+  "steps": [
+    [
+      30,
+      1
+    ],
+    [
+      300,
+      1
+    ],
+    [
+      120,
+      1.5
+    ],
+    [
+      120,
+      2
+    ],
+    [
+      180,
+      2.5
+    ],
+    [
+      600,
+      1
+    ]
+  ],
+  "validation": "execution/maps-priority/p14-t006-oracle/Phase3_StepStress/validation.md",
+  "validation_sha256": "754739038ffee5a19fa6d38cd5da7e81dfd0f15593d9ff3ec765a58f4f423a58",
+  "workload": "config/operator/production-workload.v1.json",
+  "workload_sha256": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
+  "writes_per_user_per_minute": {
+    "481": 17.511111111111113,
+    "482": 17.511111111111113,
+    "483": 17.511111111111113,
+    "484": 17.511111111111113,
+    "485": 17.511111111111113,
+    "486": 17.466666666666665,
+    "487": 17.466666666666665,
+    "488": 17.466666666666665,
+    "489": 17.466666666666665,
+    "490": 17.466666666666665
+  }
+}

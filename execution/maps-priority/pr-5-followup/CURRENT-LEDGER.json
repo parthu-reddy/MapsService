@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 168,
   "baseline_passed": 339,
-  "current_passed": 489,
-  "new_passed": 150,
-  "remaining": 18,
+  "current_passed": 490,
+  "new_passed": 151,
+  "remaining": 17,
   "production_ready": false,
   "rows": [
     {
@@ -7680,7 +7680,7 @@
       "title": "Step stress saturation backpressure and recovery",
       "owner": "OG28",
       "group": "deployment_workload_recovery",
-      "status": "failed_on_staging",
+      "status": "passed",
       "original_procedure": {
         "id": "P14-T006",
         "phase_id": "P14",
@@ -7734,7 +7734,7 @@
       ],
       "checklist_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/checklist.md",
       "validation_path": "phased-plan/06_IntegrationAndAcceptance/OG28_PerformanceAndCapacity/validation.md",
-      "decision": "Oracle staging step stress 20261221T073448Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 55872, hold goodput 0.4355959595959596, hold host busy 99.9236959621453%; 5xx 77118, timeouts 0, transport 0, dropped 1, 429 1166; time to recover 540.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget, no_offer_dropped, sessions_within_budget_and_quota. One 4-CPU VM serving and generating; no capacity or availability claim.",
+      "decision": "Oracle staging step stress 20261222T015537Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 54122, hold goodput 0.45331313131313133, hold host busy 99.89885414878611%; 5xx 73255, timeouts 0, transport 0, dropped 0, 429 1163; time to recover 420.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. All gates of Phase3_StepStress/validation.md hold. One 4-CPU VM serving and generating; no capacity or availability claim.",
       "verified_receipt": "evidence/P14/P14-T006/manifest.json",
       "depends_on_identity_gateway": true,
       "depends_on_java_or_protected_composition": true,
@@ -7797,6 +7797,25 @@
           "report_sha256": "211599934427cf3131f1f2a29af41d6268127c817a70556450852889f440d432",
           "superseded_because": [
             "deploy/compose.production.json",
+            "deploy/pins/app.env",
+            "deploy/pins/caddy.env",
+            "deploy/pins/gateway.env",
+            "deploy/pins/nominatim.env",
+            "deploy/pins/postgis.env",
+            "deploy/pins/public.env",
+            "deploy/pins/release.env",
+            "deploy/pins/valhalla.env"
+          ]
+        },
+        {
+          "run_id": "20261221T073448Z",
+          "verdict": "failed",
+          "decision": "Oracle staging step stress 20261221T073448Z: 396000 offers over 1,320 s after a 30 s warm-up, holding 2.5x for 180 s; hold explicit refusals 55872, hold goodput 0.4355959595959596, hold host busy 99.9236959621453%; 5xx 77118, timeouts 0, transport 0, dropped 1, 429 1166; time to recover 540.0 s against a 120 s budget; ACL probes 1345, breaches 0; acknowledged writes lost 0. Failed gates: baseline_within_adopted_targets, latency_recovered_within_budget, no_offer_dropped, sessions_within_budget_and_quota. One 4-CPU VM serving and generating; no capacity or availability claim.",
+          "receipt": "evidence/P14/P14-T006/superseded/20261221T073448Z/manifest.json",
+          "manifest_sha256": "5a39a32a876aa49294e43267df9141cedaa0622282da592ece66612ad9e5587d",
+          "report_sha256": "9f30d020bf978008417c58fd642b1bdad26884dc759b0c92bdb8bf228740c112",
+          "superseded_because": [
+            "deploy/Caddyfile.cloudflare",
             "deploy/pins/app.env",
             "deploy/pins/caddy.env",
             "deploy/pins/gateway.env",
@@ -13129,7 +13148,7 @@
       "verified_receipt": "evidence/P15/scenarios/XC-T028/manifest.json"
     }
   ],
-  "updated_at_utc": "2026-12-21T09:20:27.474204+00:00",
+  "updated_at_utc": "2026-12-22T02:42:46.131630+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

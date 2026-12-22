@@ -1,3 +1,16 @@
+## P14-T006 passed on warm services — 22 December 2026
+
+Ledger **490/507 passed, 17 remaining** (+1: P14-T006).
+
+- **Passed:** run `20261222T015537Z` holds all 15 gates. No acknowledged write lost, no ACL breach, no dropped offer, no failed session pass. Map p95 is
+  92.0 ms at baseline and 92.7 ms recovered (target 100); search_poi is 286 and 297 ms (target 400).
+- **Deployed for it:** sign-in requests have their own proxy slots, and nearby places asks the search engine for 15 rows instead of 50 (`42eae8e91`).
+- **Rule changed by the user before the run (T26):** recovery latency is judged over the whole recovered window. Refusals and errors are still judged each
+  minute. Under the old per-minute rule this run would have failed on three map minutes (102, 101 and 112 ms).
+- **Not shown:** latency just after a deploy. The first run after it, `20261222T011433Z`, started cold and failed three gates.
+- **Later, stricter option:** [make map tiles faster](docs/implementation-plan/MapTileLatency/README.md). Details in
+  [decisions T26 and T27](execution/maps-priority/p14-t006-oracle/DECISIONS.md).
+
 ## P14-T006 rerun on the one-replica stack failed 4 of 15 gates — 21 December 2026
 
 Ledger **489/507 passed, 18 remaining** (no change).
