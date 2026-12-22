@@ -6,7 +6,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 
 - [ ] **P1.1 · Sonnet** (ready): Write `scripts/deploy/pipeline_report.py` and `tests/deploy/test_pipeline_report.py` with recorded GitHub
       responses: a clean ship, a refused run, a failed check, a retried run, and a deploy with no publish.
-- [ ] **P1.2 · Sonnet** (ready): Add the ship receipt to `scripts/deploy/ship.py` and `elapsed_ms` per stage to the deploy receipt in
+- [x] **P1.2 · Sonnet** (ready): Add the ship receipt to `scripts/deploy/ship.py` and `elapsed_ms` per stage to the deploy receipt in
       `scripts/deploy/stack.py`, including the web build and the public and map checks. A failed ship must also leave a receipt.
 - [ ] **P1.3 · Sonnet** (ready): List every evidence manifest that pins a file this plan changes, and mark which are current ledger rows. Keep the
       list as `receipts.json` in this folder, written by a script mode of `pipeline_report.py`.

@@ -9,13 +9,17 @@ On 5 December 2026 a hand-written shell chain looked up the foundation run with 
 only the full 40-hex sha, the lookup returned nothing forever and the chain waited four hours with no output. Here every
 commit is resolved to its full sha first, every wait has a deadline, and each stage logs one structured line
 (operation, stage, run_id, elapsed_ms, error_kind) and fails with a named error_kind instead of waiting silently.
+Every ship, however it ends, leaves a receipt of its stages under evidence/deploy/oracle-staging/ship/.
 """
 import argparse
 import json
+import os
 import re
 import secrets
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -26,6 +30,7 @@ import remote  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SHA = re.compile('[0-9a-f]{40}')
+RECEIPTS = ROOT/'evidence/deploy/oracle-staging/ship'
 CAPABILITIES = 'https://maps.labouffe.in/api/v1/capabilities'
 # Live capabilities a healthy staging deploy reports today. map/editing/terrain stay false until release admin, private
 # areas/routing and terrain are composed on staging (see the Oracle staging README gap list).
@@ -41,9 +46,62 @@ POLL_FAILURES = 3
 
 
 class Failed(Exception):
-    def __init__(self, kind, detail=''):
+    def __init__(self, kind, detail='', run_id=None):
         super().__init__(f'{kind}: {detail}' if detail else kind)
         self.kind = kind
+        self.run_id = run_id  # the GitHub run a wait gave up on, for the receipt
+
+
+def utc():
+    return time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+
+
+class Receipt:
+    """What one ship did and how long each stage took. Names, numbers and error kinds only: never detail text."""
+
+    def __init__(self, skip_publish):
+        self.skip_publish, self.commit, self.stages = skip_publish, None, []
+        self.started, self.clock = utc(), time.monotonic()
+        self.running, self.written = None, False
+
+    def open(self, name):
+        self.running = (name, time.monotonic())
+
+    def close(self, run_id=None, error_kind=None):
+        if not self.running:  # write() already closed it
+            return
+        name, started = self.running
+        self.running = None
+        self.stages.append(dict(name=name, elapsed_ms=round((time.monotonic()-started)*1000), run_id=run_id,
+                                error_kind=error_kind))
+
+    def write(self, error_kind=None):
+        """Once, atomically, never over an earlier receipt. A failure to write is reported and changes nothing else."""
+        if self.written:
+            return
+        try:
+            if self.running:
+                self.close(error_kind=error_kind)
+            finished = utc()
+            document = dict(schema_version=1, kind='ship', started=self.started, finished=finished,
+                            elapsed_ms=round((time.monotonic()-self.clock)*1000), commit=self.commit,
+                            skip_publish=self.skip_publish, passed=error_kind is None, error_kind=error_kind,
+                            stages=self.stages)
+            RECEIPTS.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile('w', dir=RECEIPTS, suffix='.tmp') as partial:
+                partial.write(json.dumps(document, indent=2) + '\n')
+                partial.flush()
+                number = 1
+                while True:
+                    name = f'{finished}-ship.json' if number == 1 else f'{finished}-{number}-ship.json'
+                    try:
+                        os.link(partial.name, RECEIPTS/name)  # unlike a rename, refuses an existing file
+                        break
+                    except FileExistsError:
+                        number += 1
+            self.written = True
+        except Exception as failure:
+            print(f'ship receipt not written: {type(failure).__name__}', file=sys.stderr)
 
 
 def run(argv, check=True):
@@ -139,13 +197,14 @@ def wait(workflow, sha, deadline, after=None, sleep=time.sleep, clock=time.monot
         found.sort(key=lambda r: r['createdAt'])
         if found and found[-1]['status'] == 'completed':
             if found[-1]['conclusion'] != 'success':
-                raise Failed(f'{name}_failed', str(found[-1]['databaseId']))
+                raise Failed(f'{name}_failed', str(found[-1]['databaseId']), found[-1]['databaseId'])
             return found[-1]['databaseId']
         elapsed = clock() - start
         if not found and elapsed > APPEAR_DEADLINE:
             raise Failed(f'{name}_missing', sha)
         if elapsed > deadline:
-            raise Failed(f'{name}_timeout', str(found[-1]['databaseId']) if found else sha)
+            run_id = found[-1]['databaseId'] if found else None
+            raise Failed(f'{name}_timeout', str(run_id) if found else sha, run_id)
         sleep(POLL)
 
 
@@ -172,59 +231,87 @@ def capabilities(fetch=fetch_capabilities):
     return features
 
 
-def stage(name, fn, *args):
+def stage(receipt, name, fn, *args, waits=False):
+    """Run one timed stage. `waits`: fn waits for a GitHub run and returns its ID."""
     run_id, started = secrets.token_hex(8), time.monotonic()
+    receipt.open(name)
     try:
         value = fn(*args)
     except Failed as failure:
+        receipt.close(failure.run_id, failure.kind)
         remote.log('ship', name, run_id, started, failure.kind)
         raise
+    except BaseException as failure:
+        receipt.close(error_kind=type(failure).__name__)
+        raise
+    receipt.close(value if waits else None)
     remote.log('ship', name, run_id, started)
     return value
 
 
-def ship(skip_publish):
-    run(['git', 'fetch', '-q', 'origin'])
+def deploy():
+    result = subprocess.run([sys.executable, 'scripts/deploy/stack.py', 'deploy'], cwd=ROOT)
+    if result.returncode:
+        raise Failed('deploy_failed', f'stack.py exit {result.returncode}')
+
+
+def ship(skip_publish, receipt=None):
+    receipt = receipt or Receipt(skip_publish)
+    stage(receipt, 'fetch', run, ['git', 'fetch', '-q', 'origin'])
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], cwd=ROOT).returncode:
         raise Failed('local_ahead_of_origin', 'push first: publish-images builds origin/main only')
-    sha = full_sha('origin/main')
+    sha = receipt.commit = full_sha('origin/main')
     if skip_publish:
         # 7 Dec 2026: a --skip-publish deploy shipped 55db62a5d, whose foundation run would have failed the repository
         # guard; nothing had run it. Deploying now needs foundation to pass on the newest non-pins commit.
         tested = tested_base(sha)
-        stage('foundation_run', ensure_foundation, tested, sha)
-        stage('foundation', wait, 'foundation.yml', tested, FOUNDATION_DEADLINE)
+        stage(receipt, 'foundation_run', ensure_foundation, tested, sha)
+        stage(receipt, 'foundation', wait, 'foundation.yml', tested, FOUNDATION_DEADLINE, waits=True)
     else:
-        stage('foundation_run', ensure_foundation, sha, sha)
-        stage('foundation', wait, 'foundation.yml', sha, FOUNDATION_DEADLINE)
+        stage(receipt, 'foundation_run', ensure_foundation, sha, sha)
+        stage(receipt, 'foundation', wait, 'foundation.yml', sha, FOUNDATION_DEADLINE, waits=True)
         dispatched = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time()-5))
-        stage('dispatch', run, ['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main'])
-        stage('publish', wait, 'publish-images.yml', sha, PUBLISH_DEADLINE, dispatched)
-        run(['git', 'fetch', '-q', 'origin'])
+        stage(receipt, 'dispatch', run, ['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main'])
+        stage(receipt, 'publish', wait, 'publish-images.yml', sha, PUBLISH_DEADLINE, dispatched, waits=True)
+        stage(receipt, 'fetch_pins', run, ['git', 'fetch', '-q', 'origin'])
         if full_sha('origin/main') == sha:
             raise Failed('pins_not_committed', 'publish-images succeeded but origin/main did not move')
         # The vulnerability scan used to follow every publish by itself; it is manual now, so ship starts it here, at the
         # same moment. A scan that cannot be started never blocks a deploy: the failure is logged by stage().
         try:
-            stage('supply_chain_scan', run, ['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])
+            stage(receipt, 'supply_chain_scan', run, ['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])
         except Failed:
             pass
-    stage('fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
-    deploy = subprocess.run([sys.executable, 'scripts/deploy/stack.py', 'deploy'], cwd=ROOT)
-    if deploy.returncode:
-        raise Failed('deploy_failed', f'stack.py exit {deploy.returncode}')
-    return stage('capabilities', capabilities)
+    stage(receipt, 'fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
+    stage(receipt, 'deploy', deploy)
+    return stage(receipt, 'capabilities', capabilities)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--skip-publish', action='store_true')
     args = parser.parse_args()
+    receipt = Receipt(args.skip_publish)
+
+    def terminated(number, _frame):
+        # Written here, not by raising: an exception would make subprocess.run kill a deploy that is under way.
+        receipt.write('Terminated')
+        signal.signal(number, signal.SIG_DFL)
+        os.kill(os.getpid(), number)
+    previous = signal.signal(signal.SIGTERM, terminated)
+    error_kind = None
     try:
-        doc = ship(args.skip_publish)
+        doc = ship(args.skip_publish, receipt)
     except Failed as failure:
+        error_kind = failure.kind
         print(f'ship failed: {failure}', file=sys.stderr)
         return 1
+    except BaseException as failure:
+        error_kind = type(failure).__name__
+        raise
+    finally:
+        receipt.write(error_kind)
+        signal.signal(signal.SIGTERM, previous)
     print(json.dumps({name: feature.get('available') for name, feature in sorted(doc.items())}))
     return 0
 

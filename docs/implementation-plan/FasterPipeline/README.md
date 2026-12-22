@@ -86,6 +86,13 @@ every ship and does not touch the server.
 | D1 | GitHub refuses private runs for billing. Fix the payment, or keep opening the repository for each ship? | Fix the payment. The public window shows the whole source and history each time. The plan works either way and cuts the window to about 5 minutes. | Nothing |
 | D2 | Unchanged third-party images would no longer pick up system security updates at every publish. How often should they be rebuilt? | Every 7 days, and at once when the scan names one. | P3.5 |
 
+## Changes agreed while building (22 December 2026)
+
+- **The vulnerability scan is on hold** (user). Phase 4 leaves the scan as it is today: no scan work, no fresh scan, and the scan checks of phases 4
+  and 7 wait until the user takes it up again. Nothing is removed from it.
+- **Optimise as far as possible** (user), not only to the targets. Added: the web build runs on the Mac while GitHub checks and builds (P4.4); the Go
+  image job reuses its compile cache (P3.5); the server receives only the files that changed, so unchanged folders keep their inode (P5.5).
+
 ## Validation
 
 `python3 scripts/testing/pipeline_plan.py` checks this plan's packages, order, counts and file names, and `--next` lists what can start.

@@ -17,6 +17,7 @@ scripts/dev/local_identity_stack.py (CP-045). Exit codes: 0 ok, 2 a check failed
 """
 import argparse
 import base64
+import contextlib
 import datetime
 import hashlib
 import gzip
@@ -64,6 +65,36 @@ def sha256_text(text):
 
 def stamp():
     return datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+class Timings:
+    """Where a deploy's time goes. A part opened inside another takes its time from it, so parts never overlap and their
+    sum never exceeds the whole. A part that raises keeps its time."""
+
+    def __init__(self):
+        self.started = self.mark = time.monotonic()
+        self.seconds, self.inside = {}, []
+
+    def _charge(self):
+        now = time.monotonic()
+        if self.inside:
+            self.seconds[self.inside[-1]] += now - self.mark
+        self.mark = now
+
+    @contextlib.contextmanager
+    def part(self, name):
+        self._charge()
+        self.inside.append(name)
+        self.seconds.setdefault(name, 0)
+        try:
+            yield
+        finally:
+            self._charge()
+            self.inside.pop()
+
+    def record(self):
+        return dict(elapsed_ms=round((time.monotonic() - self.started) * 1000),
+                    stage_ms={name: int(seconds * 1000) for name, seconds in self.seconds.items()})
 
 
 # ---------------------------------------------------------------- Phase 4: configuration, secrets and certificates
@@ -318,9 +349,11 @@ def stat_mode(target, path):
     return remote.run(target, f'stat -c %a:%u {path}', 'stack_configure', 'stat', root=True).strip()
 
 
-def configure(config, target, images, fixtures=None):
+def configure(config, target, images, fixtures=None, timings=None):
+    timings = timings or Timings()
     prepared = map_data(config, fixtures)
-    rebuilt = build_web(config)
+    with timings.part('web_build'):
+        rebuilt = build_web(config)
     files = managed(config, None, images)
     differ = differences(expected_listing(files), remote_listing(target))
     sent = place(target, files) if differ else 0
@@ -598,8 +631,10 @@ count=$( {{ find / -xdev -type f -size -16k -exec sha256sum {{}} + 2>{SERVER_RUN
     return result
 
 
-def up(config, target, images):
-    maintain_secrets(config, target)
+def up(config, target, images, timings=None):
+    timings = timings or Timings()
+    with timings.part('up_secrets'):
+        maintain_secrets(config, target)
     found, failures = pins.load()
     if failures:
         raise CheckFailed('; '.join(failures))
@@ -1095,9 +1130,10 @@ def deploy(config, target, images, rollback=None):
     """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
     is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM.
     A raising run carries `deploy_record` (stages reached, the stage it stopped in, a named error) for its receipt."""
-    stages, started = {}, stamp()
+    stages, started, timings = {}, stamp(), Timings()
     try:
-        return run_deploy(config, target, images, rollback, stages, started)
+        outcome = run_deploy(config, target, images, rollback, stages, started, timings)
+        return dict(outcome, **timings.record())
     except Exception as failure:
         if isinstance(failure, remote.RemoteError):
             error = f'remote:{failure.kind}'
@@ -1106,7 +1142,7 @@ def deploy(config, target, images, rollback=None):
         else:
             error = type(failure).__name__  # arbitrary exception text never reaches a receipt
         failure.deploy_record = dict(started=started, stages=dict(stages), rollback=rollback, passed=False,
-                                     failed_stage=operate.failed_stage(stages), error=error)
+                                     failed_stage=operate.failed_stage(stages), error=error, **timings.record())
         raise
 
 
@@ -1117,55 +1153,69 @@ def require_basemap_fits(target):
         raise CheckFailed(refusal)
 
 
-def run_deploy(config, target, images, rollback, stages, started):
-    if rollback:
-        (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
-        images = pins.compose_images()
-    _, failures = pins.load()
-    if failures:
-        raise CheckFailed('; '.join(failures))
-    stages['pins'] = 'checked'
-    env = dict(line.split('=', 1) for line in environment(None, config, images).splitlines())
-    refused = operate.gates(env)
-    if refused:
-        raise CheckFailed('deploy_gates ' + ' '.join(refused))
-    schedule_script(target, backup_settings())  # refuses a switch turned on without a backup location
-    require_basemap_fits(target)
-    stages['gates'] = 'checked'
-    before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
-    images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
-    outcome = configure(config, target, images)
-    stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
-    changed_paths = outcome.get('changed_paths', [])
+def run_deploy(config, target, images, rollback, stages, started, timings=None):
+    timings = timings or Timings()
+    with timings.part('gates'):
+        if rollback:
+            (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
+            images = pins.compose_images()
+        _, failures = pins.load()
+        if failures:
+            raise CheckFailed('; '.join(failures))
+        stages['pins'] = 'checked'
+        env = dict(line.split('=', 1) for line in environment(None, config, images).splitlines())
+        refused = operate.gates(env)
+        if refused:
+            raise CheckFailed('deploy_gates ' + ' '.join(refused))
+        schedule_script(target, backup_settings())  # refuses a switch turned on without a backup location
+        require_basemap_fits(target)
+        stages['gates'] = 'checked'
+    with timings.part('inventory'):
+        before = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+        images_before = set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_before', root=True).split())
+    with timings.part('configure'):
+        outcome = configure(config, target, images, None, timings)
+        stages['configure'] = 'done' if outcome['paths_changed'] else 'reused'
+        changed_paths = outcome.get('changed_paths', [])
     # Before pull: compose resolves every variable, and secrets.env (written by the vault_secrets.sh configure just
     # placed) must already hold any new secret variable. On 3 Dec the first deploy failed at pull on MAPS_MARTIN_DSN.
-    maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
-    remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
-    pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
-    stages['pull'] = 'done' if pulled else 'reused'
-    pinned = image_checks(running_images(target), images)
-    healthy = status_checks(services(target))
-    if generation_current(target) and all(pinned.values()) and all(healthy.values()):
-        stages['up'] = 'reused'
-    else:
-        up(config, target, images)
-        stages['up'] = 'done'
-    checks = dict(status_checks(services(target)))
-    checks.update(image_checks(running_images(target), images))
-    stages['images'] = 'checked'
-    checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
-    checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))
-    stages['utc'] = 'checked'
-    checks.update(schedule_backups(target))
-    stages['backups'] = 'checked'
-    results, detail = public_verify(config, target)
-    checks.update(results)
-    checks.update(map_verify(config, target, services(target)))
-    identity_results, identity_detail = identity_verify(config, target)
-    checks.update(identity_results)
-    detail.update(identity_detail)
-    stages['verify'] = 'checked'
-    after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
+    with timings.part('secrets'):
+        maintain_secrets(config, target)  # idempotent; a rotated Vault value changes the generation below
+    with timings.part('pull'):
+        remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
+        pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
+        stages['pull'] = 'done' if pulled else 'reused'
+    with timings.part('up'):
+        pinned = image_checks(running_images(target), images)
+        healthy = status_checks(services(target))
+        if generation_current(target) and all(pinned.values()) and all(healthy.values()):
+            stages['up'] = 'reused'
+        else:
+            up(config, target, images, timings)
+            stages['up'] = 'done'
+    with timings.part('images'):
+        checks = dict(status_checks(services(target)))
+        checks.update(image_checks(running_images(target), images))
+        stages['images'] = 'checked'
+    with timings.part('utc'):
+        checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
+        checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))
+        stages['utc'] = 'checked'
+    with timings.part('backups'):
+        checks.update(schedule_backups(target))
+        stages['backups'] = 'checked'
+    with timings.part('public_checks'):
+        results, detail = public_verify(config, target)
+        checks.update(results)
+    with timings.part('map_checks'):
+        checks.update(map_verify(config, target, services(target)))
+    with timings.part('identity_checks'):
+        identity_results, identity_detail = identity_verify(config, target)
+        checks.update(identity_results)
+        detail.update(identity_detail)
+        stages['verify'] = 'checked'
+    with timings.part('inventory'):
+        after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
     return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, changed_paths=changed_paths, containers_before=before,
                 containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
                 passed=all(checks.values()), checks=checks, **detail)

@@ -47,8 +47,8 @@
   {
     "name": "gates_after_remote",
     "file": "scripts/deploy/stack.py",
-    "old": "    refused = operate.gates(env)\n    if refused:",
-    "new": "    remote.run(target, 'true', 'x', 'y')\n    refused = operate.gates(env)\n    if refused:",
+    "old": "        refused = operate.gates(env)\n        if refused:",
+    "new": "        remote.run(target, 'true', 'x', 'y')\n        refused = operate.gates(env)\n        if refused:",
     "command": [
       "python3",
       "-m",

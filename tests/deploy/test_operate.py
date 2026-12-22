@@ -1,6 +1,7 @@
 """Phase 11: deploy gates, stage reuse, rollback, reconcile, deploy log, prune and restore checks (operate.py)."""
 import hashlib
 import contextlib
+import io
 import json
 import re
 import os
@@ -340,6 +341,78 @@ class DeployLog(unittest.TestCase):
         branch = source[source.index("if args.action == 'deploy':"):source.index("elif args.action == 'reconcile':")]
         self.assertLess(branch.index("receipt('deploy', failure.deploy_record)"), branch.index('raise'))
         self.assertEqual(branch.count('operate.write_log('), 2)
+
+
+class DeployTimings(unittest.TestCase):
+    """The deploy receipt says where the time went: exclusive parts, so their sum never exceeds the whole."""
+    SECONDS = dict(gates=2, inventory=3, configure=5, web_build=70, secrets=7, pull=11, up=13, up_secrets=17, images=19,
+                   utc=23, backups=29, public_checks=31, map_checks=37, identity_checks=41)
+
+    def deploy(self, fail_up=False):
+        now = [0.0]
+
+        def takes(seconds, value=None):
+            def fake(*args, **kwargs):
+                now[0] += seconds
+                return value
+            return fake
+
+        def compose(target, script, operation, stage, **kwargs):
+            now[0] += dict(containers=1.5, pull=11, utc=23)[stage]
+            return ''
+
+        def run(target, script, operation, stage, **kwargs):
+            if stage == 'compose_up':
+                now[0] += 13
+                if fail_up:
+                    raise stack.remote.RemoteError('remote_failed')
+                return 'recreated=1'
+            return BASEMAP_BYTES if stage == 'basemap_size' else ''
+        secrets_calls = []
+
+        def secrets(*args, **kwargs):
+            secrets_calls.append(None)
+            now[0] += 7 if len(secrets_calls) == 1 else 17
+        fakes = dict(require_basemap_fits=takes(2), remote_compose=compose, map_data=takes(1, dict(release='r', snapshot_sha256='s')),
+                     build_web=takes(70, True), managed=takes(1, {}), remote_listing=takes(1, {}), place=takes(2, 0),
+                     differences=takes(0, ['x']), maintain_secrets=secrets, running_images=takes(0, {}), services=takes(0, {}),
+                     image_checks=takes(19 / 2, {}), status_checks=takes(0, {}), generation_current=takes(0, False),
+                     up_script=takes(0, 'script'), diagnostics=takes(0, 'd'), boot_checks=takes(0, {}),
+                     schedule_backups=takes(29, {}), public_verify=takes(31, ({}, {})), map_verify=takes(37, {}),
+                     identity_verify=takes(41, ({}, {})))
+        with contextlib.ExitStack() as patches:
+            patches.enter_context(mock.patch.multiple(stack, **fakes))
+            patches.enter_context(mock.patch.object(stack.time, 'monotonic', lambda: now[0]))
+            patches.enter_context(mock.patch.object(stack.remote, 'run', side_effect=run))
+            patches.enter_context(mock.patch.object(stack.pins, 'load', return_value=({'tools': {}}, [])))
+            patches.enter_context(mock.patch.object(stack.pins, 'reference', return_value='tools@sha256:0'))
+            patches.enter_context(mock.patch.object(stack.operate, 'gates', return_value=[]))
+            patches.enter_context(mock.patch.object(stack.operate, 'utc_checks', return_value={}))
+            patches.enter_context(mock.patch.object(stack, 'environment', return_value='A=1'))
+            patches.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            return stack.deploy(CONFIG, {}, IMAGES)
+
+    def test_every_part_is_timed_once_and_they_explain_the_whole_deploy(self):
+        outcome = self.deploy()
+        expected = {name: seconds * 1000 for name, seconds in self.SECONDS.items()}
+        # image_checks runs twice (9.5 s each here): once to decide on `up`, once as the images check.
+        expected.update(up=22500, images=9500)
+        self.assertEqual(outcome['stage_ms'], expected)
+        total = sum(outcome['stage_ms'].values())
+        self.assertLessEqual(total, outcome['elapsed_ms'])
+        self.assertGreaterEqual(total, 0.95 * outcome['elapsed_ms'])
+        self.assertEqual(set(outcome['stages']), set(operate.STAGES))
+        self.assertEqual((outcome['stages']['configure'], outcome['stages']['up']), ('done', 'done'))
+
+    def test_a_deploy_failing_in_up_keeps_the_times_so_far(self):
+        with self.assertRaises(stack.remote.RemoteError) as caught:
+            self.deploy(fail_up=True)
+        record = caught.exception.deploy_record
+        self.assertEqual(record['failed_stage'], 'up')
+        self.assertEqual(list(record['stage_ms']),
+                         ['gates', 'inventory', 'configure', 'web_build', 'secrets', 'pull', 'up', 'up_secrets'])
+        self.assertEqual((record['stage_ms']['web_build'], record['stage_ms']['up']), (70000, 22500))
+        self.assertEqual(sum(record['stage_ms'].values()), record['elapsed_ms'])
 
 
 class BasemapFits(unittest.TestCase):

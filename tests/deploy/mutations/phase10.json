@@ -257,8 +257,8 @@
   {
     "name": "deploy_skips_identity",
     "file": "scripts/deploy/stack.py",
-    "old": "    identity_results, identity_detail = identity_verify(config, target)\n    checks.update(identity_results)\n",
-    "new": "    identity_results, identity_detail = identity_verify(config, target)\n",
+    "old": "        identity_results, identity_detail = identity_verify(config, target)\n        checks.update(identity_results)\n",
+    "new": "        identity_results, identity_detail = identity_verify(config, target)\n",
     "command": [
       "python3",
       "-m",

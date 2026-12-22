@@ -1,8 +1,12 @@
 """scripts/deploy/ship.py: every wait is bounded, looks runs up by the full sha, and fails with a named error_kind.
 
 On 5 December 2026 a shell chain asked `gh run list -c <short sha>`, which gh never matches, and waited four hours."""
+import contextlib
+import io
 import json
+import signal
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -284,6 +288,154 @@ class Capabilities(unittest.TestCase):
                 ship.capabilities()
         self.assertEqual(seen, [ship.USER_AGENT])  # never the default Python-urllib agent Cloudflare refuses
         self.assertEqual((caught.exception.kind, str(caught.exception)), ('capabilities_http', 'capabilities_http: 403'))
+
+class ShipReceipt(unittest.TestCase):
+    """Every ship leaves a receipt with the seconds of each stage, however it ends."""
+    ORDER = ['fetch', 'foundation_run', 'foundation', 'dispatch', 'publish', 'fetch_pins', 'supply_chain_scan',
+             'fast_forward', 'deploy', 'capabilities']
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)/'ship'
+        self.clock, self.err = Clock(), io.StringIO()
+
+    def ship(self, argv=(), wait=None, deploy_code=0, folder=None):
+        def run(command, check=True):
+            self.clock.sleep(1)
+            return ''
+
+        def waited(workflow, *args):
+            self.clock.sleep(10)
+            return {'foundation.yml': 11, 'publish-images.yml': 22}[workflow]
+
+        def child(command, **kwargs):
+            if 'deploy' in command:
+                self.clock.sleep(100)
+                return ship.subprocess.CompletedProcess(command, deploy_code)
+            return ship.subprocess.CompletedProcess(command, 0)
+        with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
+                mock.patch.object(ship.time, 'monotonic', self.clock), \
+                mock.patch.object(ship.sys, 'argv', ['ship.py', *argv]), \
+                mock.patch.object(ship, 'run', run), \
+                mock.patch.object(ship.subprocess, 'run', child), \
+                mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
+                mock.patch.object(ship, 'tested_base', return_value=C), \
+                mock.patch.object(ship, 'ensure_foundation', return_value='existing'), \
+                mock.patch.object(ship, 'wait', wait or waited), \
+                mock.patch.object(ship, 'capabilities', return_value={}), \
+                contextlib.redirect_stderr(self.err), contextlib.redirect_stdout(io.StringIO()):
+            return ship.main()
+
+    def receipts(self):
+        return [json.loads(path.read_text()) for path in sorted(self.folder.iterdir())]
+
+    def only(self):
+        found = self.receipts()
+        self.assertEqual(len(found), 1)
+        return found[0]
+
+    def test_a_successful_ship_lists_every_stage_in_order_with_run_ids(self):
+        self.assertEqual(self.ship(), 0)
+        doc = self.only()
+        self.assertEqual(sorted(doc), ['commit', 'elapsed_ms', 'error_kind', 'finished', 'kind', 'passed', 'schema_version',
+                                       'skip_publish', 'stages', 'started'])
+        self.assertEqual((doc['schema_version'], doc['kind'], doc['commit'], doc['passed'], doc['error_kind'], doc['skip_publish']),
+                         (1, 'ship', A, True, None, False))
+        for when in ('started', 'finished'):
+            self.assertRegex(doc[when], r'^[0-9]{8}T[0-9]{6}Z$')
+        self.assertEqual([s['name'] for s in doc['stages']], self.ORDER)
+        self.assertEqual({s['name']: s['run_id'] for s in doc['stages'] if s['run_id'] is not None},
+                         {'foundation': 11, 'publish': 22})
+        times = {s['name']: s['elapsed_ms'] for s in doc['stages']}
+        self.assertEqual((times['fetch'], times['foundation'], times['publish'], times['deploy']), (1000, 10000, 10000, 100000))
+        self.assertEqual(doc['elapsed_ms'], sum(times.values()))
+        self.assertTrue(all(s['error_kind'] is None for s in doc['stages']))
+        self.assertTrue(list(self.folder.iterdir())[0].name.endswith('-ship.json'))
+
+    def test_skip_publish_is_recorded(self):
+        self.assertEqual(self.ship(['--skip-publish']), 0)
+        doc = self.only()
+        self.assertIs(doc['skip_publish'], True)
+        self.assertEqual([s['name'] for s in doc['stages']],
+                         ['fetch', 'foundation_run', 'foundation', 'fast_forward', 'deploy', 'capabilities'])
+
+    def test_a_failed_foundation_wait_is_the_last_stage(self):
+        def fail(*args):
+            self.clock.sleep(10)
+            raise ship.Failed('foundation_failed', '33', run_id=33)
+        self.assertEqual(self.ship(wait=fail), 1)
+        doc = self.only()
+        self.assertEqual((doc['passed'], doc['error_kind']), (False, 'foundation_failed'))
+        self.assertEqual(doc['stages'][-1], dict(name='foundation', elapsed_ms=10000, run_id=33, error_kind='foundation_failed'))
+
+    def test_wait_names_the_run_it_gave_up_on(self):
+        for status, deadline, kind in (('completed', 600, 'foundation_failed'), ('in_progress', 60, 'foundation_timeout')):
+            clock = Clock()
+            fake, _ = gh([[{'databaseId': 9, 'status': status, 'conclusion': 'failure', 'createdAt': 'x'}]])
+            with mock.patch.object(ship, 'run', fake), self.assertRaises(ship.Failed) as caught:
+                ship.wait('foundation.yml', SHA, deadline, None, clock.sleep, clock)
+            self.assertEqual((caught.exception.kind, caught.exception.run_id), (kind, 9))
+
+    def test_a_failed_deploy_is_recorded(self):
+        self.assertEqual(self.ship(deploy_code=2), 1)
+        doc = self.only()
+        self.assertEqual((doc['error_kind'], doc['stages'][-1]['name'], doc['stages'][-1]['error_kind']),
+                         ('deploy_failed', 'deploy', 'deploy_failed'))
+
+    def test_an_unexpected_exception_leaves_only_its_class_name(self):
+        def fail(*args):
+            raise ValueError('token=abc123')
+        with self.assertRaises(ValueError):
+            self.ship(wait=fail)
+        doc = self.only()
+        self.assertEqual((doc['passed'], doc['error_kind'], doc['stages'][-1]['error_kind']), (False, 'ValueError', 'ValueError'))
+        self.assertNotIn('abc123', json.dumps(doc))
+
+    def test_an_interruption_leaves_a_receipt(self):
+        def interrupt(*args):
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.ship(wait=interrupt)
+        self.assertEqual((self.only()['error_kind'], self.only()['stages'][-1]['name']), ('KeyboardInterrupt', 'foundation'))
+
+    def test_sigterm_leaves_a_receipt_and_still_ends_by_the_signal(self):
+        previous, sent = signal.getsignal(signal.SIGTERM), []
+
+        class Killed(BaseException):
+            pass
+
+        def kill(pid, number):
+            sent.append((number, signal.getsignal(number), len(list(self.folder.iterdir()))))
+            raise Killed
+
+        def terminate(*args):
+            handler = signal.getsignal(signal.SIGTERM)
+            handler(signal.SIGTERM, None)
+        with mock.patch.object(ship.os, 'kill', kill), self.assertRaises(Killed):
+            self.ship(wait=terminate)
+        self.assertEqual(sent, [(signal.SIGTERM, signal.SIG_DFL, 1)])  # written first, then the default kill
+        doc = self.only()
+        self.assertEqual((doc['passed'], doc['error_kind'], doc['stages'][-1]['name']), (False, 'Terminated', 'foundation'))
+        self.assertEqual(signal.getsignal(signal.SIGTERM), previous)
+
+    def test_two_ships_in_one_second_keep_both_receipts(self):
+        with mock.patch.object(ship, 'utc', return_value='20261222T000000Z'):
+            self.ship()
+            first = (self.folder/'20261222T000000Z-ship.json').read_bytes()
+            self.ship(deploy_code=2)
+        self.assertEqual((self.folder/'20261222T000000Z-ship.json').read_bytes(), first)
+        self.assertEqual(sorted(p.name for p in self.folder.iterdir()),
+                         ['20261222T000000Z-2-ship.json', '20261222T000000Z-ship.json'])
+
+    def test_a_receipt_that_cannot_be_written_does_not_change_the_outcome(self):
+        blocked = self.folder.parent/'file'
+        blocked.write_text('')
+        self.assertEqual(self.ship(folder=blocked/'ship'), 0)
+        self.assertIn('ship receipt not written', self.err.getvalue())
+        self.assertEqual(self.ship(deploy_code=2, folder=blocked/'ship'), 1)
+        self.assertIn('ship failed: deploy_failed', self.err.getvalue())
+
 
 class PinsPaths(unittest.TestCase):
     def test_a_pins_commit_may_touch_exactly_the_files_pins_syncs(self):
