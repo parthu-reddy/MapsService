@@ -499,3 +499,18 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     rule) and resources_recovered (`nominatim:fds`, 218 rising to the 784 that earlier runs start near). Latency just after a deploy is not shown to
     meet the targets.
   - **Controller exit 2** is `soak_samples_complete` alone (130 samples of 131), which is not a gate and was false in the five earlier full runs.
+
+## The generator checks stored tile bytes (22 December 2026, MapTileLatency Phase 2)
+
+- **T28. A tile is correct only as the stored gzip bytes readiness captured.** Readiness asks for each tile with
+  `Accept-Encoding: gzip`, requires a gzip answer, decompresses it once, and keeps the compressed hash, the decoded hash
+  and the decoded size. The generator compares the compressed hash of each answer and decompresses nothing.
+  - **As strict as before, and stricter in one way.** The same bytes always decode to the same tile. Different bytes that
+    decode the same are now wrong; none appeared in 170,934 answers from two earlier runs (the plan's README, C1).
+  - **Decoded sizes** are in the report (`readiness.tile_decoded_bytes`, in case order), not in the rows.
+- **T29. Runs before and after this change are not directly comparable.** The generator is part of the measured setup and
+  shares the VM's four CPUs with the service. Every run up to now, including the run of record, used the decompressing
+  check. A latency or CPU difference against them includes the generator's own saving.
+  - The baseline for that comparison is MapTileLatency Phase 1's run, made with the old generator. This change is not
+    merged before that run is recorded.
+  - Not yet measured on the VM: the saving, and its effect on map latency.

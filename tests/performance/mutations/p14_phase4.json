@@ -28,36 +28,8 @@
  {
   "name": "tiles_requested_without_gzip",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x",
-  "new": "x",
-  "command": [
-   "node",
-   "--test",
-   "--test-name-pattern",
-   "gzip as a browser",
-   "tests/performance/p14-load.test.mjs"
-  ],
-  "expect": "tiles are read in gzip as a browser reads them"
- },
- {
-  "name": "decoded_tile_unbounded",
-  "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "gunzipSync(raw,{maxOutputLength:p.maxBodyBytes})",
-  "new": "gunzipSync(raw)",
-  "command": [
-   "node",
-   "--test",
-   "--test-name-pattern",
-   "gzip as a browser",
-   "tests/performance/p14-load.test.mjs"
-  ],
-  "expect": "tiles are read in gzip as a browser reads them"
- },
- {
-  "name": "wire_bytes_replaced_by_decoded",
-  "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "row.decoded_bytes=tile.length;",
-  "new": "row.decoded_bytes=tile.length;row.bytes=tile.length;",
+  "old": "await exchange(row,x.check.type==='stored_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind",
+  "new": "await exchange(row,x,(raw,response)=>publicCheck(row.kind",
   "command": [
    "node",
    "--test",
@@ -70,7 +42,7 @@
  {
   "name": "p14_accepts_uncompressed_tile_check",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256')",
+  "old": "(kind==='map'?cases.some(x=>x.check.type!=='stored_sha256')",
   "new": "(kind==='map'?false",
   "command": [
    "node",
@@ -97,8 +69,8 @@
  {
   "name": "tile_cases_checked_uncompressed",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "check=dict(type='gzip_sha256', sha256=t['sha256'])",
-  "new": "check=dict(type='sha256', sha256=t['sha256'])",
+  "old": "check=dict(type='stored_sha256', sha256=t['stored_sha256'])",
+  "new": "check=dict(type='sha256', sha256=t['stored_sha256'])",
   "command": [
    "python3",
    "-m",
@@ -173,5 +145,150 @@
    "tests.performance.test_p14_oracle"
   ],
   "expect": "test_only_a_run_cut_off_during_its_stage_is_resumable"
+ },
+ {
+  "name": "stored_hash_always_matches",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "'gzip'&&row.body_sha256===t.sha256;",
+  "new": "'gzip';",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "gzip as a browser",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "tiles are read in gzip as a browser reads them"
+ },
+ {
+  "name": "stored_tile_encoding_unchecked",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "return response.header('content-encoding')==='gzip'&&row.body_sha256",
+  "new": "return row.body_sha256",
+  "command": [
+   "node",
+   "--test",
+   "--test-name-pattern",
+   "gzip as a browser",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "tiles are read in gzip as a browser reads them"
+ },
+ {
+  "name": "readiness_hashes_without_decompressing",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "decoded = gzip.decompress(raw)",
+  "new": "decoded = raw",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_readiness_decodes_each_tile_once"
+ },
+ {
+  "name": "readiness_accepts_an_uncompressed_tile",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "        assert headers.get('content-encoding') == 'gzip', ('tile_not_gzip', headers.get('content-encoding'))\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_readiness_decodes_each_tile_once"
+ },
+ {
+  "name": "tile_cases_carry_the_decoded_hash",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "sha256=t['stored_sha256'])) for t",
+  "new": "sha256=t['sha256'])) for t",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_cases_take_fixed_answers_from_readiness"
+ },
+ {
+  "name": "decoded_body_cap_judged_on_nothing",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "if max(t['decoded_bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_cases_take_fixed_answers_from_readiness"
+ },
+ {
+  "name": "report_drops_the_tile_sizes",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "tile_decoded_bytes=[t['decoded_bytes'] for t in ready['tiles']],",
+  "new": "tile_decoded_bytes=[],",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_cases_take_fixed_answers_from_readiness"
+ },
+ {
+  "name": "cloudflare_compares_the_compressed_hash",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "hexdigest() == tile['sha256'])",
+  "new": "hexdigest() == tile['stored_sha256'])",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_oracle"
+  ],
+  "expect": "test_the_cloudflare_check_compares"
+ },
+ {
+  "name": "recorder_accepts_missing_tile_sizes",
+  "file": "execution/maps-priority/p14-t005-oracle/record.py",
+  "old": "    if not isinstance(sizes, list) or len(sizes) != report['readiness']['tiles']",
+  "new": "    sizes = sizes or [3000, 5000]\n    if False and len(sizes)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_record"
+  ],
+  "expect": "test_decoded_sizes_come_from_the_readiness_capture"
+ },
+ {
+  "name": "tile_tool_unknown_size_counts_as_zero",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "sized = all(r[5] is not None for k in warm for r in held[k])",
+  "new": "sized = True\n    held = {k: [(*r[:5], r[5] or 0, r[6]) for r in v] for k, v in held.items()}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_the_check_cost_uses_the_captured_size"
+ },
+ {
+  "name": "tile_tool_ignores_the_capture",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "captured[r['case']] if captured else r.get('decoded_bytes')",
+  "new": "r.get('decoded_bytes')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_the_check_cost_uses_the_captured_size"
  }
 ]

@@ -238,6 +238,10 @@ def rederive(report, rows, ctx):
     stage = report['stages']['rated']
     warmup_ms = WARMUP_SECONDS * 1000
     assign = assignment(ctx['cycle'])
+    # Decoded tile sizes are the readiness capture's, in case order; a map offer's case is its occurrence k (no row holds one).
+    sizes = (report.get('readiness') or {}).get('tile_decoded_bytes')
+    if not isinstance(sizes, list) or len(sizes) != report['readiness']['tiles'] or not sizes or not all(type(n) is int and n > 0 for n in sizes):
+        raise SystemExit('refused: the report holds no readiness tile sizes')
     total = sum(ctx['expected_kinds'].values())
     seen = bytearray(total)
     endpoints, kinds, actors, latency, geo = {}, {}, set(), {}, dict(tile_cities=set(), postal_circles=set(), route_cities=set(), search_places=set())
@@ -261,7 +265,7 @@ def rederive(report, rows, ctx):
         e['correct'] += bool(row.get('correct')) and not row.get('unsent')
         e['classes'][cls] = e['classes'].get(cls, 0) + 1
         e['bytes'] += row.get('bytes') or 0
-        e['decoded_bytes'] += row.get('decoded_bytes') or 0
+        e['decoded_bytes'] += sizes[k % len(sizes)] if kind == 'map' and row.get('correct') else 0
         if row.get('refusal_code'):
             e['refusals'][row['refusal_code']] = e['refusals'].get(row['refusal_code'], 0) + 1
         kinds[row['kind']] = kinds.get(row['kind'], 0) + 1
