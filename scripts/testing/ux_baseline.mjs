@@ -210,6 +210,13 @@ async function open(page,origin){
   if(ready===null)throw Error('map not ready: '+(await statusText(page,'Map status')??'no "Map status" on the page'));
   return ready;
 }
+/** Waits for the requests that are open now, so one that has just begun (the page checks its session every 5 s) is not taken
+ * for one that hangs. False when some never ended. */
+export async function answeredAll(rows,sleep,limit=15000,step=50){
+  const open=()=>rows.some(r=>!r.done&&!r.failure);
+  for(let waited=0;open()&&waited<limit;waited+=step)await sleep(step);
+  return !open();
+}
 /** One load's timings and request waterfall. Uses no request interception, which would disable the HTTP cache. */
 async function load(context,page,origin,engine){
   const seen=new Map(),pending=[];
@@ -228,6 +235,8 @@ async function load(context,page,origin,engine){
   try{
     try{ready=await open(page,origin);}catch(e){message=sanitize(e.message);}
     await page.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
+    context.off('request',started);
+    await answeredAll([...seen.values()],ms=>page.waitForTimeout(ms));
     await Promise.all(pending);
   }finally{for(const [name,handler] of events)context.off(name,handler);}
   const navigation=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return n?{origin:performance.timeOrigin,response_start_ms:n.responseStart,response_end_ms:n.responseEnd,dom_content_loaded_ms:n.domContentLoadedEventEnd,load_event_end_ms:n.loadEventEnd,transfer_bytes:n.transferSize}:null;}).catch(()=>null);

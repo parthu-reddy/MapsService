@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseSync} from '../../apps/web/node_modules/vite/dist/node/index.js';
-import {INTERACTIONS,PROJECTS,SHARED_USE,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,sanitize,serialPredecessors,softwareRenderer,summarize,validate} from '../../scripts/testing/ux_baseline.mjs';
+import {INTERACTIONS,PROJECTS,SHARED_USE,answeredAll,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,sanitize,serialPredecessors,softwareRenderer,summarize,validate} from '../../scripts/testing/ux_baseline.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'ux-baseline-'));
 process.on('exit',()=>rmSync(root,{recursive:true,force:true}));
@@ -221,4 +221,13 @@ test('browser projects do not drift from tests/e2e/playwright.config.ts',()=>{
 test('frame rate is refused on a software renderer',()=>{
   for(const name of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)','llvmpipe (LLVM 15.0.7, 256 bits)','WebGL unavailable'])assert.equal(softwareRenderer(name),true,name);
   for(const name of ['ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)','ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)'])assert.equal(softwareRenderer(name),false,name);
+});
+
+test('a request in flight at the end of a load is waited for, and one that hangs is still reported',async()=>{
+  const row=()=>({done:null,failure:null});
+  const late=row(),broken=row();let slept=0;
+  assert.equal(await answeredAll([late,broken],async ms=>{slept+=ms;if(slept===300)late.done={};if(slept===400)broken.failure='net::ERR_FAILED';}),true);
+  assert.equal(slept,400);
+  slept=0;assert.equal(await answeredAll([{done:{},failure:null},row()],async ms=>{slept+=ms;},1000),false);assert.equal(slept,1000);
+  slept=0;assert.equal(await answeredAll([{done:{},failure:null}],async ms=>{slept+=ms;}),true);assert.equal(slept,0);
 });
