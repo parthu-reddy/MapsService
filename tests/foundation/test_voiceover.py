@@ -23,12 +23,13 @@ class VoiceOverRunner(unittest.TestCase):
             self.addCleanup(patch.stop)
         os.environ.pop('CI', None)
 
-    def attempt(self, outcome='awaiting approval', ended=True, skip=None):
+    def attempt(self, outcome='awaiting approval', ended=True, skip=None, journeys=runner.JOURNEYS):
         """One run whose fixture writes a result per journey instead of speaking."""
-        def fixture(mode, projects, folder):
+        def fixture(mode, projects, folder, wanted):
+            self.assertEqual(wanted, journeys)
             self.assertEqual(mode, 'agreed')
             for browser in projects:
-                for name in runner.JOURNEYS:
+                for name in wanted:
                     if name != skip:
                         (folder/f'{browser}-{name}.json').write_text(json.dumps(dict(outcome=outcome, failure=None, phrases=[dict(step='Title', spoken='Atlas · Maps')])))
             if isinstance(ended, BaseException):
@@ -37,7 +38,7 @@ class VoiceOverRunner(unittest.TestCase):
         said = io.StringIO()
         with mock.patch.object(runner, 'fixture', fixture), contextlib.redirect_stdout(said):
             try:
-                code = runner.run(runner.BROWSERS)
+                code = runner.run(runner.BROWSERS, journeys)
             except BaseException as failure:
                 code = failure
         return code, json.loads(next(self.runs.glob('*/report.json')).read_text()), said.getvalue()
@@ -96,6 +97,15 @@ class VoiceOverRunner(unittest.TestCase):
 
     def test_only_a_complete_approved_run_passes(self):
         self.assertEqual(self.attempt('matches approval')[:1], (0,))
+
+    def test_a_short_test_is_neither_passed_nor_approvable(self):
+        for outcome in ('awaiting approval', 'matches approval'):
+            code, report, _ = self.attempt(outcome, journeys=['page-load'])
+            self.assertEqual((code, report['status'], len(report['journeys'])), (0, 'short test', len(runner.BROWSERS)))
+            with self.assertRaisesRegex(SystemExit, 'Not approved'):
+                runner.approve(next(self.runs.glob('*')).name, self.runs)
+            __import__('shutil').rmtree(next(self.runs.glob('*')))
+        self.assertEqual(self.attempt(journeys=['page-load'], skip='page-load')[1]['status'], 'failed')
 
     def test_a_journey_without_a_result_fails_the_run(self):
         code, report, _ = self.attempt('matches approval', skip='search')

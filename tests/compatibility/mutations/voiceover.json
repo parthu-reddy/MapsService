@@ -315,5 +315,22 @@
    "test_voiceover.py"
   ],
   "expect": "test_without_the_right_to_press_keys"
+ },
+ {
+  "name": "short-test-approvable",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "        return 'short test', rows",
+  "new": "        pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_short_test_is_neither"
  }
 ]

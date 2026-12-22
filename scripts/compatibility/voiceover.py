@@ -63,21 +63,23 @@ def archive():
         raise SystemExit(f'Nothing was started: {cause}')
 
 
-def summarize(folder, browsers=BROWSERS):
+def summarize(folder, browsers=BROWSERS, journeys=JOURNEYS):
     """(status, rows) for one run. A journey that left no result is a failure, not a gap."""
     rows = []
     for browser in browsers:
-        for name in JOURNEYS:
+        for name in journeys:
             path = folder/f'{browser}-{name}.json'
             row = json.loads(path.read_text()) if path.is_file() else dict(outcome='failed', failure='no result was written', phrases=[])
             rows.append(dict(row, key=f'{browser}/{name}'))
     outcomes = {row['outcome'] for row in rows}
     if not outcomes <= {'matches approval', 'awaiting approval'}:
         return 'failed', rows
+    if set(journeys) != set(JOURNEYS):
+        return 'short test', rows  # proves that the set-up works; it can be neither passed nor approved
     return ('awaiting approval' if 'awaiting approval' in outcomes else 'passed'), rows
 
 
-def fixture(mode, projects, folder):
+def fixture(mode, projects, folder, journeys=JOURNEYS):
     """Run the compatibility fixture over plain HTTP with the VoiceOver specs. True when every one of them ended well."""
     # Under the user's folder: a VoiceOver run's Chrome profile and offline flag, removed with it.
     with tempfile.TemporaryDirectory(prefix='maps-voiceover-') as scratch:
@@ -85,11 +87,13 @@ def fixture(mode, projects, folder):
         argv = [sys.executable, str(ROOT/'scripts/implementation/probe_metadata_browser.py'), '--voiceover', '--archive-report', str(archive())]
         for project in projects:
             argv += ['--project', project]
+        if set(journeys) != set(JOURNEYS):
+            argv += ['--grep', '|'.join(name+':' for name in journeys)]
         with (folder/'fixture.log').open('w') as log:
             return owned_process.run(argv, cwd=ROOT, env=env, timeout=2100, stdout=log, stderr=log, grace=90).returncode == 0
 
 
-def run(browsers):
+def run(browsers, journeys=JOURNEYS):
     if os.environ.get('CI'):
         raise SystemExit('VoiceOver journeys never run in CI.')
     if running():
@@ -103,19 +107,19 @@ def run(browsers):
     owned_process.install_cancellation()
     ended, off = False, False
     try:
-        ended = fixture('agreed', browsers, folder)
+        ended = fixture('agreed', browsers, folder, journeys)
     finally:
         # A second Ctrl-C must not leave the Mac speaking.
         for item in (signal.SIGINT, signal.SIGTERM):
             signal.signal(item, signal.SIG_IGN)
         off = stop()
-        status, rows = summarize(folder, browsers)
+        status, rows = summarize(folder, browsers, journeys)
         if not off or not ended:
             status = 'failed'
         report = dict(status=status, voiceover_off=off, fixture_ended_well=ended, nvda='not tested', browsers=browsers, journeys=rows)
         (folder/'report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False)+'\n')
         show(report, folder)
-    return {'passed': 0, 'awaiting approval': 3}.get(status, 1)
+    return {'passed': 0, 'short test': 0, 'awaiting approval': 3}.get(status, 1)
 
 
 def show(report, folder):
@@ -152,6 +156,7 @@ def main():
     start = commands.add_parser('run')
     start.add_argument('--user-agreed-to-this-time', action='store_true', required=True)
     start.add_argument('--browser', action='append', choices=BROWSERS)
+    start.add_argument('--journey', action='append', choices=JOURNEYS, help='a short test of the set-up; its result can be neither passed nor approved')
     commands.add_parser('approve').add_argument('run')
     commands.add_parser('stop')
     args = parser.parse_args()
@@ -164,7 +169,7 @@ def main():
         print(f"Fixture check {'passed' if good else 'FAILED'}; no speech was tested. Log: {folder/'fixture.log'}")
         return 0 if good else 1
     if args.command == 'run':
-        return run(args.browser or BROWSERS)
+        return run(args.browser or BROWSERS, args.journey or JOURNEYS)
     if args.command == 'approve':
         print('Approved wording for '+', '.join(approve(args.run))+f'. Commit {APPROVED.relative_to(ROOT)}.')
         return 0
