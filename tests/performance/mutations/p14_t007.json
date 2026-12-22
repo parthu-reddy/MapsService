@@ -119,8 +119,8 @@
  {
   "name": "t007_probes_on_smoke_clock",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000}",
-  "new": "users:6,acl:{firstMs:2000,shardStepMs:400,everyMs:6000}",
+  "old": "stages:['bounded','soak','owned-test'],users:6,acl:{firstMs:60000,shardStepMs:10000,everyMs:60000}",
+  "new": "stages:['bounded','soak','owned-test'],users:6,acl:{firstMs:2000,shardStepMs:400,everyMs:6000}",
   "command": [
    "node",
    "--test",

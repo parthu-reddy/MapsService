@@ -41,7 +41,7 @@
  {
   "name": "driver_accepts_phone_in_vm_output",
   "file": "scripts/performance/load_users.py",
-  "old": "    if any(number in text for number in phones(users)):\n        return dict(error_kind='secret_in_output')",
+  "old": "    if contains_phone(text, users):\n        return dict(error_kind='secret_in_output')",
   "new": "    if False:\n        return dict(error_kind='secret_in_output')",
   "command": [
    "python3",
@@ -197,8 +197,8 @@
  {
   "name": "too_few_users_for_d4",
   "file": "scripts/performance/load_users.py",
-  "old": "USERS = (481, 482, 483, 484, 485, 486)",
-  "new": "USERS = (481, 482, 483)",
+  "old": "USERS = tuple(range(481, 491))",
+  "new": "USERS = tuple(range(481, 484))",
   "command": [
    "python3",
    "-m",

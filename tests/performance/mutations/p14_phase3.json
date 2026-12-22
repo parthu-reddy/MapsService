@@ -2,8 +2,8 @@
  {
   "name": "generator_mix_drops_relation",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "area_read:3,write:1,relation:1}",
-  "new": "area_read:3,write:1}",
+  "old": "'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,",
+  "new": "'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,",
   "command": [
    "python3",
    "-m",
@@ -28,7 +28,7 @@
  {
   "name": "evaluate_ignores_a_missing_endpoint",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "a['every_endpoint_answered_correctly'] = set(endpoints) == wanted and all(",
+  "old": "a['every_endpoint_answered_correctly'] = every_answered and all(",
   "new": "a['every_endpoint_answered_correctly'] = all(",
   "command": [
    "python3",
@@ -41,8 +41,8 @@
  {
   "name": "evaluate_accepts_an_endpoint_failure",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "e['offered'] > 0 and e['correct'] == e['offered'] for e in endpoints.values())",
-  "new": "e['offered'] > 0 for e in endpoints.values())",
+  "old": "every_answered and all(e['correct'] == e['offered'] for e in endpoints.values())",
+  "new": "every_answered",
   "command": [
    "python3",
    "-m",
@@ -164,7 +164,7 @@
  {
   "name": "scrub_keeps_a_phone",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "    if any(number.encode() in data for number in load_users.phones()):\n        raise RuntimeError('secret_in_evidence')\n",
+  "old": "    if load_users.contains_phone(data):\n        raise RuntimeError('secret_in_evidence')\n",
   "new": "",
   "command": [
    "python3",
@@ -215,8 +215,8 @@
  {
   "name": "p14_body_cap_back_to_2mib",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "shards:6,timeoutMs:5000,maxBodyBytes:2**23,",
-  "new": "shards:6,timeoutMs:5000,maxBodyBytes:2**21,",
+  "old": "'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**23,",
+  "new": "'p14-t005':{mix:{map:200,postal:6,route:5,search:4,area_read:3,write:1,relation:1},actors:25,shards:6,timeoutMs:5000,maxBodyBytes:2**21,",
   "command": [
    "node",
    "--test",
@@ -235,19 +235,6 @@
    "tests/performance/p14-load.test.mjs"
   ],
   "expect": "setup waits out AREA_BUSY"
- },
- {
-  "name": "readiness_accepts_oversize_tile",
-  "file": "scripts/performance/p14_oracle.py",
-  "old": "    if max(t['bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:\n",
-  "new": "    if False:\n",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.performance.test_p14_oracle"
-  ],
-  "expect": "test_cases_take_fixed_answers_from_readiness_and_refuse_an_unusable_capture"
  },
  {
   "name": "keeper_looks_one_interval_ahead",

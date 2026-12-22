@@ -58,7 +58,7 @@ def rows():
     for g in range(TOTAL):
         kind, k = assign(g)
         if kind == 'map':
-            endpoint, extra = 'map', dict(tile_xyz=list(tiles[k % len(tiles)]), decoded_bytes=3000)
+            endpoint, extra = 'map', dict(tile_xyz=list(tiles[k % len(tiles)]))
         elif kind == 'area_read':
             endpoint, extra = 'area_get', dict(user=481)
         else:
@@ -78,7 +78,7 @@ def report(data):
                 capacity_rated=False, production_ready=False, interrupted=copy.deepcopy(record.RESUMED),
                 assertions={f'a{i}': True for i in range(record.ASSERTIONS)}, placement=dict(warmup_seconds=30, shards=6),
                 workload_sha256='w', cycle_sha256=hashlib.sha256(json.dumps(CYCLE).encode()).hexdigest(),
-                stages=dict(rated=stage), resources=dict(warmup=dict(samples=27)),
+                stages=dict(rated=stage), resources=dict(warmup=dict(samples=27)), readiness=dict(tiles=2, tile_decoded_bytes=[3000, 5000]),
                 cleanup_before=dict(error_kind=None, cleanup=dict(ok=True, remaining=dict(t=0))),
                 cleanup_after=dict(error_kind=None, cleanup=dict(ok=True, remaining=dict(t=0, u=0))))
 
@@ -107,6 +107,12 @@ class RecorderTest(unittest.TestCase):
         self.assertEqual(derived['warmup']['rows'], 150)
         self.assertEqual(derived['geography']['observed'], dict(tile_cities=2, postal_circles=2, route_cities=2, search_places=2))
         self.assertEqual({t: v['verdict'] for t, v in derived['budgets'].items()}, dict(STATED, long_route='not_exercised'))
+
+    def test_decoded_sizes_come_from_the_readiness_capture_by_case(self):
+        got = record.rederive(self.report, self.rows, context())['endpoints']['map']
+        self.assertEqual(got['mean_decoded_bytes'], 4000, 'map offers alternate between the two cases')
+        for readiness in (None, dict(tiles=2), dict(tiles=3, tile_decoded_bytes=[3000, 5000]), dict(tiles=2, tile_decoded_bytes=[3000, 0])):
+            self.refused('no readiness tile sizes', rep=dict(self.report, readiness=readiness))
 
     def test_refuses_a_bounded_run(self):
         for change in (dict(stage='bounded', seconds=120), dict(seconds=120), dict(stage='bounded')):

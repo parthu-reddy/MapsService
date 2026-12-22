@@ -128,16 +128,16 @@ class StageScript(unittest.TestCase):
 class TileLatency(unittest.TestCase):
     """scripts/performance/tile_latency.py on a made-up run: one tile a second, so a minute is 60 tiles, not 12,000."""
 
-    def folder(self, out, slow=(), short=(), lost_shard=False):
+    def folder(self, out, slow=(), short=(), lost_shard=False, decoded=2000, captured=None):
         run = Path(out)/'run'
         run.mkdir()
-        (run/'report.json').write_text(json.dumps(dict(start_at_epoch_ms=1_000_000_000)))
+        (run/'report.json').write_text(json.dumps(dict(start_at_epoch_ms=1_000_000_000, **({'readiness': dict(tile_decoded_bytes=captured)} if captured else {}))))
         shards = [[] for _ in range(tile_latency.SHARDS)]
         for minute in tile_latency.MINUTES:
             for s in range(minute, minute+(40 if minute in short else 60)):
                 elapsed = 200 if minute in slow and s % 10 == 0 else 20  # 6 of 60: just over the 5% that p95 allows
                 shards[s % len(shards)].append(json.dumps(dict(endpoint='map', scheduled_ms=s*1000, offered_elapsed_ms=elapsed,
-                    dispatch_lag_ms=0, verification_ms=1, status=200, bytes=1000*(1+s % 7), decoded_bytes=2000, case=1), separators=(',', ':')))
+                    dispatch_lag_ms=0, verification_ms=1, status=200, bytes=1000*(1+s % 7), case=1, **({'decoded_bytes': size} if (size := decoded[s % 2] if isinstance(decoded, tuple) else decoded) else {})), separators=(',', ':')))
         for k, lines in enumerate(shards[:-1] if lost_shard else shards):
             (run/f'stress-{k}-responses.jsonl.gz').write_bytes(gzip.compress(('\n'.join(lines)+'\n').encode()))
         samples = ['n g /maps-staging-gateway-1']
@@ -157,6 +157,16 @@ class TileLatency(unittest.TestCase):
         code, out = self.judged(slow=(930,))
         self.assertEqual((code, out['minutes_over_target']), (1, [930]))
         self.assertEqual(out['recovered_window_p95_ms'], 20, 'one slow minute does not move the whole window')
+
+    def test_the_check_cost_uses_the_captured_size_and_is_unavailable_without_one(self):
+        # 1 ms per 500,000-byte tile is 2 ms per decoded MB: from each row (old runs) or from the capture by case.
+        for sizes in (dict(decoded=500_000), dict(decoded=None, captured=[7, 500_000])):
+            code, out = self.judged(**sizes)
+            self.assertEqual((code, out['generator_check']['ms_per_decoded_mb']), (0, 2.0), sizes)
+        # No size anywhere, one tile in two without a size (never counted as 0), or no tile big enough to time.
+        for sizes in (dict(decoded=None), dict(decoded=(500_000, None)), dict(decoded=2000)):
+            code, out = self.judged(**sizes)
+            self.assertEqual((code, out['generator_check'], out['minute_miss_risk']['without_generator_check']), (0, 'unavailable', 'unavailable'), sizes)
 
     def test_a_missing_shard_or_a_short_minute_cannot_be_judged(self):
         code, out = self.judged(lost_shard=True)

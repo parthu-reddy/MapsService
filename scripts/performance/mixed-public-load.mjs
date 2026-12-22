@@ -30,7 +30,6 @@ import {once} from 'node:events';
 import {isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import https from 'node:https';
-import {gunzipSync} from 'node:zlib';
 import {getHeapStatistics} from 'node:v8';
 import {histogram} from './open-arrival.mjs';
 
@@ -122,9 +121,9 @@ const ACL_EXPECT={acl_area_get_foreign:{status:404,code:'NOT_FOUND'},acl_note_ge
 // Signed-in kinds run as one load user each; that user's shard sends all of them (D19), so its writes see their own etags.
 export const SIGNED=new Set(['area_read','write','relation']);
 const PUBLIC_ENDPOINTS={map:['map'],route:['route_short','route_long','route'],postal:['postal_code','postal_neighbours','postal_point'],search:['search_text','search_reverse','search_poi']};
-// map: P13 reads tiles uncompressed (sha256, frozen); P14 asks for gzip as a browser does and checks the decoded tile
-// (gzip_sha256, D23).
-const CHECKS={map:['sha256','gzip_sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_poi:['search']};
+// map: P13 reads tiles uncompressed (sha256, frozen); P14 asks for gzip as a browser does (D23) and checks that the bytes
+// are the stored ones readiness captured and decoded (stored_sha256, MapTileLatency Phase 2), so nothing is decoded here.
+const CHECKS={map:['sha256','stored_sha256'],route:['route_equal'],route_short:['directions'],route_long:['directions'],postal_code:['postal_code'],postal_neighbours:['postal_page'],postal_point:['postal_point'],search_text:['search'],search_reverse:['search'],search_poi:['search']};
 // Two measurement origins. Local fixtures: plain HTTP on the owned serving container's loopback. Oracle staging:
 // HTTPS to Caddy on the VM's loopback with the public host name (SNI and Host), trusting exactly the installed Cloudflare
 // Origin CA certificate (c.connect.ca, PEM text); the host name is still checked.
@@ -195,7 +194,7 @@ function validate(c,mode,durationMs){
   const cases=c.cases?.[kind];
   if(!Array.isArray(cases)||!cases.length||cases.some(x=>!validCase(kind,x,tilePrefix)))throw Error('invalid_owned_'+kind);
   if(c.profile==='p13-t011'&&(kind==='map'&&(cases.length!==29||cases.some(x=>x.check.type!=='sha256'))||kind==='route'&&cases.some(x=>x.check.type!=='route_equal')))throw Error('invalid_owned_'+kind);
-  if(c.profile!=='p13-t011'&&(kind==='map'?cases.some(x=>x.check.type!=='gzip_sha256'):cases.some(x=>['route_equal','sha256','gzip_sha256'].includes(x.check.type))))throw Error('invalid_owned_'+kind);
+  if(c.profile!=='p13-t011'&&(kind==='map'?cases.some(x=>x.check.type!=='stored_sha256'):cases.some(x=>['route_equal','sha256','stored_sha256'].includes(x.check.type))))throw Error('invalid_owned_'+kind);
  }
  // Staging tiles come from the public asset service, which carries its own release header (or none): c.tileRelease.
  if(mode==='staging'&&!(c.tileRelease===null||typeof c.tileRelease==='string'))throw Error('invalid_tile_release');
@@ -279,8 +278,8 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
   if(!releaseIs(response,kind))return false;
   const t=x.check;
   if(t.type==='sha256')return digest(raw)===t.sha256;
-  // row.bytes stays the bytes on the wire; the decoded tile is bounded by the same body cap and must equal the capture.
-  if(t.type==='gzip_sha256'){if(response.header('content-encoding')!=='gzip')return false;const tile=gunzipSync(raw,{maxOutputLength:p.maxBodyBytes});row.decoded_bytes=tile.length;return digest(tile)===t.sha256;}
+  // row.body_sha256 is already the hash of the bytes on the wire.
+  if(t.type==='stored_sha256')return response.header('content-encoding')==='gzip'&&row.body_sha256===t.sha256;
   if(t.type==='route_equal')return isDeepStrictEqual(normalized(raw),t.expected);
   const v=json(raw);
   if(t.type==='directions'){V.checkDirections(v,x.body);return Math.abs(v.routes[0].distance_m-t.distance_m)<=1;}
@@ -399,7 +398,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
     unsent++;unsentBy[row.error_kind]=(unsentBy[row.error_kind]??0)+1;tally(row);recordFailure(row);await emit(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}return;}
    else{op=signedOp(row,u,s);row.endpoint=op.endpoint;if(row.kind==='write')row.sent_ms=Date.now();await exchange(row,op.spec,async(raw,response)=>await op.check(raw,response)!==false);
     if(row.kind==='write')row.ended_ms=Date.now();const settled=await replayWrite(row,op);op.release?.(settled);}}
-  else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
+  else{row.endpoint=x.endpoint;if(x.xyz)row.tile_xyz=x.xyz;await exchange(row,x.check.type==='stored_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>publicCheck(row.kind,x,raw,response,row));}
   row.offered_elapsed_ms=performance.now()-start-row.scheduled_ms;
   (latency[row.kind]??=[]).push(row.offered_elapsed_ms);(latency['endpoint:'+row.endpoint]??=[]).push(row.offered_elapsed_ms);
   tally(row);actors.add(row.logical_actor);completed++;if(!row.correct){failed++;recordFailure(row);if(c.stopOnFailure){stoppedAfterFailure=true;failedStop.abort();}}
@@ -460,7 +459,7 @@ export async function mixedLoad(c,{durationMs=c.seconds*1000,signal:parentSignal
      await exchange(row,{method:'GET',path:'/api/v1/areas/'+u.a.id,headers:read(s)},async(raw,response)=>{row.cache_control=response.header('cache-control')??null;row.set_cookie=!!response.header('set-cookie');
       const v=json(raw);await V.savedSnapshot(v);return v.id===u.a.id&&v.revision===1&&response.header('etag')===`"area:${u.a.id}:1"`;});}
    }else{const x=c.cases[HOT[kind]][0];row.endpoint=x.endpoint;
-    await exchange(row,x.check.type==='gzip_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>{row.cache_control=response.header('cache-control')??null;row.set_cookie=!!response.header('set-cookie');return publicCheck(kind,x,raw,response,row);});}
+    await exchange(row,x.check.type==='stored_sha256'?{...x,headers:{'Accept-Encoding':'gzip'}}:x,(raw,response)=>{row.cache_control=response.header('cache-control')??null;row.set_cookie=!!response.header('set-cookie');return publicCheck(kind,x,raw,response,row);});}
    drillRows.push({drill:row.drill,kind,endpoint:row.endpoint,index:i,attempt,sent_ms:row.sent_ms,status:row.status??null,status_class:row.status_class??'unsent',refusal_code:row.refusal_code??null,
     retry_after_s:row.retry_after_s??null,correct:row.correct,error_kind:row.error_kind,elapsed_ms:row.elapsed_ms??null,cache_control:row.cache_control??null,set_cookie:row.set_cookie??false,request_id:row.request_id??null});
    if(row.status!==429&&row.status!==503)break;

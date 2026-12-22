@@ -7,17 +7,20 @@ lengths it runs them (CP-112), every assertion of a run evaluated from its own n
 cadence and its redaction, and the evidence scrubber. P14-T004 adds: the source smoke's mix read from the workload file, its
 ten-shard configurations at its lengths, the ACL probe instants shared with the generator, and the smoke's assertions
 (Phase4_Smoke/validation.md), each failing on its own defect while 429s are reported, not failed."""
+import base64
 import contextlib
 import copy
-import io
+import gzip
 import hashlib
+import io
 import json
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
-from unittest import mock
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/performance'))
@@ -39,13 +42,13 @@ def node(script, *args, stdin=None):
 
 
 def ready():
-    tiles = [dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, bytes=1000, xyz=[14, i, 0]) for i in range(3)]
+    tiles = [dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, stored_sha256='e' * 64, decoded_bytes=1000 + i, xyz=[14, i, 0]) for i in range(3)]
     base = '/api/v1/release/v1/sets/x/'
     services = dict(postal=base + 'postal/', search=base + 'search/', graph=base + 'graph/')
     postal = {'560016': dict(status=200, sha256='c' * 64, body=dict(postal_code='560016', release=dict(release_id='r1')))}
     routes = [dict(name=f'c{i}', body=dict(locations=[]), status=200, code=None, distance_m=1000.0 + i) for i in range(oracle.MIN_ROUTE_CASES)]
     routes += [dict(name='far', body=dict(locations=[]), status=200, code=None, distance_m=60000.0), dict(name='off', body={}, status=422, code='NO_NEARBY_ROAD', distance_m=None)]
-    return dict(release='rel', dynamic_releases=['rel'], tile_release_count=1, tile_release=None, services=services, tiles=tiles, postal=postal, routes=routes)
+    return dict(release='rel', dynamic_releases=['rel'], tile_release_count=1, tile_release=None, tile_statuses={'200': 3}, services=services, tiles=tiles, postal=postal, routes=routes)
 
 
 POSTAL = [('560016', 77.66, 12.99)]
@@ -96,17 +99,117 @@ class Workload(unittest.TestCase):
         self.assertEqual(sorted(oracle.cases(ready(), POSTAL, oracle.mix(T004))), ['map', 'postal', 'route'], 'the smoke has no search cases')
         self.assertEqual([c['endpoint'] for c in cases['postal']], ['postal_code', 'postal_neighbours', 'postal_point'])
         self.assertEqual(cases['postal'][0]['check'], dict(type='postal_code', code='560016', sha256='c' * 64))
-        self.assertTrue(cases['map'] and all(c['check']['type'] == 'gzip_sha256' for c in cases['map']), 'tiles are read in gzip, as a browser reads them (D23)')
+        self.assertEqual([c['check'] for c in cases['map']], [dict(type='stored_sha256', sha256='e' * 64)] * 3, 'the generator checks the stored bytes')
+        self.assertEqual(oracle.readiness_report(ready(), cases)['tile_decoded_bytes'], [1000, 1001, 1002], 'in case order')
         self.assertIn('release_id=r1&include_geometry=true&format=geojson&include_corners=false&limit=16', cases['postal'][1]['path'])
         self.assertEqual(len(cases['route']), oracle.MIN_ROUTE_CASES + 1, 'refused candidates are left out')
         self.assertEqual(sorted({c['endpoint'] for c in cases['route']}), ['route_long', 'route_short'])
         for change in (lambda r: r.update(dynamic_releases=['rel', 'other']), lambda r: r.update(tile_release_count=2),
                        lambda r: r['postal']['560016'].update(status=404), lambda r: r.update(routes=r['routes'][:5]),
-                       lambda r: r['tiles'][1].update(bytes=oracle.MAX_BODY_BYTES + 1)):
+                       lambda r: r['tiles'][1].update(decoded_bytes=oracle.MAX_BODY_BYTES + 1)):
             capture = ready()
             change(capture)
             with self.assertRaises(RuntimeError):
                 oracle.cases(capture, POSTAL, oracle.mix(T005))
+
+    def capture(self, tile, encoding):
+        """READINESS as the VM runs it, against a fake origin that answers the one tile with these bytes."""
+        sent, printed = [], io.StringIO()
+        answers = {'/api/v1/release/v1/context': dict(release='rel', services=dict(postal='v1/p/', search='v1/s/', graph='v1/g/')),
+                   '/assets/a/release.json': dict(tilejson='tiles.json'), '/assets/a/tiles.json': dict(tiles=['t/{z}/{x}/{y}.mvt']),
+                   '/api/v1/release/v1/g/capabilities': dict(graph_release='g', coverage_snapshot='c', profile_gate='p')}
+
+        class Origin:
+            def __init__(self, host, timeout):
+                pass
+
+            def request(self, method, path, body, headers):
+                sent.append((path, headers.get('Accept-Encoding')))
+                self.path = path
+
+            def getresponse(self):
+                is_tile = self.path.endswith('.mvt')
+                raw = tile if is_tile else json.dumps(answers[self.path]).encode()
+                headers = [('Content-Encoding', encoding)] if is_tile and encoding else []
+                return types.SimpleNamespace(status=200, read=lambda: raw, getheaders=lambda: headers)
+
+            def close(self):
+                pass
+        spec = dict(host='maps.example', ca_file='ca', asset_release='/assets/a/release.json', pace_s=0, tiles=[[14, 1, 2]], postal=[], routes=[])
+        context = types.SimpleNamespace(verify_flags=0, wrap_socket=lambda *a, **k: None)
+        with mock.patch('ssl.create_default_context', return_value=context), mock.patch('socket.create_connection'), \
+                mock.patch('http.client.HTTPSConnection', Origin), mock.patch.object(sys, 'argv', ['-', base64.b64encode(json.dumps(spec).encode()).decode()]), \
+                mock.patch('sys.stdout', printed):
+            exec(compile(oracle.READINESS, 'readiness', 'exec'), {})
+        return json.loads(printed.getvalue().split('ready=', 1)[1]), sent
+
+    def test_readiness_decodes_each_tile_once_and_records_both_hashes_and_the_size(self):
+        body = b'tile' * 500
+        stored = gzip.compress(body)
+        ready_, sent = self.capture(stored, 'gzip')
+        self.assertEqual(ready_['tiles'], [dict(path='/assets/a/t/14/1/2.mvt', stored_sha256=hashlib.sha256(stored).hexdigest(),
+                                                sha256=hashlib.sha256(body).hexdigest(), decoded_bytes=2000, xyz=[14, 1, 2])])
+        self.assertIn(('/assets/a/t/14/1/2.mvt', 'gzip'), sent, 'asked as the generator asks')
+        for tile, encoding, error in ((b'not gzip at all', 'gzip', gzip.BadGzipFile), (body, None, AssertionError), (stored, 'br', AssertionError)):
+            with self.assertRaises(error):
+                self.capture(tile, encoding)
+
+    def test_the_cloudflare_check_compares_the_decoded_hot_tile_with_its_capture(self):
+        body = b'hot tile'
+        tile = dict(path='/t.mvt', sha256=hashlib.sha256(body).hexdigest(), stored_sha256=hashlib.sha256(b'other bytes').hexdigest())
+
+        def opener(served):
+            def answer(request, timeout):
+                reply = mock.MagicMock(status=200, headers={'Content-Encoding': 'gzip'})
+                reply.read.return_value = gzip.compress(served, 1)
+                reply.__enter__.return_value = reply
+                return reply
+            return types.SimpleNamespace(open=answer)
+        self.assertTrue(oracle.cloudflare_check('h', 'a', tile, opener(body))['public_tile_matches_capture'], 'recompressed is the same tile')
+        self.assertFalse(oracle.cloudflare_check('h', 'a', tile, opener(b'another'))['public_tile_matches_capture'])
+
+    def test_a_drill_checks_the_captured_hot_tile_through_cloudflare_when_finished_or_resumed(self):
+        """finish() itself, on both routes to it; only the VM, the network and the stage's fact readers are stubbed."""
+        drill = oracle.PROCEDURES['P14-T017']
+        stage, capture = drill['full_stage'], ready()
+        public = oracle.cases(capture, POSTAL, oracle.mix(drill))
+        hot = dict(path=capture['tiles'][0]['path'], sha256=capture['tiles'][0]['sha256'])
+        run = types.SimpleNamespace(id='R17', started=0.0, remove=lambda: None, fetch=lambda name, _: json.dumps(
+            dict(area=dict(id='area-1')) if name == 'results/acl-0.json' else dict(cases=public)))
+        checked = []
+
+        def check(host, area_id, tile):
+            checked.append((host, area_id, tile))
+            return dict(public_tile_matches_capture=True)
+
+        def summary():
+            return dict(status='passed', start_epoch=1000.0, resources={}, row_facts=dict(writes_by_user={}))
+
+        def report():
+            return dict(procedure=drill['id'], stage=stage, seconds=drill['full_seconds'], errors=[], before={}, cleanup_before={},
+                        readiness=oracle.readiness_report(capture, public))
+        facts = ('keeper_facts', 'guard_facts', 'cache_drill_facts', 'build_drill_facts', 'soak_sample_facts', 'writes_per_user_per_minute')
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(oracle, cloudflare_check=check, evaluate=lambda *a: (True, {}),
+                                                                       **{name: mock.MagicMock(return_value={}) for name in facts}), \
+                mock.patch.object(oracle.load_users, 'run_vm', lambda command: {}), \
+                mock.patch.multiple(oracle.load, Run=lambda *a: run, wait_stage=lambda *a: None, collect_stage=lambda *a, **k: (summary(), [], {}),
+                                    active_data=lambda *a: {}, public_hostname=lambda: 'maps.test', log=lambda *a, **k: None), \
+                mock.patch.dict(drill, runs=Path(tmp)), contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(oracle, 'ROOT', Path(tmp)):
+            out = Path(tmp)/'R17'
+            out.mkdir()
+            for k in range(drill['placement']['shards']):
+                (out/f'{stage}-{k}-load-result.json').write_text('{}')
+            for _, output, *_ in drill['side']:
+                (out/f'{stage}-{output}.gz').write_bytes(b'')
+            finished = report()
+            oracle.finish(drill, run, out, finished, 'maps.test', public, summary(), {})
+            self.assertEqual(finished['cloudflare_check'], dict(public_tile_matches_capture=True))
+            oracle.launched(out, report(), 1)
+            oracle.resume(drill, 'R17')
+            resumed = json.loads((out/'report.json').read_text())
+            self.assertEqual((resumed['errors'], resumed['cloudflare_check']), ([], dict(public_tile_matches_capture=True)))
+        self.assertEqual(checked, [('maps.test', 'area-1', hot)] * 2)
 
     def test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths(self):
         """Each shard at the bounded and rated lengths plus the warm-up, and the shards together partition the single

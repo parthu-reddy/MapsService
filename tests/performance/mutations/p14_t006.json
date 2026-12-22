@@ -137,8 +137,8 @@
  {
   "name": "controller_sampler_gap_at_soak_pace",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "seconds // 10 - 1 and soak_samples['max_gap_s'] <= 30 and",
-  "new": "seconds // 10 - 1 and soak_samples['max_gap_s'] <= 180 and",
+  "old": "soak_samples['max_gap_s'] <= 3 * every and",
+  "new": "soak_samples['max_gap_s'] <= 18 * every and",
   "command": [
    "python3",
    "-m",
@@ -163,8 +163,8 @@
  {
   "name": "stage_label_not_substituted",
   "file": "scripts/performance/oracle_load.py",
-  "old": "a.replace('{label}', f'{run.label}={run.id}')",
-  "new": "a",
+  "old": "return argument.replace('{label}', f'{run.label}={run.id}').replace(",
+  "new": "return argument.replace(",
   "command": [
    "python3",
    "-m",

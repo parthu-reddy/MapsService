@@ -486,7 +486,8 @@ def build_calibration(reviewer):
 
 def cloudflare_check(host, area_id, tile, opener=None):
     """K7, after the drill, from this machine through Cloudflare: an anonymous read of a load user's private area must be
-    401 and never a Cloudflare cache HIT, and the hot tile must equal its readiness capture (no stale or foreign bytes).
+    401 and never a Cloudflare cache HIT, and the hot tile (its readiness capture, decoded hash: Cloudflare may recompress)
+    must equal it (no stale or foreign bytes).
     Two requests; prints nothing; returns statuses, cache headers and the comparison."""
     import urllib.error
     import urllib.request
@@ -507,7 +508,7 @@ def cloudflare_check(host, area_id, tile, opener=None):
     except OSError:
         decoded = b''
     out.update(public_tile_status=status, public_tile_cache_status=headers.get('cf-cache-status'),
-               public_tile_matches_capture=status == 200 and hashlib.sha256(decoded).hexdigest() == tile['check']['sha256'])
+               public_tile_matches_capture=status == 200 and hashlib.sha256(decoded).hexdigest() == tile['sha256'])
     return out
 
 
@@ -609,14 +610,14 @@ def search_cases(search_path):
 # Runs on the VM (python3, as root). Follows the browser's chain to the services and the tile template, then captures the
 # fixed answers once: tile hashes, postal identities, and each route candidate's outcome. Prints one `ready=` line.
 READINESS = r'''
-import base64, hashlib, json, socket, ssl, sys, time, http.client
+import base64, gzip, hashlib, json, socket, ssl, sys, time, http.client
 from urllib.parse import urljoin, urlsplit
 spec = json.loads(base64.b64decode(sys.argv[1]))
 host = spec['host']
 context = ssl.create_default_context(cafile=spec['ca_file'])
 context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
 last = [0.0]
-def call(path, body=None):
+def call(path, body=None, accept_encoding=None):
     wait = last[0] + spec['pace_s'] - time.monotonic()
     if wait > 0:
         time.sleep(wait)
@@ -624,7 +625,8 @@ def call(path, body=None):
     c = http.client.HTTPSConnection(host, timeout=30)
     c.sock = context.wrap_socket(socket.create_connection(('127.0.0.1', 443), timeout=30), server_hostname=host)
     c.request('POST' if body else 'GET', path, json.dumps(body).encode() if body else None,
-              {'Host': host, 'Accept': 'application/json', 'User-Agent': 'maps-p14-t005-load/1', **({'Content-Type': 'application/json'} if body else {})})
+              {'Host': host, 'Accept': 'application/json', 'User-Agent': 'maps-p14-t005-load/1', **({'Content-Type': 'application/json'} if body else {}),
+               **({'Accept-Encoding': accept_encoding} if accept_encoding else {})})
     r = c.getresponse(); raw = r.read(); headers = {k.lower(): v for k, v in r.getheaders()}; c.close()
     return r.status, raw, headers
 def path_of(url, base):
@@ -639,10 +641,14 @@ template = path_of(json.loads(raw)['tiles'][0], tilejson)
 tiles, tile_releases, tile_statuses = [], set(), {}
 for z, x, y in spec['tiles']:
     path = template.replace('{z}', str(z)).replace('{x}', str(x)).replace('{y}', str(y))
-    status, raw, headers = call(path)
+    status, raw, headers = call(path, accept_encoding='gzip')
     tile_statuses[str(status)] = tile_statuses.get(str(status), 0) + 1
     if status == 200 and raw:
-        tiles.append(dict(path=path, sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw), xyz=[z, x, y]))
+        # The only decode: the generator then checks each answer against the stored bytes' hash. Not gzip refuses.
+        assert headers.get('content-encoding') == 'gzip', ('tile_not_gzip', headers.get('content-encoding'))
+        decoded = gzip.decompress(raw)
+        tiles.append(dict(path=path, stored_sha256=hashlib.sha256(raw).hexdigest(), sha256=hashlib.sha256(decoded).hexdigest(),
+                          decoded_bytes=len(decoded), xyz=[z, x, y]))
         tile_releases.add(headers.get('x-maps-release'))
 dynamic = set()
 postal = {}
@@ -682,16 +688,27 @@ def readiness(run, host, asset_release, postal, routes, stage='readiness'):
     return json.loads(run.sh(script, stage, timeout=900).split('ready=', 1)[1])
 
 
+def readiness_report(ready, public):
+    """What the report keeps of the capture. tile_decoded_bytes is in case order (a row's `case`): rows carry no decoded size.
+    hot_tile is for finish()'s Cloudflare check, which a resumed run reaches without the capture."""
+    return dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
+                hot_tile=dict(path=ready['tiles'][0]['path'], sha256=ready['tiles'][0]['sha256']),
+                tile_decoded_bytes=[t['decoded_bytes'] for t in ready['tiles']],
+                routes={r['name']: dict(status=r['status'], code=r['code'], distance_m=r['distance_m']) for r in ready['routes']},
+                cases={k: len(v) for k, v in public.items()},
+                endpoints=sorted({c['endpoint'] for v in public.values() for c in v}))
+
+
 def cases(ready, postal, kinds):
     """The generator's public cases for the mix's kinds from the readiness capture. Refuses a capture that cannot support
     the run."""
     if ready['dynamic_releases'] != [ready['release']] or ready['tile_release_count'] != 1 or not ready['tiles']:
         raise RuntimeError('readiness_release_headers_inconsistent')
-    if max(t['bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:
+    if max(t['decoded_bytes'] for t in ready['tiles']) > MAX_BODY_BYTES:
         raise RuntimeError('readiness_tile_over_body_limit')  # the generator would cut a correct answer (run 20261214T061432Z)
     services = ready['services']
-    # D23: the generator asks for gzip as a browser does; readiness captured the decoded tile, which the check compares.
-    out = dict(map=[dict(endpoint='map', method='GET', path=t['path'], xyz=t['xyz'], check=dict(type='gzip_sha256', sha256=t['sha256'])) for t in ready['tiles']])
+    # D23: the generator asks for gzip as a browser does. The check compares the stored bytes, which readiness decoded.
+    out = dict(map=[dict(endpoint='map', method='GET', path=t['path'], xyz=t['xyz'], check=dict(type='stored_sha256', sha256=t['stored_sha256'])) for t in ready['tiles']])
     out['postal'] = []
     for code, lon, lat in postal:
         got = ready['postal'][code]
@@ -1176,10 +1193,7 @@ def main(argv=None):
         report['asset_release'] = asset_release = load.deployed_asset_release()
         ready = readiness(run, host, asset_release, postal, routes)
         public = cases(ready, postal, rates)
-        report['readiness'] = dict(release=ready['release'], tile_release=ready['tile_release'], tile_statuses=ready['tile_statuses'], tiles=len(ready['tiles']),
-                                   routes={r['name']: dict(status=r['status'], code=r['code'], distance_m=r['distance_m']) for r in ready['routes']},
-                                   cases={k: len(v) for k, v in public.items()},
-                                   endpoints=sorted({c['endpoint'] for v in public.values() for c in v}))
+        report['readiness'] = readiness_report(ready, public)
         ca = run.sh(f'cat {load.ORIGIN_CERT}', 'origin_certificate')
         load.log('p14_oracle', stage, run_id, run.started)
         stage = 'keepers'
@@ -1297,7 +1311,7 @@ def finish(procedure, run, out, report, host, public, summary, extras):
     if procedure.get('drills'):
         try:
             area = json.loads(run.fetch('results/acl-0.json', 'cloudflare_check'))['area']['id']
-            report['cloudflare_check'] = cloudflare_check(host, area, public['map'][0])
+            report['cloudflare_check'] = cloudflare_check(host, area, report['readiness']['hot_tile'])
         except Exception as error:
             report['cloudflare_check'] = dict(error_kind=type(error).__name__)
     report['cleanup_after'] = cleanup_after = load_users.run_vm('cleanup')
