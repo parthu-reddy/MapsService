@@ -24,5 +24,44 @@
    "tests.deploy.test_ship_public"
   ],
   "expect": "test_a_repository_that_stays_disabled"
+ },
+ {
+  "name": "an_old_run_counts",
+  "file": "scripts/deploy/ship_public.py",
+  "old": " if r['databaseId'] not in old]",
+  "new": "]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_both_new_runs"
+ },
+ {
+  "name": "one_run_is_enough",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "len(new) >= count and all(",
+  "new": "new and all(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_both_new_runs"
+ },
+ {
+  "name": "a_failed_run_passes",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "len(new) == count and all(r['conclusion'] == 'success' for r in new)",
+  "new": "len(new) == count",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_a_failed_run_fails"
  }
 ]

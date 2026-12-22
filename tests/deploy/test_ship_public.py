@@ -1,4 +1,6 @@
 """The public window always closes: on publish, on failure, on silence, and only when GitHub confirms it."""
+import contextlib
+import io
 import json
 import sys
 import threading
@@ -81,6 +83,47 @@ class Settling(unittest.TestCase):
 
     def test_a_repository_that_stays_disabled_is_given_up(self):
         self.assertEqual(self.ask([128]), (False, 7))
+
+
+class Checks(unittest.TestCase):
+    SHA = 'a'*40
+
+    def runs(self, *answers):
+        """Two runs, over the listings GitHub gives in turn after the one from before they were started."""
+        now, started, left = [0.0], [], [[self.row(1, conclusion='failure')], *answers]
+
+        def start(argv):
+            started.append(argv)
+            return f'{self.SHA}\trefs/heads/main'
+
+        def listed(workflow, sha):
+            self.assertEqual((workflow, sha), ('foundation.yml', self.SHA))
+            answer = left.pop(0) if len(left) > 1 else left[0]
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        def sleep(seconds):
+            now[0] += seconds
+        with contextlib.redirect_stdout(io.StringIO()):
+            passed = ship_public.run_checks(2, start, listed, sleep, lambda: now[0])
+        self.assertEqual([a[:3] for a in started[1:]], [['gh', 'workflow', 'run']]*2)
+        return passed, now[0]
+
+    def row(self, number, status='completed', conclusion='success'):
+        return dict(databaseId=number, status=status, conclusion=conclusion)
+
+    def test_both_new_runs_must_end_and_pass(self):
+        old, done = self.row(1, conclusion='failure'), self.row(2)
+        self.assertEqual(self.runs([old, done], ship_public.ship.Failed('command_failed'),
+                                   [old, done, self.row(3, 'in_progress', None)], [old, done, self.row(3)]), (True, 40.0))
+
+    def test_a_failed_run_fails_them_after_the_other_has_ended(self):
+        failed = self.row(2, conclusion='failure')
+        self.assertEqual(self.runs([failed, self.row(3, 'queued', None)], [failed, self.row(3)]), (False, 20.0))
+
+    def test_runs_that_never_appear_are_given_up_at_the_deadline(self):
+        self.assertEqual(self.runs([self.row(1)]), (False, ship_public.CHECKS_WINDOW))
 
 
 if __name__ == '__main__':
