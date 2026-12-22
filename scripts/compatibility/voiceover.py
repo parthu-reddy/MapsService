@@ -27,6 +27,12 @@ def running():
     return subprocess.run(['pgrep', '-x', 'VoiceOver'], capture_output=True).returncode == 0
 
 
+def keys_allowed():
+    """Whether macOS lets this program press keys. Asking shows no pop-up and changes nothing."""
+    asked = subprocess.run(['osascript', '-l', 'JavaScript', '-e', 'ObjC.import("ApplicationServices"); String($.AXIsProcessTrusted())'], capture_output=True, text=True, timeout=15)
+    return asked.stdout.strip() == 'true'
+
+
 def stop():
     """Ask VoiceOver to quit, then end its process. True when it is off."""
     for command in (['osascript', '-e', 'tell application "VoiceOver" to quit'], ['pkill', '-TERM', '-x', 'VoiceOver'], ['pkill', '-KILL', '-x', 'VoiceOver']):
@@ -88,6 +94,9 @@ def run(browsers):
         raise SystemExit('VoiceOver journeys never run in CI.')
     if running():
         raise SystemExit('VoiceOver is already on. Nothing was started. Turn it off with Command-F5, then run this again.')
+    if not keys_allowed():
+        raise SystemExit('Nothing was started: macOS does not let the app that runs this command press keys. The user can allow it in System Settings, '
+                         'Privacy & Security, Accessibility, and turn it off again afterwards.')
     archive()
     folder = RUNS/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     folder.mkdir(parents=True)

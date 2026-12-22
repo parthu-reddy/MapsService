@@ -17,7 +17,7 @@ class VoiceOverRunner(unittest.TestCase):
         self.runs = Path(folder.name)
         self.stop = mock.Mock(return_value=True)
         self.running = mock.Mock(return_value=False)
-        for patch in (mock.patch.object(runner, 'RUNS', self.runs), mock.patch.object(runner, 'stop', self.stop), mock.patch.object(runner, 'running', self.running), mock.patch.object(runner.archive_run, 'resolve', return_value=Path('archive')),
+        for patch in (mock.patch.object(runner, 'RUNS', self.runs), mock.patch.object(runner, 'stop', self.stop), mock.patch.object(runner, 'running', self.running), mock.patch.object(runner, 'keys_allowed', return_value=True), mock.patch.object(runner.archive_run, 'resolve', return_value=Path('archive')),
                       mock.patch.object(runner.signal, 'signal'), mock.patch.object(runner.owned_process, 'install_cancellation'), mock.patch.object(runner.subprocess, 'run', return_value=mock.Mock(returncode=0)), mock.patch.dict(os.environ)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -45,6 +45,12 @@ class VoiceOverRunner(unittest.TestCase):
     def test_a_voiceover_in_use_is_left_alone(self):
         self.running.return_value = True
         with mock.patch.object(runner, 'fixture') as fixture, self.assertRaisesRegex(SystemExit, 'already on. Nothing was started'):
+            runner.run(runner.BROWSERS)
+        fixture.assert_not_called()
+        self.stop.assert_not_called()
+
+    def test_without_the_right_to_press_keys_nothing_is_started(self):
+        with mock.patch.object(runner, 'keys_allowed', return_value=False), mock.patch.object(runner, 'fixture') as fixture, self.assertRaisesRegex(SystemExit, 'Nothing was started: .*Accessibility'):
             runner.run(runner.BROWSERS)
         fixture.assert_not_called()
         self.stop.assert_not_called()

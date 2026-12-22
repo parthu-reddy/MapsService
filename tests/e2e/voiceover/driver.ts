@@ -73,7 +73,7 @@ export class Journey{
  readonly voice:VoiceOver;readonly browser:Browser;
  constructor(voice:VoiceOver,browser:Browser){this.voice=voice;this.browser=browser;this.#mark=voice.listener.heard.length;}
  get position(){return this.voice.listener.heard.length;}
- async #send(keys:Parameters<typeof sendKeys>[0]){await this.browser.mustBeFront();this.#mark=this.position;await sendKeys(keys);}
+ async #send(keys:Parameters<typeof sendKeys>[0]){await this.browser.mustBeFront();this.#mark=this.position;try{await sendKeys(keys);}catch(e){throw new Error('macOS refused a key press: '+String((e as Error).cause??e),{cause:e});}}
  async press(name:Command){await this.#send(keyCodeCommands[name]);}
  async activate(){await this.press('performDefaultActionForItem');}
  async enter(){await this.#send({keyCode:KeyCodes.Enter});}

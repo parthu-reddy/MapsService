@@ -298,5 +298,22 @@
    "test_voiceover.py"
   ],
   "expect": "test_a_stale_test_map_stops"
+ },
+ {
+  "name": "key-permission-not-checked",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "if not keys_allowed():",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_without_the_right_to_press_keys"
  }
 ]
