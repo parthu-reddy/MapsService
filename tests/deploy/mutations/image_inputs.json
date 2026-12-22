@@ -1,0 +1,86 @@
+[
+ {
+  "name": "embedded_files_left_out",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "return {path for path in below if not path.endswith('_test.go')} | embedded",
+  "new": "return {path for path in below if path.endswith('.go') and not path.endswith('_test.go')}",
+  "expect": "test_an_embedded_file_counts_wherever_it_is",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ },
+ {
+  "name": "go_sum_left_out",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "counted = set(), {'go.mod', 'go.sum'}",
+  "new": "counted = set(), {'go.mod'}",
+  "expect": "test_go_sum_counts_for_every_go_image",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ },
+ {
+  "name": "build_flags_ignored",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "go = config['go'] if 'go' in entry else None",
+  "new": "go = {**config['go'], 'flags': []} if 'go' in entry else None",
+  "expect": "test_the_build_flags_count_for_every_go_image",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ },
+ {
+  "name": "build_tagged_files_ignored",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "            imports, patterns = scan_go(tree.text(path), path)\n",
+  "new": "            if '//go:build' in tree.text(path):\n                continue\n            imports, patterns = scan_go(tree.text(path), path)\n",
+  "expect": "test_a_build_tagged_file_counts_and_so_does_what_it_imports",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ },
+ {
+  "name": "working_folder_read",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "        return self._contents[blob]\n",
+  "new": "        disk = Path(self.root)/path\n        return disk.read_bytes() if disk.is_file() else self._contents[blob]\n",
+  "expect": "test_same_commit_same_result_from_another_folder_with_a_dirty_tree",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ },
+ {
+  "name": "unlisted_copy_accepted",
+  "file": "scripts/deploy/image_inputs.py",
+  "old": "raise InputError('unlisted-copy', f'{name}: {dockerfile} reads {source!r}, which is {detail}')",
+  "new": "pass",
+  "expect": "test_a_copy_source_outside_the_listed_inputs",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_image_inputs.Changes",
+   "tests.deploy.test_image_inputs.Stops"
+  ]
+ }
+]

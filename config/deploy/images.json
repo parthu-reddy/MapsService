@@ -1,0 +1,141 @@
+{
+  "refresh_days": 7,
+  "go": {
+    "version": "1.27.5",
+    "env": {
+      "GOTOOLCHAIN": "local",
+      "GOTELEMETRY": "off",
+      "GOFLAGS": "-mod=readonly",
+      "CGO_ENABLED": "0",
+      "GOOS": "linux",
+      "GOARCH": "arm64"
+    },
+    "flags": ["-trimpath"]
+  },
+  "images": {
+    "app": {
+      "dockerfile": "deploy/Dockerfile.app",
+      "context": "out/app",
+      "go": {"output": "out/app", "commands": ["maps-edge", "maps-spatial", "maps-routing", "maps-probe"]},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": false
+    },
+    "tools": {
+      "dockerfile": "deploy/Dockerfile.tools",
+      "context": "out/tools",
+      "go": {"output": "out/tools", "commands": ["maps-db"]},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": false
+    },
+    "public": {
+      "dockerfile": "deploy/publicmaps/Dockerfile",
+      "context": "out/public",
+      "go": {"output": "out/public", "commands": ["maps-public"]},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": false
+    },
+    "assets": {
+      "dockerfile": "deploy/publicmaps/Dockerfile.assets",
+      "context": "out/assets",
+      "go": {"output": "out/assets", "commands": ["maps-assets"]},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": false
+    },
+    "release": {
+      "dockerfile": "deploy/Dockerfile.release",
+      "context": "out/release",
+      "go": {"output": "out/release", "commands": ["maps-release"]},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": false
+    },
+    "postgis": {
+      "dockerfile": "deploy/Dockerfile.postgis",
+      "context": ".",
+      "inputs": ["deploy/postgis/**"],
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 12,
+      "system_packages": true
+    },
+    "caddy": {
+      "dockerfile": "deploy/Dockerfile.proxy",
+      "context": ".",
+      "inputs": ["proxy/go.mod", "proxy/go.sum", "proxy/admission/**", "proxy/cmd/**"],
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "cache": {
+      "dockerfile": "deploy/Dockerfile.cache",
+      "context": ".",
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "redis": {
+      "dockerfile": "deploy/Dockerfile.identity-cache",
+      "context": ".",
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "nominatim": {
+      "dockerfile": "deploy/Dockerfile.search",
+      "context": ".",
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "planetiler": {
+      "dockerfile": "deploy/Dockerfile.planetiler",
+      "context": ".",
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "valhalla": {
+      "dockerfile": "deploy/Dockerfile.valhalla",
+      "context": ".",
+      "platforms": ["linux/arm64", "linux/amd64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm", "linux/amd64": "ubuntu-24.04"},
+      "push_minutes": 20,
+      "system_packages": true
+    },
+    "gateway": {
+      "external_dockerfile": "ApiGateway/Dockerfile",
+      "context": ".",
+      "commits": {"file": "deploy/java-integration.json", "repositories": ["ApiGateway", "Deployment"]},
+      "maven": {
+        "java_version": "21",
+        "distribution": "temurin",
+        "command": "mvn -B clean package -Pci-tests -s ApiGateway/.github/maven-settings.xml -f ApiGateway/pom.xml"
+      },
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 8,
+      "system_packages": true
+    },
+    "martin": {
+      "mirror": {"file": "config/technology/P02-candidates.json", "image": "martin", "platform": "linux/arm64"},
+      "platforms": ["linux/arm64"],
+      "runners": {"linux/arm64": "ubuntu-24.04-arm"},
+      "push_minutes": 25,
+      "system_packages": false
+    }
+  }
+}

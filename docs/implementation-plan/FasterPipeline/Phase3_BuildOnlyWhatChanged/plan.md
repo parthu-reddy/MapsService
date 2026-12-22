@@ -49,6 +49,9 @@ fingerprint and the workflow both read it, so a recipe cannot change without the
 - **Pins do not cause builds.** The two generated files in `internal/nationaltiles` are reached by none of the eight served commands (checked with `go list`).
 - **System packages.** All images except the five Go ones and `martin` install or inherit distribution packages, so they are rebuilt when `_BUILT` is older than
   the refresh age. It is one setting in `images.json`, 7 days unless the user chooses otherwise (D2).
+- **The gateway's commit does not cover all of it.** ApiGateway's Dockerfile names its base image without a digest, and its parent POM is a snapshot. Decided: a
+  newer base or shared library reaches the gateway when its pinned commit moves, at the refresh age, or when a build is asked for by hand.
+- **Measured over the last 20 publishes:** 43 image changes against 300 builds. The seven third-party images changed 0 times.
 - **One matrix job builds every planned image** in parallel, one runner each, and hands its digest over as an artifact. `pins` requires the set of digests received to
   equal the set `gate` planned. Go images restore a compile cache; the provenance check on every binary stays.
 

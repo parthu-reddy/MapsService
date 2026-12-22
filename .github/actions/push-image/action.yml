@@ -1,0 +1,89 @@
+# One bounded image push with one retry on a fresh builder (OCIR pushes have stalled for over an hour with no error,
+# ApiGateway workflow, 2026-10-13). The caller has already logged in to the registry and checked this repository out.
+# A composite action's steps cannot have timeout-minutes (they can have continue-on-error), so `timeout` around
+# `docker buildx build` is the bound. This folder is an input of every image's fingerprint (scripts/deploy/image_inputs.py).
+name: push-image
+description: Build and push one image, bounded, with one retry on a fresh builder; returns its digest.
+inputs:
+  context:
+    description: Build context folder
+    required: true
+  file:
+    description: Dockerfile
+    required: true
+  platforms:
+    description: Platforms to build
+    required: true
+  tags:
+    description: Tags to push, one a line (or give outputs)
+    default: ''
+  outputs:
+    description: A buildx --output value that pushes, such as a push by digest (or give tags)
+    default: ''
+  push-minutes:
+    description: Time limit of each attempt, in minutes
+    required: true
+outputs:
+  digest:
+    description: Digest of the pushed image
+    value: ${{ steps.push.outputs.digest || steps.retry.outputs.digest }}
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+    - id: push
+      continue-on-error: true
+      shell: bash
+      env:
+        CONTEXT: ${{ inputs.context }}
+        FILE: ${{ inputs.file }}
+        PLATFORMS: ${{ inputs.platforms }}
+        TAGS: ${{ inputs.tags }}
+        OUTPUTS: ${{ inputs.outputs }}
+        PUSH_MINUTES: ${{ inputs.push-minutes }}
+      run: |
+        set -euo pipefail
+        [[ "$PUSH_MINUTES" =~ ^[1-9][0-9]*$ ]] || { echo "push-minutes must be a whole number of minutes"; exit 1; }
+        args=(--file "$FILE" --platform "$PLATFORMS" --provenance=mode=max)
+        if [ -n "$TAGS" ] && [ -z "$OUTPUTS" ]; then
+          while IFS= read -r tag; do [ -z "$tag" ] || args+=(--tag "$tag"); done <<< "$TAGS"
+          args+=(--push)
+        elif [ -n "$OUTPUTS" ] && [ -z "$TAGS" ]; then
+          args+=(--output "$OUTPUTS")
+        else
+          echo "give exactly one of tags and outputs"; exit 1
+        fi
+        metadata=$(mktemp)
+        timeout --kill-after=30 "$((PUSH_MINUTES * 60))" docker buildx build "${args[@]}" --metadata-file "$metadata" "$CONTEXT"
+        digest=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("containerimage.digest",""))' "$metadata")
+        [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "the push reported no digest ('$digest')"; exit 1; }
+        echo "digest=$digest" >> "$GITHUB_OUTPUT"
+    - if: steps.push.outcome == 'failure'
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+    - id: retry
+      if: steps.push.outcome == 'failure'
+      shell: bash
+      env:
+        CONTEXT: ${{ inputs.context }}
+        FILE: ${{ inputs.file }}
+        PLATFORMS: ${{ inputs.platforms }}
+        TAGS: ${{ inputs.tags }}
+        OUTPUTS: ${{ inputs.outputs }}
+        PUSH_MINUTES: ${{ inputs.push-minutes }}
+      run: |
+        set -euo pipefail
+        [[ "$PUSH_MINUTES" =~ ^[1-9][0-9]*$ ]] || { echo "push-minutes must be a whole number of minutes"; exit 1; }
+        args=(--file "$FILE" --platform "$PLATFORMS" --provenance=mode=max)
+        if [ -n "$TAGS" ] && [ -z "$OUTPUTS" ]; then
+          while IFS= read -r tag; do [ -z "$tag" ] || args+=(--tag "$tag"); done <<< "$TAGS"
+          args+=(--push)
+        elif [ -n "$OUTPUTS" ] && [ -z "$TAGS" ]; then
+          args+=(--output "$OUTPUTS")
+        else
+          echo "give exactly one of tags and outputs"; exit 1
+        fi
+        metadata=$(mktemp)
+        timeout --kill-after=30 "$((PUSH_MINUTES * 60))" docker buildx build "${args[@]}" --metadata-file "$metadata" "$CONTEXT"
+        digest=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("containerimage.digest",""))' "$metadata")
+        [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "the push reported no digest ('$digest')"; exit 1; }
+        echo "digest=$digest" >> "$GITHUB_OUTPUT"
