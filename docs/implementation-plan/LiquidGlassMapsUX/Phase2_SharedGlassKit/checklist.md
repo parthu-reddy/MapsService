@@ -97,3 +97,7 @@ stack above the sheet card (the sheet is at `z-index` 30), or the card covers th
 Maps pins `9449cf3`. `labouffe_ui.py check`, `shared_signin_ui.py` phases 1 to 3, `liquid_glass_ux.py phase2 --labouffe` (4 of 4) and the web
 build pass. The pin check was seen failing with the old commit pinned and with one installed file edited. No Maps screen imports a new
 component yet.
+
+The sign-in screen is the one Maps screen the package draws. Its browser tests (`tests/e2e/maps-session`) pass 25 of 25 in five browser
+setups. First failure: `scripts/e2e/maps_session.py` stopped before any test, because its public test address did not serve the app within
+90 seconds. The same tests were then run against the same server on a local HTTPS address with a throwaway certificate.
