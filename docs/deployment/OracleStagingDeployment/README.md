@@ -68,7 +68,9 @@ Testing uses unit tests, contract checks and these validators. No end-to-end bro
   ("synthetic first") admits no source.
 - 28 of 507 original acceptance scenarios remain. Whether this host may serve environment-gated procedures is H7.
 - No paid provisioning (`paid_provisioning_authorized: false`).
-- Cloudflare zone settings and the labouffe server are the user's; the agent changes neither without being asked.
+- Cloudflare zone settings and the labouffe server are the user's; the agent changes neither without being asked. The one
+  cache rule Maps depends on is recorded as
+  [H8d](Phase8_CloudflareIngress/HumanResponsibility/human-responsibility.md#h8d--cache-rule-for-public-map-tiles).
 
 ## Pitfalls applied
 
