@@ -353,7 +353,7 @@ per cycle between every pair of readings (15 pairs), times the 20 cycles between
   those, but could not tell them from noise. The graphics-object counts are a separate check and stay.
 - *Known when this was chosen*: the readings of all stored runs. The planted leaks and the final runs were not.
 
-#### Result: not accepted, waiting for the user's decision
+#### First result: not accepted, because it read resident memory
 
 The unit tests and the replay behave as written: over the 34 complete stored Chromium runs three verdicts change, all from fail
 to pass (`20261219T151452`, `20261222T081906`, `20261222T083707`), and none the other way. The real browser does not agree.
@@ -381,6 +381,18 @@ Android profile, one leaking texture per cycle on a canvas that the object count
 - Not done: the three Android runs and the desktop run on the final code, because the check would change again.
 - These runs used the previous `P02-candidates.json`, since the current Planetiler image is not on this Mac. It was put back.
 - Evidence: `evidence/P12/graphics-memory/planted` (scripts and logs) and `evidence/P12/workflow-browser`.
+
+#### Second measurement: macOS footprint (user, 22 December: "Use footprint"), written before any run with it
+
+- *Change*: each reading is now the graphics process's `/usr/bin/footprint`, which still counts memory that macOS compressed or
+  swapped out. Resident memory is no longer read. Rule, six readings and the 64 MB limit are unchanged, and so are all other checks.
+- *Not on macOS, or no figure*: the journey fails. It never falls back to resident memory.
+- *Known when this was written*: two clean runs grew 36 and 38 MB, so about 26 MB of the limit is left for a clean run to vary. For the same
+  reason a leak may already fail below 3.2 MB per cycle.
+- *Planted leaks, Android, one run each, in this order*: 2, 3, 3.5, 3.5, 4 and 6 MB per cycle. Accepted only if every run from 3.5 up
+  fails, and on this check. The 2 and 3 MB runs only show where the threshold lies; both are reported whatever they give.
+- *Then, only if accepted*: the Android workflows three times in a row and Chromium desktop once, unfilmed, on the final code. Every result
+  is reported; none is repeated to get a pass.
 
 ### Videos (user, 22 December)
 
