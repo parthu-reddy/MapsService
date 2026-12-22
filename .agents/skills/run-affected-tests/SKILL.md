@@ -13,6 +13,9 @@ python3 -m unittest discover -s tests/deploy               # or one module: pyth
 GO=.tools/go/go1.27.5-darwin-arm64/go/bin/go
 GOTOOLCHAIN=local GOCACHE=$PWD/.tools/go-cache GOPATH=$PWD/.tools/go-path GOFLAGS=-mod=readonly $GO test ./internal/<pkg>/...
 
+# Browser tests: prints only the ones this change needs, with their commands
+python3 scripts/e2e/tags.py --changed
+
 # Contract gates
 make contracts-test
 make contracts-check
