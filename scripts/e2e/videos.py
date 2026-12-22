@@ -170,12 +170,12 @@ def cells(args):
                 yield suite, base, profile
 
 
-def run_cell(suite, base, profile, archive):
+def run_cell(suite, base, profile, archive, journeys=()):
     """Run one cell with video on; return the evidence folders it wrote."""
     env = dict(os.environ, MAPS_E2E_VIDEO='on')
     if suite == 'maps-live':
         before = set((ROOT/'evidence/P12/review-stack').glob('*-journeys/summary.json'))
-        code = subprocess.run([sys.executable, 'scripts/e2e/review_stack.py', 'run', '--profile', profile], cwd=ROOT, env=env, stdout=subprocess.DEVNULL).returncode
+        code = subprocess.run([sys.executable, 'scripts/e2e/review_stack.py', 'run', '--profile', profile, *(part for name in journeys for part in ('--journey', name))], cwd=ROOT, env=env, stdout=subprocess.DEVNULL).returncode
         written = set((ROOT/'evidence/P12/review-stack').glob('*-journeys/summary.json'))-before
         return code, [ROOT/row['evidence'] for path in written for row in json.loads(path.read_text())['rows'] if 'evidence' in row]
     command, folder = FIXTURES[suite]
@@ -197,7 +197,7 @@ def record(args):
         if shutil.disk_usage(out).free < LEAST_FREE:
             raise SystemExit('less than 15 GB free; nothing more is recorded')
         stamp = datetime.now(timezone.utc).isoformat(timespec='seconds')
-        code, evidence = run_cell(suite, base, profile, args.archive_report)
+        code, evidence = run_cell(suite, base, profile, args.archive_report, args.journey or ())
         folder = Path(suite)/(base.strip('/') or 'root')/profile
         if earlier:
             folder /= f'attempt {len(earlier)+1}'
@@ -314,8 +314,11 @@ def main():
     parser.add_argument('--base', action='append', choices=['/', '/maps-service/'])
     parser.add_argument('--profile', action='append', choices=PROFILES)
     parser.add_argument('--again', action='store_true', help='run the chosen cells once more and keep the earlier attempt')
+    parser.add_argument('--journey', action='append', help='real-account journeys to film, by their review_stack.py name; default all')
     parser.add_argument('--archive-report', help='absolute path of a current W01 build-a/report.json')
     args = parser.parse_args()
+    if args.journey and set(args.suite or SUITES) != {'maps-live'}:
+        parser.error('--journey is for --suite maps-live')
     if args.action == 'record' and not args.archive_report and set(args.suite or SUITES) != {'maps-live'}:
         parser.error('--archive-report is required for the fixture suites')
     return 0 if {'record': record, 'index': index}[args.action](args) else 1

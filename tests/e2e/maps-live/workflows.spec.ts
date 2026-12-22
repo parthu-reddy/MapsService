@@ -307,11 +307,13 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await expect(postal.getByRole('button',{name:'Select PIN 234567',exact:true})).toBeVisible();
 
   // Capture visible IDs with PIN 123456 selected before entering edit mode
+  // The PIN moved the map and a filter redraws it: read it once drawn, then expect exactly the filtered road to join.
+  await mapReady(page);
+  await expect.poll(visible).toContain(state);
   const pinVisible=await visible();
-  expect(pinVisible).toContain(state);
   await highwayPrimary.check();
-  const pinBaseline=await visible();
-  expect(pinBaseline).toContain(primary);
+  const pinBaseline=[...pinVisible,primary].sort();
+  await expect.poll(visible).toEqual(pinBaseline);
   await roadsCheckbox.uncheck();
   const pinExpected=pinBaseline.filter(ref=>!expected.roads.includes(ref));
   await expect.poll(visible).toEqual(pinExpected);
