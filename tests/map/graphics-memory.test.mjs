@@ -24,12 +24,12 @@ test('missing, unordered or empty readings are refused',()=>{
  const r=cycles.map(cycle=>({cycle,bytes:450*MB}));
  for(const bad of [r.slice(1),[r[1],r[0],...r.slice(2)],[r[0],r[0],...r.slice(2)],[{cycle:3,bytes:0},...r.slice(1)],[{cycle:3,bytes:NaN},...r.slice(1)]])assert.throws(()=>retainedGrowth(bad));
 });
-test('stored runs: three false alarms go, no run newly fails, and leaks above the limit are still found',()=>{
+test('stored runs: three false alarms go, no run newly fails, and growth added on paper is still found',()=>{
  const old=b=>Math.max(...b)-b[0]>LIMIT,now=b=>retainedGrowth(b.map((bytes,i)=>({cycle:stored.cycles[i],bytes})))>LIMIT;
  assert.equal(stored.runs.length,34);
  assert.deepEqual(stored.runs.filter(r=>old(r.bytes)!==now(r.bytes)).map(r=>r.run),['20261219T151452.665826Z','20261222T081906.234784Z','20261222T083707.212167Z']);
  assert.deepEqual(stored.runs.filter(r=>now(r.bytes)),[]);
  const caught=(rule,perCycle)=>stored.runs.filter(r=>rule(r.bytes.map((b,i)=>b+perCycle*MB*stored.cycles[i]))).length;
- // [MB per cycle, old, now]. Just above the limit both miss runs whose own readings happen to fall.
+ // Arithmetic only: in the real browser, leaked memory leaves these readings (STATUS.md). [MB per cycle, old, now]. Just above the limit both miss runs whose own readings happen to fall.
  for(const [perCycle,before,after] of [[3.5,15,14],[4,19,21],[5,24,26],[6,26,26],[8,30,33],[11,32,34]]){assert.equal(caught(old,perCycle),before);assert.equal(caught(now,perCycle),after);}
 });

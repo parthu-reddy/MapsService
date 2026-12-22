@@ -347,10 +347,40 @@ per cycle between every pair of readings (15 pairs), times the 20 cycles between
 - *Why*: single readings swing by tens of MB, and the first ranges from 362 to 703 MB. One reading is in 5 of the 15 pairs, so a
   high or low one, the first included, moves the median a little but cannot decide it. The old check used the first reading in
   every comparison: a low one failed clean runs, and one of 703 MB would have hidden almost 300 MB of growth.
-- *Steady leak*: without noise the threshold is the old one, 64 MB in 20 cycles, so more than 3.2 MB per cycle.
+- *Steady leak*: on paper the threshold is the old one, 64 MB in 20 cycles, so more than 3.2 MB per cycle. **Wrong in a real
+  browser, see the result below**: it assumes that leaked memory stays visible in the readings.
 - *Not caught*: a single jump that shows only between the first two readings or only in the last one. The old check could catch
-  those, but could not tell them from noise. Growth that never settles is caught; graphics-object counts still cover the rest.
+  those, but could not tell them from noise. The graphics-object counts are a separate check and stay.
 - *Known when this was chosen*: the readings of all stored runs. The planted leaks and the final runs were not.
+
+#### Result: not accepted, waiting for the user's decision
+
+The unit tests and the replay behave as written: over the 34 complete stored Chromium runs three verdicts change, all from fail
+to pass (`20261219T151452`, `20261222T081906`, `20261222T083707`), and none the other way. The real browser does not agree.
+Android profile, one leaking texture per cycle on a canvas that the object counts do not see. In MB, limit 64:
+
+| Run (22 December) | Leak per cycle | In 20 cycles | Resident: old rule | Resident: new rule | Footprint: new rule |
+|---|---|---|---|---|---|
+| `092627` | 3.5 | 70 | 0 | -70 | not read |
+| `092939` | 4 | 80 | 33 | 19 | not read |
+| `093257` | 5 | 100 | 33 | -21 | not read |
+| `093609` | 6 | 120 | 0 | -87 | not read |
+| `093926` | 8 | 160 | 11 | -43 | not read |
+| `094631` | 8 | 160 | 0 | -33 | **163** |
+| `095300` | 4 | 80 | **124** | -55 | **119** |
+| `094326` | none | 0 | **74** | 51 | 38 |
+| `094937` | none | 0 | **82** | **82** | 36 |
+
+- The new rule caught none of the seven leaks and failed one of two clean runs. The old one caught one leak, and failed both clean
+  runs. No smallest caught leak can be stated for either.
+- Cause: the check reads *resident* memory (`ps`). macOS compresses or swaps out pages that nobody touches, which is what leaked
+  textures are, so they leave the reading. In a short test without the journey, resident memory followed the same leak exactly.
+- macOS `footprint` also counts compressed and swapped pages. Under the new rule it read 163 MB for a real 160 MB, 119 for 80, and
+  36 to 38 for the two clean runs. That is two clean runs and two leaks, a promising start and not yet proof.
+- A 16 MB leak was also planted, but that texture was larger than the browser allows, so the run says nothing.
+- Not done: the three Android runs and the desktop run on the final code, because the check would change again.
+- These runs used the previous `P02-candidates.json`, since the current Planetiler image is not on this Mac. It was put back.
+- Evidence: `evidence/P12/graphics-memory/planted` (scripts and logs) and `evidence/P12/workflow-browser`.
 
 ### Videos (user, 22 December)
 

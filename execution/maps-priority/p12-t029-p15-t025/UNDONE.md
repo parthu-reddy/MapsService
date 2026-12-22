@@ -5,8 +5,10 @@ Re-run: `python3 scripts/e2e/review_stack.py all` (real accounts), `run-all.sh <
 
 1. **Unexplained WebKit miss**: P12-T002 once found no saved-area overlay after switching to Dark. Not reproduced; see STATUS.md. If it
    returns, keep the run's video and compare what `useSavedAreas.tsx` drew.
-2. **Graphics-memory check** in `tests/e2e/workflows/flows.spec.ts` fails some Android runs without a leak (STATUS.md). Judge retained
-   growth from the later samples, then prove with a planted graphics leak that it still fails. Needs a decision: it changes a pass rule.
+2. **Graphics-memory check** in `tests/e2e/workflows/flows.spec.ts`: the approved change is on `claude/p12-t029-memory-check` and must
+   not be merged. It misses real leaks, as the old check mostly did, because resident memory drops pages that macOS compresses.
+   Decision needed: read macOS `footprint` instead, with the same rule and the same 64 MB (STATUS.md). Then repeat the planted
+   leaks, three Android runs and one desktop run.
 3. **Person**: screen-reader and readability checklist in
    `phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md`.
    P15-T025 stays open until then.
