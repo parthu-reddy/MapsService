@@ -2,7 +2,7 @@ import {expect} from '@playwright/test';
 import {bengaluruSummary} from './route-oracle';
 import {readFileSync} from 'node:fs';
 const canaries=JSON.parse(readFileSync(new URL('../../../evidence/P04/actual-region-runs/20261025T184845.955377Z/oracle.json',import.meta.url),'utf8')).canaries;
-import {test,state,color} from '../releasepool/workspace-fixture';
+import {test,state,color,pins} from '../releasepool/workspace-fixture';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 // The existing synthetic selection tests cover stale/detail/ACL faults. This
 // distinct source-gated journey uses the user-reviewed actual source records.
@@ -112,7 +112,7 @@ test('real regional map search directions source and postal remain usable throug
  await page.getByLabel('Stop 2 longitude',{exact:true}).fill('77.6291682');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByLabel('Selected route summary')).toContainText('269 m');
  if(secure){expect(await page.evaluate(()=>window.isSecureContext)).toBe(true);expect(insecure).toEqual([]);if(info.project.name.includes('emulated')){const current=page.viewportSize()!;await page.setViewportSize({width:current.height,height:current.width});await expect(state(page)).toHaveText('Dark map ready.');await page.setViewportSize(current);await expect.poll(async()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),{timeout:5000}).toBe(true);await info.attach('emulated-layout',{body:JSON.stringify(await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth}))),contentType:'application/json'});}}
  if(secure)await settleAudit();
- const contexts=audit.filter(r=>r.url.endsWith('/v1/context'));expect(contexts).toHaveLength(1);const pin=JSON.parse(contexts[0].body);expect(pin.synthetic).toBe(false);
+ const contexts=pins(audit);expect(contexts).toHaveLength(1);const pin=contexts[0];expect(pin.synthetic).toBe(false);
  const faults=audit.filter(r=>r.headers['x-maps-fixture-fault']==='transport-outage');if(secure){expect(faults).toHaveLength(1);expect(faults[0].status).toBe(503);expect(faults[0].body).toBe('{}');}
  const data=audit.filter(r=>r.url.includes('/v1/sets/')&&r.headers['x-maps-fixture-fault']!=='transport-outage');for(const r of data){expect(r.headers['x-maps-release']).toBe(pin.release);expect(r.headers['x-maps-contract']).toBe('1');}
  if(secure)for(const r of data.filter(r=>r.status===304)){expect(r.bytes).toBe(0);const initial=data.find(v=>v.url===r.url&&v.status===200&&v.bytes>0);expect(initial).toBeDefined();expect(r.headers.etag).toBe(initial.headers.etag);}

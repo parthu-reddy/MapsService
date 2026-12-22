@@ -1,0 +1,119 @@
+[
+ {
+  "name": "bootstrap-routes-of-current-set",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": "c.get(r.Context(), graph+\"capabilities\", id)",
+  "new": "c.get(r.Context(), c.Base+\"v1/context\", id)",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: TestDocumentCarriesEverySection"
+ },
+ {
+  "name": "bootstrap-never-304",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": "if matches(r.Header.Get(\"If-None-Match\"), etag) {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: TestStrongETagAndNotModified"
+ },
+ {
+  "name": "bootstrap-stored-unchecked",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": "w.Header().Set(\"Cache-Control\", \"no-cache\")",
+  "new": "w.Header().Set(\"Cache-Control\", \"max-age=60\")",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: TestStrongETagAndNotModified"
+ },
+ {
+  "name": "bootstrap-unbounded",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": "if len(body) > MaxBytes {",
+  "new": "if false {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: Test"
+ },
+ {
+  "name": "bootstrap-assets-refuse-document",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": "failure(slog.LevelWarn, \"release_bootstrap_degraded\", \"assets\", \"assets_unavailable\")",
+  "new": "unavailable(\"assets\", \"assets_unavailable\")\n\t\t\treturn",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: TestUnreadableAssetsNeverRefuseTheDocument"
+ },
+ {
+  "name": "bootstrap-any-asset-revision",
+  "file": "internal/releasebootstrap/bootstrap.go",
+  "old": " || v.Revision != revision {",
+  "new": " {",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasebootstrap"
+  ],
+  "expect": "--- FAIL: Test"
+ },
+ {
+  "name": "context-expiry-moves-every-request",
+  "file": "internal/releasepool/http.go",
+  "old": ".UTC().Truncate(m.window / 24)",
+  "new": ".UTC()",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/releasepool"
+  ],
+  "expect": "--- FAIL: Test"
+ },
+ {
+  "name": "assets-gzip-shares-the-etag",
+  "file": "internal/mapassets/assets.go",
+  "old": "encoding, body, etag = \"gzip\", b.zipped, b.zippedETag",
+  "new": "encoding, body = \"gzip\", b.zipped",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/mapassets"
+  ],
+  "expect": "--- FAIL: TestAssetGzipRepresentation"
+ },
+ {
+  "name": "assets-gzip-without-vary",
+  "file": "internal/mapassets/assets.go",
+  "old": "w.Header().Set(\"Vary\", \"Accept-Encoding\")\n",
+  "new": "",
+  "command": [
+   ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "./internal/mapassets"
+  ],
+  "expect": "--- FAIL: TestAssetGzipRepresentation"
+ }
+]

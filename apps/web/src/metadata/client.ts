@@ -1,25 +1,11 @@
 import {boundedResponse} from '../areas/response';
-export const BYTES=65536;
+import {BYTES,fit,members,object} from '../json-members';
 export const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export type Field={type:string;label?:string;unit?:string;values?:string[];required?:boolean;nullable?:boolean};
 export type Definition={schema_version:1;name:string;fields:Record<string,Field>;additional_fields?:boolean};
 export type Snapshot={id:string;revision:number;etag:string;lifecycle:string;document_json:string;document_sha256:string;template_json?:string;recorded_at?:string;author?:string;reason?:string};
 export type Operation={path:string;method:'POST'|'PUT';body:string;key:string;etag?:string;reason?:string;version:number;kind:'record'|'template'};
 export class Failure extends Error{status:number;code:string;constructor(status:number,code:string){super(code);this.status=status;this.code=code;}}
-export function fit(text:string,limit=BYTES){return new TextEncoder().encode(text).byteLength<=limit;}
-// Extract raw top-level values. JSON.parse checks grammar only; accepted decimal
-// tokens are never rebuilt from JavaScript Number. Keys stay in a Map so names
-// such as __proto__ remain ordinary data. Server validation is authoritative.
-export function members(raw:string):Map<string,string>{
- if(!fit(raw))throw Error('PAYLOAD_TOO_LARGE');const parsed=JSON.parse(raw);if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error('Expected a JSON object.');
- let i=0;const skip=()=>{while(/\s/.test(raw[i]??'!'))i++;};const stringEnd=()=>{i++;while(i<raw.length){if(raw[i]==='\\'){i+=2;continue;}if(raw[i++]==='"')return;}throw Error('Invalid JSON string.');};
- const result=new Map<string,string>();skip();i++;skip();while(raw[i]!=='}'){
-  const start=i;stringEnd();const key=JSON.parse(raw.slice(start,i)) as string;if(result.has(key))throw Error('DUPLICATE_KEY');skip();i++;skip();const from=i;let depth=0;
-  while(i<raw.length){const ch=raw[i];if(ch==='"'){stringEnd();continue;}if(ch==='['||ch==='{')depth++;if(ch===']'||ch==='}'){if(depth===0)break;depth--;}if(ch===','&&depth===0)break;i++;}
-  result.set(key,raw.slice(from,i).trim());skip();if(raw[i]===','){i++;skip();}else break;
- };return result;
-}
-export function object(fields:Map<string,string>){return '{'+[...fields].map(([k,v])=>JSON.stringify(k)+':'+v).join(',')+'}';}
 export function setField(raw:string,key:string,value:string|undefined){const m=members(raw);if(value===undefined)m.delete(key);else{JSON.parse(value);m.set(key,value);}const text=object(m);if(!fit(text))throw Error('PAYLOAD_TOO_LARGE');return text;}
 export function document(area:{id:string;revision:number;kind?:'custom_area'|'road_section'},attributes:string,template:{id:string;revision:number}|null,from:string,to:string,sources:string){
  members(attributes);const source=JSON.parse(sources);if(!Array.isArray(source)||source.some(v=>typeof v!=='string'))throw Error('Sources must be a JSON list of strings.');

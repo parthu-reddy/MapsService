@@ -24,7 +24,7 @@ export const test=base.extend<{audit:any[];settleAudit:()=>Promise<void>}>({audi
  if(direct)page.on('response',response=>{if(!response.url().startsWith(origin+prefix)||response.url().endsWith('.pbf')||!response.url().includes('/tiles/')&&response.headers()['x-maps-fixture-fault']!=='transport-outage')return;pending.push((async()=>{try{const [body,headers]=await Promise.all([response.status()===304||response.status()===204?Promise.resolve(Buffer.alloc(0)):response.body(),response.allHeaders()]);expect(body.length).toBeLessThanOrEqual(2097152);rows.push({url:response.url(),status:response.status(),headers,body:body.toString('utf8'),body_base64:body.toString('base64'),bytes:body.length,sha256:createHash('sha256').update(body).digest('hex'),capture:'observed_direct_https_response'});}catch(error){errors.push('direct_response_capture_failed:'+new URL(response.url()).pathname.split('/').slice(-2).join('/')+':'+(error instanceof Error?error.message.slice(0,180):'unknown'));}})());});
  // Observe the actual forwarded bytes before delivery, as in the existing
  // search/native-directions recorder. This also retains empty error bodies.
- await page.route('**/v1/**',async route=>{
+ await page.route(url=>url.pathname.includes('/v1/')||url.pathname.endsWith('/bootstrap'),async route=>{
   if(new URL(route.request().url()).origin!==origin){await route.abort();return;}
   // Configured startup's foundation fallback has separate account/capability
   // contracts. Only the public release namespace must omit browser credentials.
@@ -39,6 +39,8 @@ export const test=base.extend<{audit:any[];settleAudit:()=>Promise<void>}>({audi
  (rows as any).settle=async()=>{await Promise.all(pending);};
  await use(rows);await Promise.allSettled(pending);{const file=info.outputPath('workspace-network.json');await writeFile(file,JSON.stringify({rows,errors,consoleRows},null,2));await info.attach('workspace-network',{path:file,contentType:'application/json'});}await forward.dispose();expect(errors).toEqual([]);
 }, {auto:true}],settleAudit:async({audit},use)=>{await use(async()=>{await (audit as any).settle();});}});
+/** The contexts the browser pinned: one per startup document it read. It never asks v1/context itself. */
+export function pins(audit:any[]):any[]{expect(audit.filter(r=>r.url.endsWith('/v1/context'))).toHaveLength(0);return audit.filter(r=>r.url.endsWith('/bootstrap')).map(r=>JSON.parse(r.body).context);}
 export const state=(page:Page)=>page.getByRole('status',{name:'Map status',exact:true});
 export async function open(page:Page){await page.goto(origin+(process.env.MAPS_POOL_UI_BASE??prefix)+'?lon=77.6&lat=12.97&z=12');await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});}
 export async function color(page:Page,rgb:number[]){const p=PNG.sync.read(await page.locator('.map-canvas canvas').screenshot({scale:'css',animations:'disabled'}));let n=0;for(let i=0;i<p.data.length;i+=4)if(rgb.every((v,j)=>Math.abs(p.data[i+j]-v)<16))n++;return n;}

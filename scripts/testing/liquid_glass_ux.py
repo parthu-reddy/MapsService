@@ -3,6 +3,7 @@
 
   python3 scripts/testing/liquid_glass_ux.py phase1
   python3 scripts/testing/liquid_glass_ux.py phase2 [--package DIR] [--labouffe DIR]
+  python3 scripts/testing/liquid_glass_ux.py phase3 --report FILE [--web DIR]
 
 phase1: every UI element and unmatched spec selector has a decided home (inventory_complete), the interaction map is
 current (inventory_current), no control an acceptance scenario owns is removed without quoting its procedure
@@ -14,19 +15,32 @@ Both stylesheets declare every new glass token for both themes and turn all glas
 pinned build (pin_matches; with --labouffe DIR, the pin is also the reviewed branch head there), and text on glass that
 floats over the map stays readable over every fill and line colour of the map (glass_contrast).
 
+phase3: reads the report.json that ux_baseline.mjs recorded on staging and the built web output (apps/web/dist, or
+--web DIR). Each metric of budgets.json is judged and printed by one check. Only release/bootstrap starts before the
+style is fetched, besides an account check that overlaps it (single_round_trip); no release asset is downloaded twice
+and a warm load fetches nothing immutable again (no_double_download); text responses over 1 KiB are compressed or have
+a reason in budgets.json (compressed); the tile and map-load times of every run are within budgets.json (budgets); the
+initial JavaScript (the entry and its static imports) and the startup JavaScript (that plus what index.html preloads)
+are each within budget and hold no Studio or private module (bundle_budget); and the contract has one bootstrap document
+and keeps v1/context and v1/sets/ (contract_in_place). That all three servers answer with that one schema is held by the
+Go tests in internal/releasebootstrap, which this check only requires to exist.
+
 The hand-made fields this gate defines go on ui rows and on selectors that match no ui row:
   target  "kept", "removed", "outside" (selectors only: not the Maps web app) or {"component","accessible_name"}
   reason  {"text", "quotes": [{"scenario","pointer","quote"}]}; required for "removed" and "outside"
-Later phases add their own checks to PHASES. Standard library only; node is run for the map, baseline and export checks.
+Later phases add their own checks to PHASES. Standard library only; node is run for the map, report and export checks.
 """
 import argparse
+import gzip
 import importlib.util
 import json
 import re
 import subprocess
 import sys
 import tempfile
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 PHASE1 = 'docs/implementation-plan/LiquidGlassMapsUX/Phase1_Inventory'
@@ -268,8 +282,7 @@ def check_baseline_present(path, run, root):
         problems.append(('node was not found', None))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         problems.append((f'validate() gave no answer: {clip(error, 200)}', None))
-    if document.get('origin') != ORIGIN:
-        problems.append((f'origin is {clip(document.get("origin"), 80)!r}, not {ORIGIN}', None))
+    problems += origin_problem(document)
     provenance = document.get('provenance')
     provenance = provenance if isinstance(provenance, dict) else {}
     if provenance.get('git_dirty') is not False:
@@ -284,6 +297,12 @@ def check_baseline_present(path, run, root):
         except (OSError, subprocess.SubprocessError) as error:
             problems.append((f'git could not look up the commit: {clip(error, 200)}', None))
     return problems, f'{ORIGIN} at {str(commit)[:12]}'
+
+
+def origin_problem(document):
+    if document.get('origin') == ORIGIN:
+        return []
+    return [(f'origin is {clip(document.get("origin"), 80)!r}, not {ORIGIN}', None)]
 
 
 def read_json(path):
@@ -687,7 +706,411 @@ def phase2(root, run, package=None, labouffe=None):
             ('glass_contrast', lambda: check_glass_contrast(stylesheet(), map_colours(root)))]
 
 
-PHASES = {'phase1': phase1, 'phase2': phase2}
+PHASE3 = 'docs/implementation-plan/LiquidGlassMapsUX/Phase3_FastStartAndServing'
+BUDGETS = f'{PHASE3}/budgets.json'
+WEB = 'apps/web/dist'
+ENTRY_SOURCE = 'apps/web/src/main.tsx'
+WORKSPACE = 'map/Workspace.tsx'
+WORKER = 'maplibre-gl-worker.mjs'
+CONTRACT = 'contracts/openapi/maps-v1.json'
+BROWSERS = ('chromium-desktop', 'webkit-ios-emulated')
+BOOTSTRAP_PATH = '/api/v1/release/bootstrap'
+# The account check runs beside startup and nothing on the map path waits for it (validation.md).
+BESIDE_STARTUP = '/api/v1/maps-session/session'
+STYLE = re.compile(r'/styles/(?:streets|dark)\.json$')
+RELEASE_ASSET = re.compile(r'/assets/[0-9a-f]{64}/')
+# The web files Caddy serves as immutable (deploy/Caddyfile.cloudflare): Vite's content-named files and the MapLibre
+# worker, whose version is in its query.
+IMMUTABLE_WEB = re.compile(r'/assets/(?:[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+|maplibre-gl-worker\.mjs)$')
+# The budgets of plan.md 3.4 (and startup_js, see budgets.json) and the unit each limit is written in. A missing or an unknown one fails.
+BUDGET_UNITS = {'first_tile_request_cold': 's', 'first_tile_request_warm': 's', 'map_load_cold': 's',
+                'serial_requests_before_map': 'requests', 'initial_js_compressed': 'KiB', 'startup_js_compressed': 'KiB',
+                'asset_bytes_downloaded_twice': 'assets'}
+# Code that loads only when a signed-in user opens it (plan.md 3.3), as paths under apps/web/src and chunk names.
+PRIVATE_SOURCE = re.compile(r'areas/AreaStudio\.tsx|roads/RoadPanel\.tsx|metadata/.+|map/AnalysisPanel\.tsx|'
+                            r'map/RelationsPanel\.tsx')
+PRIVATE_CHUNK = re.compile(r'AreaStudio|RoadPanel|AnalysisPanel|RelationsPanel|terra-draw|(?:^|/)metadata/')
+# Static import and re-export statements; `import type` is erased and `import(` is not matched.
+IMPORT = re.compile(r'(?:^|[;}])[ \t]*(?:import|export)(?![\w(])(?!\s+type\b)\s*([^;\'"()=]*?\bfrom\s*)?[\'"]([^\'"\n]+)[\'"]',
+                    re.M)
+GO_GUARDS = ('func TestDocumentMatchesTheContract(', 'func TestEveryReleaseServerMountsThisHandler(')
+
+
+def number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+
+
+def load_budgets(root):
+    """({id: limit}, [compression exception], problems)."""
+    document, wrong = read_json(root / BUDGETS)
+    if wrong or not isinstance(document, dict):
+        return {}, [], [(f'budgets.json: {wrong or "not an object"}', None)]
+    limits, problems = {}, []
+    rows = document.get('metrics')
+    for row in rows if isinstance(rows, list) else []:
+        name = row.get('id') if isinstance(row, dict) else None
+        if name not in BUDGET_UNITS or name in limits:
+            problems.append((f'budgets.json has an unknown or repeated metric {clip(name, 60)}', None))
+        elif not number(row.get('limit')) or row.get('unit') != BUDGET_UNITS[name]:
+            problems.append((f'budgets.json {name} is not a limit in {BUDGET_UNITS[name]}', None))
+        else:
+            limits[name] = row['limit']
+    problems += [(f'budgets.json has no usable {name}', None) for name in BUDGET_UNITS if name not in limits]
+    exceptions = document.get('compression_exceptions', [])
+    if not isinstance(exceptions, list) or not all(
+            isinstance(e, dict) and filled(e.get('path_suffix')) and filled(e.get('reason')) for e in exceptions):
+        problems.append(('budgets.json compression_exceptions is not a list of {path_suffix, reason}', None))
+        exceptions = []
+    return limits, exceptions, problems
+
+
+def load_report(path, run, root):
+    """([(run label, phase, load)], problems). Any problem leaves no runs, so nothing is judged on a bad report."""
+    if path is None:
+        return [], [('--report is required', None)]
+    document, wrong = read_json(Path(path))
+    if wrong or not isinstance(document, dict):
+        return [], [(f'cannot read the report: {wrong or "not an object"}', None)]
+    try:
+        result = run(['node', '--input-type=module', '-e', VALIDATE], root, stdin=json.dumps(document))
+        errors = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return [], [(f'validate() gave no answer: {clip(error, 200)}', None)]
+    if not isinstance(errors, list):
+        return [], [(f'validate() did not answer with a list: {clip(result.stderr or "no output", 300)}', None)]
+    if errors:
+        return [], [(f'the report has {len(errors)} schema errors: {clip("; ".join(map(str, errors[:3])), 400)}', None)]
+    if origin_problem(document):
+        return [], origin_problem(document)
+    runs = []
+    for browser in BROWSERS:
+        for phase in ('cold', 'warm'):
+            try:
+                loads = document['browsers'][browser]['startup'][phase]
+                found = [(f'{browser} {phase} {i + 1}', phase, load) for i, load in enumerate(loads)]
+                if not found or not all(isinstance(load['requests'], list) and load['requests']
+                                        for _, _, load in found):
+                    raise KeyError
+            except (KeyError, TypeError):
+                return [], [(f'the report has no {phase} requests for {browser}', None)]
+            runs += found
+    return runs, []
+
+
+def before_style(load):
+    """(same-origin API requests that started before the first style fetch, or None without a style fetch)."""
+    rows = load['requests']
+    starts = [r['start_ms'] for r in rows if STYLE.search(r['path'])]
+    if not starts:
+        return None
+    api = [r for r in rows if r['same_origin'] and '/api/' in r['path'] and r['start_ms'] < min(starts)]
+    # Only while the bootstrap is still unanswered does the account check overlap it, so that it cannot be serial.
+    answered = [r['end_ms'] for r in api if r['path'].endswith(BOOTSTRAP_PATH) and number(r.get('end_ms'))]
+    return [r for r in api if not (answered and r['path'].endswith(BESIDE_STARTUP) and r['start_ms'] < min(answered))]
+
+
+def check_single_round_trip(runs, limit):
+    problems, lines = [], []
+    for label, _, load in runs:
+        found = before_style(load)
+        if found is None:
+            problems.append(('no style fetch in the run', label))
+            continue
+        lines.append(f'serial_requests_before_map: measured {len(found)} requests, budget {limit} requests, run {label}')
+        if len(found) > limit or [r['path'].endswith(BOOTSTRAP_PATH) for r in found] != [True]:
+            names = ', '.join(r['path'] for r in found) or 'none'
+            problems.append((f'API requests before the style fetch are {clip(names, 300)}, not only release/bootstrap',
+                             label))
+    return problems, f'only release/bootstrap starts before the style fetch in {len(runs)} runs', *lines
+
+
+def check_no_double_download(runs, limit):
+    problems, lines = [], []
+    for label, phase, load in runs:
+        assets = [r for r in load['requests'] if r['same_origin'] and RELEASE_ASSET.search(r['path'])]
+        if not assets:
+            problems.append(('the run has no release asset request, so nothing can be judged', label))
+            continue
+        if phase == 'cold':
+            paths = [r['path'] for r in assets]
+            twice = sorted({p for p in paths if paths.count(p) > 1})
+            what = 'requested more than once'
+        else:
+            twice = [r['path'] for r in load['requests'] if r['same_origin'] and r['from_cache'] is not True
+                     and (RELEASE_ASSET.search(r['path']) or IMMUTABLE_WEB.search(r['path']))]
+            what = 'fetched over the network when warm'
+        if len(twice) > limit:
+            problems.append((f'{len(twice)} assets {what} (first: {clip(twice[0].rsplit("/", 1)[-1], 80)})', label))
+        lines.append(f'asset_bytes_downloaded_twice: measured {len(twice)} assets, budget {limit}, run {label}')
+    return problems, f'{len(runs)} runs', *lines
+
+
+def text_kind(row):
+    """js, css, json, pbf or font for a response the plan wants compressed, else None."""
+    path, kind = row['path'].lower(), row.get('content_type') or ''
+    for name, suffixes, types in (('js', ('.js', '.mjs'), ('javascript',)), ('css', ('.css',), ('text/css',)),
+                                  ('json', ('.json',), ('application/json', '+json')),
+                                  ('pbf', ('.pbf', '.mvt'), ('protobuf', 'vector-tile')),
+                                  ('font', ('.ttf', '.otf', '.woff', '.woff2'), ('font/', 'application/font'))):
+        if path.endswith(suffixes) or any(t in kind for t in types):
+            return name
+    return None
+
+
+def check_compressed(runs, exceptions):
+    problems, judged, excused = [], 0, set()
+    for label, _, load in runs:
+        for row in load['requests']:
+            status = row.get('status')
+            if not row['same_origin'] or row.get('failure') or row.get('from_cache') is True \
+                    or not isinstance(status, int) or not 200 <= status < 300 or status == 204:
+                continue
+            if not {'content_type', 'content_encoding', 'body_bytes'} <= set(row) or row['body_bytes'] is None:
+                problems.append((f'the report has no size or encoding for {clip(row["path"], 100)}', label))
+                continue
+            if not text_kind(row):
+                continue
+            judged += 1
+            if row['body_bytes'] <= 1024 or row['content_encoding'] not in (None, '', 'identity'):
+                continue
+            reason = next((e for e in exceptions if row['path'].endswith(e['path_suffix'])), None)
+            if reason:
+                excused.add(reason['path_suffix'])
+            else:
+                problems.append((f'{clip(row["path"], 100)} is {row["body_bytes"]} bytes without Content-Encoding', label))
+    if not judged and not problems:
+        problems.append(('no text response was recorded', None))
+    used = f'; recorded reasons used for {", ".join(sorted(excused))}' if excused else ''
+    return problems, f'{judged} text responses over {len(runs)} runs are compressed or small{used}'
+
+
+def check_budgets(runs, limits):
+    problems, lines = [], []
+
+    def judge(name, label, measured, unit):
+        if measured is None:
+            problems.append((f'{name} was not measured', label))
+            lines.append(f'{name}: measured nothing, budget {limits[name]} {unit}, run {label}')
+            return
+        lines.append(f'{name}: measured {measured:g} {unit}, budget {limits[name]} {unit}, run {label}')
+        if measured > limits[name]:
+            problems.append((f'{name} is {measured:g} {unit}, over {limits[name]} {unit}', label))
+
+    for label, phase, load in runs:
+        for name, field, only in (('first_tile_request_cold', 'first_tile_request_ms', 'cold'),
+                                  ('first_tile_request_warm', 'first_tile_request_ms', 'warm'),
+                                  ('map_load_cold', 'maplibre_load_ms', 'cold')):
+            if phase == only:
+                value = load.get(field)
+                judge(name, label, value / 1000 if number(value) else None, 's')
+    return problems, f'{len(lines)} measurements within budget', *lines
+
+
+def static_sources(root, roots):
+    """(the source files and packages `roots` import statically, directly or not; problems)."""
+    base = (root / ENTRY_SOURCE).parent
+    pending, seen, packages, problems = list(roots), set(), set(), []
+    while pending:
+        file = pending.pop().resolve()
+        if file in seen:
+            continue
+        seen.add(file)
+        try:
+            source = blank_comments(file.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            problems.append((f'cannot read the source {file.name}', None))
+            continue
+        for clause, name in IMPORT.findall(source):
+            members = re.fullmatch(r'\{(.*)\}\s*from\s*', clause or '', re.S)
+            if members and all(m.strip().startswith('type ') for m in members[1].split(',') if m.strip()):
+                continue
+            name = name.split('?')[0]
+            if not name.startswith('.'):
+                packages.add(name)
+                continue
+            target = file.parent / name
+            found = next((c for c in (target, *(Path(f'{target}{e}') for e in ('.ts', '.tsx', '.js', '.mjs')),
+                                      target / 'index.ts', target / 'index.tsx') if c.is_file()), None)
+            if found is None:
+                problems.append((f'{file.name} imports {name}, which is not a file', None))
+            elif found.suffix in ('.ts', '.tsx', '.js', '.mjs'):
+                pending.append(found)
+    base = base.resolve()
+    return {f.relative_to(base).as_posix() for f in seen if f.is_relative_to(base)}, packages, problems
+
+
+class Preloads(HTMLParser):
+    """The hrefs index.html asks the browser to preload as modules."""
+    def __init__(self):
+        super().__init__()
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == 'link' and 'modulepreload' in (values.get('rel') or '').split():
+            self.hrefs.append(values.get('href') or '')
+
+
+def gzipped(path):
+    return len(gzip.compress(path.read_bytes(), 9, mtime=0))
+
+
+def check_bundle_budget(root, web, initial_limit, startup_limit):
+    directory = Path(web).resolve() if web else root / WEB
+    manifest, wrong = read_json(directory / '.vite/manifest.json')
+    if wrong or not isinstance(manifest, dict):
+        return [(f'no Vite manifest at {directory / ".vite/manifest.json"} (build with build.manifest): '
+                 f'{wrong or "not an object"}', None)], ''
+    if not all(isinstance(c, dict) and isinstance(c.get('file'), str) and isinstance(c.get('imports', []), list)
+               for c in manifest.values()):
+        return [('the Vite manifest has a chunk without a file or with imports that are not a list', None)], ''
+    entries = [key for key, chunk in manifest.items() if chunk.get('isEntry')]
+    if not entries:
+        return [('the Vite manifest names no entry chunk', None)], ''
+    page = Preloads()
+    try:
+        page.feed((directory / 'index.html').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return [('the built index.html cannot be read', None)], ''
+    problems, lines, seen, totals = [], [], set(), {'entry': 0, 'preloaded': 0}
+    # The entry's closure is walked first, so a file the entry imports counts as initial even when it is preloaded too.
+    pending = [(key, 'entry') for key in entries]
+    for href in page.hrefs:
+        path = urlsplit(href).path
+        # The 478 KiB baseline is the entry script as transferred; MapLibre's worker file was not in it, so it is
+        # listed here and left out of the total.
+        if path.rsplit('/', 1)[-1] == WORKER:
+            try:
+                size = gzipped(directory / 'assets' / WORKER)
+                lines.append(f'js_file not counted, as in the baseline: assets/{WORKER}, {size} bytes gzip')
+            except OSError:
+                problems.append((f'preloaded file assets/{WORKER} cannot be read', None))
+            continue
+        key = next((k for k, c in manifest.items() if path == c['file'] or path.endswith('/' + c['file'])), None)
+        if key is None:
+            problems.append((f'index.html preloads {clip(href, 100)}, which the manifest does not describe', None))
+        else:
+            pending.append((key, 'preloaded'))
+    while pending:
+        key, why = pending.pop(0)
+        if key in seen:
+            continue
+        seen.add(key)
+        chunk = manifest.get(key)
+        if chunk is None:
+            problems.append((f'the manifest imports {clip(key, 100)}, which it does not describe', None))
+            continue
+        imports = [(name, why) for name in chunk.get('imports', [])]
+        pending = imports + pending if why == 'entry' else pending + imports
+        named = ' '.join(str(v) for v in (key, chunk.get('src', ''), chunk.get('name', '')))
+        if PRIVATE_CHUNK.search(named):
+            problems.append((f'private chunk {clip(key, 100)} is downloaded at startup', None))
+        if chunk['file'].endswith(('.js', '.mjs')):
+            try:
+                size = gzipped(directory / chunk['file'])
+            except OSError:
+                problems.append((f'built file {clip(chunk["file"], 100)} cannot be read', None))
+                continue
+            totals[why] += size
+            lines.append(f'js_file counted ({why}): {chunk["file"]}, {size} bytes gzip')
+    if not totals['entry']:
+        problems.append(('the entry has no JavaScript', None))
+    # A module bundled into a chunk has no manifest row of its own, so the sources say what each chunk holds.
+    web_source = (root / ENTRY_SOURCE).parent.parent
+    roots = [root / ENTRY_SOURCE] + [web_source / str(manifest[k]['src']) for k in sorted(seen)
+                                     if k in manifest and str(manifest[k].get('src', '')).startswith('src/')]
+    sources, packages, unreadable = static_sources(root, roots)
+    problems += unreadable
+    problems += [(f'startup code imports private {name} statically', None) for name in sorted(sources)
+                 if PRIVATE_SOURCE.fullmatch(name)]
+    problems += [(f'startup code imports {name} statically', None) for name in sorted(packages)
+                 if name.startswith('terra-draw')]
+    # The workspace (and MapLibre with it) is asked for at once; leaving its preload out must not hide its size.
+    if WORKSPACE not in sources and not any(manifest.get(k, {}).get('src') == f'src/{WORKSPACE}' for k in seen):
+        problems.append((f'{WORKSPACE} is neither imported by the entry nor preloaded, so it is not counted', None))
+    for name, size, limit in (('initial_js_compressed', totals['entry'], initial_limit),
+                              ('startup_js_compressed', totals['entry'] + totals['preloaded'], startup_limit)):
+        measured = size / 1024
+        if measured > limit:
+            problems.append((f'{name} is {measured:.1f} KiB, over {limit} KiB', None))
+        lines.append(f'{name}: measured {measured:.1f} KiB, budget {limit} KiB, run {directory.name} build')
+    return problems, f'{len(seen)} chunks downloaded at startup, no private module', *lines
+
+
+def check_contract_in_place(root):
+    document, wrong = read_json(root / CONTRACT)
+    try:
+        paths, schemas = document['paths'], document['components']['schemas']
+        bootstrap = schemas['ReleaseBootstrap']
+        answered = paths[BOOTSTRAP_PATH]['get']['responses']['200']['content']['application/json']['schema']
+        shape = set(bootstrap['properties'])
+    except (KeyError, TypeError):
+        return [(f'{CONTRACT} has no {BOOTSTRAP_PATH} answered by ReleaseBootstrap'
+                 f'{": " + wrong if wrong else ""}', None)], ''
+    problems = [(f'the contract has a v2 path {clip(p, 100)}', None) for p in paths if re.search(r'/v2(?:/|$)', p)]
+    if answered != {'$ref': '#/components/schemas/ReleaseBootstrap'}:
+        problems.append(('the bootstrap path does not answer with ReleaseBootstrap', None))
+    problems += [(f'second bootstrap path {clip(p, 100)}', None) for p in paths
+                 if p.endswith('bootstrap') and p != BOOTSTRAP_PATH]
+    problems += [(f'second bootstrap shape {clip(n, 100)}', None) for n, s in schemas.items()
+                 if n != 'ReleaseBootstrap' and (re.search('bootstrap|startup', n, re.I)
+                                                 or isinstance(s, dict) and set(s.get('properties', {})) == shape)]
+
+    def source(path):
+        try:
+            return re.sub(r'(?m)^\s*//.*$', '', (root / path).read_text(encoding='utf-8'))
+        except OSError:
+            problems.append((f'{path} cannot be read', None))
+            return None
+
+    pool = source('internal/releasepool/http.go')
+    for name, mark in (('v1/context', 'protocol+"/context"'), ('v1/sets/', 'parts[1] != "sets"')):
+        if pool is not None and mark not in pool:
+            problems.append((f'{name} is no longer served by internal/releasepool/http.go', None))
+    for path in ('internal/nationalrelease/server.go', 'internal/regionalmap/regional.go',
+                 'internal/releasestartup/start.go'):
+        server = source(path)
+        if server is not None and '"v1/", public)' not in server:
+            problems.append((f'{path} no longer mounts v1/', None))
+    guards = source('internal/releasebootstrap/bootstrap_test.go')
+    problems += [(f'the Go guard {g[5:-1]} is gone', None) for g in GO_GUARDS if guards is not None and g not in guards]
+    return problems, ('one bootstrap schema, no v2 path, v1/context and v1/sets/ served; the three servers are held to '
+                      'the schema by the Go tests in internal/releasebootstrap')
+
+
+def phase3(root, run, report=None, web=None):
+    loaded = []
+    limits, exceptions, bad_budgets = load_budgets(root)
+
+    def runs():
+        if not loaded:
+            loaded.append(load_report(report, run, root))
+        return loaded[0]
+
+    def on_report(check, *needed):
+        def checked():
+            found, problems = runs()
+            if problems or bad_budgets and needed:
+                return problems + (bad_budgets if needed else []), ''
+            return check(found, *(value() for value in needed))
+        return checked
+
+    def bundle():
+        names = ('initial_js_compressed', 'startup_js_compressed')
+        if any(name not in limits for name in names):
+            return bad_budgets, ''
+        return check_bundle_budget(root, web, *(limits[name] for name in names))
+
+    return [('single_round_trip', on_report(check_single_round_trip, lambda: limits['serial_requests_before_map'])),
+            ('no_double_download', on_report(check_no_double_download,
+                                             lambda: limits['asset_bytes_downloaded_twice'])),
+            ('compressed', on_report(check_compressed, lambda: exceptions)),
+            ('budgets', on_report(check_budgets, lambda: limits)),
+            ('bundle_budget', bundle),
+            ('contract_in_place', lambda: check_contract_in_place(root))]
+
+
+PHASES = {'phase1': phase1, 'phase2': phase2, 'phase3': phase3}
 
 
 def describe(problems):
@@ -710,20 +1133,25 @@ def main(argv=None, root=ROOT, run=run_command):
     parser.add_argument('phase')
     parser.add_argument('--package', help='phase2: a built packages/labouffe-ui directory instead of the pinned one')
     parser.add_argument('--labouffe', help=f'phase2: a FoodDeliveryAppUI checkout whose {REVIEWED} must be the pin')
+    parser.add_argument('--report', help='phase3: the report.json ux_baseline.mjs wrote on staging')
+    parser.add_argument('--web', help=f'phase3: the built web output, default {WEB}')
     args = parser.parse_args(argv)
     if args.phase not in PHASES:
         print(f"FAIL: {clip(args.phase, 40)} is not implemented; implemented: {', '.join(PHASES)}")
         return 2
     failed = 0
-    options = (args.package, args.labouffe) if args.phase == 'phase2' else ()
+    options = {'phase2': (args.package, args.labouffe), 'phase3': (args.report, args.web)}.get(args.phase, ())
     checks = PHASES[args.phase](root, run, *options)
     for name, check in checks:
         try:
-            problems, summary = check()
+            problems, summary, *lines = check()
         except Exception as error:  # a defect in a check must not hide the checks after it
             problems, summary = [(f'the check crashed: {type(error).__name__}: {clip(error, 200)}', None)], ''
+            lines = []
         failed += bool(problems)
         print(f"{'FAIL' if problems else 'PASS'} {name}: {describe(problems) if problems else summary}")
+        for line in lines:
+            print(f'  {line}')
     print(f"{'FAIL' if failed else 'PASS'}: {args.phase}, {len(checks) - failed} of {len(checks)} checks passed")
     return 1 if failed else 0
 

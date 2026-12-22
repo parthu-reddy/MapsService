@@ -227,10 +227,9 @@ def public_checks(origin, config, results, details, carry=None):
     details['capabilities'] = {n: features.get(n) for n in ('postal', 'routing', 'search', 'editing', 'terrain')}
     if not results['bootstrap']:
         return
-    # Search covers addresses and POIs only when the set says so (search-options.json, read by the browser).
-    status, options = client.request(base + 'search-options.json', service=False)
-    details['search_kind'] = (options or {}).get('search_kind')
-    results['capabilities'] = results['capabilities'] and status == 200 and details['search_kind'] == 'osm_addresses_places_and_pois'
+    # Search covers addresses and POIs only when the set says so (the startup document, read by the browser).
+    details['search_kind'] = (boot.get('search_options') or {}).get('search_kind')
+    results['capabilities'] = results['capabilities'] and details['search_kind'] == 'osm_addresses_places_and_pois'
     status, pin = client.request(base + 'v1/context', service=False)
     if status != 200:
         details['context'] = dict(status=status)
@@ -239,9 +238,8 @@ def public_checks(origin, config, results, details, carry=None):
     services = {name: urllib.parse.urljoin(base, url) for name, url in pin['services'].items()}
     details['release'] = pin['release']
 
-    status, notices = client.request(base + 'attribution.json', service=False)
-    text = json.dumps(notices or {})
-    results['attribution'] = status == 200 and 'OpenStreetMap' in text and 'ODbL' in text and 'CC0' in text \
+    text = json.dumps(boot.get('attribution') or {})
+    results['attribution'] = 'OpenStreetMap' in text and 'ODbL' in text and 'CC0' in text \
         and config['postal']['source_sha256'] in text and config['osm_source_sha256'] in text
 
     # ---- postal

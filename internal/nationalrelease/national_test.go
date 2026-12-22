@@ -385,7 +385,7 @@ func TestGeocoderRefusals(t *testing.T) {
 func TestConfigShape(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	h := strings.Repeat("a", 64)
-	valid := Config{Postal: c, Search: SearchConfig{EngineURL: "http://nominatim:8080", Manifest: filepath.Join(root, "manifest.json"), ManifestSHA: h}, BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
+	valid := Config{Postal: c, Search: SearchConfig{EngineURL: "http://nominatim:8080", Manifest: filepath.Join(root, "manifest.json"), ManifestSHA: h}, BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
 	valid.Routing.ServingFile, valid.Routing.ServingSHA, valid.Routing.Directory, valid.Routing.BuildSHA = "/d/s.json", h, "/d/g", h
 	valid.Routing.AccessFile, valid.Routing.AccessSHA, valid.Routing.CorpusFile, valid.Routing.CorpusSHA = "/d/a.bin", h, "/d/c.json", h
 	valid.Routing.QAFile, valid.Routing.QASHA, valid.Routing.EngineURL = "/d/q.json", h, "http://valhalla:8002"
@@ -394,6 +394,7 @@ func TestConfigShape(t *testing.T) {
 	}
 	for name, mutate := range map[string]func(*Config){
 		"basemap":  func(c *Config) { c.BasemapRelease = "x" },
+		"assets":   func(c *Config) { c.AssetsURL = "http://assets:8793/assets/" },
 		"notice":   func(c *Config) { c.OSMNotice = "short" },
 		"newline":  func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
 		"engine":   func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
@@ -420,5 +421,21 @@ func TestUUIDOfIsVersion4(t *testing.T) {
 	}
 	if a, b := uuidOf(strings.Repeat("1", 64)), uuidOf(strings.Repeat("2", 64)); a == b {
 		t.Fatal("distinct digests share an id", a)
+	}
+}
+
+// The startup document names the source each notice covers.
+func TestBootstrapNoticesAndOptions(t *testing.T) {
+	h, osm, pin := strings.Repeat("a", 64), strings.Repeat("b", 64), strings.Repeat("c", 64)
+	c := Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
+	got, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin)
+	if err != nil || got.Base != Base || got.Assets == nil || len(got.Notices) != 2 {
+		t.Fatal(err, got)
+	}
+	if got.Notices[0].Text != c.OSMNotice || got.Notices[0].SourceSHA256 != osm || got.Notices[1].Text != c.PostalNotice || got.Notices[1].SourceSHA256 != pin {
+		t.Fatal("notices", got.Notices)
+	}
+	if o := got.SearchOptions; o.Scope != "country_development" || o.PostalNeighbors != AdjacencyAlgorithm || o.ProductionAdmitted || o.SearchSource != nil {
+		t.Fatal("options", *o)
 	}
 }

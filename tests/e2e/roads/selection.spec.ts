@@ -178,9 +178,9 @@ test('road template builder pins exact typed values history retirement and denie
  await editor.getByRole('button',{name:'Retire metadata template',exact:true}).click();await expect(message).toHaveText('Template retired. Historical definitions retained.');await editor.getByRole('button',{name:'Save metadata',exact:true}).click();await expect(message).toContainText('TEMPLATE_RETIRED');await expect(revision).toContainText('revision 2 · draft');
  await editor.getByRole('button',{name:'Load metadata record',exact:true}).click();await expect(message).toHaveText('Loaded metadata revision 2.');await expect(editor.getByRole('group',{name:'Centimetre inspection · pinned revision 2',exact:true})).toBeVisible();await expect(attrs).toHaveValue('{"distance":5}');
  await editor.getByRole('button',{name:'Refresh metadata templates',exact:true}).click();await expect(message).toHaveText('Choose an optional template.');await editor.getByLabel('Metadata template',{exact:true}).selectOption(template);
- // Transport denial is distinct from the native current-grant revocation checks.
- await page.route('**/api/v1/road-metadata/templates/'+template+'/*',r=>r.fulfill({status:404,headers:{'Cache-Control':'private, no-store'},json:{code:'NOT_FOUND'}}));await editor.getByRole('button',{name:'Load metadata template',exact:true}).click();await expect(message).toContainText('NOT_FOUND');await expect(attrs).toHaveValue('{"distance":5}');await expect(revision).toHaveCount(0);await expect(editor.getByLabel('Metadata template',{exact:true}).locator('option')).toHaveCount(1);await page.unroute('**/api/v1/road-metadata/templates/'+template+'/*');
- await fs.writeFile(info.outputPath('road-template-retry.json'),JSON.stringify({reference,record,template,attempts},null,2));await editor.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('road-template.png'),animations:'disabled',fullPage:false});
+ // Transport denial is distinct from the native current-grant revocation checks. It hides the whole private editor.
+ await page.route('**/api/v1/road-metadata/templates/'+template+'/*',r=>r.fulfill({status:404,headers:{'Cache-Control':'private, no-store'},json:{code:'NOT_FOUND'}}));await editor.getByRole('button',{name:'Load metadata template',exact:true}).click();await expect(attrs).toHaveCount(0);await expect(revision).toHaveCount(0);await expect(editor.getByLabel('Metadata template',{exact:true})).toHaveCount(0);await page.unroute('**/api/v1/road-metadata/templates/'+template+'/*');
+ await fs.writeFile(info.outputPath('road-template-retry.json'),JSON.stringify({reference,record,template,attempts},null,2));await page.screenshot({path:info.outputPath('road-template.png'),animations:'disabled',fullPage:false});
 });
 
 test('road metadata pagination preserves exact next records older history and unsaved drafts',async({page},info)=>{
@@ -236,7 +236,8 @@ test('road metadata pagination preserves exact next records older history and un
   await editor.getByRole('button',{name:'Metadata history',exact:true}).click();await expect(message).toHaveText('Immutable metadata history.');expect(await historyRevisions()).toEqual(first);await expect(older).toBeVisible();await kept();await expect(revision).toContainText(record+' · revision 21 · draft');
  });
  const sectionPath=new URL('api/v1/road-metadata/sections/'+reference,url).pathname,historyPath=new URL('api/v1/road-metadata/records/'+record+'/history',url).pathname;
- expect(requests).toContain(sectionPath+'?after='+ordered[19]);expect(requests).toContain(historyPath+'?before=2');expect(requests.filter(p=>p===sectionPath)).toHaveLength(2);expect(requests.filter(p=>p===historyPath)).toHaveLength(2);
+ expect(requests).toContain(sectionPath+'?after='+ordered[19]);expect(requests).toContain(historyPath+'?before=2');// The periodic access check repeats both reads.
+ expect(requests.filter(p=>p===sectionPath).length).toBeGreaterThanOrEqual(2);expect(requests.filter(p=>p===historyPath).length).toBeGreaterThanOrEqual(2);
  await fs.writeFile(info.outputPath('road-pagination-observations.json'),JSON.stringify({section:reference,record,ordered_ids:ordered,first_page:ordered.slice(0,20),last_page:ordered.slice(20),history_first:Array.from({length:20},(_,i)=>21-i),history_last:[1],requests},null,2));
 });
 test('reverse intervals point scope both directions and whole road stay explicit',async({page})=>{

@@ -1,12 +1,12 @@
-import {useEffect,useLayoutEffect,useRef,useState,useMemo} from 'react';
-import {Map as MapGL,NavigationControl,type GeoJSONSource,type RequestParameters,type TransformStyleFunction} from 'maplibre-gl';
+import {useEffect,useLayoutEffect,useRef,useState,useMemo,type RefObject} from 'react';
+import {Map as MapGL,NavigationControl,addProtocol,type GeoJSONSource,type RequestParameters,type TransformStyleFunction} from 'maplibre-gl';
 import {TerraDraw,TerraDrawPolygonMode,TerraDrawSelectMode} from 'terra-draw';
 import {TerraDrawMapLibreGLAdapter} from 'terra-draw-maplibre-gl-adapter';
 import type {Feature,Polygon} from 'geojson';
 import {useSession} from '../Session';
 import type {PrivateClearReason} from '../session-controller';
 import {mapsIdentity} from '../auth-lifecycle';
-import {verifyAssets} from '../map-assets/load';
+import {VerifiedAssets,loadVerified,readRelease} from '../map-assets/load';
 import {AreaDocument,type AreaFeature} from './document';
 import {editRingVertex,type VertexOperation} from './vertices';
 import {canonicalExport,documentJSON,metadataJSON,editorRequest,IMPORT_BYTES,NAME_BYTES,fitsBytes,type AreaInput,type Result} from './model';
@@ -16,19 +16,21 @@ import {useSavedAreas} from './useSavedAreas';
 import {observeMapResources} from '../map/resource-observer';
 import type {RepairConsent} from './saved';
 import {StudioResources,repairHistory as retainRepair,type RepairRecord} from './resources';
+addProtocol('verified',loadVerified);
 const preserve:TransformStyleFunction=(previous,next)=>{
  if(!previous)return next;
  const owns=(id:string)=>id.startsWith('area-draw-')||id==='area-canonical'||id==='area-repair';
  return {...next,sources:{...next.sources,...Object.fromEntries(Object.entries(previous.sources).filter(([id])=>owns(id)))},layers:[...next.layers,...previous.layers.filter(l=>'source'in l&&typeof l.source==='string'&&owns(l.source))]};
 };
-export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspaceMap:MapGL|null}){
+/** The studio behind LazyAreaStudio's button: `opener` is that button and `onOverlayStatus` fills its status line. */
+export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverlayStatus}:{releaseURL:string;workspaceMap:MapGL|null;open:boolean;setOpen:(open:boolean)=>void;opener:RefObject<HTMLButtonElement|null>;onOverlayStatus:(text:string)=>void}){
  const {controller:session}=useSession();
- const [open,setOpen]=useState(false),[revision,setRevision]=useState(0),[message,setMessage]=useState('Create an area or import an explicit EPSG:4326 document. Drafts stay in this tab.'),[ready,setReady]=useState(false);
+ const [revision,setRevision]=useState(0),[message,setMessage]=useState('Create an area or import an explicit EPSG:4326 document. Drafts stay in this tab.'),[ready,setReady]=useState(false);
  const metadataRaw=useRef('{"attributes":{}}'),doc=useRef<AreaDocument|null>(null),metadata=useRef<Omit<AreaInput,'geometry'>>({name:'Untitled area',attributes:{}}),[name,setName]=useState('Untitled area');
  const [ring,setRing]=useState(''),[part,setPart]=useState(''),[vertex,setVertex]=useState(0),[lon,setLon]=useState(''),[lat,setLat]=useState('');
  const [drawing,setDrawing]=useState(false),[busy,setBusy]=useState(false),[result,setResult]=useState<Result|null>(null),[preview,setPreview]=useState<{kind:'import'|'repair';value:Result;revision:number}|null>(null),[importText,setImportText]=useState(''),[exportText,setExportText]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),element=useRef<HTMLDivElement>(null),map=useRef<MapGL|null>(null),draw=useRef<TerraDraw|null>(null),loading=useRef(false),pending=useRef<{kind:'new'|'part'|'hole';part:string;revision:number}|null>(null),theme=useRef(false),assets=useRef('');
- const epoch=useRef(0),resources=useRef(new StudioResources()),localRevision=useRef(0),opener=useRef<HTMLButtonElement>(null),repairBefore=useRef<string|null>(null);
+ const epoch=useRef(0),resources=useRef(new StudioResources()),localRevision=useRef(0),repairBefore=useRef<string|null>(null);
  const privateDraft=useRef(false);
  const acceptedRepair=useRef<RepairConsent|null>(null);
  const [repairHistory,setRepairHistory]=useState<RepairRecord[]>([]);
@@ -60,11 +62,12 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
   pending.current={kind,part,revision:doc.current?.value.revision??0};setDrawing(true);invalidate();draw.current.setMode('polygon');setMessage('Choose at least three vertices; close on the first vertex or press Enter. Escape discards drawing.');
  }
  useEffect(()=>{
-  if(!open)return;dialog.current?.showModal();let disposed=false,m:MapGL|undefined,stopGraphics:(()=>void)|undefined,graphicsLost=false,restoring=false;const controller=new AbortController();setReady(false);finishDrawing();theme.current=false;
+  if(!open)return;dialog.current?.showModal();let disposed=false,m:MapGL|undefined,verified:VerifiedAssets|undefined,stopGraphics:(()=>void)|undefined,graphicsLost=false,restoring=false;const controller=new AbortController();setReady(false);finishDrawing();theme.current=false;
+  const unavailable=()=>{if(!disposed)setMessage('Area map resource unavailable. Draft and coordinate controls are retained.');};
   void(async()=>{try{
-   const release=await verifyAssets(releaseURL,controller.signal);if(disposed)return;assets.current=release.asset_url+'/styles/';
+   const release=await readRelease(new URL(releaseURL,location.href).href,controller.signal);if(disposed)return;const checked=verified=new VerifiedAssets(release,unavailable);assets.current=release.asset_url+'/styles/';
    const prefixes=[release.asset_url+'/',release.tilejson.slice(0,release.tilejson.lastIndexOf('/')+1)];
-   m=new MapGL({container:element.current!,trackResize:true,style:assets.current+'streets.json',center:[77.603,12.977],zoom:14,maxZoom:22,attributionControl:{compact:true},localIdeographFontFamily:false,transformRequest:raw=>{const u=new URL(raw,location.href);if(u.search||u.hash||u.username||!prefixes.some(p=>u.href.startsWith(p)))throw Error('Unapproved map resource');return {url:u.href,credentials:'omit'} as unknown as RequestParameters;}});
+   m=new MapGL({container:element.current!,trackResize:true,style:assets.current+'streets.json',center:[77.603,12.977],zoom:14,maxZoom:22,attributionControl:{compact:true},localIdeographFontFamily:false,transformRequest:raw=>{const u=new URL(raw,location.href);if(u.search||u.hash||u.username||!prefixes.some(p=>u.href.startsWith(p)))throw Error('Unapproved map resource');return {url:checked.owns(u.href)?checked.url(u.href):u.href,credentials:'omit'} as unknown as RequestParameters;}});
    observeMapResources(m,'editor');map.current=m;m.addControl(new NavigationControl());const current=m;
    m.getCanvas().setAttribute('aria-label','Interactive area map');
    // Stop the adapter before MapLibre's target-phase context-loss listener
@@ -83,12 +86,12 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
      else if(!operation&&doc.current){const currentDoc=doc.current,expected=currentDoc.value.revision,ids=new Set(currentDoc.draft().bindings.map(b=>b.id)),features=editor.getSnapshot().filter(f=>ids.has(String(f.id))) as Feature<Polygon>[];queueMicrotask(()=>{if(!disposed&&draw.current===editor&&doc.current===currentDoc)action(()=>{currentDoc.replaceEditor(features,expected);},'Vertex edit applied to the draft.');});}
     });
    });
-   m.on('error',()=>{if(!disposed)setMessage('Area map resource unavailable. Draft and coordinate controls are retained.');});
+   m.on('error',unavailable);
    m.on('webglcontextlost',()=>{if(!disposed){graphicsLost=true;setReady(false);finishDrawing();setMessage('Area graphics interrupted. Draft and coordinate controls are retained. Restore graphics or Retry area map.');}});
    m.on('webglcontextrestored',()=>{if(!disposed){graphicsLost=false;restoring=true;}});
    m.on('idle',()=>{if(disposed||graphicsLost||!draw.current)return;if(restoring){restoring=false;draw.current.start();refresh('Area graphics restored. Draft retained.',false);setReady(true);}else if(redrawPending.current&&!pending.current)refresh(undefined,false);});
   }catch{if(!disposed)setMessage('Area map unavailable. Import, draft and coordinate controls are retained. Retry area map after graphics support returns.');}})();
-  return ()=>{disposed=true;controller.abort();pending.current=null;const editor=draw.current;draw.current=null;map.current=null;stopGraphics?.();try{editor?.stop();}finally{m?.remove();}};
+  return ()=>{disposed=true;controller.abort();pending.current=null;const editor=draw.current;draw.current=null;map.current=null;stopGraphics?.();try{editor?.stop();}finally{m?.remove();verified?.close();}};
  },[open,releaseURL,mapRetry]);
  useEffect(()=>()=>{epoch.current++;resources.current.dispose();pending.current=null;repairBefore.current=null;},[]);
  useEffect(()=>{
@@ -132,8 +135,9 @@ export function AreaStudio({releaseURL,workspaceMap}:{releaseURL:string;workspac
   refresh(reason==='account_changed'?'Previous account draft discarded.':'Private saved draft cleared after access changed.');
  }
  const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:clearSavedDraft,map:workspaceMap});
+ useEffect(()=>onOverlayStatus(savedControls.overlayStatus),[savedControls.overlayStatus,onOverlayStatus]);
  function close(){invalidate();resources.current.dispose();finishDrawing();setOpen(false);queueMicrotask(()=>opener.current?.focus());}
- return <><button ref={opener} onClick={()=>setOpen(true)}>Open area studio</button><p role="status" aria-label="Area overlay status">{savedControls.overlayStatus}</p>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDownCapture={e=>{
+ return <>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDownCapture={e=>{
   if(e.key!=='Tab')return;
   // Explicitly wrap the modal boundary. Firefox can leave Tab stuck on the
   // final MapLibre attribution summary instead of wrapping its native dialog.

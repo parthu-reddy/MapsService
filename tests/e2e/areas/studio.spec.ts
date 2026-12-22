@@ -88,7 +88,11 @@ test('unadmitted extension remains unavailable while core map and editor work',a
  const transit=page.getByRole('option',{name:'Transit · unavailable',exact:true});
  await expect(transit).toHaveAttribute('disabled','');
  expect(await transit.evaluate((option:HTMLOptionElement)=>option.disabled)).toBe(true);
- await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeDisabled();
+ // The availability request itself is refused here, so the button stays usable for a retry; trying must not give a route.
+ for(const [stop,lon,lat] of [[1,'77.60','12.97'],[2,'77.61','12.98']]){await page.getByLabel(`Stop ${stop} longitude`,{exact:true}).fill(String(lon));await page.getByLabel(`Stop ${stop} latitude`,{exact:true}).fill(String(lat));}
+ await page.getByRole('button',{name:'Calculate directions',exact:true}).click();
+ await expect(page.getByRole('status',{name:'Directions status'})).toContainText(/unavailable/i);
+ await expect(page.getByRole('radio',{name:/route/i})).toHaveCount(0);
  const refused=[];
  for(const path of ['api/v1/routes/capabilities','api/v1/traffic','api/v1/transit','api/v1/satellite','unvalidated-feed.json']){
   const response=await context.request.get(new URL(path,url).href);

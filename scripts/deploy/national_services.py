@@ -317,7 +317,7 @@ def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', eng
                                   index_sha256=files[f'{DATA}/postal/index.json']),
                     adjacency=f'{DATA}/postal/adjacency.json', adjacency_sha256=files[f'{DATA}/postal/adjacency.json']),
         search=search_config(config, search_manifest),
-        basemap_release=basemap_release, osm_notice=config['osm_notice'], postal_notice=config['postal']['notice'])
+        basemap_release=basemap_release, assets_url='http://assets:8793', osm_notice=config['osm_notice'], postal_notice=config['postal']['notice'])
     if routing['build_sha256'] != national['routing']['build_sha256']:
         raise Refused('shipment and configuration disagree on the routing build')
     return dict(version=1, mode='production', listen=listen, national=national)

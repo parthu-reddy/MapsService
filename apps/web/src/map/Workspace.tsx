@@ -1,14 +1,13 @@
-import {AnalysisPanel} from './AnalysisPanel';
+import {AnalysisPanel,RelationsPanel,SavedRoutePanel} from './LazyPanels';
 import type {RouteSelection} from './analyses';
-import {RelationsPanel} from './RelationsPanel';
 import {PrivateAreas} from './PrivateAreas';
 import {observeMapResources} from './resource-observer';
 import {publicJSON} from './release';
 import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
-import {Map as MapGL,LngLat,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
+import {Map as MapGL,LngLat,addProtocol,NavigationControl,ScaleControl,AttributionControl,Marker,type MapGeoJSONFeature,type RequestParameters} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {verifyAssets} from '../map-assets/load';
+import {VerifiedAssets,checkRelease,loadVerified,readRelease,type AssetRelease} from '../map-assets/load';
 import {coordinate,DEFAULT_FILTERS,DEFAULT_VIEW,HIGHWAYS,parseView,publicReference,RequestEpoch,validateFilters,viewLink,type Filters,type Theme,type View} from './model';
 import './workspace.css';
 import {PostalExplorer} from './PostalExplorer';
@@ -17,9 +16,8 @@ import {BoundarySearch} from './PrivateBoundaryLookup';
 import type {EndpointChoice} from './discovery';
 import {recalledView,rememberView,forgetView} from './view-state';
 import {type PublicSelection} from './model';
-import {SavedRoutePanel} from './SavedRoutePanel';
-import {AreaStudio} from '../areas/AreaStudio';
-import {RoadPanel} from '../roads/RoadPanel';
+import {AreaStudio} from '../areas/LazyAreaStudio';
+import {RoadPanel} from '../roads/LazyRoadPanel';
 import {CanonicalFeature} from './CanonicalFeature';
 import {locationFix} from './location';
 import {countryMap,type CountryMap} from './country';
@@ -29,13 +27,14 @@ import type {ExpressionSpecification,FilterSpecification,StyleSpecification} fro
 import {TerrainControl} from './TerrainControl';
 import {terrainPrefix} from './terrain';
 
+addProtocol('verified',loadVerified);
 type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string};
 type StateBoundary={id:string;name:string};
 const stateBoundary:ExpressionSpecification=['all',['==',['get','class'],'administrative'],['==',['get','admin_level'],'4']];
 function initial():ReturnType<typeof parseView>&{error:string}{try{return {...parseView(location.search||recalledView()),error:''};}catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,error:'This view link is invalid. The default public view is shown.'};}}
 /** With a static releaseURL the basemap comes from the public map services; an attached national release then serves
  * search, postal and directions only, beside it. Without a releaseURL the release serves the whole map. */
-export function Workspace({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,notices=[]}:{releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;notices?:string[]}){
+export function Workspace({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,notices=[],assets:startupAssets}:{releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;notices?:string[];assets?:AssetRelease|null}){
  const national=!!release&&!!releaseURL,publicOnly=!!release&&!releaseURL;
  const [routeCalculation,setRouteCalculation]=useState<RouteSelection|null>(null);
  const [savedSelection,setSavedSelection]=useState<{id:string;sequence:number}|null>(null);
@@ -46,6 +45,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  const isCountry=scope==='india';
  const [country,setCountry]=useState<CountryMap|null>(null);
  const fitCountry=useRef(!!countryURL&&!start.mapScope&&!location.search);
+ const styledMap=useRef<MapGL|null>(null);
  const baseLayerFilters=useRef(new globalThis.Map<string,FilterSpecification|undefined>());
  const [states,setStates]=useState<StateBoundary[]>([]);
  const [stateFilter,setStateFilter]=useState('');
@@ -119,12 +119,13 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
  // created link only when its public view operands actually change.
  useEffect(()=>{if(!publicCamera.current&&!sensitiveLocation.current&&!locating)rememberView(view,filters,publicSelection,countryURL?scope:undefined);setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,pinRef,searchRef,tileRef,scope,countryURL]);
- useEffect(()=>{const m=map.current;if(m?.isStyleLoaded())applyFilters(m);
+ // isStyleLoaded() stays false until every tile has arrived, so it would drop a filter changed while the map loads.
+ useEffect(()=>{const m=map.current;if(m&&styledMap.current===m)applyFilters(m);
   if(firstFilters.current)firstFilters.current=false;else{tileSelection.current=undefined;setTileRef(undefined);}
   setVisible([]);setSelection(null);setSelectionState('Filters changed. Select a visible feature.');
  },[filters,stateFilter]);
  useEffect(()=>{
-  const token=epoch.current.next(),abort=new AbortController();let m:MapGL|undefined;
+  const token=epoch.current.next(),abort=new AbortController();let m:MapGL|undefined,verified:VerifiedAssets|undefined,failed=false;
   restoredTile.current=false;setReady(false);setStatus('Checking public map resources…');setShare('');setSelection(null);setVisible([]);
   void(async()=>{
    try{
@@ -139,7 +140,10 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     }
     const configured=new URL(mapURL,location.href);
     if(configured.username||configured.password||configured.search||configured.hash||!(configured.protocol==='https:'||configured.protocol==='http:'&&['localhost','127.0.0.1'].includes(configured.hostname)))throw Error('Configure a trusted public map release URL.');
-    const assetRelease=await verifyAssets(configured.href,abort.signal,release&&!releaseURL&&!isCountry?async(raw,signal)=>release.request('tiles',release.resource(raw).slice(release.pin!.services.tiles.length),signal):undefined);if(!epoch.current.current(token))return;
+    const inSet=release&&!releaseURL&&!isCountry?async(raw:string,signal:AbortSignal)=>release.request('tiles',release.resource(raw).slice(release.pin!.services.tiles.length),signal):undefined;
+    // The startup document already carries the release this build names; read release.json only when it does not.
+    const known=!inSet&&startupAssets&&startupAssets.asset_url+'/release.json'===configured.href?checkRelease(startupAssets,configured.href):undefined;
+    const assetRelease=known??await readRelease(configured.href,abort.signal,inSet);if(!epoch.current.current(token))return;
     const tiles=new URL(assetRelease.tilejson),assets=new URL(assetRelease.asset_url);
     if(tiles.origin!==assets.origin||tiles.search||tiles.hash||tiles.username||!/^\/.*public\/[a-f0-9]{64}\/basemap.json$/.test(tiles.pathname))throw Error('Invalid public tile release.');
     if(release&&!releaseURL&&!isCountry){release.resource(tiles.href);release.resource(assets.href);if(tiles.href!==expectedTileJSON)throw Error('Invalid public map resources.');}
@@ -148,8 +152,10 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     tileRelease.current=tiles.pathname.split('/').at(-2)!;
     if(selectedCountry&&tiles.pathname!=='/public/'+selectedCountry.archive+'/basemap.json')throw Error('India map archive identity changed.');
     const v=viewRef.current;
+    const unavailable=()=>{if(epoch.current.current(token)){failed=true;verified?.mapLoad('resources_unavailable');setReady(false);setStatus('Map resources could not be loaded. Check the release and retry.');}};
+    const checked=verified=new VerifiedAssets(assetRelease,unavailable,inSet);
     let style:string|StyleSpecification=assetPrefix+'styles/'+theme+'.json';
-    if(isCountry){const response=await fetch(style,{signal:abort.signal,credentials:'omit',redirect:'error'});if(!response.ok)throw Error('India map style unavailable. Retry map.');style=countryStyle(await publicJSON(response,1048576));}
+    if(isCountry)style=countryStyle(JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+theme+'.json',abort.signal))));
     if(!epoch.current.current(token))return;
     baseLayerFilters.current.clear();
     // A regional source limits supported centre coordinates. Requiring the
@@ -160,14 +166,15 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
      transformConstrain:centerBounds?(p,z)=>({center:new LngLat(Math.max(centerBounds[0][0],Math.min(centerBounds[1][0],p.lng)),Math.max(centerBounds[0][1],Math.min(centerBounds[1][1],p.lat))),zoom:Math.max(8,Math.min(22,z))}):undefined,
      // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
      // at runtime so same-origin public maps also send no account cookies.
-     transformRequest:raw=>{const elevation=elevationPrefix&&new URL(raw,location.href).href.startsWith(elevationPrefix);const url=new URL(release&&!releaseURL&&!isCountry&&!elevation?release.resource(raw):raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix,...(elevationPrefix?[elevationPrefix]:[])].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
+     transformRequest:raw=>{const elevation=elevationPrefix&&new URL(raw,location.href).href.startsWith(elevationPrefix);const url=new URL(release&&!releaseURL&&!isCountry&&!elevation?release.resource(raw):raw,location.href);if(url.username||url.password||url.search||url.hash||![tilePrefix,assetPrefix,...(elevationPrefix?[elevationPrefix]:[])].some(prefix=>url.href.startsWith(prefix)))throw Error('Unapproved public map resource.');return {url:checked.owns(url.href)?checked.url(url.href):url.href,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
+    m.once('load',()=>{if(epoch.current.current(token)&&!failed)checked.mapLoad(null);});
     observeMapResources(m,'workspace');map.current=m;setPostalMap(m);m.addControl(new NavigationControl({visualizePitch:true}));m.addControl(new ScaleControl({unit:'metric'}));m.addControl(new AttributionControl({compact:false}));
     m.getCanvas().setAttribute('aria-label','Interactive public map');m.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     const current=m;
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(epoch.current.current(token))current.fitBounds([[67,5],[99,38]],{padding:35,duration:0});});}
-    let failed=false,interactive=false,graphicsLost=false,refreshStates=true;
-    current.on('style.load',()=>{if(epoch.current.current(token))applyFilters(current);});
-    current.on('error',event=>{if('sourceId' in event&&typeof event.sourceId==='string'&&event.sourceId.startsWith('maps-elevation'))return;if(epoch.current.current(token)){failed=true;setReady(false);setStatus('Map resources could not be loaded. Check the release and retry.');}});
+    let interactive=false,graphicsLost=false,refreshStates=true;
+    current.on('style.load',()=>{if(epoch.current.current(token)){styledMap.current=current;applyFilters(current);}});
+    current.on('error',event=>{if('sourceId' in event&&typeof event.sourceId==='string'&&event.sourceId.startsWith('maps-elevation'))return;unavailable();});
     current.on('webglcontextlost',()=>{if(epoch.current.current(token)){graphicsLost=true;interactive=false;setReady(false);setStatus('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
     current.on('webglcontextrestored',()=>{if(epoch.current.current(token)){graphicsLost=false;setStatus('Restoring map graphics…');}});
     current.on('idle',()=>{
@@ -208,8 +215,8 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
     // Permission is requested only by the Locate button, below. No watchPosition.
    }catch(error){if(epoch.current.current(token)&&!abort.signal.aborted){setReady(false);setStatus(error instanceof Error?error.message:'Map unavailable. Retry map.');}}
   })();
-  return ()=>{epoch.current.next();locationEpoch.current.next();clearTimeout(locationTimer.current);abort.abort();marker.current?.remove();marker.current=null;m?.remove();map.current=null;setPostalMap(null);setLocating(false);};
- },[releaseURL,release,countryURL,scope,theme,retry,terrainURL]);
+  return ()=>{epoch.current.next();locationEpoch.current.next();clearTimeout(locationTimer.current);abort.abort();marker.current?.remove();marker.current=null;m?.remove();verified?.close();map.current=null;styledMap.current=null;setPostalMap(null);setLocating(false);};
+ },[releaseURL,release,countryURL,scope,theme,retry,terrainURL,startupAssets]);
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p,...(isCountry?{zoom:Math.max(14,map.current.getZoom())}:{})});setCoordMessage(Math.abs(p[1])>85.051129?'Coordinate retained; the map view stops at the Mercator latitude limit.':'Coordinate shown without rounding your input.');}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
  function locate(){forgetView();marker.current?.remove();marker.current=null;
   if(!window.isSecureContext){setLocationState('Location requires a secure connection. You can still browse and pick coordinates.');return;}
@@ -227,7 +234,7 @@ export function Workspace({releaseURL,release,countryURL,countryRouting=false,co
  }
  function changeScope(next:MapScope){if(next===scope)return;clearLocation();setPinRef(undefined);setSearchRef(undefined);setTileRef(undefined);setShare('');setStateFilter('');setStates([]);fitCountry.current=next==='india';const v={...DEFAULT_VIEW,theme};viewRef.current=v;publicCamera.current=null;setPrivateFocus(false);setView(v);setCoords([String(v.lon),String(v.lat)]);setScope(next);}
  function changeTheme(next:Theme){if(next!==theme){locationEpoch.current.next();setLocating(false);setView({...viewRef.current,theme:next});setTheme(next);}}
- function browseFeatures(){const current=map.current;if(!current?.isStyleLoaded())return;
+ function browseFeatures(){const current=map.current;if(!current||styledMap.current!==current)return;
   const items=new globalThis.Map<string,Selection>();
   for(const feature of current.queryRenderedFeatures()){const ref=publicReference(feature.properties);if(ref&&!items.has(ref))items.set(ref,{ref,layer:feature.sourceLayer??'',properties:{...feature.properties},release:tileRelease.current});}
   const ordered=[...items.values()].sort((a,b)=>a.ref.localeCompare(b.ref));setVisible(isCountry?ordered.slice(0,200):ordered);setSelectionState(isCountry&&items.size>200?'Showing the first 200 of '+items.size+' visible features. Zoom in to narrow the list.':items.size?'Choose a visible feature below.':'No public features in this view.');

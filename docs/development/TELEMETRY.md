@@ -149,9 +149,23 @@ stage, allowlisted cause, measured `elapsed_ms` and bounded `request_id` (null w
 unavailable). It never logs request URLs/queries, POST bodies, search text, route
 geometry, cookies or raw network exception strings. Explicit caller cancellation
 is classified separately and does not automatically replace the release.
-Runtime discovery also records finite `startup_discovery_transport` and
-`startup_discovery_decode` stages with safe unavailable/invalid/canceled causes;
-an absent 404 bootstrap on an unconfigured foundation is expected and stays quiet.
+Each client startup stage logs `operation=startup`, `stage`, a generated
+`run_id`, `elapsed_ms` and `error_kind` (null on success). `stage=startup` is the
+startup document, with its `request_id`; a refusal adds a finite `step`
+(`transport`, `decode`, `document`, `context_identity`, `route_capabilities`,
+`search_options`, `attribution`, `assets` or `features`) and `error_kind`
+`unavailable`, `invalid`, `request_cancelled` or a context error code. An absent
+404 bootstrap on an unconfigured foundation is expected and stays quiet.
+`style_verify`, `asset_verify` and `map_load` share the map's `run_id`:
+`style_verify` once per checked style; `asset_verify` when the map has loaded,
+with the number of other `files` checked; `map_load` once, on the load event or
+with `graphics_unavailable`/`resources_unavailable`. A retried or refused file
+logs its stage with `step` `asset_name`, `resource_transport`, `bounded_body` or
+`integrity`, never its name or URL. The server side logs under
+`operation=release_bootstrap` with the request ID and `duration_seconds`: one
+`release_bootstrap_completed` record (`stage=complete`, status 200 or 304) per
+served document, or `release_bootstrap_failed`/`release_bootstrap_degraded` with
+a finite stage and `error_kind`.
 
 The opt-in graph adapter emits `release_graph` failures with finite `context`,
 `native_proof`, `native_identity`, `capabilities` or `projection` stages, safe
@@ -288,7 +302,10 @@ and exact request/log correlation; source admission remains separate.
 
 ## Bounded asset verification failures — 1 November 2026
 
-The browser asset verifier emits one map_asset_verification diagnostic for the first resource failure, with a locally generated run_id, finite index_paths/resource_transport/bounded_body/integrity stage, elapsed_ms and invalid_path/resource_rejected/cancelled_or_deadline cause. No URLs, resource names, response text, tokens or arbitrary exceptions enter that record. Both capped verification workers settle before rejection; peer cancellation creates no duplicate failure log. Existing error presentation retains its safe local asset diagnosis. tests/map/assets.test.mjs checks correlation, field allowlist, single failure and absence of URL/body canaries.
+A refused map asset logs the `style_verify` or `asset_verify` startup line described
+above (`step` and `error_kind` only; no URL, resource name, response text, token or
+exception). A cancelled request logs nothing. `tests/map/assets.test.mjs` checks
+correlation, the field allowlist and the absence of URL/body canaries.
 
 Release component admission now emits safe `release_admission` operation records
 with generated run ID, finite manifest/component-query/native-retirement/

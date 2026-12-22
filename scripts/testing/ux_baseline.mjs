@@ -11,11 +11,15 @@
  * interaction or gesture fails on a 429 or 5xx. After any 429, or a failed first cold load, the rest of that browser's
  * measurements are skipped and marked failed.
  * Exit: 0 recorded, 1 a measurement failed, 2 refused or invalid, 3 browser/time-limit failure.
+ * Each load's request list carries, per request: path (no query string; UUIDs replaced by :id), start_ms, duration_ms,
+ * transfer_bytes, from_cache, content_type, content_encoding and body_bytes (the encoded size on the wire). A full
+ * successful run also writes report.json, the same document, which `liquid_glass_ux.py phase3 --report` reads.
+ * maplibre_load_ms is the time of the page's own `map_load` log line, null when it logs none.
  * Never records IP addresses, response bodies, cookies or tokens. Playwright, its browsers and axe-core come from the
  * pinned tests/e2e package and are loaded only when really recording.
  */
 import {execFileSync} from 'node:child_process';
-import {existsSync,mkdirSync,readdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import os from 'node:os';
 import {isAbsolute,join,relative,resolve,sep} from 'node:path';
@@ -51,9 +55,29 @@ export const INTERACTIONS=[
 ];
 const READY='Streets map ready.';
 const COMPARABILITY='Timings and frame figures are comparable only between runs on the same machine, WebGL renderer, browser builds and network path.';
-const LOAD_REASON='The application does not expose its MapLibre instance, so the map load event cannot be observed without changing it.';
+const LOAD_REASON='The page logged no map_load line, so the map load event was not observed.';
 const LIMITS={ready:45000,outcome:30000,action:6000,navigation:45000};
 
+/** A URL path as recorded: no query or fragment (the caller passes a pathname), and no UUID, which may name a person's thing. */
+export const safePath=pathname=>pathname.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,':id');
+/** What one finished request transferred. A cache answer has no body size on the wire. */
+export async function transferred(request,engine){
+  const response=await request.response(),sizes=await request.sizes();
+  // A cache answer: Chromium reports a negative body size; WebKit reports no server connection.
+  const from_cache=engine==='chromium'?sizes.responseBodySize<0:(await response.serverAddr())===null;
+  const [type,encoding]=await Promise.all([response.headerValue('content-type'),response.headerValue('content-encoding')]);
+  return {from_cache,transfer_bytes:from_cache?0:Math.max(0,sizes.responseHeadersSize)+Math.max(0,sizes.responseBodySize),
+    content_type:type?type.split(';')[0].trim().toLowerCase():null,content_encoding:encoding||null,
+    body_bytes:from_cache?null:Math.max(0,sizes.responseBodySize)};
+}
+/** One request of the list. The content fields are left out, not guessed, when the response could not be read. */
+export function requestRow({path,same_origin,begun,status,failure,done},zero){
+  const start=Math.max(0,(done&&done.timing.startTime>0?done.timing.startTime:begun)-zero);
+  const duration=done?Math.max(0,done.timing.responseEnd):null;
+  return {path,same_origin,start_ms:start,end_ms:done?start+duration:null,duration_ms:duration,status,failure,
+    transfer_bytes:done?.transfer_bytes??null,from_cache:done?.from_cache??null,
+    ...(done?.content_type===undefined?{}:{content_type:done.content_type,content_encoding:done.content_encoding,body_bytes:done.body_bytes})};
+}
 export function median(values){
   if(!values.length)throw Error('median of no values');
   const sorted=[...values].sort((a,b)=>a-b),middle=sorted.length>>1;
@@ -173,6 +197,12 @@ export function plan(o){
 
 // ---- functions evaluated inside the page
 function watchReady(expected){
+  // The page's structured map_load line (docs/development/TELEMETRY.md) is the only sign of MapLibre's load event.
+  const info=console.info;
+  console.info=function(...args){
+    try{const line=JSON.parse(args[0]);if(window.__uxLoadAt===undefined&&line.stage==='map_load'&&!line.error_kind)window.__uxLoadAt=performance.now();}catch{/* not a structured line */}
+    return info.apply(this,args);
+  };
   const read=()=>{if(window.__uxReadyAt===undefined&&document.querySelector('[role="status"][aria-label="Map status"]')?.textContent===expected)window.__uxReadyAt=performance.now();};
   new MutationObserver(read).observe(document,{subtree:true,childList:true,characterData:true});read();
 }
@@ -220,15 +250,11 @@ export async function answeredAll(rows,sleep,limit=15000,step=50){
 /** One load's timings and request waterfall. Uses no request interception, which would disable the HTTP cache. */
 async function load(context,page,origin,engine){
   const seen=new Map(),pending=[];
-  const started=r=>{const url=new URL(r.url());if(/^https?:$/.test(url.protocol))seen.set(r,{path:url.pathname,same_origin:url.origin===origin,begun:Date.now(),status:null,failure:null,done:null});};
+  const started=r=>{const url=new URL(r.url());if(/^https?:$/.test(url.protocol))seen.set(r,{path:safePath(url.pathname),same_origin:url.origin===origin,begun:Date.now(),status:null,failure:null,done:null});};
   const answered=response=>{const row=seen.get(response.request());if(row)row.status=response.status();};
   const failed=r=>{const row=seen.get(r);if(row)row.failure=sanitize(r.failure()?.errorText??'failed');};
-  const finished=r=>{const row=seen.get(r);if(!row)return;const done=row.done={timing:r.timing(),from_cache:null,transfer_bytes:null};pending.push((async()=>{
-    const response=await r.response(),sizes=await r.sizes();
-    // A cache answer: Chromium reports a negative body size; WebKit reports no server connection.
-    done.from_cache=engine==='chromium'?sizes.responseBodySize<0:(await response.serverAddr())===null;
-    done.transfer_bytes=done.from_cache?0:Math.max(0,sizes.responseHeadersSize)+Math.max(0,sizes.responseBodySize);
-  })().catch(()=>{}));};
+  const finished=r=>{const row=seen.get(r);if(!row)return;const done=row.done={timing:r.timing(),from_cache:null,transfer_bytes:null};
+    pending.push(transferred(r,engine).then(found=>{Object.assign(done,found);}).catch(()=>{}));};
   const events=[['request',started],['response',answered],['requestfailed',failed],['requestfinished',finished]];
   for(const [name,handler] of events)context.on(name,handler);
   let ready=null,message='ready';
@@ -241,14 +267,12 @@ async function load(context,page,origin,engine){
   }finally{for(const [name,handler] of events)context.off(name,handler);}
   const navigation=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return n?{origin:performance.timeOrigin,response_start_ms:n.responseStart,response_end_ms:n.responseEnd,dom_content_loaded_ms:n.domContentLoadedEventEnd,load_event_end_ms:n.loadEventEnd,transfer_bytes:n.transferSize}:null;}).catch(()=>null);
   const zero=navigation?.origin??Math.min(...[...seen.values()].map(r=>r.begun));
-  const rows=[...seen.values()].map(({path,same_origin,begun,status,failure,done})=>{
-    const start=Math.max(0,(done&&done.timing.startTime>0?done.timing.startTime:begun)-zero);
-    return {path,same_origin,start_ms:start,end_ms:done?start+Math.max(0,done.timing.responseEnd):null,status,failure,transfer_bytes:done?.transfer_bytes??null,from_cache:done?.from_cache??null};
-  }).sort((a,b)=>a.start_ms-b.start_ms);
+  const rows=[...seen.values()].map(r=>requestRow(r,zero)).sort((a,b)=>a.start_ms-b.start_ms);
   serialPredecessors(rows).forEach((p,i)=>{rows[i].predecessor=p;});
   if(navigation)delete navigation.origin;
   const verdict=judgeLoad({requests:rows,ready:ready!==null&&navigation!==null,message});
-  return {...verdict,navigation,map_ready_ms:ready,maplibre_load_ms:null,maplibre_load_reason:LOAD_REASON,requests:rows};
+  const loaded=await page.evaluate(()=>window.__uxLoadAt??null).catch(()=>null);
+  return {...verdict,navigation,map_ready_ms:ready,maplibre_load_ms:loaded,maplibre_load_reason:loaded===null?LOAD_REASON:null,requests:rows};
 }
 const skippedLoad=reason=>({ok:false,message:reason,client_error_responses:0,first_tile_request_ms:null,navigation:null,map_ready_ms:null,maplibre_load_ms:null,maplibre_load_reason:LOAD_REASON,requests:[]});
 const skippedGesture=message=>({ok:false,message,duration_ms:0,frames:0,fps:0,median_frame_ms:0,p95_frame_ms:0});
@@ -345,18 +369,31 @@ async function collect({origin,browsers,samples},{opened,log}){
     const {device,use}=PROJECTS[name],{browserName,channel,launchOptions={}}=use;
     const contextOptions={...SHARED_USE,...(device?tools.playwright.devices[device]:{})};
     delete contextOptions.headless;delete contextOptions.defaultBrowserType;
-    const browser=await tools.playwright[browserName].launch({headless:true,...(channel?{channel}:{}),...launchOptions});
+    const options={headless:true,...(channel?{channel}:{}),...launchOptions},engine=tools.playwright[browserName];
+    const browser=await engine.launch(options);
     opened.add(browser);
     const stop=breaker();
-    const session=async(from=browser)=>{
-      const context=await from.newContext(contextOptions);context.setDefaultTimeout(LIMITS.action);
+    const prepared=async context=>{
+      context.setDefaultTimeout(LIMITS.action);
       context.on('response',response=>stop.response(answer(response,origin)));
       const page=await context.newPage();await page.addInitScript(watchReady,READY);
       return {context,page};
     };
+    const session=async(from=browser)=>prepared(await from.newContext(contextOptions));
+    // A visitor's browser keeps a disk cache. WebKit's throwaway contexts have none, so a warm load there would download
+    // everything again; each cold and warm pair gets a new profile on disk instead.
+    const visitor=async()=>{
+      const profile=mkdtempSync(join(os.tmpdir(),'maps-ux-'));
+      const clean=()=>rmSync(profile,{recursive:true,force:true,maxRetries:5});
+      try{
+        const context=await engine.launchPersistentContext(profile,{...options,...contextOptions});opened.add(context);
+        const close=async()=>{await context.close();opened.delete(context);clean();};
+        return {...await prepared(context),close};
+      }catch(error){clean();throw error;}
+    };
     const entry={version:browser.version(),viewport:contextOptions.viewport,device_scale_factor:contextOptions.deviceScaleFactor??1,startup:{cold:[],warm:[]},interactions:{},accessibility:null};
     for(let i=0;i<samples;i++){
-      const opening=stop.reason?null:await session();
+      const opening=stop.reason?null:await visitor();
       for(const phase of ['cold','warm']){
         let measured;
         if(stop.reason)measured=skippedLoad(stop.reason);
@@ -368,7 +405,7 @@ async function collect({origin,browsers,samples},{opened,log}){
         }
         entry.startup[phase].push(measured);result.raw[`${name}-${phase}-${i+1}.json`]=measured;
       }
-      await opening?.context.close();
+      await opening?.close();
     }
     const frameRate=(renderer,gestures)=>({renderer,browser:name,gestures});
     const unmeasured=message=>Object.fromEntries(Object.keys(GESTURES).map(g=>[g,skippedGesture(message)]));
@@ -457,7 +494,9 @@ export async function main(argv,{record=collect,write=console.log}={}){
   const errors=validate(document,o.browsers);
   if(errors.length){save('baseline.failed.json',document);write('baseline does not match its schema:\n'+errors.slice(0,20).join('\n'));return 2;}
   const name=partial?'baseline.partial.json':'baseline.json';
-  save(name,document);write('wrote '+join(o.out,name));
+  save(name,document);
+  if(!partial)save('report.json',document);
+  write('wrote '+join(o.out,name));
   return 0;
 }
 if(process.argv[1]&&existsSync(process.argv[1])&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href)

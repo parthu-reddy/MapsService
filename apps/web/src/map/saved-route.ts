@@ -1,4 +1,4 @@
-import {members,fit,object} from '../metadata/client';
+import {members,fit,object} from '../json-members';
 import {boundedResponse} from '../areas/response';
 import {checkDirections,type Direction,type DirectionSet,type Mode} from './directions';
 export const routeID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;

@@ -31,7 +31,7 @@ def main():
         files=[Path(places['directory'])/'manifest.json',Path(places['directory'])/'places.ndjson',Path(directory['path'])];hashes={str(p):sha(p) for p in files}
         corpus=json.loads((base/'compact-source-inventory/report.json').read_text())
         pin=get('/api/v1/release/v1/context');search=pin['services']['search'];postal=pin['services']['postal']
-        options=get('/api/v1/release/search-options.json')
+        options=get('/api/v1/release/bootstrap')['search_options']
         if options.get('search_kind')!='named_settlement_points' or options.get('postal_directory')!='selected_country_directory_development':raise ValueError('CAPABILITY_MISMATCH')
         stage='original_city_queries'
         for case in corpus['original_city_examples']:

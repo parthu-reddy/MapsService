@@ -2366,6 +2366,176 @@
           }
         ]
       }
+    },
+    "/api/v1/release/bootstrap": {
+      "get": {
+        "operationId": "releaseBootstrap",
+        "summary": "One startup document for the active release, revalidated with a strong ETag",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The active release startup document",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              },
+              "ETag": {
+                "description": "SHA-256 of the exact document bytes",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9a-f]{64}\"$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBootstrap"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The document the client holds is still current",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              },
+              "ETag": {
+                "description": "SHA-256 of the exact document bytes",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9a-f]{64}\"$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-cache"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Any method but GET, or any query",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "MALFORMED_REQUEST"
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The active release changed under the request; the same refusal v1/context gives (no-store)",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests in flight; the same refusal v1/context gives (no-store)",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No complete active release; the same refusal v1/context gives (no-store)",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRefusal"
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
     }
   },
   "components": {
@@ -3304,6 +3474,422 @@
             }
           }
         }
+      },
+      "ReleaseContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The same document v1/context returns",
+        "properties": {
+          "contract": {
+            "type": "integer",
+            "const": 1
+          },
+          "release": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "expires_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moves in steps of a twenty-fourth of the session window, so an unchanged release keeps an unchanged document. Never later than the window allows."
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "services": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "graph": {
+                "type": "string",
+                "pattern": "^/([A-Za-z0-9_-]+/)*v1/sets/[0-9a-f]{64}/graph/$"
+              },
+              "tiles": {
+                "type": "string",
+                "pattern": "^/([A-Za-z0-9_-]+/)*v1/sets/[0-9a-f]{64}/tiles/$"
+              },
+              "search": {
+                "type": "string",
+                "pattern": "^/([A-Za-z0-9_-]+/)*v1/sets/[0-9a-f]{64}/search/$"
+              },
+              "postal": {
+                "type": "string",
+                "pattern": "^/([A-Za-z0-9_-]+/)*v1/sets/[0-9a-f]{64}/postal/$"
+              }
+            },
+            "required": [
+              "graph",
+              "tiles",
+              "search"
+            ]
+          },
+          "source_times": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tiles": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "search": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "contract",
+          "release",
+          "expires_at_utc",
+          "synthetic",
+          "services"
+        ]
+      },
+      "ReleaseRouteCapabilities": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The active set's graph/capabilities document, unchanged",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "country_development",
+              "regional_development",
+              "inactive_synthetic_validated_profiles"
+            ]
+          },
+          "graph_release": {
+            "type": "string"
+          },
+          "coverage_snapshot": {
+            "type": "string"
+          },
+          "profile_gate": {
+            "type": "string"
+          },
+          "production_admitted": {
+            "type": "boolean",
+            "const": false
+          },
+          "eta_model": {
+            "type": "string",
+            "const": "static_model"
+          },
+          "live_traffic": {
+            "type": "boolean",
+            "const": false
+          },
+          "departure_time": {
+            "type": "boolean",
+            "const": false
+          },
+          "ferry_exclusion": {
+            "type": "boolean"
+          },
+          "modes": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "profile",
+                "available",
+                "reason"
+              ]
+            }
+          }
+        },
+        "required": [
+          "scope",
+          "graph_release",
+          "coverage_snapshot",
+          "profile_gate",
+          "production_admitted",
+          "eta_model",
+          "live_traffic",
+          "departure_time",
+          "ferry_exclusion",
+          "modes"
+        ]
+      },
+      "ReleaseSearchOptions": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "regional_development",
+              "country_development"
+            ]
+          },
+          "production_admitted": {
+            "type": "boolean",
+            "const": false
+          },
+          "postal_boundaries": {
+            "type": "string",
+            "enum": [
+              "regional_development",
+              "selected_original_source_development"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "scope",
+          "production_admitted",
+          "postal_boundaries"
+        ]
+      },
+      "ReleaseAttribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "notices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "services": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "graph",
+                      "tiles",
+                      "search",
+                      "postal"
+                    ]
+                  }
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^[^\\r\\n]*$",
+                  "minLength": 16,
+                  "maxLength": 1024
+                },
+                "source_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "services",
+                "text",
+                "source_sha256"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "notices"
+        ]
+      },
+      "AssetRelease": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The release.json of the public asset release this set is served beside",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "asset_url": {
+            "type": "string",
+            "pattern": "^https?://[^?#]+/assets/[0-9a-f]{64}$",
+            "format": "uri"
+          },
+          "tilejson": {
+            "type": "string",
+            "pattern": "^https?://[^?#]+/public/[0-9a-f]{64}/basemap\\.json$",
+            "format": "uri"
+          },
+          "files": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 64,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "content_type": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "sha256",
+                "content_type"
+              ]
+            }
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "production_admitted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "revision",
+          "asset_url",
+          "tilejson",
+          "files",
+          "synthetic",
+          "production_admitted"
+        ]
+      },
+      "ReleaseBootstrap": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Everything the browser needs to construct the map, at most 16384 bytes. search_options and attribution are null when the server has none. assets is null when the set serves its own tiles or the asset release could not be read; the browser then reads release.json itself.",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "base": {
+            "type": "string",
+            "pattern": "^/([A-Za-z0-9_-]+/)*api/v1/release/$"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "route_capabilities": {
+            "$ref": "#/components/schemas/ReleaseRouteCapabilities"
+          },
+          "search_options": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReleaseSearchOptions"
+              }
+            ]
+          },
+          "attribution": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReleaseAttribution"
+              }
+            ]
+          },
+          "assets": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssetRelease"
+              }
+            ]
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "map": {
+                "$ref": "#/components/schemas/Capability"
+              },
+              "postal": {
+                "$ref": "#/components/schemas/Capability"
+              },
+              "routing": {
+                "$ref": "#/components/schemas/Capability"
+              },
+              "editing": {
+                "$ref": "#/components/schemas/Capability"
+              },
+              "search": {
+                "$ref": "#/components/schemas/Capability"
+              },
+              "terrain": {
+                "$ref": "#/components/schemas/Capability"
+              }
+            },
+            "required": [
+              "map",
+              "postal",
+              "routing",
+              "editing",
+              "search",
+              "terrain"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "base",
+          "context",
+          "route_capabilities",
+          "search_options",
+          "attribution",
+          "assets",
+          "features"
+        ]
+      },
+      "ReleaseRefusal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "RELEASE_UNAVAILABLE",
+              "RELEASE_RELOAD_REQUIRED",
+              "RELEASE_BUSY"
+            ]
+          },
+          "remedy": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "remedy"
+        ]
       }
     }
   }

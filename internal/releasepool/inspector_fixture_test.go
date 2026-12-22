@@ -16,6 +16,7 @@ import (
 	"mapsservice.local/maps/internal/ingestion"
 	"mapsservice.local/maps/internal/mapassets"
 	"mapsservice.local/maps/internal/publicmaps"
+	"mapsservice.local/maps/internal/releasebootstrap"
 )
 
 // This owned fixture composes the real public map decoders and release manager
@@ -134,6 +135,13 @@ func TestFeatureInspectorBrowserFixture(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"release": release, "features": []any{f}, "next_cursor": nil, "exhaustive": false, "interpretation": map[string]any{"confidence": "unassessed", "address_verified": false, "ambiguity": "not_resolved", "coverage_rule": "full_canonical_geometry"}})
 	})
 	backends["search"] = search
+	// The startup document carries the graph capabilities; this fixture offers no travel mode.
+	graph := backends["graph"]
+	graph.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"graph_release": "", "coverage_snapshot": "", "profile_gate": "", "production_admitted": false, "eta_model": "static_model", "live_traffic": false, "departure_time": false, "ferry_exclusion": false, "modes": []any{}})
+	})
+	backends["graph"] = graph
 	if e = m.Warm(ctx, s.SHA256, backends); e != nil {
 		t.Fatal(e)
 	}
@@ -145,11 +153,18 @@ func TestFeatureInspectorBrowserFixture(t *testing.T) {
 	if e != nil || origin.Host == "" {
 		t.Fatal("fixture origin")
 	}
+	bootstrap, e := releasebootstrap.New(releasebootstrap.Config{Base: c.Base, Public: h})
+	if e != nil {
+		t.Fatal(e)
+	}
+	mux := http.NewServeMux()
+	mux.Handle(c.Base+"bootstrap", bootstrap)
+	mux.Handle("/", h)
 	listener, e := net.Listen("tcp", c.Listen)
 	if e != nil {
 		t.Fatal(e)
 	}
-	server := &http.Server{Handler: h, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 15 * time.Second}
+	server := &http.Server{Handler: mux, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 15 * time.Second}
 	defer server.Close()
 	ready, _ := json.Marshal(map[string]any{"release": s.SHA256, "tile_revision": public.Revision(), "source": release, "deleted_id": "osm:node:6", "features": features})
 	if e = os.WriteFile(c.Ready, ready, 0600); e != nil {

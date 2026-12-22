@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {boundedResponse} from '../areas/response';
-import {fit,members,uuid} from './client';
+import {fit,members} from '../json-members';
+import {uuid} from './client';
 import {usePrivateScope} from '../Session';
 type Item={id:string;revision:number;document_json:string;template_json?:string;matches:unknown[]};
 type Result={target:string;effective_at:string;items:Item[];next_after?:string;truncated:boolean};

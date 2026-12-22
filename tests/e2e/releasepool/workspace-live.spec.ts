@@ -1,7 +1,7 @@
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {expect} from '@playwright/test';
-import {test,state,open,color,route} from './workspace-fixture';
+import {test,state,open,color,route,pins} from './workspace-fixture';
 
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,prefix=process.env.MAPS_POOL_BASE!;
 
@@ -20,7 +20,8 @@ test('live MVT search and native directions share the workspace pin through recr
  }else await open(page);
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
   const bootstrap=audit.find(r=>r.url.endsWith('/api/v1/release/bootstrap'));
-  expect(bootstrap?.status).toBe(200);expect(JSON.parse(bootstrap.body)).toEqual({version:1,base:prefix});
+  expect(bootstrap?.status).toBe(200);const document=JSON.parse(bootstrap.body);expect(document).toMatchObject({version:1,base:prefix});
+  expect(Object.keys(document).sort()).toEqual(['assets','attribution','base','context','features','route_capabilities','search_options','version']);
  }
  // The independently authored native street style paints roads #b16b29.
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
@@ -58,9 +59,9 @@ test('live MVT search and native directions share the workspace pin through recr
  await page.getByRole('button',{name:'Retry map',exact:true}).click();
  await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByLabel('Postal page count')).toHaveText('Showing 2 of 2 edge and corner contacts.');
- const contexts=audit.filter(r=>r.url.endsWith('/v1/context'));
+ const contexts=pins(audit);
  expect(contexts).toHaveLength(1);
- const pin=JSON.parse(contexts[0].body).release;
+ const pin=contexts[0].release;
  const data=audit.filter(r=>r.url.includes('/v1/sets/'));
  for(const row of data){expect(row.url).toContain(prefix+'v1/sets/'+pin+'/');expect(row.headers['x-maps-release']).toBe(pin);expect(row.headers['x-maps-contract']).toBe('1');}
  expect(data.some(r=>/\/\d+\/\d+\/\d+/.test(r.url)&&r.status===200&&r.bytes>0)).toBe(true);
@@ -91,7 +92,7 @@ test('live MVT search and native directions share the workspace pin through recr
  await request.post(origin+'/_fixture/admission?deny=0');
  await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
  await expect(page.getByRole('button',{name:'Calculate directions',exact:true})).toBeEnabled();
- expect(audit.filter(r=>r.url.endsWith('/v1/context'))).toHaveLength(1);
+ expect(pins(audit)).toHaveLength(1);
 });
 
 // Fault injection is owned test infrastructure. All feature actions below use
@@ -109,9 +110,9 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
  await request.post(origin+'/_fixture/admission?deny=0');
  await open(page);
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
- const contexts=audit.filter(r=>r.url.endsWith('/v1/context'));
+ const contexts=pins(audit);
  expect(contexts).toHaveLength(1);
- const pin=JSON.parse(contexts[0].body);
+ const pin=contexts[0];
  const caps=await request.get(origin+pin.services.graph+'capabilities');expect(caps.status()).toBe(200);const dataCaps=await caps.json();
  const tile=audit.find(r=>/\/\d+\/\d+\/\d+/.test(r.url)&&r.status===200&&r.bytes>0)!;
  expect(tile).toBeDefined();
@@ -162,7 +163,7 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
    await expect.poll(async()=>(await request.get(origin+'/readyz')).status()).toBe(204);
   }
  }finally{await fault('healthy');}
- expect(audit.filter(r=>r.url.endsWith('/v1/context'))).toHaveLength(1);
+ expect(pins(audit)).toHaveLength(1);
  await writeFile(info.outputPath('outage-assertions.json'),JSON.stringify({release:pin.release,checks},null,2));
 });
 

@@ -199,6 +199,8 @@ class ReleaseConfig(unittest.TestCase):
             self.assertTrue(path.startswith(national_services.DATA + '/'), path)
         self.assertEqual(national['postal']['adjacency_sha256'], shipment['files'][national['postal']['adjacency']])
         self.assertEqual(national['basemap_release'], 'd'*64)
+        assets = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['assets']
+        self.assertEqual(national['assets_url'], 'http://assets:'+assets['environment']['MAPS_LISTEN_ADDR'].rsplit(':', 1)[1])
         self.assertEqual(national['search'], dict(engine_url='http://nominatim:8080', manifest='/opt/maps/data/search/manifest.json',
                                                   manifest_sha256=sealed))
 

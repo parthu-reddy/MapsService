@@ -124,6 +124,30 @@ class ProxyAdmission(unittest.TestCase):
                     in_gateway, classes = bool(gateway.match(path)), bool(tiles.match(path)) + session(path) + api(path)
                     self.assertEqual(classes, 1 if in_gateway else 0, path)
 
+    def test_the_web_app_is_served_from_its_precompressed_copies(self):
+        for name, (site, _, _) in self.parsed.items():
+            with self.subTest(name):
+                web = next(children for head, children in site if head == 'handle')
+                served = [children for head, children in web if head == 'file_server']
+                self.assertEqual(served, [[('precompressed br gzip', None)]])
+
+    def test_only_content_named_web_files_are_kept_without_asking(self):
+        for name, (site, matchers, _) in self.parsed.items():
+            with self.subTest(name):
+                web = next(children for head, children in site if head == 'handle')
+                named = {head: [line for line, _ in children] for head, children in web if head.startswith('@')}
+                pattern = re.compile(named['@hashed'][0].split(None, 1)[1])
+                for path, kept in (('/assets/index-BqX1_z-9.js', True), ('/assets/Workspace-a1B2c3D4.css', True),
+                                   ('/index.html', False), ('/', False), ('/assets/maplibre-gl-worker.mjs', False)):
+                    self.assertEqual(bool(pattern.search(path)), kept, path)
+                # Without `file`, a missing name would be answered with index.html and kept for a year.
+                self.assertEqual([named['@hashed'][1:], named['@worker']],
+                                 [['file'], ['path /assets/maplibre-gl-worker.mjs', 'query v=*', 'file']])
+                keep = 'Cache-Control "public, max-age=31536000, immutable"'
+                self.assertEqual([head for head, _ in next(children for head, children in web if head == 'route')],
+                                 ['header Cache-Control no-cache', f'header @hashed {keep}', f'header @worker {keep}'])
+                self.assertIn('/.vite/*', matchers['@closed'][0].split())
+
     def test_each_class_has_its_code_and_bounds_inside_the_validated_range(self):
         for name, (_, _, handle) in self.parsed.items():
             for head, children in handle[0][1][:3]:

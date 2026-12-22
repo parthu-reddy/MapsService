@@ -5,6 +5,7 @@ import copy
 import importlib.util
 import io
 import json
+import random
 import re
 import subprocess
 import tempfile
@@ -348,6 +349,315 @@ class Command(Gate):
         self.run_gate()
         self.assertLess(max(map(len, self.output.splitlines())), 4000)
         self.assertIn('more kinds', self.output)
+
+
+ASSETS = '/assets/' + 'b' * 64
+PHASE3_NAMES = ['single_round_trip', 'no_double_download', 'compressed', 'budgets', 'bundle_budget', 'contract_in_place']
+REPORT_NAMES = PHASE3_NAMES[:4]
+
+
+def request(path, start, kind, encoding='br', size=4000, cached=False):
+    return {'path': path, 'same_origin': True, 'start_ms': start, 'end_ms': start + 50, 'duration_ms': 50, 'status': 200,
+            'failure': None, 'transfer_bytes': 0 if cached else size, 'from_cache': cached, 'content_type': kind,
+            'content_encoding': encoding, 'body_bytes': None if cached else size, 'predecessor': None}
+
+
+def startup_load(phase):
+    warm = phase == 'warm'
+    return {'first_tile_request_ms': 900 if warm else 2500, 'maplibre_load_ms': 1800 if warm else 4000, 'requests': [
+        request('/', 0, 'text/html', size=800),
+        request('/assets/index-a1.js', 100, 'text/javascript'),
+        request('/api/v1/release/bootstrap', 300, 'application/json'),
+        request(ASSETS + '/styles/streets.json', 600, 'application/json', cached=warm),
+        request(ASSETS + '/glyphs/0-255.pbf', 700, 'application/x-protobuf', cached=warm),
+        request(ASSETS + '/sprites/poi.png', 710, 'image/png', encoding=None, cached=warm),
+        request('/fonts/a.woff2', 720, 'font/woff2', encoding=None, cached=warm),
+        request('/api/v1/maps-session/session', 800, 'application/json', encoding=None, size=400)]}
+
+
+def report():
+    return {'origin': gate.ORIGIN, 'browsers': {name: {'startup': {p: [startup_load(p)] for p in ('cold', 'warm')}}
+                                               for name in gate.BROWSERS}}
+
+
+def contract():
+    shape = {'type': 'object', 'properties': {'version': {}, 'base': {}}}
+    answer = {'content': {'application/json': {'schema': {'$ref': '#/components/schemas/ReleaseBootstrap'}}}}
+    return {'paths': {gate.BOOTSTRAP_PATH: {'get': {'responses': {'200': answer}}}},
+            'components': {'schemas': {'ReleaseBootstrap': shape, 'Other': {'properties': {'id': {}}}}}}
+
+
+SERVER = 'mux.Handle(base+"v1/", public)\n'
+FILES = {
+    'apps/web/src/main.tsx': "import {Shell} from './Shell';\nimport type {Area} from './areas/AreaStudio';\n"
+                             "import 'react';\nconst studio=()=>import('./areas/AreaStudio');\n",
+    'apps/web/src/Shell.tsx': 'export const Shell=1;\n',
+    'apps/web/src/map/Workspace.tsx': 'export const Workspace=1;\n',
+    'apps/web/dist/assets/workspace.js': 'export const w=1;',
+    'apps/web/dist/assets/maplibre-gl-worker.mjs': 'export const m=1;',
+    'apps/web/dist/index.html': '<script type="module" src="/assets/index.js"></script>'
+                                '<link rel="modulepreload" crossorigin href="/assets/workspace.js">'
+                                '<link rel="modulepreload" href="/assets/maplibre-gl-worker.mjs?v=6.15.0">',
+    'apps/web/src/areas/AreaStudio.tsx': "import {TerraDraw} from 'terra-draw';\nexport const AreaStudio=1;\n",
+    'apps/web/dist/assets/index.js': 'console.log(1);',
+    'apps/web/dist/assets/shared.js': 'export const a=1;',
+    'apps/web/dist/assets/studio.js': 'export const b=1;',
+    'internal/releasepool/http.go': 'if path == protocol+"/context" {}\nif parts[1] != "sets" {}\n',
+    'internal/nationalrelease/server.go': SERVER, 'internal/regionalmap/regional.go': SERVER,
+    'internal/releasestartup/start.go': SERVER,
+    'internal/releasebootstrap/bootstrap_test.go': '\n'.join(gate.GO_GUARDS) + '\n',
+}
+
+
+def manifest():
+    return {'index.html': {'file': 'assets/index.js', 'src': 'index.html', 'isEntry': True, 'imports': ['_shared.js'],
+                           'dynamicImports': ['src/areas/AreaStudio.tsx']},
+            '_shared.js': {'file': 'assets/shared.js', 'name': 'shared'},
+            'src/map/Workspace.tsx': {'file': 'assets/workspace.js', 'src': 'src/map/Workspace.tsx',
+                                      'isDynamicEntry': True, 'imports': ['_shared.js']},
+            'src/areas/AreaStudio.tsx': {'file': 'assets/studio.js', 'src': 'src/areas/AreaStudio.tsx',
+                                         'isDynamicEntry': True}}
+
+
+class Phase3(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.report, self.manifest, self.contract = report(), manifest(), contract()
+        for name, text in {**FILES, gate.BUDGETS: (ROOT / gate.BUDGETS).read_text()}.items():
+            self.write(name, text)
+
+    def write(self, name, value):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value if isinstance(value, str) else json.dumps(value))
+
+    def run_gate(self, runner=None, arguments=None):
+        for name, value in (('report.json', self.report), ('apps/web/dist/.vite/manifest.json', self.manifest),
+                            (gate.CONTRACT, self.contract)):
+            if value is not None:
+                self.write(name, value)
+        if arguments is None:
+            arguments = ['--report', str(self.root / 'report.json')]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gate.main(['phase3', *arguments], root=self.root, run=runner or Runner())
+        self.output = out.getvalue()
+        lines = {m[2]: (m[1], m[3]) for m in re.finditer(r'^(PASS|FAIL) (\w+): (.*)$', self.output, re.M)}
+        self.assertEqual(list(lines), PHASE3_NAMES, self.output)
+        self.assertNotIn('crashed', self.output)
+        return code, lines
+
+    def assert_only_fails(self, message, *checks, **how):
+        code, lines = self.run_gate(**how)
+        self.assertEqual(code, 1, self.output)
+        self.assertEqual([name for name, (state, _) in lines.items() if state == 'FAIL'], list(checks), self.output)
+        self.assertIn(message, lines[checks[0]][1])
+
+    def loads(self, phase='cold', browser='chromium-desktop'):
+        return self.report['browsers'][browser]['startup'][phase][0]
+
+    def rows(self, phase='cold'):
+        return self.loads(phase)['requests']
+
+    def test_a_good_report_and_build_pass_and_print_each_measurement(self):
+        code, lines = self.run_gate()
+        self.assertEqual((code, [s for s, _ in lines.values()]), (0, ['PASS'] * 6), self.output)
+        for line in ('first_tile_request_cold: measured 2.5 s, budget 3.0 s, run chromium-desktop cold 1',
+                     'first_tile_request_warm: measured 0.9 s, budget 1.5 s, run webkit-ios-emulated warm 1',
+                     'map_load_cold: measured 4 s, budget 5.0 s, run webkit-ios-emulated cold 1',
+                     'serial_requests_before_map: measured 1 requests, budget 1 requests, run chromium-desktop warm 1',
+                     'asset_bytes_downloaded_twice: measured 0 assets, budget 0, run chromium-desktop warm 1',
+                     'initial_js_compressed: measured 0.1 KiB, budget 300 KiB, run dist build',
+                     'startup_js_compressed: measured 0.1 KiB, budget 410 KiB, run dist build',
+                     'js_file counted (entry): assets/shared.js, 37 bytes gzip',
+                     'js_file counted (preloaded): assets/workspace.js, 37 bytes gzip'):
+            self.assertIn('  ' + line, self.output)
+        self.assertIn('recorded reasons used for .woff2', lines['compressed'][1])
+        self.assertEqual(self.output.count('assets/shared.js,'), 1, 'a shared file is counted once')
+        self.assertIn('not counted, as in the baseline: assets/maplibre-gl-worker.mjs', self.output)
+
+    def test_the_budgets_are_the_numbers_of_the_plan(self):
+        limits, _, problems = gate.load_budgets(ROOT)
+        self.assertEqual(problems, [])
+        self.assertEqual(limits, {'first_tile_request_cold': 3.0, 'first_tile_request_warm': 1.5, 'map_load_cold': 5.0,
+                                  'serial_requests_before_map': 1, 'initial_js_compressed': 300,
+                                  'startup_js_compressed': 410,
+                                  'asset_bytes_downloaded_twice': 0})
+
+    def test_a_serial_await_before_the_map_fails_single_round_trip(self):
+        self.rows().insert(3, request('/api/v1/capabilities', 400, 'application/json', size=600))
+        self.assert_only_fails('/api/v1/capabilities, not only release/bootstrap', 'single_round_trip')
+        self.assertIn('measured 2 requests, budget 1', self.output)
+
+    def test_an_account_check_that_overlaps_the_bootstrap_is_not_serial(self):
+        for phase in ('cold', 'warm'):
+            self.rows(phase).insert(3, request('/api/v1/maps-session/session', 349, 'application/json', size=400))
+        code, _ = self.run_gate()
+        self.assertEqual(code, 0, self.output)
+        self.assertIn('serial_requests_before_map: measured 1 requests', self.output)
+
+    def test_an_account_check_after_the_bootstrap_fails_single_round_trip(self):
+        # The bootstrap request of these fixtures is answered at 350 ms.
+        for start in (350, 500):
+            with self.subTest(start=start):
+                self.report = report()
+                self.rows().insert(3, request('/api/v1/maps-session/session', start, 'application/json', size=400))
+                self.assert_only_fails('/api/v1/maps-session/session, not only release/bootstrap', 'single_round_trip')
+        self.report = report()
+        self.rows()[2]['end_ms'] = None
+        self.rows().insert(3, request('/api/v1/maps-session/session', 320, 'application/json', size=400))
+        self.assert_only_fails('not only release/bootstrap', 'single_round_trip')
+
+    def test_an_asset_fetched_by_both_paths_fails_no_double_download(self):
+        self.rows().append(request(ASSETS + '/styles/streets.json', 900, 'application/json', cached=True))
+        self.assert_only_fails('1 assets requested more than once (first: streets.json)', 'no_double_download')
+
+    def test_a_warm_asset_from_the_network_fails_no_double_download(self):
+        self.rows('warm')[4].update(from_cache=False, body_bytes=4000)
+        self.assert_only_fails('fetched over the network when warm (first: 0-255.pbf)', 'no_double_download')
+
+    def test_an_immutable_web_file_fetched_again_when_warm_fails_no_double_download(self):
+        for path in ('/assets/index-BxSUXuYn.js', '/assets/maplibre-gl-worker.mjs'):
+            with self.subTest(path=path):
+                self.report = report()
+                self.rows('warm').append(request(path, 900, 'text/javascript'))
+                self.assert_only_fails(f'fetched over the network when warm (first: {path[8:]})', 'no_double_download')
+        self.report = report()
+        self.rows('warm').append(request('/assets/maplibre-gl-shared.mjs', 900, 'text/javascript'))
+        self.assertEqual(self.run_gate()[0], 0, self.output)
+
+    def test_an_unencoded_response_over_1_kib_fails_compressed(self):
+        for row in (1, 3, 4):
+            with self.subTest(row=row):
+                self.report = report()
+                self.rows()[row]['content_encoding'] = None
+                self.assert_only_fails('bytes without Content-Encoding', 'compressed')
+        self.report = report()
+        self.rows()[1].update(content_encoding=None, body_bytes=1024)
+        self.assertEqual(self.run_gate()[0], 0, self.output)
+
+    def test_a_slow_run_fails_budgets_and_is_named(self):
+        for field, value, phase, name in (('first_tile_request_ms', 3001, 'cold', 'first_tile_request_cold'),
+                                          ('first_tile_request_ms', 1501, 'warm', 'first_tile_request_warm'),
+                                          ('maplibre_load_ms', 5001, 'cold', 'map_load_cold')):
+            with self.subTest(name=name):
+                self.report = report()
+                self.loads(phase, 'webkit-ios-emulated')[field] = value
+                self.assert_only_fails(f'{name} is', 'budgets')
+                self.assertIn(f'(first: webkit-ios-emulated {phase} 1)', self.output)
+
+    def test_a_static_studio_import_fails_bundle_budget(self):
+        self.write('apps/web/src/Shell.tsx', "import {AreaStudio} from './areas/AreaStudio';\n")
+        self.assert_only_fails('startup code imports private areas/AreaStudio.tsx statically', 'bundle_budget')
+        self.assertIn('startup code imports terra-draw statically', self.output)
+
+    def test_a_preloaded_chunk_that_takes_the_total_over_budget_fails_bundle_budget(self):
+        chunk = self.root / 'apps/web/dist/assets/workspace.js'
+        chunk.write_bytes(random.Random(1).randbytes(400 * 1024))
+        self.assertEqual(self.run_gate()[0], 0, self.output)
+        chunk.write_bytes(random.Random(1).randbytes(420 * 1024))
+        self.assert_only_fails('startup_js_compressed is', 'bundle_budget')
+        self.assertIn('over 410 KiB', self.output)
+        self.assertNotIn('initial_js_compressed is', self.output)
+
+    def test_a_studio_import_inside_a_preloaded_chunk_fails_bundle_budget(self):
+        self.write('apps/web/src/map/Workspace.tsx', "import {AreaStudio} from '../areas/AreaStudio';\n")
+        self.assert_only_fails('startup code imports private areas/AreaStudio.tsx statically', 'bundle_budget')
+
+    def test_a_workspace_that_is_not_preloaded_fails_bundle_budget(self):
+        self.write('apps/web/dist/index.html', '<script type="module" src="/assets/index.js"></script>')
+        self.assert_only_fails('map/Workspace.tsx is neither imported by the entry nor preloaded', 'bundle_budget')
+        self.write('apps/web/dist/index.html', '<link rel="modulepreload" href="/assets/unknown.js">')
+        self.assert_only_fails('which the manifest does not describe', 'bundle_budget')
+
+    def test_a_private_static_chunk_or_a_large_entry_fails_bundle_budget(self):
+        self.manifest['index.html']['imports'].append('src/areas/AreaStudio.tsx')
+        self.assert_only_fails('private chunk src/areas/AreaStudio.tsx is downloaded at startup', 'bundle_budget')
+        self.manifest = manifest()
+        (self.root / 'apps/web/dist/assets/shared.js').write_bytes(random.Random(1).randbytes(400 * 1024))
+        self.assert_only_fails('initial_js_compressed is', 'bundle_budget')
+        self.assertNotIn('startup_js_compressed is', self.output)
+
+    def test_web_names_another_build_output(self):
+        self.assert_only_fails('no Vite manifest', 'bundle_budget',
+                               arguments=['--report', str(self.root / 'report.json'), '--web', str(self.root / 'none')])
+
+    def test_missing_input_of_single_round_trip(self):
+        del self.rows()[3]
+        self.assert_only_fails('no style fetch in the run', 'single_round_trip')
+
+    def test_missing_input_of_no_double_download(self):
+        self.loads('warm')['requests'] = [r for r in self.rows('warm') if not r['path'].startswith(ASSETS + '/g')
+                                          and not r['path'].startswith(ASSETS + '/sp')]
+        self.rows('warm')[3]['path'] = '/elsewhere/styles/streets.json'
+        self.assert_only_fails('no release asset request', 'no_double_download')
+
+    def test_missing_input_of_compressed(self):
+        del self.rows()[1]['content_encoding']
+        self.assert_only_fails('the report has no size or encoding', 'compressed')
+
+    def test_missing_input_of_budgets(self):
+        self.loads()['maplibre_load_ms'] = None
+        self.assert_only_fails('map_load_cold was not measured', 'budgets')
+
+    def test_missing_input_of_bundle_budget(self):
+        self.manifest = None
+        self.assert_only_fails('no Vite manifest', 'bundle_budget')
+        self.manifest = {'a': {'file': 'assets/index.js'}}
+        self.assert_only_fails('names no entry chunk', 'bundle_budget')
+        self.manifest = manifest()
+        (self.root / 'apps/web/dist/assets/shared.js').unlink()
+        self.assert_only_fails('cannot be read', 'bundle_budget')
+
+    def test_missing_input_of_contract_in_place(self):
+        self.contract = None
+        self.assert_only_fails('has no /api/v1/release/bootstrap', 'contract_in_place')
+
+    def test_each_contract_defect_fails_contract_in_place(self):
+        for message, plant in (
+                ('has a v2 path', lambda: self.contract['paths'].__setitem__('/api/v2/release', {})),
+                ('second bootstrap path', lambda: self.contract['paths'].__setitem__('/api/v1/bootstrap', {})),
+                ('second bootstrap shape', lambda: self.contract['components']['schemas'].__setitem__(
+                    'Copy', {'properties': {'version': {}, 'base': {}}})),
+                ('v1/context is no longer served', lambda: self.write('internal/releasepool/http.go',
+                                                                      'if parts[1] != "sets" {}\n')),
+                ('no longer mounts v1/', lambda: self.write('internal/regionalmap/regional.go', '// ' + SERVER)),
+                ('the Go guard', lambda: self.write('internal/releasebootstrap/bootstrap_test.go', ''))):
+            with self.subTest(message=message):
+                self.setUp()
+                plant()
+                self.assert_only_fails(message, 'contract_in_place')
+
+    def test_an_unusable_report_fails_every_check_that_reads_it(self):
+        def missing():
+            self.report = None
+            (self.root / 'report.json').unlink(missing_ok=True)
+        for message, plant, runner in (
+                ('cannot read the report', missing, None),
+                ('cannot read the report', lambda: setattr(self, 'report', '{'), None),
+                ('not https://maps.labouffe.in', lambda: self.report.__setitem__('origin', 'http://localhost:1'), None),
+                ('schema errors', lambda: None, Runner(validate=(0, '["bad"]', ''))),
+                ('gave no answer', lambda: None, Runner(validate=FileNotFoundError('node'))),
+                ('no warm requests', lambda: self.loads('warm').__setitem__('requests', []), None),
+                ('no cold requests', lambda: self.report['browsers'].pop('chromium-desktop'), None)):
+            with self.subTest(message=message):
+                self.report = report()
+                plant()
+                self.assert_only_fails(message, *REPORT_NAMES, runner=runner)
+        self.report = report()
+        self.assert_only_fails('--report is required', *REPORT_NAMES, arguments=[])
+
+    def test_a_missing_budget_file_or_metric_fails_the_checks_that_need_it(self):
+        budgets = json.loads((ROOT / gate.BUDGETS).read_text())
+        budgets['metrics'] = budgets['metrics'][1:]
+        self.write(gate.BUDGETS, budgets)
+        self.assert_only_fails('no usable first_tile_request_cold', 'single_round_trip', 'no_double_download',
+                               'compressed', 'budgets')
+        (self.root / gate.BUDGETS).unlink()
+        self.assert_only_fails('budgets.json', 'single_round_trip', 'no_double_download', 'compressed', 'budgets',
+                               'bundle_budget')
 
 
 if __name__ == '__main__':

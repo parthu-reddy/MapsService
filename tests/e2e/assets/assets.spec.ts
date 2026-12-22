@@ -36,7 +36,11 @@ test('streets and dark render licensed local scripts, sprites and seven-layer st
   expect(PNG.sync.read(after).data.equals(PNG.sync.read(before).data)).toBe(false);
   await page.screenshot({path:info.outputPath('dark.png'),fullPage:true});
   for(const path of ['/glyphs/','NotoSansDevanagari-Regular.ttf','NotoSansKannada-Regular.ttf','/sprites/poi','/tiles/14/'])expect(audit.requests.some(r=>r.url.includes(path)&&r.status===200),path).toBe(true);
-  expect(audit.requests.some(r=>r.url.includes('/glyphs/Noto%20Sans%20Regular')&&r.status===200)).toBe(true);
+  // The map gets only checked bytes: every asset is downloaded once per style, at the address the release lists.
+  const downloads=audit.requests.map(r=>r.url).filter(u=>/\/assets\/[a-f0-9]{64}\/(?:glyphs|fonts|sprites|styles)\//.test(u));
+  expect(downloads.filter(u=>/\/glyphs\//.test(u)).every(u=>/\/glyphs\/\d+-\d+\.pbf$/.test(u))).toBe(true);
+  expect(downloads.filter(u=>u.endsWith('/styles/streets.json'))).toHaveLength(1);expect(downloads.filter(u=>u.endsWith('/styles/dark.json'))).toHaveLength(1);
+  for(const u of new Set(downloads))expect(downloads.filter(x=>x===u).length,u).toBeLessThanOrEqual(2);
   await page.getByRole('button',{name:'North and south fixture view',exact:true}).click();
   await page.getByText('Rendered evidence',{exact:true}).click();
   await expect.poll(async()=>{const v=JSON.parse(await page.locator('#observed').innerText());return v.rows['place-labels'].some((f:any)=>f.id==='osm:node:3');}).toBe(true);
@@ -47,7 +51,7 @@ test('streets and dark render licensed local scripts, sprites and seven-layer st
   expect(audit.errors).toEqual([]);
 });
 for(const resource of ['glyph','sprite','font'])test('missing '+resource+' is diagnosed and restored through Retry',async({page,context,audit})=>{
-  const fragment=resource==='glyph'?'/glyphs/0-255.pbf':resource==='sprite'?'/sprites/poi.png':'/fonts/NotoSansKannada-Regular.ttf';
+  const fragment=resource==='glyph'?'/glyphs/0-255.pbf':resource==='sprite'?'/sprites/poi':'/fonts/NotoSansKannada-Regular.ttf';
   let deny=true;
   await context.route('**/*',async route=>{if(deny&&route.request().url().includes(fragment))await route.fulfill({status:404,contentType:'text/plain',body:'Owned missing asset fixture'});else await route.fallback();});
   await page.goto(process.env.MAPS_ASSET_CLIENT!);await expect(page.getByRole('status')).toContainText('Map asset unavailable:',{timeout:15000});

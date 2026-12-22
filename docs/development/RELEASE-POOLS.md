@@ -195,15 +195,17 @@ physical devices, rated capacity or production acceptance.
 
 Set `VITE_PUBLIC_RELEASE_BASE` at build time to the trusted coordinator base,
 such as `/maps-service/`. The default build leaves this unset. This entry mounts
-`ReleaseWorkspace` without session/account/private components. A single client
-connects before the existing workspace, search and directions panels mount. Style
+`ReleaseWorkspace` without session/account/private components. It reads the one
+`bootstrap` document below that base (context, route capabilities, search options,
+notices, assets and features) and pins a single client from it before the existing
+workspace, search and directions panels mount. Style
 changes and Retry map recreate the renderer with that same client and pin. A
 backend error never automatically fetches a new context. Reload current map is
 explicit navigation, recreates all panels and can select a new complete set.
 
 The tile adapter's `map.json` returns version 1, `assets` (the exact asset-release
 index URL) and `tilejson`, both beneath the chosen set's tile service. The client
-bounds this bootstrap to 4 KiB and contexts to 64 KiB. The existing 17-file asset
+bounds `map.json` to 4 KiB, the startup document to 16 KiB and contexts to 64 KiB. The existing 17-file asset
 SHA-256/MIME verification, 1 MiB display limits, exact routing/search validation
 and map resource allowlist remain. Public graph POST and encoded search queries
 use the same credential-omitting transport; successful and domain-error replies

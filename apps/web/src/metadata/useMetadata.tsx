@@ -4,7 +4,8 @@ import {Inspector} from './Inspector';
 import {usePrivateScope} from '../Session';
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {StudioResources} from '../areas/resources';
-import {document,Failure,fit,members,object,page,request as metadataRequest,setField,snapshot,uuid,type Definition,type Field,type Operation,type Snapshot} from './client';
+import {fit,members,object} from '../json-members';
+import {document,Failure,page,request as metadataRequest,setField,snapshot,uuid,type Definition,type Field,type Operation,type Snapshot} from './client';
 
 type Subject={id:string;revision:number;kind?:'custom_area'|'road_section'};type Template={id:string;revision:number;etag:string;document_json:string};
 export function useMetadata({area,open,locked,kind='custom_area'}:{area:Subject|null;open:boolean;locked:boolean;kind?:'custom_area'|'road_section'}){

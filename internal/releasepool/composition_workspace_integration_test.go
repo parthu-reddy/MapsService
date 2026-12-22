@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"mapsservice.local/maps/internal/releasebootstrap"
 )
 
 // This listener exists only inside the explicitly owned native fixture. All
@@ -54,12 +56,20 @@ func serveCompositionWorkspace(t *testing.T, public http.Handler, registry *comp
 			w.WriteHeader(http.StatusNoContent)
 		})
 	}
+	bootstrap, err := releasebootstrap.New(releasebootstrap.Config{Base: base, Public: public})
+	if err != nil {
+		t.Fatal(err)
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if admission != nil {
 			if r.URL.Path == uiBase {
 				http.SetCookie(w, &http.Cookie{Name: "release_canary", Value: "owned", Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
 			}
 			public.ServeHTTP(w, r)
+			return
+		}
+		if r.URL.Path == base+"bootstrap" {
+			bootstrap.ServeHTTP(w, r)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, base+"v1/") {
@@ -106,7 +116,7 @@ func serveCompositionWorkspace(t *testing.T, public http.Handler, registry *comp
 		}
 		// Same per-request privacy witnesses; bounded recording never holds the
 		// request counter mutex across host/Docker stdout IO.
-		requests, recorded := ingress.record(workspaceIngressEvent{Event: "workspace_ingress", Public: strings.HasPrefix(r.URL.Path, base+"v1/") || admission != nil && r.URL.Path == base+"bootstrap", Script: strings.HasSuffix(r.URL.Path, ".js"), Cookie: r.Header.Get("Cookie") != "", Authorization: r.Header.Get("Authorization") != ""})
+		requests, recorded := ingress.record(workspaceIngressEvent{Event: "workspace_ingress", Public: strings.HasPrefix(r.URL.Path, base+"v1/") || r.URL.Path == base+"bootstrap", Script: strings.HasSuffix(r.URL.Path, ".js"), Cookie: r.Header.Get("Cookie") != "", Authorization: r.Header.Get("Authorization") != ""})
 		if !recorded {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return

@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 	"mapsservice.local/maps/internal/routinggraph"
@@ -319,28 +320,19 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	}
 	mux := http.NewServeMux()
 	mux.Handle(s.base+"v1/", public)
-	mux.HandleFunc(s.base+"search-options.json", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" || r.URL.RawQuery != "" || r.URL.ForceQuery {
-			issue(w, 400, "MALFORMED_REQUEST")
-			return
-		}
-		options := map[string]any{"version": 1, "scope": "regional_development", "search_kind": "regional_geocoder", "postal_directory": "regional_development", "production_admitted": false, "postal_boundaries": "regional_development", "postal_point_lookup": "regional_development", "postal_neighbors": "unavailable",
-			"search_source": map[string]any{"source_sha256": s.m.SourceSHA, "index_release": "sha256:" + s.componentHash("search/"), "source_effective_at": s.m.SourceEffectiveAt, "bounds": s.m.Bounds, "production_admitted": false}}
-		reply(w, options)
-	})
+	startup := s.bootstrapConfig(public)
+	bootstrap, e := releasebootstrap.New(startup)
+	if e != nil {
+		web.Close()
+		return nil, e
+	}
+	mux.Handle(s.base+"bootstrap", bootstrap)
 	mux.HandleFunc(s.base+"map-options.json", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" || r.URL.RawQuery != "" || r.URL.ForceQuery {
 			issue(w, 400, "MALFORMED_REQUEST")
 			return
 		}
 		reply(w, map[string]any{"version": 1, "country_url": nil})
-	})
-	mux.HandleFunc(s.base+"bootstrap", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" || r.URL.RawQuery != "" {
-			issue(w, 400, "MALFORMED_REQUEST")
-			return
-		}
-		reply(w, map[string]any{"version": 1, "base": s.base})
 	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -392,6 +384,14 @@ func Start(ctx context.Context, c Config, webDir, publicURL string) (host *Host,
 	})
 	log.Info("regional_startup_ready", "operation", "regional_startup", "stage", "ready", "run_id", c.ManifestSHA256, "duration_seconds", time.Since(at).Seconds(), "production_admitted", false)
 	return &Host{Handler: wrapped, close: func() { web.Close(); s.close() }}, nil
+}
+
+// bootstrapConfig: a regional set serves its own tiles and carries no notices.
+func (s *server) bootstrapConfig(public http.Handler) releasebootstrap.Config {
+	source, _ := json.Marshal(map[string]any{"source_sha256": s.m.SourceSHA, "index_release": "sha256:" + s.componentHash("search/"), "source_effective_at": s.m.SourceEffectiveAt, "bounds": s.m.Bounds, "production_admitted": false})
+	return releasebootstrap.Config{Base: s.base, Public: public,
+		SearchOptions: &releasebootstrap.SearchOptions{Version: 1, Scope: "regional_development", SearchKind: "regional_geocoder", PostalDirectory: "regional_development",
+			PostalBoundaries: "regional_development", PostalPointLookup: "regional_development", PostalNeighbors: "unavailable", SearchSource: source}}
 }
 
 type observed struct {

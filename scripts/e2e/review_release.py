@@ -35,16 +35,24 @@ FORWARDS = [
 ]
 
 
-def documents(now):
-    return {
-        'bootstrap': {'version': 1, 'base': BASE},
-        'v1/context': {'contract': 1, 'release': RELEASE, 'synthetic': True,
-                       'expires_at_utc': (now+timedelta(hours=1)).isoformat().replace('+00:00', 'Z'),
-                       'services': {name: f'{SET}{name}/' for name in ('graph', 'tiles', 'search', 'postal')}},
-        'search-options.json': {'version': 1, 'production_admitted': False, 'scope': 'regional_development',
-                                'postal_boundaries': 'selected_original_source_development'},
-        'attribution.json': {'version': 1, 'notices': [{'text': 'Owned synthetic review data; not a national release.'}]},
-    }
+def context(now):
+    return {'contract': 1, 'release': RELEASE, 'synthetic': True,
+            'expires_at_utc': (now+timedelta(hours=1)).isoformat().replace('+00:00', 'Z'),
+            'services': {name: f'{SET}{name}/' for name in ('graph', 'tiles', 'search', 'postal')}}
+
+
+def bootstrap(now, route_capabilities):
+    """The one document the browser reads before it builds the map (ReleaseBootstrap)."""
+    def feature(available):
+        return {'available': available, 'reason': 'RELEASE_ACTIVE' if available else 'DATA_RELEASE_UNAVAILABLE'}
+    return {'version': 1, 'base': BASE, 'context': context(now), 'route_capabilities': route_capabilities,
+            'search_options': {'version': 1, 'production_admitted': False, 'scope': 'regional_development',
+                               'postal_boundaries': 'selected_original_source_development'},
+            'attribution': {'version': 1, 'notices': [{'services': ['graph', 'search', 'postal'], 'source_sha256': RELEASE,
+                                                       'text': 'Owned synthetic review data; not a national release.'}]},
+            'assets': None,
+            'features': {name: feature(name not in ('editing', 'terrain'))
+                         for name in ('map', 'postal', 'routing', 'editing', 'search', 'terrain')}}
 
 
 def upstream(method, path):
@@ -89,6 +97,18 @@ class Handler(BaseHTTPRequestHandler):
                               'elapsed_ms': round((time.monotonic()-started)*1000)}), file=sys.stderr, flush=True)
             self.document(502, {'error': {'code': 'RELEASE_UNAVAILABLE'}}, True)
 
+    def startup(self):
+        # The capabilities are the routing service's own, as the release server takes them from its set.
+        started = time.monotonic()
+        try:
+            with urllib.request.urlopen(upstream('GET', SET+'graph/capabilities'), timeout=20) as response:
+                capabilities = json.loads(response.read(ANSWER_LIMIT))
+        except (OSError, ValueError) as failure:
+            print(json.dumps({'operation': 'review_release', 'stage': 'bootstrap', 'cause': type(failure).__name__,
+                              'elapsed_ms': round((time.monotonic()-started)*1000)}), file=sys.stderr, flush=True)
+            return self.document(503, {'code': 'RELEASE_UNAVAILABLE'})
+        self.document(200, bootstrap(datetime.now(timezone.utc), capabilities))
+
     def handle_request(self, method):
         path, _, query = self.path.partition('?')
         length = self.headers.get('Content-Length') or '0'
@@ -102,9 +122,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.document(404, {'error': {'code': 'NOT_FOUND'}})
         if path == '/status':
             return self.document(200, {'release': RELEASE, 'services': {'graph': True, 'search': True, 'postal': True}})
-        found = documents(datetime.now(timezone.utc)).get(path.removeprefix(BASE)) if path.startswith(BASE) else None
-        if method == 'GET' and found and not query:
-            return self.document(200, found)
+        if method == 'GET' and not query and path == BASE+'v1/context':
+            return self.document(200, context(datetime.now(timezone.utc)))
+        if method == 'GET' and not query and path == BASE+'bootstrap':
+            return self.startup()
         target = upstream(method, path)
         return self.forward(method, target, query, body) if target else self.document(404, {'error': {'code': 'NOT_FOUND'}}, True)
 

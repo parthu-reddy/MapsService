@@ -2,7 +2,7 @@ import {expect} from '@playwright/test';
 import {bengaluruSummary} from './route-oracle';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {test,state,color} from '../releasepool/workspace-fixture';
+import {test,state,color,pins} from '../releasepool/workspace-fixture';
 const origin=process.env.MAPS_POOL_BROWSER_ORIGIN!,base=process.env.MAPS_POOL_UI_BASE!;
 const qaURL=new URL('../../../evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json',import.meta.url);
 const qa=JSON.parse(readFileSync(qaURL,'utf8')),index=readFileSync(new URL(qaURL.href+'.tile-index.bin'));
@@ -120,13 +120,13 @@ test('India basemap lives in the feature workspace with separate regional servic
  }
 
  expect(tiles.length).toBeGreaterThan(5);await info.attach('country-native-tile-identities',{body:JSON.stringify({archive:qa.archive_sha256,tiles}),contentType:'application/json'});
- const pins=audit.filter(r=>r.url.endsWith('/v1/context'));expect(pins).toHaveLength(1);const pin=JSON.parse(pins[0].body);for(const row of audit.filter(r=>r.url.includes('/v1/sets/')))expect(row.headers['x-maps-release']).toBe(pin.release);
+ const contexts=pins(audit);expect(contexts).toHaveLength(1);const pin=contexts[0];for(const row of audit.filter(r=>r.url.includes('/v1/sets/')))expect(row.headers['x-maps-release']).toBe(pin.release);
  await page.screenshot({path:info.outputPath('india-workspace-dark.png'),animations:'disabled'});
 });
 
 // Distinct source/PIN contract, separate from the already bounded long-route journey.
 if(process.env.MAPS_COMPACT_PLACES==='1')test('country settlement and selected PIN directory keep source points and missing boundaries explicit',async({page,audit,settleAudit},info)=>{
- const options=await (await page.request.get(origin+base+'api/v1/release/search-options.json')).json();
+ const options=(await (await page.request.get(origin+base+'api/v1/release/bootstrap')).json()).search_options;
  expect(options.search_kind).toBe('named_settlement_points');
  await page.goto(origin+base);await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});
  const input=page.getByLabel('Place, address, PIN or coordinate',{exact:true});

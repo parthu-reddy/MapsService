@@ -134,6 +134,7 @@ from prevention that still depends on following the instructions.
 | [CP-129](#cp-129-a-local-stacks-first-failure-is-often-its-own-fixture-not-the-product) | Local review stacks and browser engines | Read statuses before messages; choose retained inputs by engine; measure at what every engine shares. |
 | [CP-130](#cp-130-a-browser-timing-tool-measures-its-own-setup-until-it-has-met-the-real-site) | Browser timing and baselines | Trial on the real site first; check the renderer, polling requests, inputs and the tool's own exit status. |
 | [CP-131](#cp-131-a-press-that-passes-in-jsdom-can-do-nothing-in-webkit) | Touch controls and focus | Keep focus by cancelling `mousedown`, never `pointerdown`; press every control in WebKit with touch. |
+| [CP-134](#cp-134-mapisstyleloaded-is-false-while-tiles-load-not-only-before-the-style) | Map controls while loading | Remember `style.load`; do not gate a user's action on `isStyleLoaded()`. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6032,3 +6033,17 @@ Prevention rules:
 
 - To keep focus during a press, cancel `mousedown`. It keeps focus and the click in Chromium and WebKit, with mouse and touch.
 - Press each new control in a real WebKit with touch before review (`scripts/testing/glass_gallery.mjs` for the shared kit).
+
+## CP-134: `map.isStyleLoaded()` is false while tiles load, not only before the style
+
+**LiquidGlassMapsUX Phase 3, 22 December 2026**
+([record](../implementation-plan/LiquidGlassMapsUX/Phase3_FastStartAndServing/checklist.md)):
+The workspace applied a layer filter only when `isStyleLoaded()` was true. MapLibre answers false until every tile and image has arrived, and
+again after any `addSource`. A filter changed in that time was dropped without a word, and "Browse visible features" did nothing. The bug was
+old. It showed only when the map began to draw before its assets were all downloaded: a browser test then failed 2 times in 3.
+
+Prevention rules:
+
+- To ask "may I change this style?", remember the `style.load` event for that map. Keep `isStyleLoaded()` for "has everything arrived?".
+- When a control's action cannot run yet, queue it or say so. Never return silently.
+- When startup gets faster, rerun the tests that act while the map is still loading, several times, and compare with the old commit.

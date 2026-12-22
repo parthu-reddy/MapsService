@@ -52,39 +52,43 @@ export class ReleaseClient {
       throw error;
     }
     signal?.throwIfAborted();
-    try {
-      if (!p || p.contract !== this.#contract || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
-          !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
-      const services = {} as Services;
-      for (const service of ['graph', 'tiles', 'search'] as const) {
-        const expected = new URL(`v${this.#contract}/sets/${p.release}/${service}/`, this.#base);
-        if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
-        services[service] = expected.href;
-      }
-      if(p.services?.postal!==undefined){
-        const expected=new URL(`v${this.#contract}/sets/${p.release}/postal/`,this.#base);
-        if(typeof p.services.postal!=='string'||new URL(p.services.postal,this.#base).href!==expected.href)throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
-        services.postal=expected.href;
-      }
-      const sourceTimes:Partial<Record<'tiles'|'search',string>>={};
-      if(p.source_times!==undefined){
-        if(!p.source_times||typeof p.source_times!=='object'||Array.isArray(p.source_times))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
-        for(const key of ['tiles','search'] as const){
-          const value=p.source_times[key];
-          if(value===undefined)continue;
-          if(typeof value!=='string'||value.length>40||!Number.isFinite(Date.parse(value)))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
-          sourceTimes[key]=value;
-        }
-      }
-      // Concurrent connects may finish out of order across a switch. First pin wins
-      // for this client; no later response can replace a renderer's chosen set.
-      this.#pin ??= Object.freeze({contract: this.#contract, release: p.release, expires_at_utc: p.expires_at_utc,
-        synthetic: p.synthetic, services: Object.freeze(services),...(p.source_times===undefined?{}:{source_times:Object.freeze(sourceTimes)})});
-      return this.#pin;
-    } catch(error) {
+    try { return this.adopt(p); }
+    catch(error) {
       this.#diagnostic(error instanceof ReleaseError ? error.code : 'INVALID_RELEASE_CONTEXT','context_identity',response,started);
       throw error;
     }
+  }
+  /** Pin a context document already in hand, with no request: the checks connect() applies to v1/context. */
+  adopt(value: unknown): ReleasePin {
+    const p = value as any;
+    if (!p || p.contract !== this.#contract || typeof p.release !== 'string' || typeof p.expires_at_utc !== 'string' || !/^[a-f0-9]{64}$/.test(p.release) || typeof p.synthetic !== 'boolean' ||
+        !Number.isFinite(Date.parse(p.expires_at_utc)) || Date.parse(p.expires_at_utc) <= Date.now()) throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+    const services = {} as Services;
+    for (const service of ['graph', 'tiles', 'search'] as const) {
+      const expected = new URL(`v${this.#contract}/sets/${p.release}/${service}/`, this.#base);
+      if (typeof p.services?.[service] !== 'string' || new URL(p.services[service], this.#base).href !== expected.href) throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+      services[service] = expected.href;
+    }
+    if(p.services?.postal!==undefined){
+      const expected=new URL(`v${this.#contract}/sets/${p.release}/postal/`,this.#base);
+      if(typeof p.services.postal!=='string'||new URL(p.services.postal,this.#base).href!==expected.href)throw new ReleaseError('RELEASE_CONTEXT_MISMATCH');
+      services.postal=expected.href;
+    }
+    const sourceTimes:Partial<Record<'tiles'|'search',string>>={};
+    if(p.source_times!==undefined){
+      if(!p.source_times||typeof p.source_times!=='object'||Array.isArray(p.source_times))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+      for(const key of ['tiles','search'] as const){
+        const value=p.source_times[key];
+        if(value===undefined)continue;
+        if(typeof value!=='string'||value.length>40||!Number.isFinite(Date.parse(value)))throw new ReleaseError('INVALID_RELEASE_CONTEXT');
+        sourceTimes[key]=value;
+      }
+    }
+    // Concurrent connects may finish out of order across a switch. First pin wins
+    // for this client; no later response can replace a renderer's chosen set.
+    this.#pin ??= Object.freeze({contract: this.#contract, release: p.release, expires_at_utc: p.expires_at_utc,
+      synthetic: p.synthetic, services: Object.freeze(services),...(p.source_times===undefined?{}:{source_times:Object.freeze(sourceTimes)})});
+    return this.#pin;
   }
   url(service: Service, path: string): string {
     const pin = this.#pin;
@@ -130,24 +134,4 @@ export async function publicJSON(response:Response, limit=65536):Promise<any>{
  finally{await reader.cancel();reader.releaseLock();}
  const bytes=new Uint8Array(size);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length;}
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new ReleaseError('INVALID_RELEASE_CONTEXT');}
-}
-
-/** Discover only this deployment's public host; never trust a redirect or URL
- * from an arbitrary bootstrap response. Missing configuration keeps the existing
- * unavailable-release screen. The same browser build works at either base. */
-export async function publicStartup(base:string,signal:AbortSignal):Promise<string|null>{
- const expected=base+'api/v1/release/';
- const started=performance.now();let stage='startup_discovery_transport';
- const fail=(cause:string,response?:Response):null=>{console.info(JSON.stringify({operation:'public_release',stage,cause,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));return null;};
- try{
-  const response=await fetch(expected+'bootstrap',{signal:AbortSignal.any([signal,AbortSignal.timeout(5000)]),credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
-  if(!response.ok)return response.status===404?null:fail('discovery_unavailable',response);
-  stage='startup_discovery_decode';
-  if(!response.headers.get('content-type')?.startsWith('application/json'))return fail('discovery_invalid',response);
-  const value:unknown=await publicJSON(response,1024);
-  signal.throwIfAborted();
-  if(typeof value!=='object'||value===null)return fail('discovery_invalid',response);
-  const v=value as Record<string,unknown>;
-  return v.version===1&&v.base===expected?expected:fail('discovery_invalid',response);
- }catch{return fail(signal.aborted?'request_cancelled':stage==='startup_discovery_decode'?'discovery_invalid':'discovery_unavailable');}
 }

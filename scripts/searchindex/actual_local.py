@@ -304,7 +304,7 @@ def main():
             assert search_path.startswith(base+'/')
             search_path = search_path[len(base):]
         assert pin['synthetic'] is False
-        options = request(base+'/api/v1/release/search-options.json', 'owned-search-capabilities')
+        options = request(base+'/api/v1/release/bootstrap', 'owned-search-capabilities')['search_options']
         assert options['scope'] == 'regional_development' and options['search_kind'] == 'regional_geocoder' and options['production_admitted'] is False
         assert options['search_source']['source_sha256'] == SOURCE_SHA and options['search_source']['bounds'] == manifest['bounds']
         assert options['search_source']['source_effective_at'] == decision['source_effective_at']

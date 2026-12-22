@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"mapsservice.local/maps/internal/releasebootstrap"
 )
 
 // An owned public MapLibre/client fixture. Publisher transitions are explicit
@@ -153,6 +155,14 @@ func TestBrowserReleaseFixture(t *testing.T) {
 	var logMu sync.Mutex
 	requests := 0
 	mux := http.NewServeMux()
+	// The workspace client reads this one document; the pinning fixture's own client asks for the context itself.
+	if os.Getenv("MAPS_POOL_WORKSPACE") == "1" {
+		bootstrap, err := releasebootstrap.New(releasebootstrap.Config{Base: base, Public: h})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mux.Handle(base+"bootstrap", bootstrap)
+	}
 	mux.HandleFunc("POST /_fixture/outage", func(w http.ResponseWriter, r *http.Request) {
 		down.Store(r.URL.Query().Get("value") == "1")
 		w.WriteHeader(204)

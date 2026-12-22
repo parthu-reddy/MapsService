@@ -275,8 +275,8 @@
  {
   "name": "baseline-any-origin",
   "file": "scripts/testing/liquid_glass_ux.py",
-  "old": "if document.get('origin') != ORIGIN:",
-  "new": "if False:",
+  "old": "if document.get('origin') == ORIGIN:",
+  "new": "if True:",
   "command": [
    "python3",
    "-m",
@@ -323,5 +323,187 @@
    "tests.foundation.test_liquid_glass_ux"
   ],
   "expect": "FAIL: test_an_unknown_phase_is_not_implemented ("
+ },
+ {
+  "name": "round-trip-any-request",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "len(found) > limit or [r['path'].endswith(BOOTSTRAP_PATH) for r in found] != [True]",
+  "new": "False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_serial_await_before_the_map_fails_single_round_trip ("
+ },
+ {
+  "name": "download-twice-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "twice = sorted({p for p in paths if paths.count(p) > 1})",
+  "new": "twice = []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_asset_fetched_by_both_paths_fails_no_double_download ("
+ },
+ {
+  "name": "download-warm-web-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "and (RELEASE_ASSET.search(r['path']) or IMMUTABLE_WEB.search(r['path']))]",
+  "new": "and RELEASE_ASSET.search(r['path'])]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_immutable_web_file_fetched_again_when_warm_fails_no_double_download ("
+ },
+ {
+  "name": "compressed-anything-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if row['body_bytes'] <= 1024 or row['content_encoding'] not in (None, '', 'identity'):",
+  "new": "if True:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unencoded_response_over_1_kib_fails_compressed ("
+ },
+ {
+  "name": "budgets-never-over",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if measured > limits[name]:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_slow_run_fails_budgets_and_is_named ("
+ },
+ {
+  "name": "budgets-unmeasured-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "problems.append((f'{name} was not measured', label))",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_missing_input_of_budgets ("
+ },
+ {
+  "name": "bundle-preloads-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for href in page.hrefs:",
+  "new": "for href in []:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_preloaded_chunk_that_takes_the_total_over_budget_fails_bundle_budget ("
+ },
+ {
+  "name": "bundle-preloaded-sources-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if k in manifest and str(manifest[k].get('src', '')).startswith('src/')]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_studio_import_inside_a_preloaded_chunk_fails_bundle_budget ("
+ },
+ {
+  "name": "bundle-workspace-not-required",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if WORKSPACE not in sources and not any(",
+  "new": "if False and not any(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_workspace_that_is_not_preloaded_fails_bundle_budget ("
+ },
+ {
+  "name": "contract-v2-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if re.search(r'/v2(?:/|$)', p)]",
+  "new": "if False]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_each_contract_defect_fails_contract_in_place ("
+ },
+ {
+  "name": "report-any-origin",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    if origin_problem(document):\n        return [], origin_problem(document)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_unusable_report_fails_every_check_that_reads_it ("
+ },
+ {
+  "name": "bundle-startup-total-without-preloads",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "totals['entry'] + totals['preloaded'], startup_limit",
+  "new": "totals['entry'], startup_limit",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_preloaded_chunk_that_takes_the_total_over_budget_fails_bundle_budget ("
+ },
+ {
+  "name": "bundle-initial-never-over",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "totals['entry'], initial_limit",
+  "new": "0, initial_limit",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_a_private_static_chunk_or_a_large_entry_fails_bundle_budget ("
+ },
+ {
+  "name": "round-trip-account-check-allowed-late",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "and r['start_ms'] < min(answered))]",
+  "new": ")]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux"
+  ],
+  "expect": "FAIL: test_an_account_check_after_the_bootstrap_fails_single_round_trip ("
  }
 ]

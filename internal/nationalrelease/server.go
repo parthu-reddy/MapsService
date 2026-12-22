@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/countryrouting"
+	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releases"
 )
@@ -200,25 +201,15 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	mux := http.NewServeMux()
 	mux.Handle(Base+"v1/", public)
-	document := func(path string, body func() any) {
-		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
-			if r.Method != "GET" || r.URL.RawQuery != "" || r.URL.ForceQuery {
-				issue(w, 400, "MALFORMED_REQUEST")
-				return
-			}
-			reply(w, body())
-		})
+	startup, err := bootstrapConfig(c, public, graph.SourceSHA, s.postal.geometry.Manifest.SourceSHA)
+	if err != nil {
+		return nil, err
 	}
-	document(Base+"bootstrap", func() any { return map[string]any{"version": 1, "base": Base} })
-	document(Base+"search-options.json", func() any {
-		return map[string]any{"version": 1, "scope": "country_development", "search_kind": "osm_addresses_places_and_pois", "postal_directory": "unavailable",
-			"production_admitted": false, "postal_boundaries": "selected_original_source_development", "postal_point_lookup": "country", "postal_neighbors": AdjacencyAlgorithm}
-	})
-	document(Base+"attribution.json", func() any {
-		return map[string]any{"version": 1, "notices": []map[string]any{
-			{"services": []string{"graph", "search"}, "text": c.OSMNotice, "source_sha256": graph.SourceSHA},
-			{"services": []string{"postal"}, "text": c.PostalNotice, "source_sha256": s.postal.geometry.Manifest.SourceSHA}}}
-	})
+	bootstrap, err := releasebootstrap.New(startup)
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle(Base+"bootstrap", bootstrap)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(204)
@@ -257,6 +248,20 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	})
 	log.Info("national_startup_ready", "operation", "national_startup", "stage", "ready", "run_id", run, "release", s.hash, "duration_seconds", time.Since(at).Seconds())
 	return &Host{Handler: handler, Release: s.hash, close: s.close}, nil
+}
+
+// bootstrapConfig is what this set's startup document says beyond the context.
+func bootstrapConfig(c Config, public http.Handler, osmSHA, postalSHA string) (releasebootstrap.Config, error) {
+	assets, err := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
+	if err != nil {
+		return releasebootstrap.Config{}, err
+	}
+	return releasebootstrap.Config{Base: Base, Public: public, Assets: assets,
+		SearchOptions: &releasebootstrap.SearchOptions{Version: 1, Scope: "country_development", SearchKind: "osm_addresses_places_and_pois", PostalDirectory: "unavailable",
+			PostalBoundaries: "selected_original_source_development", PostalPointLookup: "country", PostalNeighbors: AdjacencyAlgorithm},
+		Notices: []releasebootstrap.Notice{
+			{Services: []string{"graph", "search"}, Text: c.OSMNotice, SourceSHA256: osmSHA},
+			{Services: []string{"postal"}, Text: c.PostalNotice, SourceSHA256: postalSHA}}}, nil
 }
 
 type observed struct {

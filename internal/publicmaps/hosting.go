@@ -477,7 +477,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					}
 					defer release()
 					defer h.times.answered(arrived)
-					decode := layers != "" || encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
+					decode := layers != "" || httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
 					var err error
 					if tiles, empty, err = h.nationalTile(r.Context(), key, decode); err != nil {
 						fail(w, 503)
@@ -581,13 +581,13 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if gzipAllowed {
 		b = tiles.identity
 		w.Header().Set("Vary", "Accept-Encoding")
-		if encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
+		if httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), "gzip") > 0 {
 			enc = "gzip"
 			b = tiles.gzip
 			w.Header().Set("Content-Encoding", "gzip")
 		}
 	}
-	if encodingQuality(r.Header.Get("Accept-Encoding"), enc) <= 0 {
+	if httpapi.EncodingQuality(r.Header.Get("Accept-Encoding"), enc) <= 0 {
 		w.Header().Del("Content-Encoding")
 		fail(w, 406)
 		return
@@ -602,7 +602,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
 	}
 	w.Header().Set("ETag", b.etag)
-	if matchETag(r.Header.Get("If-None-Match"), b.etag) {
+	if httpapi.MatchETag(r.Header.Get("If-None-Match"), b.etag) {
 		w.WriteHeader(304)
 		return
 	}
@@ -637,58 +637,4 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "HEAD" {
 		_, _ = w.Write(b.data)
 	}
-}
-
-func matchETag(header, etag string) bool {
-	for _, s := range strings.Split(header, ",") {
-		s = strings.TrimSpace(s)
-		if s == "*" || strings.TrimPrefix(s, "W/") == etag {
-			return true
-		}
-	}
-	return false
-}
-
-func encodingQuality(header, encoding string) float64 {
-	if header == "" {
-		if encoding == "identity" {
-			return 1
-		}
-		return 0
-	}
-	wild := -1.0
-	for _, item := range strings.Split(header, ",") {
-		p := strings.Split(item, ";")
-		name := strings.ToLower(strings.TrimSpace(p[0]))
-		q := 1.0
-		if len(p) > 1 {
-			v := strings.TrimSpace(p[1])
-			if !strings.HasPrefix(v, "q=") {
-				q = 0
-			} else {
-				f, e := strconv.ParseFloat(strings.TrimPrefix(v, "q="), 64)
-				if e != nil || math.IsNaN(f) || math.IsInf(f, 0) || f < 0 || f > 1 {
-					q = 0
-				} else {
-					q = f
-				}
-			}
-		}
-		if name == encoding {
-			return q
-		}
-		if name == "*" {
-			wild = q
-		}
-	}
-	if encoding == "identity" {
-		if wild == 0 {
-			return 0
-		}
-		return 1
-	}
-	if wild >= 0 {
-		return wild
-	}
-	return 0
 }

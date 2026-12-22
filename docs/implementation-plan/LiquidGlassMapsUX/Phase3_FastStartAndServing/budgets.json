@@ -1,0 +1,17 @@
+{
+ "format": "maps-startup-budgets-v1",
+ "source": "plan.md section 3.4: staging, measured from the same host as the phase 1 baseline",
+ "metrics": [
+  {"id": "first_tile_request_cold", "metric": "First tile request, cold", "limit": 3.0, "unit": "s", "baseline": "8.7 s"},
+  {"id": "first_tile_request_warm", "metric": "First tile request, warm", "limit": 1.5, "unit": "s", "baseline": "to measure in phase 1"},
+  {"id": "map_load_cold", "metric": "Map load event, cold", "limit": 5.0, "unit": "s", "baseline": "~13 s"},
+  {"id": "serial_requests_before_map", "metric": "Serial requests before new Map", "limit": 1, "unit": "requests", "baseline": "4"},
+  {"id": "initial_js_compressed", "metric": "Initial JS (compressed): the entry and its static imports", "limit": 300, "unit": "KiB", "baseline": "478 KiB"},
+  {"id": "startup_js_compressed", "metric": "Startup JS (compressed): initial JS and every preloaded chunk", "limit": 410, "unit": "KiB", "baseline": "468 KiB (479,235 bytes)", "note": "The like-for-like figure against the baseline, whose index-*.js held MapLibre and did not include the worker. 300 KiB is out of reach for it: MapLibre alone is about 316 kB gzip before React. A ratchet just above the 401 KiB measured with the lazy split; it may only be lowered."},
+  {"id": "asset_bytes_downloaded_twice", "metric": "Asset bytes downloaded twice", "limit": 0, "unit": "assets", "baseline": "all style assets"}
+ ],
+ "compression_exceptions": [
+  {"path_suffix": ".woff2", "reason": "WOFF2 is a Brotli-compressed font format; compressing it again gains nothing."},
+  {"path_suffix": ".woff", "reason": "WOFF stores its font tables zlib-compressed; it is not compressed a second time."}
+ ]
+}

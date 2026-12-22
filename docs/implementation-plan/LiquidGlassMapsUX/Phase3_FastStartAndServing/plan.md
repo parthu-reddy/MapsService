@@ -80,7 +80,8 @@ manifest. The order changes:
   (`setWorkerUrl` with a Vite-emitted URL), so the worker no longer loads at 16 s.
 - Code-split the editor and private tools (`AreaStudio`, `RoadPanel`, terra-draw, `metadata/*`, `AnalysisPanel`,
   `RelationsPanel`) with `React.lazy`. They load only when a signed-in user opens Studio or the account menu.
-- Compress the web files (JS, CSS, HTML, SVG) once, when the proxy image is built, and serve them with Caddy's
+- Compress the web files (JS, CSS, HTML, SVG) once, in the Vite build (they are mounted into Caddy at `/srv`, not in its
+  image), and serve them with Caddy's
   `file_server { precompressed br gzip }`. This costs the busy 4-core host no CPU per request, unlike `encode`. Style JSON,
   glyphs and fonts come from the assets service: store a gzip copy beside each in memory at startup, as
   `internal/publicmaps/hosting.go` does for tiles. The SHA-256 stays that of the decoded bytes. Never compress tiles again.
@@ -94,7 +95,8 @@ manifest. The order changes:
 | First tile request, warm | to measure in phase 1 | ≤ 1.5 s |
 | Map `load` event, cold | ~13 s | ≤ 5.0 s |
 | Serial requests before `new Map` | 4 | ≤ 1 (the bootstrap) |
-| Initial JS (compressed) | 478 KiB | ≤ 300 KiB |
+| Initial JS (compressed): entry and static imports | 478 KiB | ≤ 300 KiB |
+| Startup JS (compressed): that plus the preloaded map chunk | 468 KiB | ≤ 410 KiB (MapLibre alone is 309 KiB) |
 | Asset bytes downloaded twice | all style assets | 0 |
 
 ## Logging

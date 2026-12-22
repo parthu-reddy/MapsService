@@ -25,7 +25,7 @@ test('public map renders and exact presentation filters agree with visible fixtu
  await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
  expect(await ids(page)).not.toContain('osm:way:1');await expect(page.getByLabel('Roads',{exact:true})).not.toBeChecked();
  expect(audit.requests.some(r=>r.url.includes('/tiles/14/')&&r.status===200)).toBe(true);
- await expect(page.getByLabel('State',{exact:true})).toBeDisabled();await expect(page.getByRole('checkbox',{name:/My areas/})).toBeDisabled();
+ await expect(page.getByLabel('State',{exact:true})).toBeEnabled();await expect(page.getByRole('checkbox',{name:/My areas/})).toBeDisabled();
 });
 test('inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select',async({page})=>{
  await open(page);await point(page,'77.616','12.977');await expect.poll(()=>ids(page)).toContain('osm:node:4');
@@ -91,7 +91,7 @@ test('superseded resource request cannot restore the old style; Retry recovers r
  let held!:()=>void;const barrier=new Promise<void>(r=>held=r);let delay=true;
  await context.route('**/release.json',async route=>{if(delay){delay=false;await barrier;}await route.continue().catch(()=>{});});
  await page.goto(url);await expect(status(page)).toContainText('Checking');await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
- await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toContainText('Map asset unavailable',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Map resources could not be loaded. Check the release and retry.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
 });
 test('late tile response cannot restore old style filter or selection',async({page,context})=>{
  let release!:()=>void,entered!:()=>void,completed!:()=>void,first=true;

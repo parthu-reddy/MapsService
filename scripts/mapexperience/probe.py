@@ -171,6 +171,8 @@ def main():
             report['scope']='Actual public React inspector over native pinned Martin MVT/map/assets and release coordinator, with canonical detail derived by the existing ingestion parser from the exact same source. Detail transport fixture is separate from actual PostGIS discovery proof. No Java authentication, actual India source, physical-device or production acceptance.'
             report['inspector_fixture']=dict(origin=f'https://localhost:{cp}',base=fixture_base,source=str(source_dir.relative_to(ROOT)),detail_backend='owned immutable source projection',product_discovery_store=False)
         env['VITE_PUBLIC_MAP_RELEASE']=release
+        # The native area fixtures serve a fixed principal at the fixture session address, not the Java one.
+        if a.area_url:env['VITE_MAPS_AUTH_MODE']='oidc-fixture'
         edge=start('edge',[runtime/'maps-edge'],dict(MAPS_LISTEN_ADDR=f'127.0.0.1:{ep}'));ready(f'http://127.0.0.1:{ep}/healthz',edge)
         call('client-typecheck',['npm','--prefix',ROOT/'apps/web','run','typecheck'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build',ROOT/'apps/web','--config',ROOT/'apps/web/vite.config.ts','--outDir',runtime/'web'])

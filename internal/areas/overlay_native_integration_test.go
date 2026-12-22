@@ -93,7 +93,7 @@ func overlayFixture(t *testing.T, repo Repository, a fixtureIdentity) func(http.
 			if selected.Load() {
 				subject = "B"
 			}
-			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": subject, "csrf": "isolated-fixture-csrf", "expires_at": time.Now().Add(time.Hour).UTC().Format(time.RFC3339)})
+			_ = json.NewEncoder(w).Encode(map[string]any{"available": true, "authenticated": true, "mfa": true, "subject": subject, "csrf": strings.Repeat("a", 43), "expires_at": time.Now().Add(time.Hour).UTC().Format(time.RFC3339)})
 			return true
 		}
 		if r.URL.Path != "/api/v1/areas/_overlay-fixture" {

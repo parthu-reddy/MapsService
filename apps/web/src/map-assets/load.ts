@@ -53,43 +53,104 @@ async function bounded(response: Response): Promise<ArrayBuffer> {
   } finally {await reader.cancel();reader.releaseLock();}
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return bytes.buffer;
 }
-/** Verify declared local assets before rendering; renderer fallback must not hide a failed release. */
-export async function verifyAssets(releaseURL: string, signal: AbortSignal, read?: (url:string, signal:AbortSignal)=>Promise<Response>): Promise<AssetRelease> {
-  const started=performance.now(),runID=crypto.randomUUID();
-  const diagnostic=(stage:string,cause:string)=>console.info(JSON.stringify({operation:'map_asset_verification',stage,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),cause}));
-  const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
-  const index = await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',cache:'reload',redirect:'error'}));
-  if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
-  const release = JSON.parse(new TextDecoder().decode(await bounded(index))) as AssetRelease;
-  const base = new URL(release.asset_url);
-  if (release.version !== 1 || base.origin !== new URL(releaseURL).origin || !/^[a-f0-9]{64}$/.test(release.revision) || !releaseURL.endsWith('/assets/'+release.revision+'/release.json') ) throw Error('Invalid map asset release.');
-  // The index must name exactly the required files: no fetch of an unknown or traversing path, and none missing.
+type Read=(url:string, signal:AbortSignal)=>Promise<Response>;
+const digest=/^[a-f0-9]{64}$/;
+/** Accept a release.json only for the URL it is published at, and only when it names exactly the required files: no
+ * unknown or traversing path, and none missing. */
+export function checkRelease(value: unknown, releaseURL: string): AssetRelease {
+  const release=value as AssetRelease,invalid=()=>Error('Invalid map asset release.');
+  if (typeof release!=='object' || release===null || release.version!==1 || typeof release.revision!=='string' || !digest.test(release.revision) || typeof release.asset_url!=='string' || typeof release.tilejson!=='string' || typeof release.files!=='object' || release.files===null) throw invalid();
+  if (releaseURL!==release.asset_url+'/release.json' || !releaseURL.endsWith('/assets/'+release.revision+'/release.json')) throw invalid();
   const names=Object.keys(release.files);
-  if (names.length!==REQUIRED_ASSETS.length || REQUIRED_ASSETS.some(name=>!Object.hasOwn(release.files,name))) {diagnostic('index_names','unexpected_file_set');throw Error('Invalid map asset release.');}
-  const entries=Object.entries(release.files);
-  // Two workers retain the per-response 1 MiB bound while avoiding one serial network RTT per file.
-  const failure=new AbortController(),resourceSignal=AbortSignal.any([deadline,failure.signal]);
-  let next=0,firstFailure:unknown;
-  const worker=async()=>{
-   let stage='resource_transport';
-   try {for(;;){
-    if(resourceSignal.aborted)throw resourceSignal.reason;
-    const index=next++;if(index>=entries.length)return;
-    const [name,expected]=entries[index];
-    stage='resource_transport';
-    const response = await (read?read(base.href+'/'+name,resourceSignal):fetch(base.href+'/'+name,{signal:resourceSignal,credentials:'omit',cache:'reload',redirect:'error'}));
-    if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
-    stage='bounded_body';
-    const body = await bounded(response);
-    stage='integrity';
-    const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256',body))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if (digest!==expected.sha256 || response.headers.get('content-type')!==expected.content_type) throw Error('Map asset integrity failed: '+name+'. Restore the verified release and retry.');
-   }}catch(error){if(firstFailure===undefined){firstFailure=error;diagnostic(stage,deadline.aborted?'cancelled_or_deadline':'resource_rejected');}failure.abort();}
-  };
-  // Always settle the peer before returning; a failed release must leave no
-  // background fetch/hash work or partly verified release visible to callers.
-  await Promise.all([worker(),worker()]);
-  if(firstFailure!==undefined)throw firstFailure;
-  if(resourceSignal.aborted)throw resourceSignal.reason;
+  if (names.length!==REQUIRED_ASSETS.length || REQUIRED_ASSETS.some(name=>!Object.hasOwn(release.files,name)) || names.some(name=>!digest.test(release.files[name]?.sha256) || typeof release.files[name].content_type!=='string')) throw invalid();
   return release;
+}
+/** Read release.json itself, for a deployment whose startup document does not carry it. */
+export async function readRelease(releaseURL: string, signal: AbortSignal, read?: Read): Promise<AssetRelease> {
+  const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
+  const index=await (read?read(releaseURL,deadline):fetch(releaseURL,{signal:deadline,credentials:'omit',redirect:'error'}));
+  if (!index.ok) throw Error('Map asset index unavailable. Restore local resources and retry.');
+  return checkRelease(JSON.parse(new TextDecoder().decode(await bounded(index))),releaseURL);
+}
+type Request={url:string;type?:string};
+/** One line per client startup stage (docs/development/TELEMETRY.md). `error_kind` is null when the stage succeeded. */
+export function stageLine(stage: 'startup'|'style_verify'|'asset_verify'|'map_load', runID: string, started: number, errorKind: string|null, detail: Record<string,unknown>={}):void {
+  console.info(JSON.stringify({operation:'startup',stage,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:errorKind,...detail}));
+}
+const opened=new Map<string,VerifiedAssets>();
+/** Serves one release's files to MapLibre through the `verified` protocol. MapLibre asks for a file when it needs it;
+ * the bytes are hashed here and handed over only when they match release.json. */
+export class VerifiedAssets {
+  readonly #id=crypto.randomUUID();
+  readonly #created=performance.now();
+  #files=0;
+  #settled=false;
+  readonly #prefix:string;
+  readonly #release:AssetRelease;
+  readonly #failed:(error:Error)=>void;
+  readonly #read:Read|undefined;
+  /** `failed` hears of every refused file. MapLibre itself only warns about a font it could not load. */
+  constructor(release: AssetRelease, failed: (error:Error)=>void, read?: Read) {
+    this.#release=release;this.#prefix=release.asset_url+'/';this.#failed=failed;this.#read=read;opened.set(this.#id,this);
+  }
+  close():void { opened.delete(this.#id); }
+  /** The map's load event, or why it will not come. Only the first call counts. */
+  mapLoad(errorKind: string|null):void {
+    if (this.#settled) return;
+    this.#settled=true;
+    // Files are checked as MapLibre asks for them, so the asset stage is over when the map has loaded.
+    if (errorKind===null) stageLine('asset_verify',this.#id,this.#created,null,{files:this.#files});
+    stageLine('map_load',this.#id,this.#created,errorKind);
+  }
+  owns(url: string):boolean { return url.startsWith(this.#prefix); }
+  /** The address MapLibre must request instead of an asset's own URL. */
+  url(raw: string):string {
+    if (!this.owns(raw)) throw Error('Unapproved public map resource.');
+    return 'verified://'+this.#id+'/'+raw.slice(this.#prefix.length);
+  }
+  async bytes(path: string, signal: AbortSignal): Promise<ArrayBuffer> {
+    // The style's glyph URL names the font stack; the release lists each range once.
+    const name=path.replace(/^glyphs\/[^/]+\/(?=\d+-\d+\.pbf$)/,'glyphs/'),started=performance.now();
+    let stage='asset_name';
+    try {
+      const expected=Object.hasOwn(this.#release.files,name)?this.#release.files[name]:undefined;
+      if (!expected) throw Error('Map asset is not in this release.');
+      // An asset URL is immutable, so a mismatch is a damaged cached copy or a wrong server. Past the cache once, then refuse.
+      for (const cache of ['default','reload'] as const) {
+        stage='resource_transport';
+        const deadline=AbortSignal.any([signal,AbortSignal.timeout(20000)]),url=this.#prefix+name;
+        const response=await (this.#read?this.#read(url,deadline):fetch(url,{signal:deadline,credentials:'omit',cache,redirect:'error'}));
+        if (!response.ok) throw Error('Map asset unavailable: '+name+'. Restore local resources and retry.');
+        stage='bounded_body';
+        const body=await bounded(response);
+        stage='integrity';
+        const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',body))].map(b=>b.toString(16).padStart(2,'0')).join('');
+        signal.throwIfAborted();
+        if (hash===expected.sha256 && response.headers.get('content-type')===expected.content_type) {
+          if (name.startsWith('styles/')) stageLine('style_verify',this.#id,started,null);
+          else this.#files++;
+          return body;
+        }
+        this.#diagnostic(name,stage,cache==='default'?'mismatch_retried':'mismatch_refused',started);
+      }
+      throw Error('Map asset integrity failed: '+name+'. Restore the verified release and retry.');
+    } catch (error) {
+      if (signal.aborted) throw error;
+      if (stage!=='integrity') this.#diagnostic(name,stage,'resource_rejected',started);
+      this.#failed(error instanceof Error?error:Error('Map asset unavailable.'));
+      throw error;
+    }
+  }
+  /** A refused or retried file. The line never names it: only whether it was a style, and the step that failed. */
+  #diagnostic(name: string, step: string, errorKind: string, started: number):void {
+    stageLine(name.startsWith('styles/')?'style_verify':'asset_verify',this.#id,started,errorKind,{step});
+  }
+}
+/** The handler to register once with MapLibre's addProtocol('verified', …); each map's own VerifiedAssets answers it. */
+export async function loadVerified(request: Request, controller: AbortController): Promise<{data:any}> {
+  const [,id,path]=/^verified:\/\/([a-f0-9-]{36})\/(.+)$/.exec(request.url)??[];
+  const assets=id===undefined?undefined:opened.get(id);
+  if (!assets) throw Error('Unapproved public map resource.');
+  const body=await assets.bytes(path,controller.signal);
+  return {data:request.type==='json'?JSON.parse(new TextDecoder().decode(body)):body};
 }

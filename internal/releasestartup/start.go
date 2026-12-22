@@ -22,10 +22,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"mapsservice.local/maps/internal/countrymap"
 	"mapsservice.local/maps/internal/discovery"
+	"mapsservice.local/maps/internal/nationalrelease"
 	"mapsservice.local/maps/internal/platform/database"
 	"mapsservice.local/maps/internal/postal"
-	"mapsservice.local/maps/internal/nationalrelease"
 	"mapsservice.local/maps/internal/regionalmap"
+	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/releasegraph"
 	"mapsservice.local/maps/internal/releasepool"
 	"mapsservice.local/maps/internal/releasepostal"
@@ -555,15 +556,11 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	mux := http.NewServeMux()
 	mux.Handle(base+"v1/", public)
-	mux.HandleFunc(base+"bootstrap", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method != "GET" || r.URL.RawQuery != "" {
-			w.WriteHeader(400)
-			return
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"version": 1, "base": base})
-	})
+	bootstrap, err := releasebootstrap.New(releasebootstrap.Config{Base: base, Public: public})
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle(base+"bootstrap", bootstrap)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if r.Method != "GET" || r.URL.RawQuery != "" {

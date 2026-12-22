@@ -256,7 +256,8 @@ test('public link codec excludes private fields and rejects malformed parameters
 test('map and metadata parsers handle hostile field names, invalid coordinates and unsafe links', async () => {
  const {coordinate, validateFilters, parseView, viewLink, DEFAULT_VIEW, DEFAULT_FILTERS} = await import('../../apps/web/src/map/model.ts');
  const {createSavedRoute} = await import('../../apps/web/src/map/saved-route.ts');
- const {members, document} = await import('../../apps/web/src/metadata/client.ts');
+ const {members} = await import('../../apps/web/src/json-members.ts');
+  const {document} = await import('../../apps/web/src/metadata/client.ts');
 
  // Route names reject NUL
  assert.throws(() => createSavedRoute({id: uuid, routes: [{id: '1', computed_at_utc: '2026-11-11T00:00:00Z', requested_locations: [[77.5, 12.9], [77.6, 13.0]]}], save_selection: 'a'.repeat(64)}, 0, 'Route\0Exploit'), /Enter a route name/);

@@ -250,7 +250,7 @@ func TestManagedGraphConfigurationIsExplicitAndBounded(t *testing.T) {
 // every engineering and regional field, and a web directory, refuse.
 func TestProductionModeIsNationalOnly(t *testing.T) {
 	h := strings.Repeat("a", 64)
-	n := nationalrelease.Config{BasemapRelease: h, OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
+	n := nationalrelease.Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL 1.0", PostalNotice: "India PIN code boundaries, CC0 1.0"}
 	n.Routing = countryrouting.Config{Directory: "/data/graph", BuildSHA: h, ServingFile: "/data/serving.json", ServingSHA: h, AccessFile: "/data/access.bin", AccessSHA: h, CorpusFile: "/data/corpus.json", CorpusSHA: h, QAFile: "/data/qa.json", QASHA: h, EngineURL: "http://valhalla:8002"}
 	n.Postal = nationalrelease.PostalConfig{Geometry: postalgeometry.Config{Source: "/data/postal.geojson", Index: "/data/index.json", IndexSHA: h}, Adjacency: "/data/adjacency.json", AdjacencySHA: h}
 	n.Search = nationalrelease.SearchConfig{EngineURL: "http://nominatim:8080", Manifest: "/data/search/manifest.json", ManifestSHA: h}

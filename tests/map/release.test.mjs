@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ReleaseClient,publicJSON,publicStartup} from '../../apps/web/src/map/release.ts';
+import {ReleaseClient,publicJSON} from '../../apps/web/src/map/release.ts';
 const base='https://maps.example/maps-service/';
 function context(c='a'){const release=c.repeat(64);return {contract:1,release,synthetic:true,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:Object.fromEntries(['graph','tiles','search'].map(s=>[s,base+`v1/sets/${release}/${s}/`]))};}
 const json=(body,status=200,release='a'.repeat(64))=>new Response(JSON.stringify(body),{status,headers:{'X-Maps-Release':release,'X-Maps-Contract':'1'}});
@@ -30,21 +30,11 @@ test('expiry, mismatch and unavailable fail without fetching a new context; doma
  const original=globalThis.fetch;let response=json(context()),count=0;globalThis.fetch=async()=>{count++;return response;};
  try{const c=new ReleaseClient(base);await c.connect();assert.throws(()=>c.url('postal','123456'),/RELEASE_CAPABILITY_UNAVAILABLE/);for(const [status,release,code] of [[409,'a','RELEASE_RELOAD_REQUIRED'],[426,'a','RELEASE_RELOAD_REQUIRED'],[429,'a','RELEASE_UNAVAILABLE'],[503,'a','RELEASE_UNAVAILABLE'],[200,'b','RELEASE_CONTEXT_MISMATCH']]){response=json({},status,release.repeat(64));await assert.rejects(c.fetch('graph','query'),new RegExp(code));assert.equal(c.pin.release,'a'.repeat(64));}response=json({error:{code:'NO_ROUTE'}},422);assert.equal((await c.fetch('graph','query')).status,422);await assert.rejects(c.request('graph','query'),/RELEASE_UNAVAILABLE/);assert.equal(count,8);for(const h of [{headers:new Headers({'X-Maps-Contract':'1'})},{headers:new Headers({'X-Maps-Release':'a'.repeat(64)})},{headers:new Headers({'X-Maps-Release':'a'.repeat(64),'X-Maps-Contract':'2'})}]){response=new Response('{}',{status:200,...h});await assert.rejects(c.fetch('graph','query'),/RELEASE_CONTEXT_MISMATCH/);assert.equal(c.pin.release,'a'.repeat(64));}assert.equal(count,11);const p=context();p.expires_at_utc=new Date(Date.now()-1000).toISOString();response=json(p);await assert.rejects(new ReleaseClient(base).connect(),/INVALID_RELEASE_CONTEXT/);for(const mutate of [p=>p.services.postal='https://other/',p=>p.services.postal=base+'v1/sets/'+'b'.repeat(64)+'/postal/',p=>p.services.postal=12,p=>p.services.search='https://other/',p=>p.services=null,p=>p.contract=2,p=>p.release=['a'.repeat(64)],p=>p.expires_at_utc=[p.expires_at_utc]]){const p=context();mutate(p);response=json(p);await assert.rejects(new ReleaseClient(base).connect());}}finally{globalThis.fetch=original;}
 });
-test('context and bootstrap decoding are bounded independently of declared length',async()=>{
+test('context decoding is bounded independently of declared length',async()=>{
  await assert.rejects(publicJSON(new Response('x'.repeat(65537))),/INVALID_RELEASE_CONTEXT/);await assert.rejects(publicJSON(new Response(new Uint8Array([255]))),/INVALID_RELEASE_CONTEXT/);assert.deepEqual(await publicJSON(json({ok:true})),{ok:true});
  const maxBody='"'+'x'.repeat(65534)+'"';assert.equal(new TextEncoder().encode(maxBody).length,65536);assert.equal(await publicJSON(new Response(maxBody)),'x'.repeat(65534));
  const splitStream=new ReadableStream({start(controller){controller.enqueue(new Uint8Array([0x22,0x63,0x61,0x66,0xc3]));controller.enqueue(new Uint8Array([0xa9,0x22]));controller.close();}});assert.equal(await publicJSON(new Response(splitStream)),'café');
  await assert.rejects(publicJSON(new Response(null)),/INVALID_RELEASE_CONTEXT/);await assert.rejects(publicJSON(new Response('{')),/INVALID_RELEASE_CONTEXT/);
- const original=globalThis.fetch;const rows=[];let response;
- globalThis.fetch=async(url,init)=>{rows.push({url,init});return response;};
- try{
-  for(const prefix of ['/','/maps-service/']){
-   const expected=prefix+'api/v1/release/';response=new Response(JSON.stringify({version:1,base:expected}),{headers:{'content-type':'application/json'}});
-   assert.equal(await publicStartup(prefix,new AbortController().signal),expected);assert.equal(rows.at(-1).url,expected+'bootstrap');assert.equal(rows.at(-1).init.credentials,'omit');assert.equal(rows.at(-1).init.redirect,'error');
-  }
-  for(const body of ['{}','null','{',' '.repeat(1025),JSON.stringify({version:1,base:'https://other.example/'}),JSON.stringify({version:2,base:'/api/v1/release/'})]){response=new Response(body,{headers:{'content-type':'application/json'}});assert.equal(await publicStartup('/',new AbortController().signal),null);}
-  response=new Response('{}',{status:404});assert.equal(await publicStartup('/',new AbortController().signal),null);response=new Response(JSON.stringify({version:1,base:'/api/v1/release/'}),{headers:{'content-type':'text/html'}});assert.equal(await publicStartup('/',new AbortController().signal),null);response=new Response(JSON.stringify({version:1,base:'/api/v1/release/'}));response.headers.delete('Content-Type');assert.equal(response.headers.has('Content-Type'),false);assert.equal(await publicStartup('/',new AbortController().signal),null);
- }finally{globalThis.fetch=original;}
 });
 
 test('cancelled context cannot leave a pin; transport logs contain safe categories only',async()=>{
@@ -63,7 +53,7 @@ test('cancelled context cannot leave a pin; transport logs contain safe categori
  globalThis.fetch=async()=>new Response('{}',{status:503,headers:{'X-Request-ID':'owned-42'}});await assert.rejects(c.fetch('graph','query'),/RELEASE_UNAVAILABLE/);assert.equal(rows.at(-1).request_id,'owned-42');
   globalThis.fetch=async()=>new Response('{}',{status:503,headers:{'X-Request-ID':'bad id'}});await assert.rejects(c.fetch('graph','query'),/RELEASE_UNAVAILABLE/);assert.equal(rows.at(-1).request_id,null);
   const cbClient=new ReleaseClient(base);const cbCodes=[];cbClient.onFailure=code=>cbCodes.push(code);globalThis.fetch=async()=>json(context());await cbClient.connect();globalThis.fetch=async()=>json({},503);await assert.rejects(cbClient.fetch('graph','query'),/RELEASE_UNAVAILABLE/);assert.deepEqual(cbCodes,['RELEASE_UNAVAILABLE']);assert.equal(cbClient.pin.release,'a'.repeat(64));
- assert.equal(await publicStartup('/',new AbortController().signal),null);assert.equal(rows.at(-1).stage,'startup_discovery_transport');assert.equal(rows.at(-1).cause,'discovery_unavailable');assert.ok(!JSON.stringify(rows).includes('private raw canary'));
+ assert.ok(!JSON.stringify(rows).includes('private raw canary'));
  }finally{globalThis.fetch=original;console.info=log;}
 });
 

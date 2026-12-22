@@ -5,7 +5,7 @@ import {useSession} from '../Session';
 import type {ReleaseClient} from './release';
 import {useEffect,useRef,useState} from 'react';
 import {SaveSelection} from './SaveSelection';
-import {Inspector} from '../metadata/Inspector';
+import {Inspector} from '../LazyInspector';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {RequestEpoch} from './model';
 import type {Endpoint,EndpointChoice} from './discovery';

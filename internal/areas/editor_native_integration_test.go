@@ -153,7 +153,8 @@ func runNativeEditor(t *testing.T, v *Validator) {
 			_ = json.NewEncoder(w).Encode(map[string]int64{"holding": holding.Load(), "cancelled": cancelled.Load(), "credential_leaks": credentialLeaks.Load()})
 			return
 		}
-		if r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "" {
+		// Session checks carry the account cookie by design; an editor request never may.
+		if strings.HasPrefix(r.URL.Path, "/api/v1/area-editor/") && (r.Header.Get("Cookie") != "" || r.Header.Get("Authorization") != "") {
 			credentialLeaks.Add(1)
 		}
 		if r.Header.Get("X-Owned-Delay") == "cancel" {

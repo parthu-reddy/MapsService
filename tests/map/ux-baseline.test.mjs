@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseSync} from '../../apps/web/node_modules/vite/dist/node/index.js';
-import {INTERACTIONS,PROJECTS,SHARED_USE,answeredAll,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,sanitize,serialPredecessors,softwareRenderer,summarize,validate} from '../../scripts/testing/ux_baseline.mjs';
+import {INTERACTIONS,PROJECTS,SHARED_USE,answeredAll,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,requestRow,safePath,sanitize,serialPredecessors,softwareRenderer,summarize,transferred,validate} from '../../scripts/testing/ux_baseline.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'ux-baseline-'));
 process.on('exit',()=>rmSync(root,{recursive:true,force:true}));
@@ -230,4 +230,33 @@ test('a request in flight at the end of a load is waited for, and one that hangs
   assert.equal(slept,400);
   slept=0;assert.equal(await answeredAll([{done:{},failure:null},row()],async ms=>{slept+=ms;},1000),false);assert.equal(slept,1000);
   slept=0;assert.equal(await answeredAll([{done:{},failure:null}],async ms=>{slept+=ms;}),true);assert.equal(slept,0);
+});
+
+/** A stand-in Playwright request: the body size on the wire, the server address and two response headers. */
+const finished=(body,type,encoding,engine='chromium',address=null)=>transferred({sizes:async()=>({responseBodySize:body,responseHeadersSize:100}),
+  response:async()=>({serverAddr:async()=>address,headerValue:async name=>name==='content-type'?type:encoding})},engine);
+const seen={path:'/a',same_origin:true,begun:1100,status:200,failure:null};
+
+test('a recorded row carries its timing, size and encoding, and the schema accepts it',async()=>{
+  const found=await finished(5000,'Application/JSON; charset=utf-8','br');
+  const row=requestRow({...seen,done:{timing:{startTime:1200,responseEnd:40},...found}},1000);
+  assert.deepEqual(row,{path:'/a',same_origin:true,start_ms:200,end_ms:240,duration_ms:40,status:200,failure:null,
+    transfer_bytes:5100,from_cache:false,content_type:'application/json',content_encoding:'br',body_bytes:5000});
+  const document=structuredClone(good);
+  document.browsers['chromium-desktop'].startup.cold[0].requests=[{...row,predecessor:null}];
+  document.browsers['chromium-desktop'].startup.cold[0].maplibre_load_ms=5;
+  document.browsers['chromium-desktop'].startup.cold[0].maplibre_load_reason=null;
+  assert.deepEqual(validate(document),[]);
+});
+test('a row whose response was never read leaves the content fields out',()=>{
+  const row=requestRow({...seen,done:null},1000);
+  assert.ok(!('content_encoding' in row)&&!('body_bytes' in row));
+  assert.deepEqual([row.end_ms,row.duration_ms],[null,null]);
+});
+test('a cache answer has no size on the wire, in either engine',async()=>{
+  for(const found of [await finished(-100,'text/css',null),await finished(10,'text/css',null,'webkit',null)])
+    assert.deepEqual([found.from_cache,found.transfer_bytes,found.body_bytes,found.content_encoding],[true,0,null,null]);
+});
+test('a recorded path names nothing of a person',()=>{
+  assert.equal(safePath('/api/v1/areas/0f8fad5b-d9cb-469f-a165-70867728950e/x'),'/api/v1/areas/:id/x');
 });

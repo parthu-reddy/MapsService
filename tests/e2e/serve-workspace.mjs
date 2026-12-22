@@ -12,7 +12,8 @@ const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
 const config=JSON.parse(await readFile(configPath,'utf8')),root=resolve(directory);
 const replay=config.workflowReplay?JSON.parse(await readFile(config.workflowReplay,'utf8')).responses:null;
 // The retained replay is served as the national release set the client attaches (api/v1/release/): bootstrap, context,
-// one pinned set with graph/search/postal/tiles services, and the set's option and attribution documents. Search,
+// one pinned set with graph/search/postal/tiles services. The bootstrap document carries the context, the route
+// capabilities, the search options, the notices and the features. Search,
 // postal and route-capability bodies are the retained native captures, unchanged; only their addresses are the set's.
 // The retained route-capabilities bytes belong to an older engine run. The saved-route fixture is the current engine's
 // output, and its request rows carry the identities the engine accepts, so the served capabilities take those three.
@@ -22,10 +23,15 @@ const releaseId=config.workflowReplay?createHash('sha256').update(await readFile
 function nationalRelease(pathname,query,send){
   const base=config.base+'api/v1/release/',set=base+'v1/sets/'+releaseId+'/';
   const json=(status,body,headers={})=>send(status,body,headers);
-  if(pathname===base+'bootstrap')return json(200,{version:1,base});
-  if(pathname===base+'v1/context')return json(200,{contract:1,release:releaseId,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:set+'graph/',tiles:set+'tiles/',search:set+'search/',postal:set+'postal/'}});
-  if(pathname===base+'search-options.json')return json(200,{version:1,production_admitted:false,scope:'regional_development',postal_boundaries:'selected_original_source_development'});
-  if(pathname===base+'attribution.json')return json(200,{version:1,notices:[{text:'Synthetic retained fixture data; not a production map release.'}]});
+  const context=()=>({contract:1,release:releaseId,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:{graph:set+'graph/',tiles:set+'tiles/',search:set+'search/',postal:set+'postal/'}});
+  const recorded=replay['/api/v1/routes/capabilities'];
+  const {graph_release,coverage_snapshot,profile_gate}=engineIdentity??recorded.body,capabilities={...recorded.body,graph_release,coverage_snapshot,profile_gate};
+  const feature=available=>({available,reason:available?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'});
+  if(pathname===base+'bootstrap')return json(200,{version:1,base,context:context(),route_capabilities:capabilities,
+    search_options:{version:1,production_admitted:false,scope:'regional_development',postal_boundaries:'selected_original_source_development'},
+    attribution:{version:1,notices:[{services:['graph','search','postal'],text:'Synthetic retained fixture data; not a production map release.',source_sha256:releaseId}]},
+    assets:null,features:{map:feature(true),postal:feature(true),routing:feature(true),editing:feature(false),search:feature(true),terrain:feature(false)}});
+  if(pathname===base+'v1/context')return json(200,context());
   if(!pathname.startsWith(set))return null;
   const rest=pathname.slice(set.length),setHeaders={'X-Maps-Release':releaseId,'X-Maps-Contract':'1'};
   let key=null;
@@ -33,7 +39,7 @@ function nationalRelease(pathname,query,send){
   else if(rest==='search/search')key='/api/v1/search?q='+encodeURIComponent(query.get('q')??'');
   else if(rest.startsWith('search/features/'))key='/api/v1/features/'+rest.slice('search/features/'.length);
   else if(rest.startsWith('postal/')){key='/api/v1/countries/IN/postal-codes/'+rest.slice('postal/'.length);if(key.endsWith('/neighbors'))key+='?include_corners='+(query.get('include_corners')??'false');}
-  if(key==='/api/v1/routes/capabilities'&&replay[key]&&engineIdentity){const {graph_release,coverage_snapshot,profile_gate}=engineIdentity;return json(replay[key].status,{...replay[key].body,graph_release,coverage_snapshot,profile_gate},setHeaders);}
+  if(key==='/api/v1/routes/capabilities')return json(recorded.status,capabilities,setHeaders);
   if(key&&replay[key])return json(replay[key].status,replay[key].body,setHeaders);
   return json(404,{error:{code:'NOT_FOUND'}},setHeaders);
 }

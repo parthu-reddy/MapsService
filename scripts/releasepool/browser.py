@@ -74,7 +74,7 @@ def main():
   expected=len(a.project or PROJECTS)*(1 if a.grep else 2)
   if stats['expected']!=expected or any(stats.get(k) for k in ['unexpected','skipped','flaky']):raise ValueError('Incomplete browser inventory')
   rows=[json.loads(s) for s in (out/'ingress.jsonl').read_text().splitlines()]
-  public=[x for x in rows if '/v1/' in x['path']]
+  public=[x for x in rows if '/v1/' in x['path'] or x['path'].endswith('/bootstrap')]
   if not public or any(x['cookie_present'] or x['authorization_present'] for x in public):raise ValueError('Runtime public credentials observed')
   if not any(x['cookie_present'] for x in rows if x['path'].endswith('.js')):raise ValueError('Normal-navigation canary not observed on client assets')
   report['raw_ingress_credential_check']=dict(public_requests=len(public),public_credentials=0,client_canary_seen=True)

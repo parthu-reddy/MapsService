@@ -353,7 +353,9 @@ func (m *Manager) Handler(base string) (http.Handler, error) {
 			}
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "application/json")
-			body := map[string]any{"contract": contract, "release": h, "expires_at_utc": m.clock().Add(m.window).UTC().Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic}
+			// Stepped, and rounded down, so an unchanged release keeps an unchanged startup document and its ETag.
+			expires := m.clock().Add(m.window).UTC().Truncate(m.window / 24)
+			body := map[string]any{"contract": contract, "release": h, "expires_at_utc": expires.Format(time.RFC3339Nano), "services": urls, "synthetic": l.entry.snapshot.Synthetic}
 			if len(sourceTimes) != 0 {
 				body["source_times"] = sourceTimes
 			}

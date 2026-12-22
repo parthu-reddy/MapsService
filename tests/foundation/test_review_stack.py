@@ -302,7 +302,14 @@ class ReleaseAddress(unittest.TestCase):
         self.assertEqual((context['release'], context['synthetic']), (release.RELEASE, True))
         self.assertGreater(datetime.fromisoformat(context['expires_at_utc']), datetime.now(timezone.utc))
         self.assertEqual(context['services'], {name: release.SET+name+'/' for name in ('graph', 'tiles', 'search', 'postal')})
-        self.assertFalse(json.loads(self.ask(release.BASE+'search-options.json')[1])['production_admitted'])
+        document = json.loads(self.ask(release.BASE+'bootstrap')[1])
+        schema = json.loads((Path(__file__).resolve().parents[2]/'contracts/openapi/maps-v1.json').read_text())['components']['schemas']['ReleaseBootstrap']
+        self.assertEqual(set(document), set(schema['required']))
+        self.assertEqual(set(document['features']), set(schema['properties']['features']['required']))
+        self.assertEqual((document['base'], document['context']['services']), (release.BASE, context['services']))
+        self.assertEqual(document['route_capabilities'], {'from': 'stack'})
+        self.assertEqual(self.seen.pop()[:2], ('GET', '/routing/api/v1/routes/capabilities'))
+        self.assertFalse(document['search_options']['production_admitted'])
         self.assertEqual(json.loads(self.ask('/status')[1])['release'], release.RELEASE)
 
     def test_a_set_request_is_answered_by_the_product_address_and_carries_no_credential(self):

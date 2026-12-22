@@ -664,6 +664,32 @@
       "null"
      ]
     },
+    "duration_ms": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "content_type": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "content_encoding": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "body_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
     "predecessor": {
      "type": [
       "integer",
@@ -742,10 +768,17 @@
      "minimum": 0
     },
     "maplibre_load_ms": {
-     "type": "null"
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
     },
     "maplibre_load_reason": {
-     "type": "string",
+     "type": [
+      "string",
+      "null"
+     ],
      "minLength": 1
     },
     "requests": {

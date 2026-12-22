@@ -14,14 +14,19 @@ function mapURLs(m:unknown):boolean{
  const u=m as Record<string,unknown>,styles=u.styles as Record<string,unknown>|null;
  return typeof u.tilejson==='string'&&tilejsonURL.test(u.tilejson)&&typeof styles==='object'&&styles!==null&&['streets','dark'].every(n=>typeof styles[n]==='string'&&styleURL(n).test(styles[n] as string));
 }
+/** Every feature is named and states why it is or is not available. */
+export function isFeatures(value:unknown):value is Capabilities['features'] {
+ if(typeof value!=='object'||value===null)return false;
+ const features=value as Record<string,unknown>;
+ return featureNames.every(name=>capability(features[name]));
+}
 // The map follows the active release: its URLs are present exactly when the
 // release is active and bound to a public map. Nothing else is inferred here.
 export function isCapabilities(value:unknown):value is Capabilities {
  if(typeof value!=='object'||value===null)return false;
  const v=value as Record<string,unknown>;
- if(v.api_version!=='v1'||v.country_iso!=='IN'||!(v.release===null||typeof v.release==='string'&&release.test(v.release))||!Number.isSafeInteger(v.release_revision)||(v.release_revision as number)<0||typeof v.features!=='object'||v.features===null)return false;
+ if(v.api_version!=='v1'||v.country_iso!=='IN'||!(v.release===null||typeof v.release==='string'&&release.test(v.release))||!Number.isSafeInteger(v.release_revision)||(v.release_revision as number)<0||!isFeatures(v.features))return false;
  const features=v.features as Record<string,unknown>;
- if(!featureNames.every(name=>capability(features[name])))return false;
  const map=(features.map as Record<string,unknown>).available===true;
  if(map!==(v.map!==null)||map&&(v.release===null||!mapURLs(v.map)))return false;
  return featureNames.every(name=>name==='map'||(features[name] as Record<string,unknown>).available===false);

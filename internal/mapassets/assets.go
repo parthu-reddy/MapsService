@@ -4,6 +4,7 @@ package mapassets
 
 import (
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -18,6 +19,7 @@ import (
 	"strings"
 
 	"mapsservice.local/maps/internal/mapsource"
+	"mapsservice.local/maps/internal/platform/httpapi"
 )
 
 // Config binds Directory to one exact TileJSON revision. Each Retained binding
@@ -52,7 +54,27 @@ type Manifest struct {
 type item struct {
 	data       []byte
 	mime, etag string
+	// zipped is the gzip representation of data, with its own strong ETag; nil when it would not be smaller.
+	zipped     []byte
+	zippedETag string
 }
+
+// newItem prepares a file's representations at load, so no request spends CPU compressing.
+func newItem(data []byte, mime string) item {
+	it := item{data: data, mime: mime, etag: `"` + hash(data) + `"`}
+	if len(data) <= 1024 || mime == "image/png" {
+		return it
+	}
+	var out bytes.Buffer
+	w, _ := gzip.NewWriterLevel(&out, gzip.BestCompression)
+	_, _ = w.Write(data)
+	_ = w.Close()
+	if out.Len() < len(data) {
+		it.zipped, it.zippedETag = out.Bytes(), `"`+hash(out.Bytes())+`"`
+	}
+	return it
+}
+
 type Server struct {
 	base, revision string
 	bundles        map[string]map[string]item
@@ -195,7 +217,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 				return "", nil, err
 			}
 		}
-		files[n] = item{b, f.ContentType, `"` + hash(b) + `"`}
+		files[n] = newItem(b, f.ContentType)
 	}
 	if s, ok := files["schema.json"]; !ok || hash(s.data) != m.SchemaSHA256 {
 		return "", nil, errors.New("schema integrity")
@@ -210,7 +232,7 @@ func load(publicURL string, c Binding) (string, map[string]item, error) {
 		index[n] = File{hash(b.data), b.mime}
 	}
 	release, _ := json.Marshal(map[string]any{"version": 1, "revision": revision, "asset_url": assetURL, "tilejson": c.TileJSON, "files": index, "synthetic": !national, "production_admitted": national})
-	files["release.json"] = item{release, "application/json", `"` + hash(release) + `"`}
+	files["release.json"] = newItem(release, "application/json")
 	return revision, files, nil
 }
 
@@ -333,17 +355,30 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable, no-transform")
-	w.Header().Set("ETag", b.etag)
-	w.Header().Set("Content-Type", b.mime)
-	for _, v := range strings.Split(r.Header.Get("If-None-Match"), ",") {
-		if v == "*" || strings.TrimPrefix(strings.TrimSpace(v), "W/") == b.etag {
-			w.WriteHeader(304)
+	body, etag := b.data, b.etag
+	if b.zipped != nil {
+		w.Header().Set("Vary", "Accept-Encoding")
+		accept, encoding := r.Header.Get("Accept-Encoding"), "identity"
+		if httpapi.EncodingQuality(accept, "gzip") > 0 {
+			encoding, body, etag = "gzip", b.zipped, b.zippedETag
+		}
+		if httpapi.EncodingQuality(accept, encoding) <= 0 {
+			fail(406)
 			return
 		}
+		if encoding == "gzip" {
+			w.Header().Set("Content-Encoding", "gzip")
+		}
 	}
-	w.Header().Set("Content-Length", strconv.Itoa(len(b.data)))
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Content-Type", b.mime)
+	if httpapi.MatchETag(r.Header.Get("If-None-Match"), etag) {
+		w.WriteHeader(304)
+		return
+	}
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(200)
 	if r.Method != "HEAD" {
-		_, _ = w.Write(b.data)
+		_, _ = w.Write(body)
 	}
 }
