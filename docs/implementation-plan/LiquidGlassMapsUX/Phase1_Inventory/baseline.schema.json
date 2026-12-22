@@ -1,0 +1,1270 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Maps UX baseline",
+ "description": "A successful recording by scripts/testing/ux_baseline.mjs. Times are milliseconds. Any failed measurement is written to baseline.failed.json, which this schema does not accept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "origin",
+  "samples",
+  "provenance",
+  "comparability",
+  "inputs",
+  "browsers",
+  "frame_rate",
+  "bundle"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "origin": {
+   "type": "string",
+   "pattern": "^(https://[^/?#@]+|http://(127\\.0\\.0\\.1|localhost)(:[0-9]+)?)$"
+  },
+  "samples": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10
+  },
+  "provenance": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "git_commit",
+    "git_dirty",
+    "generated_at_utc",
+    "machine",
+    "node_version",
+    "playwright_version",
+    "axe_version",
+    "axe_injection"
+   ],
+   "properties": {
+    "git_commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "git_dirty": {
+     "type": "boolean"
+    },
+    "generated_at_utc": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "machine": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "platform",
+      "arch",
+      "cpu_model",
+      "cpu_count",
+      "memory_bytes"
+     ],
+     "properties": {
+      "platform": {
+       "type": "string",
+       "minLength": 1
+      },
+      "arch": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cpu_model": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cpu_count": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "memory_bytes": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "node_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "playwright_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "axe_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "axe_injection": {
+     "const": "page.evaluate(source)"
+    }
+   }
+  },
+  "comparability": {
+   "type": "string",
+   "minLength": 1
+  },
+  "inputs": {
+   "type": "array",
+   "minItems": 7,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "search_submit",
+       "reverse_lookup",
+       "pin_lookup",
+       "directions_bengaluru_short",
+       "directions_bengaluru_central",
+       "directions_bengaluru_south",
+       "directions_delhi_bengaluru"
+      ]
+     },
+     "kind": {
+      "enum": [
+       "search",
+       "reverse",
+       "pin",
+       "directions"
+      ]
+     },
+     "query": {
+      "type": "string",
+      "minLength": 1
+     },
+     "point": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "pin": {
+      "type": "string",
+      "minLength": 1
+     },
+     "stops": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "minItems": 2
+     }
+    }
+   }
+  },
+  "browsers": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "chromium-desktop",
+    "webkit-ios-emulated"
+   ],
+   "properties": {
+    "chromium-desktop": {
+     "$ref": "#/$defs/browser"
+    },
+    "webkit-ios-emulated": {
+     "$ref": "#/$defs/browser"
+    }
+   }
+  },
+  "frame_rate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "renderer",
+    "browser",
+    "gestures"
+   ],
+   "properties": {
+    "renderer": {
+     "type": "string",
+     "minLength": 1
+    },
+    "browser": {
+     "const": "chromium-desktop"
+    },
+    "gestures": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pan",
+      "zoom",
+      "rotate"
+     ],
+     "properties": {
+      "pan": {
+       "$ref": "#/$defs/gesture"
+      },
+      "zoom": {
+       "$ref": "#/$defs/gesture"
+      },
+      "rotate": {
+       "$ref": "#/$defs/gesture"
+      }
+     }
+    }
+   }
+  },
+  "bundle": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dist",
+    "files",
+    "totals"
+   ],
+   "properties": {
+    "dist": {
+     "type": "string",
+     "minLength": 1
+    },
+    "files": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "raw_bytes",
+       "gzip_bytes"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1
+       },
+       "raw_bytes": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "gzip_bytes": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "totals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "js",
+      "css"
+     ],
+     "properties": {
+      "js": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "raw_bytes",
+        "gzip_bytes"
+       ],
+       "properties": {
+        "raw_bytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "gzip_bytes": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "css": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "raw_bytes",
+        "gzip_bytes"
+       ],
+       "properties": {
+        "raw_bytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "gzip_bytes": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    }
+   },
+   "description": "Built files listed from the local dist folder; vite.config.ts emits no manifest. A local build, not necessarily the bytes the measured origin serves."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 1
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count1"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count1"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count1"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 2
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count2"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count2"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count2"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 3
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count3"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count3"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count3"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 4
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count4"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count4"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count4"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 5
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count5"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count5"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count5"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 6
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count6"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count6"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count6"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 7
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count7"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count7"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count7"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 8
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count8"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count8"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count8"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 9
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count9"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count9"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count9"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "samples": {
+      "const": 10
+     }
+    },
+    "required": [
+     "samples"
+    ]
+   },
+   "then": {
+    "properties": {
+     "browsers": {
+      "additionalProperties": {
+       "$ref": "#/$defs/count10"
+      },
+      "properties": {
+       "chromium-desktop": {
+        "$ref": "#/$defs/count10"
+       },
+       "webkit-ios-emulated": {
+        "$ref": "#/$defs/count10"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "$defs": {
+  "request": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "same_origin",
+    "failure",
+    "start_ms",
+    "end_ms",
+    "status",
+    "transfer_bytes",
+    "from_cache",
+    "predecessor"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "pattern": "^/[^?#]*$"
+    },
+    "same_origin": {
+     "type": "boolean"
+    },
+    "failure": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "start_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "end_ms": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "status": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "transfer_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "from_cache": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "predecessor": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    }
+   },
+   "description": "predecessor is the index of the latest-ending request that finished before this one started; inferred from timing only."
+  },
+  "load": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "message",
+    "navigation",
+    "client_error_responses",
+    "first_tile_request_ms",
+    "map_ready_ms",
+    "maplibre_load_ms",
+    "maplibre_load_reason",
+    "requests"
+   ],
+   "properties": {
+    "ok": {
+     "const": true
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1
+    },
+    "navigation": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "response_start_ms",
+      "response_end_ms",
+      "dom_content_loaded_ms",
+      "load_event_end_ms",
+      "transfer_bytes"
+     ],
+     "properties": {
+      "response_start_ms": {
+       "type": "number",
+       "minimum": 0
+      },
+      "response_end_ms": {
+       "type": "number",
+       "minimum": 0
+      },
+      "dom_content_loaded_ms": {
+       "type": "number",
+       "minimum": 0
+      },
+      "load_event_end_ms": {
+       "type": "number",
+       "minimum": 0
+      },
+      "transfer_bytes": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "client_error_responses": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "first_tile_request_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "map_ready_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "maplibre_load_ms": {
+     "type": "null"
+    },
+    "maplibre_load_reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "requests": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/request"
+     },
+     "minItems": 1
+    }
+   }
+  },
+  "sample": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "ms",
+    "message"
+   ],
+   "properties": {
+    "ok": {
+     "const": true
+    },
+    "ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "interaction": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "samples",
+    "median_ms",
+    "max_ms"
+   ],
+   "properties": {
+    "status": {
+     "const": "ok"
+    },
+    "samples": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/sample"
+     },
+     "minItems": 1,
+     "maxItems": 10
+    },
+    "median_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "max_ms": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "accessibility": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "message",
+    "violations"
+   ],
+   "properties": {
+    "ok": {
+     "const": true
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1
+    },
+    "violations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "impact",
+       "nodes"
+      ],
+      "properties": {
+       "rule": {
+        "type": "string",
+        "minLength": 1
+       },
+       "impact": {
+        "enum": [
+         "minor",
+         "moderate",
+         "serious",
+         "critical",
+         "unknown"
+        ]
+       },
+       "nodes": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "browser": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "version",
+    "viewport",
+    "device_scale_factor",
+    "startup",
+    "interactions",
+    "accessibility"
+   ],
+   "properties": {
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "viewport": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "width",
+      "height"
+     ],
+     "properties": {
+      "width": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "height": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "device_scale_factor": {
+     "type": "number",
+     "minimum": 0
+    },
+    "startup": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "cold",
+      "warm"
+     ],
+     "properties": {
+      "cold": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/load"
+       },
+       "minItems": 1,
+       "maxItems": 10
+      },
+      "warm": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/load"
+       },
+       "minItems": 1,
+       "maxItems": 10
+      }
+     }
+    },
+    "interactions": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "search_submit",
+      "reverse_lookup",
+      "pin_lookup",
+      "directions_bengaluru_short",
+      "directions_bengaluru_central",
+      "directions_bengaluru_south",
+      "directions_delhi_bengaluru"
+     ],
+     "properties": {
+      "search_submit": {
+       "$ref": "#/$defs/interaction"
+      },
+      "reverse_lookup": {
+       "$ref": "#/$defs/interaction"
+      },
+      "pin_lookup": {
+       "$ref": "#/$defs/interaction"
+      },
+      "directions_bengaluru_short": {
+       "$ref": "#/$defs/interaction"
+      },
+      "directions_bengaluru_central": {
+       "$ref": "#/$defs/interaction"
+      },
+      "directions_bengaluru_south": {
+       "$ref": "#/$defs/interaction"
+      },
+      "directions_delhi_bengaluru": {
+       "$ref": "#/$defs/interaction"
+      }
+     }
+    },
+    "accessibility": {
+     "$ref": "#/$defs/accessibility"
+    }
+   }
+  },
+  "gesture": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok",
+    "message",
+    "duration_ms",
+    "frames",
+    "fps",
+    "median_frame_ms",
+    "p95_frame_ms"
+   ],
+   "properties": {
+    "ok": {
+     "const": true
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1
+    },
+    "duration_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "frames": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "fps": {
+     "type": "number",
+     "minimum": 0
+    },
+    "median_frame_ms": {
+     "type": "number",
+     "minimum": 0
+    },
+    "p95_frame_ms": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "count1": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "warm": {
+       "minItems": 1,
+       "maxItems": 1
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 1,
+        "maxItems": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "count2": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "warm": {
+       "minItems": 2,
+       "maxItems": 2
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 2,
+        "maxItems": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "count3": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "warm": {
+       "minItems": 3,
+       "maxItems": 3
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 3,
+        "maxItems": 3
+       }
+      }
+     }
+    }
+   }
+  },
+  "count4": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 4,
+       "maxItems": 4
+      },
+      "warm": {
+       "minItems": 4,
+       "maxItems": 4
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 4,
+        "maxItems": 4
+       }
+      }
+     }
+    }
+   }
+  },
+  "count5": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 5,
+       "maxItems": 5
+      },
+      "warm": {
+       "minItems": 5,
+       "maxItems": 5
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 5,
+        "maxItems": 5
+       }
+      }
+     }
+    }
+   }
+  },
+  "count6": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 6,
+       "maxItems": 6
+      },
+      "warm": {
+       "minItems": 6,
+       "maxItems": 6
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 6,
+        "maxItems": 6
+       }
+      }
+     }
+    }
+   }
+  },
+  "count7": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 7,
+       "maxItems": 7
+      },
+      "warm": {
+       "minItems": 7,
+       "maxItems": 7
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 7,
+        "maxItems": 7
+       }
+      }
+     }
+    }
+   }
+  },
+  "count8": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 8,
+       "maxItems": 8
+      },
+      "warm": {
+       "minItems": 8,
+       "maxItems": 8
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 8,
+        "maxItems": 8
+       }
+      }
+     }
+    }
+   }
+  },
+  "count9": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 9,
+       "maxItems": 9
+      },
+      "warm": {
+       "minItems": 9,
+       "maxItems": 9
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 9,
+        "maxItems": 9
+       }
+      }
+     }
+    }
+   }
+  },
+  "count10": {
+   "properties": {
+    "startup": {
+     "properties": {
+      "cold": {
+       "minItems": 10,
+       "maxItems": 10
+      },
+      "warm": {
+       "minItems": 10,
+       "maxItems": 10
+      }
+     }
+    },
+    "interactions": {
+     "additionalProperties": {
+      "properties": {
+       "samples": {
+        "minItems": 10,
+        "maxItems": 10
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

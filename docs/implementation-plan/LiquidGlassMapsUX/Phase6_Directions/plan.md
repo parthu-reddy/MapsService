@@ -38,6 +38,14 @@ holds that. Measure on the Oracle host, one engine replica, the country graph wi
 - Otherwise keep one route and record the measurement. The UI handles both shapes from capabilities, and does not
   depend on the decision.
 
+### 6.2b Endpoints that are not on a public road
+
+On 22 December, three of six plausible Bengaluru pairs were refused on the live site: two with `ROUTE_ACCESS_REJECTED` (an endpoint
+on a private road) and one with `NO_NEARBY_ROAD`. One was a pair of mapped address points. Today the user is asked to try another
+point. With one-tap directions from a place or a dropped pin, that would be a common dead end. Before the client work, measure how
+often it happens over the search corpus, find where the endpoint is chosen and which rule refuses it, and propose a fix that keeps
+access restrictions honest, for example routing to the nearest public road and saying so. P6.3 decides.
+
 ### 6.3 Latency for "live" adjustment
 
 Dragging a stop re-requests the route. Record the corpus p95 for country and regional scope (from phase 1). The
