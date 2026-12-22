@@ -14,7 +14,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       job uses the Go cache.
 - [x] **P2.6 · Sonnet** (after P2.5): Add the phase 2 checks and their planted defects. Run each group alone in a clean worktree.
       Every group passed alone in a clean copy (`scripts/testing/clean_group.py`). The relay admission step of `go` needs PostgreSQL, which this Mac lacks; the hosted runs of P2.7 cover it.
-- [ ] **P2.7 · Opus** (after P2.6): Review, run the hosted workflow twice, keep the hosted seconds per test and rebalance the shards from them, compare test IDs, rebind the current receipts, commit, write
+- [x] **P2.7 · Opus** (after P2.6): Review, run the hosted workflow twice, keep the hosted seconds per test and rebalance the shards from them, compare test IDs, rebind the current receipts, commit, write
       `mistakes_and_improvements.md`.
       Done so far: merged and pushed; suites rerun; P14-T005 and P14-T006 rebound, with P14-T021 and P14-T023, which read T005. P14-T004 and P14-T007 record failed runs,
       which the audit never accepts, so their bytes stay.
@@ -22,4 +22,4 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Seven recorded tests of the old planted-defect runner were gone with its journal and lock (P6.5); `tests-before.json` now names what replaced each, and `same_tests` requires those to run. 51099535130 failed in 179 s on one
       deploy test, `test_a_failed_command_keeps_its_stderr_privately_and_logs_only_the_path`, which passed in the other run. Its check for `502` could match the random
       run ID (28 of 6,000 local tries); now fixed (CP-133). The shards took 90 to 101 s and need no rebalancing. The relay admission step passed in both runs.
-      **Left:** two passing runs in a row on one commit, and the lessons.
+      Second pair on `a991d9e64` (public 16:05:27 to 16:08:24 UTC): 51104465313 and 51104474535 passed in 157 s each. `pipeline_checks.py phase2` passes all five checks on them.
