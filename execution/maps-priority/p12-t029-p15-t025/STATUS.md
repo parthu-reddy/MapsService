@@ -241,3 +241,122 @@ containers or volumes existed on this Mac at the start of this run; this run did
 - P15-T025: "Open. Weak-network, accessible names, contrast, keyboard and Kannada/Devanagari glyph checks pass in five
   profiles. Screen-reader and readability checks by a person are not done. Real-identity composed journeys as above."
 - `execution/STATE.json` still records `native-directions.json` as `d94865d7…`; the current file hashes to `c1dfc564…fffe`.
+
+## 22 December: composed journeys with real accounts, five engine profiles
+
+Branch `claude/p12-t029-real-accounts-e8edde`. Neither ledger row is edited. maps.labouffe.in and the Food Delivery VM were not
+contacted; no load test and no national build ran. Evidence is git-ignored and exists only in the worktree
+`.claude/worktrees/p12-t029-real-accounts-e8edde`.
+
+### One command
+
+`python3 scripts/e2e/review_stack.py all` (`up`, `run [--profile P] [--journey J]`, `down`): see
+[AUTOMATION](../../../docs/testing/AUTOMATION.md). It prepares an owned `maps-review-*` stack with real identities, coverage release,
+`areas_runtime`, saved areas and features, postal, discovery, routing and public map data, using the existing
+`local_*_fixture.py` scripts and `maps_session.py --live-stack`. Pitfalls applied: CP-001, 002, 006, 009, 018, 022, 033, 037, 045,
+055, 056, 066, 077, 080, 082, 088, 098, 103, 106, 110; new: CP-129.
+
+- Setup receipt: `evidence/P12/review-stack/20261222T032704.375868Z-setup/receipt.json` (129 s, all prerequisites checked).
+- Gateway: the published pinned image built from ApiGateway `b769c66`. Offline Maven could not package either Java service and
+  nothing was downloaded. IdentityService jar sha256 `7be2713b…7147c`: its 145 classes equal a recompile of `7451e90`; its
+  resource files were not compared.
+- W01 archive rebuilt for the current pins: `evidence/P06/archive-runs/20261222T031025.951504Z`.
+
+### Results on the final code (latest recorded attempt, base `/`)
+
+| Journey | chromium-desktop | firefox-desktop | webkit-desktop | chromium-android-emulated | webkit-ios-emulated |
+| --- | --- | --- | --- | --- | --- |
+| P12-T003 | passed 32 s | passed 18 s | passed 17 s | passed 39 s | passed 28 s |
+| P12-T004 | passed 81 s | passed 43 s | failed 17 s | passed 88 s | passed 49 s |
+| P06-T018 | passed 44 s | passed 19 s | passed 20 s | passed 47 s | passed 27 s |
+| P06-T027 | passed 65 s | failed 29 s | passed 27 s | passed 55 s | passed 25 s |
+| P12-T002 | passed 103 s | failed 53 s | passed 44 s | passed 82 s | passed 51 s |
+| lifecycle-area | passed 45 s | passed 23 s | passed 24 s | passed 34 s | passed 23 s |
+| lifecycle-route | passed 20 s | passed 11 s | passed 12 s | passed 17 s | passed 10 s |
+| P11-T007 | passed 29 s | passed 17 s | passed 16 s | passed 35 s | passed 16 s |
+| P07-T034 | passed 26 s | passed 10 s | passed 8 s | passed 18 s | passed 9 s |
+| P15-T004 | passed 16 s | passed 5 s | passed 4 s | passed 11 s | passed 5 s |
+| sign-in | passed 16 s | passed 4 s | passed 4 s | passed 10 s | passed 4 s |
+| P15-T016 | passed 98 s | passed 83 s | passed 80 s | passed 89 s | passed 80 s |
+| **Passed / failed / skipped** | **12 / 0 / 0** | **10 / 2 / 0** | **11 / 1 / 0** | **12 / 0 / 0** | **12 / 0 / 0** |
+
+Raw reports, each row linking its Playwright report, in `evidence/P12/review-stack/`:
+
+- `20261222T051738.346533Z-journeys`: Android, WebKit desktop, Firefox and Chromium, all 12 journeys, one attempt each.
+- `20261222T045447.259946Z-journeys`: iOS, 11 journeys. Afterwards only `selection.spec.ts` changed, which those 11 do not
+  load; every other hashed input still equals today's files. Its twelfth, P12-T002, is `20261222T055251.949625Z-journeys`.
+- `20261222T055511.589770Z-journeys`: the Firefox P12-T002 retry, which failed again.
+
+One dropped response body was read again: Android P12-T002, one road section.
+
+### Open: a reload can lose the saved selection (product defect, not fixed)
+
+Firefox P12-T002 failed twice on the final code, at two different reloads: `browser/20261222T053639.061869Z` (road section) and
+`browser/20261222T055512.669114Z` (area). It had passed on earlier code (`20261222T034602.243617Z-journeys`), so it depends on
+timing. In the first failure the service logs show no request for the saved section after the reload; the app never asked.
+
+Cause, from the source and a separate probe: the app checks the session every 5 seconds. A reload during that check aborts it;
+`SessionController.refresh()` treats the abort as lost access, and each private panel then removes its saved reference
+(`rememberPrivateReference(kind, null)`). In the probe the reference was lost 3 of 3 times with a check in flight and kept 3 of 3
+times when idle, in Firefox and WebKit; Chromium kept it 6 of 6. That this is what happened in the two recorded failures is
+consistent with their symptoms, not separately recorded. The saved item is intact, and nothing private is shown; the user has to
+choose it again. WebKit passed P12-T002 but can hit it too. The test is right and was not relaxed.
+
+Journeys: P12-T003, P12-T004, P06-T018, P06-T027, P12-T002, lifecycle (area; route), P11-T007, P07-T034, P15-T004, sign-in
+boundaries, P15-T016. The P05 authorization, revocation, private-search and hostile-content specs were not in this task and
+were not run.
+
+**Base paths.** Only `/` was run. The stack's proxy answers 404 below `/maps-service`, and its web build and `maps-live` specs
+address the root. `/maps-service/` is covered with fixtures by the 19 December compatibility and workflows runs, not with real
+accounts.
+
+### First failures, causes and fixes
+
+| First failure | Cause | Fix |
+| --- | --- | --- |
+| setup, 4 attempts (`…031341`, `031538`, `031740`, `032104…-failed-setup`) | worktree inputs missing; registry login hid buildx; retained routing graph sealed for Valhalla 3.9.1 | preflight names missing inputs; login used only for pulls; graph chosen by engine |
+| Chromium P06-T018 `browser/20261222T032958.689085Z` | the test expected 403 for a foreign-origin tile; the gateway deliberately shares public map data with `*` and no credentials (CP-077) | expects exactly that, and adds a 403 check on a public API route |
+| Chromium P06-T027, lifecycle-area `…033032`, `…033313` | HTTP 429: all actors share one address and one page load passes 100 public requests a second | fixture-only budget of 900 |
+| Chromium P12-T002 `…033111` | the browser dropped a response body | the same address is read again and the report names it |
+| Chromium P07-T034 `…033456` | hard-coded adjacency identity; it is a digest that names the PostGIS version | derived from the stored build, whose content is checked |
+| Chromium lifecycle-area `…034358` | the app's wording differs while a release is attached | expected text updated |
+| Android P12-T003, P06-T018 `…040422`, `…040720` | the state boundary is 326 px from the centre; a phone shows 206 | pan down with the keyboard; same features compared |
+| Android P12-T002 `…040900`, `…050556` (timeouts) | every step had passed; the test then waited for the sent headers of tile requests the page had abandoned, which Chromium never reports (10 of 113 in one run) | 5 s limit; an unread request must never have started on the network, and its script-set headers are still checked. Sign-in cleanup also wasted 25 s twice; now 1 s |
+| Android P11-T007 `…041437`, `…042857` | no whole-pixel click hit the exact shared edge at that map size | resize until it does; the longitude must now equal 77.62 exactly |
+| Firefox P12-T002 `…053639`, `…055512` | the product defect above | **open** |
+| iOS sign-in `…044750` | WebKit accepts text in the phone field for about 55 ms before the sheet moves focus to Cancel, and the test typed in that gap (the order is confirmed by a probe; the loss itself did not recur in 134 opens) | wait for the sheet's opening focus, then require the number in the field |
+
+No check was removed or skipped. In Chromium the listener count that all engines share is also compared with the browser's own
+inspector. The clipboard is read by a real paste in every engine.
+
+### Guards seen failing
+
+25 defects planted in scratch copies of the setup code, each turned its suite red; the clean copy is green.
+In the browser, by changing only the served copy (restored after): a page that blocks copying fails P12-T004 in WebKit
+(`20261222T055613.250016Z-journeys`), and one leaked window listener per style change fails P06-T027 in Firefox
+(`20261222T055638.291659Z-journeys`). A new browser test without tags was also planted and refused.
+
+### Running only what a change needs (user, 22 December)
+
+`run --tag FEATURE` and `run --changed [BASE]` choose journeys by feature. A shared or unrecognised file chooses all. A unit test
+refuses a new browser journey without tags; the rule is in `AGENTS.md` and AUTOMATION. The five specs not run here are not tagged.
+
+### Limits
+
+- Fixture budgets for sign-ins and public requests are raised, so these runs say nothing about those limits.
+- Place search runs through `release-fixture`, a stand-in that publishes one synthetic release set backed by the stack's own
+  services. Saved routes, comparison and analysis run without a release, as the product intends (user, 19 December).
+- Loopback origin with a throwaway certificate; emulated phones, no physical device; synthetic data only.
+- `make contracts-test` cannot run in a fresh worktree: it needs the git-ignored `evidence/P00/P00-W01/manifest.json`. Run
+  directly, 87 of its 88 contract tests pass and the other one needs that file.
+
+### Product follow-up (not changed)
+
+One page load reads about 45 map assets. On a very fast link one browser can pass the gateway's default 100 public requests a
+second for one address and see "Map asset unavailable". Seen here only on loopback.
+
+### Proposed ledger text (not applied)
+
+- P12-T029: "Open. Twelve composed journeys with real Java accounts at `/` (22 December): Chromium, WebKit desktop, Android and iOS emulation 12 of 12; Firefox 11 of 12. Firefox P12-T002 fails because a reload during the session check loses the saved selection. Public and editor workflows and the independent client pass at both base paths on fixtures (19 December)."
+- P15-T025: "Open. Real-account composed journeys at `/` pass 59 of 60 across five profiles (22 December); Firefox P12-T002 is open, beside the 19 December weak
+  network, names, contrast, keyboard and glyph checks. Screen-reader and readability checks by a person are not done."

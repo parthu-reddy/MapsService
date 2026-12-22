@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout} from './fixtures';
+import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,clipboardPad,bodyOf,jsonOf,panIntoView,panClientIntoView} from './fixtures';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 const list=(page:Page)=>page.getByRole('list',{name:'Private areas',exact:true});
@@ -64,6 +64,7 @@ async function independent(context:BrowserContext,privateIDs:string[],oracle:Rec
   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Public map ready.');
   const readPrivate=async()=>JSON.parse(await page.getByLabel('Rendered private feature IDs',{exact:true}).innerText());
   await expect.poll(readPrivate).toEqual(privateIDs);
+  await panClientIntoView(page,oracle);
   const publicIDs=JSON.parse(await page.locator('#features').textContent()??'{}');
   for(const [layer,ids] of Object.entries(oracle))expect(publicIDs[layer]).toEqual(expect.arrayContaining(ids));
   return {publicIDs,privateIDs:await readPrivate()};
@@ -77,7 +78,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
  const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/local-stack/private-overlay-procedures.json'),'utf8'));
  const basemap=JSON.parse(await readFile(path.join(root,'tests/fixtures/basemap/oracle.json'),'utf8'));
  const state='osm:way:501', primary='osm:way:1', cafe='osm:node:2';
- const other=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1280,height:1000}});
+ const other=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});
  const comparison=await other.newPage();
  comparison.setDefaultTimeout(25000);
  const steps:unknown[]=[];
@@ -129,7 +130,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await mapReady(page);
   const tileResponse=await requested;
   const style=await requestedStyle;
-  const raw=await tileResponse.body();
+  const raw=await bodyOf(page,tileResponse);
   const tile=new VectorTile(new PbfReader(raw));
   const decoded=Object.fromEntries(Object.entries(tile.layers).map(([name,layer])=>[
    name,[...new Set(Array.from({length:layer.length},(_,i)=>layer.feature(i).properties.feature_ref))].sort(),
@@ -140,7 +141,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
   const boundary=tile.layers.boundaries.feature(0).properties;
   expect(boundary).toMatchObject({feature_ref:state,class:'administrative',admin_level:'4',osm_id:'501',osm_type:'way'});
   steps.push({stage:'pinned_tile',xyz,path:new URL(tileResponse.url()).pathname,sha256:sha(raw),
-   style:{path:new URL(style.url()).pathname,sha256:sha(await style.body())},expected,observed:decoded});
+   style:{path:new URL(style.url()).pathname,sha256:sha(await bodyOf(page,style))},expected,observed:decoded});
 
   // 2. Real local identities
   await signIn(page);
@@ -168,6 +169,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
   expect(await pink(comparison)).toBe(0);
 
+  await panIntoView(page,visible,state);
   const baseline=await visible();
   expect(baseline).toEqual(expect.arrayContaining([primary,cafe,state]));
 
@@ -299,7 +301,7 @@ test('original P12-T003 layer state and public filters survive complete workflow
   await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
   const geomResp2=await pinGeom2;
   expect(geomResp2.status()).toBe(200);
-  const postalFeature=await geomResp2.json();
+  const postalFeature=await jsonOf(page,geomResp2);
   expect(postalFeature.properties.postal_code).toBe('123456');
   await expect(postal.getByRole('heading',{name:'PIN 123456',exact:true})).toBeVisible();
   await expect(postal.getByRole('button',{name:'Select PIN 234567',exact:true})).toBeVisible();
@@ -380,8 +382,8 @@ test('original P12-T004 copies safe view links and checks current destination au
  await fixtureOwner();
  const fixture=JSON.parse(await readFile(path.join(root,'tests/fixtures/local-stack/private-overlay-procedures.json'),'utf8'));
  const road='71000000-0000-4000-8000-000000000001';
- const other=await browser.newContext({viewport:{width:1280,height:1000}});
- const anonymous=await browser.newContext({viewport:{width:1280,height:1000}});
+ const other=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});
+ const anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});
  const editorPage=await other.newPage();
  const recipients=[{context:anonymous,role:'anonymous'},{context:other,role:'editor'}] as const;
  const steps:unknown[]=[];
@@ -391,31 +393,32 @@ test('original P12-T004 copies safe view links and checks current destination au
  let stage='sign-in',actorA='',actorB='',spatialActors=false,routingActors=false,area='',route='',section='';
  let firstFailure:unknown;
  const positive=new Set<string>();
+ const pad=await clipboardPad(context);
  function observe(actor:string,tab:Page){
   tab.on('pageerror',()=>failures.push(actor+':'+stage+':page_error'));
   tab.on('response',response=>{
    const {origin:responseOrigin,pathname}=new URL(response.url());
    if(responseOrigin!==origin||response.status()<500||pathname.startsWith('/terrain/')||pathname.startsWith('/api/v1/terrain/'))return;
-   const operation=pathname.split('/').slice(3,4).join('')||'map';
+   const operation=productPath(response.url()).split('/').slice(3,4).join('')||'map';
    failures.push([actor,stage,operation,response.status()].join(':'));
   });
  }
  observe('owner',page);
  observe('editor',editorPage);
  async function copy():Promise<URL>{
+  await pad.arm('maps-p12-copy-sentinel');
   await page.bringToFront();
   await shareButton(page).click();
   const input=linkField(page);
   await expect(input).toBeVisible();
   const displayed=await input.inputValue();
-  await page.evaluate(()=>navigator.clipboard.writeText('maps-p12-copy-sentinel'));
   await input.focus();
   await input.press('ControlOrMeta+A');
   await input.press('ControlOrMeta+C');
-  const read=()=>page.evaluate(()=>navigator.clipboard.readText());
-  await expect.poll(read,{message:'Clipboard must contain the generated public link'}).toBe(displayed);
-  const copied=await read();
+  await expect.poll(pad.paste,{message:'Clipboard must contain the generated public link'}).toBe(displayed);
+  const copied=await pad.paste();
   expect(copied).toBe(displayed);
+  await page.bringToFront();
   return new URL(copied);
  }
  function verifyLink(link:URL,fields:string[]){
@@ -487,7 +490,6 @@ test('original P12-T004 copies safe view links and checks current destination au
   await openForRecipients(label,restored,[areaPath(area),endpoint],checkSelection,true);
  }
  try{
-  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
   await page.goto(origin+'/');
   await mapReady(page);
   await signIn(page);
@@ -540,6 +542,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   });
 
   stage='public_search';
+  await reloadWithRelease(page,true);
   const search=page.getByRole('region',{name:'Location search'});
   await search.getByLabel('Place, address, PIN or coordinate').fill('Meridian Test Cafe');
   await search.getByRole('button',{name:'Search places',exact:true}).click();
@@ -548,7 +551,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   await search.getByRole('button',{name:'Select '+publicFeature,exact:true}).click();
   const featureResponse=await featureRead;
   expect(featureResponse.status()).toBe(200);
-  const feature=await featureResponse.json();
+  const feature=await jsonOf(page,featureResponse);
   await mapReady(page);
   const searchLink=await copy();
   verifyLink(searchLink,['feature','search_release','index']);
@@ -560,6 +563,7 @@ test('original P12-T004 copies safe view links and checks current destination au
    await expect(tab.getByLabel('Place, address, PIN or coordinate',{exact:true})).toHaveValue('');
   });
   await search.getByRole('button',{name:'Clear search',exact:true}).click();
+  await reloadWithRelease(page,false);
 
   stage='public_pin';
   const postal=page.getByRole('region',{name:'Postal explorer'});
@@ -568,7 +572,7 @@ test('original P12-T004 copies safe view links and checks current destination au
   await postal.getByRole('button',{name:'Search PIN',exact:true}).click();
   const postalResponse=await postalRead;
   expect(postalResponse.status()).toBe(200);
-  const pin=await postalResponse.json();
+  const pin=await jsonOf(page,postalResponse);
   await expect(postal.getByRole('status',{name:'Postal status'})).toContainText('loaded');
   await postal.getByLabel('Include corner contacts',{exact:true}).check();
   await expect(postal.getByRole('status',{name:'Postal status'})).toContainText('loaded');
@@ -644,6 +648,8 @@ test('original P12-T004 copies safe view links and checks current destination au
   stage='complete';
  }catch(error){firstFailure=error;}
  finally{
+  await cleanupStep(failures,'release_cleanup_failed',()=>nationalRelease(false));
+  await cleanupStep(failures,'clipboard_pad_cleanup_failed',()=>pad.close());
   await cleanupStep(failures,'owner_page_cleanup_failed',()=>page.close());
   await cleanupStep(failures,'editor_page_cleanup_failed',()=>editorPage.close());
   await cleanupStep(failures,'anonymous_context_cleanup_failed',()=>anonymous.close());

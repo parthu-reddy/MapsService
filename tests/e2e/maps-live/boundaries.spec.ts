@@ -1,7 +1,7 @@
 import {test,expect,type BrowserContext,type Page} from '@playwright/test';
 import {appendFile,readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
-import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql} from './fixtures';
+import {origin,phone,authority,uuid,fixtureOwner,signIn,session,logout,sql,scalar,loopbackReview,nationalRelease,productPath,wholePixelCentre,tallerWindow} from './fixtures';
 
 // Independent authored fixture: both postal polygons already share x=77.62.
 // Keeping these tiny inputs here includes every byte in the runner's existing
@@ -71,13 +71,20 @@ async function centerClick(page:Page){
 }
 async function reverseOnMap(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
- await input.getByRole('button',{name:'Reverse on map',exact:true}).click();
  // Replay the exact browser-generated URL against the same product through
  // the context's request client. Chromium can discard its inspector body even
  // when capture starts at the response event.
- const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/reverse'&&r.status()===200);
- const [clicked]=await Promise.all([response,centerClick(page)]);
- const query=new URL(clicked.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBeCloseTo(point[0],10);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
+ const click=async()=>{
+  await input.getByRole('button',{name:'Reverse on map',exact:true}).click();
+  const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/reverse'&&r.status()===200);
+  return (await Promise.all([response,centerClick(page)]))[0];
+ };
+ if(await wholePixelCentre(page))await coordinate(page);
+ let clicked=await click();
+ // The map's own arithmetic puts the centre within 1e-11 degrees of the edge, on either side, depending on its size. Only a
+ // point exactly on the edge is in both areas, so make a phone's window taller until its centre is; a desktop map already is.
+ for(let more=0;more<12&&Number(new URL(clicked.url()).searchParams.get('lon'))!==point[0];more++){await tallerWindow(page);await coordinate(page);clicked=await click();}
+ const query=new URL(clicked.url()).searchParams;expect(Number(query.get('lon')),'Actual clicked longitude lies on the exact shared edge').toBe(point[0]);expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  const reply=await page.context().request.get(clicked.url());
  expect(reply.status()).toBe(200);
  const body=await reply.json();expect(body.interpretation.address_verified).toBe(false);expect(body.interpretation.ambiguity).toBe('not_resolved');
@@ -85,8 +92,8 @@ async function reverseOnMap(page:Page){
 }
 async function postalOnMap(page:Page){
  const controls=page.getByRole('region',{name:'Postal explorer',exact:true});await controls.getByRole('button',{name:'Find PIN on map',exact:true}).click();
- const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v1/countries/IN/postal-codes/at-point'&&r.status()===200);await centerClick(page);const reply=await response;
- const query=new URL(reply.url()).searchParams;expect(Number(query.get('lon'))).toBeCloseTo(point[0],10);
+ const response=page.waitForResponse(r=>productPath(r.url())==='/api/v1/countries/IN/postal-codes/at-point'&&r.status()===200);await centerClick(page);const reply=await response;
+ const query=new URL(reply.url()).searchParams;expect(Number(query.get('lon'))).toBe(point[0]);
  expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  // postal() verifies the wire body. Use the click response and rendered choices
  // here, since Chromium may discard a cached response body from its debugger.
@@ -100,7 +107,7 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
  let other:BrowserContext|undefined,anonymous:BrowserContext|undefined,actorA='',actorB='',stage='sign-in';const ids:string[]=[],cleanupErrors:string[]=[],completed:string[]=[];const requests:{operation:string;status:number}[]=[];
  const journal=async(next:string)=>{stage=next;await appendFile(info.outputPath('boundary-progress.jsonl'),JSON.stringify({at:new Date().toISOString(),stage,completed})+'\n');};
  dispose=async()=>{
-  await journal('cleanup');await page.close().catch(()=>{});if(other)for(const p of other.pages())await p.close().catch(()=>{});if(anonymous)await anonymous.close();
+  await journal('cleanup');await nationalRelease(false).catch(()=>{cleanupErrors.push('release');});await page.close().catch(()=>{});if(other)for(const p of other.pages())await p.close().catch(()=>{});if(anonymous)await anonymous.close();
   for(const id of ids)try{await retire(context,id);}catch{cleanupErrors.push('archive');}
   for(const ctx of [context,other])if(ctx)try{await logout(ctx);}catch{cleanupErrors.push('logout');}
   if(uuid.test(actorA)&&uuid.test(actorB))try{await sql(`DELETE FROM spatial.resource_grants WHERE issuer='${authority}' AND subject='${actorB}' AND resource_id IN (${ids.map(id=>`'${id}'`).join(',')||"'00000000-0000-0000-0000-000000000000'"}); UPDATE spatial.actor_authorities SET active=false,approved=false,epoch=epoch+1 WHERE issuer='${authority}' AND subject IN('${actorA}','${actorB}');`);}catch{cleanupErrors.push('approval');}
@@ -108,8 +115,10 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
   await info.attach('original-boundary-procedure',{body:Buffer.from(JSON.stringify({status:completed.includes('P11-T007')&&!cleanupErrors.length?'passed':'unfinished',scope:'Owned synthetic fixture; real Java sign-ins; operator permission setup separately labelled',point,postal_codes:postalCodes,custom_ids:ids,completed,requests,cleanupErrors,cleanup_passed:cleanupErrors.length===0,raw_authentication_retained:false},null,2)),contentType:'application/json'});
   expect(cleanupErrors,'Owned boundary fixtures and sessions must retire').toEqual([]);
  };
+ // Place search needs an attached release; areas, their boundary matches and postal lookups are offered beside it.
+ await nationalRelease(true);
  await page.goto(origin+'/');await ready(page);await signIn(page);actorA=(await session(context)).subject;expect(actorA).toMatch(uuid);
- other=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1280,height:1000}});const pageB=await other.newPage();other.setDefaultTimeout(7000);other.setDefaultNavigationTimeout(15000);
+ other=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});const pageB=await other.newPage();other.setDefaultTimeout(7000);other.setDefaultNavigationTimeout(15000);
  await pageB.goto(origin+'/');await ready(pageB);await signIn(pageB,'9000'+String((Number(phone.slice(4))+1)%1000000).padStart(6,'0'));actorB=(await session(other)).subject;expect(actorB).toMatch(uuid);expect(actorB).not.toBe(actorA);
  await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true) ON CONFLICT(issuer,subject) DO UPDATE SET active=true,approved=true,role=EXCLUDED.role,epoch=spatial.actor_authorities.epoch+1;`);
  await journal('authored-boundaries');await page.bringToFront();for(const document of authored)await create(page,context,document,ids);
@@ -117,14 +126,14 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
  await journal('exact-native-contract');await privateMatches(context,ids);await privateMatches(other,[ids[1]]);await postal(context);
  const native=await context.request.get(origin+'/api/v1/search?q='+encodeURIComponent('lonlat:'+point.join(',')));expect(native.status()).toBe(200);const coordinateBody=await native.json();expect(coordinateBody.kind).toBe('coordinate');expect(coordinateBody.postal.ambiguous).toBe(true);expect(coordinateBody.postal.matches.map((m:{postal_code:string})=>m.postal_code).sort()).toEqual(postalCodes);
  for(const [label,p,expected] of [['owner',page,ids],['granted-viewer',pageB,[ids[1]]]] as const){
-  await p.bringToFront();p.on('response',r=>{const path=new URL(r.url()).pathname;if(path==='/api/v1/areas/at-point'||path==='/api/v1/reverse')requests.push({operation:path.endsWith('at-point')?'custom-boundary':'reverse',status:r.status()});});
+  await p.bringToFront();p.on('response',r=>{const path=productPath(r.url());if(path==='/api/v1/areas/at-point'||path==='/api/v1/reverse')requests.push({operation:path.endsWith('at-point')?'custom-boundary':'reverse',status:r.status()});});
   await journal(label+'-coordinate');await coordinate(p);await renderedMatches(p,[...expected]);
   const region=p.getByRole('region',{name:'Permitted boundary matches',exact:true});
   for(const id of expected){await region.getByRole('button',{name:'Inspect area '+id,exact:true}).click();await expect(region.getByRole('article',{name:'Selected permitted area',exact:true})).toContainText(authored[ids.indexOf(id)].name);await expect(region.getByRole('article',{name:'Selected permitted area',exact:true})).toContainText('not a verified address');}
   await journal(label+'-reverse');await reverse(p);await renderedMatches(p,[...expected]);
   await journal(label+'-map-click');await reverseOnMap(p);await renderedMatches(p,[...expected]);await postalOnMap(p);completed.push(label+'-search-reverse-click');
  }
- await journal('anonymous-boundary');anonymous=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1280,height:1000}});const anon=await anonymous.newPage();await anon.goto(origin+'/');await ready(anon);
+ await journal('anonymous-boundary');anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});const anon=await anonymous.newPage();await anon.goto(origin+'/');await ready(anon);
  expect((await anonymous.request.get(origin+boundaryPath)).status()).toBe(401);await coordinate(anon);await expect(anon.getByRole('button',{name:'Check permitted boundaries',exact:true})).toBeDisabled();await expect(anon.getByRole('list',{name:'Permitted custom areas',exact:true})).toHaveCount(0);await reverse(anon);await reverseOnMap(anon);await postalOnMap(anon);completed.push('anonymous-public-only');
  expect((await other.request.get(origin+'/api/v1/areas/'+ids[0])).status(),'Ungranted area detail must remain hidden').toBe(404);
  await info.attach('boundary-map-pixels',{body:await anon.locator('.map-canvas canvas').screenshot({animations:'disabled'}),contentType:'image/png'});completed.push('P11-T007');
@@ -132,8 +141,8 @@ test('original P11-T007 retains permitted ambiguity through real coordinate reve
 
 test('original P07-T034 rejects private relation enumeration on the pinned postal pair',async({page,context,browser},info)=>{
  await fixtureOwner();
- const other=await browser.newContext({ignoreHTTPSErrors:false});
- const anonymous=await browser.newContext({ignoreHTTPSErrors:false});
+ const other=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
+ const anonymous=await browser.newContext({ignoreHTTPSErrors:loopbackReview});
  const pageB=await other.newPage();
  const ids:string[]=[],actors:string[]=[];
  const path='/api/v1/spatial/relations';
@@ -152,7 +161,13 @@ test('original P07-T034 rejects private relation enumeration on the pinned posta
   expect(adjacent.status()).toBe(200);
   const pair=await adjacent.json();
   expect(pair.target.release).toMatchObject({release_id:release,boundary_release_id:release,source_kind:'synthetic'});
-  expect(pair.adjacency_release_id).toBe('5fb255f8-0954-8f7d-8ede-3cb2534a710a');
+  // The identity is the digest of the immutable build, which names its database engine, so it is derived, not a constant.
+  const build=JSON.parse(await scalar(`SELECT report FROM spatial.postal_graph_builds WHERE release_id='${release}'`));
+  expect(build).toMatchObject({status:'built',release_id:release,boundary_release_id:release,algorithm_version:'postal-exact-wgs84-v1',codes:2,vertices:10,candidate_pairs:1,diagnostics:[]});
+  expect(build.engine_version).toBe(await scalar('SELECT public.postgis_full_version()'));
+  expect(build.relationships).toEqual([{code_low:'123456',code_high:'234567',relation:'EDGE_NEIGHBOUR',shared_border_m:expect.closeTo(length,3),distance_m:null,de9im:'FF2F11212'}]);
+  const digest:string=build.result_sha256;expect(digest).toMatch(/^[0-9a-f]{64}$/);
+  expect(pair.adjacency_release_id).toBe([digest.slice(0,8),digest.slice(8,12),'8'+digest.slice(13,16),'8'+digest.slice(17,20),digest.slice(20,32)].join('-'));
   expect(pair.algorithm_version).toBe('postal-exact-wgs84-v1');
   expect(pair.neighbors.map((n:{postal_code:string})=>n.postal_code)).toEqual(['234567']);
   expect(pair.neighbors[0].relation).toBe('EDGE_NEIGHBOUR');

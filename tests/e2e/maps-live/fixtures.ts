@@ -1,4 +1,4 @@
-import {expect,type BrowserContext,type Page} from '@playwright/test';
+import {expect,test,type BrowserContext,type Page,type Response} from '@playwright/test';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -52,6 +52,51 @@ export async function fixtureOwner(){
  const localReview=project.startsWith('maps-review-')&&(origin==='https://maps-review.test'||loopbackReview);
  if(config.public_origin!==origin||!localReview&&!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error('Local preview origin mismatch');
 }
+// The app offers place search only while a national release is attached, and saved routes, area comparison and analysis
+// only while none is. An owned review stack publishes one synthetic release over its own services
+// (scripts/e2e/review_release.py), so a journey that needs both reloads between them. Always leave it detached.
+export async function nationalRelease(attached:boolean){
+ const service=container('release-fixture');
+ if(!project.startsWith('maps-review-')||await command(['inspect','--format','{{index .Config.Labels "com.docker.compose.project"}}',service])!==project)throw Error('Owned review release service required');
+ await command(['exec',service,...(attached?['touch']:['rm','-f']),'/state/attached']);
+}
+export async function reloadWithRelease(page:Page,attached:boolean,theme='Streets'){
+ await nationalRelease(attached);
+ await page.reload();
+ await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText(theme+' map ready.',{timeout:25000});
+ await expect(page.getByLabel('National services scope',{exact:true})).toHaveCount(attached?1:0);
+}
+// The body the page received. A browser may discard it after a navigation or a cache decision, so then the same address is
+// read again from the same product with the same session; the page's own response still supplies the status, and the report
+// names every address read twice.
+export async function bodyOf(page:Page,response:Response):Promise<Buffer>{
+ try{return await response.body();}
+ catch(error){
+  if(response.request().method()!=='GET')throw error;
+  const again=await page.context().request.get(response.url());
+  expect(again.status(),'The repeated read must answer as the page saw it').toBe(response.status());
+  test.info().annotations.push({type:'body-read-again',description:productPath(response.url())});
+  return again.body();
+ }
+}
+export const jsonOf=async(page:Page,response:Response)=>JSON.parse((await bodyOf(page,response)).toString('utf8'));
+// The product address a request means: a release set serves the same operations under its own content address.
+export function productPath(url:string){
+ const pathname=new URL(url).pathname,match=/^\/api\/v1\/release\/v1\/sets\/[0-9a-f]{64}\/(search|postal|graph)\/(.+)$/.exec(pathname);
+ return match?{search:'/api/v1/',postal:'/api/v1/countries/IN/postal-codes/',graph:'/api/v1/routes/'}[match[1] as 'search'|'postal'|'graph']+match[2]:pathname;
+}
+// Copy and paste as a person does, with keys only, so every engine is read the same way: no engine but Chromium lets a
+// page read the clipboard on request. The pad's own sentinel is copied first, so an ignored copy cannot pass.
+export async function clipboardPad(context:BrowserContext){
+ const pad=await context.newPage();
+ await pad.setContent('<textarea aria-label="Paste pad"></textarea>');
+ const field=pad.getByLabel('Paste pad',{exact:true});
+ const paste=async()=>{await pad.bringToFront();await field.fill('');await field.press('ControlOrMeta+V');return field.inputValue();};
+ return {paste,close:()=>pad.close(),arm:async(sentinel:string)=>{
+  await pad.bringToFront();await field.fill(sentinel);await field.press('ControlOrMeta+A');await field.press('ControlOrMeta+C');
+  expect(await paste(),'The clipboard must work before the link is copied').toBe(sentinel);
+ }};
+}
 export async function terrainAdmission(enabled:boolean){
  const volume=project+'_edge_secrets';
  if(await command(['volume','inspect','--format','{{index .Labels "com.docker.compose.project"}}',volume])!==project)throw Error('Owned terrain volume required');
@@ -63,7 +108,10 @@ export const PHONE_LABEL='PHONE NUMBER',CODE_LABEL='ENTER SECURE CODE';
 export async function signIn(page:Page,phoneNumber=phone){
  if(!/^9000[0-9]{6}$/.test(phoneNumber))throw Error('Owned synthetic phone required');
  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ // The sheet moves focus to its first control just after it is drawn; text entered before that would go to that control.
+ await expect(page.getByRole('dialog',{name:'Sign in',exact:true}).getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
  await page.getByLabel(PHONE_LABEL,{exact:true}).fill(phoneNumber);
+ await expect(page.getByLabel(PHONE_LABEL,{exact:true})).toHaveValue(phoneNumber);
  await page.getByRole('button',{name:'Send One-Time OTP',exact:true}).click();
  await expect(page.getByLabel(CODE_LABEL,{exact:true})).toBeVisible();
  let code=await command(['exec',container('identity-cache'),'redis-cli','--raw','GET','OTP:'+phoneNumber+':LOGIN']);
@@ -72,7 +120,7 @@ export async function signIn(page:Page,phoneNumber=phone){
   await page.getByLabel(CODE_LABEL,{exact:true}).fill(code);code='';
   await page.getByRole('button',{name:'Verify & Secure Log In',exact:true}).click();
  }catch{throw Error('Rendered synthetic sign-in submission failed');}
- finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});}
+ finally{code='';const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('',{timeout:1000}).catch(()=>{});} // it leaves with the page
  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
 }
 export async function session(context:BrowserContext){
@@ -86,4 +134,39 @@ export async function logout(context:BrowserContext){
   const response=await context.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':value.csrf,'Content-Length':'0'}});
   if(!response.ok())throw Error('Owned test session cleanup failed');
  }
+}
+// A phone shows a smaller part of the map. Pan down as a keyboard reader would until the named feature is drawn, so the same
+// features are compared on every screen; a desktop map already shows it and is not moved.
+export async function panIntoView(page:Page,visible:()=>Promise<string[]>,feature:string){
+ for(let press=0;press<2;press++){
+  if((await visible()).includes(feature))return;
+  const view=page.getByRole('status',{name:'Map view',exact:true}),before=await view.innerText();
+  await page.locator('.map-canvas canvas').press('ArrowDown');
+  await expect(view).not.toHaveText(before);
+ }
+ await expect.poll(visible,{message:feature+' must be drawn after panning'}).toContain(feature);
+}
+// The independent client lists what its own map draws, by layer. On a phone the same pan brings the same features in.
+export async function panClientIntoView(page:Page,oracle:Record<string,string[]>){
+ const drawn=async()=>{const layers=JSON.parse(await page.locator('#features').textContent()||'{}') as Record<string,string[]>;return Object.entries(oracle).every(([layer,ids])=>ids.every(id=>layers[layer]?.includes(id)));};
+ for(let press=0;press<2;press++){
+  if(await expect.poll(drawn,{timeout:3000}).toBe(true).then(()=>true,()=>false))return;
+  await page.locator('#map canvas').press('ArrowDown');
+ }
+}
+// Resize the window and wait until the map has taken its new size.
+async function resizeMap(page:Page,size:{width:number;height:number}){
+ const box=async()=>JSON.stringify(await page.locator('.map-canvas canvas').boundingBox()),before=await box();
+ await page.setViewportSize(size);await expect.poll(box).not.toBe(before);
+}
+// A click reports whole CSS pixels, and a fractional pixel ratio can give the map a fractional width. Widen the window until
+// the map's centre is a whole pixel, so the centre can be clicked. Says whether the window changed.
+export async function wholePixelCentre(page:Page){
+ const width=async()=>(await page.locator('.map-canvas canvas').boundingBox())!.width;let changed=false;
+ for(let step=0;step<16&&await width()%2;step++){const size=page.viewportSize()!;await resizeMap(page,{width:size.width+1,height:size.height});changed=true;}
+ expect(await width()%2,'The map centre must be a whole pixel').toBe(0);
+ return changed;
+}
+export async function tallerWindow(page:Page){
+ const size=page.viewportSize()!;await resizeMap(page,{width:size.width,height:(Math.floor(size.height/10)+1)*10});
 }

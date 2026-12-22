@@ -131,6 +131,7 @@ from prevention that still depends on following the instructions.
 | [CP-104](#cp-104-unlayered-host-css-and-shared-utility-names-collide) | Shared UI packages / CSS | Before embedding a Tailwind package in a host, compare the two class, custom-property and `@keyframes` sets programmatically and scope host element rules; a shared name is a defect even when today's screen looks right. |
 | [CP-105](#cp-105-a-path-probe-through-a-spa-fallback-gets-200-html) | Public boundary probes | Classify a 200 by comparing its bytes with `/`; a proxy that normalises dot segments and an SPA `try_files` fallback answer every unknown path with the index. |
 | [CP-128](#cp-128-a-rated-run-fails-on-one-offer-its-own-generator-never-sent) | Load generation and receipts | One late, unsent offer fails a clean run; check unsent reasons, and bind every served file in a receipt. |
+| [CP-129](#cp-129-a-local-stacks-first-failure-is-often-its-own-fixture-not-the-product) | Local review stacks and browser engines | Read statuses before messages; choose retained inputs by engine; measure at what every engine shares. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -5969,3 +5970,29 @@ were throttled at their cap, as in P14-T005's passing run.
   any generator change (CPU cap, lag limit) before the next run, never after seeing its result. A receipt must also
   bind every served file (`benchmark_evidence.SERVING_INPUTS`); P14-T005's did not bind the proxy configuration.
 
+## CP-129: A local stack's first failure is often its own fixture, not the product
+
+**P12-T029 review stack, 22 December 2026** ([record](../../execution/maps-priority/p12-t029-p15-t025/STATUS.md)): the first
+Chromium pass of the live specs failed five of twelve journeys, and none was a browser fault.
+- "Map asset unavailable" and "Private areas cleared" were HTTP 429. All actors share one loopback address with no round
+  trip, so one page load passes 100 public requests a second. **Prevention:** read the response statuses before the
+  screen's message, and raise a per-client budget only in the fixture, saying so.
+- The retained routing graph named Valhalla 3.9.1 and a hard-coded adjacency identity named an old PostGIS: both are
+  digests that include the engine. **Prevention:** choose a retained input by the engine it names, and derive an
+  engine-bound identity from the stored build; never pin its value in a test.
+- `DOCKER_CONFIG` set to the pull-only login hides the `buildx` and `compose` plugins, so `docker build` falls back and refuses
+  its flags. **Prevention:** pass `docker --config <login> pull`, and nothing else, that folder.
+- An assertion read through one engine's tool (CDP listeners, `clipboard.readText`) keeps a journey in Chromium.
+  **Prevention:** measure at what every engine shares (the platform call, a real paste), and let Chromium's own tool
+  confirm the shared measure.
+- One Android journey timed out after every step had passed: it awaited `request.allHeaders()` for tile requests the page had
+  abandoned, and Chromium never answers those. A 25 s cleanup wait seen first in the log was real but was not the cause.
+  **Prevention:** bound every wait for browser evidence, fail on what stays unread unless it never started, and look at the last
+  call before the timeout, not only the longest gap.
+- WebKit accepted text in the sign-in field for about 55 ms before the sheet moved focus, so a filled number could be lost.
+  **Prevention:** wait for a dialog's opening focus, then check the field's value before submitting.
+- A map-click journey that needs a point exactly on a shared edge passed on desktop only because that map size happens to
+  round to it; the error elsewhere is about 1e-12 degrees, and the exact access lookup then rightly returns one area.
+  **Prevention:** require the exact coordinate in the assertion and resize until the click gives it; never loosen the lookup.
+- Stopping a run while Compose replaces a container leaves the setting written and the service down, under a prefixed name.
+  **Prevention:** wait for the service on every use, and clear a half-replaced container first.

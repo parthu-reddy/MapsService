@@ -78,7 +78,8 @@ def runs(workflow, sha):
 PINS_AUTHOR = 'github-actions[bot]@users.noreply.github.com'
 PINS_PATHS = ('config/toolchain/stack-images.json', 'config/deploy/national-search.json',
               'config/technology/P02-candidates.json', 'internal/nationaltiles/planetiler_pin.go',
-              'internal/nationaltiles/valhalla_pin.go', 'config/toolchain/native-road-sdk.json', 'deploy/Dockerfile.routing')
+              'internal/nationaltiles/valhalla_pin.go', 'config/toolchain/native-road-sdk.json', 'deploy/Dockerfile.routing',
+              'deploy/Dockerfile.discovery')
 PINS_WALK = 20
 
 

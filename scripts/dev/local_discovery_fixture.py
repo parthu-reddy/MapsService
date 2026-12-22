@@ -23,7 +23,6 @@ from owned_process import run as owned_run, install_cancellation
 
 ROOT=stack.ROOT
 IMAGE=stack.PROJECT+'-discovery:local'
-NATIVE='mediagis/nominatim:5.3@sha256:71ffe5c57d253a00a1f28dc7cd5397f5e352802f9ed56366d065a20f1b43eb3a'
 FILES=['plan.json','manifest.json','index.dump','source.osm','source-manifest.json','osm-config.json','config.json']
 _stage='ownership'
 _run=uuid.uuid4().hex

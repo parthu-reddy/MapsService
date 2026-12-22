@@ -25,7 +25,7 @@ DB=stack.PROJECT+'-database-1'
 COVERAGE='91000000-0000-4000-8000-000000000030'
 SOURCE='a8e70c8ebb1fa5eec1ec9f3a6df1b2892fc4bfb0458bd80c6eb224d39dec4300'
 VOLUME=stack.PROJECT+'-routing-inputs'
-IMAGE='maps-local-synthetic-routing:local'
+IMAGE=stack.PROJECT+'-routing:local'
 _stage='ownership'
 _run=uuid.uuid4().hex
 

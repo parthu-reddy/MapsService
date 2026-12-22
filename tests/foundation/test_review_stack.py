@@ -1,0 +1,331 @@
+"""The owned review stack: what it may touch, what it starts, how it reads a result, and its release address."""
+import contextlib
+import http.client
+import importlib.util
+import io
+import json
+import os
+import re
+import tempfile
+import threading
+import unittest
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, project='maps-review-unit'):
+    with patch.dict(os.environ, {'MAPS_LIVE_COMPOSE_PROJECT': project}):
+        spec = importlib.util.spec_from_file_location(name, ROOT/f'scripts/e2e/{name}.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    return module
+
+
+review, release = load('review_stack'), load('review_release')
+
+
+class OwnedOnly(unittest.TestCase):
+    def setUp(self):
+        self.raw = tempfile.TemporaryDirectory()
+        self.addCleanup(self.raw.cleanup)
+        self.root = Path(self.raw.name).resolve()
+        runtime = self.root/'local-identity'
+        for target, name, value in [(review.stack, 'RUNTIME', runtime), (review.stack, 'STATE', runtime/'state.json'), (review.stack, 'PROJECT', 'maps-review-unit'),
+                                    (review.stack, 'REVIEW_OVERLAY', runtime/'compose.review.json'), (review, 'PROJECT', 'maps-review-unit'),
+                                    (review, 'WORK', self.root/'review-stack'), (review, 'ROOT', self.root)]:
+            patcher = patch.object(target, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_every_action_refuses_a_project_that_is_not_a_review_stack(self):
+        for project in ('maps-local-identity', 'maps', 'maps-review-', 'maps-review-a-b', 'other-review-a'):
+            for action in (review.up, review.run, review.down):
+                with self.subTest(project=project, action=action.__name__), patch.object(review, 'PROJECT', project), \
+                        patch.object(review, 'docker', side_effect=AssertionError('reached Docker')), self.assertRaises(SystemExit):
+                    action(None)
+
+    def test_removal_touches_only_this_projects_resources(self):
+        calls, images = [], ['maps-review-unit-maps:current', 'maps-review-other-maps:current', 'maps-local-identity-maps:current', 'maps-review-unit-routing:local']
+        volumes = ['maps-review-unit-routing-inputs', 'maps-review-other-routing-inputs', 'maps-local-identity-postal-inputs']
+
+        def docker(*args, **_):
+            calls.append(args)
+            if args[:2] == ('image', 'ls'):
+                return '\n'.join(images)
+            if args[:2] == ('image', 'rm'):
+                for name in args[2:]:
+                    images.remove(name)
+            if args[:2] == ('volume', 'rm'):
+                volumes.remove(args[2])
+            if args[:3] == ('volume', 'ls', '-q') and 'maps.local.feature' in args[-1]:
+                return '\n'.join(volumes)
+            return ''
+        sealed = review.stack.RUNTIME/'routing-graph/tiles'
+        sealed.mkdir(parents=True)
+        (sealed/'one.gph').write_text('x')
+        for path in (sealed, sealed.parent):
+            path.chmod(0o555)
+        with patch.object(review, 'docker', docker), contextlib.redirect_stdout(io.StringIO()):
+            review.down(None)
+        self.assertEqual(images, ['maps-review-other-maps:current', 'maps-local-identity-maps:current'])
+        self.assertEqual(volumes, ['maps-review-other-routing-inputs', 'maps-local-identity-postal-inputs'])
+        self.assertFalse(review.stack.RUNTIME.exists(), 'A sealed read-only directory was left behind')
+        self.assertFalse([c for c in calls if 'prune' in c], 'Global cleanup is never used')
+
+    def test_removal_refuses_containers_another_checkout_started(self):
+        def docker(*args, **_):
+            if args[0] == 'ps':
+                return 'abc'
+            if args[0] == 'inspect':
+                return '/elsewhere/deploy/compose.json'
+            raise AssertionError(args)
+        with patch.object(review, 'docker', docker), self.assertRaisesRegex(SystemExit, 'another checkout'):
+            review.down(None)
+
+    def test_removal_that_leaves_anything_fails(self):
+        def docker(*args, **_):
+            return 'maps-review-unit_app' if args[0] == 'network' else ''
+        with patch.object(review, 'docker', docker), contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, 'remain'):
+            review.down(None)
+        receipt = json.loads(next(self.root.glob('evidence/P12/review-stack/*-removed/receipt.json')).read_text())
+        self.assertFalse(receipt['passed'])
+
+    def test_only_a_review_project_reads_the_review_overlay(self):
+        review.stack.RUNTIME.mkdir()
+        self.assertNotIn(review.stack.REVIEW_OVERLAY, review.stack.compose_command())
+        review.stack.REVIEW_OVERLAY.write_text('{}')
+        self.assertIn(review.stack.REVIEW_OVERLAY, review.stack.compose_command())
+        with patch.object(review.stack, 'PROJECT', 'maps-local-identity'):
+            self.assertNotIn(review.stack.REVIEW_OVERLAY, review.stack.compose_command(), 'Fixture budgets reached the developer stack')
+
+    def test_an_unverified_identity_jar_is_refused(self):
+        jar = self.root/'identity.jar'
+        jar.write_bytes(b'not the verified build')
+        for path in (jar, self.root/'absent.jar'):
+            with self.assertRaisesRegex(SystemExit, 'not the verified IdentityService jar'):
+                review.identity_jar(path)
+        with patch.object(review, 'IDENTITY_JAR_SHA256', review.sha256(jar)):
+            self.assertEqual(review.identity_jar(jar), jar)
+
+    def test_a_routing_graph_sealed_for_another_engine_is_never_chosen(self):
+        engine = json.loads((ROOT/'config/toolchain/native-road-sdk.json').read_text())['engine_identity']
+        (self.root/'config/toolchain').mkdir(parents=True)
+        (self.root/'config/toolchain/native-road-sdk.json').write_text(json.dumps({'engine_identity': engine}))
+        runs = self.root/'.tools/P09/directions'
+        for name, image in (('1', engine), ('2', 'retired-engine@sha256:'+'a'*64)):
+            (runs/name/'g4').mkdir(parents=True)
+            (runs/name/'g4/manifest.json').write_text(json.dumps({'engine_image': image}))
+            (runs/name/'corpus.json').write_text('{}')
+        self.assertEqual(review.routing_runtime(), runs/'1')
+        with self.assertRaisesRegex(SystemExit, 'no sealed synthetic routing graph'):
+            review.routing_runtime(runs/'2')
+
+
+class Composition(unittest.TestCase):
+    def test_overlay_adds_no_published_port_and_changes_no_product_service_beyond_its_fixture_settings(self):
+        value = review.overlay({'nominatim': 'nominatim@sha256:'+'a'*64})
+        self.assertEqual(set(value['services']), {'gateway', 'identity', 'release-fixture'})
+        self.assertEqual(set(value['services']['gateway']['environment']), {'MAPS_GATEWAY_TRUSTED_PROXIES', 'MAPS_GATEWAY_SIGN_IN_CLIENT_RPH', 'MAPS_GATEWAY_PUBLIC_CLIENT_RPS'})
+        self.assertEqual(value['services']['identity'], {'environment': {'IDENTITY_MAPS_CREDENTIALLIFETIME': 'PT15M'}})
+        fixture = value['services']['release-fixture']
+        self.assertNotIn('ports', fixture)
+        self.assertEqual((fixture['read_only'], fixture['cap_drop'], list(fixture['networks'])), (True, ['ALL'], ['app']))
+        production = json.loads((ROOT/'deploy/compose.production.json').read_text())
+        self.assertNotIn('release-fixture', production['services'])
+        self.assertNotIn(review.INGRESS_SUBNET, json.dumps(production), 'The review subnet must not collide with the server\'s')
+
+    def test_every_journey_names_exactly_one_test_and_every_pinned_engine_is_offered(self):
+        titles = re.findall(r"^test\('([^']+)'", '\n'.join(p.read_text() for p in sorted((ROOT/'tests/e2e/maps-live').glob('*.spec.ts'))), re.M)
+        for name, (title, _) in review.JOURNEYS.items():
+            self.assertEqual(titles.count(title), 1, name)
+        projects = re.findall(r"name:'([a-z-]+)'", (ROOT/'tests/e2e/playwright.config.ts').read_text())
+        self.assertEqual(sorted(review.PROFILES), sorted(projects))
+        self.assertEqual([name for name, (_, lifetime) in review.JOURNEYS.items() if lifetime != review.STANDARD], ['P15-T016'])
+
+
+class Outcome(unittest.TestCase):
+    def read(self, report, title='a journey', profile='webkit-desktop'):
+        with tempfile.TemporaryDirectory() as raw:
+            if report is not None:
+                (Path(raw)/'playwright.json').write_text(json.dumps(report))
+            return review.outcome(Path(raw), title, profile)
+
+    def report(self, status='passed', expected='expected', title='a journey', profile='webkit-desktop', results=1, errors=()):
+        result = {'status': status, 'duration': 5, **({} if status == 'passed' else {'error': {'message': '\x1b[31mfirst failure\x1b[0m'}})}
+        return {'errors': list(errors), 'suites': [{'suites': [{'specs': [{'title': title, 'tests': [{'projectName': profile, 'status': expected, 'results': [result]*results}]}]}]}]}
+
+    def test_only_one_passed_attempt_of_the_named_test_in_the_named_engine_passes(self):
+        self.assertEqual(self.read(self.report())['result'], 'passed')
+        noted = self.report()
+        noted['suites'][0]['suites'][0]['specs'][0]['tests'][0]['annotations'] = [{'type': 'body-read-again', 'description': '/api/v1/reverse'}]
+        self.assertEqual((self.read(noted)['bodies_read_again'], self.read(self.report())['bodies_read_again']), (['/api/v1/reverse'], []))
+        failed = self.read(self.report('failed', 'unexpected'))
+        self.assertEqual((failed['result'], failed['error']), ('failed', 'first failure'))
+        for label, report in {'skipped': self.report('skipped', 'skipped'), 'failure marked expected': self.report('failed', 'expected'),
+                              'runner error': self.report(errors=[{'message': 'x'}])}.items():
+            self.assertEqual(self.read(report)['result'], 'failed', label)
+        for label, report in {'no report': None, 'other test': self.report(title='another'), 'other engine': self.report(profile='chromium-desktop'),
+                              'retried': self.report(results=2), 'nothing selected': {'suites': [], 'errors': []}}.items():
+            self.assertEqual(self.read(report)['result'], 'not_run', label)
+
+
+class Credentials(unittest.TestCase):
+    def test_the_identity_service_is_waited_for_even_when_its_setting_already_matches(self):
+        """A run stopped during the restart leaves the setting written and the service down."""
+        with tempfile.TemporaryDirectory() as raw:
+            overlay = Path(raw)/'overlay.json'
+            overlay.write_text(json.dumps({'services': {'identity': {'environment': {'IDENTITY_MAPS_CREDENTIALLIFETIME': 'PT15M'}}}}))
+            with patch.object(review.stack, 'REVIEW_OVERLAY', overlay), patch.object(review, 'compose') as compose, \
+                 patch.object(review, 'write_overlay') as write, patch.object(review.stack, 'step'), \
+                 patch.object(review, 'docker', return_value=review.stack.PROJECT+'-identity-1\n') as docker:
+                review.credentials('PT15M')
+                write.assert_not_called()
+                self.assertEqual((compose.call_args.args[0], compose.call_args.args[-1], '--wait' in compose.call_args.args), ('up', 'identity', True))
+                review.credentials('PT60S')
+                self.assertEqual(write.call_args.args[0]['services']['identity']['environment']['IDENTITY_MAPS_CREDENTIALLIFETIME'], 'PT60S')
+                self.assertEqual(compose.call_count, 2)
+                for left in ('9d092bcbc990_'+review.stack.PROJECT+'-identity-1', review.stack.PROJECT+'-identity-1\n9d0_other', ''):
+                    compose.reset_mock()
+                    docker.return_value = left
+                    review.credentials('PT15M')
+                    self.assertEqual([call.args for call in compose.call_args_list][0], ('rm', '--stop', '--force', 'identity'), left)
+
+
+class Selection(unittest.TestCase):
+    def test_every_journey_has_tags_and_names_the_spec_that_holds_it(self):
+        self.assertEqual(set(review.TAGS), set(review.JOURNEYS))
+        for name, (spec, tags) in review.TAGS.items():
+            self.assertIn(review.JOURNEYS[name][0], (ROOT/f'tests/e2e/maps-live/{spec}.spec.ts').read_text(), name)
+            self.assertTrue(tags, name)
+
+    def test_a_browser_test_cannot_be_added_without_tags(self):
+        listed = {(spec, review.JOURNEYS[name][0]) for name, (spec, _) in review.TAGS.items()}
+        for path in sorted((ROOT/'tests/e2e/maps-live').glob('*.spec.ts')):
+            spec = path.name.removesuffix('.spec.ts')
+            if spec in review.OTHER_SPECS:
+                continue
+            titles = re.findall(r'''^\s*test(?:\.(?:only|skip|fixme|fail|slow))?\(\s*(['"`])(.+?)\1''', path.read_text(), re.M)
+            self.assertTrue(titles, spec)
+            for _, title in titles:
+                self.assertIn((spec, title), listed, 'add it to JOURNEYS and TAGS in scripts/e2e/review_stack.py')
+
+    def test_a_feature_change_runs_only_its_journeys(self):
+        for path, expected in {'internal/relations/store.go': ['lifecycle-area', 'P07-T034'],
+                               'apps/web/src/signin/Sheet.tsx': ['lifecycle-area', 'P15-T004', 'sign-in', 'P15-T016'],
+                               'apps/web/src/roads/RoadPanel.tsx': ['P12-T004', 'P12-T002', 'lifecycle-route'],
+                               'tests/e2e/maps-live/boundaries.spec.ts': ['P11-T007', 'P07-T034'],
+                               'docs/testing/AUTOMATION.md': [], 'internal/roads/store_test.go': []}.items():
+            self.assertEqual(review.affected([path]), (expected, None), path)
+        self.assertEqual(review.affected(['internal/relations/a.go', 'tests/e2e/maps-live/overlays.spec.ts'])[0], ['P06-T018', 'P06-T027', 'lifecycle-area', 'P07-T034'])
+
+    def test_shared_or_unknown_files_run_everything(self):
+        for path in ('tests/e2e/maps-live/fixtures.ts', 'apps/web/src/session-controller.ts', 'apps/web/src/map/Workspace.tsx', 'internal/access/a.go',
+                     'internal/brand-new/a.go', 'scripts/dev/local_identity_stack.py', 'tests/fixtures/local-stack/postal/coverage.json', 'go.mod'):
+            self.assertEqual(review.affected(['docs/a.md', path]), (list(review.JOURNEYS), path), path)
+
+    def test_owned_patterns_still_match_files(self):
+        """A renamed folder must not silently stop choosing its journeys' tag."""
+        tracked = [str(path.relative_to(ROOT)) for folder in ('apps/web/src', 'internal') for path in (ROOT/folder).rglob('*') if path.is_file()]
+        for pattern, tag in review.OWNED:
+            self.assertTrue(any(map(pattern.match, tracked)), tag)
+
+
+class ReleaseAddress(unittest.TestCase):
+    """Real HTTP through the fixture's own handler to a recording upstream."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.seen = seen = []
+
+        class Upstream(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+                seen.append((self.command, self.path, body, dict(self.headers)))
+                answer = b'{"from":"stack"}'
+                self.send_response(404 if 'missing' in self.path else 200)
+                self.send_header('Content-Type', 'application/geo+json')
+                self.send_header('Content-Length', str(len(answer)))
+                self.end_headers()
+                self.wfile.write(answer)
+            do_POST = do_GET
+
+            def log_message(self, *_):
+                pass
+        cls.servers = [ThreadingHTTPServer(('127.0.0.1', 0), handler) for handler in (Upstream, release.Handler)]
+        for server in cls.servers:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+        upstream = f'http://127.0.0.1:{cls.servers[0].server_port}'
+        cls.forwards = [(m, p, base.replace(release.SPATIAL, upstream+'/spatial').replace(release.ROUTING, upstream+'/routing')) for m, p, base in release.FORWARDS]
+
+    @classmethod
+    def tearDownClass(cls):
+        for server in cls.servers:
+            server.shutdown()
+            server.server_close()
+
+    def setUp(self):
+        raw = tempfile.TemporaryDirectory()
+        self.addCleanup(raw.cleanup)
+        self.marker = Path(raw.name)/'attached'
+        for name, value in (('ATTACHED', self.marker), ('FORWARDS', self.forwards)):
+            patcher = patch.object(release, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.seen.clear()
+
+    def ask(self, path, method='GET', body=None, headers=None):
+        connection = http.client.HTTPConnection('127.0.0.1', self.servers[1].server_port, timeout=5)
+        try:
+            connection.request(method, path, body, headers or {})
+            response = connection.getresponse()
+            return response.status, response.read(), dict(response.getheaders())
+        finally:
+            connection.close()
+
+    def test_detached_it_publishes_nothing(self):
+        for path in ('/status', release.BASE+'bootstrap', release.BASE+'v1/context', release.SET+'search/search?q=a'):
+            self.assertEqual(self.ask(path)[0], 404, path)
+        self.assertEqual(self.ask('/healthz')[0], 200)
+        self.assertEqual(self.seen, [])
+
+    def test_attached_it_describes_one_synthetic_set(self):
+        self.marker.touch()
+        context = json.loads(self.ask(release.BASE+'v1/context')[1])
+        self.assertEqual((context['release'], context['synthetic']), (release.RELEASE, True))
+        self.assertGreater(datetime.fromisoformat(context['expires_at_utc']), datetime.now(timezone.utc))
+        self.assertEqual(context['services'], {name: release.SET+name+'/' for name in ('graph', 'tiles', 'search', 'postal')})
+        self.assertFalse(json.loads(self.ask(release.BASE+'search-options.json')[1])['production_admitted'])
+        self.assertEqual(json.loads(self.ask('/status')[1])['release'], release.RELEASE)
+
+    def test_a_set_request_is_answered_by_the_product_address_and_carries_no_credential(self):
+        self.marker.touch()
+        person = {'Cookie': 'session=person', 'Authorization': 'Bearer person', 'X-CSRF-Token': 'person'}
+        for path, expected in {'search/search?q=Cafe&limit=10': '/spatial/api/v1/search?q=Cafe&limit=10', 'search/features/osm:node:101': '/spatial/api/v1/features/osm:node:101',
+                               'postal/123456/geometry': '/spatial/api/v1/countries/IN/postal-codes/123456/geometry', 'postal/at-point?lon=1&lat=2': '/spatial/api/v1/countries/IN/postal-codes/at-point?lon=1&lat=2',
+                               'graph/capabilities': '/routing/api/v1/routes/capabilities'}.items():
+            status, body, headers = self.ask(release.SET+path, headers=person)
+            self.assertEqual((status, body, headers['Content-Type'], headers['X-Maps-Release'], headers['X-Maps-Contract']),
+                             (200, b'{"from":"stack"}', 'application/geo+json', release.RELEASE, '1'), path)
+            method, target, _, sent = self.seen.pop()
+            self.assertEqual((method, target), ('GET', expected))
+            self.assertFalse({'cookie', 'authorization', 'x-csrf-token'} & {name.lower() for name in sent}, 'A person\'s credential was forwarded')
+        self.ask(release.SET+'graph/directions', 'POST', b'{"stops":[]}')
+        self.assertEqual(self.seen.pop()[:3], ('POST', '/routing/api/v1/routes/directions', b'{"stops":[]}'))
+
+    def test_nothing_outside_the_published_paths_reaches_the_stack(self):
+        self.marker.touch()
+        other = release.BASE+'v1/sets/'+'0'*64+'/search/search?q=a'
+        for path in (other, release.SET+'search/search/private', release.SET+'postal/1234567', release.SET+'graph/capabilities/x', release.SET+'search/../areas', release.SET+'search/resources?q=a', release.SET+'postal/12345', release.SET+'graph/matrix',
+                     release.SET+'graph/directions', release.SET+'tiles/0/0/0.mvt', '/api/v1/areas'):
+            self.assertEqual(self.ask(path)[0], 404, path)
+        self.assertEqual(self.ask(release.SET+'search/search', 'POST', b'{}')[0], 404)
+        self.assertEqual(self.ask(release.SET+'graph/directions', 'POST', b'x'*(release.BODY_LIMIT+1))[0], 413)
+        self.assertEqual(self.seen, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

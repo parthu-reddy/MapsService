@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout,PHONE_LABEL,CODE_LABEL} from './fixtures';
+import {root,origin,phone,authority,uuid,command,sql,fixtureOwner,terrainAdmission,signIn,session,logout,nationalRelease,reloadWithRelease,productPath,PHONE_LABEL,CODE_LABEL} from './fixtures';
 test('real Java sign-in saves and reloads a private area then clears access across tabs',async({page,context},info)=>{
  await fixtureOwner();
  const audit:{operation:string;status:number}[]=[];let subject='',granted=false,other:Page|undefined,terrainWithdrawn=false,terrainCredentials=false;let terrainPNG=0;
@@ -149,9 +149,12 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();
   other=await context.newPage();await other.goto(origin+'/');
   await expect(other.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
-  let publicSearchCredentials=false;
+  await page.bringToFront();
+  await reloadWithRelease(page,true);
+  let publicSearchCredentials=false,publicSearches=0;
   page.on('request',async request=>{
-   if(/^\/api\/v1\/(?:search|reverse|pois|features\/[^/]+)$/.test(new URL(request.url()).pathname)){
+   if(/^\/api\/v1\/(?:search|reverse|pois|features\/[^/]+)$/.test(productPath(request.url()))){
+    publicSearches++;
     const headers=await request.allHeaders();publicSearchCredentials ||= !!headers.cookie||!!headers.authorization||!!headers['x-csrf-token'];
    }
   });
@@ -164,7 +167,7 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   const canonical=page.getByRole('region',{name:'Canonical feature detail',exact:true});
   await expect(canonical,'Selected search must offer canonical details without a release-host fixture').toBeVisible();
   await canonical.getByRole('button',{name:'Load source detail',exact:true}).click();
-  await expect(canonical.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from the selected search release.');
+  await expect(canonical.getByRole('status',{name:'Source feature status',exact:true})).toHaveText('Source detail loaded from this map version.');
   await expect(canonical).toContainText('osm:node:101');
   await expect(canonical).toContainText('Meridian Test Cafe');
   const reverseControls=placeSearch.getByText('Reverse lookup and nearby places',{exact:true});
@@ -176,8 +179,12 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await placeSearch.getByRole('button',{name:'Find nearby places',exact:true}).click();
   await expect(placeSearch.getByRole('button',{name:'Select osm:node:101',exact:true})).toBeVisible();
   await expect(placeSearch).toContainText('Synthetic candidate · not admitted for production');
+  expect(publicSearches,'Every search operation must have been observed').toBeGreaterThanOrEqual(4);
   expect(publicSearchCredentials,'Public discovery must omit person credentials while signed in').toBe(false);
   await placeSearch.getByRole('button',{name:'Clear search',exact:true}).click();
+  await reloadWithRelease(page,false);
+  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  await content.getByLabel('Private saved area name',{exact:true}).fill(label);
   await page.screenshot({path:info.outputPath('signed-in-synthetic-map.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Sign out',exact:true}).click();
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
@@ -198,8 +205,8 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   // Extend the existing public postal journey through this Java gateway stack.
   const postal=page.getByRole('region',{name:'Postal explorer',exact:true});
   const postalState=page.getByRole('status',{name:'Postal status',exact:true});
-  let cookieSent=false;
-  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/countries/IN/postal-codes/'))cookieSent ||= !!request.headers().cookie;});
+  let cookieSent=false,postalReads=0;
+  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/countries/IN/postal-codes/')){postalReads++;cookieSent ||= !!request.headers().cookie;}});
   await page.getByLabel('Indian PIN',{exact:true}).fill('123456');
   await page.getByRole('button',{name:'Search PIN',exact:true}).click();
   await expect(postalState,'Configured local postal service must load the exact neighbour graph').toHaveText('Postal boundary and exact neighbours loaded.');
@@ -216,9 +223,11 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await page.getByLabel('Indian PIN',{exact:true}).fill('999999');
   await page.getByRole('button',{name:'Search PIN',exact:true}).click();
   await expect(postalState).toHaveText('This PIN is unknown in the selected directory.');
+  expect(postalReads).toBeGreaterThan(0);
   expect(cookieSent,'Public postal reads must omit account cookies').toBe(false);
 
  }finally{
+  await nationalRelease(false);
   if(terrainWithdrawn)await terrainAdmission(true);
   const field=page.getByLabel(CODE_LABEL,{exact:true});if(await field.count())await field.fill('').catch(()=>{});
   await page.screenshot({path:info.outputPath('final-masked.png'),mask:[page.getByLabel(PHONE_LABEL,{exact:true}),page.getByLabel(CODE_LABEL,{exact:true})],animations:'disabled'}).catch(()=>{});

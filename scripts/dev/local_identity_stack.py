@@ -36,12 +36,17 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT/'.tools/local-identity'
 PRIVATE = RUNTIME/'private'
 STATE = RUNTIME/'state.json'
+REVIEW_OVERLAY = RUNTIME/'compose.review.json'
 # A review project (maps-review-<id>) is a second, separately owned copy of the stack; the live suite reads the same variable.
 PROJECT = os.environ.get('MAPS_LIVE_COMPOSE_PROJECT', 'maps-local-identity')
 if not re.fullmatch(r'maps-(?:local-identity|review-[a-z0-9]+)', PROJECT):
     raise SystemExit('MAPS_LIVE_COMPOSE_PROJECT must name an owned Maps project')
 AUTHORITY, AUDIENCE = 'https://identity.local/maps', 'maps-local'
 TOOL_TIMEOUT = 600
+# The Java Dockerfiles name their base by a floating tag. Binding it to one digest keeps local images reproducible and
+# reuses the base already in the build cache instead of fetching whatever the tag means today.
+JAVA_BASE = ('--build-context', 'eclipse-temurin:21-jre-jammy=docker-image://docker.io/library/eclipse-temurin:21-jre-jammy'
+             '@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f')
 
 
 def run(*argv, cwd=ROOT, env=None, input=None, timeout=TOOL_TIMEOUT, capture=True):
@@ -109,7 +114,7 @@ def certificates(java_home, password):
     run('openssl', 'pkey', '-in', PRIVATE/'identity-signing-key.pem', '-pubout', '-out', PRIVATE/'identity-verify-key.pem')
 
 
-def image_from(dockerfile, files, tag):
+def image_from(dockerfile, files, tag, options=()):
     """Builds in a small private context, so the image is the repository's own Dockerfile applied to these exact files."""
     with tempfile.TemporaryDirectory(prefix='maps-local-image-') as context:
         for relative, source in files.items():
@@ -117,17 +122,20 @@ def image_from(dockerfile, files, tag):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
             target.chmod(0o755)
-        run('docker', 'build', '--quiet', '--tag', tag, '--file', dockerfile, context)
+        run('docker', 'build', '--quiet', *options, '--tag', tag, '--file', dockerfile, context)
     return run('docker', 'image', 'inspect', '--format', '{{.Id}}', tag).strip()
 
 
-def java_image(repo, name, java_home, tag):
+def java_image(repo, name, java_home, tag, jar=None):
+    """The repository's own Dockerfile on its packaged jar: built here from the checkout, or `jar`, one already built."""
     step(f'building {name}')
-    run('mvn', '-o', '-q', 'package', '-DskipTests', cwd=repo, env={'JAVA_HOME': str(java_home)})
-    jars = [p for p in (repo/'target').glob('*-SNAPSHOT.jar')]
-    if len(jars) != 1:
-        raise SystemExit(f'{name}: expected one runnable jar in target, found {len(jars)}')
-    return image_from(repo/'Dockerfile', {f'{name}/target/{jars[0].name}': jars[0]}, tag)
+    if jar is None:
+        run('mvn', '-o', '-q', 'package', '-DskipTests', cwd=repo, env={'JAVA_HOME': str(java_home)})
+        jars = [p for p in (repo/'target').glob('*-SNAPSHOT.jar')]
+        if len(jars) != 1:
+            raise SystemExit(f'{name}: expected one runnable jar in target, found {len(jars)}')
+        jar = jars[0]
+    return image_from(repo/'Dockerfile', {f'{name}/target/{jar.name}': jar}, tag, JAVA_BASE)
 
 
 def go_environment():
@@ -179,6 +187,9 @@ def compose_command():
         if analyses!=['synthetic-v1'] or not any(line.startswith('MAPS_SYNTHETIC_ROUTING_RELEASE=') for line in lines):
             raise ValueError('Pinned synthetic routing required for analysis workers')
         command+=['--file',ROOT/'deploy/compose.local-analyses.json']
+    # What scripts/e2e/review_stack.py adds to its own project; the developer's stack never reads it.
+    if PROJECT.startswith('maps-review-') and REVIEW_OVERLAY.is_file():
+        command+=['--file',REVIEW_OVERLAY]
     return command
 
 
@@ -298,8 +309,8 @@ def up(args):
     step('generating throwaway certificates and keys')
     certificates(args.java_home, state['store_password'])
     write_config(state, origin)
-    images = {'identity': java_image(repo/'IdentityService', 'IdentityService', args.java_home, f'{PROJECT}-identity:current'),
-              'gateway': java_image(repo/'ApiGateway', 'ApiGateway', args.java_home, f'{PROJECT}-gateway:current'),
+    images = {'identity': java_image(repo/'IdentityService', 'IdentityService', args.java_home, f'{PROJECT}-identity:current', args.identity_jar),
+              'gateway': args.gateway_image or java_image(repo/'ApiGateway', 'ApiGateway', args.java_home, f'{PROJECT}-gateway:current'),
               'maps': maps_image(args.go, arch, f'{PROJECT}-maps:current')}
     web()
     write_environment(state, images, repo, origin, args.port, free_port())
@@ -318,9 +329,17 @@ def otp(args):
     print(value or 'no current code for that number; request one first')
 
 
+def remove_runtime():
+    """The sealed routing graph and search index are read-only directories, which rmtree cannot empty."""
+    for path in [RUNTIME, *RUNTIME.rglob('*')] if RUNTIME.is_dir() else []:
+        if path.is_dir() and not path.is_symlink():
+            path.chmod(0o700)
+    shutil.rmtree(RUNTIME, ignore_errors=not RUNTIME.exists())
+
+
 def down(_):
     if not (RUNTIME/'compose.env').exists():
-        shutil.rmtree(RUNTIME, ignore_errors=True)
+        remove_runtime()
         print('nothing to remove')
         return
     values = dict(line.split('=',1) for line in (RUNTIME/'compose.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
@@ -334,7 +353,7 @@ def down(_):
             owned.append(volume)
     run(*compose_command(), 'down', '--volumes', '--remove-orphans', '--timeout', '10')
     for volume in owned:run('docker','volume','rm',volume)
-    shutil.rmtree(RUNTIME)
+    remove_runtime()
     print('removed')
 
 
@@ -353,6 +372,8 @@ def main():
     parser.add_argument('--phone', help='for otp: the number, exactly as it was submitted')
     parser.add_argument('--java-home', type=Path, default=Path(os.environ.get('JAVA_HOME', '/opt/homebrew/opt/openjdk@21')))
     parser.add_argument('--go', type=Path, default=Path(shutil.which('go') or ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'))
+    parser.add_argument('--gateway-image', help='use this published gateway image instead of building ApiGateway')
+    parser.add_argument('--identity-jar', type=Path, help='use this packaged IdentityService jar instead of building it')
     args = parser.parse_args()
     if args.action == 'otp' and not args.phone:
         parser.error('otp needs --phone')

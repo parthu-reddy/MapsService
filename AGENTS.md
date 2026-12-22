@@ -114,6 +114,13 @@ exploration/visual review and physical-device gaps remain explicitly tracked.
 Do not bypass access restrictions or call state injection a user journey.
 Current browser automation command: `python3 scripts/e2e/run.py`.
 
+The user required feature tags on 22 December 2026. Tag every new browser
+journey in `tests/e2e/maps-live` with the features it touches, in `TAGS` in
+`scripts/e2e/review_stack.py`. During development run only what a change needs
+(`review_stack.py run --changed`, or `--tag FEATURE`); run every journey for
+shared-code changes and once at final acceptance. Details:
+`docs/testing/AUTOMATION.md`.
+
 ### Actionable system logs
 
 The user required proper logs on 2026-10-24 to identify issues without assumptions.
