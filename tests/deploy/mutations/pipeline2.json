@@ -323,5 +323,44 @@
       "tests.deploy.test_pipeline_checks"
     ],
     "expect": "test_two_consecutive_first_attempts"
+  },
+  {
+    "name": "replacement_that_did_not_run_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": " and names <= set(python[suite])",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+    ],
+    "expect": "test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+  },
+  {
+    "name": "replacement_without_a_name_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if names and names <=",
+    "new": "if names <=",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+    ],
+    "expect": "test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+  },
+  {
+    "name": "present_test_called_replaced",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if present & set(retired):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_test_still_in_the_source_cannot_be_called_replaced"
+    ],
+    "expect": "test_a_test_still_in_the_source_cannot_be_called_replaced"
   }
 ]

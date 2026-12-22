@@ -1,6 +1,6 @@
 # Handover, 22 December 2026, about 21:20 IST
 
-Phase 1 is finished. Phase 2 is built, reviewed, merged and pushed; only its two hosted runs are left. No ship is in progress.
+Phase 1 is finished. Phase 2 is built, reviewed, merged and pushed; only two passing hosted runs in a row are left (the first pair had one failure, from a flaky test that is now fixed; see its checklist). No ship is in progress.
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file.
 
 ## Where everything is
@@ -12,8 +12,8 @@ Everything is on `main` and pushed. The worktrees `.claude/worktrees/faster-pipe
 1. Ask the user to approve one public window. Then run, in the main checkout, `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`. It opens the repository, starts
    `foundation-checks` twice on the tip of `main`, and closes it when both end, after 20 minutes at most. Tell the UI/UX session before and after; it holds its pushes until then.
 2. Confirm that the repository is private, and report the times it was public.
-3. Judge both runs: `python3 scripts/testing/pipeline_checks.py phase2 --run A --run B`. Targets: same tests, no new skips, 4 minutes or less each.
-4. Rebalance the shards if the hosted seconds ask for it, tick P2.7, and write `mistakes_and_improvements.md`.
+3. Judge both runs: `python3 scripts/testing/pipeline_checks.py phase2 --run A --run B --node-modules /Users/parthureddy/Documents/MapsService.nosync/apps/web/node_modules`. Targets: same tests, no new skips, 4 minutes or less each.
+4. Tick P2.7, and write `mistakes_and_improvements.md`.
 
 ## After phase 2
 

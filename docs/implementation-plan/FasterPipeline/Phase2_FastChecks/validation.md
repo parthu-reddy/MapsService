@@ -9,7 +9,8 @@ python3 scripts/testing/pipeline_checks.py phase2 --run <first hosted run ID> --
 `pipeline_checks.py phase2` asserts:
 
 - **same_tests:** the union of test IDs over all groups of the hosted run equals `tests-before.json`, plus tests added since by name. Moved Node tests are
-  matched by title. No test is in two groups.
+  matched by title. No test is in two groups. A Python test removed with the code it tested needs an entry under `replaced` that names the tests checking the same
+  promise now; it must be gone from the source, and all of those must have run.
 - **every_stage_once:** each entry of `STAGES` is in exactly one group, and the workflow has a job for every group.
 - **verify_is_strict:** the `verify` step, run with each group's result set to `failure`, `cancelled`, `skipped` and empty in turn, fails every time.
 - **no_new_skips:** the number of skipped tests did not rise.

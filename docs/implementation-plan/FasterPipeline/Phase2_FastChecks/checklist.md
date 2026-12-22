@@ -17,4 +17,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P2.7 · Opus** (after P2.6): Review, run the hosted workflow twice, keep the hosted seconds per test and rebalance the shards from them, compare test IDs, rebind the current receipts, commit, write
       `mistakes_and_improvements.md`.
       Done so far: merged and pushed; suites rerun; P14-T005 and P14-T006 rebound, with P14-T021 and P14-T023, which read T005. P14-T004 and P14-T007 record failed runs,
-      which the audit never accepts, so their bytes stay. **Left:** the two hosted runs, the seconds per test and shards, and the lessons.
+      which the audit never accepts, so their bytes stay.
+      Hosted runs on `59418b260`, 22 December (public 15:43:49 to 15:46:56 UTC): 51099544073 passed in 169 s with no new skips.
+      Seven recorded tests of the old planted-defect runner were gone with its journal and lock (P6.5); `tests-before.json` now names what replaced each, and `same_tests` requires those to run. 51099535130 failed in 179 s on one
+      deploy test, `test_a_failed_command_keeps_its_stderr_privately_and_logs_only_the_path`, which passed in the other run. Its check for `502` could match the random
+      run ID (28 of 6,000 local tries); now fixed (CP-133). The shards took 90 to 101 s and need no rebalancing. The relay admission step passed in both runs.
+      **Left:** two passing runs in a row on one commit, and the lessons.

@@ -475,19 +475,25 @@ def same_tests(context):
             raise Fail(f'run {run_id}: not finished with exit code 0 in exactly one job: {", ".join(wrong)}')
         if twice:
             raise Fail(f'run {run_id}: in more than one job: {some(twice)}')
-        added = 0
+        added = replaced = 0
         for suite in inventory.PYTHON_SUITES:
             lost = set(before['python'][suite]) - set(python[suite])
+            # A test that went with the code it tested names what checks that now. Anything else missing is a lost test.
+            retired = {t: set(names) for t, names in before.get('replaced', {}).get(suite, {}).items() if t in lost}
+            lost -= {t for t, names in retired.items() if names and names <= set(python[suite])}
             if lost:
                 raise Fail(f'run {run_id}: {len(lost)} recorded {suite} tests did not run: {some(lost)}')
             new = set(python[suite]) - set(before['python'][suite])
-            if new:
+            if new or retired:
                 try:
                     present = set(inventory.python_tests(source_at(context, run_id), suite))
                 except (SystemExit, subprocess.SubprocessError):
                     raise Fail(f'tests/{suite} at the commit of run {run_id} cannot be listed')
                 if new - present:
                     raise Fail(f'run {run_id}: not in the source of its commit: {some(new - present)}')
+                if present & set(retired):
+                    raise Fail(f'run {run_id}: recorded as replaced, but still in the source: {some(present & set(retired))}')
+                replaced += len(retired)
             added += len(new)
         ran = source_titles(context, run_id, {place: sum(jobs.values()) for place, jobs in places.items()})
         recorded = collections.Counter(title for titles in before['node'].values() for title in titles)
@@ -496,8 +502,8 @@ def same_tests(context):
             files = {file for file, titles in before['node'].items() if set(titles) & set(lost)}
             raise Fail(f'run {run_id}: {sum(lost.values())} recorded Node tests did not run, from {some(files)}')
         said.append(f'run {run_id}: {sum(map(len, python.values()))} Python and {sum(ran.values())} Node tests; added '
-                    f'since: {added} Python, {sum((ran - recorded).values())} Node')
-    return f'{"; ".join(said)}; every recorded test ran, {len(stages)} stages once each'
+                    f'since: {added} Python, {sum((ran - recorded).values())} Node; replaced: {replaced}')
+    return f'{"; ".join(said)}; every recorded test or its named replacements ran, {len(stages)} stages once each'
 
 
 def workflow_jobs(context):

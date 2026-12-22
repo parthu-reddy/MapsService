@@ -122,7 +122,9 @@ class Run(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(os.stat(kept).st_mode), 0o600)
         self.assertEqual((record['operation'], record['stage'], record['error_kind']), ('ship', 'gh_run', 'command_failed'))
         self.assertEqual(caught.exception.kind, 'command_failed')
-        self.assertNotIn('502', str(caught.exception) + err.getvalue())
+        # Whole phrases: the logged path holds a random hex run id, in which a bare '502' turns up about once in 200 runs.
+        for private in ('HTTP 502', 'Bad Gateway', 'api.github.com'):
+            self.assertNotIn(private, str(caught.exception) + err.getvalue())
 
 
 def history(commits):

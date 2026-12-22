@@ -479,6 +479,22 @@ class SameTests(Hosted):
         self.jobs['quick'][2] = python_line('deploy')
         self.refuses(self.check, f'1 recorded deploy tests did not run: {only("deploy")}')
 
+    def test_a_removed_python_test_passes_only_when_its_named_replacements_ran(self):
+        gone, new = 'test_deploy.T.test_gone', 'test_deploy.T.test_new'
+        self.before['python']['deploy'].append(gone)
+        self.before['replaced'] = {'deploy': {gone: [only('deploy'), new]}}
+        self.refuses(self.check, f'1 recorded deploy tests did not run: {gone}')  # one of the two did not run
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), new)
+        self.assertIn('replaced: 1', self.passes(self.check))
+        self.before['replaced'] = {'deploy': {gone: []}}
+        self.refuses(self.check, f'1 recorded deploy tests did not run: {gone}')
+
+    def test_a_test_still_in_the_source_cannot_be_called_replaced(self):
+        new = 'test_deploy.T.test_new'
+        self.before['python']['deploy'].append(new)
+        self.before['replaced'] = {'deploy': {new: [only('deploy')]}}
+        self.refuses(self.check, f'recorded as replaced, but still in the source: {new}')
+
     def test_a_missing_node_test_is_refused(self):
         self.before['node'][LOAD].append('gone')
         self.refuses(self.check, f'1 recorded Node tests did not run, from {LOAD}')
