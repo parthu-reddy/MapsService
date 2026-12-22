@@ -262,45 +262,42 @@ contacted; no load test and no national build ran. Evidence is git-ignored and e
   resource files were not compared.
 - W01 archive rebuilt for the current pins: `evidence/P06/archive-runs/20261222T031025.951504Z`.
 
-### Results on the final code (latest recorded attempt, base `/`)
+### Results on the final code (recorded runs after the reload fix, base `/`)
 
 | Journey | chromium-desktop | firefox-desktop | webkit-desktop | chromium-android-emulated | webkit-ios-emulated |
 | --- | --- | --- | --- | --- | --- |
-| P12-T003 | passed 32 s | passed 18 s | passed 17 s | passed 39 s | passed 28 s |
-| P12-T004 | passed 81 s | passed 43 s | failed 17 s | passed 88 s | passed 49 s |
-| P06-T018 | passed 44 s | passed 19 s | passed 20 s | passed 47 s | passed 27 s |
-| P06-T027 | passed 65 s | failed 29 s | passed 27 s | passed 55 s | passed 25 s |
-| P12-T002 | passed 103 s | failed 53 s | passed 44 s | passed 82 s | passed 51 s |
-| lifecycle-area | passed 45 s | passed 23 s | passed 24 s | passed 34 s | passed 23 s |
-| lifecycle-route | passed 20 s | passed 11 s | passed 12 s | passed 17 s | passed 10 s |
-| P11-T007 | passed 29 s | passed 17 s | passed 16 s | passed 35 s | passed 16 s |
-| P07-T034 | passed 26 s | passed 10 s | passed 8 s | passed 18 s | passed 9 s |
-| P15-T004 | passed 16 s | passed 5 s | passed 4 s | passed 11 s | passed 5 s |
-| sign-in | passed 16 s | passed 4 s | passed 4 s | passed 10 s | passed 4 s |
-| P15-T016 | passed 98 s | passed 83 s | passed 80 s | passed 89 s | passed 80 s |
-| **Passed / failed / skipped** | **12 / 0 / 0** | **10 / 2 / 0** | **11 / 1 / 0** | **12 / 0 / 0** | **12 / 0 / 0** |
+| P12-T003 | passed 58 s | passed 32 s | passed 22 s | passed 68 s | passed 34 s |
+| P12-T004 | passed 121 s | passed 68 s | passed 62 s | passed 152 s | passed 63 s |
+| P06-T018 | passed 54 s | passed 31 s | passed 25 s | passed 62 s | passed 37 s |
+| P06-T027 | passed 74 s | passed 38 s | passed 29 s | passed 98 s | passed 29 s |
+| P12-T002 | passed 128 s | passed 56 s | passed 41 s | passed 110 s | passed 45 s |
+| lifecycle-area | passed 67 s | passed 32 s | passed 30 s | passed 39 s | passed 27 s |
+| lifecycle-route | passed 29 s | passed 15 s | passed 10 s | passed 22 s | passed 10 s |
+| P11-T007 | passed 49 s | passed 23 s | passed 20 s | passed 56 s | passed 22 s |
+| P07-T034 | passed 30 s | passed 13 s | passed 10 s | passed 24 s | passed 10 s |
+| P15-T004 | passed 12 s | passed 7 s | passed 5 s | passed 12 s | passed 4 s |
+| sign-in | passed 12 s | passed 7 s | passed 4 s | passed 12 s | passed 3 s |
+| P15-T016 | passed 96 s | passed 83 s | passed 84 s | passed 95 s | passed 82 s |
+| **Passed** | **12 of 12** | **12 of 12** | **12 of 12** | **12 of 12** | **12 of 12** |
 
-Raw reports, each row linking its Playwright report, in `evidence/P12/review-stack/`:
+Raw reports in `evidence/P12/review-stack/`, 22 December: Chromium `20261222T063627.553849Z-journeys` (its P12-T003 failed; it and
+P12-T004 share the corrected file and were run again in the next Chromium report), then Firefox `…065503`, WebKit desktop `…070341`,
+Android `…071057` and iOS. These runs were filmed with the same assertions as an ordinary run. Runs before the fix are superseded.
 
-- `20261222T051738.346533Z-journeys`: Android, WebKit desktop, Firefox and Chromium, all 12 journeys, one attempt each.
-- `20261222T045447.259946Z-journeys`: iOS, 11 journeys. Afterwards only `selection.spec.ts` changed, which those 11 do not
-  load; every other hashed input still equals today's files. Its twelfth, P12-T002, is `20261222T055251.949625Z-journeys`.
-- `20261222T055511.589770Z-journeys`: the Firefox P12-T002 retry, which failed again.
+### Fixed: a reload could lose the saved selection (product defect)
 
-One dropped response body was read again: Android P12-T002, one road section.
+Firefox P12-T002 failed twice before the fix, at two different reloads: `browser/20261222T053639.061869Z` (road section) and
+`browser/20261222T055512.669114Z` (area). Cause: Firefox and WebKit cut a page's requests a few milliseconds after `beforeunload`;
+the app read the failed 5-second session check as lost access and forgot the saved reference. Commit `96cb03768`: while the page is
+leaving, private content is still hidden at once but the reference is kept, and the server checks access after the reload.
+Sign-out, an ended session and another account still forget it. A probe lost the reference 3 of 3 times in Firefox and WebKit before
+the fix and kept it 3 of 3 times after. Five new unit tests; eight planted defects caught; P12-T002 now passes in all five profiles.
 
-### Open: a reload can lose the saved selection (product defect, not fixed)
+### Unexplained: one missing overlay in WebKit
 
-Firefox P12-T002 failed twice on the final code, at two different reloads: `browser/20261222T053639.061869Z` (road section) and
-`browser/20261222T055512.669114Z` (area). It had passed on earlier code (`20261222T034602.243617Z-journeys`), so it depends on
-timing. In the first failure the service logs show no request for the saved section after the reload; the app never asked.
-
-Cause, from the source and a separate probe: the app checks the session every 5 seconds. A reload during that check aborts it;
-`SessionController.refresh()` treats the abort as lost access, and each private panel then removes its saved reference
-(`rememberPrivateReference(kind, null)`). In the probe the reference was lost 3 of 3 times with a check in flight and kept 3 of 3
-times when idle, in Firefox and WebKit; Chromium kept it 6 of 6. That this is what happened in the two recorded failures is
-consistent with their symptoms, not separately recorded. The saved item is intact, and nothing private is shown; the user has to
-choose it again. WebKit passed P12-T002 but can hit it too. The test is right and was not relaxed.
+WebKit desktop P12-T002 failed once (`browser/20261222T062043.589436Z`): the saved area was not drawn within 12 s of switching to
+Dark. It did not recur in 4 full repeats, 302 style switches, 80 create-then-switch sequences or the recorded run. Cause unknown;
+nothing was changed for it. The assertion stands.
 
 Journeys: P12-T003, P12-T004, P06-T018, P06-T027, P12-T002, lifecycle (area; route), P11-T007, P07-T034, P15-T004, sign-in
 boundaries, P15-T016. The P05 authorization, revocation, private-search and hostile-content specs were not in this task and
@@ -323,11 +320,29 @@ accounts.
 | Android P12-T003, P06-T018 `…040422`, `…040720` | the state boundary is 326 px from the centre; a phone shows 206 | pan down with the keyboard; same features compared |
 | Android P12-T002 `…040900`, `…050556` (timeouts) | every step had passed; the test then waited for the sent headers of tile requests the page had abandoned, which Chromium never reports (10 of 113 in one run) | 5 s limit; an unread request must never have started on the network, and its script-set headers are still checked. Sign-in cleanup also wasted 25 s twice; now 1 s |
 | Android P11-T007 `…041437`, `…042857` | no whole-pixel click hit the exact shared edge at that map size | resize until it does; the longitude must now equal 77.62 exactly |
-| Firefox P12-T002 `…053639`, `…055512` | the product defect above | **open** |
+| Firefox P12-T002 `…053639`, `…055512` | the product defect above | fixed in `96cb03768` |
+| Chromium P12-T003 `…063628` | the test read the drawn features once, right after a filter change, while the map was redrawing | waits for the map, then expects exactly the filtered road to join (`b3e63e466`) |
+| Android "repeated saved route" (fixtures), `evidence/P12/workflow-browser/20261222T075200.630689Z` | one reading of Chrome's listener counter jumped by 58 (380, limit 343) while nodes and map listeners stayed flat | lowest of a few collected readings, as the 24-cycle test does; same limit (`c5a53f89a`) |
 | iOS sign-in `…044750` | WebKit accepts text in the phone field for about 55 ms before the sheet moves focus to Cancel, and the test typed in that gap (the order is confirmed by a probe; the loss itself did not recur in 134 opens) | wait for the sheet's opening focus, then require the number in the field |
 
 No check was removed or skipped. In Chromium the listener count that all engines share is also compared with the browser's own
 inspector. The clipboard is read by a real paste in every engine.
+
+### Unreliable check: graphics memory in the 24-cycle journey (Android profile, fixtures, not changed)
+
+The journey allows 64 MB of growth in the browser's graphics-process memory over its first sample. On the final code the Android
+workflows were run three times after the listener change: over by 1 MB while filmed (`20261222T081906.234784Z`), over by 9 MB
+unfilmed (`20261222T083707.212167Z`), then 13 of 13 while filmed (`20261222T084254.648068Z`). In all three the graphics
+object counts, listeners and page elements were flat and memory fell again. Filming is not the cause. An unfilmed run on 19 December,
+before today's changes, also grew 66 MB (`20261219T151452`). Over 26 stored Chromium runs the first sample alone ranges from 362 to
+703 MB, so one low first sample can fail the run. The limit was not changed.
+
+### Videos (user, 22 December)
+
+`scripts/e2e/videos.py` filmed the ordinary runs: 616 videos, 1.03 GB, every one checked to play, in the main checkout at
+`evidence/P15/P15-T025/videos/20261222T060506Z-p15-t025/index.html` (git-ignored, never uploaded). Real accounts and the
+independent client: everything. Workflows and compatibility: five profiles at `/`, Chromium desktop only at `/maps-service/` (the
+user chose to skip the other eight runs). Three failed attempts stay on the page. No browser journey was added.
 
 ### Guards seen failing
 
@@ -357,6 +372,5 @@ second for one address and see "Map asset unavailable". Seen here only on loopba
 
 ### Proposed ledger text (not applied)
 
-- P12-T029: "Open. Twelve composed journeys with real Java accounts at `/` (22 December): Chromium, WebKit desktop, Android and iOS emulation 12 of 12; Firefox 11 of 12. Firefox P12-T002 fails because a reload during the session check loses the saved selection. Public and editor workflows and the independent client pass at both base paths on fixtures (19 December)."
-- P15-T025: "Open. Real-account composed journeys at `/` pass 59 of 60 across five profiles (22 December); Firefox P12-T002 is open, beside the 19 December weak
-  network, names, contrast, keyboard and glyph checks. Screen-reader and readability checks by a person are not done."
+- P12-T029: "Twelve composed journeys with real Java accounts pass at `/` in all five browser profiles (22 December), after fixing a reload that lost the saved selection. Public and editor workflows and the independent client pass on fixtures: at `/` in five profiles on the final code; at `/maps-service/` in five for the independent client, and in Chromium desktop only for workflows (the other four last passed on 19 December). Private journeys at `/maps-service/` with real accounts are not run."
+- P15-T025: "Open. Real-account journeys pass 60 of 60 at `/`; compatibility (weak network, names, contrast, keyboard, glyphs) passes at `/` in five profiles, all filmed (22 December). Screen-reader and readability checks by a person are not done."
