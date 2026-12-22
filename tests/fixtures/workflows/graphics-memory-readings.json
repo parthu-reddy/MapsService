@@ -1,0 +1,18 @@
+{
+ "measure": "macOS footprint of the graphics process, 22 December 2026",
+ "cycles": [3, 7, 11, 15, 19, 23],
+ "runs": [
+  {"run": "20261222T094326.080249Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 0, "bytes": [280594304, 288655208, 279660416, 310839168, 354813824, 294389608]},
+  {"run": "20261222T094631.072673Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 8, "bytes": [396363768, 368429096, 405031024, 499157176, 484935936, 516950344]},
+  {"run": "20261222T094937.333878Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 0, "bytes": [292489088, 346359728, 326551448, 353699760, 300337048, 368936880]},
+  {"run": "20261222T095300.955954Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 4, "bytes": [323716992, 391301040, 354568136, 429574160, 454559808, 474269784]},
+  {"run": "20261222T112047.202117Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 2, "bytes": [310446024, 320997320, 341755896, 343377960, 374900752, 375752768]},
+  {"run": "20261222T112353.159526Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 3, "bytes": [382699440, 378095584, 389973984, 416090152, 450938992, 471009416]},
+  {"run": "20261222T112703.408107Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 3.5, "bytes": [379111344, 392939488, 340936672, 369625104, 406587480, 458819720]},
+  {"run": "20261222T113011.846665Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 3.5, "bytes": [376817608, 390907896, 397379600, 416794664, 444844120, 481511512]},
+  {"run": "20261222T113320.149589Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 4, "bytes": [324454344, 340871088, 409667576, 415287360, 458147952, 437700720]},
+  {"run": "20261222T113632.941053Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 6, "bytes": [332515224, 417236960, 418039824, 422660208, 496634064, 484346136]},
+  {"run": "20261222T113959.091870Z", "profile": "chromium-android-emulated", "leak_mb_per_cycle": 0, "bytes": [335841176, 334645120, 336070576, 350734208, 359172016, 358025136]},
+  {"run": "20261222T114308.388749Z", "profile": "chromium-desktop", "leak_mb_per_cycle": 0, "bytes": [409388952, 365184896, 323110760, 346343296, 336611200, 412157872]}
+ ]
+}

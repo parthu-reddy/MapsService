@@ -337,6 +337,83 @@ object counts, listeners and page elements were flat and memory fell again. Film
 before today's changes, also grew 66 MB (`20261219T151452`). Over 26 stored Chromium runs the first sample alone ranges from 362 to
 703 MB, so one low first sample can fail the run. The limit was not changed.
 
+### New graphics-memory rule (user, 22 December: "fix the memory check"), written before any run with it
+
+Chromium's graphics-process memory is read after cycles 3, 7, 11, 15, 19 and 23. **Retained growth** is the median of the growth
+per cycle between every pair of readings (15 pairs), times the 20 cycles between the first and the last. The check fails above
+64 MB, as before.
+
+- *Baseline and end*: there is no single one. Every reading is the baseline for all later ones and the end for all earlier ones.
+- *Why*: single readings swing by tens of MB, and the first ranges from 362 to 703 MB. One reading is in 5 of the 15 pairs, so a
+  high or low one, the first included, moves the median a little but cannot decide it. The old check used the first reading in
+  every comparison: a low one failed clean runs, and one of 703 MB would have hidden almost 300 MB of growth.
+- *Steady leak*: on paper the threshold is the old one, 64 MB in 20 cycles, so more than 3.2 MB per cycle. **Wrong in a real
+  browser, see the result below**: it assumes that leaked memory stays visible in the readings.
+- *Not caught*: a single jump that shows only between the first two readings or only in the last one. The old check could catch
+  those, but could not tell them from noise. The graphics-object counts are a separate check and stay.
+- *Known when this was chosen*: the readings of all stored runs. The planted leaks and the final runs were not.
+
+#### First result: not accepted, because it read resident memory
+
+The unit tests and the replay behave as written: over the 34 complete stored Chromium runs three verdicts change, all from fail
+to pass (`20261219T151452`, `20261222T081906`, `20261222T083707`), and none the other way. The real browser does not agree.
+Android profile, one leaking texture per cycle on a canvas that the object counts do not see. In MB, limit 64:
+
+| Run (22 December) | Leak per cycle | In 20 cycles | Resident: old rule | Resident: new rule | Footprint: new rule |
+|---|---|---|---|---|---|
+| `092627` | 3.5 | 70 | 0 | -70 | not read |
+| `092939` | 4 | 80 | 33 | 19 | not read |
+| `093257` | 5 | 100 | 33 | -21 | not read |
+| `093609` | 6 | 120 | 0 | -87 | not read |
+| `093926` | 8 | 160 | 11 | -43 | not read |
+| `094631` | 8 | 160 | 0 | -33 | **163** |
+| `095300` | 4 | 80 | **124** | -55 | **119** |
+| `094326` | none | 0 | **74** | 51 | 38 |
+| `094937` | none | 0 | **82** | **82** | 36 |
+
+- The new rule caught none of the seven leaks and failed one of two clean runs. The old one caught one leak, and failed both clean
+  runs. No smallest caught leak can be stated for either.
+- Cause: the check reads *resident* memory (`ps`). macOS compresses or swaps out pages that nobody touches, which is what leaked
+  textures are, so they leave the reading. In a short test without the journey, resident memory followed the same leak exactly.
+- macOS `footprint` also counts compressed and swapped pages. Under the new rule it read 163 MB for a real 160 MB, 119 for 80, and
+  36 to 38 for the two clean runs. That is two clean runs and two leaks, a promising start and not yet proof.
+- A 16 MB leak was also planted, but that texture was larger than the browser allows, so the run says nothing.
+- Not done: the three Android runs and the desktop run on the final code, because the check would change again.
+- These runs used the previous `P02-candidates.json`, since the current Planetiler image is not on this Mac. It was put back.
+- Evidence: `evidence/P12/graphics-memory/planted` (scripts and logs) and `evidence/P12/workflow-browser`.
+
+#### Second measurement: macOS footprint (user, 22 December: "Use footprint"), written before any run with it
+
+- *Change*: each reading is now the graphics process's `/usr/bin/footprint`, which still counts memory that macOS compressed or
+  swapped out. Resident memory is no longer read. Rule, six readings and the 64 MB limit are unchanged, and so are all other checks.
+- *Not on macOS, or no figure*: the journey fails. It never falls back to resident memory.
+- *Known when this was written*: two clean runs grew 36 and 38 MB, so about 26 MB of the limit is left for a clean run to vary. For the same
+  reason a leak may already fail below 3.2 MB per cycle.
+- *Planted leaks, Android, one run each, in this order*: 2, 3, 3.5, 3.5, 4 and 6 MB per cycle. Accepted only if every run from 3.5 up
+  fails, and on this check. The 2 and 3 MB runs only show where the threshold lies; both are reported whatever they give.
+- *Then, only if accepted*: the Android workflows three times in a row and Chromium desktop once, unfilmed, on the final code. Every result
+  is reported; none is repeated to get a pass.
+
+**Result: accepted.** Growth in MB, limit 64; every planted run failed on this check and nothing else:
+
+| Run (22 December) | Profile | Leak per cycle | Readings | Growth | Verdict |
+|---|---|---|---|---|---|
+| `112047` | Android | 2 | 296, 306, 326, 327, 358, 358 | 65 | fails |
+| `112353` | Android | 3 | 365, 361, 372, 397, 430, 449 | 96 | fails |
+| `112703` | Android | 3.5 | 362, 375, 325, 353, 388, 438 | 76 | fails |
+| `113011` | Android | 3.5 | 359, 373, 379, 397, 424, 459 | 93 | fails |
+| `113320` | Android | 4 | 309, 325, 391, 396, 437, 417 | 116 | fails |
+| `113632` | Android | 6 | 317, 398, 399, 403, 474, 462 | 143 | fails |
+| `113959` | Android | none, final code | 320, 319, 321, 334, 343, 341 | 28 | passes |
+| `114308` | desktop | none, final code | 390, 348, 308, 330, 321, 393 | -45 | passes |
+
+- *Smallest steady leak caught*: 2 MB per cycle, by 1 MB in one run, so do not count on it. Each run from 3 up was caught clearly.
+- *Changed plan*: the user dropped the three full Android runs ("If we don't need 'Three full Android runs in a row' immediately
+  can we not run it?"). Only this journey ran, once per profile. The other workflow journeys were not rerun; nothing they use changed.
+- *Not proven*: three clean Android runs grew 28 to 38 MB, too few to say how often a clean run would exceed 64. No leak was
+  planted on desktop; its clean run fell by 45 MB, so a small leak could hide there.
+- The stored readings in the unit test are now these footprint ones; the replay over resident readings is in `a6c6ba26d`.
+
 ### Videos (user, 22 December)
 
 `scripts/e2e/videos.py` filmed the ordinary runs: 616 videos, 1.03 GB, every one checked to play, in the main checkout at
