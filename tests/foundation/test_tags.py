@@ -6,6 +6,7 @@ import shlex
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/e2e'))
@@ -119,6 +120,11 @@ class Selection(unittest.TestCase):
     def test_shared_or_unknown_files_choose_everything(self):
         for path in ('tests/e2e/recording.ts', 'tests/e2e/package.json', 'apps/web/src/map/Workspace.tsx', 'internal/brand-new/a.go', 'go.mod'):
             self.assertEqual(tags.affected(['internal/terrain/a.go', path]), (list(tags.tests()), path), path)
+
+    def test_a_helper_that_a_suite_set_up_also_uses_is_shared(self):
+        helper = tags.E2E/'both.ts'
+        with patch.object(tags, 'imports', return_value={tags.E2E/'areas.config.ts': {helper}, tags.E2E/'search/search.spec.ts': {helper}}):
+            self.assertIsNone(tags.specs_of('tests/e2e/both.ts'))
 
     def test_the_printed_command_runs_exactly_the_chosen_tests(self):
         chosen, _ = tags.affected(['internal/postal/a.go'])

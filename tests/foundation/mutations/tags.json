@@ -75,7 +75,7 @@
    "unittest",
    "tests.foundation.test_tags"
   ],
-  "expect": "FAIL: test_shared_or_unknown_files_choose_everything"
+  "expect": "FAIL: test_a_helper_that_a_suite_set_up_also_uses_is_shared"
  },
  {
   "name": "command-not-narrowed",
