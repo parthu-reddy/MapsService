@@ -337,6 +337,21 @@ object counts, listeners and page elements were flat and memory fell again. Film
 before today's changes, also grew 66 MB (`20261219T151452`). Over 26 stored Chromium runs the first sample alone ranges from 362 to
 703 MB, so one low first sample can fail the run. The limit was not changed.
 
+### New graphics-memory rule (user, 22 December: "fix the memory check"), written before any run with it
+
+Chromium's graphics-process memory is read after cycles 3, 7, 11, 15, 19 and 23. **Retained growth** is the median of the growth
+per cycle between every pair of readings (15 pairs), times the 20 cycles between the first and the last. The check fails above
+64 MB, as before.
+
+- *Baseline and end*: there is no single one. Every reading is the baseline for all later ones and the end for all earlier ones.
+- *Why*: single readings swing by tens of MB, and the first ranges from 362 to 703 MB. One reading is in 5 of the 15 pairs, so a
+  high or low one, the first included, moves the median a little but cannot decide it. The old check used the first reading in
+  every comparison: a low one failed clean runs, and one of 703 MB would have hidden almost 300 MB of growth.
+- *Steady leak*: without noise the threshold is the old one, 64 MB in 20 cycles, so more than 3.2 MB per cycle.
+- *Not caught*: a single jump that shows only between the first two readings or only in the last one. The old check could catch
+  those, but could not tell them from noise. Growth that never settles is caught; graphics-object counts still cover the rest.
+- *Known when this was chosen*: the readings of all stored runs. The planted leaks and the final runs were not.
+
 ### Videos (user, 22 December)
 
 `scripts/e2e/videos.py` filmed the ordinary runs: 616 videos, 1.03 GB, every one checked to play, in the main checkout at
