@@ -1,0 +1,102 @@
+{
+ "run": {
+  "status": "completed",
+  "conclusion": "success",
+  "head_sha": "9440bd33605598fa0ce4d86dbce99710d29877cc",
+  "run_started_at": "2026-12-22T09:26:55Z",
+  "updated_at": "2026-12-22T09:31:51Z",
+  "run_attempt": 1
+ },
+ "jobs": {
+  "jobs": [
+   {
+    "id": 157524343775,
+    "name": "gate",
+    "conclusion": "success",
+    "started_at": "2026-12-22T09:26:59Z",
+    "completed_at": "2026-12-22T09:27:10Z",
+    "runner_id": 1000011522,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:27:00Z"
+     },
+     {
+      "number": 2,
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:27:01Z"
+     }
+    ]
+   },
+   {
+    "id": 157524489913,
+    "name": "app",
+    "conclusion": "success",
+    "started_at": "2026-12-22T09:27:15Z",
+    "completed_at": "2026-12-22T09:28:48Z",
+    "runner_id": 1000011531,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:27:16Z"
+     },
+     {
+      "number": 2,
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:27:17Z"
+     }
+    ]
+   },
+   {
+    "id": 157526372727,
+    "name": "pins",
+    "conclusion": "success",
+    "started_at": "2026-12-22T09:30:01Z",
+    "completed_at": "2026-12-22T09:30:12Z",
+    "runner_id": 1000011535,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:30:02Z"
+     },
+     {
+      "number": 2,
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:30:03Z"
+     }
+    ]
+   },
+   {
+    "id": 157526520292,
+    "name": "cleanup",
+    "conclusion": "success",
+    "started_at": "2026-12-22T09:30:14Z",
+    "completed_at": "2026-12-22T09:31:51Z",
+    "runner_id": 1000011536,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:30:14Z"
+     },
+     {
+      "number": 2,
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:30:15Z"
+     }
+    ]
+   }
+  ]
+ }
+}

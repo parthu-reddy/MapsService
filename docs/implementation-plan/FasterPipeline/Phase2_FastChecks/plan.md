@@ -26,7 +26,7 @@ Tests added since then use offer windows of 32 and 40 s; P2.1 gets the hosted ti
    changes. Shards are balanced from recorded times. Inside a shard, tests still run one at a time.
 3. **The workflow** runs one job per group, then a `verify` job that passes only when every group **succeeded**. A skipped or cancelled group fails it. It accepts
    both a manual start and a call from another workflow (phase 4 needs that). Each job installs only what its group uses.
-4. **Receipts.** `ci.py` and the workflow are pinned by about 155 manifests. Rebind the current ones with the existing ledger tools. Historic bytes stay.
+4. **Receipts.** No current ledger row pins `ci.py` or the workflow; four pin `p14-load.test.mjs`. Rebind those with the existing ledger tools. Historic bytes stay.
 
 **Risks.** A test silently left out of every group: the validation compares the full set of test IDs before and after. A suite that relied on another
 suite's leftovers: each group must pass alone in a clean checkout.

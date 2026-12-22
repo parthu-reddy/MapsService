@@ -8,7 +8,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       temporary worktree, also after an interruption.
 - [ ] **P6.2 · Sonnet** (after P3.7, P5.7, P6.1): Add `ship.py --plan` and end early when nothing served changed, using the phase 3 and phase 5 fingerprints and no separate path list.
 - [ ] **P6.3 · Sonnet** (after P6.2): Add `ship.py --status` and the refusal while a staging measurement is running. Look for an existing lock in `scripts/performance` first.
-- [ ] **P6.4 · Opus** (after P1.5): Design how `scripts/testing/mutate.py` runs defects in separate copies: what is copied, which tools are linked, how many at once, and which
+- [ ] **P6.4 · Opus** (after P1.3): Design how `scripts/testing/mutate.py` runs defects in separate copies: what is copied, which tools are linked, how many at once, and which
       specs must stay alone.
 - [ ] **P6.5 · Sonnet** (after P6.4): Build it and delete the in-place path with its journal. Update `tests/foundation/test_mutate.py`. Every existing spec must give the same
       verdicts as before.

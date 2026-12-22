@@ -4,7 +4,7 @@ Pitfalls to read first: CP-066, CP-102, CP-110, CP-113.
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P2.1 · Sonnet** (after P1.5): Make `scripts/dev/ci.py` record seconds per test for the Python and Node suites, by test ID or by file and line only, and
+- [ ] **P2.1 · Sonnet** (after P1.2): Make `scripts/dev/ci.py` record seconds per test for the Python and Node suites, by test ID or by file and line only, and
       keep the hosted list from the next ordinary run. Save the full set of test IDs as `tests-before.json` here.
 - [ ] **P2.2 · Opus** (after P2.1): Fix the groups and shards from those times. Confirm by reading each suite which tools and files it needs, and which tests
       are sensitive to a busy machine.

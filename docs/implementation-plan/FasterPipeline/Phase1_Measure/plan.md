@@ -16,7 +16,8 @@
 2. **Ship receipt.** `ship.py` writes `evidence/deploy/oracle-staging/ship/<UTC>-ship.json` on success and on failure: commit, stages with
    seconds, run IDs, error kind.
 3. **Deploy receipt.** Every stage in `run_deploy` records `elapsed_ms`, with the web build, public checks and map checks as named parts.
-4. **Receipts at risk.** 155 evidence manifests name the foundation workflow, 156 name `scripts/dev/ci.py`, 47 `deploy/compose.production.json`
-   and 14 `tests/performance/p14-load.test.mjs`. List which of those are current ledger rows, so phases 2 and 5 know what to rebind.
+4. **Receipts at risk.** `receipts.json` lists the evidence manifests that pin a file this plan changes. Measured on 22 December: 7 pin the foundation
+   workflow and 7 `scripts/dev/ci.py` (none a current ledger row), 12 pin `deploy/compose.production.json` (11 current) and 4
+   `tests/performance/p14-load.test.mjs` (all current). The first draft's 155, 156, 47 and 14 could not be reproduced.
 
 **Risk.** Low. Nothing on the server changes.

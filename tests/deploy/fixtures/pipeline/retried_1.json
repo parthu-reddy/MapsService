@@ -1,0 +1,23 @@
+{
+ "run": {
+  "status": "completed",
+  "conclusion": "failure",
+  "head_sha": "5321dd96e9ee2679b926c13731bea26b70df24bf",
+  "run_started_at": "2026-12-19T01:27:06Z",
+  "updated_at": "2026-12-19T01:27:09Z",
+  "run_attempt": 1
+ },
+ "jobs": {
+  "jobs": [
+   {
+    "id": 155585225677,
+    "name": "verify",
+    "conclusion": "failure",
+    "started_at": "2026-12-19T01:27:06Z",
+    "completed_at": "2026-12-19T01:27:08Z",
+    "runner_id": 0,
+    "steps": []
+   }
+  ]
+ }
+}

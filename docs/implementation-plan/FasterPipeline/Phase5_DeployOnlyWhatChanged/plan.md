@@ -14,7 +14,7 @@
 
 1. **One fingerprint per service**, over exactly the files that service mounts (content and inode, as now) and the secrets it reads. It is given to Compose as a label in an
    override file generated on the server, so Compose itself recreates the services whose image, definition or mounted files changed. `compose.production.json` stays
-   unchanged, because 47 receipts name it.
+   unchanged, because 11 current receipts pin it.
 2. **Order is kept:** database, bootstrap and migrations, Martin, then the rest. Migrations still run on every rollout. Services that depend on a recreated one are
    checked for health as now.
 3. **One secrets pass per deploy.** `up` reuses the pass the same deploy just made. `stack.py up` on its own still makes one. The search for stray copies of the CA key

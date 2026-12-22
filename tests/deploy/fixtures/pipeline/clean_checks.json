@@ -1,0 +1,42 @@
+{
+ "run": {
+  "status": "completed",
+  "conclusion": "success",
+  "head_sha": "9440bd33605598fa0ce4d86dbce99710d29877cc",
+  "run_started_at": "2026-12-22T09:16:16Z",
+  "updated_at": "2026-12-22T09:26:39Z",
+  "run_attempt": 1
+ },
+ "jobs": {
+  "jobs": [
+   {
+    "id": 157517253105,
+    "name": "verify",
+    "conclusion": "success",
+    "started_at": "2026-12-22T09:16:21Z",
+    "completed_at": "2026-12-22T09:26:38Z",
+    "runner_id": 1000011521,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:16:21Z"
+     },
+     {
+      "number": 2,
+      "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:16:23Z"
+     },
+     {
+      "number": 15,
+      "name": "Run python3 scripts/dev/ci.py",
+      "conclusion": "success",
+      "started_at": "2026-12-22T09:17:33Z"
+     }
+    ]
+   }
+  ]
+ }
+}

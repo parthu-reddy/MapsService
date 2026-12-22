@@ -4,7 +4,7 @@ Pitfalls to read first: CP-045, CP-066, CP-101, CP-111.
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P3.1 · Opus** (after P1.5): Write the exact input list per image from the Dockerfiles, compose files and build steps, including build arguments, embedded
+- [ ] **P3.1 · Opus** (after P1.3): Write the exact input list per image from the Dockerfiles, compose files and build steps, including build arguments, embedded
       files and generated Go files. Decide what each planted defect must prove.
 - [ ] **P3.2 · Sonnet** (after P3.1): Write `scripts/deploy/image_inputs.py` and `tests/deploy/test_image_inputs.py`. For every image, changing one file of each input
       kind changes its fingerprint, and changing an unrelated file does not.
