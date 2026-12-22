@@ -1,21 +1,13 @@
-# Handover, 22 December 2026, about 21:20 IST
+# Handover, 22 December 2026, about 21:45 IST
 
-Phase 1 is finished. Phase 2 is built, reviewed, merged and pushed; only two passing hosted runs in a row are left (the first pair had one failure, from a flaky test that is now fixed; see its checklist). No ship is in progress.
-Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file.
+Phases 1 and 2 are finished, and so is P6.5. Hosted checks take 157 s instead of 663 s, with the same tests. Nothing of this plan is running.
+Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the [phase 2 lessons](Phase2_FastChecks/mistakes_and_improvements.md).
 
-## Where everything is
+Everything is on `main`. The worktrees `.claude/worktrees/faster-pipeline` and `.claude/worktrees/faster-pipeline-p23` hold nothing that `main` lacks.
 
-Everything is on `main` and pushed. The worktrees `.claude/worktrees/faster-pipeline` and `.claude/worktrees/faster-pipeline-p23` hold nothing that `main` lacks.
+**Ask the user before starting phases 3 to 7.** Ready: P3.3, P5.2 and P6.1 (all Sonnet).
 
-## Finish phase 2 (P2.7)
-
-1. Ask the user to approve one public window. Then run, in the main checkout, `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`. It opens the repository, starts
-   `foundation-checks` twice on the tip of `main`, and closes it when both end, after 20 minutes at most. Tell the UI/UX session before and after; it holds its pushes until then.
-2. Confirm that the repository is private, and report the times it was public.
-3. Judge both runs: `python3 scripts/testing/pipeline_checks.py phase2 --run A --run B --node-modules /Users/parthureddy/Documents/MapsService.nosync/apps/web/node_modules`. Targets: same tests, no new skips, 4 minutes or less each.
-4. Tick P2.7, and write `mistakes_and_improvements.md`.
-
-## After phase 2
+## Notes for the next packages
 
 - **P6.5:** done and ticked. Six `p14_phase1` defects that need `target.json` are left to P6.7.
 - **P3.3 (Sonnet), then P3.5 (Opus).** Notes from the P3.2 review:
@@ -30,13 +22,14 @@ Everything is on `main` and pushed. The worktrees `.claude/worktrees/faster-pipe
 - **The vulnerability scan is on hold** (user). Leave it as it is. `ship.py` still starts it, it fails, and that blocks nothing.
 - GitHub refuses private runs for billing (D1), so a hosted run needs the repository public. Ask the user before each window: no message giving standing permission was found, and
   the ship skill asks for a confirmation each time. Scan for secrets first, keep the window short, confirm it is private again, and report the times.
+- For hosted checks without a ship: `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`, in the main checkout. It opens the window, runs `foundation-checks`
+  twice and closes it.
 - D2 (refresh age) is unanswered; 7 days is used as one setting in `config/deploy/images.json`.
-- Another session, "Maps UI/UX improvement plan", works on the same `main`. Message it and wait for its answer before a push, ship or deploy. It has been told that the
-  baseline ship is finished.
+- The session "UI/UX: Liquid Glass Maps phase 2" works on the same `main` and ships from it. Message it and wait for its answer before a push, ship, deploy or public window.
 - Do not touch these in the main checkout; they belong to others: `execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/checklist.md`,
   `MapsService-workspace.code-workspace`, `scripts/performance/compare_runs.py`.
 - Run the address check (`scripts/deploy/validate_plan.py`) in the main checkout; it refuses to run in a worktree.
 
 ## Open question
 
-The test "every endpoint of the adopted mix" failed once in a full local run, then passed alone, in its shard and in the hosted run. The cause is unknown.
+The test "every endpoint of the adopted mix" failed once in a full local run, then passed alone, in its shard and in every hosted run since. The cause is unknown.
