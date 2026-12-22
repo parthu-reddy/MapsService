@@ -1,0 +1,439 @@
+"""P14-T005 controller (scripts/performance/p14_oracle.py) and shard keeper (p14_keeper.py).
+
+Coverage map (Phase 3 checklist): the generator's own behaviour per endpoint is in p14-load.test.mjs; P13-T011's profile
+and the shared merge/sampler are in mixed-public-load.test.mjs and test_p13_oracle.py. This file adds what the P14
+controller and keeper bring: the mix taken from the workload file, the configurations the controller writes at the
+lengths it runs them (CP-112), every assertion of a run evaluated from its own numbers, the session keeper's refresh
+cadence and its redaction, and the evidence scrubber."""
+import contextlib
+import copy
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'scripts/performance'))
+sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path.insert(0, str(ROOT/'tests/performance'))
+import oracle_load as shared  # noqa: E402
+import p14_keeper as keeper  # noqa: E402
+import p14_oracle as oracle  # noqa: E402
+import test_load_users as phase2  # noqa: E402  (its FakeEdge answers as the Go session handlers do)
+
+GENERATOR = (ROOT/'scripts/performance/mixed-public-load.mjs').as_uri()
+CA = '-----BEGIN CERTIFICATE-----x'
+
+
+def node(script, *args, stdin=None):
+    done = subprocess.run(['node', '--input-type=module', '-e', script, *args], input=stdin, capture_output=True, text=True, timeout=300)
+    return done.stdout + done.stderr
+
+
+def ready():
+    tiles = [dict(path='/public/' + 'a' * 64 + f'/tiles/14/{i}/0.mvt', sha256='b' * 64, bytes=1000, xyz=[14, i, 0]) for i in range(3)]
+    base = '/api/v1/release/v1/sets/x/'
+    services = dict(postal=base + 'postal/', search=base + 'search/', graph=base + 'graph/')
+    postal = {'560016': dict(status=200, sha256='c' * 64, body=dict(postal_code='560016', release=dict(release_id='r1')))}
+    routes = [dict(name=f'c{i}', body=dict(locations=[]), status=200, code=None, distance_m=1000.0 + i) for i in range(oracle.MIN_ROUTE_CASES)]
+    routes += [dict(name='far', body=dict(locations=[]), status=200, code=None, distance_m=60000.0), dict(name='off', body={}, status=422, code='NO_NEARBY_ROAD', distance_m=None)]
+    return dict(release='rel', dynamic_releases=['rel'], tile_release_count=1, tile_release=None, services=services, tiles=tiles, postal=postal, routes=routes)
+
+
+POSTAL = [('560016', 77.66, 12.99)]
+
+
+class Workload(unittest.TestCase):
+    def test_the_mix_is_the_workload_file_and_the_generator_profile(self):
+        """A kind dropped from either side (planted defect: mix_drops_an_endpoint) fails here."""
+        mix = oracle.mix()
+        self.assertEqual(mix, dict(map=200, postal=6, route=5, search=4, area_read=3, write=1, relation=1))
+        out = node("import {PROFILES} from %s;const p=PROFILES['p14-t005'];console.log(JSON.stringify([p.mix,p.maxBodyBytes]));" % json.dumps(GENERATOR))
+        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [mix, oracle.MAX_BODY_BYTES], 'mix and body cap')
+        cyc = shared.cycle(mix)
+        self.assertEqual(len(cyc), 220)
+        self.assertEqual({k: cyc.count(k) for k in mix}, mix)
+        self.assertEqual(shared.cycle(dict(map=40, route=1)), ['route'] + ['map'] * 40, "P13-T011's cycle")
+
+    def test_inputs_are_seeded_and_broad(self):
+        # A stand-in corpus with the four car cases: the retained corpus lives under the ignored evidence/ (CP-110).
+        corpus = dict(cases=[dict(id=n, locations=[dict(lon=77.0, lat=12.0), dict(lon=77.001, lat=12.0)]) for n in oracle.CORPUS_ROUTES])
+        self.assertEqual(oracle.route_candidates(corpus=corpus), oracle.route_candidates(corpus=corpus), 'the same seed draws the same pairs')
+        names = [c['name'] for c in oracle.route_candidates(corpus=corpus)]
+        self.assertEqual(len(names), len(oracle.CORPUS_ROUTES) + len(oracle.CITIES) * oracle.ROUTE_PAIRS_PER_CITY)
+        self.assertEqual(len(oracle.tile_requests()), len(oracle.CITIES) * len(oracle.TILE_ZOOMS) * 12, 'a 4x3 viewport per city and zoom (D23)')
+        self.assertEqual(sorted({z for z, _, _ in oracle.tile_requests()}), [10, 11, 12, 13, 14])
+        self.assertEqual(oracle.tile_xy(77.5946, 12.9716, 14), (11723, 7596))
+        search = oracle.search_cases('/s/')
+        self.assertEqual([c['endpoint'] for c in search[:3]], ['search_text', 'search_reverse', 'search_poi'])
+        self.assertEqual(len(search), 3 * 20)
+
+    def test_cases_take_fixed_answers_from_readiness_and_refuse_an_unusable_capture(self):
+        cases = oracle.cases(ready(), POSTAL)
+        self.assertEqual([c['endpoint'] for c in cases['postal']], ['postal_code', 'postal_neighbours', 'postal_point'])
+        self.assertEqual(cases['postal'][0]['check'], dict(type='postal_code', code='560016', sha256='c' * 64))
+        self.assertTrue(cases['map'] and all(c['check']['type'] == 'gzip_sha256' for c in cases['map']), 'tiles are read in gzip, as a browser reads them (D23)')
+        self.assertIn('release_id=r1&include_geometry=true&format=geojson&include_corners=false&limit=16', cases['postal'][1]['path'])
+        self.assertEqual(len(cases['route']), oracle.MIN_ROUTE_CASES + 1, 'refused candidates are left out')
+        self.assertEqual(sorted({c['endpoint'] for c in cases['route']}), ['route_long', 'route_short'])
+        for change in (lambda r: r.update(dynamic_releases=['rel', 'other']), lambda r: r.update(tile_release_count=2),
+                       lambda r: r['postal']['560016'].update(status=404), lambda r: r.update(routes=r['routes'][:5]),
+                       lambda r: r['tiles'][1].update(bytes=oracle.MAX_BODY_BYTES + 1)):
+            capture = ready()
+            change(capture)
+            with self.assertRaises(RuntimeError):
+                oracle.cases(capture, POSTAL)
+
+    def test_the_generator_accepts_every_shard_configuration_the_controller_writes_at_its_lengths(self):
+        """Each shard at the bounded and rated lengths plus the warm-up, and the shards together partition the single
+        schedule: every offer once, each signed-in offer on its user's shard, each shard under 100/s (CP-112)."""
+        public = oracle.cases(ready(), POSTAL)
+        configs = [oracle.shard_config(public, ready(), stage, seconds + oracle.PLACEMENT['warmup_seconds'], 'run', CA, 1765600000000, k)
+                   for stage, seconds in (('bounded', 150), ('rated', 1800)) for k in range(oracle.PLACEMENT['shards'])]
+        # configs go on stdin: Linux caps one argument at 128 KiB (foundation-checks run 49230866846)
+        script = ("import {mixedLoad,assignment} from %s;import {readFileSync} from 'node:fs';const configs=JSON.parse(readFileSync(0,'utf8'));let refused=0;const seen={};"
+                  "for(const c of configs){try{await mixedLoad(c,{signal:AbortSignal.abort()});}catch(e){if(/invalid/.test(e.message)){refused++;console.log(e.message);}}"
+                  "const a=assignment(c.cycle,c.users,c.shard.count),n=Math.ceil(c.rps*c.seconds),s=seen[c.stage]??={count:n,mine:0,users:{},bad:0};let mine=0;"
+                  "for(let g=0;g<n;g++){const x=a(g);if(x.shard!==c.shard.index)continue;mine++;if(x.user!==undefined){s.users[x.user]=c.shard.index;}}"
+                  "s.mine+=mine;s.max=Math.max(s.max??0,mine/c.seconds);}"
+                  "console.log('refused='+refused);console.log('seen='+JSON.stringify(seen));") % json.dumps(GENERATOR)
+        out = node(script, stdin=json.dumps(configs))
+        self.assertIn('refused=0', out, out)
+        seen = json.loads(out.split('seen=', 1)[1].splitlines()[0])
+        for stage in ('bounded', 'rated'):
+            self.assertEqual(seen[stage]['mine'], seen[stage]['count'], stage)
+            self.assertLess(seen[stage]['max'], 100, stage)
+            self.assertEqual(seen[stage]['users'], {str(u): k for k, u in enumerate(oracle.load_users.USERS)}, 'one user per shard')
+        self.assertEqual(configs[-1]['seconds'], 1830)
+        self.assertEqual(oracle.expected_kinds(1830)['write'], 1830)
+
+
+class Containers(unittest.TestCase):
+    def setUp(self):
+        self.run = type('R', (), dict(id='20261214T050000Z', dir='/opt/maps/p14-t005/runs/20261214T050000Z', label=oracle.LABEL))()
+
+    def test_each_shard_is_a_capped_client_with_its_keeper_its_secrets_and_a_private_state(self):
+        names, script = shared.generator_script(self.run, 'bounded', 180, oracle.PLACEMENT, 'p14-gen', oracle.shard_command,
+                                                oracle.shard_mounts(self.run), oracle.SHARD_EXTRA)
+        self.assertEqual(len(names), 6)
+        for part in ('--network maps-staging_ingress', '--cpus 0.3', '--memory 256m', '--memory-swap 256m', '--pids-limit 96', '--read-only',
+                     '--cap-drop ALL', '--user 65534:65534', '--tmpfs /state:rw,size=1m,mode=0700,uid=65534,gid=65534', f'--label {oracle.LABEL}={self.run.id}',
+                     'dst=/secrets,readonly', 'dst=/origin.crt,readonly', 'dst=/keeper.json,readonly', oracle.load.GENERATOR_IMAGE):
+            self.assertEqual(script.count(part), 6, part)
+        for k in range(6):
+            self.assertIn(f'src={self.run.dir}/secrets-bounded-{k},dst=/secrets', script)
+            self.assertIn(f'/results/bounded-{k}-sessions.jsonl', script)
+        command = oracle.shard_command('bounded-0')
+        self.assertLess(command.index('p14_keeper.py'), command.index('/node '), 'the keeper starts first')
+        self.assertTrue(command.endswith("code=$?; kill -TERM $k; wait $k; exit $code'"), "the generator's exit is the shard's")
+        done = subprocess.run(['bash', '-n'], input=script, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_shard_that_stopped_early_still_leaves_its_error_and_keeper_log_in_evidence(self):
+        # The first live run (20261214T060456Z) lost every shard's keeper log: shard 0 never wrote its summary, and the
+        # first missing file ended the fetch.
+        import gzip
+        from unittest import mock
+
+        class Run:
+            id, dir, label = 'R1', '/vm/r1', 'maps.p14-oracle'
+            files = {'results/bounded-samples.txt.gz': gzip.compress(b''), 'config-bounded-0.json': json.dumps(dict(shard=dict(startAtEpochMs=1000))).encode(),
+                     'results/bounded-0-stderr.txt': b'{"error_kind":"setup_failed"}\n', 'results/bounded-0-sessions.jsonl': b'{"population":"keeper"}\n',
+                     'results/bounded-1-stdout.txt': b'', 'results/bounded-1-stderr.txt': b'', 'results/bounded-1-sessions.jsonl': b'',
+                     'results/bounded-1-load-result.json': json.dumps(dict(status='passed', offered=0, completed=0)).encode(),
+                     'results/bounded-1-responses.jsonl.gz': gzip.compress(b''), 'results/bounded-1-host-config.json': b'{}'}
+
+            scripts, uploaded = [], {}
+
+            def sh(self, script, stage, timeout=300, retain_stderr=True):
+                self.scripts.append((stage, script))
+                return '1000\n' if stage.endswith('_clock') else 'ended\n' if stage.endswith('_wait') else ''
+
+            def upload(self, files, stage):
+                self.uploaded.update(files)
+
+            def fetch(self, path, stage, missing_ok=False):
+                if path in self.files:
+                    return self.files[path]
+                if missing_ok:
+                    return None
+                raise RuntimeError('fetch_failed:' + stage)
+
+        with tempfile.TemporaryDirectory() as out:
+            summary, _, extras = shared.run_stage(Run(), Path(out), 'bounded', 1, dict(oracle.PLACEMENT, shards=2), lambda shard, at: b'{}', 'p14-gen',
+                                                  mounts=oracle.shard_mounts(Run()), shard_files=('sessions.jsonl',))
+            self.assertEqual((Path(out)/'bounded-0-stderr.txt').read_bytes(), Run.files['results/bounded-0-stderr.txt'])
+            self.assertEqual(extras['bounded-0']['sessions.jsonl'], Run.files['results/bounded-0-sessions.jsonl'])
+        self.assertEqual(summary['status'], 'failed')
+        launch = dict(Run.scripts)['bounded_launch']
+        self.assertIn('setsid -f sh /vm/r1/stage-bounded.sh', launch, 'the stage runs detached from the ssh session')
+        self.assertIn('< /dev/null', launch)
+        self.assertTrue(Run.uploaded['stage-bounded.sh'][0].decode().rstrip().endswith('gzip -f /vm/r1/results/bounded-samples.txt'),
+                        'the stage ends by writing the file wait_stage looks for')
+        self.assertEqual((summary['start_epoch'], summary['controller_lost_polls']), (1.0, 0))
+        self.assertEqual(summary['missing_files'], ['bounded-0-stdout.txt', 'bounded-0-load-result.json', 'bounded-0-responses.jsonl.gz', 'bounded-0-host-config.json'])
+        # only an absent file (exit 3 of the remote test) is tolerated; an ssh failure still stops the run
+        run = shared.Run.__new__(shared.Run)
+        run.target, run.dir = None, '/vm/r1'
+        with mock.patch.object(shared.remote, 'ssh_argv', return_value=['ssh']):
+            for code, missing_ok, expected in ((3, True, None), (3, False, RuntimeError), (255, True, RuntimeError), (0, True, b'x')):
+                with mock.patch.object(shared.subprocess, 'run', return_value=subprocess.CompletedProcess([], code, b'x' if code == 0 else b'', b'')):
+                    if expected is RuntimeError:
+                        self.assertRaises(RuntimeError, run.fetch, 'results/f', 's', missing_ok=missing_ok)
+                    else:
+                        self.assertEqual(run.fetch('results/f', 's', missing_ok=missing_ok), expected)
+
+    def test_a_lost_connection_is_waited_out_until_the_stage_ends_or_its_deadline(self):
+        # run 20261215T104510Z: the Mac's network dropped 11 minutes into the rated run and the controller died while the
+        # stage went on to the end on the VM.
+        class Run:
+            id, dir, operation, started = 'R1', '/vm/r1', 'p14_oracle', 0.0
+
+            def __init__(self, answers):
+                self.answers = list(answers)
+
+            def sh(self, script, stage, timeout=300, retain_stderr=True):
+                self.last = script
+                answer = self.answers.pop(0)
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+        now, naps = [0.0], []
+
+        def sleep(seconds):
+            naps.append(seconds)
+            now[0] += seconds
+        run = Run([shared.remote.RemoteError('ssh_unavailable'), shared.remote.RemoteError('send_failed'), 'running\n', 'ended\n'])
+        with mock.patch('builtins.print'):
+            self.assertEqual(shared.wait_stage(run, 'rated', 600, sleep=sleep, clock=lambda: now[0]), 2)
+        self.assertIn('test -e /vm/r1/results/rated-samples.txt.gz', run.last)
+        self.assertEqual(naps, [30, 30, 30])
+        run = Run(['running\n'] * 30)
+        self.assertRaisesRegex(RuntimeError, 'stage_did_not_finish', shared.wait_stage, run, 'rated', 90, sleep=sleep, clock=lambda: now[0])
+        self.assertEqual(shared.stage_deadline(1830, oracle.PLACEMENT), 1830 + oracle.PLACEMENT['start_lead_seconds'] + 600)
+
+    def test_only_a_run_cut_off_during_its_stage_is_resumable(self):
+        cut = dict(stage='rated', passed=False, errors=[dict(stage='rated', error_kind='RemoteError', detail=None)])
+        self.assertTrue(oracle.resumable(cut))
+        for label, report in (('finished', dict(cut, stages={})), ('passed', dict(cut, passed=True)),
+                              ('before the stage', dict(cut, errors=[dict(stage='readiness', error_kind='RemoteError', detail=None)])),
+                              ('a check failed, not the connection', dict(cut, errors=[dict(stage='rated', error_kind='RuntimeError', detail='x')]))):
+            self.assertFalse(oracle.resumable(report), label)
+
+    def test_the_runner_carries_the_browser_sources_and_the_keeper(self):
+        files = oracle.runner_files()
+        for name in ('runner/scripts/performance/mixed-public-load.mjs', 'runner/scripts/performance/web-validators.mjs',
+                     'runner/scripts/performance/p14_keeper.py', 'runner/scripts/performance/load_users_vm.py',
+                     'runner/apps/web/src/map/directions.ts', 'runner/apps/web/src/areas/saved.ts', 'runner/apps/web/src/auth-lifecycle.ts'):
+            self.assertIn(name, files)
+
+    def test_keeper_configuration_owns_one_user_and_reaches_caddy_as_the_shard(self):
+        base = dict(host='h', origin='https://h', issuer='https://i', dev_otp_base='https://d', ca_file='/x', users=[1], state_dir='/x', connect='127.0.0.1')
+        configs = [oracle.keeper_config(base, k, 600) for k in range(6)]
+        self.assertEqual([c['users'] for c in configs], [[u] for u in oracle.load_users.USERS])
+        for c in configs:
+            self.assertEqual((c['connect'], c['state_dir'], c['ca_file'], c['subjects_file']), ('proxy', '/state', '/origin.crt', '/secrets/subjects.json'))
+            self.assertEqual(c['interval_seconds'], 15)
+
+
+def passing():
+    endpoints = {name: dict(offered=10, completed=10, correct=10, failed=0, unsent=0, measured=8, p50_ms=1.0, p95_ms=2.0, p99_ms=3.0, max_ms=4.0,
+                            classes={'2xx': 10}, refusals={})
+                 for name in ('map', 'postal_code', 'postal_neighbours', 'postal_point', 'route_short', 'route_long', 'search_text', 'search_reverse',
+                              'search_poi') + oracle.SIGNED_ENDPOINTS}
+    total = 150 + oracle.PLACEMENT['warmup_seconds']
+    kinds = oracle.expected_kinds(total)
+    stage = dict(status='passed', offered=sum(kinds.values()), completed=sum(kinds.values()), failed=0, unsent=0, kinds=kinds, endpoints=endpoints,
+                 logical_actors=25, setup=[dict(correct=True)] * 24)
+    rows = [dict(kind='write', user=u) for u in oracle.load_users.USERS for _ in range(30)]
+    keepers = {f'bounded-{k}': dict(passes=12, failed_passes=0, secret_refusals=0, sign_ins=1, users=['h'], refreshes=2, max_refresh_gap_s=170.0, stopped=True)
+               for k in range(6)}
+    clean = dict(error_kind=None, cleanup=dict(ok=True, subjects=6, deleted=200, remaining={'owned': 0, 'spatial.area_records': 0}))
+    data = dict(release='r', containers={'release': '0:t'})
+    return [stage, rows, keepers, oracle.cases(ready(), POSTAL), data, copy.deepcopy(data), copy.deepcopy(clean), copy.deepcopy(clean), 150]
+
+
+class Evaluate(unittest.TestCase):
+    def test_a_complete_run_passes_every_named_assertion(self):
+        ok, assertions = oracle.evaluate(*passing())
+        self.assertTrue(ok, [k for k, v in assertions.items() if not v])
+
+    def test_each_failure_fails_its_own_assertion(self):
+        cases = {
+            'all_offered_work_correct': lambda r: r[0].update(unsent=1),
+            'mix_offered_as_declared': lambda r: r[0]['kinds'].update(relation=r[0]['kinds']['relation'] - 1),
+            'every_endpoint_answered_correctly': lambda r: r[0]['endpoints'].pop('relation'),
+            'per_endpoint_statistics': lambda r: r[0]['endpoints']['search_poi'].update(p99_ms=None),
+            'actors': lambda r: r[0].update(logical_actors=24),
+            'setup_correct': lambda r: r[0].update(setup=[dict(correct=True)] * 23 + [dict(correct=False)]),
+            'per_user_write_rate_within_quota': lambda r: r[1].extend([dict(kind='relation', user=481)] * 3000),
+            'every_shard_kept_its_session': lambda r: r[2]['bounded-3'].update(failed_passes=1),
+            'sign_ins_within_budget': lambda r: r[2]['bounded-1'].update(sign_ins=15),
+            'session_refreshed_within_3_minutes': lambda r: r[2]['bounded-5'].update(max_refresh_gap_s=181.0),
+            'cleanup_after_left_zero': lambda r: r[7]['cleanup']['remaining'].update(owned=1),
+            'cleanup_before_left_zero': lambda r: r[6].update(error_kind='remote_timeout'),
+            'writes_were_removed': lambda r: r[7]['cleanup'].update(deleted=3),
+            'active_release_unchanged': lambda r: r[5].update(release='r2'),
+            'serving_never_restarted': lambda r: r[5]['containers'].update(release='1:t'),
+        }
+        for name, change in cases.items():
+            run = passing()
+            change(run)
+            ok, assertions = oracle.evaluate(*run)
+            self.assertFalse(ok, name)
+            self.assertFalse(assertions[name], name)
+
+    def test_an_endpoint_failure_inside_a_passing_total_still_fails(self):
+        run = passing()
+        run[0]['endpoints']['note_get'].update(correct=9, failed=1)
+        self.assertFalse(oracle.evaluate(*run)[1]['every_endpoint_answered_correctly'])
+
+
+class Keeper(unittest.TestCase):
+    """The keeper runs the Phase 2 sign-in code against the Go handlers' fake and prints only redacted events."""
+    def run_keeper(self, passes=3, interval=15, expires=None):
+        folder = tempfile.mkdtemp()
+        config = dict(phase2.config(folder + '/state', users=(481,)), connect='proxy', subjects_file=folder + '/subjects.json', interval_seconds=interval,
+                      max_seconds=interval * passes)
+        Path(folder + '/subjects.json').write_text(json.dumps({'481': phase2.SUBJECTS[481]}))
+        Path(folder + '/keeper.json').write_text(json.dumps(config))
+        clock = [1_000_000.0]
+        fakes = []
+
+        def factory(c):
+            fakes.append(phase2.FakeEdge(c))
+            if expires:
+                fakes[-1].expires = expires
+            return fakes[-1]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = keeper.main([folder + '/keeper.json'], edge_factory=factory, clock=lambda: clock[0],
+                               sleep=lambda s: clock.__setitem__(0, clock[0] + s))
+        return code, out.getvalue(), fakes[0], folder
+
+    def test_sessions_are_kept_for_the_generator_and_nothing_secret_is_printed(self):
+        code, text, fake, folder = self.run_keeper()
+        self.assertEqual(code, 0)
+        rows = [json.loads(line) for line in text.splitlines()]
+        sessions = json.loads(Path(folder + '/state/sessions.json').read_text())
+        self.assertEqual(list(sessions), ['481'])
+        self.assertTrue(sessions['481']['csrf'] and sessions['481']['cookies'])
+        secrets = [phase2.vm.phone(481), phase2.OTP, phase2.SUBJECTS[481], sessions['481']['csrf'], *sessions['481']['cookies'].values()]
+        for secret in secrets:
+            self.assertNotIn(secret, text)
+        self.assertNotIn('secret_in_output', text)
+        endpoints = [r['endpoint'] for r in rows if r.get('population') == 'session']
+        for name in ('session_read', 'otp', 'dev_otp_lookup', 'login'):
+            self.assertIn(name, endpoints)
+        passes = [r for r in rows if r.get('population') == 'keeper' and 'pass' in r]
+        self.assertEqual(len(passes), 3)
+        self.assertEqual([u['reused'] for p in passes for u in p['users']], [False, True, True], 'signed in once, then kept')
+        self.assertEqual(rows[-1].get('event'), 'stopped')
+
+    def test_the_idle_clock_is_refreshed_within_three_minutes_and_a_sign_in_comes_before_the_absolute_expiry(self):
+        """The fake reports the real staging behaviour (D15): expires_at is the earlier of last activity + 300 s and
+        sign-in + 900 s; domain requests do not move it. Answers take up to the generator's 5 s timeout plus margin:
+        run 20261214T062717Z refreshed 185.3 s apart when /session and /activity each took about 4 s under load."""
+        for latency in (0.5, 4.0, 7.0):
+            with self.subTest(latency=latency):
+                self.refresh_cadence(latency)
+
+    def refresh_cadence(self, latency):
+        events, now = [], [0.0]
+
+        class Edge(phase2.FakeEdge):
+            def route(self, method, path, cookies, headers, body):
+                # The server stamps its idle clock when a request arrives; the keeper sees the answer `latency` later.
+                arrived = now[0]
+                now[0] += latency
+                status, out, raw, set_cookies = super().route(method, path, cookies, headers, body)
+                session = self.session_of(cookies)
+                if path == '/api/v1/maps-session/login' and status == 200:
+                    session = self.sessions[[v for k, v in set_cookies if 'maps-load=' in v][0].split('=', 1)[1].split(';')[0]]
+                    session.update(signed=arrived, active=arrived)
+                if path == '/api/v1/maps-session/activity' and session and status == 200:
+                    session['active'] = arrived
+                if path in ('/api/v1/maps-session/activity', '/api/v1/maps-session/login') and status == 200:
+                    events.append((path.rsplit('/', 1)[1], now[0]))
+                if path == '/api/v1/maps-session/session' and session and 'signed' in session:
+                    expires = min(session['active'] + 300, session['signed'] + 900)
+                    if now[0] >= expires:
+                        del self.sessions[cookies.values['__Host-maps-load']]
+                        return super().route(method, path, phase2.vm.Cookies(), headers, body)
+                    view = json.loads(raw)
+                    stamp = phase2.vm.time.strftime('%Y-%m-%dT%H:%M:%S', phase2.vm.time.gmtime(expires)) + '.000000000Z'
+                    raw = json.dumps(dict(view, expires_at=stamp)).encode()
+                return status, out, raw, set_cookies
+        folder = tempfile.mkdtemp()
+        config = dict(phase2.config(folder + '/state', users=(481,)), connect='proxy', subjects_file=folder + '/subjects.json', interval_seconds=15, max_seconds=1830)
+        Path(folder + '/subjects.json').write_text(json.dumps({'481': phase2.SUBJECTS[481]}))
+        Path(folder + '/keeper.json').write_text(json.dumps(config))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            keeper.main([folder + '/keeper.json'], edge_factory=Edge, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+        refresh = [t for _, t in events]
+        gaps = [b - a for a, b in zip(refresh, refresh[1:])]
+        self.assertTrue(gaps and max(gaps) <= oracle.SESSION_GAP_S, gaps)
+        logins = [t for kind, t in events if kind == 'login']
+        self.assertEqual(len(logins), 3, 'a 30-minute run signs in three times')
+        self.assertTrue(all(b - a < 900 for a, b in zip(logins, logins[1:])), 'each sign-in comes before the absolute expiry')
+        facts = oracle.keeper_facts(out.getvalue(), 1830)
+        self.assertEqual((facts['sign_ins'], facts['failed_passes']), (3, 0))
+        self.assertLessEqual(facts['max_refresh_gap_s'], oracle.SESSION_GAP_S)
+
+    def test_a_registry_that_does_not_match_the_users_stops_the_keeper(self):
+        folder = tempfile.mkdtemp()
+        config = dict(phase2.config(folder + '/state', users=(481,)), connect='proxy', subjects_file=folder + '/subjects.json', interval_seconds=15, max_seconds=30)
+        Path(folder + '/subjects.json').write_text(json.dumps({'482': phase2.SUBJECTS[482]}))
+        Path(folder + '/keeper.json').write_text(json.dumps(config))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(keeper.main([folder + '/keeper.json'], edge_factory=phase2.FakeEdge), 1)
+
+    def test_the_edge_reaches_caddy_at_the_configured_address(self):
+        seen = []
+        original = keeper.vm.socket.create_connection
+        keeper.vm.socket.create_connection = lambda address, timeout=None: seen.append(address) or (_ for _ in ()).throw(OSError())
+        try:
+            edge = keeper.vm.Edge.__new__(keeper.vm.Edge)
+            edge.host, edge.connect, edge.context = 'maps.labouffe.in', 'proxy', type('C', (), dict(wrap_socket=lambda self, s, **k: s))()
+            with self.assertRaises(OSError):  # the stub refuses the connection after recording its address
+                edge.maps('GET', '/api/v1/maps-session/session', keeper.vm.Cookies())
+        finally:
+            keeper.vm.socket.create_connection = original
+        self.assertEqual(seen, [('proxy', 443)])
+
+
+class Evidence(unittest.TestCase):
+    def test_scrub_masks_addresses_and_refuses_a_phone(self):
+        text = b'{"peer":"10.0.3.7","v6":"fd00:1::7","when":"2026-12-14T04:12:18Z","p95":12.5,"version":"24.16.0"}'
+        out = oracle.scrub(text)
+        self.assertNotIn(b'10.0.3.7', out)
+        self.assertNotIn(b'fd00:1::7', out)
+        self.assertEqual(out.count(b'ip-masked'), 2)
+        for kept in (b'2026-12-14T04:12:18Z', b'12.5', b'24.16.0'):
+            self.assertIn(kept, out)
+        phone = oracle.load_users.phones()[0].encode()
+        for leaked in (b'{"n":"' + phone + b'"}', b'tel:+91' + phone, b'91' + phone + b'\n', b'phone=' + phone + b'&x'):
+            with self.assertRaises(RuntimeError, msg=leaked):
+                oracle.scrub(leaked)
+        # A phone-shaped run inside another number is not a phone (run 20261215T012935Z refused its rows for one).
+        for number in (b'"elapsed_ms":3993.4' + phone + b'25', b'"elapsed_ms":7' + phone + b'.5', b'"t":17' + phone + b'3'):
+            self.assertEqual(oracle.scrub(number), number)
+
+    def test_keeper_facts_measure_the_gap_to_the_end_of_the_window(self):
+        lines = [dict(population='session', endpoint='login', status=200, t=0.0), dict(population='session', endpoint='activity', status=200, t=170.0),
+                 dict(population='session', endpoint='activity', status=403, t=200.0),
+                 dict(population='keeper', t=0.0, users=[dict(subject_hash='h', reused=False)], error_kind=None, **{'pass': 0}),
+                 dict(population='keeper', event='stopped', t=400.0)]
+        text = '\n'.join(json.dumps(x) for x in lines)
+        facts = oracle.keeper_facts(text, 300.0)
+        self.assertEqual((facts['refreshes'], facts['max_refresh_gap_s'], facts['sign_ins'], facts['stopped']), (2, 170.0, 1, True))
+        self.assertEqual(oracle.keeper_facts(text, 400.0)['max_refresh_gap_s'], 230.0, 'a failed refresh does not count')
+
+
+if __name__ == '__main__':
+    unittest.main()

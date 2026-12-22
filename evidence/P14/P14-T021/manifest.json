@@ -17,12 +17,12 @@
     "config/operator/production-workload.v1.json": "2ec1c4fcb6e5ad3532312ce2cb680af7f3be107635f6ce507309a64a2b161b1e",
     "evidence/P14/P14-T004/500rps-smoke-report.json": "3af77c59783ffabdbc2197b85621d7ae05d34ce5b631a231f42b40af3927dc3d",
     "evidence/P14/P14-T004/manifest.json": "7b9d1298d3f461e837ad480e4d32b153ba19efd8a8a0db1502e9eda27d900336",
-    "evidence/P14/P14-T005/manifest.json": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
+    "evidence/P14/P14-T021/inputs/evidence/P14/P14-T005/manifest.json.snapshot": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4",
     "evidence/P14/P14-T005/rated-load-histograms.json": "04508f5ea912d4a500478cc265d33ac53e30e874835ee122e6e38ed6ce017e5c",
-    "evidence/P14/P14-T006/manifest.json": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
+    "evidence/P14/P14-T021/inputs/evidence/P14/P14-T006/manifest.json.snapshot": "dc45ce88cb425560e4ae4c10387904719069ab5293b93512c555825245e31c99",
     "evidence/P14/P14-T007/manifest.json": "05bdeec9d03d81e7d938354101987148d663a768f0da391bb6f9c82d35d32cc9",
     "evidence/P14/P14-T018/manifest.json": "01b3af70f582873416d1e3aae27ff666f600d1328ceaa45b2e8a4ac221d3aa29",
-    "evidence/P14/P14-T020/manifest.json": "e9a2b8d423862ef6b10a355cee3a85d82866264d8e56e4fee5dd246cae59915c",
+    "evidence/P14/P14-T021/inputs/evidence/P14/P14-T020/manifest.json.snapshot": "e9a2b8d423862ef6b10a355cee3a85d82866264d8e56e4fee5dd246cae59915c",
     "evidence/P14/scenarios/P14-T014/manifest.json": "bf70349f5acddbf6b2eb103ac7abbb33c67d2f3d2b7a43f990c4ea2f0e25eec7",
     "evidence/P14/scenarios/P14-T016/manifest.json": "bacd20b9f6519395393a43779419a062f4d6b0b8af4798af4cd6ae4fdc6cf698",
     "execution/maps-priority/p14-t021-capacity/inventory.json": "adb90c73afc6759a929a1e297e28d3f9222d9ec39a0e39a9fb2fc92ac80811dc"
@@ -41,6 +41,9 @@
     "The USD 0.0 cost holds only while egress stays within the 10 TB a month free allowance, 15.2% of the rated load sustained (65.7 TB). The cap is an operating limit nothing enforces.",
     "The host is checked against the operator-stated free limits (4 OCPUs, 24 GB). The operator confirmed the limit from their Oracle console (relayed by the P14-T007 session); Oracle's public Always Free page says 2 OCPUs and 12 GB.",
     "One virtual machine: no failover is rated. The load generator ran on the served VM. P14-T020 is incomplete (in-flight write replay unexecuted): no autoscaled capacity is claimed.",
-    "capacity_rated false beyond the recorded mix; production_ready false."
+    "capacity_rated false beyond the recorded mix; production_ready false.",
+    "Input evidence/P14/P14-T005/manifest.json changed after this run (a receipt it reads was rebound to its exact recorded bytes; no run was repeated). It is bound to its exact recorded bytes at evidence/P14/P14-T021/inputs/evidence/P14/P14-T005/manifest.json.snapshot, found in git history at 901fa1dbe9efb1688a77980c9c7c561767a2d2c3 (the newest commit on HEAD whose evidence/P14/P14-T005/manifest.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input evidence/P14/P14-T006/manifest.json changed after this run (a receipt it reads was rebound to its exact recorded bytes; no run was repeated). It is bound to its exact recorded bytes at evidence/P14/P14-T021/inputs/evidence/P14/P14-T006/manifest.json.snapshot, found in git history at c89e5b8d779259aaed65ad04dfcec9af85d32da0 (the newest commit on HEAD whose evidence/P14/P14-T006/manifest.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input evidence/P14/P14-T020/manifest.json changed after this run (a receipt it reads was rebound to its exact recorded bytes; no run was repeated). It is bound to its exact recorded bytes at evidence/P14/P14-T021/inputs/evidence/P14/P14-T020/manifest.json.snapshot, found in git history at 835e7c7dc37d9919a559c61671f9d8ea4b16479d (the newest commit on HEAD whose evidence/P14/P14-T020/manifest.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }
