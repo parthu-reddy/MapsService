@@ -119,8 +119,8 @@
  {
   "name": "current-missing-node-skips",
   "file": "scripts/testing/liquid_glass_ux.py",
-  "old": "return [('node was not found', None)], ''",
-  "new": "return [], 'skipped'",
+  "old": "return [('node was not found', None)], ''\n    except (OSError, subprocess.SubprocessError) as error:\n        return [(f'ui_inventory.mjs could not run",
+  "new": "return [], 'skipped'\n    except (OSError, subprocess.SubprocessError) as error:\n        return [(f'ui_inventory.mjs could not run",
   "command": [
    "python3",
    "-m",
