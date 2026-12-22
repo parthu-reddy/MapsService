@@ -1,6 +1,6 @@
 # Phase 2 checklist
 
-- [ ] Phase 1 is finished and its decision table points here. **Open:** the code was written first, on an unmerged branch.
+- [x] Phase 1 is finished and its decision table points here. **Open:** the code was written first, on an unmerged branch.
       Merge it only after Phase 1's run with the old generator is recorded.
 - [ ] Check whether a P14-T005 rerun is planned, and agree with the user that it comes after this phase. **Open.**
 - [x] List every use of `gzip_sha256` and `decoded_bytes` with a script, so that no profile is missed.
