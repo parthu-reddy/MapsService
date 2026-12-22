@@ -2,7 +2,7 @@ import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {observeResources,resourceCounts} from '../areas/resources';
-import {retainedDOM,retainedGrowth} from './retained';
+import {footprintBytes,retainedDOM,retainedGrowth} from './retained';
 import {execFileSync} from 'node:child_process';
 const url=process.env.MAPS_ASSET_CLIENT!,privateURL=process.env.MAPS_PRIVATE_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,info)=>{
@@ -34,8 +34,8 @@ test('long session retains saved route and draft through style remount and nativ
  const snapshot=async()=>{
   await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null;const heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await retainedDOM(page,cdp):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
   const gpuProcesses=browserCDP?(await browserCDP.send('SystemInfo.getProcessInfo')).processInfo.filter((p:{type:string})=>p.type.toLowerCase().includes('gpu')):[];if(chrome)expect(gpuProcesses.length).toBeGreaterThan(0);
-  const gpuRSS=gpuProcesses.map((p:{id:number})=>{expect(Number.isSafeInteger(p.id)&&p.id>0).toBe(true);const rss=Number(execFileSync('/bin/ps',['-p',String(p.id),'-o','rss='],{encoding:'utf8',timeout:3000}).trim());expect(rss).toBeGreaterThan(0);return {pid:p.id,rss_bytes:rss*1024};});
-  expect(maps).toHaveLength(1);expect(maps[0].role).toBe('workspace');expect(resources.webgl).toBe(1);expect(resources.canvases).toBe(1);return {cycle,heap,dom,...resources,maps,gpu_processes:gpuRSS,gpu_process_rss_bytes:gpuRSS.reduce((n:number,row:{rss_bytes:number})=>n+row.rss_bytes,0)};
+  const gpuFootprints=gpuProcesses.map((p:{id:number})=>{expect(Number.isSafeInteger(p.id)&&p.id>0).toBe(true);return {pid:p.id,footprint_bytes:footprintBytes(execFileSync('/usr/bin/footprint',['-f','bytes','-p',String(p.id)],{encoding:'utf8',timeout:20000}))};});
+  expect(maps).toHaveLength(1);expect(maps[0].role).toBe('workspace');expect(resources.webgl).toBe(1);expect(resources.canvases).toBe(1);return {cycle,heap,dom,...resources,maps,gpu_processes:gpuFootprints,gpu_process_footprint_bytes:gpuFootprints.reduce((n:number,row:{footprint_bytes:number})=>n+row.footprint_bytes,0)};
  };
  const started=Date.now();let complete=false,graphicsGrowth:number|null=null;
  try{
@@ -52,7 +52,7 @@ test('long session retains saved route and draft through style remount and nativ
   }
   const baseline=samples[0],last=samples.at(-1);expect(samples).toHaveLength(6);
   for(const row of samples){expect(row.workers).toBe(baseline.workers);expect(row.keydown).toBe(baseline.keydown);expect(row.blobURLs).toBe(baseline.blobURLs);expect(row.maps[0].sources).toBe(baseline.maps[0].sources);expect(row.maps[0].layers).toBe(baseline.maps[0].layers);expect(row.maps[0].listeners).toBeLessThanOrEqual(baseline.maps[0].listeners+4);if(chrome){expect(row.heap!).toBeLessThanOrEqual(baseline.heap+12*1024*1024);expect(row.dom!.jsEventListeners).toBeLessThanOrEqual(baseline.dom.jsEventListeners+20);expect(row.dom!.nodes).toBeLessThanOrEqual(baseline.dom.nodes+100);}for(const kind of ['Buffer','Texture','Program'] as const)expect(row.gpu[kind]).toBeLessThanOrEqual(baseline.gpu[kind]+8);}
-  if(chrome){graphicsGrowth=retainedGrowth(samples.map(row=>({cycle:row.cycle,bytes:row.gpu_process_rss_bytes})));expect(graphicsGrowth,'retained graphics-process memory').toBeLessThanOrEqual(64*1024*1024);}
+  if(chrome){graphicsGrowth=retainedGrowth(samples.map(row=>({cycle:row.cycle,bytes:row.gpu_process_footprint_bytes})));expect(graphicsGrowth,'retained graphics-process memory').toBeLessThanOrEqual(64*1024*1024);}
   // No save was requested: renderer/editor cycling must create no mutation.
   expect(requests.filter(r=>['POST','PUT','PATCH','DELETE'].includes(r.method)&&!r.url.includes('/area-editor/import'))).toEqual([]);
   // Each session poll revalidates the loaded private route once (scopes.ts validateScopes). Every read during the cycles
@@ -64,7 +64,7 @@ test('long session retains saved route and draft through style remount and nativ
    const detached=await cdp.send('DOM.getDetachedDomNodes');await fs.writeFile(info.outputPath('detached-dom.json'),JSON.stringify(detached,null,2));
    const chunks:string[]=[];cdp.on('HeapProfiler.addHeapSnapshotChunk',(event:{chunk:string})=>chunks.push(event.chunk));await cdp.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false});await fs.writeFile(info.outputPath('failure.heapsnapshot'),chunks.join(''));
   }
-  await fs.writeFile(info.outputPath('long-session-resources.json'),JSON.stringify({cycles:24,native_context_losses:3,elapsed_ms:Date.now()-started,samples,requests,browser_gpu_process_retained_growth_bytes:graphicsGrowth,budgets:{retained_heap_growth_bytes:12*1024*1024,dom_listener_growth:20,dom_node_growth:100,map_listener_growth:4,gpu_object_growth_per_kind:8,browser_gpu_process_rss_growth_bytes:64*1024*1024},scope:'Actual UI style/editor/map remount and native WebGL context loss; weak observers, Chromium retained heap/DOM/GL object counts and CDP-owned browser GPU-process RSS. No physical VRAM, eight-hour soak or Java identity claim.'},null,2));await cdp?.detach();await browserCDP?.detach();
+  await fs.writeFile(info.outputPath('long-session-resources.json'),JSON.stringify({cycles:24,native_context_losses:3,elapsed_ms:Date.now()-started,samples,requests,browser_gpu_process_retained_growth_bytes:graphicsGrowth,budgets:{retained_heap_growth_bytes:12*1024*1024,dom_listener_growth:20,dom_node_growth:100,map_listener_growth:4,gpu_object_growth_per_kind:8,browser_gpu_process_footprint_growth_bytes:64*1024*1024},scope:'Actual UI style/editor/map remount and native WebGL context loss; weak observers, Chromium retained heap/DOM/GL object counts and CDP-owned browser GPU-process macOS footprint. No physical VRAM, eight-hour soak or Java identity claim.'},null,2));await cdp?.detach();await browserCDP?.detach();
  }
 });
 test('public selection filters and release pins roundtrip through style retry reload and another browser context',async({page,browser})=>{

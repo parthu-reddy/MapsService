@@ -11,6 +11,16 @@ export async function retainedDOM(page:Page,cdp:CDPSession){
  return low;
 }
 
+/**
+ * Bytes from the summary line of macOS `footprint -f bytes`. Footprint keeps counting pages that macOS compressed or swapped out;
+ * resident memory (`ps`) drops them, and leaked graphics memory is exactly what nobody touches again.
+ */
+export function footprintBytes(output:string):number{
+ const found=[...output.matchAll(/\bFootprint: (\d+) B\b/g)],bytes=Number(found[0]?.[1]);
+ if(found.length!==1||!Number.isSafeInteger(bytes)||bytes<=0)throw new Error('No single process footprint in bytes');
+ return bytes;
+}
+
 export type GraphicsReading={cycle:number;bytes:number};
 /**
  * Memory a browser's graphics process keeps over a run: the median growth per cycle between every pair of readings, times

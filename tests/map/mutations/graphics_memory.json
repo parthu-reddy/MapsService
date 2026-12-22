@@ -70,5 +70,29 @@
    "tests/map/graphics-memory.test.mjs"
   ],
   "expect": "✖ missing, unordered or empty"
+ },
+ {
+  "name": "two-footprints-accepted",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "found.length!==1||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ the footprint is read in bytes"
+ },
+ {
+  "name": "zero-footprint-accepted",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "||bytes<=0)throw new Error('No",
+  "new": ")throw new Error('No",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ the footprint is read in bytes"
  }
 ]

@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {retainedGrowth} from '../e2e/workflows/retained.ts';
+import {footprintBytes,retainedGrowth} from '../e2e/workflows/retained.ts';
 const MB=1024*1024,LIMIT=64*MB,cycles=[3,7,11,15,19,23];
 const growth=(mb)=>retainedGrowth(mb.map((m,i)=>({cycle:cycles[i],bytes:Math.round(m*MB)})))/MB;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.01,`${a} is not ${b}`);
@@ -23,6 +23,11 @@ test('memory that settles after a jump in the middle still counts',()=>{assert.o
 test('missing, unordered or empty readings are refused',()=>{
  const r=cycles.map(cycle=>({cycle,bytes:450*MB}));
  for(const bad of [r.slice(1),[r[1],r[0],...r.slice(2)],[r[0],r[0],...r.slice(2)],[{cycle:3,bytes:0},...r.slice(1)],[{cycle:3,bytes:NaN},...r.slice(1)]])assert.throws(()=>retainedGrowth(bad));
+});
+test('the footprint is read in bytes from one process, or refused',()=>{
+ const line=n=>`====\nChromium Helper [69657]: 64-bit    Footprint: ${n} B (16384 bytes per page)\n====\n   475136 B    0 B    0 B    5    Malloc Small\n`;
+ assert.equal(footprintBytes(line(1851800)),1851800);
+ for(const bad of ['',line(0),line(1)+line(2),line(1).replace(' B (',' MB ('),'Unable to find process'])assert.throws(()=>footprintBytes(bad));
 });
 test('stored runs: three false alarms go, no run newly fails, and growth added on paper is still found',()=>{
  const old=b=>Math.max(...b)-b[0]>LIMIT,now=b=>retainedGrowth(b.map((bytes,i)=>({cycle:stored.cycles[i],bytes})))>LIMIT;
