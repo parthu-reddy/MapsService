@@ -1,0 +1,119 @@
+[
+  {
+    "name": "ship_receipt_dropped_on_failure",
+    "file": "scripts/deploy/ship.py",
+    "old": "        receipt.write(error_kind)\n",
+    "new": "        error_kind or receipt.write(error_kind)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship.ShipReceipt.test_a_failed_foundation_wait_is_the_last_stage"
+    ],
+    "expect": "test_a_failed_foundation_wait_is_the_last_stage"
+  },
+  {
+    "name": "web_build_untimed",
+    "file": "scripts/deploy/stack.py",
+    "old": "with timings.part('web_build'):",
+    "new": "if True:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.DeployTimings.test_every_part_is_timed_once_and_they_explain_the_whole_deploy"
+    ],
+    "expect": "test_every_part_is_timed_once_and_they_explain_the_whole_deploy"
+  },
+  {
+    "name": "refused_run_counted_as_failed",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "record['outcome'] = 'refused'\n",
+    "new": "record['outcome'] = 'failed'\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.Runs.test_a_refused_run_is_not_a_failed_one"
+    ],
+    "expect": "test_a_refused_run_is_not_a_failed_one"
+  },
+  {
+    "name": "one_manifest_omitted",
+    "file": "scripts/deploy/pipeline_report.py",
+    "old": "for name in sorted(names):",
+    "new": "for name in sorted(names)[:-1]:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_report.PinnedManifests.test_every_pinning_manifest_is_listed_with_its_ledger_row"
+    ],
+    "expect": "test_every_pinning_manifest_is_listed_with_its_ledger_row"
+  },
+  {
+    "name": "incomplete_ship_receipt_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if names != expected:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.ShipReceipt.test_a_missing_stage_is_refused"
+    ],
+    "expect": "test_a_missing_stage_is_refused"
+  },
+  {
+    "name": "unexplained_deploy_time_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if total * 100 < elapsed * 95:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.DeployTime.test_unexplained_time_is_refused"
+    ],
+    "expect": "test_unexplained_time_is_refused"
+  },
+  {
+    "name": "report_not_compared_with_github",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if headline != mine:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.MatchesGitHub.test_a_different_run_time_is_refused"
+    ],
+    "expect": "test_a_different_run_time_is_refused"
+  },
+  {
+    "name": "failure_counts_not_compared",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if found != expected or counts != (len(REFUSED), len(FAILED)) or result['problems']:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Failures.test_a_wrong_count_is_refused"
+    ],
+    "expect": "test_a_wrong_count_is_refused"
+  },
+  {
+    "name": "stale_receipts_list_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if fresh != held.read_text():",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Listed.test_a_stale_list_is_refused"
+    ],
+    "expect": "test_a_stale_list_is_refused"
+  }
+]
