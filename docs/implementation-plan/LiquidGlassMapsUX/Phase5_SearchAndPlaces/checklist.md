@@ -1,0 +1,32 @@
+# Phase 5 checklist
+
+Pitfalls: CP-012, CP-039, CP-046, CP-054, CP-095, CP-124, CP-126. P11-T008 and P11-T009 (multilingual search) are still open:
+read their procedures so the index does not contradict them.
+
+Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
+
+- [ ] **P5.1 · Opus** (after P4.12): Fix the index format, normalisation and ranking as failing Go tests with golden
+      cases (Latin, Kannada, Hindi, PIN, coordinates, limits, changed-file refusal). Write the query corpus
+      `tests/fixtures/suggest/queries.json`.
+- [ ] **P5.2 · Sonnet** (after P5.1): Implement the index package and `cmd/maps-suggest-build`. Reuse the read-only
+      database checks in `internal/countrysearch`. Build Bengaluru and record time, memory and size.
+- [ ] **P5.3 · Sonnet** (after P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
+      adapter's allow-list and the logs (never the query text). Add the benchmark.
+- [ ] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
+      with tests.
+- [ ] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
+      and every rejection, on server and client.
+- [ ] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
+      corpus. Open the gateway PR.
+- [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build
+      where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
+- [ ] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
+      order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.
+- [ ] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
+      has moved.
+- [ ] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
+      required ambiguity and directory-only wording.
+- [ ] **P5.11 · Sonnet** (after P5.10): Update the search, postal and boundary specs. Write the `phase5` checks with
+      planted defects. Run the suites and take the screenshots.
+- [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and screenshots, commit, ship through a Sonnet agent, measure on
+      staging. `PROGRESS.md` and lessons.

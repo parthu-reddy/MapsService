@@ -1,3 +1,14 @@
+## Liquid Glass Maps plan re-checked and split by model — 22 December 2026
+
+Plan only; no product code changed. Ledger **490/507 passed, 17 remaining** (no change).
+
+- **Plan:** [LiquidGlassMapsUX](docs/implementation-plan/LiquidGlassMapsUX/README.md), nine phases, written 11 December and checked again against
+  current source. Ten points were corrected; the most serious told the implementer to delete the routes that serve search and directions.
+- **Who does it:** 86 work packages, 58 for Sonnet and 28 for Opus, in
+  [EXECUTION.md](docs/implementation-plan/LiquidGlassMapsUX/EXECUTION.md). `python3 scripts/testing/liquid_glass_plan.py --next` checks the plan and
+  lists what can start.
+- **Next:** the user starts the work. First packages: P1.1 and P1.5.
+
 ## P14-T006 passed on warm services — 22 December 2026
 
 Ledger **490/507 passed, 17 remaining** (+1: P14-T006).

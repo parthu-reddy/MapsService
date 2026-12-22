@@ -1,5 +1,25 @@
 # Existing Maps input and decision records
 
+## Liquid Glass Maps: who does the work — 22 December 2026
+
+The user asked for the plan to be re-checked and improved, to name the model for each piece of work, and to have Sonnet do most of
+it with Opus guiding. Where Sonnet cannot be relied on, Opus does the work itself. The result is
+[EXECUTION.md](../implementation-plan/LiquidGlassMapsUX/EXECUTION.md). Implementation starts when the user asks for it.
+
+**U3 is open:** where to build the India type-ahead index. Nothing waits for it until package P5.7. The decision of 19 December
+still holds: no national build on the serving host.
+
+## Liquid Glass Maps: product name and saved places — 11 December 2026
+
+The user was asked the two open questions in
+[LiquidGlassMapsUX](../implementation-plan/LiquidGlassMapsUX/README.md#decisions-taken-in-this-plan) and answered
+"Rename and yes":
+
+1. **U1, product name: "labouffe Maps".** "Atlas" is retired from the brand, page title, `aria-label`s and copy. The
+   accent stays the recommended teal product token (`--color-maps-accent`) inside the labouffe theme. The answer
+   named only the rename, so the colour follows the recommendation the question offered with it.
+2. **U2, saved places: yes.** Accounts get Home, Work and starred places as a private Maps resource (phase 7).
+
 
 ## 18 Dec 2026 — P15 R11: archive the pre-Vault security-journal files
 
