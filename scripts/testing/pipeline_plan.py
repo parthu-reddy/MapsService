@@ -22,6 +22,7 @@ CREATES = {
     'config/deploy/images.json': 'P3.2', 'scripts/testing/pipeline_checks.py': 'P1.4', 'scripts/deploy/image_inputs.py': 'P3.2',
     'tests/deploy/test_image_inputs.py': 'P3.2', 'scripts/deploy/preflight.py': 'P6.1',
     'tests/deploy/test_preflight.py': 'P6.1', 'config/deploy/pipeline-budgets.json': 'P7.1',
+    'tests/performance/p14-fixture.mjs': 'P2.3',
 }
 DELETES = {'tests/performance/p14-load.test.mjs': 'P2.3'}
 
