@@ -8,8 +8,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       files and generated Go files. Decide what each planted defect must prove.
 - [x] **P3.2 · Sonnet** (after P3.1): Write `scripts/deploy/image_inputs.py` and `tests/deploy/test_image_inputs.py`. For every image, changing one file of each input
       kind changes its fingerprint, and changing an unrelated file does not.
-- [ ] **P3.3 · Sonnet** (after P3.2): Add `_INPUTS` and `_BUILT` to `scripts/deploy/pins.py` and every pin file, and update its readers and
+- [x] **P3.3 · Sonnet** (after P3.2): Add `_INPUTS` and `_BUILT` to `scripts/deploy/pins.py` and every pin file, and update its readers and
       `tests/deploy/test_registry.py`.
+      A pin also has `_COMMIT`, the MapsService commit its fingerprint was computed from, because the sources of `gateway` and `martin` do not name one. The pins were filled from
+      publish run 51199575302 (`cc3bb479e`). A rollback now goes to the last pin with another digest, and refuses one without these fields.
 - [x] **P3.4 · Sonnet** (after P3.1): Write the one local push action (`.github/actions/push-image`) with the same limits and the same single retry on a fresh
       builder. P3.5 replaces the repeated steps with it.
 - [ ] **P3.5 · Opus** (after P3.3, P3.4): Make the build jobs conditional and the pins job fail closed. Needs the user's answer to D2 for the refresh age.

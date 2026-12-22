@@ -670,6 +670,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: main
+          fetch-depth: 0  # the fingerprints are read from the built commit, which main may have passed
       - name: Write deploy/pins and commit them to main
         env:
           SHA: ${{ github.sha }}
@@ -694,10 +695,16 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Once, before the retries: what was built, from which inputs, and when. A plain assignment, so a failure stops.
+          fingerprints=$(python3 scripts/deploy/image_inputs.py --commit "$SHA" --json)
+          built=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           write() {  # name tag digest source; a tag alone is never pinned
             [[ "$3" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "$1: the push reported no digest ('$3'); refusing to pin"; exit 1; }
-            local prefix; prefix=$(echo "$1" | tr '[:lower:]-' '[:upper:]_')
-            printf '%s_TAG=%s\n%s_DIGEST=%s\n%s_SOURCE=%s\n' "$prefix" "$2" "$prefix" "$3" "$prefix" "$4" > "deploy/pins/$1.env"
+            local prefix inputs; prefix=$(echo "$1" | tr '[:lower:]-' '[:upper:]_')
+            inputs=$(jq -r --arg name "$1" '.[$name] // empty' <<<"$fingerprints")
+            [[ "$inputs" =~ ^[0-9a-f]{64}$ ]] || { echo "$1: no fingerprint for this image; refusing to pin"; exit 1; }
+            printf '%s_TAG=%s\n%s_DIGEST=%s\n%s_SOURCE=%s\n%s_COMMIT=%s\n%s_INPUTS=%s\n%s_BUILT=%s\n' "$prefix" "$2" "$prefix" "$3" \
+              "$prefix" "$4" "$prefix" "$SHA" "$prefix" "$inputs" "$prefix" "$built" > "deploy/pins/$1.env"
           }
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main

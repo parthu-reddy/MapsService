@@ -41,9 +41,15 @@ def load_workflow(path=WORKFLOW):
     return json.loads(out)
 
 
-def pin_text(name, tag='abc123', digest=DIGEST, source='MapsService@abc123'):
+COMMIT = 'c' * 40
+INPUTS = 'd' * 64
+BUILT = '2026-12-23T10:00:00Z'
+
+
+def pin_text(name, tag='abc123', digest=DIGEST, source='MapsService@'+COMMIT, commit=COMMIT, inputs=INPUTS, built=BUILT):
     prefix = name.upper().replace('-', '_')
-    return f'{prefix}_TAG={tag}\n{prefix}_DIGEST={digest}\n{prefix}_SOURCE={source}\n'
+    values = dict(TAG=tag, DIGEST=digest, SOURCE=source, COMMIT=commit, INPUTS=inputs, BUILT=built)
+    return ''.join(f'{prefix}_{key}={value}\n' for key, value in values.items())
 
 
 class Workflow(unittest.TestCase):
@@ -226,6 +232,67 @@ class Pins(unittest.TestCase):
                 self.assertTrue(failures[0].startswith('app:'), failures)
                 with self.assertRaises(pins.PinError):
                     pins.compose_images(Path(folder))
+
+    def refused(self, text, name='app'):
+        with self.assertRaises(pins.PinError) as caught:
+            pins.parse(name, text)
+        self.assertTrue(str(caught.exception).startswith(f'{name}:'), caught.exception)
+        return str(caught.exception)
+
+    def test_a_complete_pin_parses_to_its_six_values(self):
+        self.assertEqual(pins.parse('app', pin_text('app')), dict(
+            tag='abc123', digest=DIGEST, source='MapsService@'+COMMIT, commit=COMMIT, inputs=INPUTS, built=BUILT))
+        # A source that names something else is left as written; one with a Dockerfile after the commit still agrees.
+        for source in ('ApiGateway@'+'e'*40, f'ghcr.io/maplibre/martin:2.0.0@{DIGEST}', f'MapsService@{COMMIT} deploy/Dockerfile.proxy'):
+            with self.subTest(source):
+                self.assertEqual(pins.parse('app', pin_text('app', source=source))['source'], source)
+        self.assertEqual(pins.parse('app', pin_text('app', built='2028-02-29T23:59:59Z'))['built'], '2028-02-29T23:59:59Z')
+
+    def test_every_key_is_required_once_and_never_empty(self):
+        lines = pin_text('app').splitlines(keepends=True)
+        self.assertEqual(len(lines), 6)
+        for index, line in enumerate(lines):
+            key = line.partition('=')[0]
+            cases = {'missing': ''.join(lines[:index] + lines[index+1:]),
+                     'empty': ''.join(lines[:index] + [key+'=\n'] + lines[index+1:]),
+                     'twice': pin_text('app') + line,
+                     'space in the key': ''.join(lines[:index] + [' '+line] + lines[index+1:]),
+                     'space after the value': ''.join(lines[:index] + [line[:-1]+' \n'] + lines[index+1:])}
+            for label, text in cases.items():
+                with self.subTest(key=key, case=label):
+                    self.refused(text)
+            with self.subTest(key=key, case='twice'):
+                self.assertIn('twice', self.refused(cases['twice']))
+
+    def test_the_fingerprint_is_64_lowercase_hex_without_a_prefix(self):
+        for value in ('sha256:'+INPUTS, 'd'*63, 'd'*65, 'D'*64, 'g'*64, INPUTS+'\r', INPUTS+'\x0c'):
+            with self.subTest(repr(value)):
+                self.refused(pin_text('app', inputs=value))
+
+    def test_the_build_time_is_a_real_utc_time_in_one_form(self):
+        for value in ('2026-12-23T10:00:00+00:00', '2026-12-23T10:00:00', '2026-02-30T10:00:00Z', '2027-02-29T10:00:00Z',
+                      '2026-13-01T10:00:00Z', '2026-12-23T24:00:00Z', '2026-12-23T10:00:60Z', '2026-12-23 10:00:00Z',
+                      '2026-12-23t10:00:00z', '2026-1-23T10:00:00Z', '2026-12-23T10:00:00.5Z', BUILT+' ', ' '+BUILT,
+                      BUILT+'x', BUILT+'+05:30', BUILT+'\r', BUILT+'\x0c', BUILT+'\u2028', '\uff12026-12-23T10:00:00Z'):
+            with self.subTest(repr(value)):
+                self.refused(pin_text('app', built=value))
+
+    def test_the_commit_is_full_and_the_one_the_source_names(self):
+        for value in ('c'*39, 'c'*41, 'C'*40, 'abc123'):
+            with self.subTest(value):
+                self.refused(pin_text('app', commit=value, source='ApiGateway@x'))
+        for source in ('MapsService@'+'e'*40, 'MapsService@'+COMMIT[:12], f'MapsService@{"e"*40} deploy/Dockerfile.proxy',
+                       'MapsService@', f'MapsService@{COMMIT} MapsService@{"e"*40}'):
+            with self.subTest(source):
+                self.assertIn('another commit', self.refused(pin_text('app', source=source)))
+
+    def test_load_lists_every_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.write(Path(folder), {'app': pin_text('app', inputs=''), 'tools': pin_text('tools', built=''),
+                                      'caddy': pin_text('caddy', commit='')})
+            found, failures = pins.load(Path(folder))
+        self.assertEqual(sorted(f.split(':')[0] for f in failures), ['app', 'caddy', 'tools'])
+        self.assertEqual(set(found), set(pins.IMAGES) - {'app', 'caddy', 'tools'})
 
     def test_missing_and_unknown_pins_are_reported(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -439,6 +506,133 @@ class SyncReferences(unittest.TestCase):
         self.assertIn('python3 scripts/deploy/pins.py --check\n            python3 scripts/deploy/pins.py --sync-references\n', text)
         synced = ' '.join(str(path.relative_to(ROOT)) for path in pins.SYNCED.values())
         self.assertIn(f'git add deploy/pins {synced}\n', text)
+
+
+class PinsJob(unittest.TestCase):
+    """The `pins` job's own run script, taken from the workflow and run by bash in a scratch repository with a bare origin.
+    pins.py is the real one; image_inputs.py, date and sleep are stubs."""
+    OUTPUTS = dict(APP='app', TOOLS='tools', POSTGIS='postgis', GATEWAY='gateway', CADDY='caddy', CACHE='cache', REDIS='redis',
+                   PUBLIC='public', ASSETS='assets', MARTIN='martin', RELEASE='release', VALHALLA='valhalla',
+                   NOMINATIM='nominatim', PLANETILER='planetiler')
+    GATEWAY_COMMIT = 'e' * 40
+    MARTIN_SOURCE = 'ghcr.io/maplibre/martin:2.0.0@sha256:' + '9' * 64
+    STUB = '''import json, subprocess, sys
+from pathlib import Path
+here = Path(__file__).resolve().parent
+with open(here/'calls', 'a') as log:
+    log.write(' '.join(sys.argv[1:]) + '\\n')
+assert sys.argv[1] == '--commit' and sys.argv[3:] == ['--json'], sys.argv
+subprocess.run(['git', 'cat-file', '-e', sys.argv[2] + '^{commit}'], check=True)
+answer = json.loads((here/'answer.json').read_text())
+print(json.dumps(answer['fingerprints'], indent=2))
+sys.exit(answer['exit'])
+'''
+
+    def test_the_checkout_has_the_built_commit(self):
+        checkout = load_workflow()['jobs']['pins']['steps'][0]
+        self.assertEqual(checkout['with'], {'ref': 'main', 'fetch-depth': 0})
+
+    def test_the_real_fingerprint_output_names_exactly_the_pins(self):
+        out = subprocess.run([sys.executable, str(ROOT/'scripts/deploy/image_inputs.py'), '--commit', 'HEAD', '--json'],
+                             capture_output=True, text=True, check=True).stdout
+        found = json.loads(out)
+        self.assertEqual(set(found), set(pins.IMAGES))
+        for value in found.values():
+            self.assertRegex(value, r'^[0-9a-f]{64}$')
+
+    def run_job(self, raw, fingerprints=None, exit_code=0, reject_first_push=False):
+        folder = Path(raw)
+        work, origin, tools = folder/'work', folder/'origin.git', folder/'bin'
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+
+        def git(*args, cwd=work):
+            return subprocess.run(['git', *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
+        subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(origin)], env=env, check=True)
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(work)], env=env, check=True)
+        for path in [pins.CONFIG, *pins.SYNCED.values(), ROOT/'scripts/deploy/pins.py']:
+            (work/path.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(path, work/path.relative_to(ROOT))
+        (work/'scripts/deploy/image_inputs.py').write_text(self.STUB)
+        answer = {'fingerprints': fingerprints if fingerprints is not None else self.fingerprints(), 'exit': exit_code}
+        (work/'scripts/deploy/answer.json').write_text(json.dumps(answer))
+        (work/'.gitignore').write_text('__pycache__/\nscripts/deploy/calls\n')
+        git('config', 'user.email', 't@example.invalid')
+        git('config', 'user.name', 't')
+        git('add', '-A')
+        git('commit', '-q', '-m', 'built')
+        built_commit = git('rev-parse', 'HEAD')
+        git('commit', '-q', '--allow-empty', '-m', 'main moved on')
+        git('remote', 'add', 'origin', str(origin))
+        git('push', '-q', 'origin', 'main')
+        before = git('rev-parse', 'main', cwd=origin)
+        if reject_first_push:
+            hook = origin/'hooks/pre-receive'
+            hook.write_text(f'#!/bin/sh\n[ -e "{folder}/rejected" ] || {{ touch "{folder}/rejected"; exit 1; }}\n')
+            hook.chmod(0o755)
+        tools.mkdir()
+        # Each call of date answers one second later, so a time taken again would differ.
+        (tools/'date').write_text(f'''#!/bin/sh
+[ "$*" = "-u +%Y-%m-%dT%H:%M:%SZ" ] || exit 9
+echo x >> "{folder}/dates"
+printf '2026-12-23T10:00:%02dZ\\n' "$(wc -l < "{folder}/dates")"
+''')
+        (tools/'sleep').write_text('#!/bin/sh\nexit 0\n')
+        for tool in tools.iterdir():
+            tool.chmod(0o755)
+        step = load_workflow()['jobs']['pins']['steps'][-1]
+        (folder/'run.sh').write_text(step['run'])
+        outputs = {key: 'sha256:' + hashlib.sha256(name.encode()).hexdigest() for key, name in self.OUTPUTS.items()}
+        self.assertEqual(set(step['env']), {*outputs, 'SHA', 'GATEWAY_COMMIT', 'MARTIN_TAG', 'MARTIN_SOURCE'})
+        env.update(outputs, SHA=built_commit, GATEWAY_COMMIT=self.GATEWAY_COMMIT, MARTIN_TAG='upstream-999999999999',
+                   MARTIN_SOURCE=self.MARTIN_SOURCE, GITHUB_RUN_ID='1', PATH=f'{tools}{os.pathsep}{env["PATH"]}')
+        proc = subprocess.run(['bash', '-e', str(folder/'run.sh')], cwd=work, env=env, capture_output=True, text=True, timeout=120)
+        return dict(proc=proc, output=proc.stdout+proc.stderr, sha=built_commit, before=before,
+                    after=git('rev-parse', 'main', cwd=origin), calls=(work/'scripts/deploy/calls').read_text().splitlines(),
+                    show=lambda path: git('show', f'main:{path}', cwd=origin) + '\n')
+
+    def fingerprints(self):
+        return {name: hashlib.sha256(b'in:'+name.encode()).hexdigest() for name in pins.IMAGES}
+
+    def check_pushed(self, run):
+        self.assertEqual(run['proc'].returncode, 0, run['output'])
+        self.assertNotEqual(run['after'], run['before'])
+        self.assertEqual(run['calls'], [f"--commit {run['sha']} --json"])
+        self.assertEqual(len(self.OUTPUTS), 14)
+        for name in pins.IMAGES:
+            with self.subTest(name):
+                pin = pins.parse(name, run['show'](f'deploy/pins/{name}.env'))
+                source = {'gateway': 'ApiGateway@'+self.GATEWAY_COMMIT, 'martin': self.MARTIN_SOURCE}.get(name)
+                if source:
+                    self.assertEqual(pin['source'], source)
+                else:
+                    self.assertEqual(pin['source'].split()[0], 'MapsService@'+run['sha'])
+                self.assertEqual(pin['digest'], 'sha256:' + hashlib.sha256(name.encode()).hexdigest())
+                self.assertEqual((pin['commit'], pin['inputs'], pin['built']),
+                                 (run['sha'], self.fingerprints()[name], '2026-12-23T10:00:01Z'))
+
+    def test_every_pin_gets_the_six_keys(self):
+        with tempfile.TemporaryDirectory() as raw:
+            self.check_pushed(self.run_job(raw))
+
+    def test_a_push_retry_keeps_the_fingerprints_and_the_build_time(self):
+        with tempfile.TemporaryDirectory() as raw:
+            run = self.run_job(raw, reject_first_push=True)
+            self.assertTrue((Path(raw)/'rejected').exists(), run['output'])
+            self.check_pushed(run)
+
+    def test_a_missing_fingerprint_stops_the_job_with_nothing_pushed(self):
+        for name in ('app', 'valhalla', 'planetiler'):
+            with self.subTest(name), tempfile.TemporaryDirectory() as raw:
+                run = self.run_job(raw, {k: v for k, v in self.fingerprints().items() if k != name})
+                self.assertNotEqual(run['proc'].returncode, 0, run['output'])
+                self.assertIn(f'{name}: no fingerprint for this image', run['output'])
+                self.assertEqual(run['after'], run['before'])
+
+    def test_a_failing_fingerprint_script_stops_the_job_with_nothing_pushed(self):
+        with tempfile.TemporaryDirectory() as raw:  # it prints a complete answer and still fails
+            run = self.run_job(raw, exit_code=1)
+            self.assertNotEqual(run['proc'].returncode, 0, run['output'])
+            self.assertEqual(run['after'], run['before'])
 
 
 class RegistryLogin(unittest.TestCase):

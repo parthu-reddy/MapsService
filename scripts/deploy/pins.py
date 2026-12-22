@@ -2,7 +2,14 @@
 """The only reader of deploy/pins/<name>.env: which registry image each compose variable runs.
 
 A pin names one image by tag *and* digest, as the Food Delivery deployment standard requires (Deployment/pins.py): a tag
-can be re-pushed, a digest cannot. `.github/workflows/publish-images.yml` writes the pins after each push. Every image
+can be re-pushed, a digest cannot. `.github/workflows/publish-images.yml` writes the pins after each push.
+
+A pin has exactly six keys, all required, each once: _TAG, _DIGEST and _SOURCE name the image; _COMMIT is the MapsService
+commit whose files its input fingerprint was computed from (the one _SOURCE names, when it names one), _INPUTS that
+fingerprint (scripts/deploy/image_inputs.py; no `sha256:`, which cleanup and rollback read as an image digest) and _BUILT
+when it was built, in UTC.
+
+Every image
 lives under the Maps tenancy's `hyd.ocir.io/axboggo7hxqm/maps/`, never the labouffe tenancy (`axekmbadoczl`) or
 `food-delivery/`, so nothing here can name a labouffe image.
 
@@ -24,6 +31,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +66,10 @@ MAPS_NAMESPACE = 'axboggo7hxqm'
 FORBIDDEN = ('axekmbadoczl', 'food-delivery')
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 TAG = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}')
+COMMIT = re.compile(r'[0-9a-f]{40}')
+INPUTS = re.compile(r'[0-9a-f]{64}')
+BUILT = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z')
+KEYS = ('tag', 'digest', 'source', 'commit', 'inputs', 'built')
 
 
 class PinError(Exception):
@@ -71,28 +83,50 @@ def registry():
     return value
 
 
+def real_time(value):
+    if not BUILT.fullmatch(value):
+        return False
+    try:
+        datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError:
+        return False
+    return True
+
+
 def parse(name, text):
-    """name -> dict(tag, digest, source). Refuses anything that does not name exactly one image."""
+    """name -> dict(tag, digest, source, commit, inputs, built). Refuses anything that does not name exactly one image."""
     if name not in IMAGES:
         raise PinError(f'{name}: unknown image')
     prefix = name.upper().replace('-', '_')
     values = {}
-    for line in text.splitlines():
+    for line in text.split('\n'):  # values are taken as written: nothing is trimmed into being valid
         if line.strip():
             key, sep, value = line.partition('=')
             if not sep:
                 raise PinError(f'{name}: malformed line')
-            values[key.strip()] = value.strip()
-    tag, digest, source = (values.get(f'{prefix}_{k}', '') for k in ('TAG', 'DIGEST', 'SOURCE'))
-    if not TAG.fullmatch(tag) or tag == 'latest':
+            if key in values:
+                raise PinError(f'{name}: a key appears twice')
+            if value != value.strip():
+                raise PinError(f'{name}: space around a value')
+            values[key] = value
+    pin = {k: values.pop(f'{prefix}_{k.upper()}', '') for k in KEYS}
+    if not TAG.fullmatch(pin['tag']) or pin['tag'] == 'latest':
         raise PinError(f'{name}: tag missing, malformed or mutable')
-    if not DIGEST.fullmatch(digest):
+    if not DIGEST.fullmatch(pin['digest']):
         raise PinError(f'{name}: digest missing or malformed; a tag alone is never pinned')
-    if not source:
+    if not pin['source']:
         raise PinError(f'{name}: source missing')
-    if set(values) - {f'{prefix}_TAG', f'{prefix}_DIGEST', f'{prefix}_SOURCE'}:
+    if not COMMIT.fullmatch(pin['commit']):
+        raise PinError(f'{name}: commit missing or not a full commit')
+    if any(named != pin['commit'] for named in re.findall(r'MapsService@(\S*)', pin['source'])):
+        raise PinError(f'{name}: source names another commit than commit')
+    if not INPUTS.fullmatch(pin['inputs']):
+        raise PinError(f'{name}: inputs fingerprint missing or malformed')
+    if not real_time(pin['built']):
+        raise PinError(f'{name}: build time missing or not a real UTC time')
+    if values:
         raise PinError(f'{name}: unexpected keys')
-    return dict(tag=tag, digest=digest, source=source)
+    return pin
 
 
 def load(pins=PINS):

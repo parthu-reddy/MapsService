@@ -18,7 +18,7 @@
      the build flags;
    - for the gateway, the pinned ApiGateway and Deployment commits;
    - the build steps themselves, so a changed recipe rebuilds.
-2. **The pin records it.** Each file in `deploy/pins/` gains `_INPUTS` and `_BUILT` (UTC). `pins.py` requires both. `_SOURCE` still names the commit the image was
+2. **The pin records it.** Each file in `deploy/pins/` gains `_COMMIT`, `_INPUTS` and `_BUILT` (UTC). `pins.py` requires all three. `_SOURCE` still names the commit the image was
    really built from.
 3. **The `gate` job decides** which images to build, and prints why for each. An image is built when its fingerprint differs, when a refresh is due (D2: older than
    7 days for images that carry system packages), when the scan named it, or when asked by hand.
