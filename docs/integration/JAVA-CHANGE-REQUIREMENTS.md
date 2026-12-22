@@ -998,3 +998,11 @@ the original was killed. Two causes, fixed by two commits in ApiGateway
 - Gateway suite: 166 tests, 4 failures, all `OrganisationGatewayRoutesTest` (reads `../Deployment/api-gateway.yml`), the
   same four as before these commits. Merged on the user's request on 19 December 2026 as merge commit `f7966f99`;
   `deploy/java-integration.json` pins `b769c66`, which is on `main`.
+
+## Startup document replaces two release routes — 23 December 2026
+
+Liquid Glass Maps phase 3 serves search options and attribution inside `api/v1/release/bootstrap`. ApiGateway `8ad37f8`
+([PR #13](https://github.com/parthu-reddy/ApiGateway/pull/13), open for review) no longer admits
+`api/v1/release/search-options.json` and `api/v1/release/attribution.json`. A new test proves that the document's
+`If-None-Match`, 304, `ETag` and `Cache-Control` pass through the gateway unchanged. 73 affected Maps tests pass.
+`deploy/java-integration.json` pins `8ad37f8`.
