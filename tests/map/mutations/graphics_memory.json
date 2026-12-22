@@ -1,0 +1,74 @@
+[
+ {
+  "name": "first-reading-decides",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "readings.flatMap((a,i)=>readings.slice(i+1)",
+  "new": "readings.slice(0,1).flatMap((a,i)=>readings.slice(i+1)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ one high or low reading"
+ },
+ {
+  "name": "leak-counted-once-per-step",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "(b.cycle-a.cycle))",
+  "new": "1)",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ a steady leak counts in full"
+ },
+ {
+  "name": "last-reading-ignored",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "*(readings.at(-1)!.cycle-",
+  "new": "*(readings.at(-2)!.cycle-",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ a steady leak counts in full"
+ },
+ {
+  "name": "mildest-pair-decides",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "rates[half]:",
+  "new": "rates[0]:",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ one high or low reading"
+ },
+ {
+  "name": "short-run-accepted",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "if(readings.length<6)throw",
+  "new": "if(false)throw",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ missing, unordered or empty"
+ },
+ {
+  "name": "bad-reading-accepted",
+  "file": "tests/e2e/workflows/retained.ts",
+  "old": "if(readings.some(",
+  "new": "if(false&&readings.some(",
+  "command": [
+   "node",
+   "--test",
+   "tests/map/graphics-memory.test.mjs"
+  ],
+  "expect": "✖ missing, unordered or empty"
+ }
+]
