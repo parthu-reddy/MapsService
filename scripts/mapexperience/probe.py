@@ -33,6 +33,7 @@ def main():
         decision=ROOT/'phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/dem-source-use-decision-2026-11-02.json'
         inputs += [a.terrain_raster/'manifest.json',a.terrain_raster/'raster.f32',a.terrain_reference,decision,ROOT/'scripts/terrain/reference_raster.py']
     if a.terrain:inputs += [ROOT/'tests/e2e/terrain.config.ts',*list((ROOT/'tests/e2e/terrain').glob('*.ts')),*list((ROOT/'internal/terrain').glob('*.go'))]
+    if a.compatibility or a.workflows:inputs += [ROOT/'tests/e2e/recording.ts']
     if a.compatibility:inputs += [ROOT/'tests/e2e/compatibility.config.ts',ROOT/'tests/fixtures/savedroutes/native-directions.json',*list((ROOT/'tests/e2e/compatibility').glob('*.ts'))]
     if a.workflows:inputs += [ROOT/'tests/e2e/workflows.config.ts',ROOT/'tests/fixtures/workflows/replay.json',*list((ROOT/'tests/e2e/workflows').glob('*.ts'))]
     if a.roads:inputs += [ROOT/'tests/e2e/roads.config.ts',*list((ROOT/'tests/e2e/roads').glob('*.ts'))]

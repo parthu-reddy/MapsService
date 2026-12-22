@@ -43,6 +43,14 @@ anything starts. Origin `https://localhost:8444`, throwaway certificate, base pa
 - **Run only what a change needs.** `run --changed [BASE]` picks journeys from the files changed since `BASE` (default
   `main`); `run --tag postal` picks a feature. A shared or unrecognised file picks every journey and is named. Add
   `--profile chromium-desktop` while developing; run all five profiles once, on the final code.
+- **Add a browser test only for an important case** (user, 22 December 2026): a serious failure that only a real browser with
+  real accounts can catch, such as private data reaching another account, access after sign-out or revocation, a wrong or
+  private download, or a copied link that exposes private data. Check existing suites first; cover the rest with unit tests.
+- **Videos for a person to review** are opt-in: `scripts/e2e/videos.py record`, then `index`, writes them with an offline
+  `index.html` to `evidence/P15/P15-T025/videos/<run id>/` in the main checkout (git-ignored). They are ordinary runs with the
+  ordinary assertions, and each suite, base and browser that already ran is skipped. The real-account suite is filmed only on an
+  owned `maps-review-*` stack on `https://localhost`; its throwaway codes are visible, and traces stay off. Never share or
+  commit these files. Videos have no sound and do not replace the screen-reader checklist.
 - **Every new browser journey gets tags** (user, 22 December 2026). Add it to `JOURNEYS` and `TAGS` in
   `scripts/e2e/review_stack.py`, tagged with every feature it touches, and give a new feature folder a line in `OWNED`.
   `tests/foundation/test_review_stack.py` fails for a test without tags. Five older specs (`OTHER_SPECS`) need their own

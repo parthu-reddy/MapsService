@@ -46,7 +46,7 @@ def main():
  children=[];commands=[];status='failed';passed_cells=0;errors=[]
  with tempfile.TemporaryDirectory(prefix='maps-browser-') as private:
   private=Path(private);pkg=ROOT/'tests/e2e'
-  sources=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/browser_inventory.py',pkg/'package.json',pkg/'package-lock.json',pkg/'playwright.config.ts',pkg/'maps-session.config.ts',pkg/'maps-live.config.ts',pkg/'serve-session.mjs',pkg/'session-vite.config.ts',*list((pkg/'session-app').rglob('*')),*list((ROOT/'apps/web/src').rglob('*.ts')),*list((ROOT/'apps/web/src').rglob('*.tsx')),*list((pkg/('maps-live' if args.live_stack else 'maps-session')).glob('*.ts'))]
+  sources=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/browser_inventory.py',pkg/'package.json',pkg/'package-lock.json',pkg/'playwright.config.ts',pkg/'maps-session.config.ts',pkg/'maps-live.config.ts',pkg/'recording.ts',pkg/'serve-session.mjs',pkg/'session-vite.config.ts',*list((pkg/'session-app').rglob('*')),*list((ROOT/'apps/web/src').rglob('*.ts')),*list((ROOT/'apps/web/src').rglob('*.tsx')),*list((pkg/('maps-live' if args.live_stack else 'maps-session')).glob('*.ts'))]
   if args.live_stack:sources+=live_fixture_inputs()
   before=fingerprint(sources);web=ROOT/'.tools/local-identity/web';before_web=fingerprint(web.rglob('*'),web) if args.live_stack else {}
   with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
