@@ -6,7 +6,7 @@ import {useMetadata} from '../metadata/useMetadata';
 import {Inspector} from '../metadata/Inspector';
 import {usePrivateScope} from '../Session';
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
-import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
+import {readPrivateReference,dropUnavailableReference,rememberPrivateReference} from '../map/view-state';
 
 type RoadOperation='roads'|'next'|'catalog'|'load'|'restore'|'preview'|'save'|'retry';
 
@@ -103,7 +103,7 @@ export function RoadPanel({map,onPointPick,onPrivateFocus}:{map:MapGL|null;onPoi
     console.info(JSON.stringify({operation:'road_section',stage:kind,run_id:runID,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:abort.signal.aborted?'cancelled':e instanceof Failure&&[401,403,404].includes(e.status)?'access_denied':'request_unavailable'}));
     if(e instanceof Failure&&[401,403,404].includes(e.status)){session.clear('Private road details hidden because current access could not be verified.','authority_unavailable');return;}
     if(restoring){
-     if(!abort.signal.aborted)rememberPrivateReference('road',null);
+     if(!abort.signal.aborted)dropUnavailableReference('road');
      setMessage('Saved road could not be restored. Check access before reopening.');
      return;
     }

@@ -5994,5 +5994,10 @@ Chromium pass of the live specs failed five of twelve journeys, and none was a b
 - A map-click journey that needs a point exactly on a shared edge passed on desktop only because that map size happens to
   round to it; the error elsewhere is about 1e-12 degrees, and the exact access lookup then rightly returns one area.
   **Prevention:** require the exact coordinate in the assertion and resize until the click gives it; never loosen the lookup.
+- A reload lost the saved area, route or road in Firefox and WebKit (P12-T002): they cut a page's requests a few milliseconds
+  after `beforeunload`, while its handlers still run, and the app read the failure as lost access. Chromium cuts them later,
+  so it never showed. **Prevention:** a request that fails while the page is leaving says nothing about access. Hide private
+  content as always, but forget a reference only on a definite answer (`apps/web/src/page-leaving.ts`,
+  `dropUnavailableReference`); cover every place that forgets, not only the one that failed.
 - Stopping a run while Compose replaces a container leaves the setting written and the service down, under a prefixed name.
   **Prevention:** wait for the service on every use, and clear a half-replaced container first.

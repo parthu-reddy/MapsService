@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {SavedRouteFailure,changeRouteArchive,loadSavedRoute,mutateSavedRoute,renameSavedRoute,replaceSavedRoute,putPathNote,removePathNote,noteFields,type NoteScope,type PathPosition,type RouteMutation,type SavedRoute} from './saved-route';
-import {readPrivateReference,rememberPrivateReference} from './view-state';
+import {readPrivateReference,dropUnavailableReference,rememberPrivateReference} from './view-state';
 import {routeDistance,routeTime,type DirectionSet} from './directions';
 import {Inspector} from '../metadata/Inspector';
 import {usePrivateScope} from '../Session';
@@ -40,7 +40,7 @@ export function SavedRoutePanel({map,requested,calculation,onPrivateFocus}:{onPr
  }
  async function load(ref=id,focus=true,revision=0){if(rename.current)return;clear('Checking saved route access…');const token=++epoch.current,controller=new AbortController();work.current=controller;const timer=setTimeout(()=>controller.abort(),6000);setBusy(true);
   try{const current=await loadSavedRoute(ref,controller.signal,revision);if(token!==epoch.current)return;rememberPrivateReference('route',current.id);fit.current=focus;setPrivateHidden(false);setValue(current);setHistorical(revision>0);setName(current.name);setMessage(current.state==='active'?'Saved path loaded without recalculation.':'This saved route is archived; its overlay is hidden.');}
-  catch(e){if(token===epoch.current){rememberPrivateReference('route',null);setMessage(controller.signal.aborted?'Saved route request cancelled or timed out.':e instanceof Error?e.message:'Saved route unavailable.');}}
+  catch(e){if(token===epoch.current){dropUnavailableReference('route');setMessage(controller.signal.aborted?'Saved route request cancelled or timed out.':e instanceof Error?e.message:'Saved route unavailable.');}}
   finally{clearTimeout(timer);if(token===epoch.current)setBusy(false);}
  }
  async function commit(make:()=>RouteMutation){

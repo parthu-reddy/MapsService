@@ -3,12 +3,16 @@ import {boundedResponse} from './areas/response';
 import {mapsIdentity,sessionEndpoint,localIntent,hasSignOutIntent,persistSignOutIntent,listenSignOutIntent} from './auth-lifecycle';
 import {validateScopes} from './scopes';
 import {signInDevice} from './signin-device';
+import {pageLeaving,watchPageLeaving} from './page-leaving';
 type Session=components['schemas']['BrowserSession'];
 type Snapshot={session:Session|null;message:string;checking:boolean;generation:number};
 export type PrivateClearReason='inactive'|'offline'|'authority_changed'|'authority_unavailable'|'signed_out'|'account_changed';
 // Reasons after which work begun under the earlier session must not be carried forward.
 export const discardsAccountWork=(reason:PrivateClearReason)=>reason==='authority_changed'||reason==='signed_out'||reason==='account_changed';
 export type Scope={validate:(signal:AbortSignal)=>Promise<void>;clear:(reason:PrivateClearReason)=>void};
+// A check cut off by the page leaving hides private work like an inactive tab does: the reloaded page may restore the
+// selection, and the server checks access to it again.
+const unverified=():PrivateClearReason=>pageLeaving()?'inactive':'authority_unavailable';
 const endpoint=sessionEndpoint;
 export const REFRESH_MS=5000;
 export const CHECK_TIMEOUT_MS=3000;
@@ -128,7 +132,7 @@ export class SessionController {
     if(id===this.refreshID)this.publish({message:''});
    }
   }catch{
-   if(id===this.refreshID){controller.abort();this.clear('Private content is hidden because access could not be verified. Check your connection and try again. Unsaved work is held only in this tab.');this.publish({session:verified,checking:false});}
+   if(id===this.refreshID){controller.abort();this.clear('Private content is hidden because access could not be verified. Check your connection and try again. Unsaved work is held only in this tab.',unverified());this.publish({session:verified,checking:false});}
   }finally{clearTimeout(timer);if(id===this.refreshID)this.refreshController=null;}
  }
  // Only a trusted user interaction reports activity. Status polling and resource
@@ -154,7 +158,7 @@ export class SessionController {
    const value=await read(controller.signal);
    if(controller.signal.aborted||generation!==this.snapshot.generation)throw Error('stale private response');
    return value;
-  }catch(error){if(generation===this.snapshot.generation)this.clear('Private content is hidden because access could not be verified. Unsaved work is held only in this tab.');throw error;}
+  }catch(error){if(generation===this.snapshot.generation)this.clear('Private content is hidden because access could not be verified. Unsaved work is held only in this tab.',unverified());throw error;}
   finally{clearTimeout(timer);this.pending.delete(controller);}
  }
  async logout(){
@@ -173,6 +177,7 @@ export class SessionController {
   }catch{this.publish({message:SIGN_OUT_UNCONFIRMED});}finally{this.logoutPending=false;}
  }
  start(){
+  const unwatch=watchPageLeaving();
   const unlisten=listenSignOutIntent(()=>{if(localIntent()){this.signOutIntent=true;++this.refreshID;this.refreshController?.abort();this.clear('Signed out. Private content is hidden.','signed_out');this.publish({session:{available:true,authenticated:false,mfa:false},checking:false});}
    // Only a completed login removes the flag. The server still decides this tab's session.
    else if(this.signOutIntent||this.signingIn){this.signOutIntent=false;this.signingIn=false;this.publish({message:''});void this.refresh();}});
@@ -183,6 +188,6 @@ export class SessionController {
   const activity=(event:Event)=>{if(event.isTrusted&&document.visibilityState==='visible')void this.noteActivity();};
   window.addEventListener('pointerdown',activity);window.addEventListener('keydown',activity);
   document.addEventListener('visibilitychange',visibility);window.addEventListener('offline',offline);window.addEventListener('online',online);window.addEventListener('pageshow',online);
-  return ()=>{unlisten();clearInterval(interval);++this.refreshID;this.refreshController?.abort();for(const c of this.pending)c.abort();window.removeEventListener('pointerdown',activity);window.removeEventListener('keydown',activity);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('pageshow',online);};
+  return ()=>{unwatch();unlisten();clearInterval(interval);++this.refreshID;this.refreshController?.abort();for(const c of this.pending)c.abort();window.removeEventListener('pointerdown',activity);window.removeEventListener('keydown',activity);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('pageshow',online);};
  }
 }
