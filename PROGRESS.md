@@ -1,3 +1,14 @@
+## Liquid Glass Maps phase 2 finished: the shared glass kit exists and Maps pins it — 22 December 2026
+
+No Maps screen changed. Ledger **491/507 passed, 16 remaining** (no change).
+
+- **Kit:** glass that stays readable over the map (lowest contrast 4.55:1), a draggable sheet, search field, menu and buttons, all in
+  `@labouffe/ui`, in [FoodDeliveryAppUI pull request 8](https://github.com/parthu-reddy/FoodDeliveryAppUI/pull/8). It is open for review.
+- **Checked:** labouffe's 1,945 tests pass and none is lost; 69 of 69 checks in Chromium and WebKit; `liquid_glass_ux.py phase2` passes 4 of 4.
+  Not checked on a physical phone or with VoiceOver.
+- **Waiting for the user:** the matching update of labouffe's design gates is a local commit in RandomDocuments, not pushed.
+- **Next:** phase 3, after the user agrees. Details in the [phase 2 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase2_SharedGlassKit/checklist.md).
+
 ## Liquid Glass Maps phase 1 finished: every control mapped, live baseline recorded — 22 December 2026
 
 No product code changed. Ledger **491/507 passed, 16 remaining** (no change).

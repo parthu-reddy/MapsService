@@ -2,19 +2,22 @@
 """The Liquid Glass phase gates. Each phase is one command that runs all of its checks and exits 1 if any fails.
 
   python3 scripts/testing/liquid_glass_ux.py phase1
-  python3 scripts/testing/liquid_glass_ux.py phase2 [--package DIR]
+  python3 scripts/testing/liquid_glass_ux.py phase2 [--package DIR] [--labouffe DIR]
 
 phase1: every UI element and unmatched spec selector has a decided home (inventory_complete), the interaction map is
 current (inventory_current), no control an acceptance scenario owns is removed without quoting its procedure
 (acceptance_rows_guarded), and a clean baseline of the live site exists (baseline_present).
 
 phase2: reads the built @labouffe/ui package (apps/web/.labouffe-ui, or --package DIR while it is being developed).
-Text on glass that floats over the map stays readable over every fill and line colour of the map (glass_contrast).
+Both stylesheets declare every new glass token for both themes and turn all glass opaque in the three fallbacks
+(tokens_declared), the package exports every component Maps needs (exports_present), the installed package is the
+pinned build (pin_matches; with --labouffe DIR, the pin is also the reviewed branch head there), and text on glass that
+floats over the map stays readable over every fill and line colour of the map (glass_contrast).
 
 The hand-made fields this gate defines go on ui rows and on selectors that match no ui row:
   target  "kept", "removed", "outside" (selectors only: not the Maps web app) or {"component","accessible_name"}
   reason  {"text", "quotes": [{"scenario","pointer","quote"}]}; required for "removed" and "outside"
-Later phases add their own checks to PHASES. Standard library only; node is run for the map and baseline checks.
+Later phases add their own checks to PHASES. Standard library only; node is run for the map, baseline and export checks.
 """
 import argparse
 import importlib.util
@@ -527,13 +530,161 @@ def check_glass_contrast(css, backdrops):
     return problems, f'{pairs} pairs over {len(backdrops)} map colours; lowest {lowest[0]:.2f}:1, {lowest[1]}' if lowest else ''
 
 
-def phase2(root, run, package=None):
-    package = Path(package) if package else root / PACKAGE
+STYLESHEETS = ('src/theme.css', 'dist/labouffe-ui.css')
+GLASS_BACKGROUNDS = ('--glass-chrome-bg', '--glass-overlay-bg', '--glass-float-bg')
+GLASS_LINES = ('--glass-chrome-line', '--glass-overlay-line', '--glass-float-line')
+GLASS_LIGHT = ('--glass-rim', '--glass-sheen')
+NEW_TOKENS = ('--glass-float-bg', '--glass-float-line', *GLASS_LIGHT, '--glass-press-scale', '--color-maps-accent',
+              '--color-maps-accent-ink')
+
+
+def declared_for(declarations, fallback, selector):
+    """The custom properties declared for one selector, unconditionally (fallback None) or inside one fallback."""
+    return {name for at_rules, selectors, name, _ in declarations
+            if fallback_of(at_rules) == fallback
+            and (selector in selectors
+                 or selector == ':root' and not selectors and any(r.startswith('@theme') for r in at_rules))}
+
+
+def token_problems(declarations):
+    problems = []
+    for selector in (':root', '.dark'):
+        found = declared_for(declarations, None, selector)
+        problems += [f'{name} is not declared under {selector}' for name in NEW_TOKENS if name not in found]
+    for fallback in FALLBACKS:
+        wanted = {**dict.fromkeys(GLASS_BACKGROUNDS, '--color-paper'), **dict.fromkeys(GLASS_LIGHT, 'none')}
+        if fallback == 'more contrast':
+            wanted.update(dict.fromkeys(GLASS_LINES, '--color-ink'))
+        # Both selectors must be in the block itself: a .dark subtree takes .dark's own values, never :root's.
+        for selector in (':root', '.dark'):
+            found = declared_for(declarations, fallback, selector)
+            problems += [f'{fallback}: {name} is not declared for {selector}' for name in wanted if name not in found]
+        for theme in ('light', 'dark'):
+            _, value = token_values(declarations, theme == 'dark', fallback)
+            for name, want in wanted.items():
+                got = None
+                try:
+                    got = value(name)
+                    if want == 'none':
+                        right = got == 'none'
+                    else:
+                        target = value(want)
+                        right = None not in (got, target) and colour(got) == colour(target) and colour(got)[3] == 1
+                except ValueError:
+                    right = False
+                if not right:
+                    expected = want if want == 'none' else f'the opaque {want}'
+                    problems.append(f'{fallback}, {theme}: {name} resolves to {clip(got, 60)}, not {expected}')
+    return problems
+
+
+def check_tokens_declared(package):
+    problems = []
+    for file in STYLESHEETS:
+        try:
+            declarations = css_declarations((package / file).read_text(encoding='utf-8'))
+        except (OSError, ValueError) as error:
+            problems.append((f'{file} cannot be read: {type(error).__name__}', None))
+            continue
+        problems += [(f'{file}: {wrong}', None) for wrong in token_problems(declarations)]
+    return problems, (f'{len(NEW_TOKENS)} new tokens and {len(FALLBACKS)} opaque fallbacks in both themes, in '
+                      f'{" and ".join(STYLESHEETS)}')
+
+
+REQUIRED_EXPORTS = (
+    'Sheet', 'IconButton', 'SegmentedControl', 'SearchField', 'Chip', 'ChipRow', 'ContextMenu', 'Switch', 'Tabs',
+    'ToastRegion', 'Skeleton', 'ThemeToggle', 'StatusPill', 'createMapPin', 'createMapCallout', 'createMapPopupContent',
+    'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet')
+DECLARATIONS = 'dist/index.d.ts'
+
+
+def check_exports_present(package, run, root):
+    index = package / DECLARATIONS
+    if not index.is_file():
+        return [(f'{DECLARATIONS} does not exist', None)], ''
+    try:
+        result = run(['node', 'scripts/testing/package_exports.mjs', str(index)], root)
+    except FileNotFoundError:
+        return [('node was not found', None)], ''
+    except (OSError, subprocess.SubprocessError) as error:
+        return [(f'package_exports.mjs could not run: {clip(error, 200)}', None)], ''
+    if result.returncode != 0:
+        return [(f'package_exports.mjs exited {result.returncode}: '
+                 f'{clip(result.stderr or result.stdout or "no output", 400)}', None)], ''
+    try:
+        found = json.loads(result.stdout)
+        values, types = set(found['values']), set(found['types'])
+    except (ValueError, KeyError, TypeError):
+        return [('package_exports.mjs did not answer with {values, types}', None)], ''
+    problems = [(f'{name} is exported only as a type' if name in types else f'{name} is not exported', None)
+                for name in REQUIRED_EXPORTS if name not in values]
+    return problems, f'all {len(REQUIRED_EXPORTS)} required values are exported'
+
+
+REVIEWED = 'origin/codex/maps-production-integration'
+
+
+def labouffe_ui():
+    """scripts/dev/labouffe_ui.py, which owns the pin's rules and the tree digest."""
+    module = importlib.util.spec_from_file_location('labouffe_ui', ROOT / 'scripts/dev/labouffe_ui.py')
+    tool = importlib.util.module_from_spec(module)
+    module.loader.exec_module(tool)
+    return tool
+
+
+def check_pin_matches(root, run, labouffe=None):
+    tool = labouffe_ui()
+    pin_path, build, installed = (root / path.relative_to(tool.ROOT) for path in (tool.PIN, tool.TARGET, tool.INSTALLED))
+    pin, wrong = read_json(pin_path)
+    if wrong or not isinstance(pin, dict):
+        return [(f'cannot read {pin_path.name}: {wrong or "not an object"}', None)], ''
+    try:
+        tool.valid(pin)
+    except tool.Refusal as refusal:
+        return [(f'{pin_path.name} is not valid: {refusal.kind}', None)], ''
+    problems = []
+    for tree in (build, installed):
+        name = tree.relative_to(root).as_posix()
+        if tree.is_symlink():
+            problems.append((f'{name} is a link, not a directory', None))
+        elif not tree.is_dir():
+            problems.append((f'{name} is not a directory', None))
+        else:
+            if tool.tree_sha256(tree) != pin.get('tree_sha256'):
+                problems.append((f'{name} differs from the pinned tree digest', None))
+            package, wrong = read_json(tree / 'package.json')
+            if not isinstance(package, dict) or package.get('labouffeUiCommit') != pin['commit']:
+                problems.append((f'{name}/package.json is not stamped with the pinned commit', None))
+    if labouffe:
+        try:
+            result = run(['git', '-C', str(Path(labouffe).resolve()), 'rev-parse', REVIEWED], root)
+            if result.returncode != 0:
+                problems.append((f'git rev-parse {REVIEWED} exited {result.returncode}: '
+                                 f'{clip(result.stderr or "no output", 200)}', None))
+            elif result.stdout.strip() != pin['commit']:
+                problems.append((f'the pin is {pin["commit"][:12]} but the reviewed head {REVIEWED} is '
+                                 f'{clip(result.stdout, 12)}', None))
+        except (OSError, subprocess.SubprocessError) as error:
+            problems.append((f'git could not look up the reviewed head: {clip(error, 200)}', None))
+    head = ', the reviewed head' if labouffe else '; the reviewed head was not checked (no --labouffe)'
+    return problems, f'build and installed copy are the pinned {pin["commit"][:12]}{head}'
+
+
+def phase2(root, run, package=None, labouffe=None):
+    directory = Path(package).resolve() if package else root / PACKAGE
 
     def stylesheet():
-        return (package / 'src/theme.css').read_text(encoding='utf-8')
+        return (directory / 'src/theme.css').read_text(encoding='utf-8')
 
-    return [('glass_contrast', lambda: check_glass_contrast(stylesheet(), map_colours(root)))]
+    def pinned():
+        if package:
+            return [], 'skipped: --package is a development build'
+        return check_pin_matches(root, run, labouffe)
+
+    return [('tokens_declared', lambda: check_tokens_declared(directory)),
+            ('exports_present', lambda: check_exports_present(directory, run, root)),
+            ('pin_matches', pinned),
+            ('glass_contrast', lambda: check_glass_contrast(stylesheet(), map_colours(root)))]
 
 
 PHASES = {'phase1': phase1, 'phase2': phase2}
@@ -558,12 +709,14 @@ def main(argv=None, root=ROOT, run=run_command):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('phase')
     parser.add_argument('--package', help='phase2: a built packages/labouffe-ui directory instead of the pinned one')
+    parser.add_argument('--labouffe', help=f'phase2: a FoodDeliveryAppUI checkout whose {REVIEWED} must be the pin')
     args = parser.parse_args(argv)
     if args.phase not in PHASES:
         print(f"FAIL: {clip(args.phase, 40)} is not implemented; implemented: {', '.join(PHASES)}")
         return 2
     failed = 0
-    checks = PHASES[args.phase](root, run, args.package) if args.phase == 'phase2' else PHASES[args.phase](root, run)
+    options = (args.package, args.labouffe) if args.phase == 'phase2' else ()
+    checks = PHASES[args.phase](root, run, *options)
     for name, check in checks:
         try:
             problems, summary = check()

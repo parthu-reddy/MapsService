@@ -27,7 +27,9 @@ EXTERNAL_ALLOW = {'react', 'react-dom', 'react/jsx-runtime', 'motion/react', 'lu
 PROTOCOL = ('authApi', 'tokenStore', 'authFetch', 'zodios', 'useOtpLogin', 'axiosFetchAdapter', 'sessionKeepAlive')
 # Presentation owned by the package: an exported declaration of any of these outside it is a duplicate.
 OWNED = ('AuthForm', 'SessionManagementModal', 'OtpSignIn', 'Button', 'Spinner', 'Input', 'Surface',
-         'surfaceStyle', 'SignInSheet', 'Overlay', 'Modal', 'useMotionPresets', 'formatPhone')
+         'surfaceStyle', 'SignInSheet', 'Overlay', 'Modal', 'useMotionPresets', 'formatPhone', 'Switch', 'Tabs',
+         'ToastRegion', 'StatusPill', 'Skeleton', 'ThemeToggle', 'createMapPin', 'Sheet', 'IconButton',
+         'SegmentedControl', 'Chip', 'ChipRow', 'SearchField', 'ContextMenu')
 # Copy that only the package's sign-in renders.
 LOGIN_COPY = ('Send One-Time OTP', 'ENTER SECURE CODE', 'Verify & Secure Log In', 'Session Limit Reached',
               'Resend SMS Code')
@@ -248,6 +250,9 @@ def phase3() -> None:
                    if spec == PACKAGE and re.search(r'\bSignInSheet\b', names))
     rendered = sorted(str(f.relative_to(ROOT)) for f in maps_sources if re.search(r'<SignInSheet\b', strip_comments(f.read_text())))
     check('Maps takes the sign-in sheet from the package and renders it', bool(sheet) and bool(rendered), (sheet, rendered))
+    duplicates = sorted(f'{f.relative_to(ROOT)}:{name}' for f in maps_sources if '.test.' not in f.name
+                        for name in exported_declarations(f) & set(OWNED))
+    check('Maps declares none of the package-owned components', not duplicates, duplicates)
     hand_rolled = sorted(str(f.relative_to(ROOT)) for f in maps_sources
                          if re.search(r'autoComplete=["\'](?:one-time-code|tel-national)', f.read_text()))
     check('no Maps source renders its own phone or code field', not hand_rolled, hand_rolled)

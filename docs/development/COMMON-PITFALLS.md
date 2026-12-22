@@ -133,6 +133,7 @@ from prevention that still depends on following the instructions.
 | [CP-128](#cp-128-a-rated-run-fails-on-one-offer-its-own-generator-never-sent) | Load generation and receipts | One late, unsent offer fails a clean run; check unsent reasons, and bind every served file in a receipt. |
 | [CP-129](#cp-129-a-local-stacks-first-failure-is-often-its-own-fixture-not-the-product) | Local review stacks and browser engines | Read statuses before messages; choose retained inputs by engine; measure at what every engine shares. |
 | [CP-130](#cp-130-a-browser-timing-tool-measures-its-own-setup-until-it-has-met-the-real-site) | Browser timing and baselines | Trial on the real site first; check the renderer, polling requests, inputs and the tool's own exit status. |
+| [CP-131](#cp-131-a-press-that-passes-in-jsdom-can-do-nothing-in-webkit) | Touch controls and focus | Keep focus by cancelling `mousedown`, never `pointerdown`; press every control in WebKit with touch. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6019,3 +6020,15 @@ Prevention rules:
 - On a page that polls, stop recording new requests, then wait for those already open. Only then call one unfinished.
 - Take the tool's own exit status, never a pipeline's.
 - Record a second run and state the difference. Two runs seven minutes apart differed by up to 25% with nothing changed.
+
+## CP-131: A press that passes in jsdom can do nothing in WebKit
+
+**LiquidGlassMapsUX Phase 2, 22 December 2026**
+([record](../implementation-plan/LiquidGlassMapsUX/Phase2_SharedGlassKit/mistakes_and_improvements.md)):
+A search field cancelled `pointerdown` on its suggestions so that the field kept focus. All unit tests passed, and Chromium worked. In
+WebKit with touch, cancelling `pointerdown` also cancels the mouse events and the click, so a tap chose nothing.
+
+Prevention rules:
+
+- To keep focus during a press, cancel `mousedown`. It keeps focus and the click in Chromium and WebKit, with mouse and touch.
+- Press each new control in a real WebKit with touch before review (`scripts/testing/glass_gallery.mjs` for the shared kit).

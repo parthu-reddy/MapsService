@@ -1,9 +1,12 @@
-"""The phase 2 gate of the shared glass kit: its CSS reader, its colour arithmetic and glass_contrast. Separate from
-test_liquid_glass_ux.py because the fixtures are a package and its stylesheet, not the interaction map. No node, no
-installed packages and no network (CP-110)."""
+"""The phase 2 gate of the shared glass kit: its CSS reader, its colour arithmetic, glass_contrast, tokens_declared,
+exports_present and pin_matches. Separate from test_liquid_glass_ux.py because the fixtures are a package and its
+stylesheet, not the interaction map. A fake runner stands for node and git: no node, no installed packages and no
+network (CP-110)."""
 import contextlib
 import importlib.util
 import io
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -154,7 +157,291 @@ class Contrast(unittest.TestCase):
         self.assertIn('no fill or line colour', str(self.check(backdrops={})))
 
 
+BACKGROUNDS = ('--glass-chrome-bg', '--glass-overlay-bg', '--glass-float-bg')
+LINES = ('--glass-chrome-line', '--glass-overlay-line', '--glass-float-line')
+
+
+def block(rule, selectors=':root, .dark', strong=False, drop=()):
+    """One opaque fallback as the theme writes it, without the declarations named in drop."""
+    values = {**dict.fromkeys(BACKGROUNDS, 'var(--color-paper)'), '--glass-rim': 'none', '--glass-sheen': 'none',
+              **(dict.fromkeys(LINES, 'var(--color-ink)') if strong else {})}
+    body = ' '.join(f'{name}: {value};' for name, value in values.items() if name not in drop)
+    return f'{rule} {{ {selectors} {{ {body} }} }}\n'
+
+
+NO_FILTER = '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'
+TRANSPARENCY = '@media (prefers-reduced-transparency: reduce)'
+CONTRAST = '@media (prefers-contrast: more)'
+FALLBACK_BLOCKS = block(NO_FILTER) + block(TRANSPARENCY) + block(CONTRAST, strong=True)
+ROOT_TOKENS = '''@theme static {
+  --color-paper: #ffffff; --color-ink: #000000; --color-maps-accent: #205040; --color-maps-accent-ink: #205040;
+}
+:root {
+  --glass-chrome-bg: rgba(255,255,255,.8); --glass-overlay-bg: rgba(255,255,255,.8); --glass-float-bg: rgba(255,255,255,.8);
+  --glass-chrome-line: #111111; --glass-overlay-line: #111111; --glass-float-line: #111111;
+  --glass-rim: linear-gradient(red, blue); --glass-sheen: radial-gradient(red, blue); --glass-press-scale: .97;
+}
+'''
+DARK_TOKENS = '''.dark {
+  --color-paper: #101010; --color-ink: #ffffff; --color-maps-accent: #306050; --color-maps-accent-ink: #90e0c0;
+  --glass-chrome-bg: rgba(0,0,0,.8); --glass-overlay-bg: rgba(0,0,0,.8); --glass-float-bg: rgba(0,0,0,.8);
+  --glass-chrome-line: #eeeeee; --glass-overlay-line: #eeeeee; --glass-float-line: #eeeeee;
+  --glass-rim: linear-gradient(red, blue); --glass-sheen: radial-gradient(red, blue); --glass-press-scale: .97;
+}
+'''
+KIT = ROOT_TOKENS + DARK_TOKENS + FALLBACK_BLOCKS
+
+
+class Tokens(unittest.TestCase):
+    def check(self, built=KIT, source=KIT):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in (('src/theme.css', source), ('dist/labouffe-ui.css', built)):
+                if text is not None:
+                    (Path(folder) / name).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(folder) / name).write_text(text)
+            return str([wrong for wrong, _ in gate.check_tokens_declared(Path(folder))[0]])
+
+    def changed(self, old, new, count=1):
+        self.assertIn(old, KIT)
+        return self.check(built=KIT.replace(old, new, count))
+
+    def test_a_complete_theme_passes(self):
+        self.assertEqual(self.check(), '[]')
+
+    def test_both_stylesheets_are_read(self):
+        broken = KIT.replace('--glass-press-scale', '--glass-squeeze')
+        self.assertIn('src/theme.css: --glass-press-scale is not declared under :root', self.check(source=broken))
+        self.assertNotIn('dist/', self.check(source=broken))
+        self.assertIn('dist/labouffe-ui.css: --glass-press-scale', self.check(built=broken))
+        self.assertIn('dist/labouffe-ui.css cannot be read', self.check(built=None))
+
+    def test_every_new_token_is_needed_under_root_and_under_dark(self):
+        for name in ('--glass-float-bg', '--glass-float-line', '--glass-rim', '--glass-sheen', '--glass-press-scale',
+                     '--color-maps-accent', '--color-maps-accent-ink'):
+            for selector, part in ((':root', ROOT_TOKENS), ('.dark', DARK_TOKENS)):
+                with self.subTest(name=name, selector=selector):
+                    text = self.check(built=KIT.replace(part, part.replace(f'{name}:', f'{name}-gone:')))
+                    self.assertIn(f'{name} is not declared under {selector}', text)
+
+    def test_a_conditional_declaration_does_not_count_as_declared(self):
+        moved = KIT.replace(ROOT_TOKENS, f'@media print {{ {ROOT_TOKENS} }}')
+        self.assertIn('--glass-press-scale is not declared under :root', self.check(built=moved))
+
+    def test_each_fallback_is_needed(self):
+        for name, one in (('no backdrop-filter', block(NO_FILTER)), ('reduced transparency', block(TRANSPARENCY)),
+                          ('more contrast', block(CONTRAST, strong=True))):
+            for theme in ('light', 'dark'):
+                with self.subTest(name=name, theme=theme):
+                    text = self.changed(one, '')
+                    self.assertIn(f'{name}: --glass-float-bg is not declared for :root', text)
+                    self.assertIn(f'{name}, {theme}: --glass-float-bg resolves to rgba', text)
+
+    def test_every_glass_background_rim_and_sheen_is_needed_in_the_block(self):
+        for name in (*BACKGROUNDS, '--glass-rim', '--glass-sheen'):
+            with self.subTest(name=name):
+                text = self.changed(block(TRANSPARENCY), block(TRANSPARENCY, drop=(name,)))
+                self.assertIn(f'reduced transparency: {name} is not declared for .dark', text)
+                self.assertIn(f'reduced transparency, light: {name} resolves to', text)
+
+    def test_a_fallback_for_root_only_loses_in_a_dark_subtree(self):
+        # <html class="dark"> still resolves to paper here, so only the block's own selectors can show it.
+        text = self.changed(block(TRANSPARENCY), block(TRANSPARENCY, ':root'))
+        self.assertIn('reduced transparency: --glass-float-bg is not declared for .dark', text)
+        self.assertNotIn('resolves to', text)
+        text = self.changed(block(TRANSPARENCY), block(TRANSPARENCY, '.dark'))
+        self.assertIn('reduced transparency: --glass-float-bg is not declared for :root', text)
+
+    def test_a_fallback_before_dark_loses_to_it(self):
+        for name, one in (('no backdrop-filter', block(NO_FILTER)), ('reduced transparency', block(TRANSPARENCY)),
+                          ('more contrast', block(CONTRAST, strong=True))):
+            with self.subTest(name=name):
+                early = ROOT_TOKENS + one + DARK_TOKENS + FALLBACK_BLOCKS.replace(one, '')
+                text = self.check(built=early)
+                self.assertIn(f'{name}, dark: --glass-float-bg resolves to rgba(0,0,0,.8)', text)
+                self.assertNotIn(f'{name}, light', text)
+
+    def test_a_translucent_or_other_colour_is_not_the_paper(self):
+        for value in ('rgba(255, 255, 255, .99)', '#fefefe'):
+            with self.subTest(value=value):
+                text = self.changed(block(NO_FILTER), block(NO_FILTER).replace('var(--color-paper)', value, 1))
+                self.assertIn(f'no backdrop-filter, light: --glass-chrome-bg resolves to {value}', text)
+        see_through = KIT.replace('--color-paper: #101010', '--color-paper: rgba(16,16,16,.5)')
+        self.assertIn('no backdrop-filter, dark: --glass-float-bg resolves to', self.check(built=see_through))
+
+    def test_more_contrast_draws_every_line_in_ink(self):
+        for name in LINES:
+            with self.subTest(name=name):
+                text = self.changed(block(CONTRAST, strong=True), block(CONTRAST, strong=True, drop=(name,)))
+                self.assertIn(f'more contrast, dark: {name} resolves to #eeeeee, not the opaque --color-ink', text)
+
+    def test_rim_and_sheen_must_be_none(self):
+        text = self.changed(block(TRANSPARENCY),
+                            block(TRANSPARENCY).replace('--glass-sheen: none', '--glass-sheen: radial-gradient(red, blue)'))
+        self.assertIn('reduced transparency, light: --glass-sheen resolves to radial-gradient', text)
+
+
+class Exports(unittest.TestCase):
+    def check(self, answer, declarations=True):
+        calls = []
+
+        def run(argv, cwd, stdin=None):
+            calls.append((argv, cwd))
+            if isinstance(answer, BaseException):
+                raise answer
+            return subprocess.CompletedProcess(argv, *answer)
+        with tempfile.TemporaryDirectory() as folder:
+            index = Path(folder) / 'dist/index.d.ts'
+            if declarations:
+                index.parent.mkdir()
+                index.write_text('export {};\n')
+            problems = gate.check_exports_present(Path(folder), run, ROOT)[0]
+            if declarations:
+                self.assertEqual(calls, [(['node', 'scripts/testing/package_exports.mjs', str(index)], ROOT)])
+            else:
+                self.assertEqual(calls, [])
+        return [wrong for wrong, _ in problems]
+
+    def answer(self, values, types=()):
+        return 0, json.dumps({'values': list(values), 'types': list(types)}), ''
+
+    def test_every_required_value_passes(self):
+        self.assertEqual(self.check(self.answer(gate.REQUIRED_EXPORTS, ['Sheet'])), [])
+
+    def test_the_required_values_are_the_ones_phase_4_needs(self):
+        self.assertEqual(set(gate.REQUIRED_EXPORTS), {
+            'Sheet', 'IconButton', 'SegmentedControl', 'SearchField', 'Chip', 'ChipRow', 'ContextMenu', 'Switch', 'Tabs',
+            'ToastRegion', 'Skeleton', 'ThemeToggle', 'StatusPill', 'createMapPin', 'createMapCallout',
+            'createMapPopupContent', 'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet'})
+
+    def test_a_missing_name_and_a_type_only_name_are_told_apart(self):
+        values = [n for n in gate.REQUIRED_EXPORTS if n not in ('Chip', 'Sheet')]
+        self.assertEqual(self.check(self.answer(values, ['Sheet'])),
+                         ['Sheet is exported only as a type', 'Chip is not exported'])
+
+    def test_a_runner_that_gives_no_list_fails(self):
+        for answer, words in (((1, '', 'package_exports: does not parse'), 'exited 1: package_exports: does not parse'),
+                              ((0, 'not json', ''), 'did not answer'), ((0, '[]', ''), 'did not answer'),
+                              (FileNotFoundError(), 'node was not found'),
+                              (subprocess.TimeoutExpired('node', 1), 'could not run')):
+            with self.subTest(words=words):
+                self.assertIn(words, str(self.check(answer)))
+
+    def test_a_package_without_declarations_fails_without_running_node(self):
+        self.assertIn('dist/index.d.ts does not exist', self.check(self.answer([]), declarations=False))
+
+
+COMMIT = 'b' * 40
+TOOL = gate.labouffe_ui()
+
+
+class Pin(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.build, self.installed = self.root / 'apps/web/.labouffe-ui', self.root / 'apps/web/node_modules/@labouffe/ui'
+        for tree in (self.build, self.installed):
+            self.fill(tree)
+        self.pin = {**TOOL.SOURCE, 'commit': COMMIT, 'version': '1.0.0', 'tree_sha256': TOOL.tree_sha256(self.build)}
+        self.write_pin()
+
+    def fill(self, tree, commit=COMMIT):
+        tree.mkdir(parents=True)
+        (tree / 'package.json').write_text(json.dumps({'labouffeUiCommit': commit}))
+
+    def write_pin(self):
+        (self.root / 'apps/web/labouffe-ui.pin.json').write_text(json.dumps(self.pin))
+
+    def check(self, labouffe=None, head=(0, COMMIT + '\n', '')):
+        self.calls = []
+
+        def run(argv, cwd, stdin=None):
+            self.calls.append(argv)
+            if isinstance(head, BaseException):
+                raise head
+            return subprocess.CompletedProcess(argv, *head)
+        return str([wrong for wrong, _ in gate.check_pin_matches(self.root, run, labouffe)[0]])
+
+    def test_the_pinned_build_installed_passes_without_git(self):
+        self.assertEqual(self.check(), '[]')
+        self.assertEqual(self.calls, [])
+
+    def test_a_changed_tree_fails(self):
+        for tree, name in ((self.build, 'apps/web/.labouffe-ui'), (self.installed, 'apps/web/node_modules/@labouffe/ui')):
+            with self.subTest(name=name):
+                (tree / 'extra.js').write_text('1')
+                self.assertEqual(self.check(), str([f'{name} differs from the pinned tree digest']))
+                (tree / 'extra.js').unlink()
+
+    def test_a_link_is_refused_even_to_an_identical_tree(self):
+        real = self.root / 'elsewhere'
+        self.installed.rename(real)
+        self.installed.symlink_to(real)
+        self.assertIn('@labouffe/ui is a link, not a directory', self.check())
+
+    def test_a_missing_tree_fails(self):
+        (self.build / 'package.json').unlink()
+        self.build.rmdir()
+        self.assertIn('apps/web/.labouffe-ui is not a directory', self.check())
+
+    def test_the_stamped_commit_must_be_the_pins(self):
+        self.pin['commit'] = 'c' * 40
+        self.write_pin()
+        text = self.check()
+        self.assertEqual(text.count('is not stamped with the pinned commit'), 2)
+
+    def test_an_invalid_pin_fails(self):
+        for change, words in ((('commit', 'abc'), 'commit_not_full_sha'), (('repository', 'a/b'), 'source_differs')):
+            with self.subTest(words=words):
+                before = dict(self.pin)
+                self.pin[change[0]] = change[1]
+                self.write_pin()
+                self.assertIn(words, self.check())
+                self.pin = before
+        (self.root / 'apps/web/labouffe-ui.pin.json').write_text('{')
+        self.assertIn('cannot read labouffe-ui.pin.json', self.check())
+
+    def test_the_reviewed_head_must_be_the_pin(self):
+        self.assertEqual(self.check('/a/checkout'), '[]')
+        self.assertEqual(self.calls, [['git', '-C', str(Path('/a/checkout').resolve()), 'rev-parse',
+                                       'origin/codex/maps-production-integration']])
+        self.assertIn('but the reviewed head', self.check('/a/checkout', (0, 'd' * 40 + '\n', '')))
+        self.assertIn('exited 128', self.check('/a/checkout', (128, '', 'unknown revision')))
+        self.assertIn('could not look up', self.check('/a/checkout', OSError('no git')))
+
+
 class Command(unittest.TestCase):
+    NAMES = ['tokens_declared', 'exports_present', 'pin_matches', 'glass_contrast']
+
+    def run_phase2(self, *arguments, root=ROOT):
+        def run(argv, cwd, stdin=None):
+            return subprocess.CompletedProcess(argv, 1, '', 'fake')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gate.main(['phase2', *arguments], root=root, run=run)
+        return code, out.getvalue().splitlines()
+
+    def test_every_check_reports_one_line_in_order_and_a_crash_hides_none(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, lines = self.run_phase2('--package', folder)
+        self.assertEqual(code, 1)
+        self.assertEqual([line.split()[1].rstrip(':') for line in lines[:-1]], self.NAMES)
+        self.assertEqual(lines[2], 'PASS pin_matches: skipped: --package is a development build')
+        self.assertIn('the check crashed: FileNotFoundError', lines[3])
+
+    def test_without_a_package_the_pin_is_checked_and_labouffe_reaches_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, lines = self.run_phase2('--labouffe', folder, root=Path(folder))
+        self.assertEqual(code, 1)
+        self.assertIn('FAIL pin_matches: ', lines[2])
+        self.assertIn('cannot read labouffe-ui.pin.json', lines[2])
+        seen = []
+        original = gate.check_pin_matches
+        gate.check_pin_matches = lambda root, run, labouffe: (seen.append(labouffe), ([], 'ok'))[1]
+        self.addCleanup(setattr, gate, 'check_pin_matches', original)
+        self.run_phase2('--labouffe', 'some/dir')
+        self.assertEqual(seen, ['some/dir'])
+
     def test_phase2_reads_the_package_it_is_given(self):
         with tempfile.TemporaryDirectory() as folder:
             out = io.StringIO()
