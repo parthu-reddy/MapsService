@@ -62,6 +62,8 @@ test('P14-T006: a shard offers each step at its own rate from the single schedul
  assert.ok(r.acl.rows.every(x=>x.correct));
  assert.ok(r.readback.complete&&r.readback.lost===0&&r.readback.rows.every(x=>x.correct&&x.status===200));
  const full=schedule(220,STRESS,1350000);
+ // One second into the 1.5x, 2x and 2.5x steps: the offers inside a step keep its own pace.
+ assert.deepEqual([full.at(72600+330),full.at(112200+440),full.at(165000+550)],[331000,451000,571000],'pace inside a step');
  assert.deepEqual([full.count,full.at(6599)<30000,full.at(6600),full.step(6600),full.at(264000),full.step(395999)],[396000,true,30000,1,750000,5]);
 });
 

@@ -119,9 +119,9 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-t005.test.mjs"
+   "tests/performance/mixed-public-load.test.mjs"
   ],
-  "expect": "a wrong but plausible answer fails its own endpoint"
+  "expect": "mixed public keeps HTTP200 corruption"
  },
  {
   "name": "cancelled_offers_unreported",

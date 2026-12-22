@@ -144,6 +144,15 @@ class Verdicts(Repository):
         self.assertEqual(results['killed']['restored_sha256'], mutate.sha(b"x = 'GOOD'\n"))
         self.assertIn('FAIL: test_guard', (self.outside / 'b/killed.log').read_text())
 
+    def test_the_title_of_a_test_that_passed_is_no_kill(self):
+        says = "import guarded, sys\nprint(sys.argv[1]); print(sys.argv[2])\nsys.exit(guarded.x != 'GOOD')"
+        for passed, failed in (('\u2714 test_guard (1.2ms)', '\u2716 other (1.2ms)'), ('--- PASS: test_guard (0.00s)', '--- FAIL: other'),
+                               ('test_guard (guards.C.test_guard) ... ok', 'other (guards.C.other) ... FAIL')):
+            with self.subTest(passed):
+                _, results = self.run_spec([self.entry('elsewhere', code=says, args=[passed, failed]),
+                                            self.entry('killed', code=says, args=[passed, failed.replace('other', 'test_guard')])])
+                self.assertEqual({n: r['outcome'] for n, r in results.items()}, {'elsewhere': 'killed_elsewhere', 'killed': 'killed'})
+
     def test_a_command_that_fails_unmutated_stops_the_run(self):
         self.write('guarded.py', "x = 'BROKEN'\n")
         ran = self.outside / 'ran'

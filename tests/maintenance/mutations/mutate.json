@@ -2,7 +2,7 @@
   {
     "name": "elsewhere-counted-killed",
     "file": "scripts/testing/mutate.py",
-    "old": "else 'killed' if entry['expect'] in output else 'killed_elsewhere'",
+    "old": "else 'killed' if shows(entry['expect'], output) else 'killed_elsewhere'",
     "new": "else 'killed'",
     "command": [
       "python3",
@@ -340,7 +340,7 @@
   {
     "name": "any-failure-is-a-quick-kill",
     "file": "scripts/testing/mutate.py",
-    "old": "if code != 0 and entry['expect'] in output:",
+    "old": "if code != 0 and shows(entry['expect'], output):",
     "new": "if code != 0:",
     "command": [
       "python3",
@@ -366,7 +366,7 @@
   {
     "name": "unmatched-named-test-is-killed",
     "file": "scripts/testing/mutate.py",
-    "old": "        if key and self.named_passes[key]:\n            try:\n                code, output = self.execute(copy, list(key[0]), key[1])\n                if code != 0 and entry['expect'] in output:",
+    "old": "        if key and self.named_passes[key]:\n            try:\n                code, output = self.execute(copy, list(key[0]), key[1])\n                if code != 0 and shows(entry['expect'], output):",
     "new": "        if key:\n            try:\n                code, output = self.execute(copy, list(key[0]), key[1])\n                if code != 0:",
     "command": [
       "python3",
@@ -440,5 +440,18 @@
       "tests.foundation.test_mutate"
     ],
     "expect": "test_results_keep_the_order"
+  },
+  {
+    "name": "a-passing-title-is-a-kill",
+    "file": "scripts/testing/mutate.py",
+    "old": " if not PASSED.match(line))",
+    "new": ")",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_the_title_of_a_test_that_passed"
   }
 ]

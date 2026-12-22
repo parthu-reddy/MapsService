@@ -24,7 +24,7 @@ whole command, and so is a name that runs no test or a failing one unmutated. De
 tests/performance and `alone` entries then run one at a time with nothing beside them. After each, the original bytes
 go back and their hash is checked; a copy whose restore fails is discarded.
 
-The outcome is `killed` (non-zero exit and `expect` present), `killed_elsewhere` (non-zero exit without `expect`) or
+The outcome is `killed` (non-zero exit and `expect` present, outside the lines of tests that passed), `killed_elsewhere` (non-zero exit without `expect`) or
 `survived`. Each deciding output goes to <out>/<name>.log and the results to <out>/mutations.json; exit 1 unless every
 entry was killed. Ctrl-C, SIGTERM and SIGHUP stop the commands and remove the copies; after a kill the next run removes
 the copies whose owner has gone.
@@ -54,11 +54,17 @@ ROOT = Path(__file__).resolve().parents[2]
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
 WORKERS = min(4, max(1, (os.cpu_count() or 1) // 2))
 TIMEOUT = 1200
+PASSED = re.compile(r'\s*(?:\u2714 |--- PASS: |ok \d+ - |test\w* \(.*\) \.\.\. ok$)')
 GO_CACHES = ('.tools/go-cache', '.tools/go-path')
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def shows(expect, output):
+    """Whether the failing output names `expect`. Lines about tests that passed do not count: node prints every title."""
+    return any(expect in line for line in output.splitlines() if not PASSED.match(line))
 
 
 def failure_lines(output, limit=8):
@@ -303,7 +309,7 @@ class Run:
         if key and self.named_passes[key]:
             try:
                 code, output = self.execute(copy, list(key[0]), key[1])
-                if code != 0 and entry['expect'] in output:
+                if code != 0 and shows(entry['expect'], output):
                     return 'named_test', code, output
             except subprocess.TimeoutExpired:
                 pass
@@ -335,7 +341,7 @@ class Run:
             self.free.put(copy)
         log = self.out / (entry['name'] + '.log')
         log.write_text(output)
-        outcome = 'survived' if code == 0 else 'killed' if entry['expect'] in output else 'killed_elsewhere'
+        outcome = 'survived' if code == 0 else 'killed' if shows(entry['expect'], output) else 'killed_elsewhere'
         return {'mutation': entry['name'], 'file': entry['file'], 'exit_code': code, 'outcome': outcome,
                 'decided_by': decided_by, 'expect': entry['expect'], 'first_failures': failure_lines(output),
                 'log': str(log), 'restored_sha256': sha(original), 'elapsed_seconds': round(time.monotonic() - started, 3)}

@@ -248,7 +248,8 @@ expect}` entries kept beside the tests (for example
 A mutant counts as `killed` only when the command fails and its output contains
 `expect`, the target test (CP-066). Otherwise it is `killed_elsewhere` or
 `survived`, and the script exits 1. Keep each `--out` directory as evidence.
-Only one run per checkout is allowed; a second exits before touching any file (CP-113).
+Each run plants its defects in disposable copies, several at once, and never edits the checkout, so other work may go on
+beside it (CP-113). Generator tests under `tests/performance` and entries marked `alone` run one at a time; keep the machine quiet for those.
 
 ## Current reusable suites
 
