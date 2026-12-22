@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Run one unittest directory verbosely and record each test's outcome by test id only.
+"""Run one unittest directory verbosely and record each test's outcome and seconds by test id only.
 
 usage: unittest_outcomes.py TEST_DIRECTORY OUTCOMES_JSON
+
+The file is {"tests": {id: {"outcome": word, "seconds": number}}, "fixtures": {module.Class: seconds}}. A test's
+seconds include setUp, tearDown and its cleanups; fixtures are the class and module set-up and tear-down around them.
 
 scripts/dev/ci.py prints these ids to the hosted log so a reader can see which tests ran, were skipped or failed. An id
 is module.Class.method from test source; failure text, skip reasons and test output stay in the local stderr file.
@@ -9,6 +12,7 @@ Exit 1 when any test failed or errored, or when nothing ran.
 """
 import json
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -19,6 +23,22 @@ class Outcomes(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.outcomes = {}
+        self.seconds = {}
+        self.fixtures = {}
+        self._started = 0.0
+
+    def startTest(self, test):
+        super().startTest(test)
+        self._started = time.monotonic()
+
+    def stopTest(self, test):
+        self.seconds[test.id()] = self.seconds.get(test.id(), 0.0) + time.monotonic() - self._started
+        super().stopTest(test)
+
+    def add_fixture(self, cls, seconds):
+        if cls is not None:
+            name = f'{cls.__module__}.{cls.__qualname__}'
+            self.fixtures[name] = self.fixtures.get(name, 0.0) + seconds
 
     def record(self, test, outcome):
         # A failed subtest marks its test; a later success report for the same test never hides it.
@@ -55,10 +75,40 @@ class Outcomes(unittest.TextTestResult):
         self.record(test, 'unexpected_success')
 
 
+class TimedSuite(unittest.TestSuite):
+    """Times the fixtures unittest runs between tests, which no result method is told about. These four methods are
+    private to unittest.suite; tests/foundation/test_ci_diagnostics.py fails if they stop being called."""
+
+    def _timed(self, result, cls, call, *args):
+        started = time.monotonic()
+        try:
+            call(*args)
+        finally:
+            result.add_fixture(cls, time.monotonic() - started)
+
+    def _handleClassSetUp(self, test, result):
+        self._timed(result, test.__class__, super()._handleClassSetUp, test, result)
+
+    def _handleModuleFixture(self, test, result):
+        self._timed(result, test.__class__, super()._handleModuleFixture, test, result)
+
+    def _tearDownPreviousClass(self, test, result):
+        previous = getattr(result, '_previousTestClass', None)
+        self._timed(result, previous, super()._tearDownPreviousClass, test, result)
+
+    def _handleModuleTearDown(self, result):
+        previous = getattr(result, '_previousTestClass', None)
+        self._timed(result, previous, super()._handleModuleTearDown, result)
+
+
 def main(directory, destination):
-    suite = unittest.defaultTestLoader.discover(directory, top_level_dir=directory)
+    loader = unittest.TestLoader()
+    loader.suiteClass = TimedSuite
+    suite = loader.discover(directory, top_level_dir=directory)
     result = unittest.TextTestRunner(verbosity=2, resultclass=Outcomes).run(suite)
-    Path(destination).write_text(json.dumps(result.outcomes, indent=1, sort_keys=True) + '\n')
+    tests = {test: {'outcome': outcome, 'seconds': result.seconds.get(test, 0.0)}
+             for test, outcome in result.outcomes.items()}
+    Path(destination).write_text(json.dumps({'tests': tests, 'fixtures': result.fixtures}, indent=1, sort_keys=True) + '\n')
     return not (result.wasSuccessful() and result.testsRun)
 
 
