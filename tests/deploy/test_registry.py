@@ -391,6 +391,7 @@ class SyncReferences(unittest.TestCase):
             paths['valhalla_go'].write_text('old')
             paths['road_sdk'].write_text(json.dumps({'version': 1, 'image': 'old', 'engine_identity': 'id'}))
             paths['routing_dockerfile'].write_text('FROM old\nCOPY a /a\n')
+            paths['discovery_dockerfile'].write_text('FROM old\nCOPY b /b\n')
             sync = lambda: pins.sync_references(folder/'pins', paths)
             sync()
             found, _ = pins.load(folder/'pins')
@@ -404,6 +405,7 @@ class SyncReferences(unittest.TestCase):
             self.assertIn(f'const ValhallaImage = "{valhalla}"\n', paths['valhalla_go'].read_text())
             self.assertEqual(json.loads(paths['road_sdk'].read_text()), {'version': 1, 'image': valhalla, 'engine_identity': 'id'})
             self.assertEqual(paths['routing_dockerfile'].read_text(), f'FROM {valhalla}\nCOPY a /a\n')
+            self.assertEqual(paths['discovery_dockerfile'].read_text(), f"FROM {pins.reference('nominatim', found['nominatim'])}\nCOPY b /b\n")
             self.assertEqual({k: stack_images[k] for k in ('postgis', 'gateway', 'cache')},
                              {key: pins.reference(name, found[name]) for key, name in pins.STACK_PINS.items()})
             self.assertEqual(stack_images['gateway'], pins.reference('caddy', found['caddy']))

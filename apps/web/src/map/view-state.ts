@@ -1,3 +1,4 @@
+import {pageLeaving} from '../page-leaving';
 import {parseView,viewLink,type View,type Filters,type PublicSelection,type MapScope} from './model';
 // References only. Rehydration always refetches current permitted data; payloads,
 // drafts, labels, search text, routes, tokens and geolocation are never stored.
@@ -24,4 +25,6 @@ export function rememberPrivateReference(kind:PrivateReferenceKind,id:string|nul
   else sessionStorage.removeItem(key);
  }catch{/* no private payload fallback */}
 }
+// After a restore that failed: forget the item, unless the page is leaving and the reloaded one should try again.
+export function dropUnavailableReference(kind:PrivateReferenceKind){if(!pageLeaving())rememberPrivateReference(kind,null);}
 export {parseView};

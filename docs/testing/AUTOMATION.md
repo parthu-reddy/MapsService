@@ -25,6 +25,45 @@ A review project may use `https://maps-review.test` with a test CA trusted
 only inside its disposable browser environment. Certificate verification
 remains enabled.
 
+#### One command for the review stack, in all five engine profiles
+
+`scripts/e2e/review_stack.py` prepares everything the live specs need on one owned `maps-review-*` project, runs them
+through `maps_session.py --live-stack`, and removes only what it created:
+
+```bash
+python3 scripts/e2e/review_stack.py all
+```
+
+`up`, `run [--profile P] [--journey J]` and `down` do one step each. It uses the published gateway pin, a verified
+IdentityService jar, and the existing `scripts/dev/local_*_fixture.py` scripts. Set `MAPS_LIVE_COMPOSE_PROJECT` for a name other than
+`maps-review-live`. Preparation takes about two minutes when the images are present; a missing input is named before
+anything starts. Origin `https://localhost:8444`, throwaway certificate, base path `/` only (the server's proxy answers
+404 below `/maps-service`).
+
+- **Run only what a change needs.** `run --changed [BASE]` picks journeys from the files changed since `BASE` (default
+  `main`); `run --tag postal` picks a feature. A shared or unrecognised file picks every journey and is named. Add
+  `--profile chromium-desktop` while developing; run all five profiles once, on the final code.
+- **Add a browser test only for an important case** (user, 22 December 2026): a serious failure that only a real browser with
+  real accounts can catch, such as private data reaching another account, access after sign-out or revocation, a wrong or
+  private download, or a copied link that exposes private data. Check existing suites first; cover the rest with unit tests.
+- **Videos for a person to review** are opt-in: `scripts/e2e/videos.py record`, then `index`, writes them with an offline
+  `index.html` to `evidence/P15/P15-T025/videos/<run id>/` in the main checkout (git-ignored). They are ordinary runs with the
+  ordinary assertions, and each suite, base and browser that already ran is skipped. The real-account suite is filmed only on an
+  owned `maps-review-*` stack on `https://localhost`; its throwaway codes are visible, and traces stay off. Never share or
+  commit these files. Videos have no sound and do not replace the screen-reader checklist.
+- **Every new browser journey gets tags** (user, 22 December 2026). Add it to `JOURNEYS` and `TAGS` in
+  `scripts/e2e/review_stack.py`, tagged with every feature it touches, and give a new feature folder a line in `OWNED`.
+  `tests/foundation/test_review_stack.py` fails for a test without tags. Five older specs (`OTHER_SPECS`) need their own
+  preparation and are still run with `maps_session.py`; tags do not select them.
+- Each journey runs alone, in its own browser run. `evidence/P12/review-stack/<stamp>-journeys/summary.json` reads
+  every result from Playwright's report and links the raw evidence. A failed journey also keeps container states and logs.
+- The app offers place search only with a national release attached, and saved routes, relations and analysis only
+  without one. The stack's `release-fixture` publishes one synthetic release set that forwards to the stack's own
+  search, postal and routing services. Journeys that need both reload between them (`reloadWithRelease`).
+- P15-T016 needs one-minute credentials, so `run` restarts IdentityService around it.
+- The fixture raises two gateway budgets for one client address (sign-ins an hour, public requests a second), because
+  every actor and engine shares it. These runs therefore say nothing about those limits.
+
 For the complete controlled-response lifecycle inventory, omit `--origin`.
 The runner builds the existing session-app fixture, binds it only to loopback,
 starts its own ordinary Quick Tunnel and stops both owned processes afterward.

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {VectorTile} from '@mapbox/vector-tile';
 import {PbfReader} from 'pbf';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout} from './fixtures';
+import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,bodyOf,jsonOf,panIntoView,panClientIntoView} from './fixtures';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
 const list=(page:Page)=>page.getByRole('list',{name:'Private areas',exact:true});
@@ -25,7 +25,7 @@ async function overlay(context:BrowserContext){
  expect(response.headers()['cache-control']).toBe('private, no-store');const vary=response.headers().vary?.split(',').map(s=>s.trim().toLowerCase());expect(vary).toEqual(expect.arrayContaining(['cookie','authorization']));
  const body=await response.json();expect(body.type).toBe('FeatureCollection');return body;
 }
-async function topology(page:Page){
+async function inspectListeners(page:Page){
  const cdp=await page.context().newCDPSession(page),scripts=new Map<string,string>(),owned:Record<string,number>={},all:Record<string,number>={},other:Record<string,number>={};
  cdp.on('Debugger.scriptParsed',entry=>scripts.set(entry.scriptId,entry.url));
  try{await cdp.send('Debugger.enable');for(const [name,expression] of Object.entries({window:'window',document:'document',canvas:"document.querySelector('.map-canvas canvas')",container:"document.querySelector('.map-canvas')"})){
@@ -34,8 +34,44 @@ async function topology(page:Page){
   for(const listener of observed.listeners){const url=scripts.get(listener.scriptId)??'';if(url.startsWith(origin+'/assets/'))owned[name]++;else{const source=url===''?'anonymous':url.includes('playwright')?'browser-tool':'other';other[name+':'+source]=(other[name+':'+source]??0)+1;}}
   await cdp.send('Runtime.releaseObject',{objectId:object.result.objectId!});
  }}finally{await cdp.detach();}
- expect(owned.window,'Owned application window listener inventory must be nonempty').toBeGreaterThan(0);expect(owned.canvas).toBeGreaterThan(0);
  return {owned,all,other};
+}
+// Net listeners the application registered on the window, document, map container and canvas, counted at the platform calls
+// every engine shares. A listener is the application's when the script that added it came from /assets/ on this origin.
+async function observeListeners(page:Page){
+ await page.addInitScript((assets:string)=>{
+  type Row={kind:string;key:string};
+  const rows=new Map<EventTarget,Row[]>(),ids=new WeakMap<object,number>();let next=0;
+  const add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener;
+  const key=(type:string,listener:object,options:any)=>{let id=ids.get(listener);if(id===undefined){id=++next;ids.set(listener,id);}return type+':'+id+':'+(typeof options==='boolean'?options:!!options?.capture);};
+  const drop=(target:EventTarget,name:string)=>{const kept=(rows.get(target)??[]).filter(row=>row.key!==name);if(kept.length)rows.set(target,kept);else rows.delete(target);};
+  EventTarget.prototype.addEventListener=function(this:EventTarget,type:string,listener:any,options:any){
+   const target=this??window;
+   if(listener&&!options?.signal?.aborted&&(target===window||target===document||target instanceof HTMLElement)){
+    const name=key(type,listener,options),found=rows.get(target)??[];
+    if(!found.some(row=>row.key===name)){
+     rows.set(target,[...found,{kind:(new Error().stack??'').includes(assets)?'owned':'other',key:name}]);
+     if(options?.once)add.call(target,type,()=>drop(target,name),{once:true,capture:!!options.capture});
+     options?.signal?.addEventListener('abort',()=>drop(target,name),{once:true});
+    }
+   }
+   return add.call(target,type,listener,options);
+  };
+  EventTarget.prototype.removeEventListener=function(this:EventTarget,type:string,listener:any,options:any){
+   const target=this??window;if(listener)drop(target,key(type,listener,options));
+   return remove.call(target,type,listener,options);
+  };
+  (window as any).__ownedListeners=()=>Object.fromEntries(Object.entries({window,document,canvas:document.querySelector('.map-canvas canvas'),container:document.querySelector('.map-canvas')}).map(([name,target])=>[name,target?(rows.get(target)??[]).filter(row=>row.kind==='owned').length:-1]));
+ },origin+'/assets/');
+}
+async function topology(page:Page){
+ const owned=await page.evaluate(()=>(window as any).__ownedListeners()) as Record<string,number>;
+ for(const count of Object.values(owned))expect(count,'Actual map DOM object must exist').toBeGreaterThanOrEqual(0);
+ expect(owned.window,'Owned application window listener inventory must be nonempty').toBeGreaterThan(0);expect(owned.canvas).toBeGreaterThan(0);
+ // Chromium can also list the listeners themselves. It must agree, which checks the count the other engines rely on.
+ if(page.context().browser()!.browserType().name()!=='chromium')return {owned,all:{},other:{}};
+ const inspected=await inspectListeners(page);expect(inspected.owned,'Inspector and platform-call listener inventories must agree').toEqual(owned);
+ return inspected;
 }
 async function independent(context:BrowserContext,expected:string[],oracle:Record<string,string[]>){
  const page=await context.newPage();
@@ -44,6 +80,7 @@ async function independent(context:BrowserContext,expected:string[],oracle:Recor
   await expect(page.getByRole('status',{name:'Map status',exact:true})).toHaveText('Public map ready.',{timeout:25000});
   await expect(page.getByLabel('Private overlay state',{exact:true})).toHaveText(JSON.stringify(expected));
   await expect.poll(async()=>JSON.parse(await page.getByLabel('Rendered private feature IDs',{exact:true}).innerText())).toEqual(expected);
+  await panClientIntoView(page,oracle);
   await page.getByText('Rendered public features',{exact:true}).click();const decoded=JSON.parse(await page.locator('#features').innerText());
   for(const [layer,ids] of Object.entries(oracle))for(const id of ids)expect(decoded[layer],'Hand-authored public fixture feature IDs').toContain(id);
   await expect.poll(async()=>JSON.parse(await page.getByLabel('Private overlay topology',{exact:true}).innerText()).sources).toBe(1);
@@ -107,7 +144,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
  const state='osm:way:501', primary='osm:way:1', cafe='osm:node:2';
  const expectedPINs=['123456','234567'];
  const second='9000'+String((Number(phone.slice(4))+1)%1000000).padStart(6,'0');
- const other=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1280,height:1000}});
+ const other=await browser.newContext({ignoreHTTPSErrors:loopbackReview,viewport:{width:1280,height:1000}});
  const comparison=await other.newPage();
  const steps:unknown[]=[];
  const failures:string[]=[];
@@ -153,7 +190,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   const requested=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/tiles/'+xyz+'.mvt'),{timeout:30000});
   const requestedStyle=page.waitForResponse(response=>response.status()===200&&new URL(response.url()).pathname.endsWith('/styles/streets.json'),{timeout:30000});
   const [tileResponse,style]=await Promise.all([requested,requestedStyle,page.goto(origin+'/'),mapReady(page)]);
-  const raw=await tileResponse.body();
+  const raw=await bodyOf(page,tileResponse);
   const tile=new VectorTile(new PbfReader(raw));
   const decoded=Object.fromEntries(Object.entries(tile.layers).map(([name,layer])=>[
    name,[...new Set(Array.from({length:layer.length},(_,i)=>layer.feature(i).properties.feature_ref))].sort(),
@@ -166,7 +203,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   const boundary=tile.layers.boundaries.feature(0).properties;
   expect(boundary).toMatchObject({feature_ref:state,class:'administrative',admin_level:'4',osm_id:'501',osm_type:'way'});
   steps.push({stage:'pinned_tile',xyz,path:new URL(tileResponse.url()).pathname,sha256:sha(raw),
-   style:{path:new URL(style.url()).pathname,sha256:sha(await style.body())},expected,observed:decoded});
+   style:{path:new URL(style.url()).pathname,sha256:sha(await bodyOf(page,style))},expected,observed:decoded});
 
   await signIn(page);
   const actorA=(await session(context)).subject;
@@ -200,6 +237,7 @@ test('original P06-T018 compares public filters and private access to the fixtur
   await expect.poll(()=>pink(page)).toBeGreaterThan(10);
 
   stage='public_filters';
+  await panIntoView(page,visible,state);
   await expect.poll(visible).toEqual(expect.arrayContaining([primary,cafe,state]));
   const baseline=await visible();
   const filters=[
@@ -249,8 +287,9 @@ test('original P06-T018 compares public filters and private access to the fixtur
   const preflight=await context.request.fetch(overlayURL,{method:'OPTIONS',headers:{Origin:hostileOrigin,'Access-Control-Request-Method':'GET'}});
   const hostile=await context.request.get(overlayURL,{headers:{Origin:hostileOrigin}});
   const trusted=await context.request.get(overlayURL,{headers:{Origin:origin}});
-  const refusedPublic=await other.request.get(tileResponse.url(),{headers:{Origin:hostileOrigin}});
+  const sharedPublic=await other.request.get(tileResponse.url(),{headers:{Origin:hostileOrigin}});
   const publicTile=await other.request.get(tileResponse.url());
+  const refusedPublicAPI=await other.request.get(origin+'/api/v1/capabilities',{headers:{Origin:hostileOrigin}});
   expect(preflight.status()).toBe(405);
   expect(hostile.status()).toBe(403);
   for(const response of [preflight,hostile]){
@@ -261,14 +300,19 @@ test('original P06-T018 compares public filters and private access to the fixtur
   expect(trusted.status()).toBe(200);
   expect(trusted.headers()['cache-control']).toBe('private, no-store');
   expect((await trusted.json()).features.map((feature:{id:string})=>feature.id)).toEqual([id]);
-  expect(refusedPublic.status()).toBe(403);
-  expect(refusedPublic.headers()['access-control-allow-origin']).toBeUndefined();
+  // The gateway shares map data (tiles, styles, glyphs) with any origin, never with credentials, so an independent client
+  // elsewhere can draw it (ApiGateway MapsCorsFilter). Every other public address still refuses a foreign origin.
+  expect(sharedPublic.status()).toBe(200);
+  expect(sharedPublic.headers()['access-control-allow-origin']).toBe('*');
+  expect(sharedPublic.headers()['access-control-allow-credentials']).toBeUndefined();
+  expect(refusedPublicAPI.status()).toBe(403);
+  expect(refusedPublicAPI.headers()['access-control-allow-origin']).toBeUndefined();
   expect(publicTile.status()).toBe(200);
   expect(publicTile.headers()['access-control-allow-origin']).toBe('*');
   expect(publicTile.headers()['access-control-allow-credentials']).toBeUndefined();
   expect(sha(await publicTile.body())).toBe(sha(raw));
   steps.push({stage:'private_cors',preflight:preflight.status(),hostile:hostile.status(),trusted:trusted.status(),
-   foreign_public:refusedPublic.status(),public_tile:publicTile.status(),
+   foreign_public:sharedPublic.status(),public_tile:publicTile.status(),
    public_cors:publicTile.headers()['access-control-allow-origin'],private:await privateAccess()});
 
   stage='independent_client';
@@ -356,10 +400,10 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
  let b:BrowserContext|undefined,pageB:Page|undefined,actorA='',actorB='',id='',held=false,released=false,release:()=>void=()=>{},done:Promise<void>=Promise.resolve(),registered=false,cleanupError=false;
  const completed:Record<string,unknown>={},diagnostics={page_errors:0,console_errors:0};let primaryError:unknown,stage='sign-in';const cleanupErrors:string[]=[],httpFailures:{operation:string;status:number}[]=[];
  const progress=async(next:string)=>{stage=next;await appendFile(info.outputPath('procedure-progress.jsonl'),JSON.stringify({at:new Date().toISOString(),stage,completed:Object.keys(completed)})+'\n');};
- const topologySamples:Awaited<ReturnType<typeof topology>>[]=[];const consoleFailures:{source:string;status:number|null}[]=[];const watch=(p:Page)=>{p.on('response',r=>{const pathname=new URL(r.url()).pathname;if(r.status()>=400)httpFailures.push({operation:pathname.startsWith('/api/v1/maps-session/')?'session':pathname.includes('/areas/overlay/')?'overlay':pathname.startsWith('/api/v1/areas')?'area':pathname.includes('/postal-codes/')?'postal':'other',status:r.status()});});p.on('pageerror',()=>diagnostics.page_errors++);p.on('console',event=>{if(event.type()==='error'){const url=event.location().url,source=url.endsWith('/favicon.ico')?'favicon':url.includes('/assets/')?'app_asset':url.startsWith(origin)?'same_origin':'other',status=Number(event.text().match(/status of ([0-9]{3})/)?.[1])||null;consoleFailures.push({source,status});if(!(source==='favicon'&&status===404))diagnostics.console_errors++;}});};watch(page);
+ const topologySamples:Awaited<ReturnType<typeof topology>>[]=[];const consoleFailures:{source:string;status:number|null}[]=[];const watch=(p:Page)=>{p.on('response',r=>{const pathname=new URL(r.url()).pathname;if(r.status()>=400)httpFailures.push({operation:pathname.startsWith('/api/v1/maps-session/')?'session':pathname.includes('/areas/overlay/')?'overlay':pathname.startsWith('/api/v1/areas')?'area':pathname.includes('/postal-codes/')?'postal':'other',status:r.status()});});p.on('pageerror',()=>diagnostics.page_errors++);p.on('console',event=>{if(event.type()==='error'){const url=event.location().url,source=url.endsWith('/favicon.ico')?'favicon':url===origin+'/api/v1/release/bootstrap'?'release_bootstrap':url.includes('/assets/')?'app_asset':url.startsWith(origin)?'same_origin':'other',status=Number(event.text().match(/status of ([0-9]{3})/)?.[1])||null;consoleFailures.push({source,status});if(!(['favicon','release_bootstrap'].includes(source)&&status===404))diagnostics.console_errors++;}});};watch(page);
  try{
   await page.goto(origin+'/');await mapReady(page);await signIn(page);actorA=(await session(context)).subject;expect(actorA).toMatch(uuid);
-  b=await browser.newContext({ignoreHTTPSErrors:false,acceptDownloads:true,viewport:{width:1280,height:1000}});pageB=await b.newPage();b.setDefaultTimeout(6000);b.setDefaultNavigationTimeout(15000);watch(pageB);
+  b=await browser.newContext({ignoreHTTPSErrors:loopbackReview,acceptDownloads:true,viewport:{width:1280,height:1000}});pageB=await b.newPage();await observeListeners(pageB);b.setDefaultTimeout(6000);b.setDefaultNavigationTimeout(15000);watch(pageB);
   await pageB.goto(origin+'/');await mapReady(pageB);await signIn(pageB,second);actorB=(await session(b)).subject;expect(actorB).toMatch(uuid);expect(actorA).not.toBe(actorB);
   // Operator-owned grant/approval setup is separate from both rendered sign-ins.
   await sql(`INSERT INTO spatial.actor_authorities(issuer,subject,role,approved) VALUES('${authority}','${actorA}','editor',true),('${authority}','${actorB}','viewer',true) ON CONFLICT(issuer,subject) DO UPDATE SET role=EXCLUDED.role,approved=true,active=true,epoch=spatial.actor_authorities.epoch+1;`);
@@ -382,8 +426,8 @@ test('original P06-T027 T028 T029 use real actors for overlay isolation committe
   await page.getByRole('button',{name:'Open area studio',exact:true}).click();await page.getByRole('button',{name:'Refresh saved areas',exact:true}).click();await page.getByLabel('Saved area',{exact:true}).selectOption(id);await page.getByRole('button',{name:'Load selected area',exact:true}).click();
   await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Loaded saved revision 1');await page.getByLabel('Area ring',{exact:true}).selectOption({label:'Part 1 · outer 0'});
   await page.getByLabel('Area longitude',{exact:true}).fill(String(fixture.edited_first_longitude));await page.getByRole('button',{name:'Apply area coordinate',exact:true}).click();
-  const refreshed=page.waitForResponse(async response=>new URL(response.url()).pathname.includes('/areas/overlay/')&&response.status()===200&&(await response.json()).features.some((f:{id:string;properties:{revision:number}})=>f.id===id&&f.properties.revision===2));
-  await page.getByRole('button',{name:'Save area',exact:true}).click();await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 2');const updated=await(await refreshed).json();
+  const refreshed=page.waitForResponse(async response=>new URL(response.url()).pathname.includes('/areas/overlay/')&&response.status()===200&&(await jsonOf(page,response)).features.some((f:{id:string;properties:{revision:number}})=>f.id===id&&f.properties.revision===2));
+  await page.getByRole('button',{name:'Save area',exact:true}).click();await expect(page.getByRole('status',{name:'Persistence status',exact:true})).toContainText('Saved revision 2');const updated=await jsonOf(page,await refreshed);
   const changed=updated.features.find((f:{id:string})=>f.id===id);expect(changed.geometry.coordinates.flat(Infinity)).toContain(fixture.edited_first_longitude);
   const committed=await context.request.get(origin+'/api/v1/areas/'+id);expect(committed.status()).toBe(200);const saved=await committed.json();expect(saved.revision).toBe(2);expect(JSON.parse(saved.document_json).geometry.coordinates.flat(Infinity)).toContain(fixture.edited_first_longitude);
   await page.getByRole('button',{name:'Close area studio',exact:true}).click();await expect(choice(page,id),'P06-T028: committed overlay revision refreshes in the live UI').toContainText('revision 2');await expect.poll(()=>pink(page)).toBeGreaterThan(10);

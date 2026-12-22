@@ -718,7 +718,7 @@ jobs:
             write planetiler "$SHA" "$PLANETILER" "MapsService@$SHA deploy/Dockerfile.planetiler"
             python3 scripts/deploy/pins.py --check
             python3 scripts/deploy/pins.py --sync-references
-            git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json config/technology/P02-candidates.json internal/nationaltiles/planetiler_pin.go internal/nationaltiles/valhalla_pin.go config/toolchain/native-road-sdk.json deploy/Dockerfile.routing
+            git add deploy/pins config/toolchain/stack-images.json config/deploy/national-search.json config/technology/P02-candidates.json internal/nationaltiles/planetiler_pin.go internal/nationaltiles/valhalla_pin.go config/toolchain/native-road-sdk.json deploy/Dockerfile.routing deploy/Dockerfile.discovery
             if git diff --cached --quiet; then echo "pins unchanged"; break; fi
             git commit -m "Pin Maps images from publish-images run ${GITHUB_RUN_ID}" \
               -m "Built from MapsService ${SHA}, ApiGateway ${GATEWAY_COMMIT}."

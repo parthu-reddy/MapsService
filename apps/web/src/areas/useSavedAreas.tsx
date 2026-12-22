@@ -2,7 +2,7 @@ import {ResourceExport} from './ResourceExport';
 import {usePrivateScope} from '../Session';
 import {discardsAccountWork,type PrivateClearReason} from '../session-controller';
 import {useEffect,useRef,useState} from 'react';
-import {readPrivateReference,rememberPrivateReference} from '../map/view-state';
+import {readPrivateReference,dropUnavailableReference,rememberPrivateReference} from '../map/view-state';
 import {useMetadata} from '../metadata/useMetadata';
 import type {Map as MapGL,GeoJSONSource} from 'maplibre-gl';
 import {areaRequest,publicSnapshot,savedSnapshot,savedPage,savedAreaExport,AreaFailure,type SavedArea,type SavedPage,type SaveOperation,type RepairConsent} from './saved';
@@ -62,7 +62,7 @@ export function useSavedAreas({open,version,getDraft,getRepair,loadDraft,map,loc
  function display(value:SavedArea){setPublicPreview(null);rememberPrivateReference('area',value.id);if(head.current?.id===value.id&&head.current.revision>value.revision)return;head.current=value;setRestored(null);setCurrent(value);setSelected(value.id);}
  function stop(){running.current=false;epoch.current++;resources.current.cancelRequest();setBusy(false);if(pending.current){setUncertain(true);setMessage('Save outcome unknown. Retry the same save to recover its committed result. Draft retained.');}}
  useEffect(()=>{const id=readPrivateReference('area');if(!id)return;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6000);let disposed=false;const generation=interaction.current;
-  void areaRequest('/'+id,controller.signal).then(savedSnapshot).then(value=>{if(value.id!==id)throw Error('Saved area identity mismatch');if(!disposed&&generation===interaction.current&&!head.current){setRestored(value);setSelected(value.id);}}).catch(()=>{if(!disposed&&generation===interaction.current&&!head.current)rememberPrivateReference('area',null);if(!disposed&&generation===interaction.current&&!head.current)setOverlayStatus('Saved area could not be restored. Refresh saved areas to check access.');}).finally(()=>clearTimeout(timer));
+  void areaRequest('/'+id,controller.signal).then(savedSnapshot).then(value=>{if(value.id!==id)throw Error('Saved area identity mismatch');if(!disposed&&generation===interaction.current&&!head.current){setRestored(value);setSelected(value.id);}}).catch(()=>{if(!disposed&&generation===interaction.current&&!head.current)dropUnavailableReference('area');if(!disposed&&generation===interaction.current&&!head.current)setOverlayStatus('Saved area could not be restored. Refresh saved areas to check access.');}).finally(()=>clearTimeout(timer));
   return()=>{disposed=true;controller.abort();clearTimeout(timer);};
  },[]);
  useEffect(()=>{if(!open)stop();return()=>{epoch.current++;resources.current.dispose();};},[open]);

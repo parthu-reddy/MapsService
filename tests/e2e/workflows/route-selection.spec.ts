@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {PNG} from 'pngjs';
 import {observeResources,resourceCounts} from '../areas/resources';
+import {retainedDOM} from './retained';
 
 // Distinct from the long style/context journey: actually repeat the user action
 // that replaces a route, checking one completed native read per explicit load.
@@ -24,7 +25,7 @@ test('repeated saved route selection releases prior state with one request per a
    await expect(page.getByLabel('Saved route identity')).toContainText(fixture.route_id);
    await expect.poll(async()=>{const png=PNG.sync.read(await page.locator('.map-canvas').screenshot());let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-161)<4&&Math.abs(png.data[i+1]-63)<4&&Math.abs(png.data[i+2]-130)<4)n++;return n;}).toBeGreaterThan(20);
    expect(reads.length-before).toBeGreaterThanOrEqual(1);expect(reads.length-before-1,'reads beyond the selection read must each follow a session poll').toBeLessThanOrEqual(polls-pollsBefore+1);expect(reads.at(-1)!.status).toBe(200);
-   await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null,heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await cdp.send('Memory.getDOMCounters'):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
+   await cdp?.send('HeapProfiler.collectGarbage');const metrics=cdp?(await cdp.send('Performance.getMetrics')).metrics:null,heap=metrics?.find((m:{name:string})=>m.name==='JSHeapUsedSize')!.value??null,dom=cdp?await retainedDOM(page,cdp):null,resources=await resourceCounts(page),maps=await page.evaluate(()=>(window as any).__mapsResourceSnapshot?.());
    expect(maps).toHaveLength(1);rows.push({cycle,elapsed_ms:Date.now()-started,reads:reads.length-before,heap,dom,resources,maps});const baseline=rows[0];
    expect(maps).toEqual(baseline.maps);expect(resources.workers).toBe(baseline.resources.workers);expect(resources.keydown).toBe(baseline.resources.keydown);expect(resources.blobURLs).toBe(baseline.resources.blobURLs);expect(resources.webgl).toBe(1);expect(resources.canvases).toBe(1);
    for(const kind of ['Buffer','Texture','Program'] as const)expect(resources.gpu[kind]).toBeLessThanOrEqual(baseline.resources.gpu[kind]+8);

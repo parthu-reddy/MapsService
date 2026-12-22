@@ -1,9 +1,9 @@
-import {test,expect,type Page,type BrowserContext} from '@playwright/test';
+import {test,expect,type Page,type BrowserContext,type Request} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {PNG} from 'pngjs';
-import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout} from './fixtures';
+import {root,origin,phone,authority,uuid,sql,fixtureOwner,signIn,session,logout,loopbackReview,nationalRelease,reloadWithRelease,productPath,jsonOf} from './fixtures';
 import {observeResources,resourceCounts} from '../areas/resources';
 
 const sha=(v:Buffer|string)=>createHash('sha256').update(v).digest('hex');
@@ -58,15 +58,17 @@ test('original P12-T002 selection persists across style changes and reload', asy
  let stage = 'sign-in', actorA = '', actorB = '', spatialActors = false, routingActors = false;
  let areaId: string | undefined, routeId: string | undefined, sectionId: string | undefined;
  let terrainPNG = 0, terrainCredentials = false;
- const terrainHeaders:Promise<void>[]=[];
+ const terrainRequests:{request:Request;read:boolean;headers:Promise<void>}[]=[];
 
  function observe(actor: string, tab: Page) {
   tab.on('pageerror', () => failures.push(actor + ':' + stage + ':page_error'));
   tab.on('request', request => {
    if (!new URL(request.url()).pathname.startsWith('/terrain/'))return;
-   terrainHeaders.push(request.allHeaders().then(headers=>{
-    if(headers.cookie||headers.authorization||headers['x-csrf-token'])terrainCredentials=true;
-   }).catch(()=>{failures.push(actor+':'+stage+':terrain_headers_unavailable');}));
+   const sent={request,read:false,headers:Promise.resolve()};
+   sent.headers=request.allHeaders().then(headers=>{
+    sent.read=true;if(headers.cookie||headers.authorization||headers['x-csrf-token'])terrainCredentials=true;
+   }).catch(()=>{if(stage!=='complete')failures.push(actor+':'+stage+':terrain_headers_unavailable');}); // judged by then
+   terrainRequests.push(sent);
   });
   tab.on('response', response => {
    const url = new URL(response.url());
@@ -77,7 +79,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
     optionalResponses.push({actor, stage, status: response.status()});
     return;
    }
-   const op = url.pathname.split('/').slice(3, 4).join('') || 'map';
+   const op = productPath(response.url()).split('/').slice(3, 4).join('') || 'map';
    failures.push([actor, stage, op, response.status()].join(':'));
   });
  }
@@ -132,7 +134,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
  }
  function denied(response:{status:()=>number}){expect([403,404]).toContain(response.status());}
 
- const other = await browser.newContext({ignoreHTTPSErrors: false, viewport: {width: 1280, height: 1000}});
+ const other = await browser.newContext({ignoreHTTPSErrors: loopbackReview, viewport: {width: 1280, height: 1000}});
  const comparison = await other.newPage();
  comparison.setDefaultTimeout(25000);
  observe('owner', page);
@@ -170,7 +172,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   const postalRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/postal-codes/123456') && r.status() === 200);
   await postal.getByRole('button', {name: 'Search PIN', exact: true}).click();
   const postalResponse = await postalRead;
-  const pinData = await postalResponse.json();
+  const pinData = await jsonOf(page, postalResponse);
   await expect(postal.getByRole('status', {name: 'Postal status'})).toContainText('loaded');
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
   await expect(postal.getByRole('button', {name: 'Select PIN 234567', exact: true})).toBeVisible();
@@ -193,7 +195,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   const restoredGeometryRead=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/postal-codes/123456/geometry')&&r.status()===200);
   const restorePINRead = page.waitForResponse(async r => {
    if (new URL(r.url()).pathname.endsWith('/postal-codes/123456') && r.status() === 200) {
-    try { restoredPinData = await r.json(); return true; } catch { return false; }
+    try { restoredPinData = await jsonOf(page, r); return true; } catch { return false; }
    }
    return false;
   });
@@ -205,7 +207,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredPinData.release.boundary_release_id).toMatch(uuid);
   expect(restoredPinData.release.release_id).toBe(pinData.release.release_id);
   expect(restoredPinData.release.boundary_release_id).toBe(pinData.release.boundary_release_id);
-  const geometry=await (await restoredGeometryRead).json();
+  const geometry=await jsonOf(page, await restoredGeometryRead);
   expect(geometry.id).toBe('IN:123456');
   expect(geometry.properties.boundary_release_id).toBe(pinData.release.boundary_release_id);
   await expect(postal.getByRole('heading', {name: 'PIN 123456', exact: true})).toBeVisible();
@@ -219,12 +221,13 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // 2. POI Selection Journey
   stage = 'poi';
+  await reloadWithRelease(page, true);
   const search = page.getByRole('region', {name: 'Location search', exact: true});
   await search.getByLabel('Place, address, PIN or coordinate', {exact: true}).fill('Meridian Test Cafe');
   const searchRead = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/search') && r.status() === 200);
   await search.getByRole('button', {name: 'Search places', exact: true}).click();
   const searchResp = await searchRead;
-  const searchData = await searchResp.json();
+  const searchData = await jsonOf(page, searchResp);
   const poiId = 'osm:node:101';
   expect(searchData.features.map((feature:{id:string})=>feature.id)).toContain(poiId);
   await expect(search.getByRole('button', {name: 'Select ' + poiId, exact: true})).toBeVisible();
@@ -243,7 +246,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   const restorePoiRead = page.waitForResponse(async r => {
    const path = new URL(r.url()).pathname;
    if (path.includes('/features/' + poiId) && r.status() === 200) {
-    try { restoredPoiData = await r.json(); return true; } catch { return false; }
+    try { restoredPoiData = await jsonOf(page, r); return true; } catch { return false; }
    }
    return false;
   });
@@ -263,6 +266,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
 
   // 3. Custom Area Journey
   stage = 'custom_area';
+  await reloadWithRelease(page, false);
   areaId = await createArea(page, {name: 'P12-T002 Owned Area', geometry: fixture.geometry, attributes: {note: 'area-note-T002'}});
   await expect(page.getByRole('status', {name: 'Persistence status', exact: true})).toContainText('Saved revision 1');
   await page.getByRole('button', {name: 'Close area studio', exact: true}).click();
@@ -280,7 +284,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   let restoredArea: any;
   const restoreAreaRead = page.waitForResponse(async r => {
    if (new URL(r.url()).pathname === '/api/v1/areas/' + areaId && r.status() === 200) {
-    try { restoredArea = await r.json(); return true; } catch { return false; }
+    try { restoredArea = await jsonOf(page, r); return true; } catch { return false; }
    }
    return false;
   });
@@ -371,7 +375,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await mapReady(page, 'Streets');
   const restoredSection = await restoreSectionRead;
   expect(restoredSection.status()).toBe(200);
-  const restoredSectionBody=await restoredSection.json();
+  const restoredSectionBody=await jsonOf(page, restoredSection);
   expect(restoredSectionBody.id).toBe(section.id);
   expect(restoredSectionBody.revision).toBe(section.revision);
   expect(restoredSectionBody.document_json).toBe(section.document_json);
@@ -464,7 +468,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('Owned native route');
   await expect(savedRoute.getByLabel('Saved route identity', {exact: true})).toContainText('revision 2');
   await expect(savedRoute.getByRole('list', {name: 'Saved path annotations', exact: true})).toContainText('Owned path note');
-  const reloadedRoute = await restoredRouteResp.json();
+  const reloadedRoute = await jsonOf(page, restoredRouteResp);
   expect(reloadedRoute.id).toBe(routeId);
   expect(reloadedRoute.revision).toBe(2);
   expect(reloadedRoute.path_sha256).toBe(savedPathSha);
@@ -508,12 +512,21 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(domCounts.canvases).toBeLessThanOrEqual(2);
   steps.push({stage: 'resource_accumulation', baseline: steady, cycles, dom: domCounts});
 
-  await Promise.all(terrainHeaders);
+  // Chromium announces a tile request and says nothing more about it when the page moves on first, so its sent headers never
+  // come. Wait a bounded time; only a request that never started on the network may stay unread, and what the page asked it
+  // to carry is still checked.
+  await Promise.race([Promise.all(terrainRequests.map(sent=>sent.headers)),new Promise(done=>setTimeout(done,5000))]);
+  const unread=terrainRequests.filter(sent=>!sent.read).map(sent=>sent.request);
+  expect(unread.filter(request=>request.timing().startTime>0).map(request=>new URL(request.url()).pathname),'Terrain requests sent without readable headers').toEqual([]);
+  for(const request of unread)for(const name of ['cookie','authorization','x-csrf-token'])expect(request.headers()).not.toHaveProperty(name);
+  expect(terrainRequests.filter(sent=>sent.read&&sent.request.url().endsWith('.png')).length).toBeGreaterThan(0);
+  steps.push({stage:'terrain_credentials',requests:terrainRequests.length,never_started:unread.length});
   expect(terrainCredentials).toBe(false);
   stage = 'complete';
  } catch (error) {
   firstFailure = error;
  } finally {
+  await cleanupStep(failures, 'release_cleanup_failed', () => nationalRelease(false));
   await cleanupStep(failures, 'owner_page_cleanup_failed', () => page.close());
   await cleanupStep(failures, 'comparison_page_cleanup_failed', () => comparison.close());
   if (areaId) await cleanupStep(failures, 'area_cleanup_failed', () => archiveArea(context, areaId!));

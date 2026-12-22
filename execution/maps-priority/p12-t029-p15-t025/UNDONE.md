@@ -1,13 +1,19 @@
 # P12-T029 / P15-T025: what is not done
 
-Branch claude/browser-rows-4e0900. Evidence is git-ignored and only in this worktree. Results are in STATUS.md (19 December).
-Re-run the fixture suites with `run-all.sh <W01 build-a report> <log dir>`.
+Branch `claude/p12-t029-real-accounts-e8edde`, 22 December. Results and evidence paths are in STATUS.md. Evidence is git-ignored.
+Re-run: `python3 scripts/e2e/review_stack.py all` (real accounts), `run-all.sh <W01 build-a report> <log dir>` (fixtures).
 
-1. **Composed journeys with real identities** on every engine: private overlays, downloads, copy link, ACL between actors,
-   P15-T004 and P15-T016. Needs one script that builds the saved-area and feature fixtures on a `maps-review-*` stack.
-2. **Current gateway jar** for that stack: allow Maven to fetch the missing plugin dependencies, then rebuild ApiGateway.
+1. **Unexplained WebKit miss**: P12-T002 once found no saved-area overlay after switching to Dark. Not reproduced; see STATUS.md. If it
+   returns, keep the run's video and compare what `useSavedAreas.tsx` drew.
+2. **Graphics-memory check** in `tests/e2e/workflows/flows.spec.ts` fails some Android runs without a leak (STATUS.md). Judge retained
+   growth from the later samples, then prove with a planted graphics leak that it still fails. Needs a decision: it changes a pass rule.
 3. **Person**: screen-reader and readability checklist in
    `phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md`.
-4. **Unproven**: the old 502; what held the Android listener spikes; Firefox keyboard stability was repeated five times on
+   P15-T025 stays open until then.
+4. **Not filmed**: workflows and compatibility at `/maps-service/` outside Chromium desktop (user, 22 December: skip the eight repeats).
+   They last passed there on 19 December, before the reload fix. To add them: `scripts/e2e/videos.py record`.
+5. **Not run with real accounts**: the `/maps-service/` base path (the stack serves `/` only), and the P05 authorization, revocation,
+   metadata-revocation, private-search and hostile-content specs, which were outside this task.
+6. **Unproven**: the old 502; what held the Android listener spikes; Firefox keyboard stability was repeated five times on
    18 December only (one matrix run per path since).
-5. **Physical devices**: parked by the scope amendment.
+7. **Physical devices**: parked by the scope amendment.

@@ -200,3 +200,54 @@ test('joining a sign-in completed in another tab discards work from the earlier 
  assert.equal(c.getSnapshot().session.subject,'other');
  assert.deepEqual(reasons,['authority_changed','authority_changed','account_changed']);
 });
+// Firefox and WebKit cut a page's requests a few milliseconds after beforeunload, while its handlers still run.
+const storage=()=>{const held=new Map();globalThis.sessionStorage={getItem:k=>held.get(k)??null,setItem:(k,v)=>held.set(k,v),removeItem:k=>held.delete(k)};};
+const fire=(type,event={})=>{for(const f of [...listeners[type]??[]])f(event);};
+const ID='c5e72fad-ae29-878c-a8bd-93949125dd99';
+async function open(){
+ storage();globalThis.location={origin:'https://maps.test',pathname:'/',search:'',assign(){}};globalThis.document.addEventListener=()=>{};
+ const view=await import('../../apps/web/src/map/view-state.ts'),reasons=[],c=new SessionController();
+ c.register({validate:async()=>{},clear:r=>{reasons.push(r);if(r!=='inactive')view.rememberPrivateReference('area',null);}});
+ server({session:()=>json(200,signedIn())});const stop=c.start();await settle();assert.equal(c.getSnapshot().session?.authenticated,true);view.rememberPrivateReference('area',ID);reasons.length=0;
+ return {c,view,reasons,stop,kept:()=>view.readPrivateReference('area')===ID};
+}
+test('a reload during the access check hides private content but keeps the selection to restore',async()=>{
+ const p=await open();
+ try{
+  let cut;server({session:()=>new Promise((_,no)=>cut=()=>no(new TypeError('NetworkError')))});
+  const check=p.c.refresh();await settle();fire('beforeunload');cut();await check;
+  assert.deepEqual(p.reasons,['inactive'],'private content is still cleared');assert.equal(p.kept(),true);
+  assert.equal(p.c.getSnapshot().session,null);
+ }finally{p.stop();}
+});
+test('a reload during a private read keeps the selection too',async()=>{
+ const p=await open();
+ try{const read=p.c.privateRead(async()=>{fire('beforeunload');throw new TypeError('NetworkError');});await assert.rejects(read);
+  assert.deepEqual(p.reasons,['inactive']);assert.equal(p.kept(),true);
+  p.view.dropUnavailableReference('area');assert.equal(p.kept(),true,'an interrupted restore keeps it');
+ }finally{p.stop();}
+});
+test('without a reload, lost access still forgets the selection',async()=>{
+ const p=await open();
+ try{server({session:down});await p.c.refresh();assert.deepEqual(p.reasons,['authority_unavailable']);assert.equal(p.kept(),false);
+  p.view.rememberPrivateReference('area',ID);p.view.dropUnavailableReference('area');assert.equal(p.kept(),false);
+ }finally{p.stop();}
+});
+test('a page that stayed after all is strict again',async()=>{
+ for(const sign of [()=>fire('pageshow'),()=>fire('pointerdown',{isTrusted:true}),()=>fire('keydown',{isTrusted:true})]){
+  const p=await open();
+  try{fire('beforeunload');sign();await settle();p.reasons.length=0;server({session:down});await p.c.refresh();
+   assert.deepEqual(p.reasons,['authority_unavailable']);assert.equal(p.kept(),false);
+  }finally{p.stop();}
+ }
+ const p=await open();
+ try{fire('beforeunload');fire('pointerdown',{isTrusted:false});server({session:down});await p.c.refresh();assert.deepEqual(p.reasons,['inactive'],'a scripted click proves nothing');}finally{p.stop();}
+});
+test('a definite answer forgets the selection even while the page is leaving',async()=>{
+ const other=await open();
+ try{fire('beforeunload');server({session:json(200,{...signedIn(),subject:'other'})});await other.c.refresh();assert.deepEqual(other.reasons,['account_changed']);assert.equal(other.kept(),false);}finally{other.stop();}
+ const ended=await open();
+ try{fire('beforeunload');server({session:json(200,anonymous)});await ended.c.refresh();assert.deepEqual(ended.reasons,['authority_changed']);assert.equal(ended.kept(),false);}finally{ended.stop();}
+ const out=await open();
+ try{fire('beforeunload');server({logout:down});await out.c.logout();assert.deepEqual(out.reasons,['signed_out']);assert.equal(out.kept(),false);}finally{out.stop();}
+});

@@ -14,8 +14,9 @@ local stack (config/toolchain/stack-images.json), the national search build (con
 national basemap build (the planetiler entry of config/technology/P02-candidates.json and the generated
 internal/nationaltiles/planetiler_pin.go) and every Valhalla run (the valhalla entry of P02-candidates.json, which the
 probes read, the generated internal/nationaltiles/valhalla_pin.go for the national routing build,
-config/toolchain/native-road-sdk.json and deploy/Dockerfile.routing) use are exactly the published, scanned pins and
-never a separate reference. Valhalla's engine *identity* (routinggraph.EngineImage, native-road-sdk.json
+config/toolchain/native-road-sdk.json and deploy/Dockerfile.routing) and the local stack's search service
+(deploy/Dockerfile.discovery, on the Nominatim pin) use are exactly the published, scanned pins and never a separate
+reference. Valhalla's engine *identity* (routinggraph.EngineImage, native-road-sdk.json
 engine_identity) is not an image anything runs and is not synced.
 Publishing deletes every unpinned Maps image (ocir_cleanup.py), so a reference written anywhere else would stop existing.
 """
@@ -44,9 +45,11 @@ PLANETILER_GO = ROOT/'internal/nationaltiles/planetiler_pin.go'
 VALHALLA_GO = ROOT/'internal/nationaltiles/valhalla_pin.go'
 NATIVE_ROAD_SDK = ROOT/'config/toolchain/native-road-sdk.json'
 ROUTING_DOCKERFILE = ROOT/'deploy/Dockerfile.routing'
+DISCOVERY_DOCKERFILE = ROOT/'deploy/Dockerfile.discovery'
 # Every file --sync-references writes, in order; the pins job commits exactly these besides deploy/pins.
 SYNCED = {'stack': STACK_IMAGES, 'search': NATIONAL_SEARCH, 'candidates': CANDIDATES, 'planetiler_go': PLANETILER_GO,
-          'valhalla_go': VALHALLA_GO, 'road_sdk': NATIVE_ROAD_SDK, 'routing_dockerfile': ROUTING_DOCKERFILE}
+          'valhalla_go': VALHALLA_GO, 'road_sdk': NATIVE_ROAD_SDK, 'routing_dockerfile': ROUTING_DOCKERFILE,
+          'discovery_dockerfile': DISCOVERY_DOCKERFILE}
 # config/toolchain/stack-images.json key -> pin it names.
 STACK_PINS = {'postgis': 'postgis', 'gateway': 'caddy', 'cache': 'cache'}
 # The Maps OCI tenancy (ramky1107, region HYD). The labouffe tenancy and its food-delivery/ images are never valid here:
@@ -152,13 +155,16 @@ def sync_references(pins=PINS, paths=SYNCED):
                                             platforms={'linux/amd64': valhalla, 'linux/arm64': valhalla})
     road_sdk = json.loads(paths['road_sdk'].read_text())
     road_sdk['image'] = valhalla
-    routing = paths['routing_dockerfile'].read_text().split('\n', 1)
-    if not routing[0].startswith('FROM '):
-        raise PinError(f"{paths['routing_dockerfile'].name}: first line is not its FROM")
+    dockerfiles = {}
+    for key, image in (('routing_dockerfile', valhalla), ('discovery_dockerfile', search['engine_image'])):
+        first, rest = paths[key].read_text().split('\n', 1)
+        if not first.startswith('FROM '):
+            raise PinError(f'{paths[key].name}: first line is not its FROM')
+        dockerfiles[key] = f'FROM {image}\n'+rest
     output = {'stack': json.dumps(stack, indent=2)+'\n', 'search': json.dumps(search, indent=2)+'\n',
               'candidates': json.dumps(candidates, indent=2)+'\n', 'planetiler_go': generated_go('planetiler', planetiler),
               'valhalla_go': generated_go('valhalla', valhalla), 'road_sdk': json.dumps(road_sdk, indent=2)+'\n',
-              'routing_dockerfile': f'FROM {valhalla}\n'+routing[1]}
+              **dockerfiles}
     for key, path in paths.items():
         path.write_text(output[key])
 

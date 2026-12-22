@@ -46,7 +46,7 @@ def main():
  children=[];commands=[];status='failed';passed_cells=0;errors=[]
  with tempfile.TemporaryDirectory(prefix='maps-browser-') as private:
   private=Path(private);pkg=ROOT/'tests/e2e'
-  sources=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/browser_inventory.py',pkg/'package.json',pkg/'package-lock.json',pkg/'playwright.config.ts',pkg/'maps-session.config.ts',pkg/'maps-live.config.ts',pkg/'serve-session.mjs',pkg/'session-vite.config.ts',*list((pkg/'session-app').rglob('*')),*list((ROOT/'apps/web/src').rglob('*.ts')),*list((ROOT/'apps/web/src').rglob('*.tsx')),*list((pkg/('maps-live' if args.live_stack else 'maps-session')).glob('*.ts'))]
+  sources=[Path(__file__),ROOT/'scripts/dev/owned_process.py',ROOT/'scripts/testing/browser_inventory.py',pkg/'package.json',pkg/'package-lock.json',pkg/'playwright.config.ts',pkg/'maps-session.config.ts',pkg/'maps-live.config.ts',pkg/'recording.ts',pkg/'serve-session.mjs',pkg/'session-vite.config.ts',*list((pkg/'session-app').rglob('*')),*list((ROOT/'apps/web/src').rglob('*.ts')),*list((ROOT/'apps/web/src').rglob('*.tsx')),*list((pkg/('maps-live' if args.live_stack else 'maps-session')).glob('*.ts'))]
   if args.live_stack:sources+=live_fixture_inputs()
   before=fingerprint(sources);web=ROOT/'.tools/local-identity/web';before_web=fingerprint(web.rglob('*'),web) if args.live_stack else {}
   with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
@@ -115,7 +115,7 @@ def main():
     elif child.stdout is not None:child.stdout.close()
    if inputs_changed(before) or args.live_stack and inputs_changed(before_web,web):status='failed';errors.append('input_drift')
    scope='Rendered real Java/Redis/DB/gateway/Go private-area journey; local synthetic operator grant setup is separate; no production acceptance.' if args.live_stack else __doc__
-   (run/'report.json').write_text(json.dumps(dict(status=status,passed_cells=passed_cells,errors=errors,base=args.base,commands=commands,scope=scope,origin=env['MAPS_SESSION_ORIGIN'],certificate_exception=False,owned_tunnel_stopped=not args.origin,tunnel_tool=tunnel_tool,selection=dict(projects=args.project,grep=args.grep,live_stack=args.live_stack),inputs_sha256=before,browser_package_version=json.loads((pkg/'node_modules/@playwright/test/package.json').read_text())['version'],browser_revisions=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text()),docker_images=images,served_web_sha256=before_web,production_ready=False),indent=2)+'\n')
+   (run/'report.json').write_text(json.dumps(dict(status=status,passed_cells=passed_cells,errors=errors,base=args.base,commands=commands,scope=scope,origin=env['MAPS_SESSION_ORIGIN'],certificate_exception=bool(args.live_stack and re.fullmatch(r'https://localhost:\d+',args.origin)),owned_tunnel_stopped=not args.origin,tunnel_tool=tunnel_tool,selection=dict(projects=args.project,grep=args.grep,live_stack=args.live_stack),inputs_sha256=before,browser_package_version=json.loads((pkg/'node_modules/@playwright/test/package.json').read_text())['version'],browser_revisions=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text()),docker_images=images,served_web_sha256=before_web,production_ready=False),indent=2)+'\n')
  print(run/'report.json')
  if status!='passed':raise SystemExit(1)
 if __name__=='__main__':main()

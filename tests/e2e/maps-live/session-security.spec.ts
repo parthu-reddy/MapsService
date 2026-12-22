@@ -32,7 +32,7 @@ test('original P15-T004 browser refuses cross-origin, fixed-session and logout r
   const initial=await session(context);
   expect(initial.authenticated).toBe(false);
   const fixedCookie=await cookie(context,'__Host-maps-login-');
-  const attacker=await browser.newContext({ignoreHTTPSErrors:false});subjects.push(attacker);
+  const attacker=await browser.newContext({ignoreHTTPSErrors:loopbackReview});subjects.push(attacker);
   await attacker.addCookies([fixedCookie]);
   await signIn(page);
   const active=await session(context);
@@ -65,7 +65,7 @@ test('original P15-T004 browser refuses cross-origin, fixed-session and logout r
 
   // Use a same-site but cross-origin page so SameSite does not explain the CORS
   // refusal. Only this harness page is intercepted. Requests go to real ingress.
-  const hostileOrigin='https://hostile.maps-review.test';
+  const own=new URL(origin),hostileOrigin=loopbackReview?'https://localhost:'+(Number(own.port)+1):'https://hostile.maps-review.test';
   const hostile=await context.newPage();
   await hostile.route(hostileOrigin+'/',route=>route.fulfill({contentType:'text/html',body:'<title>Owned hostile origin</title>'}));
   await hostile.goto(hostileOrigin+'/');
@@ -88,7 +88,7 @@ test('original P15-T004 browser refuses cross-origin, fixed-session and logout r
   await hostile.close();
   observations.cors={browser:browserResult,preflight:preflight.status(),allow_origin:null,allow_credentials:null,forced_origin_write:bypass.status()};
 
-  const replay=await browser.newContext({ignoreHTTPSErrors:false});subjects.push(replay);
+  const replay=await browser.newContext({ignoreHTTPSErrors:loopbackReview});subjects.push(replay);
   await replay.addCookies([activeCookie]);
   expect((await replay.request.get(protectedUrl)).status()).toBe(200);
   const loggedOut=await context.request.post(origin+'/api/v1/maps-session/logout',{data:'',headers:{Origin:origin,'X-CSRF-Token':active.csrf}});
@@ -114,7 +114,7 @@ test('original P15-T016 Identity outage fails closed and recovers on the owned s
  const endpoint=origin+'/api/v1/areas',sessionEndpoint=origin+'/api/v1/maps-session/';
  const contexts:BrowserContext[]=[],observations:Record<string,unknown>={};
  const open=async()=>{
-  const ctx=await browser.newContext({ignoreHTTPSErrors:false});contexts.push(ctx);return ctx;
+  const ctx=await browser.newContext({ignoreHTTPSErrors:loopbackReview});contexts.push(ctx);return ctx;
  };
  const signInActor=async(index:number)=>{
   const ctx=await open(),tab=await ctx.newPage();
