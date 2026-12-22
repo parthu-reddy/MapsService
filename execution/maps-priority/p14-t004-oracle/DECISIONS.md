@@ -133,3 +133,15 @@ Written 16 December 2026, before any P14-T004 run. Every limit below was read in
     That is about five times the mix's ~448 Mbps.
   - The food VM before any change: 4 cores, load average about 3.0, 6 GB available, node and Docker installed. Its
     port 443 to the Maps VM is closed until the temporary rule exists.
+- **E20. Trial with the cheaper generator, still on the Maps VM (user, 22 December 2026: "Yes, do all three").** Run
+  `20261222T100549Z`, 50 s, stage `bounded`, so it is not a result of record and the failed row stays.
+  - All 25,000 offers were sent (the run of record dropped 9,275 of 30,000). 20,380 answered 2xx, about 408/s. No answer was
+    wrong and no acknowledged write was lost.
+  - **Fails `source_zero_5xx`:** the proxy refused 4,070 tiles (503 `PROXY_TILE_BUSY`) and 8 API requests (503
+    `PROXY_API_BUSY`). Routing refused 542 of 1,000 routes (429 `ROUTING_BUSY`). The proxy limits came on 18 December, after the run of record.
+  - **Cause:** the VM's four CPUs were 99.5% busy in the window. The generator used 0.96 cores (1.53 before), the services about
+    2.7: gateway 0.84, valhalla 0.55, release 0.41, public 0.32, proxy 0.30, martin 0.16.
+  - Raising the proxy limits would only lengthen the queue, and answering 429 instead of 503 would only hide the refusals.
+  - **Inferred, not measured:** serving all 500/s would need roughly 3.3 cores or more, so with the generator elsewhere it might
+    fit, with little room. The routing refusals may remain, since they come from two engine slots. A generator on another host is
+    still the open input (H28-GEN, E17). E18 and E19 are on the unmerged branch `p14-t004-food`.

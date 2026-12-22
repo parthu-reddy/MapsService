@@ -515,3 +515,14 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
     merged before that run is recorded.
   - **Measured** (run `20261222T072624Z` against `20261222T062317Z`, same containers, identical tiles): the generator uses 0.39 cores instead of 0.93 at
     1x and the recovered-window map p95 is 15.5 ms instead of 79.0. Earlier map latencies were mostly the test's own cost.
+
+## First run straight after a deploy with the cheaper generator (22 December 2026)
+
+- **T30. Tiles no longer need minutes to warm up; the first ten seconds and search do.** Run `20261222T093741Z` started its controller
+  3 s after deploy `20261222T093158Z` finished, with no calibration run. It is not a run of record: the ledger row stays on its passed run.
+  - **Tiles:** p95 is 22.2 ms over the baseline and 16.3 ms over the recovered window. No 1x minute after the 30 s warm-up is over 25 ms.
+    In the cold run before the generator change (`20261222T011433Z`) the first baseline minute was 272 ms.
+  - **Failed gate `backpressure_explicit`:** 13 of 600 searches and other dynamic requests of the warm-up answered 504
+    `UPSTREAM_TIMEOUT` (`search_poi` 10, `search_text` 3), all in the first 10 s of load. The proxy also refused 340 tiles there, by name.
+  - **Failed gate `resources_recovered`:** `nominatim:fds` only, baseline 573, late median 724, tolerance 58. The same gate failed in
+    the earlier cold run; nominatim opens files as searches reach new data.
