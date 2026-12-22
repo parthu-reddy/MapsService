@@ -21,3 +21,5 @@ The phase is not finished: the calibration, the full run and V2 are open.
   `except Exception` turned the `NameError` into an `error_kind`, so every P14-T017 drill would have lost its Cloudflare
   check. The test called `cloudflare_check` directly. Review caught it. Test the caller that passes the value, on each
   route into it (`main` and `--resume`), and check edited files for undefined names.
+- **A load generator on the measured host can be most of the measurement.** Its check cost about 60 ms of map p95. Measure the generator's own CPU
+  before optimising the service.

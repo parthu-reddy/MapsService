@@ -1,6 +1,7 @@
 # Map tile latency: every minute at normal load within 100 ms
 
-Written 22 December 2026. **Phase 1 is done; its result is in [its plan](Phase1_Attribution/plan.md#result-22-december-2026-run-20261222t062317z).**
+Written 22 December 2026. **Phases 1 and 2 are done and Phase 4 is not needed.** With the generator's check fixed, map p95 is
+15.5 ms: most of the measured latency came from the test itself ([result](Phase2_GeneratorCheckCost/plan.md#result-22-december-2026-run-20261222t072624z)). The analysis below was written before.
 
 **Goal.** In P14-T006, every 60 s bucket at 1x (200 tiles/s plus 20 dynamic/s) has `map` p95 ≤ 100 ms: the five baseline minutes and the eight
 recovered minutes. The original per-minute recovery rule could then be restored. Until then the user's decision T26 stands: recovery is judged on
@@ -39,6 +40,7 @@ Map p95 in ms. Bold is over 100.
 | `20261222T011433Z` (cold) | **272 128** 94 **137** 99 | 85 98 **106** 76 **121** 88 96 86 | 93 |
 | `20261222T015537Z` | **116** 91 65 94 98 | **102** 86 **101** 82 **112** 85 88 90 | 93 |
 | `20261222T062317Z` (Phase 1) | 89 71 61 79 75 | 79 86 71 72 84 79 80 83 | 79 |
+| `20261222T072624Z` (Phase 2, new generator) | 16 15 16 17 15 | 15 16 16 16 16 14 16 15 | 16 |
 
 A bold 100 is just over (such as 100.2). Run `20261222T015537Z` was added on 22 December from the same tool. It agrees with the others: generator
 0.0284 cores per MB/s of tiles, check cost 3.09 ms per decoded MB, a warm minute misses with 22% chance as run and 0% without the check (estimate).
@@ -101,6 +103,5 @@ Relevant pitfalls: CP-112, CP-117, CP-124, CP-128 in [COMMON-PITFALLS.md](../../
 - How the time between the proxy and the public service divides into the gateway, the links and the generator reading the answer.
 - Whether waiting for a CPU causes the slow tiles. It rises with them in every hop (Phase 1).
 - Why run `20261222T062317Z` was faster than the four before it.
-- The real saving from C1. The estimate is not a measurement.
 - Why one burst of the same tiles is slow and the next is not.
 - Whether the cold gateway is compiling or doing something else, such as filling memory.

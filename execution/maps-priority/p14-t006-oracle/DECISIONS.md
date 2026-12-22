@@ -513,4 +513,5 @@ Pitfalls applied: CP-095, CP-110, CP-112, CP-113, CP-114, CP-115, CP-117, CP-118
   check. A latency or CPU difference against them includes the generator's own saving.
   - The baseline for that comparison is MapTileLatency Phase 1's run, made with the old generator. This change is not
     merged before that run is recorded.
-  - Not yet measured on the VM: the saving, and its effect on map latency.
+  - **Measured** (run `20261222T072624Z` against `20261222T062317Z`, same containers, identical tiles): the generator uses 0.39 cores instead of 0.93 at
+    1x and the recovered-window map p95 is 15.5 ms instead of 79.0. Earlier map latencies were mostly the test's own cost.
