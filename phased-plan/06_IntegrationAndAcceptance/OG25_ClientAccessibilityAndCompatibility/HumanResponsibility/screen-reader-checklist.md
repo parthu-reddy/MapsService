@@ -23,6 +23,19 @@ For each step mark pass, or write down exactly what was read.
 9. In Streets and Dark, at 200% browser zoom: is all text readable, with nothing clipped or overlapping?
 10. Find a place with a Kannada or Devanagari name. Are the letters and conjuncts joined correctly on the map and in text?
 
+## Automated VoiceOver journeys
+
+Steps 1, 4, 5, 6, 7 and 8 (without the control-by-control walk) are also written as four journeys for the real Safari and
+Chrome: `tests/e2e/voiceover`, run by `scripts/compatibility/voiceover.py`. **They have not been run yet.** They save what
+VoiceOver said; a person still decides once whether that wording makes sense. They replace neither a mark in the table below
+nor row C: NVDA is not tested.
+
+Before a run: VoiceOver off, Safari and Chrome installed, "Allow VoiceOver to be controlled with AppleScript" ticked in
+VoiceOver Utility, and hands off the keyboard and mouse until it ends. It uses this Mac's own VoiceOver settings and changes
+none, so different verbosity settings give different wording. Safari opens one extra window; Chrome uses an empty profile.
+The fixture is plain HTTP on localhost because Safari refuses its self-signed certificate, and "network off" means that the
+fixture drops every connection. Phrases are read about ten times a second, so one that is replaced faster can be missed.
+
 ## Result
 
 | Row | Date | Browser and screen reader versions | Failed steps and what was read | Name |

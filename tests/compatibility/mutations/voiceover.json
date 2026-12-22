@@ -1,0 +1,319 @@
+[
+ {
+  "name": "unapproved-counts-as-match",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "return 'awaiting approval';",
+  "new": "return 'matches approval';",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ wording nobody approved waits"
+ },
+ {
+  "name": "changed-wording-accepted",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "if(changed.length)throw",
+  "new": "if(false)throw",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ approved wording matches only itself"
+ },
+ {
+  "name": "missing-phrase-accepted",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "Math.max(before.length,spoken.length)",
+  "new": "Math.min(before.length,spoken.length)",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ approved wording matches only itself"
+ },
+ {
+  "name": "silence-accepted",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "if(!spoken.length||",
+  "new": "if(",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ a journey that heard nothing"
+ },
+ {
+  "name": "old-phrase-answers",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "this.heard.slice(from).find(",
+  "new": "this.heard.find(",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ a phrase from before the last key"
+ },
+ {
+  "name": "one-miss-is-fatal",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "++misses>=10",
+  "new": "++misses>=1",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ a busy moment is survived"
+ },
+ {
+  "name": "lost-voiceover-hidden",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "if(this.#failure)throw",
+  "new": "if(false)throw",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ a busy moment is survived"
+ },
+ {
+  "name": "order-ignored",
+  "file": "tests/e2e/voiceover/phrases.ts",
+  "old": "n>=from&&",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "tests/compatibility/voiceover.test.mjs"
+  ],
+  "expect": "✖ the order of speech is held"
+ },
+ {
+  "name": "voiceover-in-use-taken-over",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "    if running():\n        raise SystemExit",
+  "new": "    if False:\n        raise SystemExit",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_voiceover_in_use_is_left_alone"
+ },
+ {
+  "name": "ci-allowed",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "    if os.environ.get('CI'):",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_it_never_runs_in_ci"
+ },
+ {
+  "name": "agreement-optional",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "action='store_true', required=True)",
+  "new": "action='store_true')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_it_never_runs_in_ci"
+ },
+ {
+  "name": "not-stopped",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "        off = stop()\n        status",
+  "new": "        off = True\n        status",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_voiceover_is_stopped_after_success_failure_and_ctrl_c"
+ },
+ {
+  "name": "still-on-hidden",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "if not off or not ended:",
+  "new": "if not ended:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_voiceover_that_stays_on"
+ },
+ {
+  "name": "awaiting-reported-as-passed",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "return ('awaiting approval' if 'awaiting approval' in outcomes else 'passed'), rows",
+  "new": "return 'passed', rows",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_unapproved_wording_is_never_reported_as_passed"
+ },
+ {
+  "name": "missing-result-ignored",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "else dict(outcome='failed', failure='no result",
+  "new": "else dict(outcome='matches approval', failure='no result",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_journey_without_a_result"
+ },
+ {
+  "name": "failed-run-approved",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "if unheard or report['status'] not in ('awaiting approval', 'passed'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_approval_takes_a_finished_run"
+ },
+ {
+  "name": "untagged-journey",
+  "file": "tests/e2e/voiceover/journeys.spec.ts",
+  "old": ",{tag:['@routes']}",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_every_journey_is_tagged"
+ },
+ {
+  "name": "config-not-opt-in",
+  "file": "tests/e2e/voiceover.config.ts",
+  "old": "if(!silent&&(process.env.CI||mode!=='agreed'))throw",
+  "new": "if(false)throw",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_the_specs_refuse_to_load"
+ },
+ {
+  "name": "guidepup-start",
+  "file": "tests/e2e/voiceover/driver.ts",
+  "old": "'@guidepup/guidepup/lib/macOS/VoiceOver/start.js'",
+  "new": "'@guidepup/guidepup'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_the_driver_never_uses"
+ },
+ {
+  "name": "image-downloaded",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "    if missing:\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_missing_image_stops"
+ },
+ {
+  "name": "stale-map-found-late",
+  "file": "scripts/compatibility/voiceover.py",
+  "old": "    archive()\n    folder",
+  "new": "    folder",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tests/foundation",
+   "-p",
+   "test_voiceover.py"
+  ],
+  "expect": "test_a_stale_test_map_stops"
+ }
+]

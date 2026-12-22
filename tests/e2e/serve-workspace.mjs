@@ -1,7 +1,11 @@
-// Owned HTTPS fixture ingress, with a separate client origin and explicit routes.
+// Owned HTTPS fixture ingress, with a separate client origin and explicit routes. With `voiceover` it is plain HTTP on
+// localhost, because the real Safari refuses a self-signed certificate; it then also answers the recorded directions
+// request and, while the offline flag file exists, drops every client connection.
 import https from 'node:https';
 import http from 'node:http';
 import {readFile,stat,writeFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
 import {resolve,sep,extname,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const [directory,configPath,readyFile,cert,key]=process.argv.slice(2);
@@ -33,8 +37,10 @@ function nationalRelease(pathname,query,send){
   if(key&&replay[key])return json(replay[key].status,replay[key].body,setHeaders);
   return json(404,{error:{code:'NOT_FOUND'}},setHeaders);
 }
-const tls={cert:await readFile(cert),key:await readFile(key)};
-const maps=https.createServer(tls,(req,res)=>{
+const scheme=config.voiceover?'http':'https',tls=config.voiceover?null:{cert:await readFile(cert),key:await readFile(key)};
+const serve=handler=>tls?https.createServer(tls,handler):http.createServer(handler);
+const directions=config.voiceover?engineRows.find(r=>r.status===200&&r.request.profile==='car'&&r.request.locations.length===2):null;
+const maps=serve((req,res)=>{
   const route=config.inspector&&req.url.startsWith('/inspector/')?config.inspector:req.url.startsWith('/maps/assets/')?config.assets:req.url.startsWith('/maps/public/')?config.tiles:null;
   if(!route){res.writeHead(404);res.end();return;}
   const target=http.request(route+req.url,{agent:false,method:req.method,headers:{...req.headers,host:new URL(route).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
@@ -44,6 +50,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'t
 // Two client origins over one handler: the national origin attaches the release set (search, PIN lookup, directions);
 // the private origin does not, so the saved-route, relations and analysis panels the client hides in national mode render.
 const handleClient=national=>async(req,res)=>{
+  if(config.voiceover&&existsSync(config.voiceover.offlineFlag)){req.socket.destroy();return;}
   try{
     const pathname=new URL(req.url,'https://fixture.invalid').pathname;
     // The release coordinator uses the product's same-origin ingress contract.
@@ -55,6 +62,11 @@ const handleClient=national=>async(req,res)=>{
     if(config.terrain&&pathname.startsWith(config.base+'api/v1/terrain/')){
       const target=http.request(config.terrain+req.url,{agent:false,method:req.method,headers:{...req.headers,host:new URL(config.terrain).host}},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);});
       res.on('close',()=>{if(!res.writableEnded)target.destroy();});target.setTimeout(5000,()=>target.destroy());target.on('error',e=>{console.error(JSON.stringify({operation:'ingress_proxy',stage:'upstream',cause:e.code??'error',path:req.url.split('?')[0]}));if(!res.headersSent)res.writeHead(502);res.end();});req.pipe(target);return;
+    }
+    if(directions&&national&&req.method==='POST'&&pathname===config.base+'api/v1/release/v1/sets/'+releaseId+'/graph/directions'){
+      const chunks=[];for await(const chunk of req)chunks.push(chunk);
+      const known=isDeepStrictEqual(JSON.parse(Buffer.concat(chunks).toString()),{...directions.request,exclude_ferries:false});
+      res.writeHead(known?200:422,{'Content-Type':'application/json','Cache-Control':'no-store','X-Maps-Release':releaseId,'X-Maps-Contract':'1'});res.end(JSON.stringify(known?directions.body:{error:{code:'NOT_RECORDED'}}));return;
     }
     if(national&&replay&&req.method==='GET'&&pathname.startsWith(config.base+'api/v1/release/')){
       const u=new URL(req.url,'https://fixture.invalid');
@@ -81,7 +93,7 @@ const handleClient=national=>async(req,res)=>{
     const b=await readFile(file);res.writeHead(200,{'Content-Type':mime[extname(file)]??'application/octet-stream','Content-Length':b.length,'Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:b);
   }catch{res.writeHead(404);res.end();}
 };
-const client=https.createServer(tls,handleClient(true)),privateClient=config.privateClientPort?https.createServer(tls,handleClient(false)):null;
+const client=serve(handleClient(true)),privateClient=config.privateClientPort?serve(handleClient(false)):null;
 await Promise.all([new Promise(r=>maps.listen(config.mapsPort,'127.0.0.1',r)),new Promise(r=>client.listen(config.clientPort,'127.0.0.1',r)),...(privateClient?[new Promise(r=>privateClient.listen(config.privateClientPort,'127.0.0.1',r))]:[])]);
-await writeFile(readyFile,JSON.stringify({maps:'https://localhost:'+config.mapsPort,client:'https://localhost:'+config.clientPort+config.base,...(privateClient?{privateClient:'https://localhost:'+config.privateClientPort+config.base}:{})}));
+await writeFile(readyFile,JSON.stringify({maps:scheme+'://localhost:'+config.mapsPort,client:scheme+'://localhost:'+config.clientPort+config.base,...(privateClient?{privateClient:scheme+'://localhost:'+config.privateClientPort+config.base}:{})}));
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{maps.close();privateClient?.close();client.close(()=>process.exit(0));});

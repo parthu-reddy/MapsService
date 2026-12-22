@@ -9,7 +9,10 @@ Re-run: `python3 scripts/e2e/review_stack.py all` (real accounts), `run-all.sh <
    growth from the later samples, then prove with a planted graphics leak that it still fails. Needs a decision: it changes a pass rule.
 3. **Person**: screen-reader and readability checklist in
    `phased-plan/06_IntegrationAndAcceptance/OG25_ClientAccessibilityAndCompatibility/HumanResponsibility/screen-reader-checklist.md`.
-   P15-T025 stays open until then.
+   P15-T025 stays open until then. Four VoiceOver journeys for the real Safari and Chrome are written (branch
+   `claude/p15-t025-voiceover`) but have never run with VoiceOver; only their silent fixture check has. Before the first run:
+   agree a time, pull the current `planetiler` image and rebuild the test map (`scripts/basemap/probe.py`), then
+   `scripts/compatibility/voiceover.py run`. Expect to correct steps after it. Then approve the wording. NVDA is not tested.
 4. **Not filmed**: workflows and compatibility at `/maps-service/` outside Chromium desktop (user, 22 December: skip the eight repeats).
    They last passed there on 19 December, before the reload fix. To add them: `scripts/e2e/videos.py record`.
 5. **Not run with real accounts**: the `/maps-service/` base path (the stack serves `/` only), and the P05 authorization, revocation,
