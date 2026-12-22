@@ -22,5 +22,25 @@
 4. **Parallel planted defects.** `mutate.py` runs each defect in its own disposable copy, a few at a time within the machine's limits. The user's checkout is never edited, which
    removes the CP-113 fault at its root. Tests that measure time still run alone.
 
+## How planted defects run (P6.4, decided 22 December from the source)
+
+There are 41 specs with 710 defects and 119 distinct commands; 549 defects run a Python suite.
+
+1. **Copies.** Each worker gets one disposable git worktree of `HEAD`, brought to the exact state of the checkout: changed, deleted and untracked files that git does not
+   ignore. Tests that ask git questions still work. Preparing one took 3 s. The checkout itself is never written to, so the journal, recovery and lock are deleted.
+2. **Within a copy** defects run one after another. After each, the original bytes are written back and their hash checked. A copy whose restore fails is thrown away.
+3. **Ignored tools** are linked, never copied, and only those a command needs: `.tools/go`, its build and module caches, and named `node_modules`. A spec entry lists
+   anything else under `needs`. A missing one stops the run by name.
+4. **Workers:** four, or half the processors when that is fewer. Entries that measure real time (`tests/performance` through `node --test`, and any marked `"alone": true`)
+   run afterwards, one at a time, with nothing beside them.
+5. **The named test first.** For a `unittest` command the runner first adds `-k <expect>`. If that run fails and shows `expect`, the verdict is `killed`, exactly what the whole
+   suite would say, because the same test fails in it. Any other result, including no test matched, is not a verdict: the whole command then runs and decides.
+   The report says which of the two decided.
+6. **Baseline.** Every distinct command must still pass unmutated, in a copy, before a defect is planted. Baselines run side by side under the same limits.
+7. **Interruption.** On Ctrl-C, SIGTERM or SIGHUP the running commands are stopped and the copies removed. After a kill nothing needs restoring; the next run removes copies whose
+   owner process has gone, and only those under its own folder.
+
+Workers are started from Python. A shell `&` makes children ignore SIGINT, which on 22 December made a passing deploy test fail.
+
 **Risks.** The preflight becoming slow and ignored: it has a time budget, and stages move out rather than being weakened. A copy that lacks ignored tools a defect needs: those are
 named explicitly in the spec, never copied silently.
