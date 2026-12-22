@@ -56,8 +56,8 @@
  {
   "name": "release-skipped",
   "file": "proxy/admission/admission.go",
-  "old": "defer release()\n\t\treturn next.ServeHTTP(w, r)",
-  "new": "_ = release\n\t\treturn next.ServeHTTP(w, r)",
+  "old": "defer release()\n\t\tif a.times",
+  "new": "_ = release\n\t\tif a.times",
   "cwd": "proxy",
   "command": [
    "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -74,8 +74,8 @@
  {
   "name": "release-before-answer",
   "file": "proxy/admission/admission.go",
-  "old": "defer release()\n\t\treturn next.ServeHTTP(w, r)",
-  "new": "release()\n\t\treturn next.ServeHTTP(w, r)",
+  "old": "defer release()\n\t\tif a.times",
+  "new": "release()\n\t\tif a.times",
   "cwd": "proxy",
   "command": [
    "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
@@ -250,5 +250,77 @@
    "TestCaddyfile"
   ],
   "expect": "zero active: accepted"
+ },
+ {
+  "name": "tile-time-starts-after-queue",
+  "file": "proxy/admission/admission.go",
+  "old": "defer release()\n\t\tif a.times",
+  "new": "defer release()\n\t\tarrived = a.now()\n\t\tif a.times",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestATileTimeCountsTheQueueWaitAndNoRefusal"
+  ],
+  "expect": "want 15"
+ },
+ {
+  "name": "tile-time-window-never-resets",
+  "file": "proxy/admission/timing.go",
+  "old": "held[i] = l.bucket[i].Swap(0)",
+  "new": "held[i] = l.bucket[i].Load()",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestATileTimeRecordPerWindowWithTraffic"
+  ],
+  "expect": "want 1"
+ },
+ {
+  "name": "tile-time-quiet-window-written",
+  "file": "proxy/admission/timing.go",
+  "old": "\tif q.count == 0 {\n\t\treturn\n\t}\n",
+  "new": "",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestATileTimeRecordPerWindowWithTraffic"
+  ],
+  "expect": "a window without traffic wrote a record"
+ },
+ {
+  "name": "tile-time-every-class",
+  "file": "proxy/admission/admission.go",
+  "old": "if a.Class == timedClass {",
+  "new": "if true {",
+  "cwd": "proxy",
+  "command": [
+   "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+   "test",
+   "-count=1",
+   "-timeout",
+   "60s",
+   "./admission",
+   "-run",
+   "TestATileTimeRecordPerWindowWithTraffic"
+  ],
+  "expect": "only the tiles class is timed"
  }
 ]

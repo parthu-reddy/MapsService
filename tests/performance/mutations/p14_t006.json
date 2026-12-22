@@ -320,5 +320,109 @@
    "tests.performance.test_p14_t006_oracle.EvaluateStress"
   ],
   "expect": "test_unsent_signed_offers_are_counted_per_kind"
+ },
+ {
+  "name": "tile_latency_slow_minute_passes",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "return 1 if out['minutes_over_target'] else 0",
+  "new": "return 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_a_fast_run_passes_and_a_slow_minute_is_named"
+ },
+ {
+  "name": "tile_latency_judges_p90",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "math.ceil(len(ordered)*.95)-1",
+  "new": "math.ceil(len(ordered)*.85)-1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_a_fast_run_passes_and_a_slow_minute_is_named"
+ },
+ {
+  "name": "tile_latency_missing_shard_ignored",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "        with gzip.open(folder/f'stress-{shard}-responses.jsonl.gz', 'rt') as handle:",
+  "new": "        if not (folder/f'stress-{shard}-responses.jsonl.gz').exists():\n            continue\n        with gzip.open(folder/f'stress-{shard}-responses.jsonl.gz', 'rt') as handle:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_a_missing_shard_or_a_short_minute_cannot_be_judged"
+ },
+ {
+  "name": "tile_latency_short_minute_judged",
+  "file": "scripts/performance/tile_latency.py",
+  "old": "if len(inside) < .99*TILES_PER_MINUTE:",
+  "new": "if not inside:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.TileLatency"
+  ],
+  "expect": "test_a_missing_shard_or_a_short_minute_cannot_be_judged"
+ },
+ {
+  "name": "cpu_pressure_missing_is_zero",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "echo \"${v:-unavailable}\"",
+  "new": "echo \"${v:-0}\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p13_oracle.Resources"
+  ],
+  "expect": "test_the_sampler_reads_cpu_pressure_and_names_a_missing_file"
+ },
+ {
+  "name": "cpu_pressure_missing_container_sums_as_zero",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "if 'stall_unknown' in now or 'stall_unknown' in was else",
+  "new": "if False else",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p13_oracle.Resources"
+  ],
+  "expect": "test_a_role_with_one_unread_container_has_no_pressure_total"
+ },
+ {
+  "name": "cpu_pressure_missing_reading_is_zero",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "if 'stall_usec' not in before or 'stall_usec' not in after:\n        return None",
+  "new": "if 'stall_usec' not in before or 'stall_usec' not in after:\n        return 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p13_oracle.Resources"
+  ],
+  "expect": "test_cpu_pressure_is_reported_where_read_and_unavailable_elsewhere_never_zero"
+ },
+ {
+  "name": "cpu_pressure_full_instead_of_some",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "$1==\"some\"",
+  "new": "$1==\"full\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p13_oracle.Resources"
+  ],
+  "expect": "test_the_sampler_reads_cpu_pressure_and_names_a_missing_file"
  }
 ]

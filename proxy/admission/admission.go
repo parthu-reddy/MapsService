@@ -32,6 +32,8 @@ const (
 	shedLogInterval = 10 * time.Second
 	minWait         = 10 * time.Millisecond
 	maxWait         = time.Second
+	// timedClass is the class whose answers are timed (timing.go).
+	timedClass = "tiles"
 )
 
 // Refusal causes, a finite set (TELEMETRY.md, "Proxy load shedding").
@@ -63,7 +65,9 @@ type Admission struct {
 	// Code is the finite error code of a refusal.
 	Code string `json:"code"`
 
-	gate   *gate
+	gate *gate
+	// times is set for the tiles class only.
+	times  *timing
 	logger *zap.Logger
 	now    func() time.Time
 }
@@ -80,6 +84,9 @@ func (a *Admission) Provision(ctx caddy.Context) error {
 		a.now = time.Now
 	}
 	a.gate = newGate(a.Active, a.Queued, time.Duration(a.Wait), a.now)
+	if a.Class == timedClass {
+		a.times = newTiming(a.now())
+	}
 	return nil
 }
 
@@ -103,11 +110,18 @@ func (a *Admission) Validate() error {
 // ServeHTTP admits the request or refuses it by name. An admitted request holds its slot until the next handler
 // returns, which is after the response has been written.
 func (a *Admission) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
-	a.flush()
+	arrived := a.now()
+	a.flush(arrived)
+	if a.times != nil {
+		a.times.flush(arrived, a.logger)
+	}
 	release, cause := a.gate.enter(r.Context(), func() string { return requestID(r) })
 	switch cause {
 	case "":
 		defer release()
+		if a.times != nil {
+			defer func() { a.times.admitted.add(a.now().Sub(arrived)) }()
+		}
 		return next.ServeHTTP(w, r)
 	case causeCancelled:
 		return nil
@@ -149,8 +163,8 @@ func (a *Admission) busy(w http.ResponseWriter, id string) {
 
 // flush writes one summary for a finished window that refused anything. It runs on the next request after the window,
 // so a burst is reported within one interval of the traffic that follows it.
-func (a *Admission) flush() {
-	s, ok := a.gate.window(a.now())
+func (a *Admission) flush(now time.Time) {
+	s, ok := a.gate.window(now)
 	if !ok {
 		return
 	}

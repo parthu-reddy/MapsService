@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -248,5 +249,153 @@ func TestTileGateQueueCancellationAndSummary(t *testing.T) {
 		if logs.Len() != 0 {
 			t.Fatalf("a window without refusals logged: %s", logs.String())
 		}
+	})
+}
+
+// slowWriter takes d on the test clock to write an answer, as a slow client does.
+type slowWriter struct {
+	*httptest.ResponseRecorder
+	d     time.Duration
+	clock *atomic.Int64
+	once  sync.Once
+}
+
+func (w *slowWriter) Write(b []byte) (int, error) {
+	w.once.Do(func() { w.clock.Add(int64(w.d)) })
+	return w.ResponseRecorder.Write(b)
+}
+
+func TestTileTimeRecords(t *testing.T) {
+	sampled := bytes.Join([][]byte{roadLayer, poiLayer}, nil)
+	sampledGzip := stored(t, sampled)
+	var clock, delay atomic.Int64
+	clock.Store(time.Unix(1_800_000_000, 0).UnixNano())
+	now := func() time.Time { return time.Unix(0, clock.Load()) }
+	var held atomic.Bool
+	arrived, release := make(chan struct{}, 8), make(chan struct{})
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if held.Load() {
+			arrived <- struct{}{}
+			select {
+			case <-release:
+			case <-r.Context().Done():
+				return
+			}
+		}
+		clock.Add(delay.Load())
+		martinServes(w, r, sampled, sampledGzip)
+	}))
+	defer up.Close()
+	h, err := New(context.Background(), Config{Directory: nationalDir(t, nil, Tile{0, 0, 0, hash(sampled)}), PublicURL: "https://maps.example/", MartinURL: up.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs bytes.Buffer
+	h.times = newTileTimes(now, slog.New(slog.NewJSONHandler(&logs, nil)))
+	get := func(path string, write time.Duration) int {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Accept-Encoding", "gzip")
+		w := &slowWriter{ResponseRecorder: httptest.NewRecorder(), d: write, clock: &clock}
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	tile := fmt.Sprintf("/public/%s/tiles/14/11000/7000.mvt", h.Revision())
+	// closed ends the window and returns its only record, checking that it holds exactly these fields and values.
+	closed := func(t *testing.T, want ...float64) {
+		t.Helper()
+		clock.Add(int64(timingInterval))
+		h.times.flush(now())
+		var record map[string]any
+		if err := json.Unmarshal(logs.Bytes(), &record); err != nil {
+			t.Fatalf("one JSON record expected: %q", logs.String())
+		}
+		logs.Reset()
+		keys := []string{"count", "p50_ms", "p95_ms", "max_ms", "upstream_count", "upstream_p50_ms", "upstream_p95_ms", "upstream_max_ms"}
+		for i, k := range keys {
+			if record[k] != want[i] {
+				t.Errorf("%s = %v, want %v", k, record[k], want[i])
+			}
+		}
+		fixed := map[string]any{"msg": "public tile time", "operation": "public_tile", "stage": "timing"}
+		for k, v := range record {
+			if f, isFixed := fixed[k]; isFixed && v != f {
+				t.Errorf("%s = %v, want %v", k, v, f)
+			} else if !isFixed && !slices.Contains(keys, k) && k != "time" && k != "level" && k != "window_ms" {
+				t.Errorf("unexpected field %s", k)
+			}
+		}
+	}
+
+	t.Run("KnownDurations", func(t *testing.T) {
+		for i := 20; i > 0; i-- {
+			delay.Store(int64(i) * int64(time.Millisecond))
+			if code := get(tile, 100*time.Millisecond); code != 200 {
+				t.Fatal(code)
+			}
+		}
+		if logs.Len() != 0 {
+			t.Fatalf("a record before the window closed: %s", logs.String())
+		}
+		// The whole handler includes the 100 ms write; the Martin read does not.
+		closed(t, 20, 110, 119, 120, 20, 10, 19, 20)
+	})
+	t.Run("AWindowWithoutTrafficWritesNothing", func(t *testing.T) {
+		clock.Add(int64(timingInterval))
+		h.times.flush(now())
+		if logs.Len() != 0 {
+			t.Fatalf("%s", logs.String())
+		}
+	})
+	t.Run("ALiveTileIsTimedAndTheNextTileClosesTheWindow", func(t *testing.T) {
+		h.live = true
+		delay.Store(int64(3 * time.Millisecond))
+		if code := get("/public/live/fixtures/1/14/11000/7000.mvt", 0); code != 200 {
+			t.Fatal(code)
+		}
+		clock.Add(int64(timingInterval))
+		get(tile, 0)
+		var record map[string]any
+		if err := json.Unmarshal(logs.Bytes(), &record); err != nil || record["count"] != 1.0 || record["upstream_count"] != 1.0 || record["max_ms"] != 3.0 {
+			t.Fatalf("the live tile's window: %q", logs.String())
+		}
+		logs.Reset()
+		closed(t, 1, 3, 3, 3, 1, 3, 3, 3)
+	})
+	t.Run("TheQueueWaitIsCounted", func(t *testing.T) {
+		h.tiles = newTileGate(1, 1, time.Second, time.Now, slog.Default())
+		delay.Store(0)
+		held.Store(true)
+		done := make(chan int, 2)
+		reach := func() {
+			select {
+			case <-arrived:
+			case <-time.After(3 * time.Second):
+				t.Fatal("no tile reached Martin")
+			}
+		}
+		let := func() {
+			select {
+			case release <- struct{}{}:
+			case <-time.After(3 * time.Second):
+				t.Fatal("no tile was waiting in Martin")
+			}
+		}
+		go func() { done <- get(tile, 0) }()
+		reach()
+		go func() { done <- get(tile, 0) }()
+		queuedBehind(t, h.tiles)
+		clock.Add(int64(30 * time.Millisecond))
+		let()
+		if code := <-done; code != 200 {
+			t.Fatal(code)
+		}
+		reach()
+		clock.Add(int64(5 * time.Millisecond))
+		let()
+		if code := <-done; code != 200 {
+			t.Fatal(code)
+		}
+		// 30 ms for the first; 35 for the queued one, of which its Martin read is 5.
+		closed(t, 2, 30, 35, 35, 2, 5, 30, 30)
 	})
 }

@@ -1,9 +1,11 @@
 """P14-T006 controller pieces (execution/maps-priority/p14-t006-oracle, Phase1_Tooling/validation.md): the stepped
 schedule the controller and the generator share, the ten-shard partition at every step, the stage script with its
-10 s sampler and safety guard, the guard itself and the controller's stepped assertions. Shared fixtures come from
-test_p14_oracle.py and test_p14_t007_oracle.py."""
+10 s sampler and safety guard, the guard itself and the controller's stepped assertions, and the per-minute tile
+latency tool that reads a run's files (MapTileLatency). Shared fixtures come from test_p14_oracle.py and
+test_p14_t007_oracle.py."""
 import copy
 import gzip
+import io
 import json
 import sys
 import tempfile
@@ -17,6 +19,7 @@ sys.path.insert(0, str(ROOT/'tests/performance'))
 import oracle_load as shared  # noqa: E402
 import p14_oracle as oracle  # noqa: E402
 import stress_guard as guard  # noqa: E402
+import tile_latency  # noqa: E402
 import test_p14_oracle as base  # noqa: E402
 import test_p14_t007_oracle as soak  # noqa: E402
 
@@ -120,6 +123,46 @@ class StageScript(unittest.TestCase):
         self.assertEqual(script.count('docker run'), 10)
         self.assertEqual(sorted(oracle.SIDE_SCRIPTS), ['build-drill.py', 'cache-drill.py', 'scale-drill.py', 'soak-sampler.py', 'stress-guard.py'])
         self.assertTrue(all((ROOT/path).exists() for path in oracle.SIDE_SCRIPTS.values()))
+
+
+class TileLatency(unittest.TestCase):
+    """scripts/performance/tile_latency.py on a made-up run: one tile a second, so a minute is 60 tiles, not 12,000."""
+
+    def folder(self, out, slow=(), short=(), lost_shard=False):
+        run = Path(out)/'run'
+        run.mkdir()
+        (run/'report.json').write_text(json.dumps(dict(start_at_epoch_ms=1_000_000_000)))
+        shards = [[] for _ in range(tile_latency.SHARDS)]
+        for minute in tile_latency.MINUTES:
+            for s in range(minute, minute+(40 if minute in short else 60)):
+                elapsed = 200 if minute in slow and s % 10 == 0 else 20  # 6 of 60: just over the 5% that p95 allows
+                shards[s % len(shards)].append(json.dumps(dict(endpoint='map', scheduled_ms=s*1000, offered_elapsed_ms=elapsed,
+                    dispatch_lag_ms=0, verification_ms=1, status=200, bytes=1000*(1+s % 7), decoded_bytes=2000, case=1), separators=(',', ':')))
+        for k, lines in enumerate(shards[:-1] if lost_shard else shards):
+            (run/f'stress-{k}-responses.jsonl.gz').write_bytes(gzip.compress(('\n'.join(lines)+'\n').encode()))
+        samples = ['n g /maps-staging-gateway-1']
+        for s in range(1352):
+            samples += [f't {1_000_000+s}', f'cpu  {s*100+s % 3} 0 0 {s*300} 0 0 0 0', f'c g usage_usec={s*500_000}']
+        (run/'stress-samples.txt.gz').write_bytes(gzip.compress(('\n'.join(samples)+'\n').encode()))
+
+    def judged(self, **fault):
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(tile_latency, 'TILES_PER_MINUTE', 60), \
+                mock.patch.object(sys, 'argv', ['tile_latency.py', 'run', '--runs', out]), mock.patch('sys.stdout', new_callable=io.StringIO) as printed:
+            self.folder(out, **fault)
+            return tile_latency.main(), json.loads(printed.getvalue())
+
+    def test_a_fast_run_passes_and_a_slow_minute_is_named(self):
+        code, out = self.judged()
+        self.assertEqual((code, out['minutes_over_target'], out['recovered_window_p95_ms']), (0, [], 20))
+        code, out = self.judged(slow=(930,))
+        self.assertEqual((code, out['minutes_over_target']), (1, [930]))
+        self.assertEqual(out['recovered_window_p95_ms'], 20, 'one slow minute does not move the whole window')
+
+    def test_a_missing_shard_or_a_short_minute_cannot_be_judged(self):
+        code, out = self.judged(lost_shard=True)
+        self.assertEqual((code, out['error']), (2, 'FileNotFoundError'))
+        code, out = self.judged(short=(1050,))
+        self.assertEqual((code, out['error'], out['detail']), (2, 'ValueError', 'minute 1050: 40 answered tiles'))
 
 
 def guard_lines(*lines):

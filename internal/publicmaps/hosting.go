@@ -96,6 +96,7 @@ type Hosting struct {
 	client                 *http.Client
 	live                   bool
 	tiles                  *tileGate
+	times                  *tileTimes
 }
 
 func hash(b []byte) string              { d := sha256.Sum256(b); return hex.EncodeToString(d[:]) }
@@ -159,6 +160,8 @@ func New(ctx context.Context, c Config) (*Hosting, error) {
 			h.revision = revision
 		}
 	}
+	// Set after the snapshots load, so the startup read of a tile is in no window.
+	h.times = newTileTimes(time.Now, slog.Default())
 	return h, nil
 }
 
@@ -343,6 +346,10 @@ func (h *Hosting) fetchTile(ctx context.Context, path string, limit int64, encod
 		return nil, 0, err
 	}
 	r.Header.Set("Accept-Encoding", encoding)
+	if h.times != nil {
+		read := h.times.now()
+		defer func() { h.times.upstream.add(h.times.now().Sub(read)) }()
+	}
 	res, err := h.client.Do(r)
 	if err != nil {
 		return nil, 0, errors.New("tile service unavailable")
@@ -460,6 +467,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			if s.national {
 				if r.Method != "OPTIONS" {
+					arrived := h.times.arrived()
 					release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
 					if release == nil {
 						if refused != causeCancelled {
@@ -468,6 +476,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 					defer release()
+					defer h.times.answered(arrived)
 					decode := layers != "" || encodingQuality(r.Header.Get("Accept-Encoding"), "gzip") <= 0
 					var err error
 					if tiles, empty, err = h.nationalTile(r.Context(), key, decode); err != nil {
@@ -506,6 +515,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if r.Method != "OPTIONS" {
+			arrived := h.times.arrived()
 			release, refused := h.tiles.enter(r.Context(), r.Header.Get("X-Request-ID"))
 			if release == nil {
 				if refused != causeCancelled {
@@ -514,6 +524,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			defer release()
+			defer h.times.answered(arrived)
 			body, err := h.fetch(r.Context(), "/public_fixture/"+key+"?revision="+parts[0])
 			if err != nil {
 				fail(w, 503)

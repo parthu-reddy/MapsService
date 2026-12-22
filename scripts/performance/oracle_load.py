@@ -178,17 +178,24 @@ def node_command(shard):
 SAMPLER = r"""out=$1
 end=$(( $(date +%s) + $2 ))
 seen=' '
+# CPU pressure: the microseconds in which something was ready to run and had no CPU ("some" total of cpu.pressure).
+# A file that is missing or unreadable is written as unavailable, never as zero.
+stall() {
+  v=$(awk '$1=="some"{for(i=2;i<=NF;i++) if($i~/^total=[0-9]+$/){print substr($i,7)}}' "$1" 2>/dev/null)
+  echo "${v:-unavailable}"
+}
 : > "$out"
 while [ "$(date +%s)" -lt "$end" ]; do
   {
     echo "t $(date +%s.%N)"
     head -1 /proc/stat
+    echo "p $(stall /sys/fs/cgroup/cpu.pressure)"
     awk '/^(MemAvailable|Cached):/{printf "%s %s ", $1, $2} END{print ""}' /proc/meminfo | sed 's/^/m /'
     for d in /sys/fs/cgroup/system.slice/docker-*.scope; do
       [ -d "$d" ] || continue
       id=${d##*/docker-}; id=${id%.scope}
       case "$seen" in *" $id "*) ;; *) seen="$seen$id "; echo "n $id $(docker inspect -f '{{.Name}}' "$id" 2>/dev/null)";; esac
-      echo "c $id $(awk '$1~/^(usage_usec|throttled_usec|nr_throttled)$/{printf "%s=%s ", $1, $2}' "$d/cpu.stat" 2>/dev/null)$(awk '$1~/^(pgmajfault|file)$/{printf "%s=%s ", $1, $2}' "$d/memory.stat" 2>/dev/null)current=$(cat "$d/memory.current" 2>/dev/null)"
+      echo "c $id $(awk '$1~/^(usage_usec|throttled_usec|nr_throttled)$/{printf "%s=%s ", $1, $2}' "$d/cpu.stat" 2>/dev/null)$(awk '$1~/^(pgmajfault|file)$/{printf "%s=%s ", $1, $2}' "$d/memory.stat" 2>/dev/null)current=$(cat "$d/memory.current" 2>/dev/null) stall_usec=$(stall "$d/cpu.pressure")"
     done
   } >> "$out" 2>/dev/null
   sleep 1
@@ -208,6 +215,13 @@ def role(name):
     return 'other'
 
 
+def stalled(before, after, seconds):
+    """Milliseconds per second spent waiting for a CPU between two samples, or None when either lacks the reading."""
+    if 'stall_usec' not in before or 'stall_usec' not in after:
+        return None
+    return max(0, after['stall_usec'] - before['stall_usec']) / 1e3 / seconds
+
+
 def resources(text, windows=None):
     """Per-second deltas from SAMPLER output → host and per-role summaries. windows: {label: (start epoch, end epoch)};
     each window gets its own summary beside the whole stage's ('all'). Never reads addresses: the sampler prints none."""
@@ -224,6 +238,9 @@ def resources(text, windows=None):
         elif kind == 'm':
             parts = rest.split()
             current['mem'] = {parts[i].rstrip(':'): int(parts[i + 1]) * 1024 for i in range(0, len(parts) - 1, 2)}
+        elif kind == 'p':
+            if rest.isdigit():
+                current['stall_usec'] = int(rest)
         elif kind == 'n':
             cid, _, name = rest.partition(' ')
             names[cid] = role(name)
@@ -233,6 +250,8 @@ def resources(text, windows=None):
             bucket = current['roles'].setdefault(names.get(cid, 'other'), {})
             for key, value in values.items():
                 bucket[key] = bucket.get(key, 0) + int(value)
+            if 'stall_usec' not in values:
+                bucket['stall_unknown'] = 1  # one container without a reading leaves its role's sum unknown
     rows = []
     for before, after in zip(samples, samples[1:]):
         if 'cpu' not in before or 'cpu' not in after:
@@ -242,7 +261,7 @@ def resources(text, windows=None):
         total = sum(delta[:8]) or 1
         row = dict(t=after['t'], busy_pct=100 * (total - delta[3] - delta[4]) / total, iowait_pct=100 * delta[4] / total,
                    steal_pct=100 * delta[7] / total, mem_available=after.get('mem', {}).get('MemAvailable'),
-                   cached=after.get('mem', {}).get('Cached'), roles={})
+                   cached=after.get('mem', {}).get('Cached'), stall_ms_per_s=stalled(before, after, seconds), roles={})
         for name, now in after['roles'].items():
             was = before['roles'].get(name)
             if not was:
@@ -250,6 +269,7 @@ def resources(text, windows=None):
             row['roles'][name] = dict(cores=max(0, now.get('usage_usec', 0) - was.get('usage_usec', 0)) / 1e6 / seconds,
                                       throttled_ms_per_s=max(0, now.get('throttled_usec', 0) - was.get('throttled_usec', 0)) / 1e3 / seconds,
                                       major_faults=max(0, now.get('pgmajfault', 0) - was.get('pgmajfault', 0)),
+                                      stall_ms_per_s=None if 'stall_unknown' in now or 'stall_unknown' in was else stalled(was, now, seconds),
                                       memory=now.get('current'), file=now.get('file'))
         rows.append(row)
 
@@ -257,13 +277,14 @@ def resources(text, windows=None):
         if not selected:
             return None
         stat = lambda values: dict(mean=round(sum(values) / len(values), 3), max=round(max(values), 3)) if values else None  # noqa: E731
-        out = dict(samples=len(selected), host={k: stat([r[k] for r in selected]) for k in ('busy_pct', 'iowait_pct', 'steal_pct')},
+        known = lambda rows, k: stat([r[k] for r in rows if r[k] is not None])  # noqa: E731 (None: no reading at all)
+        out = dict(samples=len(selected), host={k: known(selected, k) for k in ('busy_pct', 'iowait_pct', 'steal_pct', 'stall_ms_per_s')},
                    mem_available_min=min((r['mem_available'] for r in selected if r['mem_available'] is not None), default=None),
                    cached_min=min((r['cached'] for r in selected if r['cached'] is not None), default=None), roles={})
         for name in sorted({n for r in selected for n in r['roles']}):
             values = [r['roles'][name] for r in selected if name in r['roles']]
             out['roles'][name] = dict(cores=stat([v['cores'] for v in values]), throttled_ms_per_s=stat([v['throttled_ms_per_s'] for v in values]),
-                                      major_faults=sum(v['major_faults'] for v in values),
+                                      stall_ms_per_s=known(values, 'stall_ms_per_s'), major_faults=sum(v['major_faults'] for v in values),
                                       file_min=min((v['file'] for v in values if v['file'] is not None), default=None),
                                       file_max=max((v['file'] for v in values if v['file'] is not None), default=None))
         return out

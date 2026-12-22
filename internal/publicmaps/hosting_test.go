@@ -261,7 +261,7 @@ func TestPublicLiveBoundary(t *testing.T) {
 		_, _ = io.Copy(w, strings.NewReader("mvt"))
 	}))
 	defer up.Close()
-	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client(), tiles: newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default())}
+	h := &Hosting{base: "", live: true, martin: up.URL, client: up.Client(), tiles: newTileGate(ActiveTiles, QueuedTiles, TileQueueWait, time.Now, slog.Default()), times: newTileTimes(time.Now, slog.Default())}
 	r := httptest.NewRequest("GET", "/public/live/fixtures/2/0/0/0.mvt", nil)
 	r.Host = "attacker.invalid"
 	r.Header.Set("Cookie", "private=secret")

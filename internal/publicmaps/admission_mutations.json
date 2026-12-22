@@ -206,8 +206,8 @@
   {
     "name": "national-tile-ungated",
     "file": "internal/publicmaps/hosting.go",
-    "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
-    "new": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\trelease, refused := func() {}, \"\"",
+    "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tarrived := h.times.arrived()\n\t\t\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
+    "new": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tarrived := h.times.arrived()\n\t\t\t\t\trelease, refused := func() {}, \"\"",
     "command": [
       "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
@@ -223,8 +223,8 @@
   {
     "name": "live-tile-ungated",
     "file": "internal/publicmaps/hosting.go",
-    "old": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
-    "new": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\trelease, refused := func() {}, \"\"",
+    "old": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\tarrived := h.times.arrived()\n\t\t\trelease, refused := h.tiles.enter(r.Context(), r.Header.Get(\"X-Request-ID\"))",
+    "new": "\t\tif r.Method != \"OPTIONS\" {\n\t\t\tarrived := h.times.arrived()\n\t\t\trelease, refused := func() {}, \"\"",
     "command": [
       "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
       "test",
@@ -236,5 +236,73 @@
       "TestTileAdmission|TestTileGate|TestPublicLiveBoundary"
     ],
     "expect": "live tile admitted past a full gate"
+  },
+  {
+    "name": "tile-time-starts-after-queue",
+    "file": "internal/publicmaps/hosting.go",
+    "old": "\t\t\t\t\tdefer h.times.answered(arrived)\n\t\t\t\t\tdecode",
+    "new": "\t\t\t\t\tarrived = h.times.now()\n\t\t\t\t\tdefer h.times.answered(arrived)\n\t\t\t\t\tdecode",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileTimeRecords"
+    ],
+    "expect": "TheQueueWaitIsCounted"
+  },
+  {
+    "name": "martin-time-includes-client-write",
+    "file": "internal/publicmaps/timing.go",
+    "old": "whole, upstream := t.whole.take(), t.upstream.take()",
+    "new": "whole := t.whole.take()\n\tupstream := whole",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileTimeRecords"
+    ],
+    "expect": "upstream_p95_ms = 119"
+  },
+  {
+    "name": "tile-time-window-never-resets",
+    "file": "internal/publicmaps/timing.go",
+    "old": "held[i] = l.bucket[i].Swap(0)",
+    "new": "held[i] = l.bucket[i].Load()",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileTimeRecords"
+    ],
+    "expect": "AWindowWithoutTrafficWritesNothing"
+  },
+  {
+    "name": "tile-time-quiet-window-written",
+    "file": "internal/publicmaps/timing.go",
+    "old": "\tif whole.count == 0 && upstream.count == 0 {\n\t\treturn\n\t}\n",
+    "new": "",
+    "command": [
+      "/Users/parthureddy/Documents/MapsService.nosync/.tools/go/go1.27.5-darwin-arm64/go/bin/go",
+      "test",
+      "-count=1",
+      "-timeout",
+      "60s",
+      "./internal/publicmaps",
+      "-run",
+      "TestTileTimeRecords"
+    ],
+    "expect": "AWindowWithoutTrafficWritesNothing"
   }
 ]

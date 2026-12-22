@@ -344,3 +344,103 @@ func TestProvisionMakesTheConfiguredSlots(t *testing.T) {
 		t.Fatalf("provisioned gate active=%d pending=%d wait=%s", cap(a.gate.active), cap(a.gate.pending), a.gate.wait)
 	}
 }
+
+// timedAdmission is a provisioned class on a test clock whose Info records, the tile time records among them, are kept.
+func timedAdmission(t *testing.T, class string, c *clock) (*Admission, *observer.ObservedLogs) {
+	t.Helper()
+	ctx, cancel := caddy.NewContext(caddy.Context{Context: context.Background()})
+	t.Cleanup(cancel)
+	a := &Admission{Class: class, Active: 1, Queued: 1, Wait: caddy.Duration(time.Second), Code: "PROXY_TILE_BUSY", now: c.now}
+	if err := a.Provision(ctx); err != nil {
+		t.Fatal(err)
+	}
+	core, logs := observer.New(zap.InfoLevel)
+	a.logger = zap.New(core)
+	return a, logs
+}
+
+// taking is a downstream that answers after d on the test clock.
+func taking(c *clock, d time.Duration) caddyhttp.Handler {
+	return caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error { c.add(d); return nil })
+}
+
+// tileTime checks a tile time record: exactly these fields and values, so none can carry a path or an address.
+func tileTime(t *testing.T, e observer.LoggedEntry, count, p50, p95, maximum int64) {
+	t.Helper()
+	f := e.ContextMap()
+	want := map[string]any{"operation": "proxy_tile_time", "stage": "admission", "count": count, "p50_ms": p50, "p95_ms": p95, "max_ms": maximum}
+	for k, v := range want {
+		if f[k] != v {
+			t.Errorf("%s = %v, want %v", k, f[k], v)
+		}
+	}
+	for k := range f {
+		if _, known := want[k]; !known && k != "window_ms" {
+			t.Errorf("unexpected field %s", k)
+		}
+	}
+	if e.Message != "proxy tile time" {
+		t.Errorf("message %q", e.Message)
+	}
+}
+
+func TestATileTimeRecordPerWindowWithTraffic(t *testing.T) {
+	c := &clock{t: time.Unix(1_800_000_000, 0)}
+	a, logs := timedAdmission(t, "tiles", c)
+	for i := 20; i > 0; i-- {
+		receive(t, serve(a, taking(c, time.Duration(i)*time.Millisecond), context.Background()))
+	}
+	if logs.Len() != 0 {
+		t.Fatalf("a record before the window closed: %d", logs.Len())
+	}
+	c.add(timingInterval)
+	receive(t, serve(a, taking(c, 7*time.Millisecond), context.Background()))
+	if logs.Len() != 1 {
+		t.Fatalf("records %d, want one for the window", logs.Len())
+	}
+	tileTime(t, logs.All()[0], 20, 10, 19, 20)
+	c.add(timingInterval)
+	a.times.flush(c.now(), a.logger)
+	if logs.Len() != 2 {
+		t.Fatalf("records %d, want two", logs.Len())
+	}
+	tileTime(t, logs.All()[1], 1, 7, 7, 7) // the window before was emptied
+	c.add(timingInterval)
+	a.times.flush(c.now(), a.logger)
+	if logs.Len() != 2 {
+		t.Fatalf("a window without traffic wrote a record: %v", logs.All()[2].ContextMap())
+	}
+
+	api, apiLogs := timedAdmission(t, "api", c)
+	receive(t, serve(api, taking(c, time.Millisecond), context.Background()))
+	c.add(timingInterval)
+	receive(t, serve(api, taking(c, time.Millisecond), context.Background()))
+	if apiLogs.Len() != 0 {
+		t.Fatalf("only the tiles class is timed: %v", apiLogs.All()[0].ContextMap())
+	}
+}
+
+func TestATileTimeCountsTheQueueWaitAndNoRefusal(t *testing.T) {
+	c := &clock{t: time.Unix(1_800_000_000, 0)}
+	a, logs := timedAdmission(t, "tiles", c)
+	b := newBlocker()
+	first := serve(a, b, context.Background())
+	pendingIs(t, a, 1)
+	c.add(30 * time.Millisecond)
+	queued := serve(a, b, context.Background())
+	pendingIs(t, a, 2)
+	checkRefusal(t, receive(t, serve(a, b, context.Background())), "PROXY_TILE_BUSY")
+	c.add(10 * time.Millisecond)
+	releaseOne(t, b)
+	receive(t, first)
+	c.add(5 * time.Millisecond)
+	releaseOne(t, b)
+	receive(t, queued)
+	c.add(timingInterval)
+	a.times.flush(c.now(), a.logger)
+	if logs.Len() != 1 {
+		t.Fatalf("records %d", logs.Len())
+	}
+	// 40 ms for the first and 15 for the queued one, 10 of them queued; the refused request is in neither.
+	tileTime(t, logs.All()[0], 2, 15, 40, 40)
+}

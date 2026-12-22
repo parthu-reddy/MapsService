@@ -481,3 +481,44 @@ Any other request is answered at once with 503, the class's code, `Retry-After: 
   - `tests/deploy/test_proxy_admission.py`, with planted defects in `tests/deploy/mutations/p14_t006_front_door.json` and
     `tests/deploy/mutations/p14_t006_session_class.json`;
   - `proxy/cmd/caddy/caddyfile_test.go`, which runs the deployed gateway block in Caddy and fills one class at a time.
+
+## Tile hop times — 22 December 2026
+
+Added for [MapTileLatency Phase 1](../implementation-plan/MapTileLatency/Phase1_Attribution/plan.md). Always on. The
+proxy and the public tile service each write one `INFO` record for each 10 s window that answered a tile.
+
+| Record | Written by | Fields |
+|---|---|---|
+| `proxy tile time` (`operation=proxy_tile_time`, `stage=admission`) | proxy, `tiles` class only | `count`, `p50_ms`, `p95_ms`, `max_ms`, `window_ms` |
+| `public tile time` (`operation=public_tile`, `stage=timing`) | public tile service, national and live tiles | `count`, `p50_ms`, `p95_ms`, `max_ms`, `upstream_count`, `upstream_p50_ms`, `upstream_p95_ms`, `upstream_max_ms`, `window_ms` |
+
+- **What is timed:** `p50_ms`, `p95_ms` and `max_ms` run from arrival, queue wait included, until the next handler
+  returns (proxy) or the answer is written (public). `upstream_*` is the Martin request and body read alone, without
+  decoding or the client write; it includes failed reads.
+- **What is not:** refused requests (the shed summaries count them), a client that left while queued, and every class
+  but `tiles`. In the public service also snapshot files, `OPTIONS` and the startup read. The proxy's `tiles` class
+  includes `/terrain/`, `/assets/` and snapshot files, so its count is not strictly the public service's.
+- **Values:** whole milliseconds, rounded up, from 1 ms buckets; nearest rank. A percentile beyond 2 s reports the maximum.
+- **Windows:** a request belongs to the window in which it ended. A record is written by the first tile that arrives
+  10 s or more after the window began, so `window_ms` is longer after a quiet spell and the last window before traffic
+  stops is not written. A window that answered nothing writes nothing.
+- **Time between the two:** the proxy's time minus the public service's is the time in the gateway and the links. It is a
+  difference between two distributions, not a per-request value, and must be reported as such.
+- **Privacy:** no path, tile address, client address, header value or request ID.
+- **Format:** the proxy's record is Caddy's JSON log; the public service's is its default text log.
+- **Cost:** two clock reads and two atomic updates per proxied tile; the public service reads the clock twice more
+  around the Martin request.
+- **Guards:** `proxy/admission/admission_test.go` and `internal/publicmaps/admission_test.go`, with planted defects in the
+  two `admission_mutations.json` files.
+
+## CPU pressure in the load sampler — 22 December 2026
+
+The per-second sampler of the load controllers (`scripts/performance/oracle_load.py`, `SAMPLER`) also reads the `some`
+total of `cpu.pressure`: the time in which something was ready to run and had no CPU.
+
+- A `p <microseconds>` line holds the host's total (`/sys/fs/cgroup/cpu.pressure`), and `stall_usec=` on each container
+  line holds that container's.
+- A file that is missing or unreadable is written as `unavailable`, never as zero.
+- The stage summary reports `stall_ms_per_s` (mean and maximum) for the host and for each role. It is null when there is
+  no reading; a role with several containers, such as the generator, is read only when all of them answered.
+- **Not yet checked:** that the Oracle VM's kernel provides these files.

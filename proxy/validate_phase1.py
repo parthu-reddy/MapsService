@@ -14,7 +14,8 @@ CADDY = 'v2.11.8-0.20261106223313-31f9f0cb9949'
 TESTS = {'TestBeyondTheQueueIsRefusedAtOnceAndByName', 'TestAQueuedRequestIsAdmittedWhenASlotFrees',
          'TestAQueuedRequestIsRefusedAfterItsWait', 'TestAClientThatLeavesIsNotARefusal',
          'TestSlotsReturnAfterTheAnswerEvenOnError', 'TestClassesAreIndependent', 'TestOneSummaryPerWindowWithRefusals',
-         'TestCaddyfile', 'TestProvisionMakesTheConfiguredSlots'}
+         'TestCaddyfile', 'TestProvisionMakesTheConfiguredSlots',
+         'TestATileTimeRecordPerWindowWithTraffic', 'TestATileTimeCountsTheQueueWaitAndNoRefusal'}
 GO = shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go')
 ENV = dict(os.environ, GOTOOLCHAIN='local', GOTELEMETRY='off', GOFLAGS='-mod=readonly')
 

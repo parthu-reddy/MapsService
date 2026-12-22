@@ -37,9 +37,11 @@ Map p95 in ms. Bold is over 100.
 | `20261221T010755Z` | 96 87 89 85 **144** | **107 100** 89 70 **115** 84 **102** 80 | 92 |
 | `20261221T073448Z` | 93 **107** 85 89 **113** | **115** 87 100 79 100 91 94 96 | 95 |
 | `20261222T011433Z` (cold) | **272 128** 94 **137** 99 | 85 98 **106** 76 **121** 88 96 86 | 93 |
+| `20261222T015537Z` | **116** 91 65 94 98 | **102** 86 **101** 82 **112** 85 88 90 | 93 |
 
-A bold 100 is just over (such as 100.2). Run `20261222T015537Z` was still running when this was written and is not included. Phase 1 runs the same
-analysis on it.
+A bold 100 is just over (such as 100.2). Run `20261222T015537Z` was added on 22 December from the same tool. It agrees with the others: generator
+0.0284 cores per MB/s of tiles, check cost 3.09 ms per decoded MB, a warm minute misses with 22% chance as run and 0% without the check (estimate).
+Only its first minute stays over 100 ms without the generator's check and late sends. The findings above were not recalculated with it.
 
 `compare_runs.py` finds no service whose warm CPU explains a slow minute: between runs, recovered-window cores change by at most a few hundredths,
 apart from nominatim (0.28 to 0.23 after its query change).

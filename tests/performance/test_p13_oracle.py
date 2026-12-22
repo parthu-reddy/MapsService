@@ -3,7 +3,9 @@ own numbers, and the VM scripts carry the placement quotas."""
 import copy
 import importlib.util
 import json
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -179,13 +181,14 @@ class Resources(unittest.TestCase):
     V, G = 'a' * 64, 'b' * 64
 
     def text(self):
-        def tick(t, cpu, valhalla_usage, throttled, faults, gen_usage, extra=''):
-            return (f't {t}\ncpu  {cpu}\nm MemAvailable: 1000 Cached: 500 \n' + extra +
-                    f'c {self.V} usage_usec={valhalla_usage} throttled_usec={throttled} nr_throttled=1 pgmajfault={faults} file=4096 current=8192\n'
+        def tick(t, cpu, valhalla_usage, throttled, faults, gen_usage, extra='', stall='unavailable', host='unavailable'):
+            return (f't {t}\ncpu  {cpu}\np {host}\nm MemAvailable: 1000 Cached: 500 \n' + extra +
+                    f'c {self.V} usage_usec={valhalla_usage} throttled_usec={throttled} nr_throttled=1 pgmajfault={faults} file=4096 current=8192 stall_usec={stall}\n'
                     f'c {self.G} usage_usec={gen_usage} throttled_usec=0 nr_throttled=0 pgmajfault=0 file=0 current=10\n')
         names = f'n {self.V} /maps-staging-valhalla-1\nn {self.G} /p13-gen-20261213t072055z-healthy-0\n'
-        return (tick('100.0', '100 0 100 700 0 0 0 100 0 0', 1_000_000, 0, 0, 0, names)
-                + tick('101.0', '200 0 200 1300 100 0 0 200 0 0', 2_500_000, 20_000, 3, 200_000)
+        # The host and valhalla report CPU pressure, the third valhalla reading is lost and the generator has none.
+        return (tick('100.0', '100 0 100 700 0 0 0 100 0 0', 1_000_000, 0, 0, 0, names, stall=5_000, host=1_000_000)
+                + tick('101.0', '200 0 200 1300 100 0 0 200 0 0', 2_500_000, 20_000, 3, 200_000, stall=305_000, host=1_250_000)
                 + tick('102.0', '300 0 300 2000 100 0 0 300 0 0', 3_000_000, 20_000, 3, 400_000))
 
     def test_deltas_name_each_role_and_the_host(self):
@@ -203,6 +206,41 @@ class Resources(unittest.TestCase):
         self.assertEqual(out['all']['samples'], 2)
         self.assertEqual(out['all']['roles']['valhalla']['cores']['max'], 1.5)
         self.assertEqual(out['all']['roles']['valhalla']['throttled_ms_per_s']['mean'], 10.0)
+
+    def test_cpu_pressure_is_reported_where_read_and_unavailable_elsewhere_never_zero(self):
+        out = shared.resources(self.text(), dict(first=(100.0, 101.0), second=(101.0, 102.0)))
+        self.assertEqual(out['first']['host']['stall_ms_per_s'], dict(mean=250.0, max=250.0))
+        self.assertEqual(out['first']['roles']['valhalla']['stall_ms_per_s'], dict(mean=300.0, max=300.0))
+        self.assertIsNone(out['first']['roles']['generator']['stall_ms_per_s'])
+        self.assertIsNone(out['second']['host']['stall_ms_per_s'])
+        self.assertIsNone(out['second']['roles']['valhalla']['stall_ms_per_s'])
+
+    def test_a_role_with_one_unread_container_has_no_pressure_total(self):
+        """The generator is ten containers: the sum of those that answered would understate its waiting."""
+        def tick(t, first, second):
+            return (f't {t}\ncpu  {int(t)} 0 0 {int(t)} 0 0 0 0\nn x /p14-gen-run-0\nn y /p14-gen-run-1\n'
+                    f'c x usage_usec=0 stall_usec={first}\nc y usage_usec=0 stall_usec={second}\n')
+        both = shared.resources(tick(100.0, 1000, 2000) + tick(101.0, 4000, 6000))
+        self.assertEqual(both['all']['roles']['generator']['stall_ms_per_s']['mean'], 7.0)
+        one = shared.resources(tick(100.0, 1000, 'unavailable') + tick(101.0, 4000, 'unavailable'))
+        self.assertIsNone(one['all']['roles']['generator']['stall_ms_per_s'])
+
+    def test_the_sampler_reads_cpu_pressure_and_names_a_missing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for name, pressure in (('a' * 64, 'some avg10=0.00 avg60=0.00 avg300=0.00 total=4321\nfull avg10=0.00 total=9\n'), ('b' * 64, None)):
+                scope = tmp/'system.slice'/f'docker-{name}.scope'
+                scope.mkdir(parents=True)
+                if pressure:
+                    (scope/'cpu.pressure').write_text(pressure)
+            (tmp/'docker').write_text('#!/bin/sh\necho /x\n')  # never the real Docker
+            (tmp/'docker').chmod(0o755)
+            script = shared.SAMPLER.replace('/sys/fs/cgroup', str(tmp))
+            subprocess.run(['sh', '-c', script, 'sh', str(tmp/'out'), '1'], check=True, env=dict(os.environ, PATH=f"{tmp}:{os.environ['PATH']}"), timeout=30)
+            lines = (tmp/'out').read_text().splitlines()
+        self.assertIn('p unavailable', lines, 'no host file here')
+        stalls = {line.split()[1][0]: line.split()[-1] for line in lines if line.startswith('c ')}
+        self.assertEqual(stalls, dict(a='stall_usec=4321', b='stall_usec=unavailable'))
 
     def test_roles_and_an_empty_window(self):
         self.assertEqual([shared.role(n) for n in ('/maps-staging-valhalla-1', '/maps-staging-public-api-2', '/p13-cand-x-healthy', '/p13-gen-x-b-0', '/p14-gen-x-b-0', '/x')],
