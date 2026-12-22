@@ -132,6 +132,7 @@ from prevention that still depends on following the instructions.
 | [CP-105](#cp-105-a-path-probe-through-a-spa-fallback-gets-200-html) | Public boundary probes | Classify a 200 by comparing its bytes with `/`; a proxy that normalises dot segments and an SPA `try_files` fallback answer every unknown path with the index. |
 | [CP-128](#cp-128-a-rated-run-fails-on-one-offer-its-own-generator-never-sent) | Load generation and receipts | One late, unsent offer fails a clean run; check unsent reasons, and bind every served file in a receipt. |
 | [CP-129](#cp-129-a-local-stacks-first-failure-is-often-its-own-fixture-not-the-product) | Local review stacks and browser engines | Read statuses before messages; choose retained inputs by engine; measure at what every engine shares. |
+| [CP-130](#cp-130-a-browser-timing-tool-measures-its-own-setup-until-it-has-met-the-real-site) | Browser timing and baselines | Trial on the real site first; check the renderer, polling requests, inputs and the tool's own exit status. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6001,3 +6002,20 @@ Chromium pass of the live specs failed five of twelve journeys, and none was a b
   `dropUnavailableReference`); cover every place that forgets, not only the one that failed.
 - Stopping a run while Compose replaces a container leaves the setting written and the service down, under a prefixed name.
   **Prevention:** wait for the service on every use, and clear a half-replaced container first.
+
+## CP-130: A browser timing tool measures its own setup until it has met the real site
+
+**LiquidGlassMapsUX Phase 1, 22 December 2026**
+([record](../implementation-plan/LiquidGlassMapsUX/Phase1_Inventory/mistakes_and_improvements.md)):
+The recorder passed its unit tests and its fixture trials. Its first three runs on the live site then found three faults, none of them
+in the site. Frames were drawn by SwiftShader, as in the test project, at 13 to 18 a second instead of 60. One route input ended on a
+private road. One page load was failed because a five-second session poll was in flight when the recorder stopped listening. The first
+full run was also reported as clean, because the shell returned `tail`'s exit code.
+
+Prevention rules:
+
+- Run one sample against the real site before the full recording.
+- Record the WebGL renderer, and refuse a software one for any frame rate.
+- On a page that polls, stop recording new requests, then wait for those already open. Only then call one unfinished.
+- Take the tool's own exit status, never a pipeline's.
+- Record a second run and state the difference. Two runs seven minutes apart differed by up to 25% with nothing changed.
