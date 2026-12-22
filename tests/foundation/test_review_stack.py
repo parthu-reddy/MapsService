@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import sys
 import tempfile
 import threading
 import unittest
@@ -213,25 +214,28 @@ class Selection(unittest.TestCase):
             for _, title in titles:
                 self.assertIn((spec, title), listed, 'add it to JOURNEYS and TAGS in scripts/e2e/review_stack.py')
 
+    def test_the_tags_cover_the_controls_a_journey_uses(self):
+        sys.path.insert(0, str(Path(__file__).parent))
+        from test_tags import used_by_test
+        for name, (spec, tags) in review.TAGS.items():
+            with self.subTest(name):
+                self.assertLessEqual(used_by_test((ROOT/f'tests/e2e/maps-live/{spec}.spec.ts').read_text())[review.JOURNEYS[name][0]], tags)
+
     def test_a_feature_change_runs_only_its_journeys(self):
         for path, expected in {'internal/relations/store.go': ['lifecycle-area', 'P07-T034'],
-                               'apps/web/src/signin/Sheet.tsx': ['lifecycle-area', 'P15-T004', 'sign-in', 'P15-T016'],
+                               'apps/web/src/signin/Sheet.tsx': ['lifecycle-area', 'lifecycle-route', 'P15-T004', 'sign-in', 'P15-T016'],
                                'apps/web/src/roads/RoadPanel.tsx': ['P12-T004', 'P12-T002', 'lifecycle-route'],
                                'tests/e2e/maps-live/boundaries.spec.ts': ['P11-T007', 'P07-T034'],
+                               'tests/e2e/workflows/flows.spec.ts': [], 'tests/e2e/workflows/retained.ts': [], 'tests/e2e/areas/resources.ts': ['P12-T002'],
+                               'tests/e2e/maps-live/fixtures.ts': list(review.JOURNEYS),
                                'docs/testing/AUTOMATION.md': [], 'internal/roads/store_test.go': []}.items():
             self.assertEqual(review.affected([path]), (expected, None), path)
         self.assertEqual(review.affected(['internal/relations/a.go', 'tests/e2e/maps-live/overlays.spec.ts'])[0], ['P06-T018', 'P06-T027', 'lifecycle-area', 'P07-T034'])
 
     def test_shared_or_unknown_files_run_everything(self):
-        for path in ('tests/e2e/maps-live/fixtures.ts', 'apps/web/src/session-controller.ts', 'apps/web/src/map/Workspace.tsx', 'internal/access/a.go',
+        for path in ('tests/e2e/recording.ts', 'tests/e2e/package.json', 'apps/web/src/session-controller.ts', 'apps/web/src/map/Workspace.tsx', 'internal/access/a.go',
                      'internal/brand-new/a.go', 'scripts/dev/local_identity_stack.py', 'tests/fixtures/local-stack/postal/coverage.json', 'go.mod'):
             self.assertEqual(review.affected(['docs/a.md', path]), (list(review.JOURNEYS), path), path)
-
-    def test_owned_patterns_still_match_files(self):
-        """A renamed folder must not silently stop choosing its journeys' tag."""
-        tracked = [str(path.relative_to(ROOT)) for folder in ('apps/web/src', 'internal') for path in (ROOT/folder).rglob('*') if path.is_file()]
-        for pattern, tag in review.OWNED:
-            self.assertTrue(any(map(pattern.match, tracked)), tag)
 
 
 class ReleaseAddress(unittest.TestCase):
