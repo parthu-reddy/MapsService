@@ -1,0 +1,7 @@
+# HAND-MADE fixture, not a recorded run: no parallel foundation-checks run existed on GitHub when it was written.
+2026-12-23T10:01:07.0000000Z {"operation":"foundation_ci","stage":"go-modules","index":0,"exit_code":0,"timed_out":false}
+2026-12-23T10:01:32.0000000Z {"operation":"foundation_ci","stage":"go-vet","index":1,"exit_code":0,"timed_out":false}
+2026-12-23T10:02:02.0000000Z {"operation":"foundation_ci","stage":"integration-compile","index":2,"exit_code":0,"timed_out":false}
+2026-12-23T10:03:04.0000000Z {"operation":"foundation_ci","stage":"go-race","index":3,"exit_code":1,"timed_out":false}
+2026-12-23T10:03:14.0000000Z {"operation":"foundation_ci","stage":"proxy-module","index":4,"exit_code":0,"timed_out":false}
+2026-12-23T10:03:15.0000000Z {"operation":"foundation_ci","stage":"http-contract","index":5,"exit_code":0,"timed_out":false}

@@ -1,15 +1,21 @@
 name: foundation-checks
-# Manual only (19 Dec 2026): a push no longer starts it, so a billing refusal or a red run is seen when someone asks for
-# one. scripts/deploy/ship.py starts it for the commit it ships.
+# Manual only (19 Dec 2026): nothing starts it by itself, so a billing refusal or a red run is seen when someone asks for
+# one. scripts/deploy/ship.py starts it for the commit it ships; another workflow may also call it.
+# One job per group of scripts/dev/ci.py, all at once, and `verify` judges them. Each job installs only what its group
+# uses; a missing tool or package makes some tests skip, so tests/deploy/test_foundation_workflow.py lists them per job.
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      CHECKOUT_TOKEN:
+        required: true
 permissions:
   contents: read
 jobs:
-  verify:
+  quick:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    # The paths scripts/dev/ci.py uses, so the relay step and ci.py share one Go build and module cache.
+    timeout-minutes: 10
+    # The paths scripts/dev/ci.py uses, so every Go command of this job shares one build and module cache.
     env:
       GOCACHE: ${{ github.workspace }}/.tools/go-cache
       GOPATH: ${{ github.workspace }}/.tools/go-path
@@ -32,8 +38,53 @@ jobs:
         with:
           go-version: '1.27.5'
           cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tests/e2e/package-lock.json
+            .tools/labouffe-ui-source/package-lock.json
+      - run: npm install --global npm@11.13.0 --ignore-scripts
+      # Some deploy and maintenance tests run Go. No build cache here: only `go` may save it, and restoring its race
+      # builds would cost more than these few commands need.
+      - run: go mod download
+      - run: python3 scripts/dev/labouffe_ui.py build --source .tools/labouffe-ui-source
+      - run: npm --prefix apps/web ci --ignore-scripts
+      - run: npm --prefix tests/e2e ci --ignore-scripts
+      - name: Run python3 scripts/dev/ci.py --group quick
+        run: python3 scripts/dev/ci.py --group quick
+        env:
+          GOTOOLCHAIN: local
+          GOTELEMETRY: 'off'
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The paths scripts/dev/ci.py uses, so every Go command of this job shares one build and module cache.
+    env:
+      GOCACHE: ${{ github.workspace }}/.tools/go-cache
+      GOPATH: ${{ github.workspace }}/.tools/go-path
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: labouffe-ui
+        run: python3 -c "import json;print('commit='+json.load(open('apps/web/labouffe-ui.pin.json'))['commit'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: parthu-reddy/FoodDeliveryAppUI
+          ref: ${{ steps.labouffe-ui.outputs.commit }}
+          path: .tools/labouffe-ui-source
+          token: ${{ secrets.CHECKOUT_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.5'
+          cache: false
       # Go compiled everything cold on every run (run 49204273924: vet 73 s, integration compile 71 s, race 219 s).
       # Each run saves its own cache and restores the newest for the same go.sum; tests still run (-count=1).
+      # Only this job touches it.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
@@ -49,14 +100,11 @@ jobs:
           cache: npm
           cache-dependency-path: |
             apps/web/package-lock.json
-            tools/api-types/package-lock.json
             .tools/labouffe-ui-source/package-lock.json
       - run: npm install --global npm@11.13.0 --ignore-scripts
-      - run: npm --prefix tools/api-types ci --ignore-scripts
+      # The HTTP contract check loads ajv from apps/web.
       - run: python3 scripts/dev/labouffe_ui.py build --source .tools/labouffe-ui-source
       - run: npm --prefix apps/web ci --ignore-scripts
-      - run: npm --prefix tests/e2e ci --ignore-scripts
-      - run: npm --prefix tests/e2e run typecheck
       - name: Verify concurrent relay admission on disposable PostgreSQL
         run: |
           export PATH="$(pg_config --bindir):$PATH"
@@ -64,7 +112,94 @@ jobs:
         env:
           GOTOOLCHAIN: local
           GOTELEMETRY: 'off'
-      - run: python3 scripts/dev/ci.py
+      - name: Run python3 scripts/dev/ci.py --group go
+        run: python3 scripts/dev/ci.py --group go
         env:
           GOTOOLCHAIN: local
           GOTELEMETRY: 'off'
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - id: labouffe-ui
+        run: python3 -c "import json;print('commit='+json.load(open('apps/web/labouffe-ui.pin.json'))['commit'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: parthu-reddy/FoodDeliveryAppUI
+          ref: ${{ steps.labouffe-ui.outputs.commit }}
+          path: .tools/labouffe-ui-source
+          token: ${{ secrets.CHECKOUT_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.16.0'
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tools/api-types/package-lock.json
+            tests/e2e/package-lock.json
+            .tools/labouffe-ui-source/package-lock.json
+      - run: npm install --global npm@11.13.0 --ignore-scripts
+      - run: npm --prefix tools/api-types ci --ignore-scripts
+      - run: python3 scripts/dev/labouffe_ui.py build --source .tools/labouffe-ui-source
+      - run: npm --prefix apps/web ci --ignore-scripts
+      - run: npm --prefix tests/e2e ci --ignore-scripts
+      - run: npm --prefix tests/e2e run typecheck
+      - name: Run python3 scripts/dev/ci.py --group web
+        run: python3 scripts/dev/ci.py --group web
+        env:
+          GOTOOLCHAIN: local
+          GOTELEMETRY: 'off'
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.16.0'
+      - name: Run python3 scripts/dev/ci.py --group performance
+        run: python3 scripts/dev/ci.py --group performance
+        env:
+          GOTOOLCHAIN: local
+          GOTELEMETRY: 'off'
+  performance-node:
+    name: performance-node-${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.16.0'
+      - name: Run python3 scripts/dev/ci.py --group performance-node-${{ matrix.shard }}
+        run: python3 scripts/dev/ci.py --group "$GROUP"
+        env:
+          GROUP: performance-node-${{ matrix.shard }}
+          GOTOOLCHAIN: local
+          GOTELEMETRY: 'off'
+  # The one verdict: passes only when every group succeeded, so a failed, cancelled or skipped group fails the run.
+  verify:
+    needs: [quick, go, web, performance, performance-node]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require every check group to have succeeded
+        run: python3 scripts/dev/verify_groups.py
+        env:
+          NEEDS: ${{ toJSON(needs) }}

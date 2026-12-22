@@ -10,6 +10,12 @@ A ship is one passed deploy receipt with everything since the deploy before it: 
 runs (every attempt), failed deploys and ship receipts. What GitHub does not answer is `unknown`, never zero or passed.
 A run is `refused` only when GitHub shows that no step of any of its jobs ran; it is never counted as a failed one.
 Only names, numbers and identifiers are kept: no host, address, key or log text.
+
+foundation-checks runs one job per group of scripts/dev/ci.py and a `verify` job that judges them; older runs did it all
+in one job (also named `verify`). Both are read. Stage seconds are measured inside their own job, so jobs that ran side
+by side add up to more than the run took: `span_seconds` is the wall time, from the first job's start to the end of
+`verify`. `setup_seconds` is per job, from its start to its first check. `unreported` names the group jobs whose stages
+the report does not have.
 """
 import argparse
 import concurrent.futures
@@ -30,12 +36,16 @@ LEDGER = 'execution/maps-priority/pr-5-followup/CURRENT-LEDGER.json'
 STATE = 'execution/STATE.json'
 WORKFLOWS = {'checks': 'foundation.yml', 'publish': 'publish-images.yml'}
 LIST_LIMIT = 300
-CACHE_FORMAT = 1  # raise when what an attempt record holds changes
+CACHE_FORMAT = 2  # raise when what an attempt record holds changes
 PARALLEL = 8
 API = 'repos/{owner}/{repo}'  # gh fills these from the checkout
 SAFE = re.compile(r'[A-Za-z0-9_.:-]{1,80}')
 CI_STAGE = re.compile(r'[a-z][a-z0-9-]{0,40}')
 BILLING = ('spending limit', 'account payments have failed')
+CI_STEP = 'Run python3 scripts/dev/ci.py'  # in a group job followed by ` --group NAME`
+# The checks foundation-checks runs as steps of their own. What a job does before its first check is its setup.
+CHECK_STEPS = ('Verify concurrent relay admission on disposable PostgreSQL', 'Run npm --prefix tests/e2e run typecheck')
+VERDICT_JOB = 'verify'
 # Folders whose change reaches the server (approximate: judged by folder). Without a publish the images stay, and only
 # what the deploy itself builds or copies can go live.
 SERVED = ('cmd/', 'internal/', 'proxy/', 'contracts/', 'go.mod', 'go.sum')
@@ -134,6 +144,43 @@ def ci_stages(log, step_started):
     return seconds, failed
 
 
+def is_ci_step(name):
+    return name == CI_STEP or name.startswith(CI_STEP + ' --group ')
+
+
+def read_checks(ask, jobs):
+    """What the group jobs of one foundation-checks attempt say together. A run of one job is read as that one group.
+    Stage seconds are None (unknown) when a log that should be there is not, or two jobs report one stage."""
+    seconds, failed, setup, unreported, lost = {}, [], {}, [], False
+    for job in [j for j in jobs if j['name'] != VERDICT_JOB] or jobs:
+        name = safe(job['name'])
+        ran = [s for s in job['steps'] if s['conclusion'] in ('success', 'failure', 'cancelled')]
+        check = next((s for s in ran if is_ci_step(s['name']) or s['name'] in CHECK_STEPS), None)
+        setup[name] = between(job['started_at'], check['started_at']) if check else None
+        step = next((s for s in ran if is_ci_step(s['name']) and s['conclusion'] != 'cancelled'), None)
+        found, bad = {}, []
+        if step:
+            try:  # logs expire; the run's outcome and times stay known without them
+                found, bad = ci_stages(ask(['api', f'{API}/actions/jobs/{int(job["id"])}/logs']), step['started_at'])
+            except Unknown:
+                lost = True
+        if not found or seconds.keys() & found.keys():
+            unreported.append(name)
+            lost = lost or bool(found)
+        seconds.update(found)
+        failed += [stage for stage in bad if stage not in failed]
+    return dict(stage_seconds=None if lost else seconds, stages=failed, setup_seconds=setup, unreported=unreported)
+
+
+def span_seconds(run_started, jobs):
+    """Wall time from the first job's start to the end of `verify`, or None when `verify` did not finish. A job carried
+    over from an earlier attempt (only failed jobs were run again) started before this attempt and does not count."""
+    starts = [j['started_at'] for j in jobs if j['steps'] and when(j['started_at']) >= when(run_started)]
+    ends = [j['completed_at'] for j in jobs
+            if j['name'] == VERDICT_JOB and j['steps'] and j['conclusion'] in ('success', 'failure')]
+    return between(min(starts), ends[0]) if starts and ends else None
+
+
 def read_attempt(ask, kind, run_id, number):
     """One attempt of one run, reduced to names, numbers and an outcome."""
     run = answer(ask, ['api', f'{API}/actions/runs/{run_id}/attempts/{number}'])
@@ -142,7 +189,7 @@ def read_attempt(ask, kind, run_id, number):
         status, conclusion = run['status'], run['conclusion']
         record = dict(kind=kind, run_id=run_id, attempt=number, commit=run['head_sha'], created=run['run_started_at'],
                       seconds=None, queued_seconds=None, outcome=None, jobs={}, failed=[], stages=[],
-                      stage_seconds={}, refused_reason=None)
+                      stage_seconds={}, refused_reason=None, span_seconds=None, setup_seconds={}, unreported=[])
         jobs = listed['jobs']
         ran = [j for j in jobs if j['conclusion'] != 'skipped']
         for job in ran:
@@ -173,14 +220,9 @@ def read_attempt(ask, kind, run_id, number):
             if record['outcome'] == 'failed' and job['conclusion'] not in ('success', 'cancelled'):
                 step = next((s for s in job['steps'] if s['conclusion'] == 'failure'), None)
                 record['failed'].append(dict(job=safe(job['name']), step=step and int(step['number'])))
-            if kind == 'checks' and job['steps']:
-                step = next((s for s in job['steps'] if s['name'] == 'Run python3 scripts/dev/ci.py'), None)
-                if step and step['conclusion'] in ('success', 'failure'):
-                    try:  # logs expire; the run's outcome and times stay known without them
-                        log = ask(['api', f'{API}/actions/jobs/{int(job["id"])}/logs'])
-                        record['stage_seconds'], record['stages'] = ci_stages(log, step['started_at'])
-                    except Unknown:
-                        record['stage_seconds'], record['stages'] = None, None
+        if kind == 'checks':
+            record.update(read_checks(ask, jobs))
+            record['span_seconds'] = span_seconds(run['run_started_at'], jobs)
         return record
     except (KeyError, TypeError, ValueError, AttributeError):
         raise Unknown('malformed')
@@ -203,7 +245,8 @@ def read_run(ask, kind, row, cache):
         except Unknown:
             attempts.append(dict(kind=kind, run_id=row['id'], attempt=number, commit=row['sha'], created=row['created'],
                                  outcome='unknown', seconds=None, queued_seconds=None, jobs={}, failed=[], stages=[],
-                                 stage_seconds={}, refused_reason=None))
+                                 stage_seconds={}, refused_reason=None, span_seconds=None, setup_seconds={},
+                                 unreported=[]))
     if held and row['status'] == 'completed' and \
             all(a['outcome'] not in ('unknown', 'running') and a['stage_seconds'] is not None for a in attempts):
         cache.mkdir(parents=True, exist_ok=True)
@@ -400,6 +443,8 @@ def table(report):
                 continue
             what = run['refused_reason'] or ', '.join(run['stages'] or []) or \
                 ', '.join(f'{f["job"]} step {f["step"]}' for f in run['failed']) or ''
+            if run['unreported'] and run['outcome'] != 'refused':
+                what += f'; no stages from {", ".join(run["unreported"])}'
             lines.append(f'  {run["kind"]} run {run["run_id"]} attempt {run["attempt"]}: {run["outcome"]} {what}'.rstrip())
         lines += [f'  deploy at {d["started"]}: failed in {d["stage"]}' for d in ship['failed_deploys']]
     for ship in report['ships'][-1:]:
@@ -407,6 +452,12 @@ def table(report):
             if run['outcome'] == 'passed':
                 lines.append(f'  latest {run["kind"]} run {run["run_id"]}: {run["seconds"]} s; jobs ' +
                              ', '.join(f'{k} {v}' for k, v in run['jobs'].items()))
+                if run['kind'] == 'checks':
+                    lines.append(f'    first job to verify {"?" if run["span_seconds"] is None else run["span_seconds"]} s; '
+                                 'setup ' + ', '.join(f'{k} {"?" if v is None else v}'
+                                                      for k, v in run['setup_seconds'].items()))
+                if run['unreported']:
+                    lines.append('    no stages from ' + ', '.join(run['unreported']))
                 if run['stage_seconds']:
                     lines.append('    stages ' + ', '.join(f'{k} {v}' for k, v in run['stage_seconds'].items()))
         if ship['deploy_stage_seconds']:

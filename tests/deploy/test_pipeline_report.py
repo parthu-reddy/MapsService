@@ -1,5 +1,8 @@
 """pipeline_report.py over recorded GitHub responses (tests/deploy/fixtures/pipeline, trimmed from real runs of
-19-22 December 2026). No network, no evidence tree and no git history are needed."""
+19-22 December 2026). No network, no evidence tree and no git history are needed.
+
+The parallel_* fixtures are hand-made (one job per check group and a `verify` job): no such run existed on GitHub when
+they were written. Replace them with a recorded run once one exists."""
 import contextlib
 import importlib.util
 import io
@@ -17,6 +20,13 @@ spec.loader.exec_module(report)
 
 BASE, HEAD = 'b' * 40, '9440bd33605598fa0ce4d86dbce99710d29877cc'
 CHECKS, PUBLISH, REFUSED, FAILED, RETRIED = 51019973941, 51022069134, 50984589262, 51017506342, 50425286535
+PARALLEL = 990000000000  # a made-up run ID for the hand-made parallel fixtures
+GROUPS = ('quick', 'go', 'web', 'performance', *(f'performance-node-{n}' for n in (1, 2, 3, 4)))
+STAGES = dict(quick=('repository-guard', 'foundation', 'map-contracts', 'browser-scopes', 'contracts-check',
+                     'maintenance', 'deploy'),
+              go=('go-modules', 'go-vet', 'integration-compile', 'go-race', 'proxy-module', 'http-contract'),
+              web=('api-types', 'web-build'), performance=('performance',),
+              **{g: (g,) for g in GROUPS if g.startswith('performance-node-')})
 
 
 def recorded(name):
@@ -40,6 +50,11 @@ class GitHub:
         self.attempts = {(r['databaseId'], n + 1): a for r, many in (*checks, *publish) for n, a in enumerate(many)}
         self.logs = {a['jobs']['jobs'][0]['id']: (FIXTURES/f'{name}.log').read_text()
                      for name, a in ((n, recorded(n)) for n in ('clean_checks', 'failed_checks', 'retried_3'))}
+        for name in ('parallel_clean', 'parallel_failed', 'parallel_cancelled', 'parallel_skipped'):
+            for job in recorded(name)['jobs']['jobs']:
+                if job['name'] != 'verify':
+                    log = 'go_failed' if (name, job['name']) == ('parallel_failed', 'go') else job['name']
+                    self.logs[job['id']] = (FIXTURES/f'parallel_{log}.log').read_text()
         self.broken, self.calls = set(), []
 
     def __call__(self, argv):
@@ -191,6 +206,102 @@ class Runs(Case):
         ships = self.build(GitHub(checks=[row(FAILED, '2026-12-22T09:03:44Z', ['failed_checks'])]))['ships']
         self.assertEqual([s['deployed'] for s in ships], [True, False])
         self.assertEqual(ships[-1]['failed_runs'], 1)
+
+
+class ParallelRuns(Case):
+    def read(self, name, edit=None, ask=None, **options):
+        listed, attempts = row(PARALLEL, '2026-12-23T10:00:00Z', [name])
+        if edit:
+            edit({j['name']: j for j in attempts[0]['jobs']['jobs']})
+        self.deploy('20261223T110000Z', '20261223T110500Z', 'new')
+        self.github = GitHub(checks=[(listed, attempts)])
+        return self.build(ask(self.github) if ask else self.github, **options)
+
+    def run_of(self, name, edit=None, **options):
+        return self.read(name, edit, **options)['ships'][-1]['runs'][0]
+
+    def log_gone(self, *names):
+        ids = {f'/actions/jobs/{j["id"]}/logs' for j in recorded('parallel_clean')['jobs']['jobs'] if j['name'] in names}
+
+        def wrap(github):
+            def ask(argv):
+                if any(argv[-1].endswith(end) for end in ids):
+                    raise report.Unknown('gone')
+                return github(argv)
+            return ask
+        return wrap
+
+    def test_every_groups_stages_are_added_up(self):
+        run = self.run_of('parallel_clean')
+        self.assertEqual(sorted(run['stage_seconds']), sorted(s for group in GROUPS for s in STAGES[group]))
+        self.assertEqual((run['stage_seconds']['repository-guard'], run['stage_seconds']['go-race'],
+                          run['stage_seconds']['performance-node-2']), (5, 62, 90))
+        self.assertEqual((run['outcome'], run['stages'], run['unreported']), ('passed', [], []))
+        self.assertEqual(sorted(run['jobs']), sorted((*GROUPS, 'verify')))
+
+    def test_time_is_wall_time_and_setup_is_per_job(self):
+        run = self.run_of('parallel_clean')
+        jobs = {j['name']: j for j in recorded('parallel_clean')['jobs']['jobs']}
+        self.assertEqual(run['span_seconds'], epoch(jobs['verify']['completed_at']) -
+                         min(epoch(j['started_at']) for j in jobs.values()))
+        self.assertLess(run['span_seconds'], sum(run['jobs'].values()))
+        # go and web set up until their first check, a step of their own before ci.py.
+        self.assertEqual(run['setup_seconds'], {'quick': 60, 'go': 40, 'web': 40, 'performance': 20,
+                                                **{f'performance-node-{n}': 15 for n in (1, 2, 3, 4)}})
+
+    def test_an_old_single_job_run_has_the_same_fields(self):
+        self.deploy('20261222T093158Z', '20261222T093738Z', 'new')
+        run = self.build(GitHub(checks=[row(CHECKS, '2026-12-22T09:16:16Z', ['clean_checks'])]))['ships'][-1]['runs'][0]
+        self.assertEqual((run['span_seconds'], run['unreported'], list(run['setup_seconds'])), (617, [], ['verify']))
+
+    def test_a_failed_group_names_its_stage_and_job(self):
+        ship = self.read('parallel_failed')['ships'][-1]
+        run = ship['runs'][0]
+        self.assertEqual((ship['failed_runs'], run['stages'], run['unreported']), (1, ['go-race'], []))
+        self.assertEqual([f['job'] for f in run['failed']], ['go', 'verify'])
+        self.assertIn('failed go-race', report.table(dict(ships=[ship], problems=[], unreadable_receipts=[])))
+
+    def test_a_cancelled_group_is_named_as_not_reported(self):
+        result = self.read('parallel_cancelled')
+        run = result['ships'][-1]['runs'][0]
+        self.assertEqual((run['outcome'], run['unreported']), ('failed', ['performance']))
+        self.assertNotIn('performance', run['stage_seconds'])
+        self.assertEqual(run['stage_seconds']['performance-node-1'], 87)
+        self.assertIn('no stages from performance', report.table(result))
+
+    def test_a_skipped_group_is_named_as_not_reported(self):
+        result = self.read('parallel_skipped')
+        run = result['ships'][-1]['runs'][0]
+        self.assertEqual((run['outcome'], run['unreported'], run['setup_seconds']['web']), ('failed', ['web'], None))
+        self.assertNotIn('web', run['jobs'])
+        self.assertNotIn('web-build', run['stage_seconds'])
+        self.assertIn('no stages from web', report.table(result))
+
+    def test_one_missing_log_leaves_the_stages_unknown_and_uncached(self):
+        cache = self.tmp/'cache'
+        result = self.read('parallel_clean', ask=self.log_gone('web'), cache=cache)
+        run = result['ships'][-1]['runs'][0]
+        self.assertEqual((run['outcome'], run['stage_seconds'], run['unreported']), ('passed', None, ['web']))
+        self.assertEqual(list(cache.glob('*.json')), [])
+        self.assertIn('no stages from web', report.table(result))
+
+    def test_two_jobs_reporting_one_stage_are_not_added_over_each_other(self):
+        def twice(github):
+            jobs = {j['name']: j['id'] for j in recorded('parallel_clean')['jobs']['jobs']}
+            github.logs[jobs['web']] = github.logs[jobs['performance']]
+            return github
+        run = self.run_of('parallel_clean', ask=twice)
+        self.assertIsNone(run['stage_seconds'])
+        self.assertEqual(len(run['unreported']), 1)
+
+    def test_a_run_without_a_finished_verify_has_no_wall_time(self):
+        run = self.run_of('parallel_clean', lambda jobs: jobs['verify'].update(conclusion='cancelled'))
+        self.assertIsNone(run['span_seconds'])
+
+    def test_a_job_kept_from_an_earlier_attempt_does_not_stretch_the_wall_time(self):
+        expected = self.run_of('parallel_clean')['span_seconds']
+        run = self.run_of('parallel_clean', lambda jobs: jobs['go'].update(started_at='2026-12-23T08:00:00Z'))
+        self.assertEqual(run['span_seconds'], expected)
 
 
 class NoPublish(Case):

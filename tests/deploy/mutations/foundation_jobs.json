@@ -1,0 +1,119 @@
+[
+ {
+  "name": "verify_accepts_skipped",
+  "file": "scripts/dev/verify_groups.py",
+  "old": "        if result != 'success':\n",
+  "new": "        if result not in ('success', 'skipped'):\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_verify_passes_only_when_every_group_succeeded"
+ },
+ {
+  "name": "group_left_out_of_needs",
+  "file": ".github/workflows/foundation.yml",
+  "old": "    needs: [quick, go, web, performance, performance-node]\n",
+  "new": "    needs: [quick, go, web, performance]\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_verify_needs_every_group_job_and_always_runs"
+ },
+ {
+  "name": "verify_skipped_after_a_failure",
+  "file": ".github/workflows/foundation.yml",
+  "old": "    if: ${{ always() }}\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_verify_needs_every_group_job_and_always_runs"
+ },
+ {
+  "name": "a_shard_left_out",
+  "file": ".github/workflows/foundation.yml",
+  "old": "        shard: [1, 2, 3, 4]\n",
+  "new": "        shard: [1, 2, 3]\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_every_group_has_one_job_and_there_is_no_other"
+ },
+ {
+  "name": "web_without_the_type_generator",
+  "file": ".github/workflows/foundation.yml",
+  "old": "      - run: npm --prefix tools/api-types ci --ignore-scripts\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_each_job_installs_what_its_group_uses_and_runs_its_checks_once"
+ },
+ {
+  "name": "quick_saves_the_go_cache",
+  "file": ".github/workflows/foundation.yml",
+  "old": "      - run: go mod download\n",
+  "new": "      - run: go mod download\n      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9\n        with:\n          path: .tools/go-cache\n          key: quick\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_only_the_go_job_touches_the_go_build_cache"
+ },
+ {
+  "name": "a_push_starts_the_checks",
+  "file": ".github/workflows/foundation.yml",
+  "old": "  workflow_dispatch:\n",
+  "new": "  workflow_dispatch:\n  push:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_foundation_workflow"
+  ],
+  "expect": "test_it_starts_only_by_hand_or_by_a_call"
+ },
+ {
+  "name": "report_keeps_only_the_last_jobs_stages",
+  "file": "scripts/deploy/pipeline_report.py",
+  "old": "        seconds.update(found)\n",
+  "new": "        seconds = found\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_report"
+  ],
+  "expect": "test_every_groups_stages_are_added_up"
+ },
+ {
+  "name": "report_calls_a_lost_log_complete",
+  "file": "scripts/deploy/pipeline_report.py",
+  "old": "            except Unknown:\n                lost = True\n",
+  "new": "            except Unknown:\n                pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_report"
+  ],
+  "expect": "test_one_missing_log_leaves_the_stages_unknown_and_uncached"
+ }
+]
