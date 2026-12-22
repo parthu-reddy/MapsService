@@ -2,7 +2,8 @@
 
 ```bash
 python3 -m unittest discover -s tests/foundation
-python3 scripts/testing/pipeline_checks.py phase2 --run <hosted run ID>
+python3 scripts/testing/clean_group.py <job> --out <folder> --ui <FoodDeliveryAppUI checkout>   # each group alone
+python3 scripts/testing/pipeline_checks.py phase2 --run <first hosted run ID> --run <second hosted run ID>
 ```
 
 `pipeline_checks.py phase2` asserts:

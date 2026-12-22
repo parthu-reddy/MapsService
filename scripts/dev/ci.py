@@ -65,20 +65,31 @@ def safe_seconds(value):
 def safe_unittest_outcomes(path):
  known={'ok','skipped','failed','error','expected_failure','unexpected_success'}
  return {test:record['outcome'] for test,record in unittest_records(path,'tests').items() if isinstance(record,dict) and record.get('outcome') in known}
+def python_skips(path):
+ # The ids recorded as skipped, so a reader of the hosted log sees every one. A SkipTest out of setUpClass or setUpModule
+ # is recorded under "setUpClass (module.Class)" and none of its tests appear; the class or module is named instead.
+ skipped={test for test,outcome in safe_unittest_outcomes(path).items() if outcome=='skipped'}
+ try:records=json.loads(path.read_text())['tests'].items()
+ except (OSError,ValueError,KeyError,TypeError,AttributeError):records=()
+ for key,record in records:
+  holder=re.fullmatch(r'(?:setUpClass|setUpModule) \(([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\)',key)
+  if holder and isinstance(record,dict) and record.get('outcome')=='skipped':skipped.add(holder[1])
+ return sorted(skipped)
 def python_times(path):
  tests={test:safe_seconds(record.get('seconds')) for test,record in unittest_records(path,'tests').items() if isinstance(record,dict)}
  tests={test:seconds for test,seconds in tests.items() if seconds is not None}
  fixtures={name:safe_seconds(value) for name,value in unittest_records(path,'fixtures').items()}
  # A fixture under a millisecond is noise: unittest passes through these hooks for every class.
  fixtures={name:seconds for name,seconds in fixtures.items() if seconds}
- return {'test_seconds':tests,'fixture_seconds':fixtures} if tests or fixtures else {}
+ skipped=python_skips(path)
+ return {'test_seconds':tests,'fixture_seconds':fixtures,'skipped':skipped} if tests or fixtures or skipped else {}
 def node_times(path,root):
- # node_times_reporter.mjs writes one line per test (file, line, seconds) and per file (file, seconds). Only an existing
- # repository test file, a line number and seconds are copied; whatever else a line holds is dropped. Tests are a list:
- # tests generated in a loop share their line and each keeps its own entry.
+ # node_times_reporter.mjs writes one line per test (file, line, seconds, and skipped when it was) and per file (file,
+ # seconds). Only an existing repository test file, a line number, seconds and that mark are copied; whatever else a line
+ # holds is dropped. Tests are a list: tests generated in a loop share their line and each keeps its own entry.
  try:lines=path.read_text().splitlines()
  except (OSError,ValueError):return {}
- tests,files=[],{}
+ tests,files,skipped=[],{},[]
  for text in lines:
   try:
    record=json.loads(text)
@@ -86,10 +97,12 @@ def node_times(path,root):
   except (ValueError,KeyError,TypeError):continue
   if seconds is None or not re.fullmatch(r'(?:tests/(?:map|performance)/[A-Za-z0-9_-]+\.test|scripts/testing/browser_scopes)\.mjs',file) or not (root/file).is_file():continue
   if 'line' not in record:files[file]=seconds
-  elif type(line) is int and line>0:tests.append([file,line,seconds])
- return {'test_seconds':tests,'file_seconds':files} if tests or files else {}
+  elif type(line) is int and line>0:
+   tests.append([file,line,seconds])
+   if record.get('skipped') is True:skipped.append([file,line])
+ return {'test_seconds':tests,'file_seconds':files,'skipped':skipped} if tests or files else {}
 def times_line(stage,run,root):
- # The hosted line with every test's seconds, or None. It has no exit_code: pipeline_report.py reads that as a finished stage.
+ # The hosted line with every test's seconds and every skipped test, or None. It has no exit_code: pipeline_report.py reads that as a finished stage.
  if stage in UNITTEST_STAGES:times=python_times(run/f'{stage}-outcomes.json')
  elif stage in TIMED_NODE_STAGES:times=node_times(run/f'{stage}-times.jsonl',root)
  else:return None

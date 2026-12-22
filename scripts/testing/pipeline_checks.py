@@ -4,6 +4,7 @@ only asked with GET.
 
     python3 scripts/testing/pipeline_checks.py phase1
     python3 scripts/testing/pipeline_checks.py phase1 --tree <checkout> --evidence <checkout>/evidence/deploy/oracle-staging
+    python3 scripts/testing/pipeline_checks.py phase2 --run <ID> [--run <ID>] [--node-modules <checkout>/apps/web/node_modules]
 
 Prints PASS or FAIL and a short reason for every check and exits 0 only when all pass. A missing input or a question
 GitHub does not answer is a FAIL, never a pass or a skip. Reasons hold names from this repository and numbers only.
@@ -12,16 +13,24 @@ A later phase adds its checks as functions `check(context) -> reason` (raise Fai
 """
 import argparse
 import ast
+import collections
 import datetime as dt
 import functools
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
+import types
+import weakref
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path[:0] = [str(ROOT/'scripts/deploy'), str(ROOT/'scripts/dev')]
 import pipeline_report as report  # noqa: E402
+import test_inventory as inventory  # noqa: E402
 
 SHIP_SOURCE = ROOT/'scripts/deploy/ship.py'
 FIXTURES = ROOT/'tests/deploy/fixtures/pipeline'
@@ -99,6 +108,7 @@ class Context:
 
     def __init__(self, args, ask=report.gh, root=ROOT, cache=None, fixtures=FIXTURES):
         self.args, self.ask, self.root, self.cache, self.fixtures = args, ask, root, cache, fixtures
+        self.answers, self.logs, self.sources = {}, {}, {}  # what GitHub and git said, so each is asked once
 
     @functools.cached_property
     def ship(self):
@@ -302,10 +312,333 @@ def phase1_arguments(parser):
     parser.add_argument('--deploy', type=Path, help='a deploy receipt (default: the one belonging to that ship)')
 
 
+# ---------------------------------------------------------------- phase 2
+
+PLAN2 = 'docs/implementation-plan/FasterPipeline/Phase2_FastChecks'
+WORKFLOW = '.github/workflows/foundation.yml'
+NODE_TEST = re.compile(r'(?:tests/(?:map|performance)/[A-Za-z0-9_-]+\.test|scripts/testing/browser_scopes)\.mjs')
+DOTTED = re.compile(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*')
+BUDGET_SECONDS = 240
+
+
+def given_runs(context):
+    runs = context.args.run
+    if len(runs) > 2 or len(set(runs)) != len(runs) or min(runs) <= 0:
+        raise Fail('--run takes one run ID, or two different ones')
+    return runs
+
+
+def checked_ci(context):
+    """scripts/dev/ci.py of the checkout under test. Compiled here, so no cached bytecode can stand in for it."""
+    path = context.root/'scripts/dev/ci.py'
+    if not path.is_file():
+        raise Fail('scripts/dev/ci.py is missing')
+    module, saved = types.ModuleType('ci_checked'), list(sys.path)
+    module.__file__ = str(path)
+    try:
+        exec(compile(path.read_text(), str(path), 'exec'), module.__dict__)
+    finally:
+        sys.path[:] = saved
+    return module
+
+
+def recorded_tests(context):
+    try:
+        held = json.loads((context.root/PLAN2/'tests-before.json').read_text())
+        suites = set(inventory.PYTHON_SUITES)
+        if not (suites <= set(held['python']) and suites | {'node'} <= set(held['skipped'])
+                and held['node'] and held['go_stages']):
+            raise KeyError
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Fail('tests-before.json is missing or unreadable')
+    return held
+
+
+def raw_run(context, run_id):
+    """(run, jobs) of the latest attempt of a passed run, as GitHub answers them."""
+    held = context.answers.get(run_id)
+    if not held:
+        path = f'{report.API}/actions/runs/{run_id}'
+        run = report.answer(context.ask, ['api', path])
+        jobs = report.answer(context.ask, ['api', f'{path}/jobs?per_page=100'])['jobs']
+        if (run['status'], run['conclusion']) != ('completed', 'success'):
+            raise Fail(f'run {run_id} did not pass on GitHub')
+        if not any(j['conclusion'] != 'skipped' for j in jobs):
+            raise Fail(f'GitHub lists no job of run {run_id}')
+        held = context.answers[run_id] = run, jobs
+    return held
+
+
+def stage_records(context, run_id):
+    """[(job number, record)] for every foundation_ci line naming a stage, from the log of each job that ran."""
+    found = []
+    for job in raw_run(context, run_id)[1]:
+        if job['conclusion'] == 'skipped':
+            continue
+        job_id = int(job['id'])
+        if job_id not in context.logs:
+            context.logs[job_id] = context.ask(['api', f'{report.API}/actions/jobs/{job_id}/logs'])
+        for line in context.logs[job_id].splitlines():
+            text = line.lstrip('\ufeff').partition(' ')[2]
+            if not text.startswith('{'):
+                continue
+            try:
+                record = json.loads(text)
+            except ValueError:
+                continue
+            if isinstance(record, dict) and record.get('operation') == 'foundation_ci' and isinstance(record.get('stage'), str):
+                found.append((job_id, record))
+    return found
+
+
+def source_at(context, run_id):
+    """The files of the run's own commit."""
+    commit = raw_run(context, run_id)[0]['head_sha']
+    if not re.fullmatch(r'[0-9a-f]{40}', str(commit)):
+        raise Fail(f'run {run_id} has no commit')
+    if commit not in context.sources:
+        folder = tempfile.mkdtemp(prefix='pipeline-checks-')
+        weakref.finalize(context, shutil.rmtree, folder, ignore_errors=True)
+        try:
+            inventory.exported(commit, folder)
+        except (OSError, subprocess.SubprocessError):
+            raise Fail(f'commit {commit[:9]} of run {run_id} cannot be read here; fetch it')
+        tree = Path(folder)/'tree'
+        inventory.link_modules(tree, context.args.node_modules or context.root/'apps/web/node_modules')
+        context.sources[commit] = tree
+    return context.sources[commit]
+
+
+def source_titles(context, run_id, places):
+    """Counter of the titles behind {(file, line): how often it ran}. Tests made in a loop share their line, so a line
+    must have run exactly as often as the source makes a test there."""
+    tree, titles, listed = source_at(context, run_id), collections.Counter(), {}
+    for (file, line), count in sorted(places.items()):
+        if file not in listed:
+            try:
+                made = inventory.node_places(tree, file)
+            except (SystemExit, OSError, subprocess.SubprocessError):
+                raise Fail(f'{file} at the commit of run {run_id} cannot be listed (apps/web packages: --node-modules)')
+            listed[file] = collections.defaultdict(list)
+            for at, title in made:
+                listed[file][at].append(title)
+        there = listed[file].get(line, [])
+        if len(there) != count:
+            raise Fail(f'run {run_id}: {file}:{line} ran {count} tests and the source there makes {len(there)}')
+        titles.update(there)
+    return titles
+
+
+def node_place(row, run_id):
+    file, line = row[0], row[1]
+    if not NODE_TEST.fullmatch(str(file)) or type(line) is not int or line <= 0:
+        raise Fail(f'run {run_id}: a Node line names no repository test')
+    return file, line
+
+
+def dotted(name, run_id):
+    if not DOTTED.fullmatch(str(name)):
+        raise Fail(f'run {run_id}: a Python line holds something that is not a test id')
+    return name
+
+
+def some(names):
+    names = sorted(names)
+    return ', '.join(names[:3]) + (f' and {len(names) - 3} more' if len(names) > 3 else '')
+
+
+def same_tests(context):
+    before, ci, said = recorded_tests(context), checked_ci(context), []
+    stages = list(dict.fromkeys([*ci.STAGES, *before['go_stages']]))
+    for run_id in given_runs(context):
+        finished, python, places = collections.defaultdict(list), {s: {} for s in inventory.PYTHON_SUITES}, {}
+        twice = set()
+        for job, record in stage_records(context, run_id):
+            stage = record['stage']
+            if 'exit_code' in record:
+                finished[stage].append(record['exit_code'])
+            if 'test_seconds' not in record:
+                continue
+            if stage in python:
+                for test in record['test_seconds']:
+                    if python[stage].setdefault(dotted(test, run_id), job) != job:
+                        twice.add(test)
+            else:
+                for row in record['test_seconds']:
+                    place = node_place(row, run_id)
+                    jobs = places.setdefault(place, collections.Counter())
+                    jobs[job] += 1
+                    if len(jobs) > 1:
+                        twice.add(f'{place[0]}:{place[1]}')
+        wrong = [s for s in stages if finished[s] != [0]]
+        if wrong:
+            raise Fail(f'run {run_id}: not finished with exit code 0 in exactly one job: {", ".join(wrong)}')
+        if twice:
+            raise Fail(f'run {run_id}: in more than one job: {some(twice)}')
+        added = 0
+        for suite in inventory.PYTHON_SUITES:
+            lost = set(before['python'][suite]) - set(python[suite])
+            if lost:
+                raise Fail(f'run {run_id}: {len(lost)} recorded {suite} tests did not run: {some(lost)}')
+            new = set(python[suite]) - set(before['python'][suite])
+            if new:
+                try:
+                    present = set(inventory.python_tests(source_at(context, run_id), suite))
+                except (SystemExit, subprocess.SubprocessError):
+                    raise Fail(f'tests/{suite} at the commit of run {run_id} cannot be listed')
+                if new - present:
+                    raise Fail(f'run {run_id}: not in the source of its commit: {some(new - present)}')
+            added += len(new)
+        ran = source_titles(context, run_id, {place: sum(jobs.values()) for place, jobs in places.items()})
+        recorded = collections.Counter(title for titles in before['node'].values() for title in titles)
+        lost = recorded - ran
+        if lost:
+            files = {file for file, titles in before['node'].items() if set(titles) & set(lost)}
+            raise Fail(f'run {run_id}: {sum(lost.values())} recorded Node tests did not run, from {some(files)}')
+        said.append(f'run {run_id}: {sum(map(len, python.values()))} Python and {sum(ran.values())} Node tests; added '
+                    f'since: {added} Python, {sum((ran - recorded).values())} Node')
+    return f'{"; ".join(said)}; every recorded test ran, {len(stages)} stages once each'
+
+
+def workflow_jobs(context):
+    try:
+        out = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.dump(YAML.load_file(ARGV[0]))',
+                              str(context.root/WORKFLOW)], capture_output=True, text=True, check=True, timeout=60).stdout
+        return dict(json.loads(out)['jobs'])
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        raise Fail('the foundation workflow is missing or unreadable')
+
+
+def every_stage_once(context):
+    ci = checked_ci(context)
+    grouped = collections.Counter(stage for stages in ci.GROUPS.values() for stage in stages)
+    wrong = [s for s in ci.STAGES if grouped[s] != 1] + [s for s in grouped if s not in ci.STAGES]
+    if wrong:
+        raise Fail(f'not in exactly one group: {", ".join(wrong)}')
+    home = {stage: name for name, stages in ci.GROUPS.items() for stage in stages}
+    if home.get('http-contract') is None or home.get('http-contract') != home.get('go-race'):
+        raise Fail('http-contract is not in the group of go-race, whose observations it reads')
+    run = collections.Counter()
+    for name, job in workflow_jobs(context).items():
+        for step in job['steps']:
+            command = step.get('run', '')
+            if 'scripts/dev/ci.py' not in command:
+                continue
+            given = re.fullmatch(r'python3 scripts/dev/ci\.py --group ("\$GROUP"|[a-z0-9-]+)', command.strip())
+            if not given:
+                raise Fail(f'job {report.safe(name)} runs ci.py without naming one group')
+            if given[1] != '"$GROUP"':
+                run[given[1]] += 1
+                continue
+            for shard in job['strategy']['matrix']['shard']:
+                run[step['env']['GROUP'].replace('${{ matrix.shard }}', str(shard))] += 1
+    wrong = [g for g in ci.GROUPS if run[g] != 1]
+    if wrong or set(run) - set(ci.GROUPS):
+        raise Fail(f'the workflow does not run each group in exactly one job: {some(wrong) or "it runs an unknown group"}')
+    return f'{len(ci.STAGES)} stages, each in one of {len(ci.GROUPS)} groups; the workflow runs each group once'
+
+
+def verify_is_strict(context):
+    jobs = workflow_jobs(context)
+    verify = jobs.pop('verify', None)
+    if not verify or not jobs:
+        raise Fail('the workflow has no verify job, or no group job')
+    if sorted(verify.get('needs', [])) != sorted(jobs):
+        raise Fail('verify does not need exactly the group jobs')
+    if verify.get('if') != '${{ always() }}':
+        raise Fail('verify does not always run')
+    for name, job in [*jobs.items(), ('verify', verify)]:
+        if any('continue-on-error' in part for part in (job, *job['steps'])):
+            raise Fail(f'job {report.safe(name)} continues on error, so its failure reads as success')
+    steps = [s for s in verify['steps'] if 'run' in s]
+    if len(steps) != 1 or 'if' in steps[0] or steps[0].get('env') != {'NEEDS': '${{ toJSON(needs) }}'}:
+        raise Fail('verify is not one unconditional step judging the needs context')
+
+    def passed(results):
+        needs = {job: dict(result=result, outputs={}) for job, result in results.items()}
+        return subprocess.run(['bash', '-e', '-c', steps[0]['run']], cwd=context.root, capture_output=True, timeout=60,
+                              env=dict(os.environ, NEEDS=json.dumps(needs), PYTHONDONTWRITEBYTECODE='1')).returncode == 0
+
+    every = dict.fromkeys(jobs, 'success')
+    if not passed(every):
+        raise Fail('verify fails even when every group succeeded')
+    for job in jobs:
+        for result in ('failure', 'cancelled', 'skipped', '', None):
+            results = {name: value for name, value in every.items() if name != job}
+            if result is not None:
+                results[job] = result
+            if passed(results):
+                said = 'missing' if result is None else result or 'empty'
+                raise Fail(f'verify passes when {report.safe(job)} is {said}')
+    return f'verify fails for each of {len(jobs)} jobs failed, cancelled, skipped, empty or missing; passes when all succeed'
+
+
+def no_new_skips(context):
+    before, ci, said = recorded_tests(context), checked_ci(context), []
+    for run_id in given_runs(context):
+        lists = collections.defaultdict(list)
+        for _, record in stage_records(context, run_id):
+            if 'test_seconds' in record:
+                lists[record['stage']].append(record.get('skipped'))
+        total, places = 0, collections.Counter()
+        for stage in (*ci.UNITTEST_STAGES, *ci.TIMED_NODE_STAGES):
+            if not lists[stage] or not all(isinstance(found, list) for found in lists[stage]):
+                raise Fail(f'run {run_id}: {stage} recorded no list of skipped tests')
+            skipped = [row for found in lists[stage] for row in found]
+            total += len(skipped)
+            if stage in ci.UNITTEST_STAGES:
+                new = {dotted(test, run_id) for test in skipped} - set(before['skipped'][stage])
+                if new:
+                    raise Fail(f'run {run_id}: {stage} skips tests that ran before: {some(new)}')
+            else:
+                places.update(node_place(row, run_id) for row in skipped)
+        allowed = collections.Counter(before['skipped']['node'])
+        if places and (not allowed or source_titles(context, run_id, places) - allowed):
+            raise Fail(f'run {run_id}: Node tests skip that ran before: {some(f"{f}:{n}" for f, n in places)}')
+        said.append(f'run {run_id}: {total} skipped')
+    return f'{"; ".join(said)}; none that ran before'
+
+
+def within_budget(context):
+    runs = given_runs(context)
+    if len(runs) != 2:
+        raise Fail('needs two runs, one --run each')
+    commits, said = set(), []
+    for run_id in runs:
+        run, jobs = raw_run(context, run_id)
+        if run['run_attempt'] != 1:
+            raise Fail(f'run {run_id} did not pass on its first attempt')
+        ran = [j for j in jobs if j['conclusion'] != 'skipped']
+        verdict = [j for j in ran if j['name'] == report.VERDICT_JOB and j['conclusion'] == 'success']
+        if len(verdict) != 1:
+            raise Fail(f'run {run_id} has no successful verify job')
+        seconds = seconds_between(min(j['started_at'] for j in ran), verdict[0]['completed_at'])
+        if seconds > BUDGET_SECONDS:
+            raise Fail(f'run {run_id} took {seconds} s, over {BUDGET_SECONDS} s')
+        commits.add(run['head_sha'])
+        said.append(f'{seconds} s')
+    if len(commits) != 1:
+        raise Fail('the two runs are on different commits')
+    listed = report.list_runs(context.ask, 'foundation.yml')
+    times = sorted(row['_'] for row in listed if row['id'] in runs)
+    if len(times) != 2:
+        raise Fail('the two runs are not both in the list of foundation.yml runs')
+    between = [row['id'] for row in listed if row['id'] not in runs and times[0] <= row['_'] <= times[1]]
+    if between:
+        raise Fail(f'not consecutive: {len(between)} other runs were created between them')
+    return f'{" and ".join(said)}, within {BUDGET_SECONDS} s; consecutive first attempts on one commit'
+
+
+def phase2_arguments(parser):
+    parser.add_argument('--run', type=int, action='append', required=True, help='a hosted foundation-checks run ID')
+    parser.add_argument('--node-modules', type=Path, help='apps/web packages for listing tests (default: this checkout\'s)')
+
+
 # phase name -> (adds its options, its checks in the order of its validation.md)
 PHASES = {
     'phase1': (phase1_arguments, (ship_receipt_complete, deploy_time_explained, report_matches_github,
                                   failures_are_counted, receipts_listed)),
+    'phase2': (phase2_arguments, (same_tests, every_stage_once, verify_is_strict, no_new_skips, within_budget)),
 }
 
 

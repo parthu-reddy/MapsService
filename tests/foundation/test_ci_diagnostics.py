@@ -140,13 +140,61 @@ class Only(unittest.TestCase):
                 't.C.test_bool':{'seconds':True},'t.C.test_negative':{'seconds':-1},'t.C.test_nan':{'seconds':float('nan')},
                 't.C.test_ok':{'seconds':1.23456,'outcome':'PRIVATE'},'t.C.test_bare':'PRIVATE'},'fixtures':{'PRIVATE x':2,'t.C':'PRIVATE'}}))
             self.assertEqual(json.loads(ci.times_line('deploy',Path(folder),ROOT)),
-                             {'operation':'foundation_ci','stage':'deploy','test_seconds':{'t.C.test_ok':1.235},'fixture_seconds':{}})
+                             {'operation':'foundation_ci','stage':'deploy','test_seconds':{'t.C.test_ok':1.235},'fixture_seconds':{},'skipped':[]})
             for text in ('not json','[]','{"tests":1}','{"tests":{}}',''):
                 path.write_text(text)
                 self.assertIsNone(ci.times_line('deploy',Path(folder),ROOT),text)
             self.assertIsNone(ci.times_line('performance',Path(folder),ROOT))
 
+    def test_every_skipped_test_is_named_and_never_its_reason_and_an_empty_list_says_none_was(self):
+        source="""import unittest
+class Ran(unittest.TestCase):
+    def test_runs(self):pass
+    @unittest.skip('PRIVATE reason')
+    def test_decorated(self):pass
+    def test_inside(self):self.skipTest('PRIVATE reason')
+class Whole(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):raise unittest.SkipTest('PRIVATE reason')
+    def test_never(self):pass
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            code,path=run_outcomes(Path(folder),source)
+            self.assertEqual(code,0)
+            line=ci.times_line('foundation',Path(folder),ROOT)
+            self.assertNotIn('PRIVATE',line)
+            self.assertEqual(json.loads(line)['skipped'],['test_sample.Ran.test_decorated','test_sample.Ran.test_inside','test_sample.Whole'])
+            run_outcomes(Path(folder),'import unittest\nclass Ran(unittest.TestCase):\n    def test_runs(self):pass\n')
+            self.assertEqual(json.loads(ci.times_line('foundation',Path(folder),ROOT))['skipped'],[])
+            path.write_text(json.dumps({'tests':{'setUpClass (PRIVATE value)':{'outcome':'skipped'},'t.C.test_x':{'outcome':'skipped','seconds':0}}}))
+            self.assertEqual(ci.python_skips(path),['t.C.test_x'])
+
 class NodeTimesTest(unittest.TestCase):
+    def test_skipped_tests_are_given_by_place_and_the_list_is_there_when_empty(self):
+        source="""import {test} from 'node:test';
+test('runs',()=>{});
+test.skip('PRIVATE skipped',()=>{});
+test('PRIVATE option',{skip:'PRIVATE reason'},()=>{});
+test('PRIVATE inside',t=>t.skip('PRIVATE reason'));
+test('PRIVATE silent',t=>t.skip(''));
+test('not skipped',{skip:false},()=>{});
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder).resolve();(root/'tests/performance').mkdir(parents=True);(root/'scripts/dev').mkdir(parents=True)
+            shutil.copy(ROOT/'scripts/dev/node_times_reporter.mjs',root/'scripts/dev')
+            file=root/'tests/performance/sample.test.mjs'
+            def line_of(text):
+                file.write_text(text)
+                done=subprocess.run(ci.timed_node(root,'performance-node-1','--test','tests/performance/sample.test.mjs'),cwd=root,capture_output=True,text=True,timeout=60)
+                self.assertEqual(done.returncode,0,done.stdout+done.stderr)
+                return ci.times_line('performance-node-1',root,root)
+            line=line_of(source)
+            self.assertNotIn('PRIVATE',line)
+            self.assertNotIn('PRIVATE',(root/'performance-node-1-times.jsonl').read_text())
+            self.assertEqual(json.loads(line)['skipped'],[['tests/performance/sample.test.mjs',n] for n in (3,4,5,6)])
+            self.assertEqual(len(json.loads(line)['test_seconds']),6)
+            self.assertEqual(json.loads(line_of("import {test} from 'node:test';\ntest('runs',()=>{});\n"))['skipped'],[])
+
     def test_the_hosted_line_has_places_and_seconds_and_never_a_title(self):
         private='PRIVATE-caller-value'
         source="""import {test} from 'node:test';

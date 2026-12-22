@@ -1181,5 +1181,39 @@
    "test_tile_hops.Hops.test_the_messages_are_the_ones_the_services_write",
    "test_tile_hops.Hops.test_the_remote_command_is_valid_shell_and_covers_the_run"
   ]
- }
+ },
+ "skipped": {
+  "deploy": [
+   "test_national.Prepare.test_prepare_writes_an_admitted_snapshot_and_bundle",
+   "test_national.Prepare.test_the_synthetic_bundle_is_unchanged",
+   "test_proxy_admission.ProxyAdmission.test_the_proxy_image_accepts_the_rendered_caddyfile",
+   "test_stack_configure.LabouffeIdentity.test_the_repository_copy_matches_labouffe_public_material"
+  ],
+  "foundation": [
+   "test_production_deploy.ComposeTest.test_the_gateway_supplies_every_setting_its_profile_requires",
+   "test_production_deploy.LocalCertificateTest.test_generated_service_chain_passes_strict_verification"
+  ],
+  "maintenance": [
+   "test_audit_builds.AuditReuseSafety.test_committed_source_and_target_do_not_repeat_without_new_copy",
+   "test_audit_builds.AuditReuseSafety.test_new_copy_uses_one_known_representative_even_if_source_was_retired",
+   "test_reclaim_builds.BuildReclaimSafety.test_corrupt_clone_and_source_race_refuse_before_atomic_swap",
+   "test_reclaim_builds.BuildReclaimSafety.test_exact_contents_metadata_paths_and_future_writes_remain_independent",
+   "test_reclaim_builds.BuildReclaimSafety.test_post_swap_fault_rolls_back_exact_original",
+   "test_reclaim_builds.BuildReclaimSafety.test_provider_runtime_is_excluded_and_project_node_job_stays_busy",
+   "test_reclaim_builds.BuildReclaimSafety.test_retained_artifact_sharing_preserves_failure_bytes_and_independent_writes",
+   "test_reclaim_builds.BuildReclaimSafety.test_wrong_hash_path_traversal_and_symlinks_preserve_originals",
+   "test_retire_builds.RetireBuildsSafety.test_candidate_selection_keeps_latest_failed_and_referenced",
+   "test_retire_builds.RetireBuildsSafety.test_canonical_file_and_active_parent_both_refuse",
+   "test_retire_builds.RetireBuildsSafety.test_changed_receipt_or_binary_refuses",
+   "test_retire_builds.RetireBuildsSafety.test_completion_mode_failed_or_changed_successor_cannot_retire_last_success",
+   "test_retire_builds.RetireBuildsSafety.test_completion_mode_retires_recent_verified_superseded_binary_and_keeps_replacement",
+   "test_retire_builds.RetireBuildsSafety.test_failed_unfinished_and_missing_finish_refuse",
+   "test_retire_builds.RetireBuildsSafety.test_real_unlink_only_successful_recorded_executable_preserves_receipt"
+  ],
+  "node": [],
+  "performance": [
+   "test_load_users.SeededCustomers.test_dummydata_generator_still_numbers_customers_this_way"
+  ]
+ },
+ "skipped_source": "Run 51073303440: deploy from its own outcomes; the others from the skip conditions in source, agreeing with 0.000 s in its log (it did not record their outcomes)."
 }
