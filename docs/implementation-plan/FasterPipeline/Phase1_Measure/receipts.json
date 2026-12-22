@@ -12,11 +12,10 @@
       "evidence/P05/scenarios/P05-T009/manifest.json",
       "evidence/P05/scenarios/P05-T010/manifest.json"]},
     ".github/workflows/publish-images.yml": {"pinned": 0, "current_ledger_rows": 0, "in_state": 0, "manifests": []},
-    "deploy/compose.production.json": {"pinned": 12, "current_ledger_rows": 11, "in_state": 11, "manifests": [
+    "deploy/compose.production.json": {"pinned": 11, "current_ledger_rows": 10, "in_state": 10, "manifests": [
       "evidence/P13/P13-T011/manifest.json",
       "evidence/P13/scenarios/P13-T028/release-admin/manifest.json",
       "evidence/P14/P14-T004/manifest.json",
-      "evidence/P14/P14-T005/manifest.json",
       "evidence/P14/P14-T006/manifest.json",
       "evidence/P14/P14-T007/manifest.json",
       "evidence/P14/P14-T017/manifest.json",
@@ -39,10 +38,8 @@
       "evidence/P05/scenarios/P05-T009/manifest.json",
       "evidence/P05/scenarios/P05-T010/manifest.json"]},
     "scripts/testing/mutate.py": {"pinned": 0, "current_ledger_rows": 0, "in_state": 0, "manifests": []},
-    "tests/performance/p14-load.test.mjs": {"pinned": 4, "current_ledger_rows": 4, "in_state": 4, "manifests": [
+    "tests/performance/p14-load.test.mjs": {"pinned": 2, "current_ledger_rows": 2, "in_state": 2, "manifests": [
       "evidence/P14/P14-T004/manifest.json",
-      "evidence/P14/P14-T005/manifest.json",
-      "evidence/P14/P14-T006/manifest.json",
       "evidence/P14/P14-T007/manifest.json"]}
   },
   "manifests": {
@@ -56,7 +53,6 @@
     "evidence/P13/P13-T011/manifest.json": {"in_state": true, "ledger_row": "P13-T011", "ledger_status": "passed"},
     "evidence/P13/scenarios/P13-T028/release-admin/manifest.json": {"in_state": true, "ledger_row": "P13-T028", "ledger_status": "passed"},
     "evidence/P14/P14-T004/manifest.json": {"in_state": true, "ledger_row": "P14-T004", "ledger_status": "failed_on_staging"},
-    "evidence/P14/P14-T005/manifest.json": {"in_state": true, "ledger_row": "P14-T005", "ledger_status": "passed"},
     "evidence/P14/P14-T006/manifest.json": {"in_state": true, "ledger_row": "P14-T006", "ledger_status": "passed"},
     "evidence/P14/P14-T007/manifest.json": {"in_state": true, "ledger_row": "P14-T007", "ledger_status": "failed_on_staging"},
     "evidence/P14/P14-T017/manifest.json": {"in_state": true, "ledger_row": "P14-T017", "ledger_status": "passed"},

@@ -1,6 +1,6 @@
 """P14 controller (scripts/performance/p14_oracle.py: P14-T005 and P14-T004) and shard keeper (p14_keeper.py).
 
-Coverage map (Phase 3 checklist): the generator's own behaviour per endpoint is in p14-load.test.mjs; P13-T011's profile
+Coverage map (Phase 3 checklist): the generator's own behaviour per endpoint is in p14-t005.test.mjs; P13-T011's profile
 and the shared merge/sampler are in mixed-public-load.test.mjs and test_p13_oracle.py. This file adds what the P14
 controller and keeper bring: the mix taken from the workload file, the configurations the controller writes at the
 lengths it runs them (CP-112), every assertion of a run evaluated from its own numbers, the session keeper's refresh

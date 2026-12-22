@@ -59,7 +59,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a wrong but plausible answer fails its own endpoint"
  },
@@ -71,7 +71,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a wrong but plausible answer fails its own endpoint"
  },
@@ -83,7 +83,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a wrong but plausible answer fails its own endpoint"
  },
@@ -95,7 +95,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a wrong but plausible answer fails its own endpoint"
  },
@@ -107,7 +107,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a wrong but plausible answer fails its own endpoint"
  },
@@ -119,9 +119,9 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/mixed-public-load.test.mjs"
   ],
-  "expect": "a wrong but plausible answer fails its own endpoint"
+  "expect": "mixed public keeps HTTP200 corruption"
  },
  {
   "name": "cancelled_offers_unreported",
@@ -131,7 +131,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "lost sessions and cancelled offers are reported as unsent"
  },
@@ -208,7 +208,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "a refused setup request names its endpoint"
  },
@@ -220,7 +220,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "setup waits out AREA_BUSY"
  },
@@ -232,7 +232,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "setup waits out AREA_BUSY"
  },

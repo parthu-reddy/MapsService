@@ -134,6 +134,8 @@ from prevention that still depends on following the instructions.
 | [CP-129](#cp-129-a-local-stacks-first-failure-is-often-its-own-fixture-not-the-product) | Local review stacks and browser engines | Read statuses before messages; choose retained inputs by engine; measure at what every engine shares. |
 | [CP-130](#cp-130-a-browser-timing-tool-measures-its-own-setup-until-it-has-met-the-real-site) | Browser timing and baselines | Trial on the real site first; check the renderer, polling requests, inputs and the tool's own exit status. |
 | [CP-131](#cp-131-a-press-that-passes-in-jsdom-can-do-nothing-in-webkit) | Touch controls and focus | Keep focus by cancelling `mousedown`, never `pointerdown`; press every control in WebKit with touch. |
+| [CP-132](#cp-132-a-planted-defect-can-look-caught-when-no-test-noticed-it) | Planted-defect runs | Count a catch only from the failing test's own line, and check that the planted file still parses |
+| [CP-133](#cp-133-a-short-string-that-must-be-absent-can-appear-by-chance-in-an-id) | Privacy and log assertions | Assert whole phrases are absent, never two or three digits, when the text holds a random ID or a time |
 | [CP-134](#cp-134-mapisstyleloaded-is-false-while-tiles-load-not-only-before-the-style) | Map controls while loading | Remember `style.load`; do not gate a user's action on `isStyleLoaded()`. |
 
 ## CP-001: Isolate the boundary being tested
@@ -6033,6 +6035,29 @@ Prevention rules:
 
 - To keep focus during a press, cancel `mousedown`. It keeps focus and the click in Chromium and WebKit, with mouse and touch.
 - Press each new control in a real WebKit with touch before review (`scripts/testing/glass_gallery.mjs` for the shared kit).
+
+## CP-132: A planted defect can look caught when no test noticed it
+
+**FasterPipeline phase 2, 22 December 2026**
+([record](../implementation-plan/FasterPipeline/Phase2_FastChecks/checklist.md)):
+The runner searched the whole output for the expected test name. Node prints the names of passing tests too, so two defects in the load
+generator counted as caught while no test noticed them. A third, `deploy_skips_boot_check`, matched part of a line that had been indented
+later. The planted file no longer parsed, and the syntax error counted as the catch.
+
+Prevention rules:
+
+- Count a catch only from a line that reports a failure (`shows` in `scripts/testing/mutate.py`).
+- `tests/foundation/test_mutation_specs.py` refuses a planted Python file that does not parse. Match whole lines, with their indentation.
+
+## CP-133: A short string that must be absent can appear by chance in an ID
+
+**FasterPipeline phase 2, 22 December 2026**
+([record](../implementation-plan/FasterPipeline/Phase2_FastChecks/checklist.md)):
+Of two hosted runs on one commit, one failed. The test checked that a log line did not contain `502`, but the line holds a random hex run ID.
+`502` appeared in 28 of 6,000 local tries, about 1 run in 200.
+
+Prevention rule: assert that whole phrases are absent (`HTTP 502`, `Bad Gateway`), or remove the generated fields first. When a test fails on
+one of two runs of the same commit, look for random or time-based text in what it compares before rerunning it.
 
 ## CP-134: `map.isStyleLoaded()` is false while tiles load, not only before the style
 

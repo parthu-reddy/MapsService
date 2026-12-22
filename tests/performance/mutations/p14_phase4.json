@@ -35,7 +35,7 @@
    "--test",
    "--test-name-pattern",
    "gzip as a browser",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "tiles are read in gzip as a browser reads them"
  },
@@ -49,7 +49,7 @@
    "--test",
    "--test-name-pattern",
    "refuses a configuration",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "the P14 profile refuses a configuration"
  },
@@ -156,7 +156,7 @@
    "--test",
    "--test-name-pattern",
    "gzip as a browser",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "tiles are read in gzip as a browser reads them"
  },
@@ -170,7 +170,7 @@
    "--test",
    "--test-name-pattern",
    "gzip as a browser",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t005.test.mjs"
   ],
   "expect": "tiles are read in gzip as a browser reads them"
  },

@@ -1,0 +1,54 @@
+[
+ {
+  "name": "other-receipt-not-rebound",
+  "file": "scripts/testing/bind_receipt_inputs.py",
+  "old": " and not other_receipt",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_bind_receipt_inputs"
+  ],
+  "expect": "FAIL: test_another_receipts_manifest_is_rebound_but_not_one_this_run_wrote ("
+ },
+ {
+  "name": "own-nested-receipt-rebound",
+  "file": "scripts/testing/bind_receipt_inputs.py",
+  "old": " and manifest_path.parent not in (root / path).parents",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_bind_receipt_inputs"
+  ],
+  "expect": "FAIL: test_another_receipts_manifest_is_rebound_but_not_one_this_run_wrote ("
+ },
+ {
+  "name": "execution-receipt-rebound",
+  "file": "scripts/testing/bind_receipt_inputs.py",
+  "old": "path.startswith('evidence/') and path.endswith",
+  "new": "path.endswith",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_bind_receipt_inputs"
+  ],
+  "expect": "FAIL: test_another_receipts_manifest_is_rebound_but_not_one_this_run_wrote ("
+ },
+ {
+  "name": "any-other-evidence-rebound",
+  "file": "scripts/testing/bind_receipt_inputs.py",
+  "old": " and path.endswith('/manifest.json')",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_bind_receipt_inputs"
+  ],
+  "expect": "FAIL: test_another_receipts_manifest_is_rebound_but_not_one_this_run_wrote ("
+ }
+]

@@ -128,7 +128,7 @@ class CacheDrillScript(unittest.TestCase):
 
     def test_the_controller_and_the_generator_place_the_drills_alike(self):
         procedure = p14_oracle.PROCEDURES['P14-T017']
-        self.assertEqual(p14_oracle.drill_instants(procedure, 1500), [330000, 730000, 1130000])  # p14-load.test.mjs drillInstants
+        self.assertEqual(p14_oracle.drill_instants(procedure, 1500), [330000, 730000, 1130000])  # p14-t017.test.mjs drillInstants
         self.assertEqual(R17.instants(1500), p14_oracle.drill_instants(procedure, 1500))
         self.assertEqual((procedure['full_stage'], procedure['full_seconds'], procedure['profile']), ('drill', 1500, 'p14-t017'))
         self.assertIn(('cache-drill.py', 'cache-drill.jsonl', '{at}', '{drills}'), procedure['side'])

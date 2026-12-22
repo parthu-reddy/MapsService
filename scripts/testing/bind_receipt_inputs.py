@@ -26,8 +26,9 @@ recorded digest (or only the --path inputs, when given), it:
 5. keeps the previous receipt bytes as <stem>.<stamp>.previous.json.
 
 An artifact that is a repository source or document file (outside evidence/,
-execution/ and .tools/) is rebound the same way, from git history only. A changed
-run output is never rebound: the audit then refuses the receipt.
+execution/ and .tools/) is rebound the same way, from git history only. So is
+another receipt's evidence/**/manifest.json, which this run read and did not
+produce. A changed run output is never rebound: the audit then refuses the receipt.
 
 The rebound manifest must then pass audit_manifest, or that receipt is refused
 and every snapshot this run created for it is removed. Each receipt is decided
@@ -116,6 +117,12 @@ class History:
 RUN_OUTPUTS = ('evidence/', 'execution/', '.tools/')
 
 
+def run_output(path, manifest_path, root):
+    """Whether an artifact is this run's own output or runtime state. Another folder's receipt is neither."""
+    other_receipt = path.startswith('evidence/') and path.endswith('/manifest.json') and manifest_path.parent not in (root / path).parents
+    return path.startswith(RUN_OUTPUTS) and not other_receipt
+
+
 def kept_artifact(root, manifest, path, digest):
     """An artifact of this receipt that holds the input's recorded bytes (a snapshot the run kept), or None."""
     for item in manifest['artifacts']:
@@ -174,7 +181,7 @@ def bind(root, history, receipt, paths, reason, stamp):
         path, recorded = item['path'], item['sha256']
         if paths and path not in paths or not changed(path, recorded):
             continue
-        if path.startswith(RUN_OUTPUTS):
+        if run_output(path, manifest_path, root):
             continue  # a changed run output is never rebound; the audit refuses the receipt
         commit, data = history.find(path, recorded)
         plan('artifact', path, data, f'git history at {commit} (the newest commit on HEAD whose {path} has the recorded SHA-256)')

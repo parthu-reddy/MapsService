@@ -6,7 +6,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import https from 'node:https';
-import {createHash,randomUUID,randomBytes} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
@@ -38,9 +38,7 @@ function cycle(profile='p14-t005'){const mix=PROFILES[profile].mix,n=Object.valu
 
 // ---- the fake edge: public answers replayed byte for byte, and a small area service shaped by the recorded answers.
 // Tiles: gzip when the request accepts it, as the public tile service sends Martin's stored gzip; tileEncoding forces
-// an uncompressed reply ('identity'), a reply labelled gzip that is not gzip ('mislabelled'), or the stored gzip with one
-// byte changed ('flipped'), compressed at another level ('level'), without Content-Encoding ('bare') or under another
-// release ('release').
+// an uncompressed reply ('identity') or a reply labelled gzip that is not gzip ('mislabelled').
 // Areas and notes belong to the user who made them; another user's id answers 404 NOT_FOUND, as the handlers map
 // access.ErrNotFound/ErrDenied (internal/areas/saved_http.go, internal/metadata/http.go). leak answers a foreign read
 // or update as if the caller owned it; lose acknowledges the first area update without keeping it; commitThenFail
@@ -60,10 +58,8 @@ function edge(corrupt,refuse=false,busy=0,tile=tileBody,tileEncoding=null,{users
   if(url.startsWith(pub)){const now=performance.now(),seen=(state.tileSeen??=new Map()),recent=(seen.get(url)??[]).filter(t=>now-t<50);recent.push(now);seen.set(url,recent);
    if(state.refuseTiles>0&&recent.length>=12){state.refuseTiles--;return json(res,429,{error:{code:'RATE_LIMITED'}},{'Retry-After':'1'});}}
   if(url.startsWith(pub)){const body=bad()?Buffer.from('another tile'):tile,accept=req.headers['accept-encoding']??'';state.tileAccept.add(accept);
-   if(tileEncoding==='identity'||!tileEncoding&&accept!=='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);return;}
-   const stored=gzipSync(body,tileEncoding==='level'?{level:1}:{});if(tileEncoding==='flipped')stored[stored.length>>1]^=1;
-   res.writeHead(200,{'X-Maps-Release':tileEncoding==='release'?'d'.repeat(64):tileRelease,...(tileEncoding==='bare'?{}:{'Content-Encoding':'gzip'})});
-   res.end(tileEncoding==='mislabelled'?body:stored);return;}
+   if(tileEncoding==='mislabelled'||!tileEncoding&&accept==='gzip'){res.writeHead(200,{'X-Maps-Release':tileRelease,'Content-Encoding':'gzip'});res.end(tileEncoding?body:gzipSync(body));}
+   else{res.writeHead(200,{'X-Maps-Release':tileRelease});res.end(body);}return;}
   const name=byPath.get(url);
   if(name){
    let raw=served[name];
@@ -123,7 +119,7 @@ async function fixture(t,{corrupt=false,refuse=false,busy=0,tile=tileBody,tileEn
  const sessionsFile=path.join(dir,'sessions.json');
  await writeFile(sessionsFile,JSON.stringify(Object.fromEntries(SMOKE_USERS.map(u=>[String(u),{user:u,cookies:{'__Host-maps-load':`c${u}`},csrf:`csrf${u}`.padEnd(43,'X'),subject:'s',expires_at:0}]))));
  const P=recorded.public,point=P.postal_point.body.matches[0].postal_code;
- const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'stored_sha256',sha256:sha(gzipSync(tile))}})),
+ const cases={map:[0,1,2].map(i=>({endpoint:'map',method:'GET',path:pub+`14/${i}/0.mvt`,xyz:[14,i,0],check:{type:'gzip_sha256',sha256:sha(tile)}})),
   postal:[{endpoint:'postal_code',method:'GET',path:P.postal_code.path,check:{type:'postal_code',code:'560016',sha256:sha(fake.served.postal_code)}},
           {endpoint:'postal_neighbours',method:'GET',path:P.postal_neighbours.path,check:{type:'postal_page',target:P.postal_code.body}},
           {endpoint:'postal_point',method:'GET',path:P.postal_point.path,check:{type:'postal_point',pin:point}}],
@@ -190,29 +186,30 @@ test('a refused setup request names its endpoint, user, status and refusal code,
 
 test('setup waits out AREA_BUSY as Retry-After says and reports each refused attempt; a tile over 2 MiB is still read whole',async t=>{
  // run 20261214T061432Z: six shards' setup creates met the two admission slots, and the largest z13 tiles passed 2 MiB
- const big=randomBytes(2**21+2**16),f=await fixture(t,{busy:3,tile:big});
+ const big=Buffer.alloc(3*2**20,7),f=await fixture(t,{busy:3,tile:big});
  f.config.shard={index:0,count:6,startAtEpochMs:Date.now()+9000};
  const r=await mixedLoad(f.config,{durationMs:1000});
  assert.equal(r.setup_retries.length,3);
  assert.ok(r.setup_retries.every(x=>x.status===429&&x.refusal_code==='AREA_BUSY'&&x.retry_after_s===1&&x.endpoint==='area_create'));
  assert.ok(r.setup.length>0&&r.setup.every(x=>x.correct),'setup finished after waiting');
- assert.ok(r.endpoints.map.correct>0&&r.endpoints.map.correct===r.endpoints.map.offered,'tiles over 2 MiB accepted');
+ assert.ok(r.endpoints.map.correct>0&&r.endpoints.map.correct===r.endpoints.map.offered,'3 MiB tiles accepted');
 });
 
-test('tiles are read in gzip as a browser reads them, correct only as the captured stored bytes',async t=>{
+test('tiles are read in gzip as a browser reads them, judged decoded, with wire and decoded bytes both recorded',async t=>{
  // D23: the generator sent no Accept-Encoding, so every tile crossed TLS decoded (about 3x the bytes) and the tile
  // service decoded Martin's stored gzip just for it. A compressible tile shows the two byte counts apart.
  const tile=Buffer.alloc(200000,3),f=await fixture(t,{tile}),rows=[];
  const r=await mixedLoad(f.config,{durationMs:1000,onRow:async row=>rows.push(row)});
  const maps=rows.filter(row=>row.endpoint==='map');
- assert.ok(maps.length>0&&maps.every(row=>row.correct&&row.body_sha256===sha(gzipSync(tile))&&row.bytes===gzipSync(tile).length&&row.bytes<tile.length&&!('decoded_bytes' in row)),'the captured bytes, and no decoded size');
+ assert.ok(maps.length>0&&maps.every(row=>row.correct&&row.decoded_bytes===tile.length&&row.bytes===gzipSync(tile).length&&row.bytes<tile.length),'wire and decoded bytes');
  assert.deepEqual([...f.fake.state.tileAccept],['gzip']);
  assert.equal(r.endpoints.map.correct,r.endpoints.map.offered);
- assert.notDeepEqual(gzipSync(tile,{level:1}),gzipSync(tile),'the other level gives other bytes');
- for(const tileEncoding of ['identity','mislabelled','flipped','level','bare','release']){
+ for(const tileEncoding of ['identity','mislabelled']){
   const g=await fixture(t,{tile,tileEncoding}),out=await mixedLoad(g.config,{durationMs:1000});
   assert.ok(out.endpoints.map.offered>0&&out.endpoints.map.correct===0,tileEncoding+' tile counted as correct');
  }
+ const over=await fixture(t,{tile:Buffer.alloc(PROFILES['p14-t005'].maxBodyBytes+1)}),big=await mixedLoad(over.config,{durationMs:1000});
+ assert.ok(big.endpoints.map.offered>0&&big.endpoints.map.correct===0,'a decoded tile over the body cap is refused');
 });
 
 test('lost sessions and cancelled offers are reported as unsent, never dropped',async t=>{
@@ -237,7 +234,7 @@ test('the P14 profile refuses a configuration that changes the mix, the users or
    ['postal identity without its capture',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'postal_code',code:'560016'}}]}}],
    ['equality check instead of the browser validator',{cases:{...c.cases,route:[{...c.cases.route[0],check:{type:'route_equal',expected:{}}}]}}],
    ['missing search cases',{cases:{...c.cases,search:[]}}],['tiles read uncompressed',{cases:{...c.cases,map:c.cases.map.map(x=>({...x,check:{...x.check,type:'sha256'}}))}}],
-   ['gzip check off the tile',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'stored_sha256',sha256:'c'.repeat(64)}}]}}],['P13 profile with users',{profile:'p13-t011'}],['shard count',{shard:{index:0,count:5,startAtEpochMs:Date.now()+1000}}]])
+   ['gzip check off the tile',{cases:{...c.cases,postal:[{...c.cases.postal[0],check:{type:'gzip_sha256',sha256:'c'.repeat(64)}}]}}],['P13 profile with users',{profile:'p13-t011'}],['shard count',{shard:{index:0,count:5,startAtEpochMs:Date.now()+1000}}]])
   await assert.rejects(mixedLoad({...c,...bad},{durationMs:200}),/invalid/,label);
 });
 

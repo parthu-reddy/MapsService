@@ -1,0 +1,225 @@
+{
+ "note": "HAND-MADE fixture, not a recorded run: no parallel foundation-checks run existed on GitHub when it was written.",
+ "run": {
+  "status": "completed",
+  "conclusion": "failure",
+  "head_sha": "9440bd33605598fa0ce4d86dbce99710d29877cc",
+  "run_started_at": "2026-12-23T10:00:00Z",
+  "updated_at": "2026-12-23T10:03:31Z",
+  "run_attempt": 1
+ },
+ "jobs": {
+  "jobs": [
+   {
+    "id": 990000001001,
+    "name": "quick",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:04Z",
+    "completed_at": "2026-12-23T10:02:03Z",
+    "runner_id": 2000000001,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:04Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group quick",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:01:04Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001002,
+    "name": "go",
+    "conclusion": "failure",
+    "started_at": "2026-12-23T10:00:05Z",
+    "completed_at": "2026-12-23T10:03:18Z",
+    "runner_id": 2000000002,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:05Z"
+     },
+     {
+      "number": 2,
+      "name": "Verify concurrent relay admission on disposable PostgreSQL",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:45Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group go",
+      "conclusion": "failure",
+      "started_at": "2026-12-23T10:01:05Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001003,
+    "name": "web",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:04Z",
+    "completed_at": "2026-12-23T10:01:13Z",
+    "runner_id": 2000000003,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:04Z"
+     },
+     {
+      "number": 2,
+      "name": "Run npm --prefix tests/e2e run typecheck",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:44Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group web",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:54Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001004,
+    "name": "performance",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:06Z",
+    "completed_at": "2026-12-23T10:01:41Z",
+    "runner_id": 2000000004,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:06Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group performance",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:26Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001005,
+    "name": "performance-node-1",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:05Z",
+    "completed_at": "2026-12-23T10:01:50Z",
+    "runner_id": 2000000005,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:05Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group performance-node-1",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:20Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001006,
+    "name": "performance-node-2",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:05Z",
+    "completed_at": "2026-12-23T10:01:53Z",
+    "runner_id": 2000000006,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:05Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group performance-node-2",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:20Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001007,
+    "name": "performance-node-3",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:05Z",
+    "completed_at": "2026-12-23T10:01:44Z",
+    "runner_id": 2000000007,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:05Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group performance-node-3",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:20Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001008,
+    "name": "performance-node-4",
+    "conclusion": "success",
+    "started_at": "2026-12-23T10:00:05Z",
+    "completed_at": "2026-12-23T10:01:41Z",
+    "runner_id": 2000000008,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:05Z"
+     },
+     {
+      "number": 3,
+      "name": "Run python3 scripts/dev/ci.py --group performance-node-4",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:00:20Z"
+     }
+    ]
+   },
+   {
+    "id": 990000001100,
+    "name": "verify",
+    "conclusion": "failure",
+    "started_at": "2026-12-23T10:03:21Z",
+    "completed_at": "2026-12-23T10:03:29Z",
+    "runner_id": 2000000100,
+    "steps": [
+     {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-12-23T10:03:21Z"
+     },
+     {
+      "number": 2,
+      "name": "Require every check group to have succeeded",
+      "conclusion": "failure",
+      "started_at": "2026-12-23T10:03:27Z"
+     }
+    ]
+   }
+  ]
+ }
+}

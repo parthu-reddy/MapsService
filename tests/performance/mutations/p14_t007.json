@@ -124,7 +124,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t007.test.mjs"
   ],
   "expect": "P14-T007"
  },
@@ -149,7 +149,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t007.test.mjs"
   ],
   "expect": "P14-T007"
  },
@@ -175,7 +175,7 @@
    "node",
    "--test",
    "--test-name-pattern=at the full eight-hour length",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t007.test.mjs"
   ],
   "expect": "first-second dispatch lag"
  },

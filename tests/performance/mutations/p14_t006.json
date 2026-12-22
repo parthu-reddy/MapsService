@@ -9,7 +9,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T006",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: a shard offers each step at its own rate"
  },
@@ -23,7 +23,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T006",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: a shard offers each step at its own rate"
  },
@@ -37,7 +37,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T006",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: the profile refuses steps"
  },
@@ -51,7 +51,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T006",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: the profile refuses steps"
  },
@@ -65,7 +65,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T006",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: the profile refuses steps"
  },
@@ -235,7 +235,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=200 body never arrives",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: an update whose 200 body never arrives"
  },
@@ -249,7 +249,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=answer never arrived whole",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: a write whose answer never arrived whole"
  },
@@ -263,7 +263,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=200 body never arrives",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: an update whose 200 body never arrives"
  },
@@ -277,7 +277,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=answer never arrived whole",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: a write whose answer never arrived whole"
  },
@@ -291,7 +291,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=answer never arrived whole",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t006.test.mjs"
   ],
   "expect": "P14-T006: a write whose answer never arrived whole"
  },

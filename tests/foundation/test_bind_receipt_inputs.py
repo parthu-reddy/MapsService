@@ -50,6 +50,7 @@ class BindReceiptInputs(unittest.TestCase):
 
     def commit(self, files):
         for name, data in files.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(data)
         self.git('add', '-A')
         self.git('commit', '-q', '-m', 'change')
@@ -212,6 +213,25 @@ class BindReceiptInputs(unittest.TestCase):
         (self.root / 'evidence/R/manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         self.assertEqual(self.run_tool('R'), 1)
         self.assertEqual(json.loads((self.root / 'evidence/R/manifest.json').read_text()), manifest)
+
+    def test_another_receipts_manifest_is_rebound_but_not_one_this_run_wrote(self):
+        cases = {'evidence/T/manifest.json': 0, 'evidence/T/out.json': 1, 'evidence/U/run/manifest.json': 1, 'execution/T/manifest.json': 1}
+        for read, status in cases.items():
+            with self.subTest(read):
+                self.commit({read: b'read\n'})
+                self.commit({read: b'rebound later\n'})
+                before = dict(self.manifest, id='U-T001', inputs_sha256={'src/c.go': sha(b'unchanged\n')},
+                              artifacts=[{'path': read, 'sha256': sha(b'read\n')}])
+                active = self.root / 'evidence/U/manifest.json'
+                active.parent.mkdir(parents=True, exist_ok=True)
+                active.write_text(json.dumps(before, indent=2) + '\n')
+                self.assertEqual(self.run_tool('U'), status)
+                after = json.loads(active.read_text())
+                if status:
+                    self.assertEqual(after, before)
+                else:
+                    self.assertEqual(after['artifacts'], [{'path': f'evidence/U/inputs/{read}.snapshot', 'sha256': sha(b'read\n')}])
+                    self.assertEqual(bind.audit_manifest(bind.Files(self.root), after), [])
 
 
 if __name__ == '__main__':

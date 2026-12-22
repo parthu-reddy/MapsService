@@ -7,7 +7,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "at 60 s the ten shards partition"
  },
@@ -19,7 +19,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "a foreign resource answered 200 is an ACL breach"
  },
@@ -31,7 +31,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "a shard sends its share"
  },
@@ -43,7 +43,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "read-back finds a lost"
  },
@@ -55,7 +55,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "read-back finds a lost"
  },
@@ -67,7 +67,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "read-back finds a lost"
  },
@@ -79,7 +79,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "a shard sends its share"
  },
@@ -91,7 +91,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "a shard sends its share"
  },
@@ -116,7 +116,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "refuses a configuration without its ACL folder"
  },
@@ -271,7 +271,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "an ACL probe and a read-back refused AREA_BUSY wait"
  },
@@ -283,7 +283,7 @@
   "command": [
    "node",
    "--test",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t004.test.mjs"
   ],
   "expect": "an ACL probe and a read-back refused AREA_BUSY wait"
  }

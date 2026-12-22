@@ -1,0 +1,366 @@
+[
+  {
+    "name": "stage_removed_from_its_group",
+    "file": "scripts/dev/ci.py",
+    "old": "'web':('api-types','web-build'),",
+    "new": "'web':('api-types',),",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Repository.test_every_stage_is_in_one_group_and_has_a_job"
+    ],
+    "expect": "test_every_stage_is_in_one_group_and_has_a_job"
+  },
+  {
+    "name": "test_file_in_no_shard",
+    "file": "scripts/dev/ci.py",
+    "old": "'load.test.mjs','benchmark.test.mjs'),",
+    "new": "'load.test.mjs'),",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_ci_diagnostics.GroupsTest.test_every_node_performance_test_file_is_in_exactly_one_shard"
+    ],
+    "expect": "test_every_node_performance_test_file_is_in_exactly_one_shard"
+  },
+  {
+    "name": "verify_accepts_skipped",
+    "file": "scripts/dev/verify_groups.py",
+    "old": "if result != 'success':",
+    "new": "if result not in ('success', 'skipped'):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Repository.test_verify_of_this_repository_is_strict"
+    ],
+    "expect": "test_verify_of_this_repository_is_strict"
+  },
+  {
+    "name": "http_contract_moved_out_of_go",
+    "file": "scripts/dev/ci.py",
+    "old": "'proxy-module','http-contract'),\n        'web':('api-types','web-build'),",
+    "new": "'proxy-module'),\n        'web':('api-types','web-build','http-contract'),",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Repository.test_every_stage_is_in_one_group_and_has_a_job"
+    ],
+    "expect": "test_every_stage_is_in_one_group_and_has_a_job"
+  },
+  {
+    "name": "missing_python_test_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "            if lost:\n",
+    "new": "            if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_missing_python_test_is_refused"
+    ],
+    "expect": "test_a_missing_python_test_is_refused"
+  },
+  {
+    "name": "missing_node_test_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if lost:\n            files",
+    "new": "        if False:\n            files",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_missing_node_test_is_refused"
+    ],
+    "expect": "test_a_missing_node_test_is_refused"
+  },
+  {
+    "name": "loop_count_not_compared",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if len(there) != count:",
+    "new": "if not there:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_loop_line_must_run_as_often_as_the_source_makes_tests_there"
+    ],
+    "expect": "test_a_loop_line_must_run_as_often_as_the_source_makes_tests_there"
+  },
+  {
+    "name": "test_in_two_jobs_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "        if twice:\n",
+    "new": "        if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_python_test_in_two_jobs_is_refused"
+    ],
+    "expect": "test_a_python_test_in_two_jobs_is_refused"
+  },
+  {
+    "name": "failed_stage_counted_as_finished",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if finished[s] != [0]]",
+    "new": "if len(finished[s]) != 1]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_stage_that_did_not_finish_in_exactly_one_job_is_refused"
+    ],
+    "expect": "test_a_stage_that_did_not_finish_in_exactly_one_job_is_refused"
+  },
+  {
+    "name": "added_test_not_sought_in_source",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if new - present:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_tests_added_since_are_counted_only_when_the_commit_has_them"
+    ],
+    "expect": "test_tests_added_since_are_counted_only_when_the_commit_has_them"
+  },
+  {
+    "name": "workflow_group_without_a_job_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "wrong = [g for g in ci.GROUPS if run[g] != 1]",
+    "new": "wrong = []",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Repository.test_a_group_without_a_job_and_a_run_without_a_group_are_refused"
+    ],
+    "expect": "test_a_group_without_a_job_and_a_run_without_a_group_are_refused"
+  },
+  {
+    "name": "continue_on_error_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if any('continue-on-error' in part",
+    "new": "if False and any('continue-on-error' in part",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.Repository.test_a_workflow_that_could_hide_a_group_is_refused"
+    ],
+    "expect": "test_a_workflow_that_could_hide_a_group_is_refused"
+  },
+  {
+    "name": "new_python_skip_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "                if new:\n                    raise Fail(f'run {run_id}: {stage} skips",
+    "new": "                if False:\n                    raise Fail(f'run {run_id}: {stage} skips",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.NoNewSkips.test_a_new_skip_is_refused_also_for_a_test_added_since"
+    ],
+    "expect": "test_a_new_skip_is_refused_also_for_a_test_added_since"
+  },
+  {
+    "name": "missing_skip_list_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "raise Fail(f'run {run_id}: {stage} recorded no list of skipped tests')",
+    "new": "continue",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.NoNewSkips.test_a_stage_without_a_list_or_without_its_line_is_refused"
+    ],
+    "expect": "test_a_stage_without_a_list_or_without_its_line_is_refused"
+  },
+  {
+    "name": "new_node_skip_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if places and (not allowed or",
+    "new": "if False and (not allowed or",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.NoNewSkips.test_a_skipped_node_test_is_refused"
+    ],
+    "expect": "test_a_skipped_node_test_is_refused"
+  },
+  {
+    "name": "budget_not_enforced",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if seconds > BUDGET_SECONDS:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.WithinBudget.test_241_seconds_are_refused"
+    ],
+    "expect": "test_241_seconds_are_refused"
+  },
+  {
+    "name": "retried_run_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if run['run_attempt'] != 1:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.WithinBudget.test_a_retried_or_failed_run_is_refused"
+    ],
+    "expect": "test_a_retried_or_failed_run_is_refused"
+  },
+  {
+    "name": "two_commits_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if len(commits) != 1:",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.WithinBudget.test_two_commits_are_refused"
+    ],
+    "expect": "test_two_commits_are_refused"
+  },
+  {
+    "name": "run_between_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "    if between:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.WithinBudget.test_a_run_between_them_is_refused_and_others_outside_are_not"
+    ],
+    "expect": "test_a_run_between_them_is_refused_and_others_outside_are_not"
+  },
+  {
+    "name": "python_skips_not_listed",
+    "file": "scripts/dev/ci.py",
+    "old": "skipped={test for test,outcome in safe_unittest_outcomes(path).items() if outcome=='skipped'}",
+    "new": "skipped=set()",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_ci_diagnostics.PythonTimesTest.test_every_skipped_test_is_named_and_never_its_reason_and_an_empty_list_says_none_was"
+    ],
+    "expect": "test_every_skipped_test_is_named_and_never_its_reason_and_an_empty_list_says_none_was"
+  },
+  {
+    "name": "node_skips_not_recorded",
+    "file": "scripts/dev/node_times_reporter.mjs",
+    "old": "data.skip !== false ? true : undefined",
+    "new": "data.skip !== false ? undefined : undefined",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_ci_diagnostics.NodeTimesTest.test_skipped_tests_are_given_by_place_and_the_list_is_there_when_empty"
+    ],
+    "expect": "test_skipped_tests_are_given_by_place_and_the_list_is_there_when_empty"
+  },
+  {
+    "name": "dirty_tree_run_as_head",
+    "file": "scripts/testing/clean_group.py",
+    "old": "    if changed:\n",
+    "new": "    if False:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_clean_group.CleanGroup.test_tracked_files_that_differ_from_head_are_refused"
+    ],
+    "expect": "test_tracked_files_that_differ_from_head_are_refused"
+  },
+  {
+    "name": "copy_left_behind",
+    "file": "scripts/testing/clean_group.py",
+    "old": "            remove_tree(work)\n",
+    "new": "            pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_clean_group.CleanGroup.test_a_failed_step_stops_the_job_and_the_copy_is_removed"
+    ],
+    "expect": "test_a_failed_step_stops_the_job_and_the_copy_is_removed"
+  },
+  {
+    "name": "step_processes_left_running",
+    "file": "scripts/testing/clean_group.py",
+    "old": "            os.killpg(process.pid, signum)\n",
+    "new": "            os.killpg(process.pid, 0)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_clean_group.CleanGroup.test_ctrl_c_and_sigterm_end_the_step_and_remove_the_copy"
+    ],
+    "expect": "test_ctrl_c_and_sigterm_end_the_step_and_remove_the_copy"
+  },
+  {
+    "name": "budget_from_the_last_start",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "seconds_between(min(j['started_at'] for j in ran)",
+    "new": "seconds_between(max(j['started_at'] for j in ran)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks"
+    ],
+    "expect": "test_two_consecutive_first_attempts"
+  },
+  {
+    "name": "replacement_that_did_not_run_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": " and names <= set(python[suite])",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+    ],
+    "expect": "test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+  },
+  {
+    "name": "replacement_without_a_name_accepted",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if names and names <=",
+    "new": "if names <=",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+    ],
+    "expect": "test_a_removed_python_test_passes_only_when_its_named_replacements_ran"
+  },
+  {
+    "name": "present_test_called_replaced",
+    "file": "scripts/testing/pipeline_checks.py",
+    "old": "if present & set(retired):",
+    "new": "if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_pipeline_checks.SameTests.test_a_test_still_in_the_source_cannot_be_called_replaced"
+    ],
+    "expect": "test_a_test_still_in_the_source_cannot_be_called_replaced"
+  }
+]

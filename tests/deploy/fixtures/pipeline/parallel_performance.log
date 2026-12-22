@@ -1,0 +1,2 @@
+# HAND-MADE fixture, not a recorded run: no parallel foundation-checks run existed on GitHub when it was written.
+2026-12-23T10:01:38.0000000Z {"operation":"foundation_ci","stage":"performance","index":0,"exit_code":0,"timed_out":false}

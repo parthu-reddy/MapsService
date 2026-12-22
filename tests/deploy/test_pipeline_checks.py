@@ -1,5 +1,5 @@
-"""scripts/testing/pipeline_checks.py over temporary receipts and the recorded GitHub responses. No network and no
-evidence tree are needed."""
+"""scripts/testing/pipeline_checks.py over temporary receipts, the recorded GitHub responses and job logs built here. No
+network and no evidence tree are needed."""
 import contextlib
 import importlib.util
 import io
@@ -342,6 +342,428 @@ class Command(Case):
         self.assertEqual(code, 0, lines)
         self.assertEqual(len(lines), 5)
         self.assertNotIn('host.example', '\n'.join(lines))
+
+
+# ---------------------------------------------------------------- phase 2
+
+RUN, SECOND = 101, 102
+HEAD = 'a' * 40
+PLAN2 = 'docs/implementation-plan/FasterPipeline/Phase2_FastChecks'
+FAKE_CI = """STAGES=('foundation','maintenance','deploy','performance','map-contracts','go-race','performance-node-1')
+UNITTEST_STAGES=STAGES[:4]
+TIMED_NODE_STAGES=('map-contracts','performance-node-1')
+"""
+# A test made in a loop, on the line under it, and a plain one; both moved from the file tests-before.json names.
+MAP_SOURCE = """import {test} from 'node:test';
+test('one',()=>{});
+for(const n of [1,2])
+  test(`loop ${n}`,()=>{});
+"""
+LOAD_SOURCE = "import {test} from 'node:test';\ntest('two',()=>{});\n"
+MAP, LOAD = 'tests/map/a.test.mjs', 'tests/performance/b.test.mjs'
+SUITES = checks.inventory.PYTHON_SUITES
+
+
+def only(suite):
+    return f'test_{suite}.T.test_a'
+
+
+def python_line(stage, *tests, skipped=()):
+    return dict(stage=stage, test_seconds={test: 0.1 for test in tests}, fixture_seconds={}, skipped=list(skipped))
+
+
+def node_line(stage, file, *lines, skipped=()):
+    return dict(stage=stage, test_seconds=[[file, line, 0.1] for line in lines], file_seconds={},
+                skipped=[[file, line] for line in skipped])
+
+
+class Hosted(unittest.TestCase):
+    """A small checkout, its recorded tests and a GitHub whose job logs are built from them."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()/'checkout'
+        self.source = self.root.parent/'commit'
+        self.write(self.root/'scripts/dev/ci.py', FAKE_CI)
+        self.before = dict(
+            python={suite: [only(suite)] for suite in SUITES}, go_stages=['go-race'],
+            node={'tests/map/old.test.mjs': ['loop 1', 'loop 2', 'one'], LOAD: ['two']},
+            skipped={**{suite: [] for suite in SUITES}, 'foundation': [only('foundation')], 'node': []})
+        self.write(self.source/MAP, MAP_SOURCE)
+        self.write(self.source/LOAD, LOAD_SOURCE)
+        for suite in SUITES:
+            self.write(self.source/f'tests/{suite}/test_{suite}.py',
+                       'import unittest\nclass T(unittest.TestCase):\n    def test_a(self):pass\n'
+                       '    def test_new(self):pass\n')
+        self.jobs = {
+            'quick': [python_line(s, only(s)) for s in ('foundation', 'maintenance', 'deploy')] + [
+                node_line('map-contracts', MAP, 2, 4, 4)],
+            'go': [dict(stage='go-race')],
+            'load': [python_line('performance', only('performance')), node_line('performance-node-1', LOAD, 2)],
+            'verify': []}
+        self.runs = {RUN: self.run_answer(10, 0), SECOND: self.run_answer(20, 10)}
+        self.listed = [RUN, SECOND]
+        self.no_logs = False
+
+    def write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def run_answer(self, minute, first_job):
+        stamp = f'2026-12-23T10:{minute:02}'
+        return dict(run=dict(status='completed', conclusion='success', head_sha=HEAD, run_attempt=1,
+                             run_started_at=f'{stamp}:00Z'),
+                    created=f'{stamp}:00Z', start=f'{stamp}:05Z', end=f'2026-12-23T10:{minute + 4:02}:05Z', offset=first_job)
+
+    def records(self, job):
+        """Each stage's lines as ci.py prints them: its times, then that it finished."""
+        lines = ['2026-12-23T10:00:00.0000000Z ##[group]Run python3 scripts/dev/ci.py', '2026-12-23T10:00:01Z {not json']
+        for record in self.jobs[job]:
+            printed = [record] if 'test_seconds' in record else []
+            printed.append(dict(stage=record['stage'], index=0, exit_code=record.get('exit_code', 0), timed_out=False))
+            lines += ['2026-12-23T10:00:02Z ' + json.dumps(dict(operation='foundation_ci', **row)) for row in printed]
+        return '\n'.join(lines) + '\n'
+
+    def ask(self, argv):
+        if argv[:2] == ['run', 'list']:
+            return json.dumps([dict(databaseId=i, status='completed', conclusion='success', headSha=HEAD, attempt=1,
+                                    createdAt=self.runs[i]['created'] if i in self.runs else i_created)
+                               for i, i_created in ((entry, None) if isinstance(entry, int) else entry
+                                                    for entry in self.listed)])
+        parts = argv[1].split('?')[0].split('/')[3:]
+        if parts[1] == 'jobs':
+            if self.no_logs:
+                raise report.Unknown('gh_failed')
+            return self.records(list(self.jobs)[int(parts[2]) % 100])
+        held = self.runs[int(parts[2])]
+        if parts[-1] != 'jobs':
+            return json.dumps(held['run'])
+        return json.dumps(dict(jobs=[dict(id=held['offset'] * 100 + number, name=name, conclusion='success',
+                                          started_at=held['end'] if name == 'verify' else held['start'],
+                                          completed_at=held['end'] if name == 'verify' else held['start'])
+                                     for number, name in enumerate(self.jobs)]))
+
+    def exported(self, commit, folder):
+        self.assertEqual(commit, HEAD)
+        shutil.copytree(self.source, Path(folder)/'tree')
+        return commit
+
+    def judge(self, check, runs=(RUN,)):
+        import argparse
+        self.write(self.root/PLAN2/'tests-before.json', json.dumps(self.before))
+        args = argparse.Namespace(run=list(runs), node_modules=None)
+        with mock.patch.object(checks.inventory, 'exported', self.exported):
+            return checks.run_check(check, checks.Context(args, ask=self.ask, root=self.root))
+
+    def refuses(self, check, text, runs=(RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+        return reason
+
+    def passes(self, check, runs=(RUN,)):
+        ok, reason = self.judge(check, runs)
+        self.assertTrue(ok, reason)
+        return reason
+
+
+class SameTests(Hosted):
+    check = staticmethod(checks.same_tests)
+
+    def test_every_recorded_test_ran_once_wherever_it_is_now(self):
+        self.assertIn('4 Python and 4 Node tests; added since: 0 Python, 0 Node', self.passes(self.check))
+        self.assertIn(f'run {SECOND}: 4 Python', self.passes(self.check, (RUN, SECOND)))
+
+    def test_a_missing_python_test_is_refused(self):
+        self.jobs['quick'][2] = python_line('deploy')
+        self.refuses(self.check, f'1 recorded deploy tests did not run: {only("deploy")}')
+
+    def test_a_removed_python_test_passes_only_when_its_named_replacements_ran(self):
+        gone, new = 'test_deploy.T.test_gone', 'test_deploy.T.test_new'
+        self.before['python']['deploy'].append(gone)
+        self.before['replaced'] = {'deploy': {gone: [only('deploy'), new]}}
+        self.refuses(self.check, f'1 recorded deploy tests did not run: {gone}')  # one of the two did not run
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), new)
+        self.assertIn('replaced: 1', self.passes(self.check))
+        self.before['replaced'] = {'deploy': {gone: []}}
+        self.refuses(self.check, f'1 recorded deploy tests did not run: {gone}')
+
+    def test_a_test_still_in_the_source_cannot_be_called_replaced(self):
+        new = 'test_deploy.T.test_new'
+        self.before['python']['deploy'].append(new)
+        self.before['replaced'] = {'deploy': {new: [only('deploy')]}}
+        self.refuses(self.check, f'recorded as replaced, but still in the source: {new}')
+
+    def test_a_missing_node_test_is_refused(self):
+        self.before['node'][LOAD].append('gone')
+        self.refuses(self.check, f'1 recorded Node tests did not run, from {LOAD}')
+
+    def test_a_loop_line_must_run_as_often_as_the_source_makes_tests_there(self):
+        self.jobs['quick'][3] = node_line('map-contracts', MAP, 2, 4)
+        self.refuses(self.check, f'{MAP}:4 ran 1 tests and the source there makes 2')
+
+    def test_a_line_without_a_test_in_that_commit_is_refused(self):
+        self.jobs['load'][1] = node_line('performance-node-1', LOAD, 2, 3)
+        self.refuses(self.check, f'{LOAD}:3 ran 1 tests and the source there makes 0')
+
+    def test_tests_added_since_are_counted_only_when_the_commit_has_them(self):
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), 'test_deploy.T.test_new')
+        self.write(self.source/LOAD, LOAD_SOURCE + "test('three',()=>{});\n")
+        self.jobs['load'][1] = node_line('performance-node-1', LOAD, 2, 3)
+        self.assertIn('added since: 1 Python, 1 Node', self.passes(self.check))
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), 'test_deploy.T.test_invented')
+        self.refuses(self.check, 'not in the source of its commit: test_deploy.T.test_invented')
+
+    def test_a_python_test_in_two_jobs_is_refused(self):
+        self.jobs['go'].append(python_line('deploy', only('deploy')))
+        reason = self.refuses(self.check, 'not finished with exit code 0 in exactly one job: deploy')
+        self.assertNotIn('foundation', reason)
+        self.jobs['go'].pop()
+        self.jobs['load'].append(python_line('deploy', only('deploy')))
+        self.jobs['quick'] = [r for r in self.jobs['quick'] if r['stage'] != 'deploy'] + [
+            python_line('deploy', only('deploy'))]
+        with mock.patch.object(Hosted, 'records', self.without_the_end_of('load', 'deploy')):
+            self.refuses(self.check, f'in more than one job: {only("deploy")}')
+
+    def without_the_end_of(self, job, stage):
+        """records(), with the line saying `stage` finished left out of one job."""
+        records = self.records
+        return lambda _, name: '\n'.join(
+            line for line in records(name).splitlines()
+            if not (name == job and f'"stage": "{stage}", "index"' in line))
+
+    def test_a_node_test_in_two_jobs_is_refused(self):
+        self.jobs['go'].append(node_line('performance-node-1', LOAD, 2))
+        with mock.patch.object(Hosted, 'records', self.without_the_end_of('go', 'performance-node-1')):
+            self.refuses(self.check, f'in more than one job: {LOAD}:2')
+
+    def test_a_stage_that_did_not_finish_in_exactly_one_job_is_refused(self):
+        self.jobs['go'] = []
+        self.refuses(self.check, 'exactly one job: go-race')
+        self.jobs['go'] = [dict(stage='go-race', exit_code=1)]
+        self.refuses(self.check, 'exactly one job: go-race')
+        self.jobs['go'] = [dict(stage='go-race')]
+        self.jobs['load'].append(dict(stage='go-race'))
+        self.refuses(self.check, 'exactly one job: go-race')
+
+    def test_a_recorded_go_stage_is_wanted_even_when_ci_dropped_it(self):
+        self.before['go_stages'].append('go-vet')
+        self.refuses(self.check, 'exactly one job: go-vet')
+
+    def test_what_cannot_be_read_is_refused(self):
+        self.no_logs = True
+        self.refuses(self.check, 'gh_failed')
+        self.no_logs = False
+        self.runs[RUN]['run']['conclusion'] = 'failure'
+        self.refuses(self.check, 'did not pass')
+        self.runs[RUN]['run'].update(conclusion='success', head_sha='main')
+        self.refuses(self.check, 'has no commit')
+        self.refuses(self.check, 'one run ID', (RUN, SECOND, 3))
+        self.refuses(self.check, 'one run ID', (RUN, RUN))
+        del self.before['skipped']
+        self.refuses(self.check, 'tests-before.json')
+
+    def test_a_private_value_in_a_log_is_not_printed(self):
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), 'host 10.0.0.1')
+        self.assertNotIn('10.0.0.1', self.refuses(self.check, 'not a test id'))
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'))
+        self.jobs['load'][1] = node_line('performance-node-1', '/home/10.0.0.1.mjs', 2)
+        self.assertNotIn('10.0.0.1', self.refuses(self.check, 'no repository test'))
+
+    def test_the_lines_the_real_reporter_records_are_the_lines_the_listing_gives(self):
+        source = """import {test} from 'node:test';
+test(
+  'split over lines',
+  ()=>{});
+  test('indented', {timeout: 5000}, async()=>{});
+for(const n of [1,2,3])test(`same line ${n}`,()=>{});
+[4].forEach(n=>{
+  test(`callback ${n}`,()=>{});
+});
+"""
+        ci = load('ci_times', ROOT/'scripts/dev/ci.py')
+        self.write(self.source/MAP, source)
+        self.write(self.source/'scripts/dev/node_times_reporter.mjs',
+                   (ROOT/'scripts/dev/node_times_reporter.mjs').read_text())
+        done = checks.subprocess.run(ci.timed_node(self.source, 'map-contracts', '--test', MAP), cwd=self.source,
+                                     capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        ran = sorted(row[1] for row in ci.node_times(self.source/'map-contracts-times.jsonl', self.source)['test_seconds'])
+        self.assertEqual(ran, sorted(line for line, _ in checks.inventory.node_places(self.source, MAP)))
+        self.assertEqual(len(ran), 6)
+
+
+class NoNewSkips(Hosted):
+    check = staticmethod(checks.no_new_skips)
+
+    def test_recorded_skips_and_fewer_pass(self):
+        self.assertIn('0 skipped', self.passes(self.check))
+        self.jobs['quick'][0] = python_line('foundation', only('foundation'), skipped=[only('foundation')])
+        self.assertIn('1 skipped', self.passes(self.check))
+
+    def test_a_new_skip_is_refused_also_for_a_test_added_since(self):
+        for test in (only('deploy'), 'test_deploy.T.test_new'):
+            self.jobs['quick'][2] = python_line('deploy', only('deploy'), test, skipped=[test])
+            self.refuses(self.check, f'deploy skips tests that ran before: {test}')
+
+    def test_a_skip_recorded_for_another_suite_is_new(self):
+        self.jobs['quick'][2] = python_line('deploy', only('deploy'), skipped=[only('foundation')])
+        self.refuses(self.check, 'deploy skips')
+
+    def test_a_skipped_node_test_is_refused(self):
+        self.jobs['load'][1] = node_line('performance-node-1', LOAD, 2, skipped=[2])
+        self.refuses(self.check, f'Node tests skip that ran before: {LOAD}:2')
+        self.before['skipped']['node'] = ['two']
+        self.passes(self.check)
+
+    def test_a_stage_without_a_list_or_without_its_line_is_refused(self):
+        del self.jobs['quick'][3]['skipped']
+        self.refuses(self.check, 'map-contracts recorded no list')
+        self.jobs['quick'][3] = dict(stage='map-contracts')
+        self.refuses(self.check, 'map-contracts recorded no list')
+        self.jobs['quick'][3] = node_line('map-contracts', MAP, 2)
+        self.no_logs = True
+        self.refuses(self.check, 'gh_failed')
+
+
+class WithinBudget(Hosted):
+    check = staticmethod(checks.within_budget)
+
+    def test_two_consecutive_first_attempts_of_240_seconds_pass(self):
+        self.assertIn('240 s and 240 s', self.passes(self.check, (RUN, SECOND)))
+
+    def test_one_run_is_not_enough(self):
+        self.refuses(self.check, 'needs two runs')
+
+    def test_241_seconds_are_refused(self):
+        self.runs[SECOND]['end'] = '2026-12-23T10:24:06Z'
+        self.refuses(self.check, f'run {SECOND} took 241 s', (RUN, SECOND))
+
+    def test_a_retried_or_failed_run_is_refused(self):
+        self.runs[RUN]['run']['run_attempt'] = 2
+        self.refuses(self.check, 'first attempt', (RUN, SECOND))
+        self.runs[RUN]['run'].update(run_attempt=1, conclusion='cancelled')
+        self.refuses(self.check, 'did not pass', (RUN, SECOND))
+
+    def test_a_run_without_verify_is_refused(self):
+        del self.jobs['verify']
+        self.refuses(self.check, 'no successful verify job', (RUN, SECOND))
+
+    def test_two_commits_are_refused(self):
+        self.runs[SECOND]['run']['head_sha'] = 'b' * 40
+        self.refuses(self.check, 'different commits', (RUN, SECOND))
+
+    def test_a_run_between_them_is_refused_and_others_outside_are_not(self):
+        self.listed += [(7, '2026-12-23T10:30:00Z'), (8, '2026-12-23T10:09:59Z')]
+        self.passes(self.check, (RUN, SECOND))
+        self.listed.append((9, '2026-12-23T10:15:00Z'))
+        self.refuses(self.check, 'not consecutive: 1 other', (RUN, SECOND))
+
+    def test_a_run_missing_from_the_list_is_refused(self):
+        self.listed = [RUN]
+        self.refuses(self.check, 'not both in the list', (RUN, SECOND))
+
+
+class Repository(unittest.TestCase):
+    """every_stage_once and verify_is_strict over this repository and over changed copies of it."""
+    COPIED = ('scripts/dev/ci.py', 'scripts/dev/owned_process.py', 'scripts/dev/verify_groups.py',
+              '.github/workflows/foundation.yml')
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.copy = Path(folder.name)
+        for name in self.COPIED:
+            (self.copy/name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT/name, self.copy/name)
+
+    def change(self, name, old, new):
+        text = (ROOT/name).read_text()
+        self.assertEqual(text.count(old), 1, old)
+        (self.copy/name).write_text(text.replace(old, new))
+
+    def refuses(self, check, text):
+        ok, reason = checks.run_check(check, checks.Context(None, root=self.copy))
+        self.assertFalse(ok, reason)
+        self.assertIn(text, reason)
+
+    def test_every_stage_is_in_one_group_and_has_a_job(self):
+        ok, reason = checks.run_check(checks.every_stage_once, checks.Context(None))
+        self.assertTrue(ok, reason)
+
+    def test_verify_of_this_repository_is_strict(self):
+        ok, reason = checks.run_check(checks.verify_is_strict, checks.Context(None))
+        self.assertTrue(ok, reason)
+
+    def test_a_stage_in_no_group_or_in_two_is_refused(self):
+        for new in ("'web':('api-types',),", "'web':('api-types','web-build','deploy'),"):
+            self.change('scripts/dev/ci.py', "'web':('api-types','web-build'),", new)
+            self.refuses(checks.every_stage_once, 'not in exactly one group')
+
+    def test_the_http_contract_check_away_from_the_race_tests_is_refused(self):
+        text = (ROOT/'scripts/dev/ci.py').read_text()
+        (self.copy/'scripts/dev/ci.py').write_text(text.replace(",'proxy-module','http-contract'),", ",'proxy-module'),")
+                                                   .replace("'web':('api-types',", "'web':('http-contract','api-types',"))
+        self.refuses(checks.every_stage_once, 'http-contract is not in the group of go-race')
+
+    def test_a_group_without_a_job_and_a_run_without_a_group_are_refused(self):
+        workflow = '.github/workflows/foundation.yml'
+        self.change(workflow, 'shard: [1, 2, 3, 4]', 'shard: [1, 2, 3]')
+        self.refuses(checks.every_stage_once, 'each group in exactly one job: performance-node-4')
+        self.change(workflow, 'run: python3 scripts/dev/ci.py --group web', 'run: python3 scripts/dev/ci.py')
+        self.refuses(checks.every_stage_once, 'without naming one group')
+
+    def test_a_verify_that_accepts_any_other_result_is_refused(self):
+        for result in ('failure', 'cancelled', 'skipped'):
+            self.change('scripts/dev/verify_groups.py', "if result != 'success':",
+                        f"if result not in ('success', '{result}'):")
+            self.refuses(checks.verify_is_strict, f'is {result}')
+        self.change('scripts/dev/verify_groups.py', "if result != 'success':", "if result not in ('success', None):")
+        self.refuses(checks.verify_is_strict, 'is missing')
+        self.change('scripts/dev/verify_groups.py', "if result != 'success':", "if result != 'x':")
+        self.refuses(checks.verify_is_strict, 'even when every group succeeded')
+
+    def test_a_workflow_that_could_hide_a_group_is_refused(self):
+        workflow = '.github/workflows/foundation.yml'
+        for old, new, text in (
+                ('needs: [quick, go, web, performance, performance-node]', 'needs: [quick, go, web, performance]',
+                 'exactly the group jobs'),
+                ('if: ${{ always() }}', 'if: ${{ success() }}', 'does not always run'),
+                ('  web:\n', '  web:\n    continue-on-error: true\n', 'job web continues on error'),
+                ('NEEDS: ${{ toJSON(needs) }}', "NEEDS: '{}'", 'not one unconditional step')):
+            with self.subTest(old=old):
+                self.change(workflow, old, new)
+                self.refuses(checks.verify_is_strict, text)
+
+    def test_a_missing_workflow_or_ci_is_refused(self):
+        (self.copy/'.github/workflows/foundation.yml').unlink()
+        self.refuses(checks.verify_is_strict, 'missing or unreadable')
+        (self.copy/'scripts/dev/ci.py').unlink()
+        self.refuses(checks.every_stage_once, 'ci.py is missing')
+
+    def test_the_recorded_skips_are_recorded_tests(self):
+        held = checks.recorded_tests(checks.Context(None))
+        for suite in SUITES:
+            self.assertLessEqual(set(held['skipped'][suite]), set(held['python'][suite]), suite)
+        self.assertEqual(held['skipped']['node'], [])
+
+
+class Phase2Command(Hosted):
+    def test_the_five_checks_run_in_order_and_a_missing_input_fails(self):
+        self.no_logs = True
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = checks.main(['phase2', '--run', str(RUN)], ask=self.ask, root=self.root, cache=None)
+        self.assertEqual(code, 1)
+        self.assertEqual([line.split(':')[0] for line in out.getvalue().splitlines()], [
+            'FAIL same_tests', 'FAIL every_stage_once', 'FAIL verify_is_strict', 'FAIL no_new_skips',
+            'FAIL within_budget'])
+
+    def test_a_run_is_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            checks.main(['phase2'])
+        self.assertEqual(stopped.exception.code, 2)
 
 
 if __name__ == '__main__':

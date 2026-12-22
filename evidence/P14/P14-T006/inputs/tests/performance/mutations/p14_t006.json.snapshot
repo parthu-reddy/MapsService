@@ -1,0 +1,324 @@
+[
+ {
+  "name": "generator_step_ignores_multiplier",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "rates.push(rate*multiplier)",
+  "new": "rates.push(rate)",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T006",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a shard offers each step at its own rate"
+ },
+ {
+  "name": "generator_row_without_step",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(steps)row.step=plan.step(g);",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T006",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a shard offers each step at its own rate"
+ },
+ {
+  "name": "generator_accepts_changed_multiplier",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "x[1]!==p.steps[i][1]||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T006",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: the profile refuses steps"
+ },
+ {
+  "name": "generator_accepts_changed_stress_lengths",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "c.stage===p.fullStage&&s.some((x,i)=>x[0]!==p.steps[i][0])||",
+  "new": "",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T006",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: the profile refuses steps"
+ },
+ {
+  "name": "generator_accepts_steps_off_the_window",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "||s.reduce((a,x)=>a+x[0],0)*1000!==durationMs)throw",
+  "new": ")throw",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=P14-T006",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: the profile refuses steps"
+ },
+ {
+  "name": "controller_schedule_ignores_multiplier",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "        rates.append(rate * multiplier)",
+  "new": "        rates.append(rate)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Procedure"
+  ],
+  "expect": "test_the_controllers_schedule_is_the_generators"
+ },
+ {
+  "name": "controller_accepts_steps_too_short",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "        raise RuntimeError('stress_steps_too_short')",
+  "new": "        pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Procedure"
+  ],
+  "expect": "test_a_bounded_stage_keeps_the_multipliers"
+ },
+ {
+  "name": "controller_config_without_steps",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "        config['steps'] = step_plan(",
+  "new": "        config['_steps'] = step_plan(",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Partition"
+  ],
+  "expect": "test_the_ten_shards_partition"
+ },
+ {
+  "name": "controller_acl_breach_ignored",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "complete and not any(200 <= (row.get('status') or 0) < 300 for row in probes)",
+  "new": "complete",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_each_stepped_assertion_fails"
+ },
+ {
+  "name": "controller_guard_trip_ignored",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "guard['services'] >= 12 and not guard['tripped'] and guard['stopped']",
+  "new": "guard['services'] >= 12 and guard['stopped']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_each_stepped_assertion_fails"
+ },
+ {
+  "name": "controller_sampler_gap_at_soak_pace",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "seconds // 10 - 1 and soak_samples['max_gap_s'] <= 30 and",
+  "new": "seconds // 10 - 1 and soak_samples['max_gap_s'] <= 180 and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_each_stepped_assertion_fails"
+ },
+ {
+  "name": "controller_guard_facts_drop_trips",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "tripped=sorted({reason for line in lines if line.get('event') == 'tripped' for reason in line.get('reasons') or []})",
+  "new": "tripped=[]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Guard"
+  ],
+  "expect": "test_a_trip_kills_the_generators"
+ },
+ {
+  "name": "stage_label_not_substituted",
+  "file": "scripts/performance/oracle_load.py",
+  "old": "a.replace('{label}', f'{run.label}={run.id}')",
+  "new": "a",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.StageScript"
+  ],
+  "expect": "test_the_stress_stage_starts"
+ },
+ {
+  "name": "guard_memory_unwatched",
+  "file": "scripts/performance/stress_guard.py",
+  "old": "    if memory < memory_floor:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Guard"
+  ],
+  "expect": "test_each_limit_is_named"
+ },
+ {
+  "name": "guard_restart_unwatched",
+  "file": "scripts/performance/stress_guard.py",
+  "old": "            elif got[0] > restarts:",
+  "new": "            elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Guard"
+  ],
+  "expect": "test_each_limit_is_named"
+ },
+ {
+  "name": "guard_trip_does_not_stop_generators",
+  "file": "scripts/performance/stress_guard.py",
+  "old": "generators_killed=kill(label)",
+  "new": "generators_killed=10",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Guard"
+  ],
+  "expect": "test_a_trip_kills_the_generators"
+ },
+ {
+  "name": "guard_ignores_sigterm",
+  "file": "scripts/performance/stress_guard.py",
+  "old": "while clock() < end and not stopping:",
+  "new": "while clock() < end:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.Guard"
+  ],
+  "expect": "test_a_trip_kills_the_generators"
+ },
+ {
+  "name": "generator_uncertain_only_without_status",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "if(uncertainAfter(row))target.uncertain=true;",
+  "new": "if(row.status===undefined||row.status>=500)target.uncertain=true;",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=200 body never arrives",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: an update whose 200 body never arrives"
+ },
+ {
+  "name": "generator_2xx_timeout_not_uncertain",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "||row.status>=200&&row.status<300);",
+  "new": ");",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "generator_updates_uncertain_area",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "&&!x.reading&&!x.uncertain;",
+  "new": "&&!x.reading;",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=200 body never arrives",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: an update whose 200 body never arrives"
+ },
+ {
+  "name": "generator_read_rejects_newer_uncertain_revision",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "(v.revision===expected||!!target.uncertain&&v.revision>expected)",
+  "new": "v.revision===expected",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "generator_read_etag_of_expected_revision",
+  "file": "scripts/performance/mixed-public-load.mjs",
+  "old": "etag===`\"area:${target.id}:${v.revision}\"`",
+  "new": "etag===`\"area:${target.id}:${expected}\"`",
+  "command": [
+   "node",
+   "--test",
+   "--test-concurrency=1",
+   "--test-name-pattern=answer never arrived whole",
+   "tests/performance/p14-load.test.mjs"
+  ],
+  "expect": "P14-T006: a write whose answer never arrived whole"
+ },
+ {
+  "name": "controller_unsent_labels_judged_as_endpoints",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "UNSENT_LABELS = frozenset(SIGNED_BY_KIND) - {e for names in SIGNED_BY_KIND.values() for e in names}",
+  "new": "UNSENT_LABELS = frozenset()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_unsent_signed_offers_are_counted_per_kind"
+ },
+ {
+  "name": "controller_unsent_labels_unchecked",
+  "file": "scripts/performance/p14_oracle.py",
+  "old": "    labels = all(e['offered'] > 0 and e['classes'] == {'unsent': e['offered']} for n, e in endpoints.items() if n in UNSENT_LABELS)",
+  "new": "    labels = True",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.performance.test_p14_t006_oracle.EvaluateStress"
+  ],
+  "expect": "test_unsent_signed_offers_are_counted_per_kind"
+ }
+]

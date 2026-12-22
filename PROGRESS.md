@@ -1,12 +1,24 @@
+## Liquid Glass Maps phase 3 built: the map starts from one request — 22 December 2026
+
+Ledger **491/507 passed, 16 remaining** (no change). Built and tested; the staging measurements follow the deploy.
+
+- **Start:** the page asks one question instead of four, downloads each style file once, and loads the area, road and metadata tools when used.
+- **Size:** first script 84 KiB (limit 300). With the preloaded map code 400 KiB, down from 468; MapLibre alone is about 309 KiB.
+- **Fixed:** a layer filter changed while tiles were loading was dropped (CP-134).
+- **Tests:** five browser suites had been failing since the November and December sign-in work. They are repaired and pass.
+- **Next:** deploy Maps, then the gateway, then measure. Details in the
+  [phase 3 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase3_FastStartAndServing/checklist.md).
+
 ## Liquid Glass Maps phase 2 finished: the shared glass kit exists and Maps pins it — 22 December 2026
 
 No Maps screen changed. Ledger **491/507 passed, 16 remaining** (no change).
 
 - **Kit:** glass that stays readable over the map (lowest contrast 4.55:1), a draggable sheet, search field, menu and buttons, all in
-  `@labouffe/ui`, in [FoodDeliveryAppUI pull request 8](https://github.com/parthu-reddy/FoodDeliveryAppUI/pull/8). It is open for review.
+  `@labouffe/ui`, in [FoodDeliveryAppUI pull request 8](https://github.com/parthu-reddy/FoodDeliveryAppUI/pull/8). It was reviewed, fixed and
+  merged on 22 December; Maps now pins the merged head `7a8b411`, which fixes five sheet drag faults and one search field fault.
 - **Checked:** labouffe's 1,945 tests pass and none is lost; 69 of 69 checks in Chromium and WebKit; `liquid_glass_ux.py phase2` passes 4 of 4.
   Not checked on a physical phone or with VoiceOver.
-- **Waiting for the user:** the matching update of labouffe's design gates is a local commit in RandomDocuments, not pushed.
+- **Design gates:** the matching update of labouffe's gates is pushed to RandomDocuments `main` (`aaec872`).
 - **Next:** phase 3, after the user agrees. Details in the [phase 2 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase2_SharedGlassKit/checklist.md).
 
 ## Liquid Glass Maps phase 1 finished: every control mapped, live baseline recorded — 22 December 2026

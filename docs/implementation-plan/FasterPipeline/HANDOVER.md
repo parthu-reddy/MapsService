@@ -1,40 +1,27 @@
-# Handover, 22 December 2026, about 19:45 IST
+# Handover, 22 December 2026, about 21:45 IST
 
-The user paused this work because the session's usage limit was nearly reached. Phase 1 is finished. Phase 2 is partly built. Nothing is running, and no ship is in progress.
-Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file.
+Phases 1 and 2 are finished, and so is P6.5. Hosted checks take 157 s instead of 663 s, with the same tests. Nothing of this plan is running.
+Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the [phase 2 lessons](Phase2_FastChecks/mistakes_and_improvements.md).
 
-## Where everything is
+Everything is on `main`. The worktrees `.claude/worktrees/faster-pipeline` and `.claude/worktrees/faster-pipeline-p23` hold nothing that `main` lacks.
 
-| Branch | Worktree | Holds | State |
-| --- | --- | --- | --- |
-| `main` | the main checkout | phase 1 closed, P3.1, P3.2, P3.4, P5.1, P6.4, and this file | Shipped up to `525e7512f`. The commits after the pins commit `997693f45` are local, **not pushed** |
-| `claude/faster-pipeline` | `.claude/worktrees/faster-pipeline` | P2.2 (`b214a38a9`), then P6.5 as the last commit | P2.2 is final. **P6.5 is unreviewed** |
-| `claude/faster-pipeline-p23` | `.claude/worktrees/faster-pipeline-p23` | P2.2, P2.3 and P2.4 (`14b9190f1`), then P2.5 as the last commit | P2.3 and P2.4 are reviewed. **P2.5 is unreviewed** |
+The user stopped the work here on 22 December and will have another agent continue. **Ask the user before starting phases 3 to 7.** Ready: P3.3, P5.2 and P6.1 (all Sonnet).
+Recommended first: P3.3, because P3.5 waits for it and images took 304 s of the last ship (22.9 min).
 
-`main` has commits that neither branch has. Merge `main` into a branch before testing it.
+## Do first
 
-## Finish phase 2, in this order
+1. Ask the UI/UX session (`local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77`) whether its Maps phase 3 ship and the ApiGateway deploy after it have finished. They had not started when
+   this was written. Until then do not push, ship or open a window, and leave no unpushed commit on local `main`: `ship.py` refuses it (`local_ahead_of_origin`).
+2. That is the first ship with the parallel checks. Compare its `foundation-checks` run with the 157 s here, and the whole ship with the baseline, using
+   `python3 scripts/deploy/pipeline_report.py --last 1` in the main checkout (the receipts are only there). Write the result into the phase 2 lessons, which list it as unproven.
 
-1. **Review P2.5** on `claude/faster-pipeline-p23`: `.github/workflows/foundation.yml`, `scripts/dev/verify_groups.py`, `pipeline_report.py`, `shared_signin_ui.py` and
-   `tests/deploy/test_foundation_workflow.py`. Before it was stopped, its foundation (201), deploy (468) and maintenance (77) suites passed. Its run of the `quick` group in a
-   clean copy was cut off, so repeat that. It gave no report, so check these yourself:
-   - `verify` fails for a group that failed, was cancelled, was skipped, is empty or is missing;
-   - every step of the old job still runs, and only `go` saves the Go cache;
-   - each job has the tools whose absence makes tests **skip silently** (table in the phase 2 plan);
-   - the report adds up all jobs, and still reads the old single-job runs.
-   Plant a few defects of your own, then tick P2.5.
-2. **Run the planted defects for the split tests:** the seven specs `tests/performance/mutations/p14_{phase3,phase4,t004,t006,t007,t017,t020}.json`. Only their file names were
-   checked so far. They measure real time, so run them with nothing else beside them.
-3. **P2.6 (Sonnet):** the phase 2 checks in `pipeline_checks.py` with planted defects, and each group run alone in a clean copy. The `go`, `web` and `performance` groups have never
-   run for real; only their selection was tested, with stand-in commands.
-4. **P2.7 (Opus):** merge to `main`, rerun the affected suites, push, and run `foundation-checks` on GitHub twice. Targets: same tests, no new skips, 4 minutes or less each time.
-   Then rebind the four current receipts that pin `p14-load.test.mjs`, tick, and write `mistakes_and_improvements.md`.
+## Notes for the next packages
 
-The shards need no rebalancing before that: the old suite took 339 s hosted and 334 s locally, and the shards took 88, 88, 86 and 79 s locally.
-
-## After phase 2
-
-- **P6.5:** review `scripts/testing/mutate.py`, then compare the verdicts of all 41 specs with those of the old runner (P6.7). The foundation suite passed (210). Its builder gave no report.
+- **P6.5:** done and ticked. All specs were run once with the new runner: 570 of 571 defects under `tests/`, 184 of the seven split load-test specs (after two fixes) and 77 Go
+  defects were caught; the one miss was a broken planted file, now fixed. **For P6.7:** the Go specs are `internal/**/*_mutations.json` and `proxy/**/*_mutations.json`, easy to
+  miss when listing `tests/`. Six `p14_phase1` defects need `target.json` and were not run; read what they do first, because they may contact the staging server.
+- A Python test removed with its code needs an entry under `replaced` in `Phase2_FastChecks/tests-before.json`, or `same_tests` fails.
+- Small improvement not started: print a failed Python test's message in the hosted log. Today it names only the test.
 - **P3.3 (Sonnet), then P3.5 (Opus).** Notes from the P3.2 review:
   - a pin without `_INPUTS` means "build", because the commits behind today's pins may lack a matching recipe;
   - P3.5 must replace `RecipeMatchesWorkflow` and the builder check in `PushAction` (`tests/deploy/test_image_inputs.py`), and the `file: deploy/...` checks in `test_registry.py`;
@@ -45,16 +32,31 @@ The shards need no rebalancing before that: the old suite took 339 s hosted and 
 ## Rules and permissions that matter here
 
 - **The vulnerability scan is on hold** (user). Leave it as it is. `ship.py` still starts it, it fails, and that blocks nothing.
-- GitHub refuses private runs for billing (D1), so a hosted run needs the repository public. The user has given standing permission; scan for secrets first, keep the window
-  short, confirm it is private again, and report the times. Claude Code's auto mode may still block the command: then ask the user, and do not work around it.
-- `ship_public.py` opens the window only around a full ship. The two runs in P2.7 deploy nothing, so they need their own bounded way to open and close it.
+- GitHub refuses private runs for billing (D1), so a hosted run needs the repository public. Ask the user before each window: no message giving standing permission was found, and
+  the ship skill asks for a confirmation each time. On 22 December another session relayed these words of the user: "Inform both sessions that they are authorized to make the repo
+  public when ever needed." The user did not confirm that directly in this session, so confirm it once with them. Scan for secrets first, keep the window short, confirm it is
+  private again, and report the times. `repository_guard.py` checks the files; for the commits since the last scan (`a991d9e64`, no hits) this must print 0:
+
+  ```bash
+  git diff a991d9e64..origin/main | grep '^+' | grep -cEi 'BEGIN [A-Z ]*PRIVATE KEY|ghp_|github_pat_|AKIA[0-9A-Z]{12}|ocid1\.[a-z]|postgres(ql)?://[^ ]*:[^ ]*@|eyJ[A-Za-z0-9_-]{20,}'
+  ```
+- Windows opened for this phase, both approved by the user and both confirmed private afterwards: 15:43:49 to 15:46:56 and 16:05:27 to 16:08:24 UTC.
+- For hosted checks without a ship: `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`, in the main checkout. It opens the window, runs `foundation-checks`
+  twice and closes it.
 - D2 (refresh age) is unanswered; 7 days is used as one setting in `config/deploy/images.json`.
-- Another session, "Maps UI/UX improvement plan", works on the same `main`. Message it and wait for its answer before a push, ship or deploy. It has been told that the
-  baseline ship is finished.
+- The session "UI/UX: Liquid Glass Maps phase 2" works on the same `main` and ships from it. Message it and wait for its answer before a push, ship, deploy or public window.
 - Do not touch these in the main checkout; they belong to others: `execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/checklist.md`,
   `MapsService-workspace.code-workspace`, `scripts/performance/compare_runs.py`.
 - Run the address check (`scripts/deploy/validate_plan.py`) in the main checkout; it refuses to run in a worktree.
 
+## Running things on this Mac
+
+- Judge hosted runs with `python3 scripts/testing/pipeline_checks.py phase2 --run A --run B --node-modules <main checkout>/apps/web/node_modules`. A worktree has no `node_modules`.
+- `python3 scripts/testing/clean_group.py <job> --out <folder> --ui <FoodDeliveryAppUI checkout>` runs one hosted job in a clean copy. The relay step of `go` needs PostgreSQL,
+  which this Mac lacks; only hosted runs cover it.
+- The Node performance tests measure real time. Run them, and planted defects over them, with nothing heavy beside them, and ask the UI/UX session first.
+- Start parallel suites from Python, not with a shell `&` (phase 1 lessons). In zsh, a command kept in a variable is not split into words, so it does not run.
+
 ## Open question
 
-The test "every endpoint of the adopted mix" failed once in a full local run, then passed alone, in its shard and in the hosted run. The cause is unknown.
+The test "every endpoint of the adopted mix" failed once in a full local run, then passed alone, in its shard and in every hosted run since. The cause is unknown.

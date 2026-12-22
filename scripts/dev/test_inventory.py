@@ -18,7 +18,6 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 from pathlib import Path
 
@@ -40,9 +39,13 @@ print(json.dumps(sorted(test.id() for test in found)))
 """
 
 STAND_IN = """
-import {writeFileSync} from 'node:fs';
+import {realpathSync,writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 const titles=[];
-function test(name){if(typeof name!=='string')throw new Error('a test without a title cannot be listed');titles.push(name);}
+// The line of the test() call in the file being listed, as node:test reports it; 0 when another module made the call.
+const own=pathToFileURL(realpathSync(process.argv[1])).href+':';
+function place(){const at=new Error().stack.split('\\n').map(frame=>frame.split(own)[1]).find(Boolean);return at?Number(at.split(':')[0]):0;}
+function test(name){if(typeof name!=='string')throw new Error('a test without a title cannot be listed');titles.push([place(),name]);}
 test.skip=test.todo=test.only=test;
 function unsupported(){throw new Error('describe and suite are not listed: extend scripts/dev/test_inventory.py');}
 export {test,test as it,unsupported as describe,unsupported as suite};
@@ -65,6 +68,11 @@ def python_tests(root, suite):
 
 
 def node_titles(root, file):
+    return sorted(title for _, title in node_places(root, file))
+
+
+def node_places(root, file):
+    """[(line of its test() call, title)] of every test the file makes."""
     if re.search(r'\b(?:t|tc|ctx|context)\.test\(', (root / file).read_text()):
         raise SystemExit(f'{file}: subtests are not listed; extend scripts/dev/test_inventory.py')
     hook = ("import {registerHooks} from 'node:module';registerHooks({resolve(s,c,next){return s==='node:test'?"
@@ -78,7 +86,7 @@ def node_titles(root, file):
         found = json.loads(titles.read_text()) if titles.is_file() else []
     if not found:
         raise SystemExit(f'{file}: no tests found')
-    return sorted(found)
+    return [(line, title) for line, title in found]
 
 
 def inventory(root):
@@ -107,14 +115,14 @@ def link_modules(root, node_modules):
 
 
 def exported(ref, folder):
-    """The files of one commit under folder; returns the commit's full id."""
-    def git(*args):
-        return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, check=True, timeout=120).stdout
+    """One commit checked out under folder; returns the commit's full id. A real checkout, because a test file may ask
+    git about its tree while it loads."""
+    def git(*args, cwd=ROOT):
+        return subprocess.run(['git', *args], cwd=cwd, capture_output=True, check=True, timeout=120).stdout
     commit = git('rev-parse', ref + '^{commit}').decode().strip()
-    archive = Path(folder) / 'commit.tar'
-    git('archive', '--format=tar', '-o', str(archive), commit)
-    with tarfile.open(archive) as packed:
-        packed.extractall(Path(folder) / 'tree', filter='tar')
+    tree = Path(folder) / 'tree'
+    git('clone', '--quiet', '--shared', '--no-checkout', str(ROOT), str(tree))
+    git('checkout', '--quiet', '--detach', commit, cwd=tree)
     return commit
 
 

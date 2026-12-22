@@ -9,7 +9,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T017",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t017.test.mjs"
   ],
   "expect": "P14-T017: each drill fires every hot request"
  },
@@ -23,7 +23,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T017",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t017.test.mjs"
   ],
   "expect": "P14-T017: each drill fires every hot request"
  },
@@ -37,7 +37,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T017",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t017.test.mjs"
   ],
   "expect": "P14-T017: the drill instants are fixed"
  },
@@ -51,7 +51,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T017",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t017.test.mjs"
   ],
   "expect": "P14-T017: the drill instants are fixed"
  },
@@ -65,7 +65,7 @@
    "--test",
    "--test-concurrency=1",
    "--test-name-pattern=P14-T017",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t017.test.mjs"
   ],
   "expect": "P14-T017: the drill instants are fixed"
  },

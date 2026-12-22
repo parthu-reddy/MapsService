@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -193,6 +194,18 @@ PIN = ROOT / 'apps/web/labouffe-ui.pin.json'
 INSTALL = ROOT / 'apps/web/.labouffe-ui'
 
 
+def workflow_jobs(path) -> dict:
+    """{job: its run commands, in step order}. PyYAML is not installed; Ruby's Psych is."""
+    out = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.dump(YAML.load_file(ARGV[0]))', str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return {name: [step.get('run', '') for step in job['steps']] for name, job in json.loads(out)['jobs'].items()}
+
+
+def builds_before_install(script) -> bool:
+    built = script.find('scripts/dev/labouffe_ui.py build')
+    return 0 <= built < script.index('npm --prefix apps/web ci')
+
+
 def phase2() -> None:
     check('pin file exists', PIN.is_file(), PIN)
     if failures:
@@ -224,9 +237,11 @@ def phase2() -> None:
               (installed.is_symlink(), meta.get('version'), meta.get('labouffeUiCommit')))
     else:
         check('node_modules holds the package', False, 'run npm --prefix apps/web ci')
-    workflow = (ROOT / '.github/workflows/foundation.yml').read_text()
-    check('foundation CI builds the pinned package before npm ci',
-          'scripts/dev/labouffe_ui.py' in workflow and workflow.index('scripts/dev/labouffe_ui.py') < workflow.index('npm --prefix apps/web ci'))
+    jobs = workflow_jobs(ROOT / '.github/workflows/foundation.yml')
+    installing = {name: runs for name, runs in jobs.items() if any('npm --prefix apps/web ci' in run for run in runs)}
+    unbuilt = sorted(name for name, runs in installing.items() if not builds_before_install('\n'.join(runs)))
+    check('foundation CI builds the pinned package before npm ci in every job that runs it', bool(installing) and not unbuilt,
+          unbuilt or 'no job runs npm ci for apps/web')
 
 
 # ---------------------------------------------------------------- phase 3 ----------

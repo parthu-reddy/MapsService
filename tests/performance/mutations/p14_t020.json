@@ -190,7 +190,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-replay.test.mjs"
   ],
   "expect": "P14-T020: a lost answer is replayed"
  },
@@ -203,7 +203,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-replay.test.mjs"
   ],
   "expect": "P14-T020: a server without receipts fails the replay"
  },
@@ -281,7 +281,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020: volley offsets",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-volley.test.mjs"
   ],
   "expect": "P14-T020: volley offsets"
  },
@@ -294,7 +294,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020: volley offsets",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-volley.test.mjs"
   ],
   "expect": "P14-T020: volley offsets"
  },
@@ -307,7 +307,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020: volley offsets",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-volley.test.mjs"
   ],
   "expect": "P14-T020: volley offsets"
  },
@@ -320,7 +320,7 @@
    "node",
    "--test",
    "--test-name-pattern=P14-T020: volley offsets",
-   "tests/performance/p14-load.test.mjs"
+   "tests/performance/p14-t020-volley.test.mjs"
   ],
   "expect": "P14-T020: volley offsets"
  },

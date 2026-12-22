@@ -16,7 +16,7 @@
     "execution/maps-priority/p14-t023-oracle/record.py": "bbfcfabfebbd5b100da2cbfd5bb928c4aa144182b5085129dda1a7d28bf84c41",
     "execution/maps-priority/p14-t023-oracle/mutations.json": "07f486f461e94dfe991ea9b3168cf42b38b043d1175adfadafecef6a703be2ee",
     "execution/maps-priority/p14-t023-oracle/validation.md": "30b13edbf57d3a95436425dfbc9264c3babf3919140f1f19704bc14e6896937e",
-    "execution/maps-priority/p14-t005-oracle/record.py": "3575db1003db1a9ca6c644752320870a74d98647b6d6d9ede3306e46bee9d832"
+    "evidence/P14/P14-T023/inputs/execution/maps-priority/p14-t005-oracle/record.py.snapshot": "3575db1003db1a9ca6c644752320870a74d98647b6d6d9ede3306e46bee9d832"
   },
   "artifacts": [
     {
@@ -48,7 +48,7 @@
       "sha256": "aa6b26ea0912cdc7471a2875d1e19fb77720af8aa370daaab569b77967f54336"
     },
     {
-      "path": "evidence/P14/P14-T005/manifest.json",
+      "path": "evidence/P14/P14-T023/inputs/evidence/P14/P14-T005/manifest.json.snapshot",
       "sha256": "cd1b3b6dee4aff870ebc50fa1d56675c09cc828b62ea2d083bb171bcd54e36b4"
     },
     {
@@ -225,6 +225,8 @@
     "One 4-CPU arm64 VM serves and generates; no edge cache; capacity_rated and production_ready stay false.",
     "A's receipt predates the required input set, so it does not bind the proxy configuration and four other served files (unbound_inputs); with A's own files it is refused for that alone, not as stale.",
     "The evaluator compares files on disk; deployment of those pins is shown by the images receipt, and hosted files changed by hand on the VM would not be seen.",
-    "Sign-in used https://labouffe.in (Dev OTP lookup and identity), as in P14-T005."
+    "Sign-in used https://labouffe.in (Dev OTP lookup and identity), as in P14-T005.",
+    "Input execution/maps-priority/p14-t005-oracle/record.py changed after this run (a receipt or recorder it reads changed after the run; no run was repeated). It is bound to its exact recorded bytes at evidence/P14/P14-T023/inputs/execution/maps-priority/p14-t005-oracle/record.py.snapshot, found in git history at f3d98bdee205a101b479bd1e7d1062065287b88c (the newest commit on HEAD whose execution/maps-priority/p14-t005-oracle/record.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Artifact evidence/P14/P14-T005/manifest.json changed after this run (a receipt or recorder it reads changed after the run; no run was repeated). It is bound to its exact recorded bytes at evidence/P14/P14-T023/inputs/evidence/P14/P14-T005/manifest.json.snapshot, found in git history at 901fa1dbe9efb1688a77980c9c7c561767a2d2c3 (the newest commit on HEAD whose evidence/P14/P14-T005/manifest.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

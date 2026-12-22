@@ -482,7 +482,7 @@
   {
     "name": "deploy_skips_boot_check",
     "file": "scripts/deploy/stack.py",
-    "old": "    checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))\n",
+    "old": "        checks.update(boot_checks(remote.run(target, BOOT_CHECK, 'stack_deploy', 'boot_unit', root=True)))\n",
     "new": "",
     "command": [
       "python3",
