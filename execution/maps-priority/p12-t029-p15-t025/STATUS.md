@@ -447,7 +447,10 @@ refuses a new browser journey without tags; the rule is in `AGENTS.md` and AUTOM
 One page load reads about 45 map assets. On a very fast link one browser can pass the gateway's default 100 public requests a
 second for one address and see "Map asset unavailable". Seen here only on loopback.
 
-### Proposed ledger text (not applied)
+### Ledger
+
+P12-T029 was recorded as passed on 22 December by `record.py`, which recounts every engine from the raw reports; its limits are in the
+receipt. P15-T025 stays open. The text first proposed:
 
 - P12-T029: "Twelve composed journeys with real Java accounts pass at `/` in all five browser profiles (22 December), after fixing a reload that lost the saved selection. Public and editor workflows and the independent client pass on fixtures: at `/` in five profiles on the final code; at `/maps-service/` in five for the independent client, and in Chromium desktop only for workflows (the other four last passed on 19 December). Private journeys at `/maps-service/` with real accounts are not run."
 - P15-T025: "Open. Real-account journeys pass 60 of 60 at `/`; compatibility (weak network, names, contrast, keyboard, glyphs) passes at `/` in five profiles, all filmed (22 December). Screen-reader and readability checks by a person are not done."

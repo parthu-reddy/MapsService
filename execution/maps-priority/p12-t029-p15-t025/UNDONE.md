@@ -5,7 +5,7 @@ Re-run: `python3 scripts/e2e/review_stack.py all` (real accounts), `run-all.sh <
 
 1. **Unexplained WebKit miss**: P12-T002 once found no saved-area overlay after switching to Dark. Not reproduced; see STATUS.md. If it
    returns, keep the run's video and compare what `useSavedAreas.tsx` drew.
-2. **Graphics-memory check**: fixed on `claude/p12-t029-memory-check`, ready to merge. It reads macOS footprint, caught all six
+2. **Graphics-memory check**: fixed and merged. It reads macOS footprint, caught all six
    planted leaks (2 to 6 MB per cycle) and passed one clean Android and one clean desktop run. Watch the next ordinary runs for false alarms: only
    three clean Android runs and one desktop run exist (STATUS.md).
 3. **Person**: screen-reader and readability checklist in

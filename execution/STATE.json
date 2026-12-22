@@ -44881,6 +44881,13 @@
       "scope": "Original procedure executed on Oracle staging (maps.labouffe.in) under the adopted mixed traffic: an unready then ready edge replica added, the busiest killed with writes in progress, restored and removed. Warm readiness, compatibility, replayed writes, duplicates and ACLs re-derived from raw rows and samples. Does not prove capacity or availability.",
       "run_id": "20261221T064846Z",
       "previous_state": null
+    },
+    "P12-T029": {
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T029/manifest.json",
+      "scope": "Full public and editor workflows (downloads, private overlays, styles, copy link, conditional asset loading) with the same data and access assertions in five Chromium, Firefox and WebKit profiles: twelve journeys with real accounts on an owned stack, plus the fixture workflows and compatibility suites.",
+      "run_id": "20261222T072503.107836Z",
+      "previous_state": null
     }
   },
   "external_gates": {
