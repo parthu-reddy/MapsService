@@ -18,10 +18,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       by its named check.
 - [x] **P1.5 · Sonnet** (ready): Write `scripts/testing/ux_baseline.mjs` and `baseline.schema.json`, and pin `axe-core`
       in `tests/e2e`. Try it on a local build first.
-- [ ] **P1.6 · Sonnet** (after P1.5): Record the baseline against `https://maps.labouffe.in`: cold and warm, Chromium
+- [x] **P1.6 · Sonnet** (after P1.5): Record the baseline against `https://maps.labouffe.in`: cold and warm, Chromium
       and WebKit, five samples. First confirm that nothing else is measuring or shipping there. Keep the report under
       `evidence/ux/liquid-glass/phase1/`.
-- [ ] **P1.7 · Opus** (after P1.3, P1.4, P1.6): Review, run the phase gate, commit with the ledger count at the start,
+- [x] **P1.7 · Opus** (after P1.3, P1.4, P1.6): Review, run the phase gate, commit with the ledger count at the start,
       update `PROGRESS.md`, write `mistakes_and_improvements.md`.
 
 ## P1.3 record
@@ -61,3 +61,28 @@ XC-T004 and T017). A row without owners is therefore not proof that no scenario 
 **Found on the way.** `tests/e2e/private-projections-app` and `tests/e2e/session-app` mount the real components by path (`PrivateAreas`,
 `PrivateBoundaryLookup`, `SaveSelection`, `SavedRoutePanel`, `RoadPanel`, `Inspector`, `useMetadata`, `useSavedAreas`, `ResourceExport`,
 `Session`, `Account`). A phase that moves or deletes one of these changes the test page in the same package.
+
+## P1.6 record
+
+`baseline.json` is run `20261222T132643Z` against the live site, five samples per browser, tool at `5b53d2554`. The waterfalls are in
+`evidence/ux/liquid-glass/phase1/` on this Mac (ignored by git). Medians:
+
+| | First tile requested | Map ready |
+| --- | --- | --- |
+| Desktop Chromium, cold | 12.4 s | 13.8 s |
+| Desktop Chromium, warm | 9.7 s | 10.7 s |
+| iPhone WebKit, cold | 10.6 s | 11.2 s |
+| iPhone WebKit, warm | 10.4 s | 11.1 s |
+
+Search 0.4 s, reverse lookup 0.4 s, PIN 1.1 s, short routes 0.4 to 0.55 s, Delhi to Bengaluru 1.9 to 2.1 s. Pan, zoom and rotate hold 60
+frames a second on this Mac's graphics chip. One accessibility rule fails, `label-content-name-mismatch` (serious, three elements).
+
+**How to compare with it.** The run seven minutes earlier, `20261222T131912Z`, was faster in nearly every figure, mostly by 5 to 25%, with
+nothing changed on the site. It is not the baseline, because the recorder misjudged one of its loads. So a later phase may claim an
+improvement or a loss only beyond 25%, or from old and new builds measured in turn in one session. The phase 3 targets (3 s cold,
+1.5 s warm) are far outside that range.
+
+## P1.7 record
+
+`liquid_glass_ux.py phase1` passes 4 of 4. `mutate.py` on `tests/foundation/mutations/liquid_glass_ux.json`: 25 of 25 killed. The Opus
+review planted 16 more: 14 were caught at once, and tests were added for the other two.

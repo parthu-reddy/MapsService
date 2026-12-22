@@ -1,3 +1,14 @@
+## Liquid Glass Maps phase 1 finished: every control mapped, live baseline recorded — 22 December 2026
+
+No product code changed. Ledger **491/507 passed, 16 remaining** (no change).
+
+- **Map:** all 414 controls have a decided home in the new design; 364 keep their name and 50 change. Tests and acceptance records are joined to
+  them in `interaction-map.json`.
+- **Baseline:** the live map is ready after 13.8 s cold and 10.7 s warm on desktop Chromium. Search and short routes answer in about half a second.
+- **Gate:** `python3 scripts/testing/liquid_glass_ux.py phase1` passes 4 of 4.
+- **Found for phase 6:** three of six plausible Bengaluru route pairs were refused because an endpoint is not on a public road.
+- **Next:** P2.1 and P3.1. Details in the [phase 1 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase1_Inventory/checklist.md).
+
 ## Liquid Glass Maps plan re-checked and split by model — 22 December 2026
 
 Plan only; no product code changed. Ledger **490/507 passed, 17 remaining** (no change).
