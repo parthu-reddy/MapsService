@@ -12,6 +12,7 @@
     "prelist": "npm run typecheck"
   },
   "devDependencies": {
+    "@guidepup/guidepup": "0.41.1",
     "@mapbox/vector-tile": "3.0.0",
     "@playwright/test": "1.64.1",
     "@types/node": "24.10.1",
@@ -24,5 +25,8 @@
     "node": ">=24 <25",
     "npm": ">=11.13.0 <12"
   },
-  "packageManager": "npm@11.13.0"
+  "packageManager": "npm@11.13.0",
+  "overrides": {
+    "plist": "5.0.1"
+  }
 }

@@ -103,6 +103,7 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.chosen('tests/e2e/search/search.spec.ts'), {'search/search'})
         self.assertEqual(self.chosen('tests/e2e/workflows/retained.ts'), {'workflows/flows', 'workflows/route-selection'})
         self.assertEqual(self.chosen('tests/e2e/areas/drawing.ts'), {'areas/studio', 'areapublication/publication', 'compatibility/client', 'privateareas/overlays', 'savedareas/saved'})
+        self.assertEqual(self.chosen('tests/e2e/voiceover/area.json'), {'voiceover/fixture', 'voiceover/journeys'})
         self.assertEqual(self.chosen('tests/e2e/workflows.config.ts'), {'workflows/flows', 'workflows/route-selection', 'workflows/browser-profile'})
 
     def test_a_feature_change_chooses_the_tests_with_its_tag(self):
@@ -114,11 +115,14 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.chosen('docs/a.md', 'internal/roads/store_test.go', 'tests/foundation/test_tags.py'), set())
 
     def test_a_change_to_a_runner_chooses_the_suites_it_runs(self):
-        self.assertEqual({spec.split('/')[0] for spec in self.chosen(tags.METADATA_PROBE)}, {'compatibility', 'metadata', 'workflows'})
+        self.assertEqual({spec.split('/')[0] for spec in self.chosen(tags.METADATA_PROBE)}, {'compatibility', 'metadata', 'voiceover', 'workflows'})
+        self.assertEqual({spec.split('/')[0] for spec in self.chosen('scripts/mapexperience/probe.py')},
+                         {'areapublication', 'areas', 'compatibility', 'mapexperience', 'metadata', 'postalexplorer', 'privateareas', 'roads', 'savedareas', 'terrain', 'voiceover', 'workflows'})
+        self.assertEqual({spec.split('/')[0] for spec in self.chosen('scripts/compatibility/voiceover.py')}, {'voiceover'})
         self.assertEqual(self.chosen('scripts/e2e/review_stack.py', 'scripts/e2e/tags.py'), set())
 
     def test_shared_or_unknown_files_choose_everything(self):
-        for path in ('tests/e2e/recording.ts', 'tests/e2e/package.json', 'apps/web/src/map/Workspace.tsx', 'internal/brand-new/a.go', 'go.mod'):
+        for path in ('tests/e2e/recording.ts', 'tests/e2e/serve-workspace.mjs', 'tests/e2e/session-app/index.html', 'tests/e2e/package.json', 'apps/web/src/map/Workspace.tsx', 'internal/brand-new/a.go', 'go.mod'):
             self.assertEqual(tags.affected(['internal/terrain/a.go', path]), (list(tags.tests()), path), path)
 
     def test_a_helper_that_a_suite_set_up_also_uses_is_shared(self):
@@ -134,6 +138,11 @@ class Selection(unittest.TestCase):
         self.assertEqual({title for path in text for title in titles(path.read_text()) if pattern.search(title)},
                          {'PIN boundary and corner filter remain release bound through style and public link reload',
                           'cold warm viewports and neighbour route edit journeys retain network CPU measurements'})
+
+    def test_the_spoken_journeys_are_never_suggested_as_a_command(self):
+        for paths in (['tests/e2e/voiceover/journeys.spec.ts'], ['internal/postal/a.go'], ['go.mod']):
+            chosen, _ = tags.affected(paths)
+            self.assertEqual(tags.commands(chosen)['voiceover'], 'python3 scripts/compatibility/voiceover.py check', paths)
 
     def test_every_command_names_a_script_that_exists(self):
         for suite, command in tags.RUN.items():

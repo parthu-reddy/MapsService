@@ -41,8 +41,8 @@
  {
   "name": "helper-users-forgotten",
   "file": "scripts/e2e/tags.py",
-  "old": "while before != reached:",
-  "new": "while False:",
+  "old": "| {user for user, used in imports().items() if used & reached}",
+  "new": "",
   "command": [
    "python3",
    "-m",
@@ -80,7 +80,7 @@
  {
   "name": "command-not-narrowed",
   "file": "scripts/e2e/tags.py",
-  "old": "if command and wanted != whole",
+  "old": "if command and suite != SPOKEN and wanted != whole",
   "new": "if False",
   "command": [
    "python3",
@@ -89,5 +89,44 @@
    "tests.foundation.test_tags"
   ],
   "expect": "test_the_printed_command_runs_exactly_the_chosen_tests"
+ },
+ {
+  "name": "spoken-journeys-suggested",
+  "file": "scripts/e2e/tags.py",
+  "old": "voiceover.py check'",
+  "new": "voiceover.py run'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_the_spoken_journeys_are_never_suggested"
+ },
+ {
+  "name": "untagged-voiceover-journey",
+  "file": "scripts/e2e/tags.py",
+  "old": "        'directions: ': {'routes'},\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_a_browser_test_cannot_be_added_without_tags"
+ },
+ {
+  "name": "runner-of-other-runners-forgotten",
+  "file": "scripts/e2e/tags.py",
+  "old": "any(f\"'{used}'\" in (ROOT/script).read_text() for used in reached)",
+  "new": "False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_tags"
+  ],
+  "expect": "FAIL: test_a_change_to_a_runner_chooses_the_suites_it_runs"
  }
 ]

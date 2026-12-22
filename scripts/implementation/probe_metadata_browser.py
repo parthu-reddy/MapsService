@@ -24,9 +24,10 @@ def sha(path):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--workflows',action='store_true');parser.add_argument('--compatibility',action='store_true');parser.add_argument('--native-only',action='store_true');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--base',default='/',choices=['/','/maps-service/']);parser.add_argument('--project',action='append');parser.add_argument('--grep');parser.add_argument('--workflows',action='store_true');parser.add_argument('--compatibility',action='store_true');parser.add_argument('--voiceover',action='store_true');parser.add_argument('--native-only',action='store_true');parser.add_argument('--archive-report',type=Path);args=parser.parse_args()
     # Compatibility journeys require the same explicit public replay and live
     # saved-store composition as the workflow fixture.
+    args.compatibility = args.compatibility or args.voiceover
     args.workflows = args.workflows or args.compatibility
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));editor_port=sock.getsockname()[1]
     rid = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
@@ -93,10 +94,11 @@ def main():
                     if not args.native_only:
                         browser=['python3','scripts/mapexperience/probe.py','--area-url',f'http://127.0.0.1:{editor_port}','--workflows' if args.workflows else '--metadata','--base',args.base]
                         if args.compatibility:browser+=['--compatibility']
+                        if args.voiceover:browser+=['--voiceover']
                         if args.archive_report:browser+=['--archive-report',str(args.archive_report)]
                         for project_name in args.project or []:browser+=['--project',project_name]
                         if args.grep:browser+=['--grep',args.grep]
-                        browser_out,_=call('editor-browser',browser,timeout=1000)
+                        browser_out,_=call('editor-browser',browser,timeout=1800 if args.voiceover else 1000)
                         report['browser_report']=json.loads(browser_out)['evidence']
                         browser_path=ROOT/report['browser_report']
                         rows=[]
@@ -179,7 +181,7 @@ def main():
         report['original_sources_preserved']=originals=={p:sha(ROOT/p) for p in originals}
         if not report['original_sources_preserved']:
             raise ValueError('Original source hash changed')
-        report['outcome']='passed_workflows_browser' if args.workflows else 'passed_metadata_browser'
+        report['outcome']='ran_voiceover_browser' if args.voiceover else 'passed_workflows_browser' if args.workflows else 'passed_metadata_browser'
     except Exception as exc:
         errors.append(type(exc).__name__+': '+str(exc))
         report['outcome']='failed'

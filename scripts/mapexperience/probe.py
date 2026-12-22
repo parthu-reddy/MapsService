@@ -18,10 +18,12 @@ def port():
 def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 PROJECTS=['chromium-desktop','firefox-desktop','webkit-desktop','chromium-android-emulated','webkit-ios-emulated']
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--terrain-raster',type=Path,help='existing converted raster for explicitly approved bounded local source');ap.add_argument('--terrain-reference',type=Path);ap.add_argument('--terrain',action='store_true',help='owned synthetic terrain HTTP source and actual workspace rendering, no actual-source activation');ap.add_argument('--project',action='append',choices=PROJECTS);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--postal-url');ap.add_argument('--area-url');ap.add_argument('--saved-areas',action='store_true');ap.add_argument('--private-areas',action='store_true');ap.add_argument('--area-publication',action='store_true');ap.add_argument('--metadata',action='store_true');ap.add_argument('--workflows',action='store_true');ap.add_argument('--compatibility',action='store_true');ap.add_argument('--roads',action='store_true');ap.add_argument('--archive-report',type=Path);ap.add_argument('--unadmitted-extension',action='store_true');ap.add_argument('--inspector',action='store_true',help='compose native public map with pinned source-detail fixture');a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--terrain-raster',type=Path,help='existing converted raster for explicitly approved bounded local source');ap.add_argument('--terrain-reference',type=Path);ap.add_argument('--terrain',action='store_true',help='owned synthetic terrain HTTP source and actual workspace rendering, no actual-source activation');ap.add_argument('--project',action='append',choices=[*PROJECTS,'safari','chrome']);ap.add_argument('--base',choices=['/','/maps-service/'],default='/');ap.add_argument('--grep');ap.add_argument('--postal-url');ap.add_argument('--area-url');ap.add_argument('--saved-areas',action='store_true');ap.add_argument('--private-areas',action='store_true');ap.add_argument('--area-publication',action='store_true');ap.add_argument('--metadata',action='store_true');ap.add_argument('--workflows',action='store_true');ap.add_argument('--compatibility',action='store_true');ap.add_argument('--voiceover',action='store_true',help='only from scripts/compatibility/voiceover.py: plain HTTP for the real Safari and Chrome');ap.add_argument('--roads',action='store_true');ap.add_argument('--archive-report',type=Path);ap.add_argument('--unadmitted-extension',action='store_true');ap.add_argument('--inspector',action='store_true',help='compose native public map with pinned source-detail fixture');a=ap.parse_args()
     if a.inspector and any([a.private_areas,a.saved_areas,a.area_url,a.postal_url,a.workflows,a.compatibility,a.metadata,a.roads,a.area_publication]):ap.error('--inspector is a distinct public inspection selection')
     if a.terrain_raster and (not a.terrain or not a.terrain_reference):ap.error('actual terrain requires terrain mode and independent original-TIFF reference')
     if a.terrain and any([a.inspector,a.private_areas,a.saved_areas,a.area_url,a.postal_url,a.workflows,a.compatibility,a.metadata,a.roads,a.area_publication,a.unadmitted_extension]):ap.error('--terrain is a distinct elevation selection')
+    if a.voiceover and not (a.workflows and a.compatibility):ap.error('--voiceover runs on the compatibility fixture')
+    scheme='http' if a.voiceover else 'https'
     stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run=ROOT/('evidence/P10/road-selection-browser' if a.roads else 'evidence/P12/compatibility-browser' if a.compatibility else 'evidence/P12/workflow-browser' if a.workflows else 'evidence/P08/editor-browser-runs' if a.area_url else 'evidence/P07/explorer-runs' if a.postal_url else 'evidence/P06/map-runs')/stamp;run.mkdir(parents=True);runtime=ROOT/'.tools/mapexperience'/stamp;runtime.mkdir(parents=True)
     pkg=ROOT/'tests/e2e';go=str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');children=[];created=False;name='maps-experience-'+secrets.token_hex(5);commands=[]
     env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p=2',GOMAXPROCS='2',PLAYWRIGHT_BROWSERS_PATH=str(ROOT/'.tools/playwright-browsers'),npm_config_cache=str(ROOT/'.tools/npm-cache'),MAPS_E2E_RUN_DIR=str(run),MAPS_PUBLIC_BASE=a.base)
@@ -34,6 +36,7 @@ def main():
         inputs += [a.terrain_raster/'manifest.json',a.terrain_raster/'raster.f32',a.terrain_reference,decision,ROOT/'scripts/terrain/reference_raster.py']
     if a.terrain:inputs += [ROOT/'tests/e2e/terrain.config.ts',*list((ROOT/'tests/e2e/terrain').glob('*.ts')),*list((ROOT/'internal/terrain').glob('*.go'))]
     if a.compatibility or a.workflows:inputs += [ROOT/'tests/e2e/recording.ts']
+    if a.voiceover:inputs += [pkg/'voiceover.config.ts',*[p for p in (pkg/'voiceover').iterdir() if p.is_file()]]
     if a.compatibility:inputs += [ROOT/'tests/e2e/compatibility.config.ts',ROOT/'tests/fixtures/savedroutes/native-directions.json',*list((ROOT/'tests/e2e/compatibility').glob('*.ts'))]
     if a.workflows:inputs += [ROOT/'tests/e2e/workflows.config.ts',ROOT/'tests/fixtures/workflows/replay.json',*list((ROOT/'tests/e2e/workflows').glob('*.ts'))]
     if a.roads:inputs += [ROOT/'tests/e2e/roads.config.ts',*list((ROOT/'tests/e2e/roads').glob('*.ts'))]
@@ -108,7 +111,7 @@ def main():
         image=json.loads((ROOT/'config/technology/P02-candidates.json').read_text())['images']['martin']['platforms']['linux/arm64'];report['martin_image']=image
         created=True;call('start-martin',['docker','run','--detach','--name',name,'--label','mapsservice.experience.run='+stamp,'--pull','never','--platform','linux/arm64','--read-only','--memory','256m','--memory-swap','256m','--cpus','1','--pids-limit','96','--cap-drop','ALL','--security-opt','no-new-privileges:true','--publish',f'127.0.0.1:{mp}:3000','--mount','type=bind,src='+str(snapshot)+',dst=/snapshot,readonly',image,'--workers','2','--cache-size','16','/snapshot/basemap.mbtiles'])
         ready(f'http://127.0.0.1:{mp}/catalog')
-        mapsurl=f'https://localhost:{httpsp}/maps/';tilejson=mapsurl+'public/'+revision+'/basemap.json'
+        mapsurl=f'{scheme}://localhost:{httpsp}/maps/';tilejson=mapsurl+'public/'+revision+'/basemap.json'
         config=dict(directory=str(snapshot),public_url=mapsurl,martin_url=f'http://127.0.0.1:{mp}',live_fixtures=False);(runtime/'public.json').write_text(json.dumps(config))
         public=start('public',[runtime/'maps-public'],dict(MAPS_PUBLIC_CONFIG=str(runtime/'public.json'),MAPS_LISTEN_ADDR=f'127.0.0.1:{pp}'));ready(f'http://127.0.0.1:{pp}/maps/public/{revision}/schema.json',public)
         c=dict(directory=str(bundle),public_url=mapsurl,tilejson=tilejson);(runtime/'assets.json').write_text(json.dumps(c))
@@ -172,11 +175,11 @@ def main():
         call('client-typecheck',['npm','--prefix',ROOT/'apps/web','run','typecheck'])
         call('client-build',['node',ROOT/'apps/web/node_modules/vite/bin/vite.js','build',ROOT/'apps/web','--config',ROOT/'apps/web/vite.config.ts','--outDir',runtime/'web'])
         (run/'workspace-release.json').write_text(json.dumps(dict(release=release)))
-        ingress=dict(workflowReplay=str(ROOT/'tests/fixtures/workflows/replay.json') if a.workflows else None,area=a.area_url,privateOverlays=a.private_areas,postal=a.postal_url,edge=f'http://127.0.0.1:{ep}',assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',mapsPort=httpsp,clientPort=cp,privateClientPort=pcp if a.workflows else None,base=a.base);ingress.update(terrain=f'http://127.0.0.1:{terrain_port}' if a.terrain else None);ingress.update(inspector=f'http://127.0.0.1:{fixture_port}' if a.inspector else None);(runtime/'ingress.json').write_text(json.dumps(ingress))
+        ingress=dict(workflowReplay=str(ROOT/'tests/fixtures/workflows/replay.json') if a.workflows else None,area=a.area_url,privateOverlays=a.private_areas,postal=a.postal_url,edge=f'http://127.0.0.1:{ep}',assets=f'http://127.0.0.1:{ap}',tiles=f'http://127.0.0.1:{pp}',mapsPort=httpsp,clientPort=cp,privateClientPort=pcp if a.workflows else None,base=a.base);ingress.update(terrain=f'http://127.0.0.1:{terrain_port}' if a.terrain else None);ingress.update(inspector=f'http://127.0.0.1:{fixture_port}' if a.inspector else None);ingress.update(voiceover=dict(offlineFlag=env['MAPS_VOICEOVER_OFFLINE_FLAG']) if a.voiceover else None);(runtime/'ingress.json').write_text(json.dumps(ingress))
         proxy=start('ingress',['node',pkg/'serve-workspace.mjs',runtime/'web',runtime/'ingress.json',runtime/'ready.json',runtime/'server.crt',runtime/'server.key']);ready(release,proxy)
         context=ssl.create_default_context(cafile=str(runtime/'server.crt'))
         def get(key,path,headers=None,method='GET',expected=200):
-            conn=http.client.HTTPSConnection('localhost',httpsp,timeout=6,context=context);conn.request(method,path,headers=headers or {});r=conn.getresponse();b=r.read(4*1024*1024+1);h={k.lower():v for k,v in r.getheaders()};status=r.status;conn.close()
+            conn=http.client.HTTPConnection('localhost',httpsp,timeout=6) if a.voiceover else http.client.HTTPSConnection('localhost',httpsp,timeout=6,context=context);conn.request(method,path,headers=headers or {});r=conn.getresponse();b=r.read(4*1024*1024+1);h={k.lower():v for k,v in r.getheaders()};status=r.status;conn.close()
             (run/(key+'.bin')).write_bytes(b);report['http'].append(dict(name=key,path=path,method=method,status=status,headers=h,sha256=sha(run/(key+'.bin'))))
             if status!=expected:raise ValueError(key+' unexpected HTTP '+str(status))
             return b,h
@@ -208,8 +211,8 @@ def main():
             style=json.loads(path.read_text());known=json.loads((ROOT/'pipelines/basemap/schema.v1.json').read_text())['layers']
             if {l['source-layer'] for l in style['layers'] if 'source-layer'in l}!=set(known):raise ValueError('style/schema disagreement')
         report['cases_passed'].append('LockedStyleSchemaAndLocalDependencyAgreement')
-        env.update(MAPS_ASSET_CLIENT=f'https://localhost:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'https://localhost:{httpsp}');env.update(MAPS_PRIVATE_CLIENT=f'https://localhost:{pcp}'+a.base)
-        cli=pkg/'node_modules/@playwright/test/cli.js';argv=['node',cli,'test','--config',pkg/('terrain.config.ts' if a.terrain else 'privateareas.config.ts' if a.private_areas else 'areapublication.config.ts' if a.area_publication else 'roads.config.ts' if a.roads else 'compatibility.config.ts' if a.compatibility else 'workflows.config.ts' if a.workflows else 'metadata.config.ts' if a.metadata else 'savedareas.config.ts' if a.saved_areas else 'areas.config.ts' if a.area_url else 'postalexplorer.config.ts' if a.postal_url else 'mapexperience.config.ts')]
+        env.update(MAPS_ASSET_CLIENT=f'{scheme}://localhost:{cp}'+a.base,MAPS_ASSET_ORIGIN=f'{scheme}://localhost:{httpsp}');env.update(MAPS_PRIVATE_CLIENT=f'{scheme}://localhost:{pcp}'+a.base)
+        cli=pkg/'node_modules/@playwright/test/cli.js';argv=['node',cli,'test','--config',pkg/('terrain.config.ts' if a.terrain else 'privateareas.config.ts' if a.private_areas else 'areapublication.config.ts' if a.area_publication else 'roads.config.ts' if a.roads else 'voiceover.config.ts' if a.voiceover else 'compatibility.config.ts' if a.compatibility else 'workflows.config.ts' if a.workflows else 'metadata.config.ts' if a.metadata else 'savedareas.config.ts' if a.saved_areas else 'areas.config.ts' if a.area_url else 'postalexplorer.config.ts' if a.postal_url else 'mapexperience.config.ts')]
         for p in a.project or []:argv+=['--project',p]
         if a.grep:argv+=['--grep',a.grep]
         # Freeze the pinned runner's selected case identities before executing.
@@ -218,13 +221,14 @@ def main():
         from browser_inventory import cases,verify
         planned=json.loads(listed);report['planned_browser_cases']=cases(planned)
         report['planned_browser_inventory_sha256']=sha(run/'browser-inventory.stdout')
-        _,code=call('browser',argv,timeout=890,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
+        _,code=call('browser',argv,timeout=1600 if a.voiceover else 890,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
         if code or result['stats'].get('unexpected') or result['stats'].get('skipped'):raise ValueError('browser inventory failed')
         report['verified_browser_case_count']=verify(planned,result)
         if a.terrain:report['scope']='Actual Go terrain admission/withdrawal/PNG transport and main workspace controls/pixels/style/overzoom with owned synthetic analytic heights. No actual DEM/source admission, Java/private workflow or full original procedure/production acceptance.'
         if a.terrain_raster:report['scope']='Actual bounded user-approved Bengaluru DSM source and native Go terrain/HTTP/workspace rendering; original TIFF independent pixel references and missing/withdrawn-source fences. Approval covers local fixture only, not production/national/surveyed accuracy or identity/gateway.'
         if a.roads:report['scope']='Rendered explicit road selection on actual routing-owned PostGIS store with the retained tiny native curved catalogue, fixed in-process principal and pinned public map assets. No live native computation per browser request, product identity, source/India/device/full-original/production acceptance.'
         if a.compatibility:report['scope']='Rendered client compatibility using actual isolated Go/PostGIS area/saved stores, native public asset serving and explicitly retained public search/postal/directions transport replay. Graphics/geolocation faults are platform injections. Five pinned desktop/emulated-mobile projects; no physical device, authenticated product, fresh native public routing, source/India/language expansion or production acceptance.'
+        if a.voiceover:report['scope']='Real VoiceOver with the real Safari and Chrome on this Mac over plain HTTP. '+report['scope'].replace('Five pinned desktop/emulated-mobile projects; no','Spoken wording is judged only against approved.json; no')
         if a.unadmitted_extension:
             after_catalog=json.loads(__import__('urllib.request',fromlist=['urlopen']).urlopen(f'http://127.0.0.1:{mp}/catalog').read())
             if after_catalog!=before_catalog or sha(snapshot/'unvalidated-feed.json')!=report['unadmitted_extension']['sha256']:raise ValueError('extension auto-published or changed')
@@ -264,7 +268,7 @@ def main():
         if a.terrain_raster and not report['errors'] and (runtime/'actual-raster').is_dir():
             report['successful_actual_raster_copy_removed']=dict(data_sha256=sha(runtime/'actual-raster/raster.f32'),manifest_sha256=sha(runtime/'actual-raster/manifest.json'),bytes=(runtime/'actual-raster/raster.f32').stat().st_size)
             shutil.rmtree(runtime/'actual-raster')
-        report.update(status='failed' if report['errors'] else 'passed',finished_at_utc=now(),artifacts_sha256={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()})
+        report.update(status='failed' if report['errors'] else 'ran' if a.voiceover else 'passed',finished_at_utc=now(),artifacts_sha256={str(p.relative_to(run)):sha(p) for p in run.rglob('*') if p.is_file()})
         (run/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(status=report['status'],evidence=str((run/'report.json').relative_to(ROOT)),stats=report.get('stats'),errors=report['errors']),indent=2));return bool(report['errors'])
 if __name__=='__main__':sys.exit(main())

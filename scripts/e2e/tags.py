@@ -65,6 +65,13 @@ SPECS = {
     'specs/map': {'map'},
     'staging/route': {'routes'},
     'terrain/terrain': {'terrain', 'links'},
+    'voiceover/fixture': {'map', 'search', 'postal', 'routes', 'areas'},
+    'voiceover/journeys': {
+        'page-load: ': {'map'},
+        'search: ': {'search', 'postal'},
+        'directions: ': {'routes'},
+        'area-studio: ': {'areas'},
+    },
     'work-dashboard/dashboard': {'dashboard'},
     'work-dashboard/freshness': {'dashboard'},
     'workflows/browser-profile': {'cold warm viewports and neighbour': {'map', 'search', 'postal', 'routes', 'areas'}},
@@ -90,8 +97,11 @@ RUN = {
     'metadata': METADATA_PROBE, 'postalexplorer': 'scripts/postalexplorer/probe.py', 'private-projections': 'scripts/e2e/private_projections.py',
     'privateareas': 'scripts/areasaved/probe.py --private-overlays', 'roads': 'scripts/implementation/probe_roads.py --browser',
     'savedareas': 'scripts/areasaved/probe.py', 'session-recovery': 'scripts/e2e/session_recovery.py', 'specs': 'scripts/e2e/run.py',
-    'terrain': 'scripts/mapexperience/probe.py --terrain', 'workflows': METADATA_PROBE+' --workflows',
+    'terrain': 'scripts/mapexperience/probe.py --terrain', 'voiceover': 'scripts/compatibility/voiceover.py check',
+    'workflows': METADATA_PROBE+' --workflows',
 }
+# `check` is silent and takes no selection. The spoken journeys take over the Mac, so their command is never suggested here.
+SPOKEN = 'voiceover'
 # Product files that belong to one feature. Anything else that could reach a browser is shared, and shared means every test.
 OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'apps/web/src/areas/|internal/(areas|privateareas)/|apps/web/src/map/(PrivateAreas|SaveSelection|private-areas)\.', 'areas'),
@@ -121,12 +131,23 @@ def imports():
     return found
 
 
+@cache
+def runner_suites(path):
+    """Suites whose command is this script, or whose script starts it, directly or through another suite's script."""
+    scripts = {command.split()[0] for command in RUN.values()}
+    reached, before = {path} & scripts, None
+    while before != reached:
+        before, reached = reached, reached | {script for script in scripts if any(f"'{used}'" in (ROOT/script).read_text() for used in reached)}
+    return {suite for suite, command in RUN.items() if command.split()[0] in reached}
+
+
 def specs_of(path):
     """Specs that a file under tests/e2e can change, or None when that is unknown."""
     full = (ROOT/path).resolve()
     folder = re.search(r"testDir:\s*'\./([\w-]+)'", full.read_text()) if path.endswith('.config.ts') and full.is_file() else None
-    if folder:
-        reached = set((E2E/folder[1]).glob('*.spec.ts'))
+    data = full.parent if full.suffix != '.ts' and full.parent != E2E else None  # read by its own suite only
+    if folder or data:
+        reached = set((data or E2E/folder[1]).glob('*.spec.ts'))
     else:
         reached, before = {full}, None
         while before != reached:
@@ -149,7 +170,7 @@ def affected(paths):
         if UNRELATED.match(path):
             continue
         specs, tags = specs_of(path) if path.startswith('tests/e2e/') else None, feature_tags(path)
-        suites = {suite for suite, command in RUN.items() if command.split()[0] == path}
+        suites = runner_suites(path)
         if path == 'scripts/e2e/review_stack.py':
             continue  # runs only the real-account journeys, and chooses them itself
         if suites:
@@ -174,7 +195,7 @@ def commands(chosen):
     for suite in dict.fromkeys(spec.split('/')[0] for spec, _ in chosen):
         wanted, whole = ([test for test in group if test[0].split('/')[0] == suite] for group in (chosen, list(tests())))
         command = ['python3', *RUN[suite].split()] if suite in RUN else None
-        if command and wanted != whole and all(title for _, title in wanted):
+        if command and suite != SPOKEN and wanted != whole and all(title for _, title in wanted):
             command += ['--grep', '|'.join(re.sub(r'([.*+?^${}()|\[\]\\/])', r'\\\1', title) for _, title in wanted)]
         result[suite] = shlex.join(command) if command else None
     return result
@@ -195,6 +216,8 @@ def main(argv=None):
             if spec.split('/')[0] == suite:
                 print(f'  {spec}: {title.strip()+" ..." if title else "every test"}')
         print('  '+(command or 'needs inputs of its own, see docs/testing/AUTOMATION.md'))
+        if suite == SPOKEN:
+            print('  (silent check only; the spoken journeys run only at a time the user has agreed)')
     print('\nReal-account journeys: python3 scripts/e2e/review_stack.py run '+shlex.join(['--changed', args.changed] if args.changed else [part for tag in args.tag for part in ('--tag', tag)]))
 
 
