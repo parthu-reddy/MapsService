@@ -521,4 +521,5 @@ total of `cpu.pressure`: the time in which something was ready to run and had no
 - A file that is missing or unreadable is written as `unavailable`, never as zero.
 - The stage summary reports `stall_ms_per_s` (mean and maximum) for the host and for each role. It is null when there is
   no reading; a role with several containers, such as the generator, is read only when all of them answered.
-- **Not yet checked:** that the Oracle VM's kernel provides these files.
+- The Oracle VM's kernel provides these files (checked 22 December 2026).
+- `scripts/performance/tile_hops.py RUN` collects the tile hop records of a run; `--waits` summarises both.

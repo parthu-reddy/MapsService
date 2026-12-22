@@ -1,6 +1,4 @@
-# Phase 1 lessons (local part, 22 December 2026)
-
-The phase is not finished: the deploy, the measured run and the decision are still open.
+# Phase 1 lessons (22 December 2026)
 
 - **A change that splits a line breaks mutation specs.** Four planted defects in the two `admission_mutations.json`
   files matched on text the new timing lines now sit inside. Nothing fails until someone runs the spec. After editing a
@@ -18,3 +16,5 @@ The phase is not finished: the deploy, the measured run and the decision are sti
 - **The public record costs four clock reads, not two:** two for the handler and two for the Martin read.
 - **A planted defect survived.** Nothing tested a role with several containers where one has no pressure reading, which is
   how the ten generator shards can look. A test for that case was added and the defect then failed it.
+- **Nothing turned the two logs into `hops.jsonl`.** `scripts/performance/tile_hops.py` now does. Run it before the next deploy, which removes the logs.
+- **The proxy's time includes writing to the client.** With the generator on the same host, its own waiting is inside the proxy's number.
