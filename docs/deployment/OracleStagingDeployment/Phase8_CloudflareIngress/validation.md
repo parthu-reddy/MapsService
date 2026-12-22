@@ -25,10 +25,11 @@ Named assertions, from the Mac through Cloudflare:
 - `private_not_cached`: two reads of `/api/v1/maps-session/session` show `cf-cache-status: BYPASS` or `DYNAMIC`;
 - `ranges_current`: today's Cloudflare list has the pinned hash.
 
-**Known gap since 22 December 2026:** with the H8d cache rule on, `map:tile`, `map:coverage` and `map:tile_conditional` can be
-answered from Cloudflare's cache, because `stack.py` requests the same release URLs on every deploy and does not read
-`cf-cache-status` for tiles. A pass proves the bytes users get, not that the VM can still serve tiles. `map:profile_health`
-only proves that the containers run without restarts.
+**Tiles and Cloudflare's cache:** with the H8d cache rule on, `map:tile`, `map:coverage` and `map:tile_conditional` can be
+answered from Cloudflare's cache, because `stack.py` requests the same release URLs on every deploy. They prove the bytes
+users get. `map:origin_tiles` proves that the VM still serves them: it reads the same pinned samples on the VM from Caddy on
+loopback (`scripts/deploy/origin_probe.py`), so the gateway, maps-public and Martin must answer with the pinned bytes. A
+failure is logged under stage `origin_tiles` with its kind (`http_503`, `tile_bytes_differ`, `tiles_missing`, ...).
 
 Guard proof: every unit guard added in review was shown failing against its defect, then restored
 (`tests/deploy/test_public_ingress.py`, `tests/deploy/test_stack_rollout.py`; list in the checklist). An edited range or

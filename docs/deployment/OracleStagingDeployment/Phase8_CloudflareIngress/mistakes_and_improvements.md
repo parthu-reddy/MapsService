@@ -29,3 +29,11 @@ at SHA-256 `ec7cbcfadc91344da6b906b2c564ddd0c9f35de1054f50502762743fee07c5bf`.
 - The CA-key uniqueness scan used `find -size 2k`; the new 2484-byte key never matched. It is now `-size -16k`, and the
   check prints named failures instead of an opaque `remote_failed`.
 - Shared lesson recorded as CP-088.
+
+## Cache rule for public tiles (22 December 2026)
+
+- The cache rule was proposed and enabled before anyone checked what reads tiles through Cloudflare. `stack.py verify` did,
+  at URLs that stay the same between releases, so a cached `HIT` could have passed a deploy whose tile server was down.
+  Before caching a route, list every check that uses it as proof of the origin. `map:origin_tiles` now reads the VM itself.
+- The first version of its test did not notice a probe that ignored the HTTP status: every broken server in it also sent
+  wrong bytes. A planted defect survived and showed it; one case now sends the right bytes with an error status.

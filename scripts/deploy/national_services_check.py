@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+import origin_probe  # noqa: E402
 CONFIG = ROOT/'config/deploy/national-services.json'
 STAGING = ROOT/'config/deploy/oracle-staging.json'
 RECEIPTS = ROOT/'evidence/deploy/oracle-staging/national'
@@ -469,20 +470,11 @@ def evaluate_latency(samples, budget=LATENCY):
     return ok, summary
 
 
-# Runs on the VM: each request goes to Caddy on loopback with the public hostname's SNI, so TLS, Caddy, the gateway policy
-# and the release service are on the path but the operator's network is not. Caddy serves a Cloudflare Origin CA
-# certificate, which public trust does not cover: the probe trusts exactly the certificate origin_certificate.py
-# installed (stack.py origin_strict proves it is the served one), with the host name still checked. Prints one
+# Runs on the VM against its own proxy (origin_probe.py), so the operator's network is not measured. Prints one
 # `latency=<json>` line.
-LATENCY_PROBE = r'''
-import base64, json, socket, ssl, sys, threading, time, http.client
-spec = json.loads(base64.b64decode(sys.argv[1]))
-host, path, budget = spec['host'], spec['path'], spec['budget']
-context = ssl.create_default_context(cafile=spec['origin_certificate'])
-context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
-class Loopback(http.client.HTTPSConnection):
-    def connect(self):
-        self.sock = context.wrap_socket(socket.create_connection(('127.0.0.1', 443), timeout=30), server_hostname=host)
+LATENCY_PROBE = origin_probe.CLIENT + r'''
+import threading, time
+path, budget = spec['path'], spec['budget']
 def call(case, phase, out):
     body = json.dumps(case['body']).encode()
     started = time.perf_counter()
@@ -517,11 +509,9 @@ print('latency=' + json.dumps(samples))
 
 
 def latency_checks(results, details, bodies, path, host):
-    import base64
     import remote
     from stack import SERVER_RUNTIME
-    spec = dict(host=host, path=path, budget=LATENCY, cases=bodies, origin_certificate=SERVER_RUNTIME + '/private/origin.crt')
-    script = "python3 - '" + base64.b64encode(json.dumps(spec).encode()).decode() + "' <<'PY'\n" + LATENCY_PROBE + "\nPY\n"
+    script = origin_probe.script(LATENCY_PROBE, host, SERVER_RUNTIME + '/private/origin.crt', path=path, budget=LATENCY, cases=bodies)
     out = remote.run(remote.load_target(), script, 'national_check', 'route_latency', timeout=300, root=True)
     line = next(line for line in out.split('\n') if line.startswith('latency='))
     results['route_latency'], details['route_latency'] = evaluate_latency(json.loads(line.split('=', 1)[1]))
