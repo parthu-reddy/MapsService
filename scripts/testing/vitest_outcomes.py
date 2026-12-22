@@ -2,9 +2,11 @@
 """Compare two vitest JSON reports test by test (CP-075: a skip or a missing test is not a pass).
 
   python3 scripts/testing/vitest_outcomes.py BEFORE.json AFTER.json [--moved OLD_PREFIX=NEW_PREFIX ...]
+      [--split OLD_FILE=NEW_FILE ...]
 
 Each test is identified by its file (relative to the report's root) plus its full name. --moved maps a
-file path prefix in BEFORE to its new location in AFTER, for files moved without renaming tests. Exits 1
+file path prefix in BEFORE to its new location in AFTER, for files moved without renaming tests. --split
+is for a file only some of whose tests moved: each must be in exactly one of the two files. Exits 1
 if any BEFORE test is missing, or not passed, in AFTER. Tests new in AFTER are listed, with their status.
 """
 from __future__ import annotations
@@ -35,7 +37,9 @@ def main() -> int:
     parser.add_argument('before')
     parser.add_argument('after')
     parser.add_argument('--moved', action='append', default=[], help='OLD_PREFIX=NEW_PREFIX')
+    parser.add_argument('--split', action='append', default=[], help='OLD_FILE=NEW_FILE')
     args = parser.parse_args()
+    splits = dict(s.split('=', 1) for s in args.split)
     moves = [tuple(m.split('=', 1)) for m in args.moved]
     before, after = outcomes(args.before), outcomes(args.after)
 
@@ -45,14 +49,21 @@ def main() -> int:
                 return new + rel[len(old):]
         return rel
 
+    def key(rel: str, name: str) -> tuple[str, str]:
+        if rel in splits and (rel, name) not in after:
+            return splits[rel], name
+        return moved(rel), name
+
     lost, regressed = [], []
+    lost += [f'{rel} :: {name} (still in both files of a split)' for rel, name in before
+             if rel in splits and (rel, name) in after and (splits[rel], name) in after]
     for (rel, name), status in sorted(before.items()):
-        now = after.get((moved(rel), name))
+        now = after.get(key(rel, name))
         if now is None:
             lost.append(f'{rel} :: {name}')
         elif status == 'passed' and now != 'passed':
-            regressed.append(f'{moved(rel)} :: {name} ({now})')
-    mapped = {(moved(rel), name) for rel, name in before}
+            regressed.append(f'{key(rel, name)[0]} :: {name} ({now})')
+    mapped = {key(rel, name) for rel, name in before}
     added = sorted(f'{rel} :: {name} ({status})' for (rel, name), status in after.items() if (rel, name) not in mapped)
     summary = {
         'before': {'tests': len(before), 'passed': sum(s == 'passed' for s in before.values())},

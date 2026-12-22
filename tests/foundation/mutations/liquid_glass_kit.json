@@ -1,0 +1,327 @@
+[
+ {
+  "name": "tokens-built-css-not-read",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "STYLESHEETS = ('src/theme.css', 'dist/labouffe-ui.css')",
+  "new": "STYLESHEETS = ('src/theme.css',)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_both_stylesheets_are_read ("
+ },
+ {
+  "name": "tokens-dark-block-not-required",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for selector in (':root', '.dark'):\n        found = declared_for(declarations, None, selector)",
+  "new": "for selector in (':root',):\n        found = declared_for(declarations, None, selector)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_every_new_token_is_needed_under_root_and_under_dark ("
+ },
+ {
+  "name": "tokens-conditional-counts",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if fallback_of(at_rules) == fallback\n",
+  "new": "if (fallback is None or fallback_of(at_rules) == fallback)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_conditional_declaration_does_not_count_as_declared ("
+ },
+ {
+  "name": "tokens-fallback-dropped",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for fallback in FALLBACKS:\n        wanted",
+  "new": "for fallback in list(FALLBACKS)[1:]:\n        wanted",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_each_fallback_is_needed ("
+ },
+ {
+  "name": "tokens-sheen-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "GLASS_LIGHT = ('--glass-rim', '--glass-sheen')\nNEW_TOKENS = ('--glass-float-bg', '--glass-float-line', *GLASS_LIGHT,",
+  "new": "GLASS_LIGHT = ('--glass-rim',)\nNEW_TOKENS = ('--glass-float-bg', '--glass-float-line', *GLASS_LIGHT, '--glass-sheen',",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_rim_and_sheen_must_be_none ("
+ },
+ {
+  "name": "tokens-dark-subtree-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for selector in (':root', '.dark'):\n            found = declared_for(declarations, fallback, selector)",
+  "new": "for selector in (':root',):\n            found = declared_for(declarations, fallback, selector)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_fallback_for_root_only_loses_in_a_dark_subtree ("
+ },
+ {
+  "name": "tokens-dark-theme-skipped",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for theme in ('light', 'dark'):\n            _, value = token_values(declarations, theme == 'dark', fallback)",
+  "new": "for theme in ('light',):\n            _, value = token_values(declarations, theme == 'dark', fallback)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_fallback_before_dark_loses_to_it ("
+ },
+ {
+  "name": "tokens-source-order-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for at_rules, selectors, name, value in layered + [d for d in declarations if d not in layered]:",
+  "new": "for at_rules, selectors, name, value in sorted(layered + [d for d in declarations if d not in layered], key=lambda d: fallback_of(d[0]) is not None):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_fallback_before_dark_loses_to_it ("
+ },
+ {
+  "name": "tokens-translucent-paper-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": " and colour(got)[3] == 1\n",
+  "new": "\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_translucent_or_other_colour_is_not_the_paper ("
+ },
+ {
+  "name": "tokens-lines-not-checked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if fallback == 'more contrast':\n",
+  "new": "if fallback == 'never':\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_more_contrast_draws_every_line_in_ink ("
+ },
+ {
+  "name": "exports-type-only-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for name in REQUIRED_EXPORTS if name not in values]",
+  "new": "for name in REQUIRED_EXPORTS if name not in values | types]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_missing_name_and_a_type_only_name_are_told_apart ("
+ },
+ {
+  "name": "exports-one-name-not-required",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "'Surface', 'surfaceStyle', 'Button', 'Overlay', 'SignInSheet')",
+  "new": "'Surface', 'surfaceStyle', 'Button', 'Overlay')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_the_required_values_are_the_ones_phase_4_needs ("
+ },
+ {
+  "name": "exports-runner-failure-passes",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "return [(f'package_exports.mjs exited {result.returncode}: '",
+  "new": "return [] and [(f'package_exports.mjs exited {result.returncode}: '",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_runner_that_gives_no_list_fails ("
+ },
+ {
+  "name": "pin-symlink-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if tree.is_symlink():",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_link_is_refused_even_to_an_identical_tree ("
+ },
+ {
+  "name": "pin-digest-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if tool.tree_sha256(tree) != pin.get('tree_sha256'):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_changed_tree_fails ("
+ },
+ {
+  "name": "pin-installed-not-checked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for tree in (build, installed):",
+  "new": "for tree in (build,):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_changed_tree_fails ("
+ },
+ {
+  "name": "pin-stamp-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "package.get('labouffeUiCommit') != pin['commit']:",
+  "new": "package.get('labouffeUiCommit') is None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_the_stamped_commit_must_be_the_pins ("
+ },
+ {
+  "name": "pin-head-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "elif result.stdout.strip() != pin['commit']:",
+  "new": "elif False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_the_reviewed_head_must_be_the_pin ("
+ },
+ {
+  "name": "pin-not-validated",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "        tool.valid(pin)\n",
+  "new": "        pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_an_invalid_pin_fails ("
+ },
+ {
+  "name": "pin-not-skipped-for-development",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "        if package:\n",
+  "new": "        if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_every_check_reports_one_line_in_order_and_a_crash_hides_none ("
+ },
+ {
+  "name": "contrast-dark-theme-skipped",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for theme in ('light', 'dark'):\n        _, value = token_values(declarations, theme == 'dark')",
+  "new": "for theme in ('light',):\n        _, value = token_values(declarations, theme == 'dark')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_lower_alpha_fails_and_names_the_pair_and_the_place ("
+ },
+ {
+  "name": "contrast-sheen-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "lights = [colour(c) for c in COLOUR.findall(sheen)] + [(0.0, 0.0, 0.0, 0.0)]",
+  "new": "lights = [(0.0, 0.0, 0.0, 0.0)]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_a_bright_sheen_counts_against_light_text ("
+ },
+ {
+  "name": "contrast-saturate-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for seen in (colour(text), saturated(colour(text), amount))",
+  "new": "for seen in (colour(text),)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_the_saturate_filter_is_applied_to_the_map ("
+ },
+ {
+  "name": "contrast-overlay-not-checked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    ('--glass-overlay-bg', ('--color-ink',), 4.5),\n)",
+  "new": ")",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_the_overlay_glass_is_checked_too ("
+ },
+ {
+  "name": "contrast-accent-fill-not-checked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    ('--color-maps-accent', ('#ffffff',), 4.5),\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_kit"
+  ],
+  "expect": "FAIL: test_white_on_the_accent_fill_is_checked ("
+ }
+]

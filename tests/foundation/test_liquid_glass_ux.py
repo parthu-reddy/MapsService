@@ -339,9 +339,9 @@ class Command(Gate):
         self.assertIn('the check crashed: RuntimeError: boom', lines['inventory_current'][1])
 
     def test_an_unknown_phase_is_not_implemented(self):
-        code, lines = self.run_gate(phase='phase2')
+        code, lines = self.run_gate(phase='phase9')
         self.assertEqual((code, lines), (2, {}))
-        self.assertIn('phase2 is not implemented', self.output)
+        self.assertIn('phase9 is not implemented', self.output)
 
     def test_output_is_bounded_however_many_rows_fail(self):
         self.document['ui'] = [{'key': f'k{i}' * 200, **{f'extra{i}': 1}} for i in range(500)]
