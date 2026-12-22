@@ -17,18 +17,19 @@ class VoiceOverRunner(unittest.TestCase):
         self.runs = Path(folder.name)
         self.stop = mock.Mock(return_value=True)
         self.running = mock.Mock(return_value=False)
-        for patch in (mock.patch.object(runner, 'RUNS', self.runs), mock.patch.object(runner, 'stop', self.stop), mock.patch.object(runner, 'running', self.running), mock.patch.object(runner.archive_run, 'resolve', return_value=Path('archive')),
+        for patch in (mock.patch.object(runner, 'RUNS', self.runs), mock.patch.object(runner, 'stop', self.stop), mock.patch.object(runner, 'running', self.running), mock.patch.object(runner, 'keys_allowed', return_value=True), mock.patch.object(runner.archive_run, 'resolve', return_value=Path('archive')),
                       mock.patch.object(runner.signal, 'signal'), mock.patch.object(runner.owned_process, 'install_cancellation'), mock.patch.object(runner.subprocess, 'run', return_value=mock.Mock(returncode=0)), mock.patch.dict(os.environ)):
             patch.start()
             self.addCleanup(patch.stop)
         os.environ.pop('CI', None)
 
-    def attempt(self, outcome='awaiting approval', ended=True, skip=None):
+    def attempt(self, outcome='awaiting approval', ended=True, skip=None, journeys=runner.JOURNEYS):
         """One run whose fixture writes a result per journey instead of speaking."""
-        def fixture(mode, projects, folder):
+        def fixture(mode, projects, folder, wanted):
+            self.assertEqual(wanted, journeys)
             self.assertEqual(mode, 'agreed')
             for browser in projects:
-                for name in runner.JOURNEYS:
+                for name in wanted:
                     if name != skip:
                         (folder/f'{browser}-{name}.json').write_text(json.dumps(dict(outcome=outcome, failure=None, phrases=[dict(step='Title', spoken='Atlas · Maps')])))
             if isinstance(ended, BaseException):
@@ -37,7 +38,7 @@ class VoiceOverRunner(unittest.TestCase):
         said = io.StringIO()
         with mock.patch.object(runner, 'fixture', fixture), contextlib.redirect_stdout(said):
             try:
-                code = runner.run(runner.BROWSERS)
+                code = runner.run(runner.BROWSERS, journeys)
             except BaseException as failure:
                 code = failure
         return code, json.loads(next(self.runs.glob('*/report.json')).read_text()), said.getvalue()
@@ -45,6 +46,12 @@ class VoiceOverRunner(unittest.TestCase):
     def test_a_voiceover_in_use_is_left_alone(self):
         self.running.return_value = True
         with mock.patch.object(runner, 'fixture') as fixture, self.assertRaisesRegex(SystemExit, 'already on. Nothing was started'):
+            runner.run(runner.BROWSERS)
+        fixture.assert_not_called()
+        self.stop.assert_not_called()
+
+    def test_without_the_right_to_press_keys_nothing_is_started(self):
+        with mock.patch.object(runner, 'keys_allowed', return_value=False), mock.patch.object(runner, 'fixture') as fixture, self.assertRaisesRegex(SystemExit, 'Nothing was started: .*Accessibility'):
             runner.run(runner.BROWSERS)
         fixture.assert_not_called()
         self.stop.assert_not_called()
@@ -90,6 +97,15 @@ class VoiceOverRunner(unittest.TestCase):
 
     def test_only_a_complete_approved_run_passes(self):
         self.assertEqual(self.attempt('matches approval')[:1], (0,))
+
+    def test_a_short_test_is_neither_passed_nor_approvable(self):
+        for outcome in ('awaiting approval', 'matches approval'):
+            code, report, _ = self.attempt(outcome, journeys=['page-load'])
+            self.assertEqual((code, report['status'], len(report['journeys'])), (0, 'short test', len(runner.BROWSERS)))
+            with self.assertRaisesRegex(SystemExit, 'Not approved'):
+                runner.approve(next(self.runs.glob('*')).name, self.runs)
+            __import__('shutil').rmtree(next(self.runs.glob('*')))
+        self.assertEqual(self.attempt(journeys=['page-load'], skip='page-load')[1]['status'], 'failed')
 
     def test_a_journey_without_a_result_fails_the_run(self):
         code, report, _ = self.attempt('matches approval', skip='search')
