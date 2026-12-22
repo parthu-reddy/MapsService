@@ -29,12 +29,8 @@ test('the footprint is read in bytes from one process, or refused',()=>{
  assert.equal(footprintBytes(line(1851800)),1851800);
  for(const bad of ['',line(0),line(1)+line(2),line(1).replace(' B (',' MB ('),'Unable to find process'])assert.throws(()=>footprintBytes(bad));
 });
-test('stored runs: three false alarms go, no run newly fails, and growth added on paper is still found',()=>{
- const old=b=>Math.max(...b)-b[0]>LIMIT,now=b=>retainedGrowth(b.map((bytes,i)=>({cycle:stored.cycles[i],bytes})))>LIMIT;
- assert.equal(stored.runs.length,34);
- assert.deepEqual(stored.runs.filter(r=>old(r.bytes)!==now(r.bytes)).map(r=>r.run),['20261219T151452.665826Z','20261222T081906.234784Z','20261222T083707.212167Z']);
- assert.deepEqual(stored.runs.filter(r=>now(r.bytes)),[]);
- const caught=(rule,perCycle)=>stored.runs.filter(r=>rule(r.bytes.map((b,i)=>b+perCycle*MB*stored.cycles[i]))).length;
- // Arithmetic only: in the real browser, leaked memory leaves these readings (STATUS.md). [MB per cycle, old, now]. Just above the limit both miss runs whose own readings happen to fall.
- for(const [perCycle,before,after] of [[3.5,15,14],[4,19,21],[5,24,26],[6,26,26],[8,30,33],[11,32,34]]){assert.equal(caught(old,perCycle),before);assert.equal(caught(now,perCycle),after);}
+test('real-browser readings: every planted leak is over the limit and no clean run is',()=>{
+ const over=r=>retainedGrowth(r.bytes.map((bytes,i)=>({cycle:stored.cycles[i],bytes})))>LIMIT;
+ assert.equal(stored.runs.filter(r=>r.leak_mb_per_cycle).length,8);assert.equal(stored.runs.length,12);
+ for(const r of stored.runs)assert.equal(over(r),r.leak_mb_per_cycle>0,`${r.run} ${r.leak_mb_per_cycle}`);
 });

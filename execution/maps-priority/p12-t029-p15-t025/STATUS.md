@@ -394,6 +394,26 @@ Android profile, one leaking texture per cycle on a canvas that the object count
 - *Then, only if accepted*: the Android workflows three times in a row and Chromium desktop once, unfilmed, on the final code. Every result
   is reported; none is repeated to get a pass.
 
+**Result: accepted.** Growth in MB, limit 64; every planted run failed on this check and nothing else:
+
+| Run (22 December) | Profile | Leak per cycle | Readings | Growth | Verdict |
+|---|---|---|---|---|---|
+| `112047` | Android | 2 | 296, 306, 326, 327, 358, 358 | 65 | fails |
+| `112353` | Android | 3 | 365, 361, 372, 397, 430, 449 | 96 | fails |
+| `112703` | Android | 3.5 | 362, 375, 325, 353, 388, 438 | 76 | fails |
+| `113011` | Android | 3.5 | 359, 373, 379, 397, 424, 459 | 93 | fails |
+| `113320` | Android | 4 | 309, 325, 391, 396, 437, 417 | 116 | fails |
+| `113632` | Android | 6 | 317, 398, 399, 403, 474, 462 | 143 | fails |
+| `113959` | Android | none, final code | 320, 319, 321, 334, 343, 341 | 28 | passes |
+| `114308` | desktop | none, final code | 390, 348, 308, 330, 321, 393 | -45 | passes |
+
+- *Smallest steady leak caught*: 2 MB per cycle, by 1 MB in one run, so do not count on it. Each run from 3 up was caught clearly.
+- *Changed plan*: the user dropped the three full Android runs ("If we don't need 'Three full Android runs in a row' immediately
+  can we not run it?"). Only this journey ran, once per profile. The other workflow journeys were not rerun; nothing they use changed.
+- *Not proven*: three clean Android runs grew 28 to 38 MB, too few to say how often a clean run would exceed 64. No leak was
+  planted on desktop; its clean run fell by 45 MB, so a small leak could hide there.
+- The stored readings in the unit test are now these footprint ones; the replay over resident readings is in `a6c6ba26d`.
+
 ### Videos (user, 22 December)
 
 `scripts/e2e/videos.py` filmed the ordinary runs: 616 videos, 1.03 GB, every one checked to play, in the main checkout at
