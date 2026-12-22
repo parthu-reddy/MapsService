@@ -59,8 +59,8 @@ anything starts. Origin `https://localhost:8444`, throwaway certificate, base pa
   for a spec without tags, and for a test that uses a feature's own controls without its tag. Five older specs (`OTHER_SPECS`) need their own
   preparation and are still run with `maps_session.py`; tags do not select them.
 - **VoiceOver journeys** (P15-T025) live in `tests/e2e/voiceover`, outside `review_stack.py`: they need no account, speak
-  aloud and take the keyboard, so `--changed`, `--tag` and CI never select them. Their feature tags are Playwright tags in
-  the spec, and `tests/foundation/test_voiceover.py` fails for a journey without one. `python3
+  aloud and take the keyboard, so CI never runs them. They are tagged in `scripts/e2e/tags.py` like every other spec, which
+  names them when a change affects them but suggests only the silent `check`, never `run`. `python3
   scripts/compatibility/voiceover.py check` tests their fixture and page text silently; `run` needs the user's agreement
   to that time; `approve RUN` records the wording after the user has read it. Until then the result is "awaiting approval".
 - Each journey runs alone, in its own browser run. `evidence/P12/review-stack/<stamp>-journeys/summary.json` reads

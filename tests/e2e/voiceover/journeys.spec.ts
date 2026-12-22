@@ -30,12 +30,12 @@ const test=base.extend<{journey:Journey},{voice:VoiceOver}>({
   }
  }});
 
-test('page-load: the title is announced and "Skip to map" lands on the map',{tag:['@map']},async({journey:j})=>{
+test('page-load: the title is announced and "Skip to map" lands on the map',async({journey:j})=>{
  j.key.push({step:'Skip link',spoken:await j.moveTo('Skip link','findNextLink',/Skip to map(?! tools)/,8)});
  await j.activate();await j.focusIs('Focus after the skip link',/Public map/);
 });
 
-test('search: a place, a PIN and a network failure are spoken without moving focus',{tag:['@search','@postal']},async({journey:j})=>{
+test('search: a place, a PIN and a network failure are spoken without moving focus',async({journey:j})=>{
  await j.moveTo('Search heading','findNextHeading',/Find a place/);
  await j.moveTo('Search field','findNextControl',/Place, address, PIN/,5);
  await j.type('Twin Stop');await j.enter();await j.hears('Place result',/Choose a source result/);
@@ -47,7 +47,7 @@ test('search: a place, a PIN and a network failure are spoken without moving foc
  await network(true);await j.enter();await j.hears('Search with the network back',/Choose a source result/);
 });
 
-test('directions: status, summary and instructions are spoken in order',{tag:['@routes']},async({journey:j})=>{
+test('directions: status, summary and instructions are spoken in order',async({journey:j})=>{
  await j.moveTo('Directions heading','findNextHeading',/Plan your way/);
  for(const [i,stop] of recorded.request.locations.entries())for(const [key,label] of [['lon','longitude'],['lat','latitude']] as const){
   await j.moveTo(`Stop ${i+1} ${label}`,'findNextControl',new RegExp(`Stop ${i+1} ${label}`));await j.type(String(stop[key]));
@@ -58,7 +58,7 @@ test('directions: status, summary and instructions are spoken in order',{tag:['@
  j.key.push(...inOrder(j.voice.listener.heard.slice(from),[{step:'Status',pattern:/Directions ready/},{step:'Route summary',pattern:/Route 1\b.*estimate/},...instructions.map((text,i)=>({step:`Instruction ${i+1}`,pattern:literal(text)}))]));
 });
 
-test('area-studio: a dialog that refuses longitude 181 and returns focus',{tag:['@areas']},async({journey:j})=>{
+test('area-studio: a dialog that refuses longitude 181 and returns focus',async({journey:j})=>{
  await j.moveTo('Search heading','findNextHeading',/Find a place/);
  await j.moveTo('Opening button','findPreviousControl',/Open area studio/,10);
  await j.activate();await j.hears('Dialog',/Area studio.*dialog|dialog.*Area studio/i);

@@ -232,23 +232,6 @@
   "expect": "test_approval_takes_a_finished_run"
  },
  {
-  "name": "untagged-journey",
-  "file": "tests/e2e/voiceover/journeys.spec.ts",
-  "old": ",{tag:['@routes']}",
-  "new": "",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "discover",
-   "-s",
-   "tests/foundation",
-   "-p",
-   "test_voiceover.py"
-  ],
-  "expect": "test_every_journey_is_tagged"
- },
- {
   "name": "config-not-opt-in",
   "file": "tests/e2e/voiceover.config.ts",
   "old": "if(!silent&&(process.env.CI||mode!=='agreed'))throw",

@@ -115,11 +115,9 @@ class VoiceOverRunner(unittest.TestCase):
 
 
 class VoiceOverSpecs(unittest.TestCase):
-    def test_every_journey_is_tagged_and_the_runner_knows_it(self):
+    def test_the_runner_knows_every_journey(self):
         text = (SPECS/'journeys.spec.ts').read_text()
-        tests = re.findall(r"^test\('([^']+)',(\{tag:\[[^\]]*'@[a-z]+'[^\]]*\]\})?", text, re.M)
-        self.assertEqual([name.split(':')[0] for name, _ in tests], runner.JOURNEYS)
-        self.assertEqual([name for name, tag in tests if not tag], [])
+        self.assertEqual([name.split(':')[0] for name in re.findall(r"^test\('([^']+)'", text, re.M)], runner.JOURNEYS)
 
     def test_the_specs_refuse_to_load_unless_the_runner_starts_them(self):
         config = (ROOT/'tests/e2e/voiceover.config.ts').read_text()

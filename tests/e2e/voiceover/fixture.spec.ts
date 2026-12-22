@@ -7,7 +7,7 @@ const url=process.env.MAPS_ASSET_CLIENT!,flag=process.env.MAPS_VOICEOVER_OFFLINE
 const recorded=JSON.parse(await readFile(new URL('../../fixtures/savedroutes/native-directions.json',import.meta.url),'utf8')).find((p:any)=>p.status===200&&p.request.profile==='car'&&p.request.locations.length===2);
 test.afterEach(async()=>{await rm(flag,{force:true});});
 
-test('the plain-HTTP fixture gives each journey the text it listens for',{tag:['@map','@search','@postal','@routes','@areas']},async({page})=>{
+test('the plain-HTTP fixture gives each journey the text it listens for',async({page})=>{
  expect(new URL(url).protocol).toBe('http:');
  await page.goto(url);await expect(page).toHaveTitle('Atlas · Maps');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByRole('link',{name:'Skip to map',exact:true})).toHaveAttribute('href','#map-viewport');
