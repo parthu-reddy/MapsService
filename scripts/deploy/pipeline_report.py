@@ -34,7 +34,7 @@ CACHE_FORMAT = 1  # raise when what an attempt record holds changes
 PARALLEL = 8
 API = 'repos/{owner}/{repo}'  # gh fills these from the checkout
 SAFE = re.compile(r'[A-Za-z0-9_.:-]{1,80}')
-CI_STAGE = re.compile(r'[a-z][a-z-]{0,40}')
+CI_STAGE = re.compile(r'[a-z][a-z0-9-]{0,40}')
 BILLING = ('spending limit', 'account payments have failed')
 # Folders whose change reaches the server (approximate: judged by folder). Without a publish the images stay, and only
 # what the deploy itself builds or copies can go live.

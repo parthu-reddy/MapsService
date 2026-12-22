@@ -59,6 +59,8 @@ longest single test 64 s, so no shard can be shorter than that. Check the balanc
 | `performance` | Python and Node |
 | `performance-node-1` to `-4` | Node only |
 
+- **For P2.5:** relay admission and the end-to-end type check are workflow steps, not `ci.py` stages; they go in the `go` and `web` jobs. `pipeline_report.py` looks for
+  one step named `Run python3 scripts/dev/ci.py`, so it must learn to add up several jobs in the same change.
 - **Missing tools skip tests silently.** `test_videos`, `test_registry`, `test_image_inputs` and `test_national` skip when a package or tool is absent. So the hosted
   result is compared by outcome as well as by name: a test that ran before the split may not be skipped after it.
 

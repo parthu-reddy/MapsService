@@ -45,11 +45,11 @@ class HostedDiagnosticsTest(unittest.TestCase):
     def test_node_failures_give_places_and_never_names_or_values(self):
         # The layout node 24 --test printed for a forced failure on 18 Dec 2026.
         private='PRIVATE value'
-        output=('✖ failing tests:\n\ntest at tests/performance/p14-load.test.mjs:156:1\n✖ '+private+' (14116.4ms)\n  AssertionError: '+private+
-                '\n  17 !== 15\n      at TestContext.<anonymous> (file:///home/x/tests/performance/p14-load.test.mjs:166:9)\n\n'
+        output=('✖ failing tests:\n\ntest at tests/performance/p14-t005.test.mjs:156:1\n✖ '+private+' (14116.4ms)\n  AssertionError: '+private+
+                '\n  17 !== 15\n      at TestContext.<anonymous> (file:///home/x/tests/performance/p14-t005.test.mjs:166:9)\n\n'
                 'test at tests/performance/absent.test.mjs:1:1\n✖ x\n\ntest at '+private+':2:1\n✖ x\n\ntest at tests/performance/load.test.mjs:9:1\n✖ x\n')
         actual=ci.safe_node_failures(output)
-        self.assertEqual(actual,[{'package':'tests/performance/p14-load.test.mjs','test':'line 156','failed_at':'line 166'},
+        self.assertEqual(actual,[{'package':'tests/performance/p14-t005.test.mjs','test':'line 156','failed_at':'line 166'},
                                  {'package':'tests/performance/load.test.mjs','test':'line 9','failed_at':''}])
         self.assertNotIn('PRIVATE',json.dumps(actual))
         self.assertEqual(ci.safe_node_failures(''),[])
@@ -57,10 +57,10 @@ class HostedDiagnosticsTest(unittest.TestCase):
 
     def test_public_summary_never_serializes_private_command_or_raw_logs(self):
         private='PRIVATE-driver-argument'
-        row={'argv':[private],'stdout':private,'stderr':private,'exit_code':1,'timed_out':False,'timeout_seconds':120,'elapsed_seconds':.1}
+        row={'stage':'go-vet','argv':[private],'stdout':private,'stderr':private,'exit_code':1,'timed_out':False,'timeout_seconds':120,'elapsed_seconds':.1}
         actual=ci.public_summary([row],['GATE_FAILED'],True)
         self.assertFalse(actual['passed']);self.assertTrue(actual['complete'])
-        self.assertEqual(actual['commands'][0]['stage'],'go-version')
+        self.assertEqual(actual['commands'][0]['stage'],'go-vet')
         self.assertNotIn(private,json.dumps(actual))
 
 class GoWorkersTest(unittest.TestCase):
@@ -159,9 +159,9 @@ test('%(p)s fails',()=>{throw Error('%(p)s')});
             root=Path(folder).resolve();(root/'tests/performance').mkdir(parents=True);(root/'scripts/dev').mkdir(parents=True)
             shutil.copy(ROOT/'scripts/dev/node_times_reporter.mjs',root/'scripts/dev')
             (root/'tests/performance/sample.test.mjs').write_text(source)
-            argv=ci.timed_node(root,'performance-node','--test','tests/performance/sample.test.mjs')
+            argv=ci.timed_node(root,'performance-node-1','--test','tests/performance/sample.test.mjs')
             done=subprocess.run(argv,cwd=root,capture_output=True,text=True,timeout=60)
-            line=ci.times_line('performance-node',root,root)
+            line=ci.times_line('performance-node-1',root,root)
             self.assertEqual(done.returncode,1,done.stderr)
             # The failure layout safe_node_failures reads is still what node prints.
             self.assertIn('\ntest at tests/performance/sample.test.mjs:5:1\n',done.stdout)
@@ -190,29 +190,135 @@ test('%(p)s fails',()=>{throw Error('%(p)s')});
             self.assertEqual(json.loads(ci.times_line('map-contracts',Path(folder),ROOT))['test_seconds'],[['tests/map/model.test.mjs',3,2.0]])
             self.assertNotIn('PRIVATE',ci.times_line('map-contracts',Path(folder),ROOT))
 
+VERSION_OUTPUT={'go':'go version go1.27.5 darwin/arm64\n','node':'v24.16.0\n','npm':'11.13.0\n'}
+
+def tool_of(argv):
+    """The tool whose version argv asks for, or None for a stage."""
+    if argv[1:]==['version']:return 'go'
+    if argv[1:]==['--version']:return argv[0]
+
+def run_main(argv,exit_code=0,versions=VERSION_OUTPUT,rewrite_types=False):
+    """ci.main over a temporary checkout in which no command really runs: what it returned, printed and started."""
+    with tempfile.TemporaryDirectory() as folder:
+        root=Path(folder).resolve();generated=root/'apps/web/src/api-schema.d.ts'
+        shards=['tests/performance/'+name for names in ci.SHARDS.values() for name in names]
+        for name in ['apps/web/src/api-schema.d.ts','tests/map/a.test.mjs','scripts/testing/browser_scopes.mjs',*shards]:
+            (root/name).parent.mkdir(parents=True,exist_ok=True);(root/name).write_text('')
+        started=[]
+        def owned(command,**_):
+            started.append(command)
+            tool=tool_of(command)
+            if tool:return subprocess.CompletedProcess(command,0,versions[tool],'')
+            if rewrite_types:generated.write_text(str(len(started)))
+            if 'scripts/dev/unittest_outcomes.py' in command:
+                Path(command[-1]).write_text(json.dumps({'tests':{'t.C.test_x':{'outcome':'failed','seconds':2}},'fixtures':{}}))
+            for option in command:
+                if option.startswith('--test-reporter-destination=') and option.endswith('.jsonl'):
+                    file=next(a for a in command if a.endswith(('.test.mjs','browser_scopes.mjs')))
+                    Path(option.split('=',1)[1]).write_text(json.dumps({'file':str(root/file),'line':1,'seconds':3}))
+            return subprocess.CompletedProcess(command,exit_code,'','')
+        printed=io.StringIO()
+        sha=lambda path:path.read_text() if path==generated else 'x'
+        with mock.patch.multiple(ci,ROOT=root,__file__=str(root/'scripts/dev/ci.py'),owned_run=owned,sha=sha,install_cancellation=lambda:None),redirect_stdout(printed):
+            code=ci.main(argv)
+        lines=printed.getvalue().splitlines()
+        records=[json.loads(line) for line in lines if line.startswith('{"')]
+        run=next((root/'evidence/P03/ci-runs').iterdir())
+        return {'code':code,'lines':lines,'records':records,'started':started,
+                'stages':[r['stage'] for r in records if 'exit_code' in r],
+                'tools':[tool_of(command) for command in started if tool_of(command)],
+                'summary':json.loads((run/'public-summary.json').read_text()),
+                'report':json.loads((run/'report.json').read_text())}
+
+class GroupsTest(unittest.TestCase):
+    def test_every_stage_is_in_exactly_one_group_and_every_group_has_stages(self):
+        grouped=[stage for stages in ci.GROUPS.values() for stage in stages]
+        self.assertEqual(sorted(grouped),sorted(ci.STAGES))
+        self.assertEqual(len(set(ci.STAGES)),len(ci.STAGES))
+        self.assertEqual([name for name,stages in ci.GROUPS.items() if not stages],[])
+        self.assertEqual(sorted(ci.GROUP_TOOLS),sorted(ci.GROUPS))
+        self.assertTrue(set(ci.BUDGETS)|set(ci.NODE_STAGES)<=set(ci.STAGES))
+
+    def test_the_http_contract_check_runs_with_the_race_tests_it_reads_and_after_them(self):
+        self.assertIn('go-race',ci.GROUPS['go'])
+        self.assertIn('http-contract',ci.GROUPS['go'])
+        stages=run_main(['--group','go'])['stages']
+        self.assertLess(stages.index('go-race'),stages.index('http-contract'))
+
+    def test_every_node_performance_test_file_is_in_exactly_one_shard(self):
+        folder=ROOT/'tests/performance'
+        listed=[name for names in ci.SHARDS.values() for name in names]
+        self.assertEqual(sorted(listed),sorted(path.relative_to(folder).as_posix() for path in folder.rglob('*.test.mjs')))
+        for shard in ci.SHARDS:
+            self.assertEqual(ci.GROUPS[shard],(shard,))
+            self.assertIn(shard,ci.TIMED_NODE_STAGES)
+            self.assertIn(shard,ci.NODE_STAGES)
+
+    def test_each_shard_runs_its_own_files_one_at_a_time(self):
+        for shard,files in ci.SHARDS.items():
+            done=run_main(['--group',shard])
+            command=done['started'][-1]
+            self.assertEqual([a for a in command if a.endswith('.test.mjs')],['tests/performance/'+name for name in files])
+            self.assertIn('--test-concurrency=1',command)
+
+    def test_no_option_runs_every_stage_once_in_order_after_checking_every_tool(self):
+        done=run_main([])
+        self.assertEqual(done['code'],False)
+        self.assertEqual(done['stages'],list(ci.STAGES))
+        self.assertEqual(done['tools'],['go','node','npm'])
+        self.assertEqual(len(done['started']),len(ci.STAGES)+3)
+        self.assertEqual([c['stage'] for c in done['summary']['commands']],list(ci.STAGES))
+        self.assertEqual((done['summary']['complete'],done['summary']['passed']),(True,True))
+
+    def test_a_group_runs_its_own_stages_and_checks_only_the_tools_it_uses(self):
+        tools={'quick':['go','node','npm'],'go':['go','node'],'web':['node','npm'],'performance':['node'],
+               **{shard:['node'] for shard in ci.SHARDS}}
+        for name,stages in ci.GROUPS.items():
+            done=run_main(['--group',name])
+            self.assertEqual(done['stages'],[stage for stage in ci.STAGES if stage in stages],name)
+            self.assertEqual(done['tools'],tools[name],name)
+            self.assertEqual(len(done['started']),len(stages)+len(tools[name]),name)
+            self.assertEqual((done['code'],done['summary']['complete'],done['report']['group']),(False,True,name),name)
+
+    def test_a_tool_of_another_version_stops_the_groups_that_use_it_before_any_stage(self):
+        for tool in ci.VERSIONS:
+            for name in [None,*ci.GROUPS]:
+                done=run_main(['--group',name] if name else [],versions={**VERSION_OUTPUT,tool:'0.0.1\n'})
+                uses=name is None or tool in ci.GROUP_TOOLS[name]
+                self.assertEqual(done['code'],uses,(tool,name))
+                if not uses:continue
+                self.assertEqual(done['stages'],[],(tool,name))
+                self.assertEqual([command for command in done['started'] if not tool_of(command)],[])
+                self.assertEqual(done['summary']['error_codes'],['TOOLCHAIN_MISMATCH'])
+                self.assertEqual((done['summary']['complete'],done['summary']['passed']),(False,False))
+                self.assertIn({'operation':'foundation_ci','toolchain':tool,'error':'TOOLCHAIN_MISMATCH'},done['records'])
+
+    def test_an_unknown_group_fails_and_nothing_runs(self):
+        for argv in (['--group','nope'],['--group','performance-node'],['--group',''],['--gro','go']):
+            with self.subTest(argv=argv),tempfile.TemporaryDirectory() as folder,mock.patch('sys.stderr',io.StringIO()):
+                # A temporary ROOT, so that a run which wrongly starts writes nothing into this checkout.
+                with mock.patch.multiple(ci,ROOT=Path(folder),owned_run=mock.DEFAULT,install_cancellation=mock.DEFAULT) as patched:
+                    with self.assertRaises(SystemExit) as stopped:ci.main(argv)
+                self.assertEqual(stopped.exception.code,2)
+                patched['owned_run'].assert_not_called()
+                self.assertEqual(list(Path(folder).iterdir()),[])
+
+    def test_generated_type_drift_is_judged_only_where_api_types_runs(self):
+        for name in [None,*ci.GROUPS]:
+            done=run_main(['--group',name] if name else [],rewrite_types=True)
+            drifts=name in (None,'web')
+            self.assertEqual(done['code'],drifts,name)
+            self.assertEqual(done['summary']['error_codes'],['GENERATED_SCHEMA_DRIFT'] if drifts else [],name)
+
 class MainPrintsTimesTest(unittest.TestCase):
     def test_every_suite_prints_its_times_when_every_stage_fails_and_stage_lines_still_parse(self):
         sys.path.insert(0,str(ROOT/'scripts/deploy'))
         import pipeline_report
-        with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder).resolve()
-            for name in ('apps/web/src/api-schema.d.ts','tests/map/a.test.mjs','tests/performance/b.test.mjs','scripts/testing/browser_scopes.mjs'):
-                (root/name).parent.mkdir(parents=True,exist_ok=True);(root/name).write_text('')
-            def owned(argv,**_):
-                if 'scripts/dev/unittest_outcomes.py' in argv:
-                    Path(argv[-1]).write_text(json.dumps({'tests':{'t.C.test_x':{'outcome':'failed','seconds':2}},'fixtures':{}}))
-                for option in argv:
-                    if option.startswith('--test-reporter-destination=') and option.endswith('.jsonl'):
-                        file=next(a for a in argv if a.endswith(('.test.mjs','browser_scopes.mjs')))
-                        Path(option.split('=',1)[1]).write_text(json.dumps({'file':str(root/file),'line':1,'seconds':3}))
-                return subprocess.CompletedProcess(argv,1,'','')
-            printed=io.StringIO()
-            with mock.patch.multiple(ci,ROOT=root,__file__=str(root/'scripts/dev/ci.py'),owned_run=owned,sha=lambda p:'x',install_cancellation=lambda:None),redirect_stdout(printed):
-                self.assertTrue(ci.main())
-        lines=printed.getvalue().splitlines()
-        timed=[json.loads(line)['stage'] for line in lines if '"test_seconds"' in line]
+        done=run_main([],exit_code=1)
+        self.assertTrue(done['code'])
+        timed=[r['stage'] for r in done['records'] if 'test_seconds' in r]
         self.assertEqual(timed,[stage for stage in ci.STAGES if stage in ci.UNITTEST_STAGES+ci.TIMED_NODE_STAGES])
-        seconds,failed=pipeline_report.ci_stages('\n'.join('2026-12-22T00:00:00Z '+line for line in lines),'2026-12-22T00:00:00Z')
+        seconds,failed=pipeline_report.ci_stages('\n'.join('2026-12-22T00:00:00Z '+line for line in done['lines']),'2026-12-22T00:00:00Z')
         self.assertEqual(list(seconds),list(ci.STAGES));self.assertEqual(failed,list(ci.STAGES))
 
 if __name__=='__main__':unittest.main()

@@ -1,17 +1,39 @@
 #!/usr/bin/env python3
-"""Run the hosted/local CI gates with retained commands and failure evidence."""
+"""Run the hosted/local CI gates with retained commands and failure evidence.
+
+usage: ci.py [--group NAME]    one named group of stages; with no option every stage, as a developer runs it
+"""
 from pathlib import Path
-import datetime,hashlib,json,os,shutil,subprocess,sys,time,re
+import argparse,datetime,hashlib,json,os,shutil,subprocess,sys,time,re
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts/dev'))
 from owned_process import run as owned_run,install_cancellation
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 # Only fixed stage identifiers and numeric outcomes reach hosted artifacts. Raw
 # subprocess text remains local: tests may exercise private request values.
-STAGES=('go-version','node-version','npm-version','repository-guard','foundation',
-        'map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
-        'go-race','proxy-module','http-contract','api-types','web-build','contracts-check',
-        'maintenance','deploy','performance','performance-node')
+# The Node performance suite in four shards, each a stage of its own, balanced on the seconds recorded on 22 Dec 2026
+# (87, 87, 81 and 78). Every tests/performance test file is named in exactly one; files and tests run one at a time.
+SHARDS={'performance-node-1':('p14-t020-replay.test.mjs',),
+        'performance-node-2':('p14-t020-volley.test.mjs','p14-t017.test.mjs','mixed-public-load.test.mjs','load.test.mjs','benchmark.test.mjs'),
+        'performance-node-3':('p14-t005.test.mjs','p14-t006.test.mjs'),
+        'performance-node-4':('p14-t004.test.mjs','p14-t007.test.mjs')}
+# Every stage, in the order a full run takes them.
+STAGES=('repository-guard','foundation','map-contracts','browser-scopes','go-modules','go-vet','integration-compile',
+        'go-race','proxy-module','http-contract','api-types','web-build','contracts-check','maintenance','deploy',
+        'performance',*SHARDS)
+# What --group runs; each stage is in exactly one. http-contract reads the observations go-race writes, so both are in go.
+GROUPS={'quick':('repository-guard','foundation','map-contracts','browser-scopes','contracts-check','maintenance','deploy'),
+        'go':('go-modules','go-vet','integration-compile','go-race','proxy-module','http-contract'),
+        'web':('api-types','web-build'),
+        'performance':('performance',),
+        **{shard:(shard,) for shard in SHARDS}}
+# The required versions, and the tools each group's stages run: a run first checks the versions of its groups' tools.
+VERSIONS={'go':'go1.27.5','node':'v24.16.0','npm':'11.13.0'}
+GROUP_TOOLS={'quick':('go','node','npm'),'go':('go','node'),'web':('node','npm'),'performance':('node',),
+             **{shard:('node',) for shard in SHARDS}}
+# Seconds a stage may take, 120 when unnamed. Cold native/race instrumentation compilation needs its own bounded budget.
+# The shards run each generator test in real time, 78 to 87 s recorded; 240 leaves room for a slow runner.
+BUDGETS={**dict.fromkeys(('go-vet','integration-compile','go-race','proxy-module'),300),**dict.fromkeys(SHARDS,240)}
 def safe_go_failures(output):
  # A Go test may name a subtest with private fixture data. Emit only identifiers
  # that actually name a declared top-level test, never Output or subtest text.
@@ -88,32 +110,53 @@ def safe_node_failures(output):
 def public_summary(commands, errors, complete):
  return {'version':1,'operation':'foundation_ci','complete':complete,
          'passed':complete and not errors,'production_ready':False,
-         'commands':[{'index':i,'stage':STAGES[i],'exit_code':c['exit_code'],
+         'commands':[{'index':i,'stage':c['stage'],'exit_code':c['exit_code'],
                       'timed_out':c['timed_out'],'timeout_seconds':c['timeout_seconds'],'elapsed_seconds':c['elapsed_seconds'],'failed_tests':c.get('failed_tests',[])}
                      for i,c in enumerate(commands)],
          'error_codes':sorted(set(errors))}
 UNITTEST_STAGES=('foundation','maintenance','deploy','performance')
-NODE_STAGES=('map-contracts','performance-node')
-TIMED_NODE_STAGES=('map-contracts','browser-scopes','performance-node')
+NODE_STAGES=('map-contracts',*SHARDS)
+TIMED_NODE_STAGES=('map-contracts','browser-scopes',*SHARDS)
 def go_workers(environ,cpus):
  return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'
-def main():
+def parse_args(argv):
+ parser=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter,allow_abbrev=False)
+ parser.add_argument('--group',choices=tuple(GROUPS))
+ return parser.parse_args(argv)
+def main(argv=()):
+ group=parse_args(argv).group
+ groups=(group,) if group else tuple(GROUPS)
+ selected=[stage for stage in STAGES if any(stage in GROUPS[name] for name in groups)]
+ tools=[tool for tool in VERSIONS if any(tool in GROUP_TOOLS[name] for name in groups)]
  install_cancellation()
  # Two Go workers keep a developer's machine responsive; GitHub's runner is ours alone, so it uses every core.
  cores=go_workers(os.environ,os.cpu_count())
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
- sequence=[[go,'version'],['node','--version'],['npm','--version'],['python3','scripts/dev/repository_guard.py'],['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],timed_node(run,'map-contracts','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]),['node','--experimental-strip-types',*timed_node(run,'browser-scopes','--test','scripts/testing/browser_scopes.mjs')[1:]],[go,'mod','verify'],[go,'vet','./...'],[go,'test','-tags','integration','-run','^$','./...'],[go,'test','-race','-count=1','-json','./...'],[go,'-C','proxy','test','-race','-count=1','-timeout','120s','./...'],['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],['npm','--prefix','apps/web','run','contract:generate'],['npm','--prefix','apps/web','run','build'],['make','contracts-check'],['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],timed_node(run,'performance-node','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/performance').glob('*.test.mjs'))])]
- generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated)
- public_errors=[]
+ version_commands={'go':[go,'version'],'node':['node','--version'],'npm':['npm','--version']}
+ sequence={'repository-guard':['python3','scripts/dev/repository_guard.py'],
+           'foundation':['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],
+           'map-contracts':timed_node(run,'map-contracts','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]),
+           'browser-scopes':['node','--experimental-strip-types',*timed_node(run,'browser-scopes','--test','scripts/testing/browser_scopes.mjs')[1:]],
+           'go-modules':[go,'mod','verify'],
+           'go-vet':[go,'vet','./...'],
+           'integration-compile':[go,'test','-tags','integration','-run','^$','./...'],
+           'go-race':[go,'test','-race','-count=1','-json','./...'],
+           'proxy-module':[go,'-C','proxy','test','-race','-count=1','-timeout','120s','./...'],
+           'http-contract':['node','scripts/dev/check_http_contract.mjs',str(run/'http-observations.jsonl')],
+           'api-types':['npm','--prefix','apps/web','run','contract:generate'],
+           'web-build':['npm','--prefix','apps/web','run','build'],
+           'contracts-check':['make','contracts-check'],
+           'maintenance':['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],
+           'deploy':['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],
+           'performance':['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],
+           **{shard:timed_node(run,shard,'--test','--test-concurrency=1',*['tests/performance/'+name for name in files]) for shard,files in SHARDS.items()}}
+ # Drift of the generated types is judged only where api-types writes them.
+ generated=ROOT/'apps/web/src/api-schema.d.ts';original=sha(generated) if 'api-types' in selected else None
+ public_errors=[];toolchain=[]
  def publish(complete=False):
   (run/'public-summary.json').write_text(json.dumps(public_summary(commands,public_errors,complete),indent=2)+'\n')
- publish()
- for i,argv in enumerate(sequence):
+ def execute(name,argv,budget):
   started=time.monotonic();timed_out=False
-  # Cold native/race instrumentation compilation needs its own bounded budget.
-  # The performance node suite runs each generator test in real time (P14-T007's soak test alone ~17 s): 115 s on
-  # 16 Dec 2026, 120 s (the old budget) on 17 Dec, and 322 s once P14-T020 added its cases (20 Dec, over 300 s).
-  budget=600 if STAGES[i]=='performance-node' else 300 if STAGES[i] in ('go-vet','integration-compile','go-race','proxy-module') else 120
   try:
    p=owned_run(argv,cwd=ROOT,env=env,timeout=budget,grace=2);out,err,code=p.stdout,p.stderr,p.returncode
   except subprocess.TimeoutExpired as exc:
@@ -122,32 +165,39 @@ def main():
    code=124;timed_out=True
   except OSError:
    out,err,code='','CI executable unavailable',127
-  (run/f'{i}.stdout').write_text(out);(run/f'{i}.stderr').write_text(err);commands.append({'argv':argv,'exit_code':code,'timed_out':timed_out,'timeout_seconds':budget,'elapsed_seconds':time.monotonic()-started})
-  times=times_line(STAGES[i],run,ROOT)
+  (run/f'{name}.stdout').write_text(out);(run/f'{name}.stderr').write_text(err)
+  return out,{'argv':argv,'exit_code':code,'timed_out':timed_out,'timeout_seconds':budget,'elapsed_seconds':time.monotonic()-started}
+ publish()
+ # A tool of another version stops the run before any stage.
+ for tool in tools:
+  out,record=execute(tool+'-version',version_commands[tool],120);toolchain.append(record)
+  if record['exit_code'] or VERSIONS[tool] not in out.strip().split():
+   errors.append('Toolchain version differs: '+tool);public_errors.append('TOOLCHAIN_MISMATCH')
+   print(json.dumps({'operation':'foundation_ci','toolchain':tool,'error':'TOOLCHAIN_MISMATCH'}),flush=True)
+ for i,stage in enumerate([] if errors else selected):
+  out,record=execute(str(i),sequence[stage],BUDGETS.get(stage,120));code,timed_out=record['exit_code'],record['timed_out']
+  commands.append({'stage':stage,**record})
+  times=times_line(stage,run,ROOT)
   if times:print(times,flush=True)
-  if STAGES[i] in UNITTEST_STAGES:
+  if stage in UNITTEST_STAGES:
    # Every Python suite names its failed test ids in the hosted log (foundation-checks run 49230866846 named none).
-   outcomes=safe_unittest_outcomes(run/f'{STAGES[i]}-outcomes.json')
-   if code:commands[-1]['failed_tests']=[{'package':'tests/'+STAGES[i],'test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
-   if STAGES[i]=='deploy':print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
-   elif code:print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
-  if STAGES[i] in NODE_STAGES and code:
+   outcomes=safe_unittest_outcomes(run/f'{stage}-outcomes.json')
+   if code:commands[-1]['failed_tests']=[{'package':'tests/'+stage,'test':test} for test,outcome in outcomes.items() if outcome not in ('ok','skipped','expected_failure')]
+   if stage=='deploy':print(json.dumps({'operation':'foundation_ci','stage':'deploy','tests':outcomes}),flush=True)
+   elif code:print(json.dumps({'operation':'foundation_ci','stage':stage,'failed_tests':commands[-1]['failed_tests']}),flush=True)
+  if stage in NODE_STAGES and code:
    commands[-1]['failed_tests']=safe_node_failures(out)
-   print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'failed_tests':commands[-1]['failed_tests']}),flush=True)
-  if STAGES[i]=='go-race' and code:
+   print(json.dumps({'operation':'foundation_ci','stage':stage,'failed_tests':commands[-1]['failed_tests']}),flush=True)
+  if stage=='go-race' and code:
    commands[-1]['failed_tests']=safe_go_failures(out)
    print(json.dumps({'operation':'foundation_ci','stage':'go-race','failed_tests':commands[-1]['failed_tests']}),flush=True)
   if code:
-   errors.append('CI gate failed: '+STAGES[i]+'; logs retained for command '+str(i));public_errors.append('GATE_FAILED')
-  print(json.dumps({'operation':'foundation_ci','stage':STAGES[i],'index':i,'exit_code':code,'timed_out':timed_out}),flush=True)
-  if i<3:
-   expected=['go1.27.5','v24.16.0','11.13.0'][i]
-   if expected not in out.strip().split():
-    errors.append('Toolchain version differs: '+STAGES[i]);public_errors.append('TOOLCHAIN_MISMATCH')
+   errors.append('CI gate failed: '+stage+'; logs retained for command '+str(i));public_errors.append('GATE_FAILED')
+  print(json.dumps({'operation':'foundation_ci','stage':stage,'index':i,'exit_code':code,'timed_out':timed_out}),flush=True)
   publish()
   if timed_out:break
- if sha(generated)!=original:
+ if original is not None and sha(generated)!=original:
   errors.append('Generated OpenAPI types drift from source');public_errors.append('GENERATED_SCHEMA_DRIFT')
- publish(complete=len(commands)==len(sequence))
- report={'passed':not errors,'commands':commands,'errors':errors,'scope':'Actual local execution of the CI commands. Hosted workflow not dispatched; no source admission, production or full P03 acceptance.','inputs_sha256':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'scripts/dev/repository_guard.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'apps/web/vite.config.ts',ROOT/'scripts/dev/owned_process.py',*list((ROOT/'tests/foundation').glob('*.py')),*list((ROOT/'tests/maintenance').glob('*.py')),*list((ROOT/'scripts/maintenance').glob('*.py')),*list((ROOT/'tests/deploy').glob('*.py')),*list((ROOT/'scripts/deploy').glob('*.py')),*[p for p in (ROOT/'tests/performance').rglob('*') if p.is_file()],*list((ROOT/'scripts/performance').glob('*.py')),*list((ROOT/'scripts/performance').glob('*.mjs')),ROOT/'scripts/dev/unittest_outcomes.py',ROOT/'scripts/dev/node_times_reporter.mjs',*list((ROOT/'tests/map').glob('*.test.mjs')),ROOT/'scripts/testing/browser_scopes.mjs',ROOT/'scripts/testing/browser_inventory.py',ROOT/'scripts/regional/verify.py',ROOT/'scripts/dev/lifecycle.py',ROOT/'.github/workflows/foundation.yml',ROOT/'contracts/openapi/maps-v1.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/api-types/package-lock.json',ROOT/'scripts/dev/check_http_contract.mjs',ROOT/'scripts/dev/generate_api_types.mjs',*list((ROOT/'cmd').rglob('*.go')),*list((ROOT/'internal').rglob('*.go')),*list((ROOT/'internal').rglob('*.sql')),*list((ROOT/'internal').rglob('*.json')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]]},'artifacts_sha256':{p.name:sha(p) for p in run.iterdir() if p.is_file()}};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'evidence':str(run.relative_to(ROOT)),'passed':not errors,'errors':errors},indent=2));return bool(errors)
-if __name__=='__main__':raise SystemExit(main())
+ publish(complete=len(commands)==len(selected))
+ report={'passed':not errors,'group':group,'toolchain':toolchain,'commands':commands,'errors':errors,'scope':'Actual local execution of the CI commands. Hosted workflow not dispatched; no source admission, production or full P03 acceptance.','inputs_sha256':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),ROOT/'go.mod',ROOT/'go.sum',ROOT/'scripts/dev/repository_guard.py',ROOT/'scripts/dev/maplibre-assets.mjs',ROOT/'apps/web/vite.config.ts',ROOT/'scripts/dev/owned_process.py',*list((ROOT/'tests/foundation').glob('*.py')),*list((ROOT/'tests/maintenance').glob('*.py')),*list((ROOT/'scripts/maintenance').glob('*.py')),*list((ROOT/'tests/deploy').glob('*.py')),*list((ROOT/'scripts/deploy').glob('*.py')),*[p for p in (ROOT/'tests/performance').rglob('*') if p.is_file()],*list((ROOT/'scripts/performance').glob('*.py')),*list((ROOT/'scripts/performance').glob('*.mjs')),ROOT/'scripts/dev/unittest_outcomes.py',ROOT/'scripts/dev/node_times_reporter.mjs',*list((ROOT/'tests/map').glob('*.test.mjs')),ROOT/'scripts/testing/browser_scopes.mjs',ROOT/'scripts/testing/browser_inventory.py',ROOT/'scripts/regional/verify.py',ROOT/'scripts/dev/lifecycle.py',ROOT/'.github/workflows/foundation.yml',ROOT/'contracts/openapi/maps-v1.json',ROOT/'apps/web/package-lock.json',ROOT/'tools/api-types/package-lock.json',ROOT/'scripts/dev/check_http_contract.mjs',ROOT/'scripts/dev/generate_api_types.mjs',*list((ROOT/'cmd').rglob('*.go')),*list((ROOT/'internal').rglob('*.go')),*list((ROOT/'internal').rglob('*.sql')),*list((ROOT/'internal').rglob('*.json')),*[p for p in (ROOT/'apps/web/src').rglob('*') if p.is_file()]]},'artifacts_sha256':{p.name:sha(p) for p in run.iterdir() if p.is_file()}};(run/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'evidence':str(run.relative_to(ROOT)),'passed':not errors,'errors':errors},indent=2));return bool(errors)
+if __name__=='__main__':raise SystemExit(main(sys.argv[1:]))
