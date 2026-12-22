@@ -132,8 +132,8 @@ class Copies:
 
     def bring_up_to_date(self, path):
         changed = set()
-        for args in (('diff', '--name-only', '--no-renames', '-z', 'HEAD'), ('diff', '--name-only', '--no-renames', '-z'),
-                     ('ls-files', '--others', '--exclude-standard', '-z')):
+        # What is staged came with the index.
+        for args in (('diff', '--name-only', '--no-renames', '-z'), ('ls-files', '--others', '--exclude-standard', '-z')):
             changed.update(n for n in git(ROOT, *args).split('\0') if n and not n.endswith('/'))  # a folder is another repository
         present = [n for n in sorted(changed) if (ROOT / n).is_symlink() or (ROOT / n).is_file()]
         for name in sorted(changed):  # removals first, so a file can become a folder

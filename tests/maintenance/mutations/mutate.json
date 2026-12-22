@@ -171,8 +171,8 @@
   {
     "name": "untracked-files-left-out",
     "file": "scripts/testing/mutate.py",
-    "old": ",\n                     ('ls-files', '--others', '--exclude-standard', '-z')):",
-    "new": "):",
+    "old": "('diff', '--name-only', '--no-renames', '-z'), ('ls-files', '--others', '--exclude-standard', '-z')):\n",
+    "new": "('diff', '--name-only', '--no-renames', '-z'),):\n",
     "command": [
       "python3",
       "-m",
@@ -388,5 +388,57 @@
       "tests.foundation.test_mutate"
     ],
     "expect": "test_only_unittest_commands"
+  },
+  {
+    "name": "timeout-counted-as-kill",
+    "file": "scripts/testing/mutate.py",
+    "old": "            raise SystemExit(f\"mutate: {entry['name']}: timed out\")",
+    "new": "            return 'whole_command', 124, entry['expect']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_command_that_times_out"
+  },
+  {
+    "name": "named-timeout-decides",
+    "file": "scripts/testing/mutate.py",
+    "old": "            except subprocess.TimeoutExpired:\n                pass\n        try:\n            return ('whole",
+    "new": "            except subprocess.TimeoutExpired:\n                return 'named_test', 124, entry['expect']\n        try:\n            return ('whole",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_a_named_test_that_times_out"
+  },
+  {
+    "name": "duplicate-names-accepted",
+    "file": "scripts/testing/mutate.py",
+    "old": "    if len(set(names)) != len(names):\n        raise SystemExit('duplicate mutation names in spec')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_two_defects_of_one_name"
+  },
+  {
+    "name": "results-lost-order",
+    "file": "scripts/testing/mutate.py",
+    "old": "return baseline, sorted(results, key=lambda r: order.index(r['mutation']))",
+    "new": "return baseline, results",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.foundation.test_mutate"
+    ],
+    "expect": "test_results_keep_the_order"
   }
 ]

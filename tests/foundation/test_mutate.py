@@ -161,6 +161,21 @@ class Verdicts(Repository):
             self.run_spec([self.entry(old="'")])
         self.assertEqual((self.state(), self.copies()), (before, []))
 
+    def test_two_defects_of_one_name_are_refused(self):
+        with self.assertRaisesRegex(SystemExit, 'duplicate'):
+            self.run_spec([self.entry(), self.entry()])
+
+    def test_results_keep_the_order_of_the_spec(self):
+        entries = [self.entry('first', alone=True), self.entry('second'), self.entry('third', alone=True)]
+        self.assertEqual(list(self.run_spec(entries)[1]), ['first', 'second', 'third'])
+
+    def test_a_command_that_times_out_on_a_defect_stops_the_run_and_kills_nothing(self):
+        hangs = "import guarded, sys, time\nif guarded.x != 'GOOD': print('test_guard', flush=True); time.sleep(60)"
+        with unittest.mock.patch.object(mutate, 'TIMEOUT', 3), self.assertRaisesRegex(SystemExit, 'planted: timed out'):
+            self.run_spec([self.entry(code=hangs)])
+        self.assertFalse((self.outside / 'out/mutations.json').exists())
+        self.assertEqual(self.copies(), [])
+
     def test_a_file_outside_the_copy_is_refused(self):
         other = self.write('other.py', "x = 'GOOD'\n", self.outside)
         for name in (str(other), '../../../outside/other.py'):
@@ -215,6 +230,13 @@ class NamedTestFirst(Repository):
     def test_a_run_of_no_test_is_no_verdict_even_when_it_shows_the_text(self):
         _, results = self.run_spec([self.suite(expect='the guard message', module='noisy')])
         self.assertEqual(self.outcomes(results), {'planted': ('survived', 'whole_command')})
+
+    def test_a_named_test_that_times_out_leaves_the_verdict_to_the_whole_command(self):
+        # The defect makes only the narrowed command hang.
+        hangs = "import sys, time; x = 'BAD'; '-k' in sys.argv and time.sleep(60)"
+        with unittest.mock.patch.object(mutate, 'TIMEOUT', 3):
+            _, results = self.run_spec([self.suite(old="x = 'GOOD'", new=hangs)])
+        self.assertEqual(self.outcomes(results), {'planted': ('killed', 'whole_command')})
 
     def test_a_failure_that_does_not_show_expect_is_not_a_quick_kill(self):
         _, results = self.run_spec([self.suite('unseen', 'test_other', new="'Gone'")])
