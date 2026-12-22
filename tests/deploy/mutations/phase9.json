@@ -146,8 +146,8 @@
  {
   "name": "public_preflight_reads_martin",
   "file": "internal/publicmaps/hosting.go",
-  "old": "\t\t\t\tif r.Method != \"OPTIONS\" {\n\t\t\t\t\tdecode :=",
-  "new": "\t\t\t\tif true {\n\t\t\t\t\tdecode :=",
+  "old": "if r.Method != \"OPTIONS\" {\n\t\t\t\t\tarrived",
+  "new": "if true {\n\t\t\t\t\tarrived",
   "command": [
    ".tools/go/go1.27.5-darwin-arm64/go/bin/go",
    "test",

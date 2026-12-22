@@ -123,8 +123,8 @@
  {
   "name": "finished_run_resumable",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "return not report.get('passed') and 'stages' not in report and any(",
-  "new": "return not report.get('passed') and any(",
+  "old": "if report.get('passed') or 'stages' in report:",
+  "new": "if report.get('passed'):",
   "command": [
    "python3",
    "-m",

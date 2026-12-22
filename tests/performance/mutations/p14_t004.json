@@ -62,8 +62,8 @@
  {
   "name": "unanswered_update_not_uncertain",
   "file": "scripts/performance/mixed-public-load.mjs",
-  "old": "if(row.status===undefined||row.status>=500)target.uncertain=true;",
-  "new": "",
+  "old": "target.busy=false;if(uncertainAfter(row))target.uncertain=true;",
+  "new": "target.busy=false;",
   "command": [
    "node",
    "--test",
@@ -123,8 +123,8 @@
  {
   "name": "smoke_429_fails",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "a['no_unexpected_4xx'] = classes(endpoints, '4xx') == 0",
-  "new": "a['no_unexpected_4xx'] = classes(endpoints, '4xx', '429') == 0",
+  "old": "a['no_unexpected_4xx'] = classes(offered_by, '4xx') == 0",
+  "new": "a['no_unexpected_4xx'] = classes(offered_by, '4xx', '429') == 0",
   "command": [
    "python3",
    "-m",
@@ -136,8 +136,8 @@
  {
   "name": "zero_5xx_ignores_unanswered",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "a['source_zero_5xx'] = classes(endpoints, '5xx') == 0 and a['every_offer_answered']",
-  "new": "a['source_zero_5xx'] = classes(endpoints, '5xx') == 0",
+  "old": "a['source_zero_5xx'] = classes(offered_by, '5xx') == 0 and a['every_offer_answered']",
+  "new": "a['source_zero_5xx'] = classes(offered_by, '5xx') == 0",
   "command": [
    "python3",
    "-m",
@@ -188,8 +188,8 @@
  {
   "name": "acl_instants_differ",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "ACL_FIRST_MS, ACL_SHARD_STEP_MS, ACL_EVERY_MS = 2000, 400, 6000",
-  "new": "ACL_FIRST_MS, ACL_SHARD_STEP_MS, ACL_EVERY_MS = 2000, 500, 6000",
+  "old": "SMOKE_ACL = dict(first_ms=2000, step_ms=400, every_ms=6000)",
+  "new": "SMOKE_ACL = dict(first_ms=2000, step_ms=500, every_ms=6000)",
   "command": [
    "python3",
    "-m",
@@ -253,7 +253,7 @@
  {
   "name": "dropped_iterations_ignored",
   "file": "scripts/performance/p14_oracle.py",
-  "old": "a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(endpoints, 'unsent') == 0",
+  "old": "a['no_dropped_iterations'] = stage.get('unsent') == 0 and classes(offered_by, 'unsent') == 0",
   "new": "a['no_dropped_iterations'] = True",
   "command": [
    "python3",
