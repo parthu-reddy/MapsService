@@ -102,7 +102,9 @@ SMOKE_PLAN = 'execution/maps-priority/p14-t004-oracle'
 # S14: the first calibration's shards grew 7-80 MiB/h outside page cache under a 256 MiB limit with node's heap sized from
 # the VM. Old space is capped at 128 MB (calibration 2 with 160 MB still projected 260 MiB), so old space, young space
 # (at most 48 MB) and native buffers stay inside the 256 MiB limit; each shard reports V8's own limit (heap.size_limit_bytes).
-SOAK_PLACEMENT = dict(PLACEMENT, shard_slack_seconds=1200, generator_heap_mb=128)
+# S23: one CPU per shard. In run 20261217T081025Z every late offer fell in a second when its shard had spent its 0.3-CPU
+# quota (8-11 throttled periods) while the host had idle time; the shards still use about 0.13 core each.
+SOAK_PLACEMENT = dict(PLACEMENT, generator_cpus='1', shard_slack_seconds=1200, generator_heap_mb=128)
 SOAK_PLAN = 'execution/maps-priority/p14-t007-oracle'
 # The ACL probe clocks (mixed-public-load.mjs PROFILES[*].acl): E7 one probe every 6 s per shard, the first at 2 s + 0.4 s
 # × shard index; S5 one a minute, the first at 60 s + 10 s × shard index; each while it fits inside the window.

@@ -70,6 +70,10 @@ BUCKETS_MS = (5, 10, 25, 50, 75, 100, 120, 150, 200, 250, 300, 400, 500, 800, 10
 # ---- growth (S11)
 MIB = 1 << 20
 MEMORY_GROWTH_MIN, MEMORY_GROWTH_FRACTION, HORIZON_HOURS, LIMIT_FRACTION = 32 * MIB, 0.05, 168, 0.9
+# S23: Postgres reserves its main shared memory once, at start (shared_memory_size, 150 MB with shared_buffers = 128 MB), and
+# only touches more of it as its cache fills. Its shmem is bounded while it stays inside that reservation plus 8 MiB for
+# dynamic segments (1 MiB measured), if every sample of the run reports this same reservation; otherwise S11's rule judges it.
+DATABASE_SHARED_MEMORY, DATABASE_DYNAMIC_MAX = 150 * MIB, 8 * MIB
 BOUNDED_FRACTION = 0.10
 BOUNDED_MIN = dict(fds=16, threads=8, pids=8, established_in=16, established_out=16, time_wait=64, connections=4, idle_in_transaction=2,
                    outbox_pending=8, outbox_pending_after_failed_attempt=2, delivery_jobs_open=2, locks_waiting=4, wal_bytes=64 * MIB,
@@ -88,7 +92,7 @@ INPUTS = ['scripts/performance/p14_oracle.py', 'scripts/performance/oracle_load.
          [f'deploy/pins/{n}.env' for n in ('app', 'gateway', 'release', 'valhalla', 'caddy', 'postgis', 'martin', 'public', 'nominatim')]
 LIMITATIONS = [
     'Oracle staging (maps.labouffe.in), one 4-CPU arm64 VM serving and generating: the adopted small_pilot mix of 200 logical '
-    'tiles/s plus 20 dynamic operations/s from 25 logical actors for eight hours, in six 0.3-CPU generator shards on the stack '
+    'tiles/s plus 20 dynamic operations/s from 25 logical actors for eight hours, in six generator shards of at most one CPU each on the stack '
     'ingress network. The generator shares the VM with the stack it measures: no separate generator host exists (user, '
     '16 Dec 2026), and the Mac\'s link measured 4-27 Mbps (P14-T004 E15/E16). capacity_rated and production_ready stay false.',
     'No edge or cache is on this path: the origin answered every logical tile; immutable_tile_hit is not measured (D23, D24).',
@@ -345,6 +349,8 @@ def series(samples, window, spec):
         for service, c in line['containers'].items():
             for key in ('anon', 'shmem'):
                 put(f'memory:{service}:{key}', t, c.get(key), c.get('memory_max'))
+            if service == 'database' and f'memory:{service}:shmem' in out:
+                out[f'memory:{service}:shmem'].setdefault('reserved', []).append(db.get('shared_memory_bytes'))
             for key in ('fds', 'threads', 'pids', 'established_in', 'established_out', 'time_wait'):
                 put(f'bounded:{service}:{key}', t, c.get(key))
             put(f'restarts:{service}', t, c.get('restarts'))
@@ -397,8 +403,10 @@ def judge_growth(all_series, spec, acknowledged_writes):
             limit = s['limit']
             allowed = max(MEMORY_GROWTH_MIN, MEMORY_GROWTH_FRACTION * limit) if limit else MEMORY_GROWTH_MIN
             projected = m7 + max(0.0, slope) * (HORIZON_HOURS - BUCKETS)
-            grew = m7 - m1 > allowed and (limit is None or projected > LIMIT_FRACTION * limit)
-            row.update(limit=limit, slope_per_hour=slope, growth=m7 - m1, growth_allowed=allowed, projected_at_one_week=projected,
+            reserved = set(s.get('reserved') or [None])
+            inside_reservation = reserved == {DATABASE_SHARED_MEMORY} and max(values) <= DATABASE_SHARED_MEMORY + DATABASE_DYNAMIC_MAX
+            grew = m7 - m1 > allowed and (limit is None or projected > LIMIT_FRACTION * limit) and not inside_reservation
+            row.update(limit=limit, inside_reservation=inside_reservation, slope_per_hour=slope, growth=m7 - m1, growth_allowed=allowed, projected_at_one_week=projected,
                        verdict='growth' if grew else 'bounded')
         elif cls == 'bounded':
             # Counts may move by a fraction of their level; byte series sit on large baselines (the root filesystem, WAL
