@@ -18,7 +18,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
       address and PIN lookups with skeleton rows.
 - [x] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
-- [ ] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
+- [x] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
       screen (`Workspace.tsx` went in P4.2). Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
 - [ ] **P4.9 · Sonnet** (after P4.8): Update every affected spec and fixture from the interaction map. Change selectors,
       never weaken an assertion. No new browser test unless the brief names it. Typecheck.
@@ -149,3 +149,23 @@ The usage limit stopped its agent before the first browser result was read; anot
 
 Verified: types; 231 unit tests; `shell.spec.ts` 10 of 10 on Chromium desktop before the two fixes and 10 of 10 on the iPhone profile across the runs after them.
 Chromium after the fixes is covered by the full run of P4.8.
+
+## P4.8, 23 December 2026
+
+`style.css`, `workspace.css` and the placeholder screen are gone. `shell/panels.css` styles the panels until phases 5 to 7 rebuild them, and every stylesheet names
+package tokens. `paintPage` puts the package's `.dark` on the document element before the first paint and at every change, so dialogs and the browser's own bar follow.
+
+- A deployment without a release shows the shell with a message and "Retry map". Directions and the map controls that need a map are off, and no map is built.
+- `credit.ts` folds MapLibre's attribution behind a short name. OpenStreetMap is named only where the full text names it. A phone shows the scale for 3 s after a zoom.
+- Review: the message claimed "nothing has been published" for faults and lost connections too, so it now gives no reason. The bar stayed light in the dark. `isCapabilities`
+  and its two tests had no caller left and were deleted. Two probe scripts looked for `api/v1/capabilities` in the page's code, which no longer asks for it.
+
+Verified: types; 232 unit tests; 95 foundation tests, the guard and the shared sign-in checks; `shell.spec.ts` 24 of 24 and `foundation.spec.ts` 28 of 28 on Chromium desktop
+and WebKit iPhone emulation; the gate 10 of 11 (`frame_floor` needs staging); all pictures looked at. The review's two defects were caught in the browser: the page
+not repainted on a theme change, and Retry showing no check in progress. Startup JavaScript was 380.8 of 410 KiB before the review's small changes.
+
+First failures kept: one start-up test ran out of 6 s taking its last picture, after all its assertions, in the first test of a cold browser (cause not known; the unchanged
+suite then passed whole). `map-suite.sh` prints the previous run's results when the probe refuses to start, which looked like a pass; compare the evidence folder's time.
+
+Not run: the two probe scripts (compiled only) and the VoiceOver specs. Left for phase 5: buttons in `SearchPanel` ("Select <id>") and `InThisView` ("Inspect <ref>") have
+an accessible name that differs from their visible text.

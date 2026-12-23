@@ -16,7 +16,7 @@ export function Account(){
  useEffect(()=>{if(authenticated)signIn.dismiss();},[authenticated,signIn.dismiss]);
  return <div className="account" aria-label="Account">
   {session?.available&&(authenticated?<><span>{session.mfa?'Signed in · MFA verified':'Signed in'}</span><button onClick={()=>void controller.logout()}>Sign out</button></>:mapsIdentity?<button disabled={signIn.open} onClick={signIn.start}>Sign in</button>:<form method="post" action={sessionEndpoint+'login'}><button type="submit">Sign in</button></form>)}
-  {mapsIdentity&&sheetLoaded&&<SignInSheet open={signIn.open} onCancel={signIn.cancel} model={signIn.model} theme="light"/>}
+  {mapsIdentity&&sheetLoaded&&<SignInSheet open={signIn.open} onCancel={signIn.cancel} model={signIn.model} theme={document.documentElement.classList.contains('dark')?'dark':'light'}/>}
   {message&&<div className="account-notice"><span role="status">{message}</span><button onClick={()=>void controller.refresh()}>Check account</button>{mapsIdentity&&!authenticated&&<button onClick={()=>void controller.logout()}>Retry sign out</button>}</div>}
  </div>;
 }

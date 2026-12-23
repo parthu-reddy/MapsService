@@ -104,12 +104,13 @@ try:
   with ssl.create_default_context().wrap_socket(sock,server_hostname='maps.test'):pass
  raise AssertionError('Untrusted local CA accepted')
 except ssl.SSLCertVerificationError:pass
-code,headers,page=request('/maps-service/');assert code==200 and 'Atlas' in page
-assets=re.findall(r'(?:src|href)="(/maps-service/assets/[^"]+)"',page);assert len(assets)>=2
+code,headers,page=request('/maps-service/');assert code==200 and 'labouffe Maps' in page
+assets=re.findall(r'(?:src|href)="(/maps-service/assets/[^"]+)"',page);assert len(assets)>=2;code_of_page=''
 for asset in assets:
  c,h,b=request(asset);assert c==200
  assert not re.search(r'https?://(?:edge|spatial|routing|database|cache)(?=[:/])',b) and 'https://attacker.invalid' not in b
- if asset.endswith('.js'):assert '/maps-service/' in b and 'api/v1/capabilities' in b
+ code_of_page+=b if asset.endswith('.js') else ''
+assert '/maps-service/' in code_of_page and 'api/v1/release/' in code_of_page
 c,h,b=request('/maps-service/api/v1/capabilities',headers={'X-Forwarded-Host':'attacker.invalid','X-Forwarded-Proto':'http','Forwarded':'host=attacker.invalid;proto=http'})
 v=json.loads(b);assert c==200 and v['release'] is None and not any(x['available'] for x in v['features'].values()) and 'attacker.invalid' not in b
 for path in ['/maps-service/api/missing','/outside','/metrics','/maps-service/metrics']:

@@ -41,7 +41,7 @@ SPECS = {
         'Devanagari and Kannada': {'map'},
     },
     'directions/routes': {'routes', 'metadata'},
-    'foundation/foundation': {'map', 'session'},
+    'foundation/foundation': {'map', 'session', 'location'},
     'identity/login': {'session'},
     'independent/client': {'map'},
     'mapexperience/workspace': {'map', 'links', 'location', 'search'},

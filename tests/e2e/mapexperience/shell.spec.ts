@@ -1,5 +1,7 @@
-import {test,expect,type Page,type Route} from '@playwright/test';
+import {test,expect,type Page,type Route,type TestInfo} from '@playwright/test';
 import {PNG} from 'pngjs';
+import axe from 'axe-core';
+import fs from 'node:fs/promises';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
 const url=process.env.MAPS_ASSET_CLIENT!;
@@ -7,11 +9,23 @@ const sheet=(p:Page)=>p.getByRole('region',{name:'Map panel'}),title=(p:Page)=>s
 const status=(p:Page)=>p.getByRole('status',{name:'Map status'});
 const ready=(p:Page)=>expect(status(p)).toHaveText('Streets map ready.',{timeout:25000});
 async function raise(p:Page){const grip=p.getByRole('button',{name:'Expand panel'});if(await grip.count()&&await grip.getAttribute('aria-expanded')==='false')await grip.click();}
+const measure=(p:Page)=>p.evaluate(()=>{const page=document.scrollingElement!;
+ return {scroll:{scroll_width:page.scrollWidth,scroll_height:page.scrollHeight,inner_width:innerWidth,inner_height:innerHeight},glass:[...document.querySelectorAll('*')].filter(e=>e.checkVisibility({visibilityProperty:true})&&getComputedStyle(e).backdropFilter!=='none'&&(getComputedStyle(e).backdropFilter??'')!=='').length};});
 /** The page is exactly the screen, and at most four parts of it are glass. */
 async function calm(p:Page){
- const {over,glass}=await p.evaluate(()=>{const page=document.scrollingElement!;
-  return {over:[page.scrollWidth-innerWidth,page.scrollHeight-innerHeight],glass:[...document.querySelectorAll('*')].filter(e=>e.checkVisibility({visibilityProperty:true})&&getComputedStyle(e).backdropFilter!=='none'&&(getComputedStyle(e).backdropFilter??'')!=='').length};});
- expect(Math.max(...over),'the page scrolls').toBeLessThanOrEqual(0);expect(glass,'glass surfaces').toBeLessThanOrEqual(4);expect(glass).toBeGreaterThan(0);
+ const {scroll,glass}=await measure(p);
+ expect(Math.max(scroll.scroll_width-scroll.inner_width,scroll.scroll_height-scroll.inner_height),'the page scrolls').toBeLessThanOrEqual(0);expect(glass,'glass surfaces').toBeLessThanOrEqual(4);expect(glass).toBeGreaterThan(0);
+}
+/** What the page as a whole shows: the package's dark tokens or its light ones. */
+const ground=(p:Page)=>p.evaluate(()=>{const root=document.documentElement,style=getComputedStyle(root);return [root.classList.contains('dark'),style.getPropertyValue('--color-paper').trim(),style.colorScheme,document.querySelector('meta[name=theme-color]')?.getAttribute('content')===style.getPropertyValue('--color-paper-sunken').trim()?'bar':'another bar'].join(' ');});
+const DARK='true #12161c dark bar',LIGHT='false #fffcf8 light bar';
+/** The source name and the scale stand clear of each other, the sheet and the controls. */
+async function uncrowded(p:Page){
+ const boxes:{name:string;x:number;y:number;width:number;height:number}[]=[];
+ for(const [name,found] of [['source',p.locator('.maplibregl-ctrl-attrib summary')],['scale',p.locator('.maplibregl-ctrl-scale')],['sheet',sheet(p)],['controls',p.getByRole('group',{name:'Map controls'})]] as const)if(await found.isVisible())boxes.push({name,...(await found.boundingBox())!});
+ expect(boxes.map(b=>b.name)).toContain('source');
+ const crossed=boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height).map(b=>a.name+' on '+b.name));
+ expect(crossed.filter(pair=>pair!=='sheet on controls')).toEqual([]);
 }
 /** Counts the map's WebGL contexts: a restyle makes none, a rebuild makes a second. */
 async function countContexts(p:Page){
@@ -129,6 +143,8 @@ test('a pin dropped by press, right-click or key shows what is here',async({page
  await ready(page);await canvas.focus();await page.keyboard.press('p');await expect.poll(asked).toEqual([4,3]);await expect.poll(()=>cancelled.sort()).toEqual(['at-point','reverse']);await expect(marker).toHaveCount(1);
  // The pin outlives a change of style.
  await page.emulateMedia({colorScheme:'dark'});await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(marker).toHaveCount(1);
+ // The pin keeps a rim that shows on the dark ground.
+ await expect(marker.locator('> *')).toHaveCSS('border-top-color','rgb(255, 255, 255)');
  await page.reload();await expect(title(page)).toHaveText('Explore');await expect(marker).toHaveCount(0);
 });
 test('a tapped place opens over the map, survives a pan and is dismissed by an empty tap',async({page},info)=>{
@@ -157,6 +173,15 @@ test('a tapped place opens over the map, survives a pan and is dismissed by an e
 test('In this view reaches a feature, its card and a public link by keyboard alone',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);expect(await marked(page)).toBe(0);
+ // The source is named briefly and never as OpenStreetMap for this fixture; the full required text opens by keyboard.
+ const source=page.locator('.maplibregl-ctrl-attrib summary'),full=page.getByText('MapsService self-authored synthetic fixture; no actual India coverage');
+ await expect(source).toHaveText('Map data');await expect(source).toHaveAccessibleName('Map data, full attribution');await expect(full).toBeHidden();await uncrowded(page);
+ await source.focus();await page.keyboard.press('Enter');await expect(full).toBeVisible();await page.keyboard.press('Enter');await expect(full).toBeHidden();
+ // A phone shows the scale only for a moment after a zoom.
+ const scale=page.locator('.maplibregl-ctrl-scale'),phone=page.viewportSize()!.width<768;
+ await expect(scale).toBeVisible({visible:!phone});
+ await page.locator('.map-canvas canvas').focus();await page.keyboard.press('+');await expect(scale).toBeVisible();await uncrowded(page);await page.keyboard.press('-');
+ if(phone)await expect(scale).toBeHidden();await ready(page);
  // With nothing selected the view itself can be shared.
  await sheet(page).getByRole('button',{name:'Share',exact:true}).press('Enter');const link=sheet(page).getByLabel('Public view link',{exact:true});await expect(link).toHaveValue(/[?&]lon=/);await expect(link).not.toHaveValue(/tile=/);
  // The camera's own arithmetic can leave 77.60799999999995.
@@ -208,13 +233,16 @@ test('Auto follows the system on the living map, and a style in the link wins ov
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
  const darkReady=()=>expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
  const radio=(name:string)=>page.getByRole('radio',{name,exact:true}),layers=async()=>{await page.getByRole('button',{name:'Layers',exact:true}).click();await raise(page);};
+ // What the page is when the first thing appears in it.
+ await page.addInitScript(()=>new MutationObserver((_,watch)=>{if(document.getElementById('root')?.firstChild){watch.disconnect();Object.assign(window,{firstPaintDark:document.documentElement.classList.contains('dark')});}}).observe(document,{childList:true,subtree:true}));
  // The first map is built dark: no light style is asked for.
  await page.goto(url);await darkReady();expect(styles).toEqual(['dark']);
+ expect(await page.evaluate(()=>(window as unknown as {firstPaintDark:boolean}).firstPaintDark)).toBe(true);expect(await ground(page)).toBe(DARK);
  const locate=page.getByRole('group',{name:'Map controls'}).getByRole('button',{name:'Locate me',exact:true}),dot=page.locator('.maplibregl-marker.location-dot');
  await locate.click();await expect(dot).toHaveCount(1);await darkReady();await locate.click();await expect(locate).toHaveAttribute('aria-pressed','true');
- await page.emulateMedia({colorScheme:'light'});await ready(page);
+ await page.emulateMedia({colorScheme:'light'});await ready(page);expect(await ground(page)).toBe(LIGHT);
  expect(await contexts()).toBe(1);await expect(dot).toHaveCount(1);await expect(locate).toHaveAttribute('aria-pressed','true');
- await page.goto(url+'?style=dark');await darkReady();await layers();await expect(radio('Dark')).toBeChecked();
+ await page.goto(url+'?style=dark');await darkReady();await layers();await expect(radio('Dark')).toBeChecked();expect(await ground(page)).toBe(DARK);
 });
 test('a chosen style survives a reload, and a recalled view is no choice',async({page},info)=>{
  await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
@@ -274,4 +302,37 @@ test('the controls and the keyboard do the same things',async({page,context},inf
  // Explicit platform fault, as in the location specs: an engine keeps its grant once given.
  await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:1} as GeolocationPositionError);});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
  await calm(page);await page.screenshot({path:info.outputPath('denied.png')});await dismiss.click();await expect(dismiss).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');
+});
+
+/** One state of the shell as the phase 4 gate reads it, with its picture. */
+async function capture(p:Page,info:TestInfo,state:string,theme:'light'|'dark'){
+ // The spring and the colours have come to rest.
+ await p.waitForTimeout(600);await calm(p);await uncrowded(p);
+ await p.screenshot({path:info.outputPath(`phase4-${state}-${theme}.png`)});
+ await p.evaluate(axe.source);
+ const violations=await p.evaluate(async()=>(await (window as unknown as {axe:typeof axe}).axe.run(document,{resultTypes:['violations']})).violations.map(v=>({rule:v.id,impact:v.impact,targets:v.nodes.slice(0,3).map(n=>n.target.join(' '))})));
+ expect.soft(violations.filter(v=>v.impact==='serious'||v.impact==='critical'),state+' '+theme).toEqual([]);
+ return {state,theme,...await measure(p),axe:{version:axe.version,violations}};
+}
+for(const theme of ['light','dark'] as const)test('the four states are recorded for the phase 4 gate in '+theme,async({page},info)=>{
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ const contexts=await countContexts(page),{answers,held}=await releasedServices(page),states=[];
+ await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);
+ const layers=async()=>{await page.getByRole('button',{name:'Layers',exact:true}).click();await expect(title(page)).toHaveText('Layers');},home=async()=>{await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');};
+ let switched:{contexts_before:number;contexts_after:number}|undefined;
+ if(theme==='dark'){
+  // The dark states are reached by a switch on the living map.
+  const before=await contexts();await layers();await raise(page);await page.getByRole('radio',{name:'Dark',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+  switched={contexts_before:before,contexts_after:await contexts()};await home();
+  const grip=page.getByRole('button',{name:'Collapse panel'});if(await grip.count())await grip.click();
+ }
+ expect(await ground(page)).toBe(theme==='dark'?DARK:LIGHT);
+ states.push(await capture(page,info,'home',theme));
+ const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768,x=wide?(card.x+card.width+size.width)/2:size.width/2,y=wide?size.height/2:(84+card.y)/2;
+ await page.mouse.click(x,y);await expect(title(page)).toHaveText('Place details');states.push(await capture(page,info,'place',theme));await home();
+ await page.locator('.map-canvas canvas').focus();await page.keyboard.press('p');await expect(title(page)).toHaveText("What's here");
+ await expect.poll(()=>[held.address.length,held.pin.length]).toEqual([1,1]);await held.address[0].fulfill(answers.address);await held.pin[0].fulfill(answers.pin);
+ await expect(page.getByRole('button',{name:'Explore PIN 560001',exact:true})).toBeVisible();states.push(await capture(page,info,'pin',theme));await home();
+ await layers();states.push(await capture(page,info,'layers',theme));
+ await fs.writeFile(info.outputPath('phase4-evidence.json'),JSON.stringify({format:'maps-phase4-evidence-v1',project:info.project.name,states,...(switched?{theme_switch:switched}:{})},null,1));
 });

@@ -296,7 +296,7 @@ def phase3() -> None:
     check('no package custom property collides with a Maps one', not (maps_vars & package_vars), sorted(maps_vars & package_vars))
     check('the package preflight is scoped to its own subtree', '@scope ([data-lb-ui])' in package_css
           and not re.search(r'(?m)^\s*(?:\*|html|body|button|h[1-6]|p)\s*[,{]', package_css.split('@scope ([data-lb-ui])')[0]))
-    style = re.sub(r'/\*.*?\*/', '', (web / 'style.css').read_text(), flags=re.S)
+    style = re.sub(r'/\*.*?\*/', '', (web / 'shell/panels.css').read_text(), flags=re.S)
     unscoped = []
     for block in re.findall(r'([^{}]+)\{', style):
         if block.strip().startswith('@'):

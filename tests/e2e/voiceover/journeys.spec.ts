@@ -18,7 +18,7 @@ const test=base.extend<{journey:Journey},{voice:VoiceOver}>({
   let outcome='failed',failure:string|null=null;
   try{
    await network(true);await browser.open(url);// Only page-load judges the title: in Safari its announcement can give way to the first link before it is read.
-   if(id.endsWith('/page-load'))await journey.hears('Page title',/Atlas\W+Maps/,30000);else await voice.listener.expect('Page',/Atlas\W+Maps|Skip to public map/,from,30000);
+   if(id.endsWith('/page-load'))await journey.hears('Page title',/labouffe\W+Maps/,30000);else await voice.listener.expect('Page',/labouffe\W+Maps|Skip to map/,from,30000);
    // VoiceOver goes on to read the page by itself. Give the app time to finish loading, then silence that reading.
    await new Promise(r=>setTimeout(r,8000));await journey.hush();
    await use(journey);

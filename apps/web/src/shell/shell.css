@@ -7,7 +7,7 @@ body:has(.shell){overflow:hidden}
 .shell .map-canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .shell .maplibregl-canvas:focus-visible{outline:3px solid var(--color-maps-accent);outline-offset:-3px}
 .shell :is(button,a):focus-visible{outline:3px solid var(--color-maps-accent);outline-offset:2px}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
 .shell .skip-links{position:fixed;z-index:50;top:0;left:0;display:block}
 .shell .skip-links a{position:absolute;top:var(--edge);left:var(--edge);padding:12px 16px;white-space:nowrap;border-radius:var(--radius-sm);background:var(--color-paper);color:var(--color-ink);box-shadow:var(--elevation-3)}
@@ -15,6 +15,7 @@ body:has(.shell){overflow:hidden}
 
 .shell .search-pill{position:fixed;z-index:20;top:calc(var(--edge) + var(--safe-top));left:var(--edge);width:min(var(--card-width),calc(100% - 2*var(--edge)));height:var(--pill-height);display:flex;align-items:center;gap:0;padding:0 6px}
 .shell .search-pill[data-covered]{visibility:hidden}
+.shell .search-pill>.brand-home{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--color-maps-accent-ink)}
 .shell .search-pill>#map-search{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;border:0;border-radius:var(--radius-full);background:transparent;color:var(--color-ink-2);font-size:14px;letter-spacing:-.01em;text-align:start;cursor:pointer}
 #map-search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #map-search svg{flex-shrink:0}
@@ -26,12 +27,14 @@ body:has(.shell){overflow:hidden}
 
 /* MapLibre places the outer element, so the pin inside it is what drops. */
 .shell .pin-marker{pointer-events:none}
+/* The package's pin rims itself with the paper colour, which is nearly the ground of the dark map. */
+.shell .pin-marker>*{border-color:var(--color-white)!important}
 .shell .pin-marker>*{animation:maps-pin-drop var(--duration-slow) var(--ease-spring) backwards}
 @keyframes maps-pin-drop{from{transform:translateY(-28px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.shell .pin-marker>*{animation:none}}
 
 /* The dot is the fix; the circle around it is how sure the device is. */
-.shell .location-dot{width:16px;height:16px;border:3px solid var(--color-paper);border-radius:50%;background:var(--color-maps-accent);box-shadow:var(--elevation-2);pointer-events:none}
+.shell .location-dot{width:16px;height:16px;border:3px solid var(--color-white);border-radius:50%;background:var(--color-maps-accent);box-shadow:var(--elevation-2);pointer-events:none}
 .shell .location-dot i{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid var(--color-maps-accent);border-radius:50%;background:color-mix(in srgb,var(--color-maps-accent) 14%,transparent)}
 .shell .location-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--color-maps-accent);animation:location-pulse 2s var(--ease-out) infinite}
 @keyframes location-pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
@@ -51,11 +54,25 @@ body:has(.shell){overflow:hidden}
 /* A phone's sheet pushes the source line and the scale up with it, as far as half the screen. */
 .shell :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){bottom:min(var(--sheet-clear),50dvh)}
 .shell[data-shape=card] .maplibregl-ctrl-bottom-left{left:calc(var(--edge) + var(--card-width))}
-.shell .maplibregl-ctrl-attrib{max-width:100%;font-size:10px}
+.shell[data-shape=bottom] .maplibregl-ctrl-bottom-right{right:auto;left:0}
+.shell[data-shape=bottom] .maplibregl-ctrl-bottom-left{margin-bottom:44px}
+.shell[data-shape=bottom] .maplibregl-ctrl-scale{visibility:hidden}
+.shell[data-shape=bottom] .map-canvas.scale-shown .maplibregl-ctrl-scale{visibility:visible}
+.shell .maplibregl-ctrl-scale{border-color:var(--color-ink-2);background:color-mix(in srgb,var(--color-paper) 82%,transparent);color:var(--color-ink);font-family:var(--font-sans)}
+/* The short source name is the button; the full required text opens above it. MapLibre's own icon and box make way. */
+.shell .maplibregl-ctrl.maplibregl-ctrl-attrib{position:relative;min-height:0;margin:0 8px 4px;padding:0;background:none;font-size:11px}
+.shell .maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{position:static;display:flex;align-items:center;width:auto;height:44px;padding:0;background:none;border-radius:var(--radius-full)}
+.shell .maplibregl-ctrl-attrib-button span{display:flex;align-items:center;gap:6px;padding:4px 10px;white-space:nowrap;border:1px solid var(--color-paper-line);border-radius:var(--radius-full);background:var(--color-paper);color:var(--color-ink)}
+.shell .maplibregl-ctrl-attrib-button span::after{content:"i";display:grid;place-items:center;width:14px;height:14px;border:1px solid var(--color-ink-2);border-radius:50%;font-weight:700;font-size:10px}
+.shell .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-inner{position:absolute;bottom:100%;right:0;width:max-content;max-width:min(300px,80vw);padding:8px 12px;white-space:normal;line-height:1.5;border:1px solid var(--color-paper-line);border-radius:var(--radius-md);background:var(--color-paper);color:var(--color-ink);box-shadow:var(--elevation-2);pointer-events:auto}
+.shell[data-shape=bottom] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-inner{right:auto;left:0}
+.shell .maplibregl-ctrl-attrib a{color:var(--color-maps-accent-ink)}
 
 .shell .map-toast{position:fixed;z-index:40;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);right:calc(var(--edge) + 60px);display:flex;flex-direction:column;gap:8px;padding:10px 14px;font-size:14px;line-height:1.45}
-.shell .map-toast>div:not(.sr-only){display:flex;align-items:center;gap:12px}
+.shell .map-toast>div:not(.visually-hidden){display:flex;align-items:center;gap:12px}
 .shell .map-toast span{flex:1;min-width:0;overflow-wrap:anywhere}
+.shell[data-unavailable] .map-toast{top:30dvh;right:calc(2*var(--edge) + 48px);text-align:center}
+.shell[data-unavailable] .map-toast>div:not(.visually-hidden){flex-direction:column}
 .shell[data-shape=card] .map-toast{top:calc(var(--edge) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));right:auto;max-width:min(460px,calc(100% - var(--card-width) - 4*var(--edge) - 48px))}
 
 /* Holds the sheet, which places itself, or the message shown when its code did not arrive. */
@@ -86,20 +103,19 @@ body:has(.shell){overflow:hidden}
 .shell .whats-here .coordinate-row button{min-width:64px;min-height:44px}
 .shell .whats-here h4{margin:8px 0 0;font-weight:700}
 .shell .whats-here small{display:block;color:var(--color-ink-2)}
+.shell .whats-here ul{list-style:none;padding:0}
+.shell .whats-here li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
 .shell .skeleton-rows>*{height:14px;margin:10px 0}
 .shell .skeleton-rows>:last-child{width:60%}
 .shell .workspace .search-provenance{overflow-wrap:anywhere}
 .shell .view-error{padding:10px 12px;border-radius:var(--radius-sm);background:var(--color-warning-bg);color:var(--color-warning);font-size:13px}
-/* The layers level. The old page's button and label rules still reach it, so a switch, a choice and a select say their
-   own. A select keeps its height in WebKit only without the native look, so it draws its own arrow. */
+/* The layers level. The panels' button and label rules (panels.css) still reach it, so a switch, a choice and a select
+   say their own. A select keeps its height in WebKit only without the native look, so it draws its own arrow. */
 .shell .workspace [role=switch]{display:flex;width:100%;min-height:44px;justify-content:space-between;gap:12px;margin:0;padding:0;border:0;background:none;color:var(--color-ink);font-size:14px;text-align:start}
 .shell .workspace [role=switch] small{display:block;margin:2px 0 0;font-size:12px;color:var(--color-ink-2)}
 .shell .workspace [role=radio]{margin:0;font-size:14px}
 .shell [data-level=layers] select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--color-paper-line);border-radius:var(--radius-sm);background:linear-gradient(45deg,transparent 50%,var(--color-ink-2) 50%) right 17px center/5px 5px no-repeat,linear-gradient(135deg,var(--color-ink-2) 50%,transparent 50%) right 12px center/5px 5px no-repeat,var(--color-paper);color:var(--color-ink);font-size:16px}
 .shell .workspace .highways label{display:flex;align-items:center;min-height:44px;margin:0;font-size:14px}
-/* The account's notice belongs to its level now, not to a corner of the page. */
-.shell .account{display:flex;flex-wrap:wrap;margin:0;max-width:none;font-size:14px}
-.shell .account-notice{position:static;width:100%;max-height:none;box-shadow:none}
 /* The place card and sharing: what can be done comes before where the details came from. */
 .shell .place-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .shell .share-view{margin:8px 0}

@@ -1,5 +1,6 @@
 import {Map as MapGL,NavigationControl,ScaleControl,AttributionControl} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '@labouffe/ui/labouffe-ui.css';
 import './country.css';
 import {countryStyle} from './countryStyle';
 const status=document.querySelector<HTMLElement>('#status')!,quality=document.querySelector<HTMLElement>('#quality')!,selection=document.querySelector<HTMLElement>('#selection')!;

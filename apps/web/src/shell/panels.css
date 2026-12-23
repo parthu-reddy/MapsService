@@ -1,0 +1,83 @@
+/* What the panels inside the sheet look like, and the little that shows before the shell has arrived. Phases 5 to 7
+   replace the panels; until then their rules live here. Every colour, radius and shadow is a token of @labouffe/ui, so
+   the .dark class on the document element carries all of them to the dark ground. */
+html{color-scheme:light;font-family:var(--font-sans);color:var(--color-ink);background:var(--color-paper-sunken);font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+#root>p[role=status]{padding:16px}
+
+/* A button or a field of a panel. */
+.workspace button,.release-notice button{font:inherit;font-size:12px;min-height:44px;padding:9px 12px;border:1px solid var(--color-paper-line);border-radius:var(--radius-sm);background:var(--color-paper-sunken);color:var(--color-ink);cursor:pointer}
+.workspace button:disabled,.release-notice button:disabled{opacity:.55;cursor:default}
+.workspace button[aria-pressed=true]{background:var(--color-maps-accent);color:var(--color-white);border-color:var(--color-maps-accent)}
+.workspace input:not([type=checkbox]),.workspace select{display:block;width:100%;min-width:0;min-height:44px;margin:6px 0;padding:9px 7px;font:inherit;font-size:12px;border:1px solid var(--color-ink-3);border-radius:var(--radius-xs);background:var(--color-paper);color:var(--color-ink)}
+.workspace input[type=checkbox]{margin:0 9px 0 0;accent-color:var(--color-maps-accent)}
+.workspace :focus-visible,.release-notice :focus-visible{outline:3px solid var(--color-maps-accent);outline-offset:2px}
+
+.workspace fieldset{border:0;padding:15px 0;margin:0;border-bottom:1px solid var(--color-paper-line);min-width:0}
+.workspace legend{font-size:12px;font-weight:700;padding:8px 0 0}
+.workspace label{display:block;font-size:12px;margin:8px 0}
+.workspace label:has(input[type=checkbox]){min-height:36px;display:flex;align-items:center;flex-wrap:wrap}
+.workspace label:has(input[type=checkbox]) small{flex-basis:100%}
+.workspace small{display:block;margin:5px 0 12px 23px;color:var(--color-ink-2);font-size:11px}
+.workspace summary{font-size:12px;padding:15px 0;cursor:pointer;font-weight:700}
+.workspace [role=status]{font-size:12px;line-height:1.6}
+.coordinate-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inspector-note{border-top:1px solid var(--color-paper-line);padding-top:16px}
+.capability p{font-size:11px;color:var(--color-ink-2)}
+
+/* The sections of the panels, each under a line. */
+.postal-explorer,.directions-panel,.search-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
+
+.postal-explorer h2{font-size:19px}
+.postal-explorer h3{font-size:16px}
+.postal-explorer p,.postal-explorer li{font-size:12px;line-height:1.6}
+.postal-explorer ul{list-style:none;padding:0}
+.postal-explorer li{margin:10px 0;border-left:3px solid var(--color-success);padding-left:8px}
+.postal-explorer li.corner{border-left:3px dashed var(--color-warning)}
+.postal-explorer li span{display:block;font-size:11px;margin-top:4px}
+.postal-release{overflow-wrap:anywhere}
+.postal-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;margin-top:16px}
+.postal-legend span{padding-left:7px;border-left:3px solid}
+.postal-legend .selected{border-color:var(--color-info)}
+.postal-legend .edge{border-color:var(--color-success)}
+.postal-legend .corner{border-color:var(--color-warning);border-left-style:dashed}
+
+.directions-panel h2{font-size:21px}
+.directions-panel h3{font-size:13px}
+.directions-panel p{font-size:12px;line-height:1.6}
+.directions-panel .route-stops{list-style:none;padding:0;margin:10px 0}
+.directions-panel .route-actions{display:flex;gap:5px;flex-wrap:wrap}
+.route-choices label{padding:10px 6px;border:1px solid var(--color-paper-line);border-radius:var(--radius-xs)}
+.route-choices input{accent-color:var(--color-maps-accent)}
+.directions-panel [aria-label="Selected route instructions"] ol{padding-left:18px}
+.directions-panel [aria-label="Selected route instructions"] button{text-align:left;width:100%;margin:4px 0}
+.directions-panel [aria-label="Selected route instructions"] span{display:block;font-size:11px;margin-top:5px}
+.directions-panel details p{overflow-wrap:anywhere}
+.routing-disclosure{color:var(--color-info);background:var(--color-info-bg);padding:10px;border-radius:var(--radius-xs)}
+
+.search-panel h2{font-size:21px}
+.search-panel h3{font-size:15px}
+.search-panel p,.search-panel dl{font-size:12px;line-height:1.6}
+.search-panel ul{list-style:none;padding:0}
+.search-panel li{margin:8px 0}
+.search-panel li button{width:100%;text-align:left}
+.search-panel li span{display:block;font-size:11px}
+.search-panel button{margin:4px 4px 4px 0}
+.search-panel .search-provenance,.directions-panel [aria-label$=" source"]{overflow-wrap:anywhere}
+
+.saved-route-panel h2{font-size:21px}
+.saved-route-panel h3{font-size:14px}
+.saved-route-panel p,.saved-route-panel li{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.saved-route-panel button{margin:4px 4px 4px 0}
+.saved-route-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--color-ink-2)}
+.account{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px}
+.account form{margin:0}
+.account-notice{display:flex;flex-direction:column;gap:12px;width:100%;padding:16px;background:var(--color-paper);border:1px solid var(--color-paper-line);border-radius:var(--radius-md);font-size:13px;line-height:1.5}
+.account-notice button{align-self:flex-end}
+.release-notice{position:relative;max-width:100%;min-width:0;margin:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.release-notice p{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+
+@media(prefers-reduced-motion:reduce){.workspace *,.area-studio *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

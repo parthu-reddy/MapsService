@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {addProtocol,AttributionControl,LngLat,Map as MapGL,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
+import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
 import {countryStyle} from '../countryStyle';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
+import {creditControl,scaleAfterZoom} from './credit';
 import {madeRoom,viewOf} from './camera';
 import {uncovered} from './uncover';
 import {approvedResource,mapRelease,type MapSource} from './map-release';
@@ -34,6 +35,8 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
   // What the visitor must act on: the status is then shown, with Retry, and not only read out.
   const fail=(message:string)=>{setReady(false);setFailed(true);setStatus(message);};
   building.current=theme;
+  // No release to build from: the shell shows that itself.
+  if(!releaseURL&&!release&&!countryURL)return;
   selection.mapReplaced();setReady(false);setFailed(false);setStatus('Checking public map resources…');camera.setShare('');
   void(async()=>{
    try{
@@ -58,7 +61,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
      transformRequest:raw=>{const url=approvedResource(raw,from);return {url:checked.owns(url)?checked.url(url):url,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
     const current=m;
     current.once('load',()=>{if(live()&&!broken)checked.mapLoad(null);});
-    observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new ScaleControl({unit:'metric'}));current.addControl(new AttributionControl({compact:false}));
+    observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new ScaleControl({unit:'metric'}));scaleAfterZoom(current);creditControl(current);
     current.getCanvas().setAttribute('aria-label','Interactive public map');current.getCanvas().setAttribute('aria-describedby','map-keyboard-help');
     if(isCountry&&fitCountry.current){fitCountry.current=false;current.once('load',()=>{if(live())current.fitBounds(INDIA,{padding:35,duration:0});});}
     let interactive=false,graphicsLost=false,refreshStates=true,switching=false,pending:AbortController|undefined;

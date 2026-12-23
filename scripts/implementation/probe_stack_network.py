@@ -31,10 +31,10 @@ def fetch(path,headers=None):
  try:
   with urllib.request.urlopen(req,timeout=8) as r:return r.status,dict(r.headers),r.read(1000000).decode()
  except urllib.error.HTTPError as e:return e.code,dict(e.headers),e.read(1000000).decode()
-code,headers,page=fetch('/');assert code==200 and 'Atlas' in page
+code,headers,page=fetch('/');assert code==200 and 'labouffe Maps' in page
 js=re.search(r'src="([^"]+\\.js)"',page).group(1);url='http://gateway:8080'+js
 with urllib.request.urlopen(url,timeout=8) as r:script=r.read(500000).decode();assert r.status==200
-assert '/maps/' in script and 'api/v1/capabilities' in script
+assert '/maps/' in script and 'api/v1/release/' in script
 code,headers,body=fetch('/api/v1/capabilities',{'X-Forwarded-Host':'attacker.invalid','X-Forwarded-Proto':'https'});v=json.loads(body);assert code==200 and v['release'] is None and not any(f['available'] for f in v['features'].values()) and 'attacker.invalid' not in body
 ready,_,body=fetch('/readyz');assert ready==503 and json.loads(body)['error']['code']=='NOT_READY'
 postal,_,body=fetch('/api/v1/postal-codes/at-point?lon=77.59&lat=12.97');assert postal==503 and json.loads(body)['error']['code']=='DATA_RELEASE_UNAVAILABLE'

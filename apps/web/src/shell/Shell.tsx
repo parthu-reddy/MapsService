@@ -1,12 +1,12 @@
 import type {ReleaseClient} from '../map/release';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {CircleUser,CornerUpRight,Search} from 'lucide-react';
+import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
+import {CircleUser,CornerUpRight,MapPin,Search} from 'lucide-react';
 import {Button,IconButton,Surface,surfaceStyle} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type {AssetRelease} from '../map-assets/load';
 import {DEFAULT_FILTERS,DEFAULT_VIEW,parseView,type MapScope} from '../map/model';
-import {startChoice,type StyleChoice} from '../map/theme';
+import {paintPage,startChoice,type StyleChoice} from '../map/theme';
 import {recalledView} from '../map/view-state';
 import {useCamera} from '../map/useCamera';
 import {useLocation} from '../map/useLocation';
@@ -45,8 +45,9 @@ const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>
  * mounted and only the current level is shown, so moving between levels loses no half-finished search, route or edit.
  *
  * With a static releaseURL the basemap comes from the public map services; an attached national release then serves
- * search, postal and directions only, beside it. Without a releaseURL the release serves the whole map. */
-export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,notices=[],assets:startupAssets,connection}:{releaseURL:string;release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
+ * search, postal and directions only, beside it. Without a releaseURL the release serves the whole map, and with
+ * `unavailable` there is nothing to build a map from: the shell says so. */
+export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
  const publicOnly=!!release&&!releaseURL;
  const [start]=useState(initial);
  const [scope,setScope]=useState<MapScope>(start.mapScope??(countryURL?'india':'regional'));
@@ -60,7 +61,13 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // The map keeps the first functions it is given, so what a tap opens is read through a ref.
  const tapped=useRef((_hit:boolean)=>{});
  const gestures=useMapGestures({wait:selected.notReady,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
- const {instance,country,status,failed,ready,retry}=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
+ const built=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
+ const {instance,country,ready}=built;
+ // Without a release the same toast carries the news and the way to ask again, in the middle of the empty map. It gives no
+ // reason: nothing published, a fault and a lost connection all end here.
+ const status=unavailable?unavailable.checking?'Checking map availability…':'The map is not available right now. Try again in a moment.':built.status;
+ const failed=!!unavailable||built.failed,retry=unavailable?.retry??built.retry;
+ useLayoutEffect(()=>paintPage(theme),[theme]);
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();setPin(null);fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
  const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,stack,detent,open,back,setDetent}=navigation;
@@ -98,25 +105,26 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const letGo=()=>{setPicker(null);showMap();};
  const wide=useMediaQuery(WIDE),[sheetHeight,setSheetHeight]=useState(0),{keepClear}=camera;
  useEffect(()=>{if(instance&&sheetHeight)keepClear(instance,freeSpace(wide,sheetHeight,window.innerHeight));},[instance,wide,sheetHeight,keepClear]);
- const {message:accountMessage}=useSession(),hasPostal=!release||!!release.pin?.services.postal;
- return <div className="shell" data-shape={wide?'card':'bottom'} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
+ const {message:accountMessage}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
+ return <div className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label="Skip links"><a href="#map-viewport">Skip to map</a><a href="#map-search">Skip to search</a><a href="#map-panel">Skip to panel</a></nav>
-  <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="sr-only" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
+  <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label="Search and account">
+   <a className="brand-home" href={import.meta.env.BASE_URL} aria-label="labouffe Maps home"><MapPin size={20} aria-hidden="true"/></a>
    <button id="map-search" type="button" onClick={()=>open('results')}><Search size={20} aria-hidden="true"/><span>Search places or PIN codes</span></button>
-   <IconButton surface="none" label="Directions" onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
+   <IconButton surface="none" label="Directions" disabled={!!unavailable} onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
    {!publicOnly&&<IconButton surface="none" label={accountMessage?'Account, needs attention':'Account'} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
   </Surface>
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
-  <p id="map-keyboard-help" className="sr-only">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
+  <p id="map-keyboard-help" className="visually-hidden">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
   {/* One toast for the map and the location: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
-  <div className={failed||place.problem?'map-toast':'sr-only'} data-surface={(failed||place.problem)&&!help?'glass-float':undefined} style={failed||place.problem?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
-   <div className={failed?undefined:'sr-only'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button size="sm" variant="secondary" onClick={retry}>Retry map</Button>}</div>
-   <div className={place.problem?undefined:'sr-only'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button size="sm" variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
+  <div className={failed||place.problem?'map-toast':'visually-hidden'} data-surface={(failed||place.problem)&&!help?'glass-float':undefined} style={failed||place.problem?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
+   <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>Retry map</Button>}</div>
+   <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
-  <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
+  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
    instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

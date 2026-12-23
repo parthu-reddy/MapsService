@@ -9,7 +9,7 @@ test.afterEach(async()=>{await rm(flag,{force:true});});
 
 test('the plain-HTTP fixture gives each journey the text it listens for',async({page})=>{
  expect(new URL(url).protocol).toBe('http:');
- await page.goto(url);await expect(page).toHaveTitle('Atlas · Maps');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
+ await page.goto(url);await expect(page).toHaveTitle('labouffe Maps');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Streets map ready.',{timeout:25000});
  await expect(page.getByRole('link',{name:'Skip to map',exact:true})).toHaveAttribute('href','#map-viewport');
  const field=page.getByLabel('Place, address, PIN or coordinate',{exact:true}),status=page.getByRole('status',{name:'Search status',exact:true});
  const search=async(text:string,said:RegExp)=>{await field.fill(text);await field.press('Enter');await expect(status).toHaveText(said);await expect(field).toBeFocused();};

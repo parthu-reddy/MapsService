@@ -58,8 +58,8 @@ function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,
   <p role="status" aria-label="Address lookup status">{error??(!page?'Looking up the address…':nearest?'Nearest source places. Similar names may refer to different places.':'No source-backed matches in this candidate. This is not an exhaustive inventory.')}</p>
   {!page&&!error&&<SkeletonRows/>}
   {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry address lookup</button>}
-  {nearest&&<><h4>{nearest.label.text}</h4><p>{nearest.id} · {nearest.geometry_status}</p><AddressList address={nearest.address}/><button onClick={()=>show(nearest.id)} aria-label={'Select '+nearest.id}>Show this place</button></>}
-  {others.length>0&&<ul aria-label="Other places near this point">{others.map(f=><li key={f.id}><button onClick={()=>show(f.id)} aria-label={'Select '+f.id}>{f.label.text}<small>{f.id} · {f.address['addr:state']??'State unknown'}</small></button></li>)}</ul>}
+  {nearest&&<><h4>{nearest.label.text}</h4><p>{nearest.id} · {nearest.geometry_status}</p><AddressList address={nearest.address}/><button onClick={()=>show(nearest.id)} aria-label={'Select '+nearest.id}>Select</button></>}
+  {others.length>0&&<ul aria-label="Other places near this point">{others.map(f=><li key={f.id}><span>{f.label.text}<small>{f.id} · {f.address['addr:state']??'State unknown'}</small></span><button onClick={()=>show(f.id)} aria-label={'Select '+f.id}>Select</button></li>)}</ul>}
   {page&&<SearchProvenance page={page} release={release} countrySearch={countrySearch}/>}
  </section>;
 }
