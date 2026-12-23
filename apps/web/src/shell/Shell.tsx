@@ -108,7 +108,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    {!publicOnly&&<IconButton surface="none" label={accountMessage?'Account, needs attention':'Account'} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
   </Surface>
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
-  <p id="map-keyboard-help" className="sr-only">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and Browse visible features for a keyboard alternative.</p>
+  <p id="map-keyboard-help" className="sr-only">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
   {/* One toast for the map and the location: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
   <div className={failed||place.problem?'map-toast':'sr-only'} data-surface={(failed||place.problem)&&!help?'glass-float':undefined} style={failed||place.problem?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>

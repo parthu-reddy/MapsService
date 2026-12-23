@@ -12,6 +12,13 @@ export function viewOf(map:Camera,theme:Theme):View{
 export function cameraIsPublic(state:{privateFocus:boolean;sensitiveLocation:boolean;locating:boolean}):boolean{
  return !state.privateFocus&&!state.sensitiveLocation&&!state.locating;
 }
+/** Why sharing is paused, in words for the visitor, or nothing. A fix pauses it for the life of the tab: clearing the
+ * location does not undo that, and only a new tab or a reload does. */
+export function shareReason(state:{privateFocus:boolean;sensitiveLocation:boolean;locating:boolean}):string{
+ if(state.privateFocus)return 'Share is paused while the map shows a private selection.';
+ if(state.locating)return 'Share is paused while your location is being found.';
+ return state.sensitiveLocation?'Share is paused in this tab because your location was used. Open the map in a new tab to share.':'';
+}
 export function coordinateMessage(lat:number):string{
  return Math.abs(lat)>85.051129?'Coordinate retained; the map view stops at the Mercator latitude limit.':'Coordinate shown without rounding your input.';
 }

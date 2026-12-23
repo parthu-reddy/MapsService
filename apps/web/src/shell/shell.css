@@ -100,3 +100,7 @@ body:has(.shell){overflow:hidden}
 /* The account's notice belongs to its level now, not to a corner of the page. */
 .shell .account{display:flex;flex-wrap:wrap;margin:0;max-width:none;font-size:14px}
 .shell .account-notice{position:static;width:100%;max-height:none;box-shadow:none}
+/* The place card and sharing: what can be done comes before where the details came from. */
+.shell .place-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.shell .share-view{margin:8px 0}
+.shell .share-view small{display:block;margin:4px 0;font-size:12px;line-height:1.5;color:var(--color-ink-2)}

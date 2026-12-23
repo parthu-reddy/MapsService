@@ -1,5 +1,6 @@
 import type {ExpressionSpecification,FilterSpecification,LayerSpecification} from 'maplibre-gl';
 import {publicReference,validateFilters,type Filters} from './model';
+import {HIGHLIGHT} from './selection';
 
 export type StateBoundary={id:string;name:string};
 export const stateBoundary:ExpressionSpecification=['all',['==',['get','class'],'administrative'],['==',['get','admin_level'],'4']];
@@ -10,7 +11,7 @@ type StyledMap={getStyle():{layers:LayerSpecification[]};getFilter(id:string):Fi
 export function applyFilters(map:StyledMap,filters:Filters,state:string,originals:Map<string,FilterSpecification|undefined>){
  const f=validateFilters(filters);
  for(const layer of map.getStyle().layers){
-  if(!('source-layer' in layer)||!['roads','boundaries'].includes(String(layer['source-layer'])))continue;
+  if(layer.id.startsWith(HIGHLIGHT)||!('source-layer' in layer)||!['roads','boundaries'].includes(String(layer['source-layer'])))continue;
   const id=layer.id;
   if(!originals.has(id))originals.set(id,map.getFilter(id) as FilterSpecification|undefined);
   const original=originals.get(id),narrow=(filter:FilterSpecification)=>map.setFilter(id,(original?['all',original,filter]:filter) as FilterSpecification);

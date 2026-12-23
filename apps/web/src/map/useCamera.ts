@@ -40,7 +40,7 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
  // created link only when its public view operands actually change.
  useEffect(()=>{if(shareable())rememberView(view,filters,selection,scope);setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
- function createLink(){if(shareable())setShare(viewLink(location.origin+location.pathname,view,filters,selection,scope));}
+ function createLink(){if(!shareable())return '';const link=viewLink(location.origin+location.pathname,view,filters,selection,scope);setShare(link);return link;}
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p,...(isCountry?{zoom:Math.max(14,map.current.getZoom())}:{})});setCoordMessage(coordinateMessage(p[1]));}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
  /** Starts again at `next`, forgetting any private camera: the map is about to be built for another coverage. */
  function reset(next:View){viewRef.current=next;publicCamera.current=null;setPrivateFocus(false);setView(next);setCoords([String(next.lon),String(next.lat)]);}

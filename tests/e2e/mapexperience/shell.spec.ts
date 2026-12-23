@@ -1,4 +1,5 @@
 import {test,expect,type Page,type Route} from '@playwright/test';
+import {PNG} from 'pngjs';
 // The shell's own promises: every panel has a level, one level closes at a time, focus follows, and nothing but the
 // sheet scrolls. What the panels do is tested where it always was.
 const url=process.env.MAPS_ASSET_CLIENT!;
@@ -24,6 +25,14 @@ async function countContexts(p:Page){
 /** As in the location specs: a pinned engine's synthetic fix can be dated ahead of the page clock. */
 const currentFixes=(p:Page)=>p.addInitScript(()=>{const geo=navigator.geolocation,once=geo.getCurrentPosition.bind(geo),watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
  geo.getCurrentPosition=(ok,err,options)=>once(now(ok),err,options);geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
+/** How much of the selection's red is drawn on the part of the map that nothing covers. */
+async function marked(p:Page){
+ const card=(await sheet(p).boundingBox())!,size=p.viewportSize()!,x=size.width>=768?card.x+card.width+8:0;
+ const clip=size.width>=768?{x,y:0,width:size.width-x,height:size.height}:{x,y:84,width:size.width,height:card.y-84};
+ const {data}=PNG.sync.read(await p.screenshot({clip,scale:'css'}));let red=0;
+ for(let i=0;i<data.length;i+=4)if(Math.abs(data[i]-220)<20&&Math.abs(data[i+1]-36)<20&&Math.abs(data[i+2]-72)<20)red++;
+ return red;
+}
 type Entry={name:string;heading:string;holds:string};
 const FROM_ANYWHERE:Entry[]=[
  {name:'Search places or PIN codes',heading:'Search',holds:'.search-panel'},
@@ -129,12 +138,37 @@ test('a tapped place opens over the map, survives a pan and is dismissed by an e
  const free=wide?{x:(card.x+card.width+size.width)/2,y:size.height/2}:{x:size.width/2,y:(84+card.y)/2};
  await page.mouse.click(free.x,free.y);await expect(title(page)).toHaveText('Place details');
  const place=sheet(page).locator('[data-level=place]');await expect(place).toContainText('osm:way:1');
- await page.waitForTimeout(600);await calm(page);await page.screenshot({path:info.outputPath('place.png')});
+ await page.waitForTimeout(600);await calm(page);await expect.poll(()=>marked(page)).toBeGreaterThan(100);await page.screenshot({path:info.outputPath('place.png')});
+ // What it is comes first; where that came from waits behind its disclosure.
+ const card_=place.getByRole('region',{name:'Feature inspector'}),release_=card_.getByText('osm:way:1',{exact:true});
+ await expect(card_.locator('dt').first()).toHaveText('Class');await expect(release_).toBeHidden();await raise(page);
+ await card_.getByText('About this data',{exact:true}).click();await expect(release_).toBeVisible();await expect(card_.getByText('Details describe the selected display feature.')).toBeVisible();
+ await card_.getByRole('button',{name:'Share',exact:true}).click();await expect(card_.getByLabel('Public view link',{exact:true})).toHaveValue(/[?&]tile=osm%3Away%3A1&/);
+ await card_.getByRole('button',{name:'Directions to here',exact:true}).click();await expect(title(page)).toHaveText('Directions');
+ await expect(sheet(page).getByLabel('Stop 2 source',{exact:true})).toContainText('osm:way:1');await expect(sheet(page).getByLabel('Stop 2 source',{exact:true})).toContainText('map tile release');
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Place details');
+ const grip=page.getByRole('button',{name:'Collapse panel'});if(await grip.count())await grip.click();await page.waitForTimeout(600);
  const view=page.getByLabel('Map view'),before=await view.textContent();
  await canvas.focus();await page.keyboard.press('ArrowRight');await expect(view).not.toHaveText(before!);await ready(page);
  await expect(place).toContainText('osm:way:1');
  // Between the fixture's roads there is nothing to select.
- await page.mouse.click(free.x,free.y-110);await expect(title(page)).toHaveText('Explore');
+ await page.mouse.click(free.x,free.y-110);await expect(title(page)).toHaveText('Explore');await expect.poll(()=>marked(page)).toBe(0);
+});
+test('In this view reaches a feature, its card and a public link by keyboard alone',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);expect(await marked(page)).toBe(0);
+ // With nothing selected the view itself can be shared.
+ await sheet(page).getByRole('button',{name:'Share',exact:true}).press('Enter');const link=sheet(page).getByLabel('Public view link',{exact:true});await expect(link).toHaveValue(/[?&]lon=/);await expect(link).not.toHaveValue(/tile=/);
+ // The camera's own arithmetic can leave 77.60799999999995.
+ expect(Number(new URL(await link.inputValue()).searchParams.get('lon'))).toBeCloseTo(77.608,6);
+ await sheet(page).getByRole('button',{name:'In this view',exact:true}).press('Enter');
+ const item=sheet(page).getByRole('list',{name:'Visible public features'}).getByRole('button',{name:'Inspect osm:way:1',exact:true});await expect(item).toBeAttached();
+ await item.press('Enter');await expect(title(page)).toHaveText('Place details');await expect(title(page)).toBeFocused();
+ await expect(page.getByRole('status',{name:'Selection status'})).toHaveCount(1);await expect.poll(()=>marked(page)).toBeGreaterThan(100);
+ // A road chosen from the list has no tapped spot, so there is nothing to send directions to.
+ await expect(sheet(page).getByRole('button',{name:'Directions to here'})).toHaveCount(0);
+ await page.waitForTimeout(600);await page.screenshot({path:info.outputPath('in-view.png')});
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await expect(item).toBeFocused();
 });
 test('the picture stays still when a sheet opens, and the centre moves into what is left of the map',async({page})=>{
  await page.goto(url+'?lon=77.6&lat=12.975&z=15');await ready(page);
@@ -146,7 +180,7 @@ test('the picture stays still when a sheet opens, and the centre moves into what
  await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');
  await expect.poll(async()=>(await view.textContent())!.split(/[ ,]+/).slice(0,2).map(n=>Number(n).toFixed(5))).toEqual(['77.60000','12.97500']);
 });
-test('a style change keeps the map, the selection and the filters',async({page})=>{
+test('a style change keeps the map, the selection and the filters',async({page},info)=>{
  const contexts=await countContexts(page);
  await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);
  const open=()=>page.getByRole('button',{name:'Layers',exact:true}).click(),pois=page.getByLabel('Places of interest',{exact:true}),dark=page.getByRole('radio',{name:'Dark',exact:true});
@@ -159,9 +193,10 @@ test('a style change keeps the map, the selection and the filters',async({page})
  const place=sheet(page).locator('[data-level=place]');await expect(title(page)).toHaveText('Place details');await expect(place).toContainText('osm:way:1');expect(await contexts()).toBe(1);
  await open();await raise(page);await dark.click();
  await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});expect(await contexts()).toBe(1);await expect(pois).not.toBeChecked();
- await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Place details');await expect(place).toContainText('osm:way:1');
+ await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Place details');await expect(place).toContainText('osm:way:1');await expect.poll(()=>marked(page)).toBeGreaterThan(100);
+ await page.screenshot({path:info.outputPath('place-dark.png')});
  await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await raise(page);
- await page.getByRole('button',{name:'Browse visible features'}).click();const listed=page.getByRole('list',{name:'Visible public features'});
+ await page.getByRole('button',{name:'In this view',exact:true}).click();const listed=page.getByRole('list',{name:'Visible public features'});
  await expect(listed.getByRole('button',{name:'Inspect osm:way:1',exact:true})).toBeVisible();await expect(listed.getByRole('button',{name:'Inspect osm:node:2',exact:true})).toHaveCount(0);
  await open();await page.getByRole('radio',{name:'Light',exact:true}).click();await dark.click();
  await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(dark).toBeChecked();expect(await contexts()).toBe(1);
@@ -220,7 +255,9 @@ test('the controls and the keyboard do the same things',async({page,context},inf
  await button('Reset north').click();await expect(view).toContainText('bearing 0.0');await expect(button('Reset north')).toHaveCount(0);
  await button('Tilt map').click();await expect(button('Tilt map')).toHaveAttribute('aria-pressed','true');await button('Tilt map').click();await expect(button('Tilt map')).toHaveAttribute('aria-pressed','false');
  await ready(page);await button('Locate me').click();const dot=page.locator('.maplibregl-marker.location-dot');await expect(dot).toHaveCount(1);await expect(page.getByRole('status',{name:'Location status'})).toContainText('Location shown');
- await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await ready(page);await calm(page);await page.screenshot({path:info.outputPath('located.png')});
+ await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await ready(page);await calm(page);
+ const share=sheet(page).getByRole('button',{name:'Share',exact:true}),paused=sheet(page).getByText('Share is paused in this tab because your location was used. Open the map in a new tab to share.');
+ await expect(share).toBeDisabled();await expect(paused).toBeVisible();await page.screenshot({path:info.outputPath('located.png')});
  // The circle is a length on the ground, so one zoom level doubles it; only full motion pulses.
  const across=async()=>(await dot.locator('i').boundingBox())!.width,before=await across();expect(before).toBeGreaterThan(30);
  await canvas.focus();await page.keyboard.press('+');await expect.poll(async()=>(await across())/before).toBeCloseTo(2,1);await ready(page);
@@ -230,6 +267,9 @@ test('the controls and the keyboard do the same things',async({page,context},inf
  const card=(await sheet(page).boundingBox())!,size=page.viewportSize()!,wide=size.width>=768,x=wide?(card.x+card.width+size.width)/2:size.width/2,y=wide?size.height/2:(84+card.y)/2;
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y+90,{steps:6});await page.mouse.up();await expect(button('Locate me')).toHaveAttribute('aria-pressed','false');await expect(dot).toHaveCount(1);
  await canvas.focus();await page.keyboard.press('Escape');await expect(dot).toHaveCount(0);await expect(page.getByRole('status',{name:'Location status'})).toContainText('cleared');await expect(button('Locate me')).not.toHaveAttribute('aria-pressed');
+ // Clearing does not bring sharing back in this tab, as the reason says; a new tab does share.
+ await expect(share).toBeDisabled();await expect(paused).toBeVisible();
+ const other=await context.newPage();await other.goto(url);await ready(other);await sheet(other).getByRole('button',{name:'Share',exact:true}).press('Enter');await expect(sheet(other).getByLabel('Public view link',{exact:true})).toHaveValue(/[?&]lon=/);await other.close();
  // A refused request is seen, as the fourth glass surface at most, until it is dismissed.
  // Explicit platform fault, as in the location specs: an engine keeps its grant once given.
  await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:1} as GeolocationPositionError);});await button('Locate me').click();const dismiss=page.getByRole('button',{name:'Dismiss',exact:true});await expect(dismiss).toBeVisible();await expect(page.getByRole('status',{name:'Location status'})).toContainText('denied');

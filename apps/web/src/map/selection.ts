@@ -1,13 +1,19 @@
 import {publicReference} from './model';
 
-export type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string};
-export type Rendered={sourceLayer?:string;properties:Record<string,unknown>};
+/** `at` is a point of the feature that directions can use: its own, or where it was tapped. */
+export type Selection={ref:string;layer:string;properties:Record<string,unknown>;release:string;at?:[number,number]};
+export type Rendered={sourceLayer?:string;properties:Record<string,unknown>;geometry?:{type:string;coordinates?:unknown}};
+/** The ids of the layers that mark the selection begin with this. They never answer a tap and no filter narrows them. */
+export const HIGHLIGHT='selected-';
 export const SELECTABLE_LAYERS=['roads','pois','buildings','water','land','boundaries','labels'];
 export const SHOWN_AT_ONCE=200;
 
 export function selectionOf(feature:Rendered,release:string):Selection|null{
  const ref=publicReference(feature.properties);
- return ref?{ref,layer:feature.sourceLayer??'',properties:{...feature.properties},release}:null;
+ if(!ref)return null;
+ const found:Selection={ref,layer:feature.sourceLayer??'',properties:{...feature.properties},release};
+ if(feature.geometry?.type==='Point')found.at=feature.geometry.coordinates as [number,number];
+ return found;
 }
 /** The topmost feature that has a public identity; a feature without one can be drawn but not selected. */
 export function firstSelection(features:Rendered[],release:string):Selection|null{
