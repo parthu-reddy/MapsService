@@ -1157,7 +1157,13 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     timings = timings or Timings()
     with timings.part('gates'):
         if rollback:
-            (pins.PINS/f'{rollback}.env').write_text(operate.previous_pin(rollback))
+            earlier = operate.previous_pin(rollback)
+            try:
+                pins.parse(rollback, earlier)
+            except pins.PinError as failure:
+                reason = str(failure).removeprefix(f'{rollback}: ')
+                raise CheckFailed(f'rollback_unavailable:{rollback}: the earlier pin is refused, {reason}') from None
+            (pins.PINS/f'{rollback}.env').write_text(earlier)
             images = pins.compose_images()
         _, failures = pins.load()
         if failures:

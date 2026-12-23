@@ -252,20 +252,82 @@ class IdentityChecksEverywhere(unittest.TestCase):
 
 
 class Rollback(unittest.TestCase):
+    def repo(self, folder, *versions, name='app'):
+        """A repository whose deploy/pins/<name>.env was committed once per text (None deletes it)."""
+        run = lambda *a: subprocess.run(['git', '-C', str(folder), *a], check=True, capture_output=True)
+        run('init', '-q')
+        run('config', 'user.email', 't@example.test')
+        run('config', 'user.name', 't')
+        path = Path(folder)/f'deploy/pins/{name}.env'
+        path.parent.mkdir(parents=True)
+        for number, text in enumerate(versions):
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text) if text is not None else path.unlink()
+            run('add', '-A')
+            run('commit', '-q', '-m', str(number))
+        return path
+
+    @staticmethod
+    def old(digest, tag='t'):
+        return f'APP_TAG={tag}\nAPP_DIGEST=sha256:{digest*64}\nAPP_SOURCE=MapsService@x\n'
+
+    @staticmethod
+    def complete(digest, built='2026-12-23T10:00:00Z'):
+        return (f'APP_TAG=t\nAPP_DIGEST=sha256:{digest*64}\nAPP_SOURCE=MapsService@{"c"*40}\nAPP_COMMIT={"c"*40}\n'
+                f'APP_INPUTS={"d"*64}\nAPP_BUILT={built}\n')
+
     def test_previous_pin_comes_from_git_history(self):
         with tempfile.TemporaryDirectory() as repo:
-            run = lambda *a: subprocess.run(['git', '-C', repo, *a], check=True, capture_output=True)
-            run('init', '-q')
-            run('config', 'user.email', 't@example.test')
-            run('config', 'user.name', 't')
-            (Path(repo)/'deploy/pins').mkdir(parents=True)
-            for tag in ('one', 'two'):
-                (Path(repo)/'deploy/pins/app.env').write_text(f'APP_TAG={tag}\n')
-                run('add', '.')
-                run('commit', '-q', '-m', tag)
-            self.assertEqual(operate.previous_pin('app', Path(repo)), 'APP_TAG=one\n')
+            self.repo(repo, self.old('1'), self.old('2'))
+            self.assertEqual(operate.previous_pin('app', Path(repo)), self.old('1'))
             with self.assertRaises(operate.GateRefused):
                 operate.previous_pin('gateway', Path(repo))
+
+    def test_a_commit_that_keeps_the_digest_is_not_an_earlier_image(self):
+        with tempfile.TemporaryDirectory() as repo:
+            self.repo(repo, self.old('1'), self.old('2'), self.complete('2'), self.complete('2', '2026-12-24T10:00:00Z'))
+            self.assertEqual(operate.previous_pin('app', Path(repo)), self.old('1'))
+
+    def test_the_newest_other_image_is_chosen(self):
+        with tempfile.TemporaryDirectory() as repo:
+            self.repo(repo, self.old('1'), self.old('2'), None, self.old('3'), self.complete('3'))
+            self.assertEqual(operate.previous_pin('app', Path(repo)), self.old('2'))
+
+    def test_only_one_image_in_history_is_refused(self):
+        with tempfile.TemporaryDirectory() as repo:
+            self.repo(repo, self.old('1'), self.complete('1'))
+            with self.assertRaisesRegex(operate.GateRefused, 'rollback_unavailable:app'):
+                operate.previous_pin('app', Path(repo))
+
+    def rollback(self, folder, *versions):
+        """Run the rollback branch of a deploy against a scratch pin history; it stops right after writing the pin."""
+        path = self.repo(folder, *versions)
+
+        class Stop(Exception):
+            pass
+        with mock.patch.object(stack.pins, 'PINS', path.parent), \
+                mock.patch.object(operate, 'previous_pin', lambda name, real=operate.previous_pin: real(name, Path(folder))), \
+                mock.patch.object(stack.pins, 'compose_images', side_effect=Stop), \
+                mock.patch.object(stack.remote, 'run') as run:
+            try:
+                stack.run_deploy({}, {}, {}, 'app', {}, 'now')
+            except Stop:
+                return path.read_text(), None
+            except stack.CheckFailed as failure:
+                return path.read_text(), str(failure)
+            finally:
+                run.assert_not_called()
+        self.fail('the rollback branch neither wrote the pin nor refused it')
+
+    def test_an_earlier_complete_pin_is_written_back(self):
+        with tempfile.TemporaryDirectory() as repo:
+            self.assertEqual(self.rollback(repo, self.complete('1'), self.complete('2')), (self.complete('1'), None))
+
+    def test_an_earlier_pin_without_the_new_keys_is_refused_and_the_file_is_untouched(self):
+        with tempfile.TemporaryDirectory() as repo:
+            text, refusal = self.rollback(repo, self.old('1'), self.old('2'), self.complete('2'))
+            self.assertEqual(text, self.complete('2'))
+            self.assertRegex(refusal, r'^rollback_unavailable:app: the earlier pin is refused, commit missing')
 
 
 class Reconcile(unittest.TestCase):

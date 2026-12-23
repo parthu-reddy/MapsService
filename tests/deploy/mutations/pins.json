@@ -1,0 +1,223 @@
+[
+  {
+    "name": "key_twice_accepted",
+    "file": "scripts/deploy/pins.py",
+    "old": "            if key in values:\n                raise PinError(f'{name}: a key appears twice')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_every_key_is_required_once_and_never_empty"
+    ],
+    "expect": "test_every_key_is_required_once_and_never_empty"
+  },
+  {
+    "name": "values_trimmed_into_validity",
+    "file": "scripts/deploy/pins.py",
+    "old": "            if value != value.strip():\n                raise PinError(f'{name}: space around a value')\n            values[key] = value\n",
+    "new": "            values[key] = value.strip()\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_every_key_is_required_once_and_never_empty"
+    ],
+    "expect": "test_every_key_is_required_once_and_never_empty"
+  },
+  {
+    "name": "extra_key_accepted",
+    "file": "scripts/deploy/pins.py",
+    "old": "    if values:\n        raise PinError(f'{name}: unexpected keys')\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_each_defect_is_refused_by_name"
+    ],
+    "expect": "test_each_defect_is_refused_by_name"
+  },
+  {
+    "name": "short_commit_accepted",
+    "file": "scripts/deploy/pins.py",
+    "old": "COMMIT = re.compile(r'[0-9a-f]{40}')",
+    "new": "COMMIT = re.compile(r'[0-9a-f]+')",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_the_commit_is_full_and_the_one_the_source_names"
+    ],
+    "expect": "test_the_commit_is_full_and_the_one_the_source_names"
+  },
+  {
+    "name": "source_commit_unchecked",
+    "file": "scripts/deploy/pins.py",
+    "old": "    if any(named != pin['commit'] for named in re.findall(r'MapsService@(\\S*)', pin['source'])):",
+    "new": "    if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_the_commit_is_full_and_the_one_the_source_names"
+    ],
+    "expect": "test_the_commit_is_full_and_the_one_the_source_names"
+  },
+  {
+    "name": "inputs_unchecked",
+    "file": "scripts/deploy/pins.py",
+    "old": "    if not INPUTS.fullmatch(pin['inputs']):",
+    "new": "    if not pin['inputs']:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_the_fingerprint_is_64_lowercase_hex_without_a_prefix"
+    ],
+    "expect": "test_the_fingerprint_is_64_lowercase_hex_without_a_prefix"
+  },
+  {
+    "name": "impossible_date_accepted",
+    "file": "scripts/deploy/pins.py",
+    "old": "        datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_the_build_time_is_a_real_utc_time_in_one_form"
+    ],
+    "expect": "test_the_build_time_is_a_real_utc_time_in_one_form"
+  },
+  {
+    "name": "build_time_prefix_match",
+    "file": "scripts/deploy/pins.py",
+    "old": "    if not BUILT.fullmatch(value):\n        return False\n    try:\n        datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')\n",
+    "new": "    if not BUILT.match(value):\n        return False\n    try:\n        datetime.strptime(value[:20], '%Y-%m-%dT%H:%M:%SZ')\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Pins.test_the_build_time_is_a_real_utc_time_in_one_form"
+    ],
+    "expect": "test_the_build_time_is_a_real_utc_time_in_one_form"
+  },
+  {
+    "name": "workflow_missing_fingerprint_goes_on",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "            [[ \"$inputs\" =~ ^[0-9a-f]{64}$ ]] || { echo \"$1: no fingerprint for this image; refusing to pin\"; exit 1; }\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob.test_a_missing_fingerprint_stops_the_job_with_nothing_pushed"
+    ],
+    "expect": "test_a_missing_fingerprint_stops_the_job_with_nothing_pushed"
+  },
+  {
+    "name": "workflow_ignores_fingerprint_failure",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "          fingerprints=$(python3 scripts/deploy/image_inputs.py --commit \"$SHA\" --json)\n",
+    "new": "          fingerprints=$(python3 scripts/deploy/image_inputs.py --commit \"$SHA\" --json || true)\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob.test_a_failing_fingerprint_script_stops_the_job_with_nothing_pushed"
+    ],
+    "expect": "test_a_failing_fingerprint_script_stops_the_job_with_nothing_pushed"
+  },
+  {
+    "name": "workflow_time_taken_at_each_write",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "\"$prefix\" \"$built\" > \"deploy/pins/$1.env\"",
+    "new": "\"$prefix\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" > \"deploy/pins/$1.env\"",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob.test_a_push_retry_keeps_the_fingerprints_and_the_build_time"
+    ],
+    "expect": "test_a_push_retry_keeps_the_fingerprints_and_the_build_time"
+  },
+  {
+    "name": "workflow_fingerprints_the_checkout_head",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "--commit \"$SHA\" --json)",
+    "new": "--commit HEAD --json)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob.test_every_pin_gets_the_six_keys"
+    ],
+    "expect": "test_every_pin_gets_the_six_keys"
+  },
+  {
+    "name": "workflow_shallow_checkout",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "          fetch-depth: 0  # the fingerprints are read from the built commit, which main may have passed\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob.test_the_checkout_has_the_built_commit"
+    ],
+    "expect": "test_the_checkout_has_the_built_commit"
+  },
+  {
+    "name": "rollback_takes_a_same_digest_commit",
+    "file": "scripts/deploy/operate.py",
+    "old": "        if digest(text) != current:\n            return text\n",
+    "new": "        return text\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Rollback.test_a_commit_that_keeps_the_digest_is_not_an_earlier_image"
+    ],
+    "expect": "test_a_commit_that_keeps_the_digest_is_not_an_earlier_image"
+  },
+  {
+    "name": "rollback_shows_deletions",
+    "file": "scripts/deploy/operate.py",
+    "old": "'--format=%H', '--diff-filter=d', '--', path",
+    "new": "'--format=%H', '--', path",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Rollback.test_the_newest_other_image_is_chosen"
+    ],
+    "expect": "test_the_newest_other_image_is_chosen"
+  },
+  {
+    "name": "rollback_unchecked",
+    "file": "scripts/deploy/stack.py",
+    "old": "                pins.parse(rollback, earlier)\n",
+    "new": "                pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Rollback.test_an_earlier_pin_without_the_new_keys_is_refused_and_the_file_is_untouched"
+    ],
+    "expect": "test_an_earlier_pin_without_the_new_keys_is_refused_and_the_file_is_untouched"
+  },
+  {
+    "name": "rollback_writes_before_checking",
+    "file": "scripts/deploy/stack.py",
+    "old": "            earlier = operate.previous_pin(rollback)\n            try:\n",
+    "new": "            earlier = operate.previous_pin(rollback)\n            (pins.PINS/f'{rollback}.env').write_text(earlier)\n            try:\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_operate.Rollback.test_an_earlier_pin_without_the_new_keys_is_refused_and_the_file_is_untouched"
+    ],
+    "expect": "test_an_earlier_pin_without_the_new_keys_is_refused_and_the_file_is_untouched"
+  }
+]

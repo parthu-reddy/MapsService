@@ -26,5 +26,6 @@ are no new skips. The shards need no rebalancing. The next gain would have to co
 ## Improvements for later phases
 
 - Print the failure message of a failed Python test in the hosted log, with private values removed as in the other lines.
-- The parallel checks have not been part of a real ship yet. Compare the next ship with `pipeline_report.py`.
+- First real ship with the parallel checks, 23 December, `cc3bb479e`: 822 s in all against 1,375 s for the baseline; checks 206 s, publish 300 s, deploy 282 s. `go` was the slowest
+  job, 191 s. The ship changed Go files, so part of its compile cache did not apply; this reason is likely, not measured.
 - The generator test "every endpoint of the adopted mix", which failed once before the split, passed in all four hosted runs. Its one failure is still unexplained.

@@ -92,8 +92,8 @@
   {
     "name": "rollback_to_current",
     "file": "scripts/deploy/operate.py",
-    "old": "f'{commits[1]}:{path}'",
-    "new": "f'{commits[0]}:{path}'",
+    "old": "        if digest(text) != current:\n",
+    "new": "        if digest(text) == current:\n",
     "command": [
       "python3",
       "-m",

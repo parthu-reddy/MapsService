@@ -21,18 +21,18 @@
       "resolution_evidence": "evidence/P02/image-resolution/20261019T054152.007053Z/martin.txt"
     },
     "valhalla": {
-      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:525e7512febb66dc36da5231b3ee775166c07bce",
+      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:cc3bb479e905132f9f60c2f30f0941935357968a",
       "source": "deploy/pins/valhalla.env (deploy/Dockerfile.valhalla: Valhalla 3.9.3 with Ubuntu security updates, linux/arm64 and linux/amd64)",
       "platforms": {
-        "linux/amd64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:525e7512febb66dc36da5231b3ee775166c07bce@sha256:1cd4c388d740359c5120cb62db0ec245c1bdcf75c89503e3f521c9a2b9c40926",
-        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:525e7512febb66dc36da5231b3ee775166c07bce@sha256:1cd4c388d740359c5120cb62db0ec245c1bdcf75c89503e3f521c9a2b9c40926"
+        "linux/amd64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:5e600c1a9253d169579a20f2f95847e6de07178d67376771fcef39799e22c5f6",
+        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/valhalla:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:5e600c1a9253d169579a20f2f95847e6de07178d67376771fcef39799e22c5f6"
       }
     },
     "planetiler": {
-      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:525e7512febb66dc36da5231b3ee775166c07bce",
+      "tag_reference": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:cc3bb479e905132f9f60c2f30f0941935357968a",
       "source": "deploy/pins/planetiler.env (deploy/Dockerfile.planetiler: Planetiler 0.11.1 with parquet-jackson 1.18.2)",
       "platforms": {
-        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:525e7512febb66dc36da5231b3ee775166c07bce@sha256:a61defffee9e7f604bab0f6dc3740df6a2bf7a18efbe348416b3d339abcdb865"
+        "linux/arm64": "hyd.ocir.io/axboggo7hxqm/maps/planetiler:cc3bb479e905132f9f60c2f30f0941935357968a@sha256:a4bf0d4c619026c1522907df88ea1e0bff85a5fc5259e124590f0e1585f77950"
       }
     }
   },

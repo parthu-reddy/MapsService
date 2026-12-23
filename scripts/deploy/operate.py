@@ -123,14 +123,22 @@ def parse_containers(text):
 
 # ---------------------------------------------------------------- rollback from pin history
 def previous_pin(name, repo=ROOT):
-    """The pin file content before the latest change to deploy/pins/<name>.env, from git history (tag + digest)."""
+    """The newest earlier committed content of deploy/pins/<name>.env that names another image (digest) than the committed
+    one, from git history. A commit that keeps the digest is not an earlier image. Old pins need not parse: prune reads them."""
     path = f'deploy/pins/{name}.env'
-    commits = subprocess.run(['git', '-C', str(repo), 'log', '--format=%H', '-n', '2', '--', path], capture_output=True,
-                             text=True, check=True).stdout.split()
-    if len(commits) < 2:
-        raise GateRefused(f'rollback_unavailable:{name}: no earlier pin in git history')
-    return subprocess.run(['git', '-C', str(repo), 'show', f'{commits[1]}:{path}'], capture_output=True, text=True,
-                          check=True).stdout
+
+    def git(*args):
+        return subprocess.run(['git', '-C', str(repo), *args], capture_output=True, text=True, check=True).stdout
+
+    def digest(text):
+        return re.findall(r'^\w+_DIGEST=(.*)$', text, re.M)
+    commits = git('log', '--format=%H', '--diff-filter=d', '--', path).split()  # a deletion has no content to show
+    current = digest(git('show', f'HEAD:{path}')) if commits else None
+    for commit in commits[1:]:
+        text = git('show', f'{commit}:{path}')
+        if digest(text) != current:
+            return text
+    raise GateRefused(f'rollback_unavailable:{name}: no earlier pin in git history')
 
 
 def rollback_digests(names, previous=previous_pin):

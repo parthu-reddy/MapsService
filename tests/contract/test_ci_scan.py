@@ -21,14 +21,15 @@ A, B, C = 'sha256:'+'a'*64, 'sha256:'+'b'*64, 'sha256:'+'c'*64
 
 def write_pin(directory, name, digest, source):
     prefix = name.upper()
-    (directory/f'{name}.env').write_text(f'{prefix}_TAG=t1\n{prefix}_DIGEST={digest}\n{prefix}_SOURCE={source}\n')
+    (directory/f'{name}.env').write_text(f'{prefix}_TAG=t1\n{prefix}_DIGEST={digest}\n{prefix}_SOURCE={source}\n'
+                                         f'{prefix}_COMMIT={"c"*40}\n{prefix}_INPUTS={"d"*64}\n{prefix}_BUILT=2026-12-23T10:00:00Z\n')
 
 
 class Inventory(unittest.TestCase):
     def test_every_pin_is_a_subject_and_a_missing_or_malformed_pin_blocks(self):
         with tempfile.TemporaryDirectory() as raw:
             directory = Path(raw)
-            write_pin(directory, 'app', A, 'MapsService@x')
+            write_pin(directory, 'app', A, 'MapsService@'+'c'*40)
             (directory/'tools.env').write_text('TOOLS_TAG=latest\n')
             rows, _ = module.image_inventory(directory, {}, BASE)
         self.assertEqual({row['id'] for row in rows}, {'image:'+name for name in module.pins.IMAGES})
@@ -46,7 +47,7 @@ class Inventory(unittest.TestCase):
                     'cache': f'docker.io/valkey/valkey:9@{C}', 'postgis': f'mapsservice/postgis:18@{A}',
                     'stale': f'{BASE}/caddy:t0@sha256:{"d" * 64}'}
         with tempfile.TemporaryDirectory() as raw:
-            write_pin(Path(raw), 'caddy', A, 'MapsService@x deploy/Dockerfile.proxy')
+            write_pin(Path(raw), 'caddy', A, f'MapsService@{"c"*40} deploy/Dockerfile.proxy')
             write_pin(Path(raw), 'martin', C, f'ghcr.io/maplibre/martin:2@{B}')
             rows, covered = module.image_inventory(Path(raw), upstream, BASE)
         self.assertEqual({row['id']: row['reason'] for row in covered},
