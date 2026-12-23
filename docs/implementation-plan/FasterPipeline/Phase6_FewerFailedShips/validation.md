@@ -1,5 +1,8 @@
 # Phase 6 validation
 
+**Already run; do not repeat** (user, 23 December 2026). Five of the six checks pass. `preflight_quick` missed: median 107.5 s against 75 s. The limit stays at 75 s and the
+miss is recorded, not passed. What is left is P6.7: the lessons, and the affected unit tests once if the merge changed them.
+
 ```bash
 python3 -m unittest tests.deploy.test_preflight tests.deploy.test_ship tests.foundation.test_mutate tests.foundation.test_mutation_specs
 python3 scripts/testing/pipeline_checks.py phase6

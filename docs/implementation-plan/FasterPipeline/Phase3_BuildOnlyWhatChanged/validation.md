@@ -1,5 +1,7 @@
 # Phase 3 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 ```bash
 python3 -m unittest tests.deploy.test_image_inputs tests.deploy.test_registry tests.deploy.test_publish_gate \
   tests.deploy.test_publish_plan tests.deploy.test_pipeline_checks

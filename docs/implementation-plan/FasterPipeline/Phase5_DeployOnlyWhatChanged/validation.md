@@ -1,5 +1,7 @@
 # Phase 5 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 ```bash
 python3 -m unittest tests.deploy.test_service_inputs tests.deploy.test_stack_rollout tests.deploy.test_stack_configure tests.deploy.test_operate
 python3 scripts/testing/mutate.py tests/deploy/mutations/pipeline5.json --out <folder>   # also pipeline5_checks.json and pipeline5_web.json

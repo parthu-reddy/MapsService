@@ -96,5 +96,6 @@ every ship and does not touch the server.
 ## Validation
 
 `python3 scripts/testing/pipeline_plan.py` checks this plan's packages, order, counts and file names, and `--next` lists what can start.
-Each phase's `validation.md` defines its own checks in `scripts/testing/pipeline_checks.py`, built by P1.4. A check counts only after it has
+**Only the few main things are tested** (user, 23 December): the rule is in [EXECUTION.md](EXECUTION.md#testing-only-the-few-main-things). Phases 1 to 5 are finished
+and are not checked again. The checks are in `scripts/testing/pipeline_checks.py`, built by P1.4. A new check counts only after it has
 been seen failing on a planted defect.

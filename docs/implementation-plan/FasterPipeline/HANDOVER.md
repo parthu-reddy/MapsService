@@ -6,7 +6,8 @@
   repeat that two-hour run. Its record is `verdicts-after.json` in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`
 - **`preflight_quick` fails:** 101.4, 105.6, 107.5, 111.8 and 119.6 s, median 107.5 s, limit 75 s, on a Mac that other sessions also used. More files at a time do not solve it
   (4: 98.6 s, 6: 82.7 s, 8: 95.2 s and a foundation test failed). The tests must cost less; `prof/` in that folder shows where: 164 Python starts of `settle`, 106 rollouts, 936 git
-  calls. That work was stopped before any change. **Ask the user first** whether to do it or to close the phase with this miss recorded. Do not raise the limit silently.
+  calls. That work was stopped before any change. The plan now records this
+  as a missed target and moves on, because the user wants no more time spent on testing (23 December). Speed it up only if the user asks. The limit stays at 75 s.
 - Then: lessons for phase 6, tick P6.7, merge with `main` (`5a925436b`, no overlapping file) and ask before a push.
 - The user wants only the few main things tested (23 December). Run the affected tests once and nothing wider.
 

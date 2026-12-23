@@ -1,5 +1,7 @@
 # Phase 1 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 ```bash
 python3 -m unittest tests.deploy.test_pipeline_report tests.deploy.test_ship tests.deploy.test_operate
 python3 scripts/testing/pipeline_checks.py phase1
