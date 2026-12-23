@@ -1,5 +1,7 @@
 # Phase 3 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 ```bash
 make contracts-test
 make contracts-check

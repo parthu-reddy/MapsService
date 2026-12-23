@@ -20,7 +20,5 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       requested while signed out. Check why national mode hides a panel before showing it.
 - [ ] **P7.7 · Sonnet** (after P7.6, P6.9): Studio mode: tool rail and panels, scope gate, public view restored on exit.
       Delete the stacked panels once moved.
-- [ ] **P7.8 · Sonnet** (after P7.7): Update the private and Studio specs. Write the `phase7` checks with planted
-      defects. Run the suites and take the screenshots.
-- [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and screenshots, commit, ship through a Sonnet agent, run the
-      live journey. `PROGRESS.md` and lessons.
+- [ ] **P7.8 · Sonnet** (after P7.7): Update the sign-in, saved-place and Studio specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.

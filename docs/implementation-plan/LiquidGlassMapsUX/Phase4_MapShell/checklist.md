@@ -20,15 +20,11 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
 - [x] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
       screen (`Workspace.tsx` went in P4.2). Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
-- [ ] **P4.9 · Sonnet** (after P4.8): Update every affected spec and fixture from the interaction map. Change selectors,
-      never weaken an assertion. No new browser test unless the brief names it. Typecheck.
+- [ ] **P4.9 · Sonnet** (after P4.8): Finish the older specs only for the main checks in `validation.md`. List the other known failures as not tested. Never weaken an assertion. Typecheck.
 - [x] **P4.10 · Sonnet** (after P4.8): Write the `phase4` checks, including `a11y_clean`, `glass_budget` and
       `panels_rehoused`, with planted defects.
-- [ ] **P4.11 · Sonnet** (after P4.9, P4.10): Run the map, foundation, independent and assets suites on Chromium and
-      WebKit iOS; keep first failures. Capture home, place, pin and layers at phone and desktop size, light and dark.
-- [ ] **P4.12 · Opus** (after P4.11): Review the diff and every screenshot; fix what looks or feels wrong. Commit, ship
-      through a Sonnet agent, measure frame rate and startup on staging, send the user the screenshots. `PROGRESS.md`
-      and lessons.
+- [ ] **P4.11 · Sonnet** (after P4.9, P4.10): Run the main checks in `validation.md` that have not passed yet, and one iPhone run. Take the home, place, pin and layers pictures once.
+- [ ] **P4.12 · Opus** (after P4.11): Review the diff and the pictures; decide the stale place card fault first. Ask the user, then commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons. Send the user the pictures.
 
 ## P4.1, 23 December 2026
 

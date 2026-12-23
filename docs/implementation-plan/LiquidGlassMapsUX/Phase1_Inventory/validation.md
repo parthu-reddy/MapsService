@@ -1,5 +1,7 @@
 # Phase 1 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 ```bash
 node scripts/testing/ui_inventory.mjs --check docs/implementation-plan/LiquidGlassMapsUX/Phase1_Inventory/interaction-map.json
 node --test tests/map/ui-inventory.test.mjs tests/map/ux-baseline.test.mjs

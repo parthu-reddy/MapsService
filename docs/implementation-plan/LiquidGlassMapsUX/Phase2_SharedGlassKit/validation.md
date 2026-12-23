@@ -1,5 +1,7 @@
 # Phase 2 validation
 
+**Finished. Do not run these again** (user, 23 December 2026). They are the record of what was checked.
+
 In the FoodDeliveryAppUI clone:
 
 ```bash

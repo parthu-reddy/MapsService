@@ -102,7 +102,7 @@ degrades to today's search when its index is absent.
 | [6 Directions](Phase6_Directions/plan.md) | Maneuver types, street names, route "via" summary, measured alternatives (Go), directions flow | 4 |
 | [7 Personal and Studio](Phase7_PersonalAndStudio/plan.md) | Saved places resource (Go), account menu, saved items, Studio mode for editors | 4 (5 for saving places) |
 | [8 Cartography and comfort](Phase8_CartographyAndComfort/plan.md) | Calm streets/dark styles baked into the asset bundle, auto theme, motion and copy polish | 2 (style, for the accent colour); 4 (polish) |
-| [9 Verify and ship](Phase9_VerifyAndShip/plan.md) | Full gates, browser matrix, acceptance rerun and rebind, staging deploy | 1–8 |
+| [9 Verify and ship](Phase9_VerifyAndShip/plan.md) | The main checks once, receipts marked or rebound, staging deploy | 1–8 |
 
 Phases 5, 6 and 7 are independent of each other once 4 lands. Phase 8's style build can run beside phases 3 and 4.
 
@@ -147,8 +147,6 @@ with the new design. Ask when package P5.7 is reached, with the Bengaluru measur
 
 ## Validation
 
-Each phase's `validation.md` defines `python3 scripts/testing/liquid_glass_ux.py phase<N>`, plus the existing
-gates it reuses (`make contracts-test`, `node --test tests/map/*.test.mjs`, `npm --prefix tests/e2e run typecheck`,
-the Playwright runners, Go tests through `run-affected-tests`, `repository_guard.py`). Each new check must be seen
-failing (planted defect) before it counts (global rule: verify the guard). `mistakes_and_improvements.md` is written in
+**Only the few main things are tested** (user, 23 December): the rule is in [EXECUTION.md](EXECUTION.md#testing-only-the-few-main-things), and each phase's
+`validation.md` names its checks. Phases 1 to 3 are finished and are not checked again. `mistakes_and_improvements.md` is written in
 a phase folder only after that phase finishes, from observed events (AGENTS.md).

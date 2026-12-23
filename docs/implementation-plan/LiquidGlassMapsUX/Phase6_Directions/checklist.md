@@ -8,8 +8,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P6.1 · Sonnet** (after P4.12): Failing Go tests, then code: maneuver `type` for every engine value (table
       generated from the enum), `street_names` limits, `roundabout_exit_count`, `summary.via`. Update both routing
       contracts and saved-route decoding in the same change.
-- [ ] **P6.2 · Sonnet** (after P6.1): Measure India alternates and drag-recalculate time on the Oracle host, against the engine directly. Confirm
-      first that nothing else is measuring there.
+- [ ] **P6.2 · Sonnet** (after P6.1): Measure India alternates once on the Oracle host, a few routes only, against the engine directly. Confirm first that nothing else is measuring there.
 - [ ] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
       together, or record why not.
 - [ ] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
@@ -20,7 +19,5 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       equivalent.
 - [ ] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
-- [ ] **P6.8 · Sonnet** (after P6.7): Update the directions and saved-route specs. Write the `phase6` checks with
-      planted defects. Run the suites and take the screenshots.
-- [ ] **P6.9 · Opus** (after P6.8): Review diff and screenshots, commit, ship through a Sonnet agent, measure on
-      staging. `PROGRESS.md` and lessons.
+- [ ] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [ ] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.

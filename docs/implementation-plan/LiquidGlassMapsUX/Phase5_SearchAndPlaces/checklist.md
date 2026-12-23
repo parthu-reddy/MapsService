@@ -39,7 +39,5 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       has moved.
 - [ ] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
       required ambiguity and directory-only wording.
-- [ ] **P5.11 · Sonnet** (after P5.10): Update the search, postal and boundary specs. Write the `phase5` checks with
-      planted defects. Run the suites and take the screenshots.
-- [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and screenshots, commit, ship through a Sonnet agent, measure on
-      staging. `PROGRESS.md` and lessons.
+- [ ] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.

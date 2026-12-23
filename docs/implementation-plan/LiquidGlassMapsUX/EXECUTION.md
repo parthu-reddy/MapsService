@@ -24,6 +24,21 @@ where a mistake is costly, hard to see in a test, or copied by everything after 
 | 8 | P8.2, P8.3, P8.5, P8.8, P8.9 | P8.1, P8.4, P8.6, P8.7, P8.10 |
 | 9 | P9.1, P9.2, P9.4, P9.5, P9.7, P9.8 | P9.3, P9.6, P9.9 |
 
+## Testing: only the few main things
+
+The user decided this on 23 December 2026: "test only few tests that are needed, I don't want to waste this much time". For this plan it replaces every wider
+instruction elsewhere, AGENTS.md's full run at final acceptance included. Do not widen it without asking the user.
+
+1. **While building:** the unit tests of the changed code, the build and the type check. Nothing else.
+2. **Once per phase:** the few main checks named in that phase's `validation.md`, on `chromium-desktop`, and one short iPhone run (`webkit-ios-emulated`) where it says so.
+   Plan about 30 minutes for them. If they need more, stop and tell the user why, and offer a smaller scope.
+3. **A failure:** fix it and rerun that test only. A pass stays valid until the code or the test it used changes.
+4. **Planted defects:** one for each new check, and one by the reviewer only for private data, access rules or what gets deployed. No run of every defect, no repeated timed runs.
+5. **Not done:** five-browser matrices, full suites, reruns of finished phases, reruns of acceptance procedures. List what was not tested in the checklist as **not tested**,
+   never as passed. An older browser test that a change breaks and no main check covers is listed as out of date.
+6. **Never cut:** the automatic checks in CI and in the ship, the secret scan before a push, and the unit tests for private data and access rules.
+7. **One heavy run at a time on this Mac,** with no parallel session beside it.
+
 ## How a package runs
 
 Opus is the main session and stays in charge. Each Sonnet package is one subagent call with `model: "sonnet"`.
@@ -33,7 +48,7 @@ Opus is the main session and stays in charge. Each Sonnet package is one subagen
 2. **Brief it** with the template below. Opus reads the current source first and fills in real file names and lines. A brief
    that says "see the plan" is not enough.
 3. **Sonnet builds and tests.** It leaves its changes uncommitted.
-4. **Opus reviews the diff itself,** reruns the package's tests, and plants one defect of its own. Sonnet's report is not proof.
+4. **Opus reviews the diff itself** and reruns only the tests it doubts; the testing rule above says when it plants a defect. Sonnet's report is not proof.
 5. **Fix or send back.** One precise correction goes to the same agent. If the second attempt still misses, Opus finishes the
    package and notes why in the phase's `mistakes_and_improvements.md`.
 6. **Opus commits** to MapsService `main` with the package ID in the message, ticks the line, and pushes when no ship is in
@@ -54,7 +69,8 @@ Change only: <files>. Create: <files>. Delete: <files>.
 Keep exactly: <accessible names, disclosure wording, validators, API fields, privacy rules>
 Do not: commit, push, ship, edit tests to make them pass, add compatibility code, touch other files.
 Tests first: <test file and the cases, including the hostile ones>
-Done when: <exact commands, all passing>, and <planted defect> makes <named check> fail.
+Done when: <the few exact commands, all passing>. For a new check: <planted defect> makes it fail.
+Do not run: any other suite. List what was not tested.
 Report: files changed, commands with results, first failures, anything that did not match this brief.
 Stop and report instead of guessing if: a named file or line is not as described, a required string or test would have to
 change, or the work needs a file outside the list.
