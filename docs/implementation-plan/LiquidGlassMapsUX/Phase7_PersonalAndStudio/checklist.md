@@ -32,6 +32,9 @@ Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has
 - The table is `spatial.saved_places` (migration 0035), which also adds the ledger kind `place`. It is in the
   spatial ledger, which areas already use on the live site.
 - Only the owner can use a place. The store ignores a grant, and the database refuses to store one.
+- Any signed-in account may save its own places (user decision, 23 December 2026; migration 0036). Every other kind still needs an
+  approved editor. The first successful save adds the account to the ledger as an unapproved viewer, in the same transaction. The
+  service can insert only an issuer and a subject, and never changes an existing row, so a blocked account stays blocked.
 - Only the present value is kept, so there is no history of where someone lives. Archived places are kept without an end date.
 - The limit of 500 counts active places. A second active Home or Work answers 409 and does not replace the first.
 - On an ID, an account that lost access gets the unknown-ID answer. On the collection it gets 403, never an empty list.
@@ -40,7 +43,7 @@ Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has
 
 **Verified**
 
-- `make saved-places-test`: 13 cases on a throwaway PostGIS, including a database restart. It reports `id_parity`.
+- `make saved-places-test`: 14 cases on a throwaway PostGIS, including a database restart. It reports `id_parity`.
 - 11 planted defects in the owner, revocation, session, archive, limit and cache rules each made the matching case fail. A
   twelfth, dropping the kind check on writes, changed nothing: the place lookup after it gives the same refusal.
 - `load_users_vm.py` is the only job that deletes an owner's rows (searched all Python, shell, JavaScript, Go and SQL). It
@@ -52,9 +55,6 @@ Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has
 
 - **Two suites not run.** `make delivery-test` and `make permissions-test` need the pinned Keycloak image, which is not on this
   Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. They were not run before the ship either: run them before P7.4.
-- **Who may save (user decision).** The shared access rule lets only an approved `editor` or `publisher` write, and nothing in
-  this repository creates that row at sign-in. An ordinary signed-in account therefore gets 403 when it saves a place. Decide
-  before P7.5.
-- **Staging database.** Nothing is recreated: 0005 is unchanged and 0035 replaces its kind check, as 0021 does for routing (changed at the merge, 23 December).
+- **Staging database.** Nothing is recreated: 0005 is unchanged, 0035 replaces its kind check and 0036 adds the first-save rule (changed at the merges, 23 December).
 - **Gateway.** ApiGateway has no policy for these paths yet (P7.3).
 - **Erasure.** No route deletes a place for good; archive only hides it. The plan asks for no more.

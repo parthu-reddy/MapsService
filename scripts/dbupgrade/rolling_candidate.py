@@ -33,7 +33,7 @@ INSERT INTO platform.rolling_checkpoint VALUES(true,'00000000-0000-0000-0000-000
 
 def prepare(root, runtime, evidence, sha):
     version = len(list((root/'internal/platform/database/sql/migrations').glob('*.sql'))) + 1
-    if version != 36:
+    if version != 37:
         raise ValueError('rolling_fixture_requires_review_of_current_catalogue')
     expansion_name = f'{version:04d}_rolling_area_expand.sql'
     contract_name = f'{version+1:04d}_rolling_area_contract.sql'

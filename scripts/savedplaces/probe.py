@@ -22,7 +22,7 @@ LOAD_ISSUER, LOAD_SUBJECT = 'https://maps.test/identity', '50000000-0000-4000-80
 RUNS = [  # (process, -test.run, subtests that must pass)
     ('authority', 'TestNativeSavedPlaces', [
         'OwnerScope', 'UnknownForeignArchivedIDsAnswerAlike', 'RevocationStopsReadsWritesAndReplays',
-        'SessionChangeNeverCarriesAnOwner', 'CacheIdentityBindsCallerRevisionAndEpoch', 'OneActiveHomeAndWorkPerOwner',
+        'AnySignedInAccountSavesItsOwn', 'SessionChangeNeverCarriesAnOwner', 'CacheIdentityBindsCallerRevisionAndEpoch', 'OneActiveHomeAndWorkPerOwner',
         'FiveHundredActivePlacesPerOwner', 'RevisionsReplaysAndExactValues']),
     ('platform', 'TestNativeSavedPlacesPlatform', [
         'DatabaseGuards', 'GenericResourceRoutesNeverShowAPlace', 'LoadUserCleanup', 'RestartSeed']),

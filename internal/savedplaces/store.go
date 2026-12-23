@@ -25,7 +25,7 @@ type Store struct{ authority access.Store }
 func NewStore(authority access.Store) Store { return Store{authority} }
 
 const (
-	resourceKind = "place"
+	resourceKind = access.PlaceKind
 	// ownerLock seeds the advisory lock that serializes one owner's count of
 	// active places with the write that adds one.
 	ownerLock = 70202
@@ -284,11 +284,12 @@ func (s Store) List(ctx context.Context, p access.Identity, after string, limit 
 	var key string
 	const owned = `r.kind='place' AND r.owner_issuer=$6 AND r.owner_subject=$7 AND EXISTS(SELECT FROM spatial.saved_places s WHERE s.id=r.id AND s.state='active')`
 	err = s.authority.PageWhere(ctx, p, after, limit, owned, []any{issuer, subject}, func(ctx context.Context, tx pgx.Tx, resources []access.Resource) error {
-		// An empty page would read as "you saved nothing", so an account that
-		// may not act is refused. The page transaction holds its row lock.
+		// An empty page reads as "you saved nothing": true for an account the
+		// ledger has not seen, false for a blocked one, which is refused. The page
+		// transaction holds the row lock.
 		var active bool
 		if err := tx.QueryRow(ctx, `SELECT active FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2`, issuer, subject).Scan(&active); errors.Is(err, pgx.ErrNoRows) {
-			return access.ErrDenied
+			active = len(resources) == 0
 		} else if err != nil {
 			return access.ErrUnavailable
 		}

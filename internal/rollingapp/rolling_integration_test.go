@@ -180,7 +180,7 @@ func TestNativeRollingApplications(t *testing.T) {
 	old.stop(t, false)
 	newer.stop(t, false)
 	migrate(t, "contract", false)
-	if scalar(`SELECT count(*)::int FROM information_schema.columns WHERE table_schema='spatial' AND table_name='area_records' AND column_name='current_revision'`) != 1 || scalar(`SELECT max(version) FROM maps_migrations.versions`) != 36 {
+	if scalar(`SELECT count(*)::int FROM information_schema.columns WHERE table_schema='spatial' AND table_name='area_records' AND column_name='current_revision'`) != 1 || scalar(`SELECT max(version) FROM maps_migrations.versions`) != 37 {
 		t.Fatal("failed contract leaked schema/history")
 	}
 	old = start(t, "baseline", "8781", false)
@@ -286,7 +286,7 @@ func TestNativeRollingApplications(t *testing.T) {
 	migrate(t, "contract", false)
 	newer.stop(t, false)
 	migrate(t, "contract", true)
-	if scalar(`SELECT max(version) FROM maps_migrations.versions`) != 37 || scalar(`SELECT count(*)::int FROM information_schema.columns WHERE table_schema='spatial' AND table_name='area_records' AND column_name='current_revision'`) != 0 {
+	if scalar(`SELECT max(version) FROM maps_migrations.versions`) != 38 || scalar(`SELECT count(*)::int FROM information_schema.columns WHERE table_schema='spatial' AND table_name='area_records' AND column_name='current_revision'`) != 0 {
 		t.Fatal("contract incomplete")
 	}
 	start(t, "baseline", "8781", true)
@@ -301,7 +301,7 @@ func TestNativeRollingApplications(t *testing.T) {
 	final.stop(t, false)
 	hashes := tableHashes(t, ctx, admin)
 	write(t, "rolling-final-tables.json", hashes)
-	write(t, "rolling-applications.json", map[string]any{"status": "passed", "separately_compiled_apps": 3, "schema_versions": []int{35, 36, 37}, "additive_migration_during_old_service": true, "actual_old_new_http_during_backfill": true, "backfill_batches": batches, "independent_revision_oracle": true, "contract_blocked_live_old": true, "contract_blocked_live_new": true, "contract_blocked_incomplete_backfill": true, "old_process_kill_reaped": true, "new_process_drain_reaped": true, "post_contract_old_app_refused": true, "compatible_post_contract_serving": true, "new_user_content_survived_application_data_rollback": true, "actual_user_tables": len(hashes), "no_down_migration": true, "scope": "Actual compiled Go domain stores/HTTP and public coordinator with synthetic API dimensional responses; fixed native principals, not Java sign-in, rendered journey, native-engine revalidation or deployed capacity."})
+	write(t, "rolling-applications.json", map[string]any{"status": "passed", "separately_compiled_apps": 3, "schema_versions": []int{36, 37, 38}, "additive_migration_during_old_service": true, "actual_old_new_http_during_backfill": true, "backfill_batches": batches, "independent_revision_oracle": true, "contract_blocked_live_old": true, "contract_blocked_live_new": true, "contract_blocked_incomplete_backfill": true, "old_process_kill_reaped": true, "new_process_drain_reaped": true, "post_contract_old_app_refused": true, "compatible_post_contract_serving": true, "new_user_content_survived_application_data_rollback": true, "actual_user_tables": len(hashes), "no_down_migration": true, "scope": "Actual compiled Go domain stores/HTTP and public coordinator with synthetic API dimensional responses; fixed native principals, not Java sign-in, rendered journey, native-engine revalidation or deployed capacity."})
 }
 
 func TestNativeRollingApplicationsRecovery(t *testing.T) {

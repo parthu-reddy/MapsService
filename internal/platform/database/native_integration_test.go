@@ -162,11 +162,11 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 		applied := 0
 		for result := range results {
 			applied += len(result.Applied)
-			if result.Versions != 35 {
+			if result.Versions != 36 {
 				t.Fatal("unexpected version")
 			}
 		}
-		if applied != 35 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "35" {
+		if applied != 36 || scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "36" {
 			t.Fatal("migration did not apply exactly once")
 		}
 		result, err := cli("migrator", "migrate", false)
@@ -239,7 +239,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			t.Fatal("failure did not reach intentional SQL step")
 		}
 		t.Logf("intentional migration %04d failed with SQLSTATE 22012; raw prior-state assertions follow", len(migrations)+1)
-		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "35" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
+		if scalar(t, `SELECT count(*)::text FROM maps_migrations.versions`) != "36" || scalar(t, `SELECT (to_regclass('spatial.failed_partial') IS NULL)::text`) != "true" || scalar(t, `SELECT revision::text FROM spatial.engineering_fixtures WHERE id='00000000-0000-4000-8000-000000000101'`) != "1" {
 			t.Fatal("prior schema/state not recovered atomically")
 		}
 		altered := append([]migration{}, migrations...)
@@ -259,7 +259,7 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 	})
 	t.Run("ApplicationSchemaIdentityAndLeastPrivilege", func(t *testing.T) {
 		conn := connect(t, "spatial")
-		if result, err := CheckSchema(ctx, conn); err != nil || result.Versions != 35 {
+		if result, err := CheckSchema(ctx, conn); err != nil || result.Versions != 36 {
 			t.Fatal("current service build denied", err)
 		}
 		for _, sql := range []string{`UPDATE platform.application_schema SET name=name`, `DELETE FROM platform.application_schema`, `SELECT * FROM platform.application_schema FOR UPDATE`} {
@@ -280,11 +280,11 @@ func TestNativeDatabaseFoundation(t *testing.T) {
 			case "pending":
 				execute(t, admin, `DELETE FROM maps_migrations.versions WHERE version=31`)
 			case "future":
-				execute(t, admin, `INSERT INTO maps_migrations.versions(version,name,sha256) VALUES(36,'0036_future.sql',repeat('f',64))`)
+				execute(t, admin, `INSERT INTO maps_migrations.versions(version,name,sha256) VALUES(37,'0037_future.sql',repeat('f',64))`)
 			}
 			_, refused := CheckSchema(ctx, conn)
 			if fault == "future" {
-				execute(t, admin, `DELETE FROM maps_migrations.versions WHERE version=36`)
+				execute(t, admin, `DELETE FROM maps_migrations.versions WHERE version=37`)
 			} else {
 				execute(t, admin, `INSERT INTO maps_migrations.versions(version,name,sha256) VALUES(31,$1,$2) ON CONFLICT(version) DO UPDATE SET name=excluded.name,sha256=excluded.sha256`, name, checksum)
 			}

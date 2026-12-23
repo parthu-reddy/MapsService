@@ -25,8 +25,8 @@ files; message the CI/CD session only when one of you must act or wait. This app
 
 ## Phase 4 is finished and live
 
-Shipped on 23 December as `6cd5e1888`, together with P5.1, P5.2, P6.1, P7.1, P7.2, P8.1 and P8.4. Everything is on `main`; no local branch holds unmerged work of this plan.
-Next, each with the user's go-ahead: the rest of phase 5. The user must also say who may save places before P7.5 (any signed-in account, or approved editors only).
+Shipped on 23 December as `6cd5e1888`, together with P5.1, P5.2, P6.1, P7.1, P7.2, P8.1 and P8.4. All of that is on `main`.
+Next, each with the user's go-ahead: the rest of phase 5. The user decided on 23 December that any signed-in account may save its own places. That rule (migration 0036) is merged and tested but was not in this ship; it goes out with the next one.
 After a ship run `scripts/testing/staging_main_checks.mjs OUT_DIR`. The Bengaluru type-ahead build of P5.2 is still open.
 
 ## Local test setup
