@@ -27,7 +27,21 @@ files; message the CI/CD session only when one of you must act or wait. This app
 
 Shipped on 23 December as `6cd5e1888`, together with P5.1, P5.2, P6.1, P7.1, P7.2, P8.1 and P8.4. All of that is on `main`.
 Next, each with the user's go-ahead: the rest of phase 5. The user decided on 23 December that any signed-in account may save its own places. That rule (migration 0036) is merged and tested but was not in this ship; it goes out with the next one.
-After a ship run `scripts/testing/staging_main_checks.mjs OUT_DIR`. The Bengaluru type-ahead build of P5.2 is still open.
+After a ship run `scripts/testing/staging_main_checks.mjs OUT_DIR`. 
+Phases 5 to 8 are built together and shipped once (EXECUTION.md, "One ship at the end").
+
+## Phase 5: what was read before it started (nothing is built yet)
+
+- **The live site's search is `internal/nationalrelease`** (`search.go`, `geocoder.go`, `config.go`, `server.go`), not `internal/countrysearch`, which phase 5's plan names in places.
+  P5.3 and P5.5 must change this package; `internal/releasesearch/adapter.go` is the other release backend, with its own path allow-list.
+- P5.3: `suggest.Open(ctx, suggest.Config{Directory, ManifestSHA})` and `Index.Suggest(ctx, Query, PINLookup)` exist. `nationalrelease.Config` has no index setting yet; without one
+  the service must start and answer 503 `SUGGEST_UNAVAILABLE`. `s.postal.code(text)` finds a PIN. The search gate admits 8 requests at once, so typing needs a gate of its own.
+- P5.5: `geocoder.Lookup` does not ask for `extratags`, and `type place` has no field for them.
+- P5.3 and P5.5 both touch the geocoder package, `discovery.ts` and `contracts/openapi/discovery-candidate-v1.json`: run them one after the other.
+- The browser must learn `suggest.available` from the startup document (`internal/releasebootstrap`, checked in `apps/web/src/map/startup.ts`).
+- P5.4: `MapsRoutes.java` in the ApiGateway clone, policies `discovery-read` and `release-search`. The clone is clean on `codex/maps-production-integration`.
+- The measured Bengaluru index is in the main checkout, `.tools/suggest/bengaluru-20261223/index/` (git-ignored). Do not rebuild it.
+- `go` is not on the shell's path: `.tools/go/go1.27.5-darwin-arm64/go/bin/go` in the main checkout. Do not run two Docker test probes side by side; the upgrade probe refuses it.
 
 ## Local test setup
 
