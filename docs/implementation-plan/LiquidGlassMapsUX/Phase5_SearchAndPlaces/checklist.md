@@ -52,6 +52,8 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       required ambiguity and directory-only wording.
 - [x] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+      Shipped 23 December 2026 at `ba347ff28`, after the gateway on its own at `98cabc14b`. The live main checks passed 20 of 20, once:
+      search, place card and PIN. **Not ticked:** P5.7 waits for the user's answer to U3, so type-ahead is off on the live site.
 
 ## P5.11 record, 23 December 2026: main checks
 

@@ -1,3 +1,14 @@
+## Search, directions, saved places, Studio and the new map look are live — 23 December 2026
+
+- **Live on maps.labouffe.in:** Liquid Glass phases 5 to 8 as built, CI/CD phase 7 and ApiGateway pull request 13. Two ships: the gateway alone, then page,
+  services and map bundle. Labels carry the local name in nine Indian scripts.
+- **Checked on the live site:** 20 of 20, once: map, search, place card, PIN, route, steps, dragging a stop and the sign-in form, on desktop light and dark and
+  an emulated iPhone. The new fonts arrive through Cloudflare with the expected bytes.
+- **Caught before the ship:** the settings still pinned the old map bundle, which the new page refuses, so the map would have been blank (CP-142).
+- **Open:** the user signs in, saves Home and removes it; where to build the India type-ahead index (U3, so suggestions stay off); the rest of P8.8.
+- **Not tested:** a real account, choosing between several routes, real phones, Firefox and desktop Safari. More in the
+  [handover](docs/implementation-plan/LiquidGlassMapsUX/HANDOVER.md).
+
 ## New Maps page live: Liquid Glass phase 4, with CI/CD phases 4 and 6 — 23 December 2026
 
 - **Live on maps.labouffe.in:** one floating panel over a full-screen map, place cards, dropped pins, sharing, a dark theme and the name "labouffe Maps". Route answers carry turn

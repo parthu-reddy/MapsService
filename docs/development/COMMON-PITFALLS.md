@@ -6147,7 +6147,7 @@ When bytes that are cached for good change, change their address too.
 
 ## CP-142: A change to the map bundle is not shipped until its hash is pinned
 
-**LiquidGlassMapsUX, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/SHIP-HANDOFF.md)): seven fonts were added to the bundle's
+**LiquidGlassMapsUX, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase6_Directions/mistakes_and_improvements.md)): seven fonts were added to the bundle's
 builder and to the list the page requires, but `config/deploy/oracle-staging.json` still pinned the bundle without them. Every test passed. The ship would
 have served a page that refuses its bundle, so no map. The browser check of the merged branches found it, because the live bundle has the old list too.
 

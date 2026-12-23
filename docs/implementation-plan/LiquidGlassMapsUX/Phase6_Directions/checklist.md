@@ -53,7 +53,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
 - [x] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
-- [ ] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+- [x] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+      Shipped 23 December 2026 at `ba347ff28`, after the gateway on its own at `98cabc14b`. The live main checks passed 20 of 20, once:
+      route, steps and a dragged stop. The live answers were recorded again and the stand-in in `p14-fixture.mjs` is deleted. Not tested: choosing between several routes.
 
 ## P6.5 to P6.7 record, 23 December 2026
 

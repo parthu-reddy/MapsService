@@ -729,5 +729,13 @@ class Evidence(unittest.TestCase):
         self.assertEqual(oracle.keeper_facts(text, 400.0)['max_refresh_gap_s'], 230.0, 'a failed refresh does not count')
 
 
+class RecordedAnswers(unittest.TestCase):
+    def test_the_fixture_holds_only_good_answers_and_an_error_answer_is_refused(self):
+        public = json.loads(oracle.FIXTURE.read_text())['public']
+        self.assertEqual(oracle.refused_answers(public), {})
+        public['search_poi'] = dict(public['search_poi'], status=504, body=dict(code='UPSTREAM_TIMEOUT'))
+        self.assertEqual(oracle.refused_answers(public), {'search_poi': 504})
+
+
 if __name__ == '__main__':
     unittest.main()

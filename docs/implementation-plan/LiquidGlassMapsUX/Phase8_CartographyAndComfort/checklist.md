@@ -14,8 +14,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       and Odia. Change all four lists together, with the gateway PR prepared. Second label line. Re-measure bundle limits.
 - [x] **P8.4 · Opus** (after P8.1): Redraw the POI icons as original artwork (1x, 2x) and record their provenance.
 - [x] **P8.5 · Sonnet** (after P8.3, P8.4): Write the contrast check with one planted defect, build the bundle and take one picture per script.
-- [ ] **P8.6 · Opus** (after P8.5): Review rendered maps in both themes, in cities of each script. Open the gateway PR,
+- [x] **P8.6 · Opus** (after P8.5): Review rendered maps in both themes, in cities of each script. Open the gateway PR,
       commit, ship the gateway first, then the bundle, through a Sonnet agent.
+      Shipped 23 December 2026 at `ba347ff28`, after the gateway on its own at `98cabc14b`. The live main checks passed 20 of 20, once.
+      The seven new font files and the ten-font letter-shape address answer through Cloudflare with the expected bytes.
 - [x] **P8.7 · Opus** (after P4.12): Write the wording for `shell/copy.ts`: plain, kind and active, with the required
       procedure strings kept exactly.
 - [ ] **P8.8 · Sonnet** (after P8.7, P5.12, P6.9, P7.9): Move every visible string to `copy.ts`. Automatic theme, motion
@@ -81,8 +83,7 @@ Two things later packages need:
   no empty boxes. Gujarati shows only one local label in its view. The pictures were not kept in the repository.
 - **Found in the pictures and fixed:** the second line piled up on sharp road bends (`text-max-angle` 20 from zoom 14), and Kannada
   letter groups were drawn in pieces (`joinConjuncts` in `scripts/dev/maplibre-assets.mjs`).
-- **P8.6 is reviewed but not ticked:** the gateway push and the ship need the user's yes. Order: gateway first, then page, services and map bundle together.
-- **Not tested:** the new address through a running gateway or Cloudflare, browser suites, Safari and Firefox, a phone. The four probes whose
+- **Not tested:** the older browser suites, Safari and Firefox, a phone. The four probes whose
   refused example changed and the native tile test were not run.
 
 ## P8.7 and P8.8 record, 23 December 2026
