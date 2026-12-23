@@ -37,8 +37,11 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       and every rejection, on server and client.
       Built 23 December 2026. Lookup alone asks for the tags. A value that fails its rule is dropped, never logged. Not
       checked: that the deployed India database holds these tags (the build script imports the `full` style).
-- [ ] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
+- [x] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
       corpus. Open the gateway PR.
+      Reviewed 23 December 2026. Neither the service, the gateway nor the web proxy logs what was typed. Type-ahead has its own
+      16 slots. The index files are pinned by hash and checked again at every request. Ranking passed 32 of 32 on the
+      Bengaluru index (P5.2). The gateway text is in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; pushing it to PR 13 waits for the user.
 - [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build
       where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
 - [ ] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
