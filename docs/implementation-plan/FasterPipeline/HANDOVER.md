@@ -1,6 +1,15 @@
 # Handover, 23 December 2026
 
-Phases 1 to 5 are finished, and so are P6.1, P6.4 and P6.5. Phase 6 is in progress on `claude/faster-pipeline-phase6-d22b10`.
+**Paused 23 December, 15:00.** Phases 1 to 5 and P6.1 to P6.6 are finished. Only P6.7 is open, on `claude/faster-pipeline-phase6-d22b10` (local, not pushed).
+
+- **Five of the six phase 6 checks pass** on `5bebde24b`, among them `same_verdicts`: 982 verdicts unchanged, 142 new defects killed, six `p14_phase1` defects not run. Do not
+  repeat that two-hour run. Its record is `verdicts-after.json` in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`
+- **`preflight_quick` fails:** 101.4, 105.6, 107.5, 111.8 and 119.6 s, median 107.5 s, limit 75 s, on a Mac that other sessions also used. More files at a time do not solve it
+  (4: 98.6 s, 6: 82.7 s, 8: 95.2 s and a foundation test failed). The tests must cost less; `prof/` in that folder shows where: 164 Python starts of `settle`, 106 rollouts, 936 git
+  calls. That work was stopped before any change. **Ask the user first** whether to do it or to close the phase with this miss recorded. Do not raise the limit silently.
+- Then: lessons for phase 6, tick P6.7, merge with `main` (`5a925436b`, no overlapping file) and ask before a push.
+- The user wants only the few main things tested (23 December). Run the affected tests once and nothing wider.
+
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
 [phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
 
