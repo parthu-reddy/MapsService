@@ -16,7 +16,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       builder. P3.5 replaces the repeated steps with it.
 - [x] **P3.5 · Opus** (after P3.3, P3.4): Make the build jobs conditional and the pins job fail closed. D2: 7 days, accepted by the user on 23 December.
       Built 23 December: `scripts/deploy/publish_plan.py`, the workflow (about 730 lines to 340) and `ship.py`, which now judges the pins instead of whether `main` moved.
-      21 planted defects are caught. Not proven yet: the workflow has never run on GitHub, and no time is measured. The first publish must be watched (P3.7).
+      21 planted defects are caught. First run on GitHub, 23 December: publish 51213855266 for `8080496b7` built `tools`, `public` and `release`, exactly the images the change
+      reaches, and left 11 pins alone. 199 s against 300 s. The pins were written after 102 s; the ship still waits for `cleanup` (94 s). Not run yet: `gateway`, `mirror`, `join`
+      and a refresh. P3.7 still needs a web-only ship.
 - [ ] **P3.6 · Sonnet** (after P3.5): Test the `gate` and pins scripts by running them with stubbed results, as `tests/deploy/test_publish_gate.py` does. Add the
       phase 3 checks and planted defects.
 - [ ] **P3.7 · Opus** (after P3.6): Review. Watch one ordinary ship with a Go change and one with a web-only change, and confirm what was built. Commit and record
