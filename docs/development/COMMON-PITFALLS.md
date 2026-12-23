@@ -143,6 +143,7 @@ from prevention that still depends on following the instructions.
 | [CP-138](#cp-138-tests-that-pass-can-still-break-the-time-limit-of-their-group) | Adding tests | Run the whole preflight before a push that adds tests; a group over its limit refuses every ship. |
 | [CP-139](#cp-139-two-subagents-with-one-scratch-folder-run-each-others-scripts) | Subagents | Give each subagent a scratch folder of its own, and check the diff of every worktree afterwards. |
 | [CP-140](#cp-140-a-job-that-needs-another-can-still-run-when-that-one-was-skipped) | CI workflows | With a status function in `if`, ask for `needs.<job>.result == 'success'` for every needed job. |
+| [CP-141](#cp-141-a-map-font-can-be-missing-or-split-letters-and-every-test-still-passes) | Map labels, fonts | Look at a picture of joined letters per script; fail unless the script's own font file was served. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6133,3 +6134,12 @@ The job that writes the image pins has its own `if` with a status function, beca
 job must succeed. Listing the new `checks` job under `needs` alone would have let pins be written when the checks were skipped. Found while designing, before it ran.
 
 Prevention rule: when a job's `if` uses `always()` or `!cancelled()`, name the result it requires of every needed job, and test the condition over all combinations of results.
+
+## CP-141: A map font can be missing or split letters, and every test still passes
+
+**LiquidGlassMapsUX P8.5, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase8_CartographyAndComfort/checklist.md)):
+Kannada letter groups were drawn in pieces, because browsers split them after the joining mark and MapLibre draws each piece alone. All tests
+passed; only a picture showed it. A missing font hides as well: MapLibre only warns, and a Mac draws the text with its own fonts.
+
+Prevention rules: for each script, look at a picture of real names with joined letters, and fail the picture run unless the script's own font file was served.
+When bytes that are cached for good change, change their address too.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the map bundle's glyph ranges from the three pinned fonts, with the pinned Martin, once.
+"""Generate the map bundle's glyph ranges from the ten pinned fonts, with the pinned Martin, once.
 
     python3 scripts/mapassets/glyphs.py generate   # writes .tools/mapassets/glyphs/<run>/ and scripts/mapassets/glyph-lock.json
     python3 scripts/mapassets/glyphs.py check      # every locked range file exists and matches its hash (exit 1 if not)
@@ -25,8 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT/'experiments/P02/cartographic/fonts'
-STACK = ['Noto Sans Regular', 'Noto Sans Devanagari Regular', 'Noto Sans Kannada Regular']
-FILES = ['NotoSans-Regular.ttf', 'NotoSansDevanagari-Regular.ttf', 'NotoSansKannada-Regular.ttf']
+# Each Indian script and its Unicode block. The styles declare one font file per script for that block, because a letter
+# with its vowel signs is drawn from a font and never from a PBF.
+SCRIPTS = {'Devanagari': 'U+0900-097F', 'Kannada': 'U+0C80-0CFF', 'Tamil': 'U+0B80-0BFF', 'Telugu': 'U+0C00-0C7F',
+           'Malayalam': 'U+0D00-0D7F', 'Bengali': 'U+0980-09FF', 'Gujarati': 'U+0A80-0AFF', 'Gurmukhi': 'U+0A00-0A7F',
+           'Oriya': 'U+0B00-0B7F'}
+STACK = ['Noto Sans Regular', *(f'Noto Sans {script} Regular' for script in SCRIPTS)]
+FILES = ['NotoSans-Regular.ttf', *(f'NotoSans{script}-Regular.ttf' for script in SCRIPTS)]
 # The upstream image the staging Martin pin is built from (deploy/pins/martin.env MARTIN_SOURCE).
 MARTIN = 'ghcr.io/maplibre/martin:2.0.0@sha256:9659eacbf8b5f5c0dcba6f011dd79d05d3e0cb6d32134202f43af5d8cb25b86d'
 LOCK = ROOT/'scripts/mapassets/glyph-lock.json'

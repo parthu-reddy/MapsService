@@ -1186,9 +1186,9 @@ def identity_verify(config, target):
 
 MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'glyphs', 'admission', 'attribution',
               'coverage', 'origin_tiles', 'profile_health')
-# The font stack the bundle's styles name; MapLibre asks for glyphs/<this, URL-escaped>/<range>.pbf.
-FONT_STACK = 'Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular'
-GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'  # scripts/mapassets/glyphs.py
+# Written by scripts/mapassets/glyphs.py: every glyph range of the bundle, and the font stack its styles name. MapLibre asks
+# for glyphs/<the stack, URL-escaped>/<range>.pbf.
+GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'
 VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
 
 
@@ -1287,8 +1287,9 @@ def map_verify(config, target, found):
             # staging answered 404 for 256-511 and 8192-8447, which the bundle did not then carry.
             files = json.loads(bundle_raw)['files']
             ranges = {name: row['sha256'] for name, row in files.items() if name.startswith('glyphs/')}
-            stack = urllib.parse.quote(FONT_STACK, safe=',')
-            locked = {f'glyphs/{label}.pbf' for label in json.loads(GLYPH_LOCK.read_text())['ranges']}
+            lock = json.loads(GLYPH_LOCK.read_text())
+            stack = urllib.parse.quote(','.join(lock['stack']), safe=',')
+            locked = {f'glyphs/{label}.pbf' for label in lock['ranges']}
             intact = bool(ranges) and set(ranges) == locked  # every range a pinned font covers, nothing else
             glyphs = [(digest, get(f'/assets/{revision}/glyphs/{stack}/{name[len("glyphs/"):]}'))
                       for name, digest in sorted(ranges.items())]

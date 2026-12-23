@@ -1,4 +1,4 @@
-/** Every file a map asset release must list, and nothing else: internal/mapassets RequiredAssets() (14 fixed files and
+/** Every file a map asset release must list, and nothing else: internal/mapassets RequiredAssets() (21 fixed files and
  * one PBF per pinned glyph range). TestBrowserRequiredAssetsMatch keeps the two lists equal. */
 export const REQUIRED_ASSETS: readonly string[] = [
   "styles/streets.json",
@@ -6,6 +6,13 @@ export const REQUIRED_ASSETS: readonly string[] = [
   "fonts/NotoSans-Regular.ttf",
   "fonts/NotoSansDevanagari-Regular.ttf",
   "fonts/NotoSansKannada-Regular.ttf",
+  "fonts/NotoSansTamil-Regular.ttf",
+  "fonts/NotoSansTelugu-Regular.ttf",
+  "fonts/NotoSansMalayalam-Regular.ttf",
+  "fonts/NotoSansBengali-Regular.ttf",
+  "fonts/NotoSansGujarati-Regular.ttf",
+  "fonts/NotoSansGurmukhi-Regular.ttf",
+  "fonts/NotoSansOriya-Regular.ttf",
   "fonts/OFL.txt",
   "fonts/font-lock.json",
   "sprites/poi.png",
@@ -22,7 +29,10 @@ export const REQUIRED_ASSETS: readonly string[] = [
   "glyphs/1024-1279.pbf",
   "glyphs/1280-1535.pbf",
   "glyphs/2304-2559.pbf",
+  "glyphs/2560-2815.pbf",
+  "glyphs/2816-3071.pbf",
   "glyphs/3072-3327.pbf",
+  "glyphs/3328-3583.pbf",
   "glyphs/6656-6911.pbf",
   "glyphs/7168-7423.pbf",
   "glyphs/7424-7679.pbf",
@@ -32,6 +42,7 @@ export const REQUIRED_ASSETS: readonly string[] = [
   "glyphs/8448-8703.pbf",
   "glyphs/8704-8959.pbf",
   "glyphs/9472-9727.pbf",
+  "glyphs/9728-9983.pbf",
   "glyphs/11264-11519.pbf",
   "glyphs/11520-11775.pbf",
   "glyphs/11776-12031.pbf",

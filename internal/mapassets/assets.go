@@ -82,15 +82,21 @@ type Server struct {
 
 var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var base = regexp.MustCompile(`^/(?:[A-Za-z0-9_-]+/)*$`)
-var name = regexp.MustCompile(`^(?:styles/(?:streets|dark)\.json|fonts/(?:NotoSans(?:Devanagari|Kannada)?-Regular\.ttf|OFL\.txt|font-lock\.json)|glyphs/[0-9]+-[0-9]+\.pbf|sprites/poi(?:@2x)?\.(?:png|json)|schema\.json|capabilities\.json|ATTRIBUTION\.txt)$`)
+var name = regexp.MustCompile(`^(?:styles/(?:streets|dark)\.json|fonts/(?:NotoSans(?:Devanagari|Kannada|Tamil|Telugu|Malayalam|Bengali|Gujarati|Gurmukhi|Oriya)?-Regular\.ttf|OFL\.txt|font-lock\.json)|glyphs/[0-9]+-[0-9]+\.pbf|sprites/poi(?:@2x)?\.(?:png|json)|schema\.json|capabilities\.json|ATTRIBUTION\.txt)$`)
 
-// GlyphRanges are the 256-codepoint ranges in which any of the three pinned fonts has a glyph. The bundle carries one
+// GlyphRanges are the 256-codepoint ranges in which any of the ten pinned fonts has a glyph. The bundle carries one
 // PBF for each, so the browser never requests a range maps-assets lacks (6 December 2026: 256-511 and 8192-8447 were
 // 404 on staging). scripts/mapassets/glyphs.py generates them; TestGlyphRangesMatchTheLock ties this list to its lock.
-var GlyphRanges = []string{"0-255", "256-511", "512-767", "768-1023", "1024-1279", "1280-1535", "2304-2559", "3072-3327", "6656-6911", "7168-7423", "7424-7679", "7680-7935", "7936-8191", "8192-8447", "8448-8703", "8704-8959", "9472-9727", "11264-11519", "11520-11775", "11776-12031", "42496-42751", "42752-43007", "43008-43263", "43264-43519", "43776-44031", "64256-64511", "65024-65279", "65280-65535"}
+var GlyphRanges = []string{"0-255", "256-511", "512-767", "768-1023", "1024-1279", "1280-1535", "2304-2559", "2560-2815", "2816-3071", "3072-3327", "3328-3583", "6656-6911", "7168-7423", "7424-7679", "7680-7935", "7936-8191", "8192-8447", "8448-8703", "8704-8959", "9472-9727", "9728-9983", "11264-11519", "11520-11775", "11776-12031", "42496-42751", "42752-43007", "43008-43263", "43264-43519", "43776-44031", "64256-64511", "65024-65279", "65280-65535"}
 
 // fixedAssets are the bundle's files other than glyph ranges.
-var fixedAssets = []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "schema.json", "capabilities.json", "ATTRIBUTION.txt"}
+var fixedAssets = []string{"styles/streets.json", "styles/dark.json", "fonts/NotoSans-Regular.ttf", "fonts/NotoSansDevanagari-Regular.ttf", "fonts/NotoSansKannada-Regular.ttf", "fonts/NotoSansTamil-Regular.ttf", "fonts/NotoSansTelugu-Regular.ttf", "fonts/NotoSansMalayalam-Regular.ttf", "fonts/NotoSansBengali-Regular.ttf", "fonts/NotoSansGujarati-Regular.ttf", "fonts/NotoSansGurmukhi-Regular.ttf", "fonts/NotoSansOriya-Regular.ttf", "fonts/OFL.txt", "fonts/font-lock.json", "sprites/poi.png", "sprites/poi.json", "sprites/poi@2x.png", "sprites/poi@2x.json", "schema.json", "capabilities.json", "ATTRIBUTION.txt"}
+
+// scriptBlocks is the Unicode block each Indian script's font file draws; a style declares exactly these font faces.
+var scriptBlocks = map[string]string{"Devanagari": "U+0900-097F", "Kannada": "U+0C80-0CFF", "Tamil": "U+0B80-0BFF", "Telugu": "U+0C00-0C7F", "Malayalam": "U+0D00-0D7F", "Bengali": "U+0980-09FF", "Gujarati": "U+0A80-0AFF", "Gurmukhi": "U+0A00-0A7F", "Oriya": "U+0B00-0B7F"}
+
+// fontStack is the one stack the styles name, as MapLibre writes it in a glyph URL.
+const fontStack = "Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular,Noto Sans Tamil Regular,Noto Sans Telugu Regular,Noto Sans Malayalam Regular,Noto Sans Bengali Regular,Noto Sans Gujarati Regular,Noto Sans Gurmukhi Regular,Noto Sans Oriya Regular"
 
 // RequiredAssets is every file a bundle must carry, and nothing else.
 func RequiredAssets() []string {
@@ -264,16 +270,16 @@ func validateStyle(raw []byte, assets, tiles string) error {
 			Layer  string `json:"source-layer"`
 		} `json:"layers"`
 	}
-	if json.Unmarshal(raw, &s) != nil || s.Version != 8 || s.Glyphs != assets+"/glyphs/{fontstack}/{range}.pbf" || s.Sprite != assets+"/sprites/poi" || len(s.Sources) != 1 || len(s.Fonts) != 2 || len(s.Layers) < 9 || len(s.Layers) > maxStyleLayers {
+	if json.Unmarshal(raw, &s) != nil || s.Version != 8 || s.Glyphs != assets+"/glyphs/{fontstack}/{range}.pbf" || s.Sprite != assets+"/sprites/poi" || len(s.Sources) != 1 || len(s.Fonts) != len(scriptBlocks) || len(s.Layers) < 9 || len(s.Layers) > maxStyleLayers {
 		return errors.New("style contract")
 	}
 	source := s.Sources["basemap"]
 	if source.Type != "vector" || source.URL != tiles || source.Promote != "feature_ref" || len(source.Tiles) != 0 {
 		return errors.New("style source contract")
 	}
-	for font, expected := range map[string][2]string{"Noto Sans Devanagari Regular": {"NotoSansDevanagari-Regular.ttf", "U+0900-097F"}, "Noto Sans Kannada Regular": {"NotoSansKannada-Regular.ttf", "U+0C80-0CFF"}} {
-		faces := s.Fonts[font]
-		if len(faces) != 1 || faces[0].URL != assets+"/fonts/"+expected[0] || len(faces[0].Ranges) != 1 || faces[0].Ranges[0] != expected[1] {
+	for script, block := range scriptBlocks {
+		faces := s.Fonts["Noto Sans "+script+" Regular"]
+		if len(faces) != 1 || faces[0].URL != assets+"/fonts/NotoSans"+script+"-Regular.ttf" || len(faces[0].Ranges) != 1 || faces[0].Ranges[0] != block {
 			return errors.New("style font contract")
 		}
 	}
@@ -320,7 +326,7 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	stackPath := false
 	if strings.HasPrefix(n, "glyphs/") {
 		parts := strings.Split(n, "/")
-		if len(parts) == 3 && parts[1] == "Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular" {
+		if len(parts) == 3 && parts[1] == fontStack {
 			n = "glyphs/" + parts[2]
 			stackPath = true
 		}

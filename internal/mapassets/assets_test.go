@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -24,9 +25,11 @@ func fixture(t *testing.T) (Config, *Server) {
 	for _, n := range RequiredAssets() {
 		b := []byte(`{"asset":"{{ASSETS}}","tiles":"{{TILEJSON}}"}`)
 		if strings.HasPrefix(n, "styles/") {
-			style := map[string]any{"version": 8, "glyphs": "{{ASSETS}}/glyphs/{fontstack}/{range}.pbf", "sprite": "{{ASSETS}}/sprites/poi", "font-faces": map[string]any{
-				"Noto Sans Devanagari Regular": []any{map[string]any{"url": "{{ASSETS}}/fonts/NotoSansDevanagari-Regular.ttf", "unicode-range": []string{"U+0900-097F"}}},
-				"Noto Sans Kannada Regular":    []any{map[string]any{"url": "{{ASSETS}}/fonts/NotoSansKannada-Regular.ttf", "unicode-range": []string{"U+0C80-0CFF"}}}},
+			faces := map[string]any{}
+			for script, block := range scriptBlocks {
+				faces["Noto Sans "+script+" Regular"] = []any{map[string]any{"url": "{{ASSETS}}/fonts/NotoSans" + script + "-Regular.ttf", "unicode-range": []string{block}}}
+			}
+			style := map[string]any{"version": 8, "glyphs": "{{ASSETS}}/glyphs/{fontstack}/{range}.pbf", "sprite": "{{ASSETS}}/sprites/poi", "font-faces": faces,
 				"sources": map[string]any{"basemap": map[string]any{"type": "vector", "url": "{{TILEJSON}}", "promoteId": "feature_ref"}}}
 			layers := []map[string]string{{"id": "background", "type": "background"}}
 			for _, layer := range []string{"land", "water", "buildings", "boundaries", "roads", "labels", "pois", "roads"} {
@@ -288,9 +291,23 @@ func TestGlyphRangesMatchTheLock(t *testing.T) {
 	}
 	var lock struct {
 		Ranges map[string]json.RawMessage `json:"ranges"`
+		Stack  []string                   `json:"stack"`
+		Fonts  []struct {
+			File string `json:"file"`
+		} `json:"fonts"`
 	}
 	if err := json.Unmarshal(raw, &lock); err != nil {
 		t.Fatal(err)
+	}
+	if strings.Join(lock.Stack, ",") != fontStack || len(lock.Fonts) != len(lock.Stack) || len(scriptBlocks) != len(lock.Stack)-1 {
+		t.Fatalf("font stack %q, %d fonts and %d scripts, lock %v", fontStack, len(lock.Fonts), len(scriptBlocks), lock.Stack)
+	}
+	required := strings.Join(RequiredAssets(), "\n")
+	for i, font := range lock.Fonts {
+		file := strings.ReplaceAll(strings.TrimSuffix(lock.Stack[i], " Regular"), " ", "") + "-Regular.ttf"
+		if font.File != file || !strings.Contains(required, "fonts/"+file) || !name.MatchString("fonts/"+file) {
+			t.Fatalf("pinned font %s is not served as %s", font.File, file)
+		}
 	}
 	want := map[string]bool{}
 	for r := range lock.Ranges {
@@ -308,9 +325,36 @@ func TestGlyphRangesMatchTheLock(t *testing.T) {
 			t.Fatalf("locked range %s missing from GlyphRanges", r)
 		}
 	}
-	for _, r := range []string{"0-255", "256-511", "2304-2559", "3072-3327", "8192-8447"} {
+	for _, r := range []string{"0-255", "256-511", "2304-2559", "2560-2815", "2816-3071", "3072-3327", "3328-3583", "8192-8447"} {
 		if !got[r] {
 			t.Fatalf("range %s missing", r)
+		}
+	}
+}
+
+// MapLibre asks for a range under the whole stack the style names; any other stack is unknown. A style that lacks one
+// script's font face, or gives it another script's file, is refused: its labels would be drawn with a system font.
+func TestEveryScriptHasItsFontFaceAndTheStackItsAddress(t *testing.T) {
+	c, h := fixture(t)
+	for stack, want := range map[string]int{fontStack: 200, "Noto Sans Regular": 404, fontStack + ",Other Font": 404} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "/maps/assets/"+h.Revision()+"/glyphs/"+url.PathEscape(stack)+"/2816-3071.pbf", nil))
+		if w.Code != want {
+			t.Fatalf("stack %q answered %d", stack, w.Code)
+		}
+	}
+	assetURL := strings.TrimSuffix(c.PublicURL, "/") + "/assets/" + h.Revision()
+	raw, _ := os.ReadFile(filepath.Join(c.Directory, "styles/streets.json"))
+	raw = bytes.ReplaceAll(bytes.ReplaceAll(raw, []byte("{{ASSETS}}"), []byte(assetURL)), []byte("{{TILEJSON}}"), []byte(c.TileJSON))
+	if err := validateStyle(raw, assetURL, c.TileJSON); err != nil {
+		t.Fatal(err)
+	}
+	for script := range scriptBlocks {
+		if validateStyle(bytes.Replace(raw, []byte("Noto Sans "+script+" Regular"), []byte("Noto Sans Other Regular"), 1), assetURL, c.TileJSON) == nil {
+			t.Fatalf("a style without %s was accepted", script)
+		}
+		if validateStyle(bytes.Replace(raw, []byte("NotoSans"+script+"-Regular.ttf"), []byte("NotoSans-Regular.ttf"), 1), assetURL, c.TileJSON) == nil {
+			t.Fatalf("%s drawn with another font was accepted", script)
 		}
 	}
 }

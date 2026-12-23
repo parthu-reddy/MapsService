@@ -5,21 +5,21 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
 ## Where the work is
 
 - MapsService: branch `claude/ux-phases-5-8-d7c76d`, local only, on top of `77bb3aac1`. Worktree `.claude/worktrees/ux-phases-5-8-d7c76d`.
-- ApiGateway: `a617ad4` (type-ahead) and `af88da5` (saved places) on `codex/maps-production-integration` in
+- Access suites and script fonts (P8.3, P8.5): branch `claude/access-and-fonts-76d157`, local only, on top of `26d186a38`.
+- ApiGateway: `a617ad4` (type-ahead), `af88da5` (saved places) and `ec651aa` (script fonts) on `codex/maps-production-integration` in
   `~/Documents/MapsDependenciesClones.nosync/ApiGateway`, local only, on top of `8ad37f8`. The text for pull request 13 is the last section of
   `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
 - `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
 ## What waits for the user
 
-Ask these together, once, when nothing else can go on. None is approved.
+Ask these together, once, when nothing else can go on. None of the three is approved.
 
 1. Push and ship phases 5 to 8. The gateway goes first: it only widens what is allowed.
 2. Push the gateway branch (pull request 13).
 3. U3: where to build the India type-ahead index. Until then the site ships with type-ahead off, and Enter still searches.
-4. Download the pinned Keycloak image, for `make permissions-test` and `make delivery-test`. Both must pass before saved places go live (P7.4).
-5. Download seven Noto font files (Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi, Odia) from the `notofonts/noto-fonts` commit already pinned in
-   `experiments/P02/cartographic/fonts/font-lock.json`. P8.3 and the pictures of P8.5 wait for them. They are not on this Mac.
+
+Done on 23 December 2026: the Keycloak image and the seven fonts are downloaded, both access suites passed (P7.4), and P8.3 and P8.5 are built.
 
 ## CI/CD phase 7 goes out in the same ship
 
@@ -33,6 +33,7 @@ Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user'
 
 - Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
 - `deploy/java-integration.json` pins `8ad37f8`; move it to the pushed gateway commit.
+- The map bundle is built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
 - Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
 - Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` and `p14_oracle.py --record-answers`, then delete the stand-in loop in
   `tests/performance/p14-fixture.mjs`.

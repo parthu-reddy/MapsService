@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {repairContextCleanup,maplibreAssets} from '../../scripts/dev/maplibre-assets.mjs';
+import {joinConjuncts,repairContextCleanup,maplibreAssets} from '../../scripts/dev/maplibre-assets.mjs';
 const path=new URL('../../apps/web/node_modules/maplibre-gl/dist/maplibre-gl.mjs',import.meta.url),original=readFileSync(path,'utf8');
 test('pinned context destroy releases its RTL listener while retaining exactly one existing cleanup flow',()=>{
  const patched=repairContextCleanup(original,'6.15.0');
@@ -15,6 +15,21 @@ test('pinned context destroy releases its RTL listener while retaining exactly o
 test('version or package drift refuses the compatibility fix and unrelated modules remain unchanged',()=>{
  for(const [code,version] of [[original,'6.16.0'],[original+'\n','6.15.0'],[repairContextCleanup(original,'6.15.0'),'6.15.0']])assert.throws(()=>repairContextCleanup(code,version),{message:'MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH'});
  assert.equal(maplibreAssets().transform('unrelated','/other/module.mjs'),null);
- const result=maplibreAssets().transform(original,path.pathname);assert.equal(result.code,repairContextCleanup(original,'6.15.0'));assert.equal(result.map,null);
+ const result=maplibreAssets().transform(original,path.pathname);assert.equal(result.code,repairContextCleanup(original,'6.15.0').replace('n.searchParams.set(`v`,l),n.href','n.searchParams.set(`v`,l+`-joined`),n.href'));assert.ok(result.code.includes('l+`-joined`'));assert.equal(result.map,null);
  assert.equal(readFileSync(path,'utf8'),original);
+});
+const worker=readFileSync(new URL('../../apps/web/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',import.meta.url),'utf8');
+/** Words cut the way MapLibre's worker cuts them: the browser's clusters, joined again where its rule says so. */
+const cut=(code,word)=>{
+ const at=code.indexOf('/^\\p{gc=Mc}/u.test(t)'),start=code.lastIndexOf('function ',at),joined=Function('return '+code.slice(start,code.indexOf('}const ',at)+1))();
+ return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word)].map(s=>s.segment).reduce((out,next)=>{if(out.length&&joined(out.at(-1),next))out[out.length-1]+=next;else out.push(next);return out;},[]);
+};
+test('letters that join are drawn as one, and a mark that is meant to show still does',()=>{
+ const repaired=joinConjuncts(worker,'6.15.0');
+ for(const [word,pieces] of Object.entries({'ರಸ್ತೆ':['ರ','ಸ್ತೆ'],'ಮಹಾತ್ಮ':['ಮ','ಹಾ','ತ್ಮ'],'ಚರ್ಚ್ ಬೀದಿ':['ಚ','ರ್ಚ್',' ','ಬೀ','ದಿ'],'ಸೆಂಟ್ರಲ್':['ಸೆಂ','ಟ್ರ','ಲ್'],
+  'ਸ੍ਰੀ':['ਸ੍ਰੀ'],'ਕਿਲ੍ਹਾ':['ਕਿ','ਲ੍ਹਾ'],'ஸ்ரீ':['ஸ்ரீ'],'க்ஷ':['க்ஷ'],'பட்டேல்':['ப','ட்','டே','ல்'],'रास्ता':['रा','स्ता'],'Main road':[...'Main road']}))assert.deepEqual(cut(repaired,word),pieces,word);
+ assert.deepEqual(cut(worker,'ರಸ್ತೆ'),['ರ','ಸ್','ತೆ']);// The defect, in the installed file.
+ for(const [code,version] of [[worker,'6.16.0'],[worker+'\n','6.15.0'],[repaired,'6.15.0']])assert.throws(()=>joinConjuncts(code,version),{message:'MAPLIBRE_CONJUNCT_PIN_MISMATCH'});
+ const emitted={};maplibreAssets().generateBundle.call({emitFile:file=>{emitted[file.fileName]=file.source;}});
+ assert.equal(emitted['assets/maplibre-gl-worker.mjs'],repaired);assert.deepEqual(Object.keys(emitted),['assets/maplibre-gl-worker.mjs','assets/maplibre-gl-shared.mjs']);
 });
