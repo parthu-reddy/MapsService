@@ -13,7 +13,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.3 · Sonnet** (after P4.2): `useMapStyle`: switch theme and coverage with `setStyle`, no map rebuild; overlays
       return on `style.load` (CP-012 test).
 - [x] **P4.4 · Sonnet** (after P4.2): `ControlCluster` and `KeyboardHelp`, with every shortcut in plan §2.
-- [ ] **P4.5 · Sonnet** (after P4.3): `LayersSheet`: style, coverage, elevation, roads, POIs, areas, states, highway
+- [x] **P4.5 · Sonnet** (after P4.3): `LayersSheet`: style, coverage, elevation, roads, POIs, areas, states, highway
       classes.
 - [ ] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
       address and PIN lookups with skeleton rows.
@@ -89,3 +89,19 @@ iPhone emulation, and after the review the two affected ones again. Defects caug
 
 Not covered in a browser: a fix outside the coverage, and a device heading (both have unit tests of their logic). First failures kept: following ended on a
 passing "position unavailable" (fixed); the other failed runs were the test's own assumptions or time-outs while other sessions loaded the Mac.
+
+## P4.5, 23 December 2026
+
+`LayersSheet.tsx` holds the layers level: style, roads, places, my areas and state first, then coverage, elevation and two disclosures. On/off choices are the
+package's switches, also in `TerrainControl` and `PrivateAreas`. `map/theme.ts` decides the style: a style in the opened link, else the remembered choice
+(`localStorage`), else Auto, which follows the system on the living map. The first map is built in the shown style. Links still name the shown style.
+
+Verified: type checks; 219 map unit tests; the gate, tag and guard tests; startup JavaScript 382.3 of 410 KiB; the shell tests on Chromium desktop and WebKit
+iPhone emulation, with the location dot and following kept over a style change; private projections 48 of 48 on Chromium, Firefox and WebKit. Planted
+defects caught: a link's style ignored, the first map always built light, and a recalled view taken for a choice.
+
+- **The review's defect got through at first.** The reload check ran after a location fix, which forgets the view, so there was nothing to recall. The check
+  moved to where a view is remembered, and then caught it. The slow test is now two.
+- First failures kept: a private road test ran out of 25 s once in Chromium and then passed alone and in the full run (cause not known); the all-browser run
+  hit the runner's own 240 s limit; two runs timed out under another session's load.
+- Run browser suites only on a quiet Mac: their time limits fail under load.

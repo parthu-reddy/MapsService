@@ -1,5 +1,6 @@
 import {boundedResponse} from '../areas/response';
 import {useEffect,useRef,useState} from 'react';
+import {Switch} from '@labouffe/ui';
 import {Popup,type Map as MapGL,type GeoJSONSource} from 'maplibre-gl';
 import {useSession} from '../Session';
 import {emptyAreas,overlayTile,privateAreas,type PrivateAreas as Collection} from './private-areas';
@@ -89,5 +90,7 @@ export function PrivateAreas({map}:{map:MapGL|null}){
   const changed=()=>{epoch.current++;background();};map.on('moveend',changed);window.addEventListener('maps-private-areas-changed',changed);background();
   return()=>{disposed=true;queued=false;lifetime.abort();epoch.current++;if(refreshRef.current===refresh)refreshRef.current=null;map.off('moveend',changed);window.removeEventListener('maps-private-areas-changed',changed);};
  },[map,enabled,session?.authenticated,session?.subject,controller,retry]);
- return <><label><input type="checkbox" checked={enabled} disabled={!session?.authenticated} onChange={e=>setEnabled(e.target.checked)}/>My areas <small>{session?.authenticated?'Current permitted saved areas':'Sign in required'}</small></label>{enabled&&<><button onClick={()=>setRetry(n=>n+1)}>Refresh private areas</button><p role="status" aria-label="Private areas status">{message}</p><ul aria-label="Private areas">{collection.features.map(f=><li key={f.properties.id}><button data-area-id={f.properties.id} aria-pressed={selected===f.properties.id} onClick={()=>showArea(f.properties.id)}>{f.properties.name} · revision {f.properties.revision}</button></li>)}</ul></>}</>;
+ const hint=session?.authenticated?'Current permitted saved areas':'Sign in required';
+ // The hint stays part of the switch's name: it says why the switch cannot be turned on.
+ return <><Switch label={'My areas '+hint} checked={enabled} disabled={!session?.authenticated} onChange={setEnabled}><span>My areas <small>{hint}</small></span></Switch>{enabled&&<><button onClick={()=>setRetry(n=>n+1)}>Refresh private areas</button><p role="status" aria-label="Private areas status">{message}</p><ul aria-label="Private areas">{collection.features.map(f=><li key={f.properties.id}><button data-area-id={f.properties.id} aria-pressed={selected===f.properties.id} onClick={()=>showArea(f.properties.id)}>{f.properties.name} · revision {f.properties.revision}</button></li>)}</ul></>}</>;
 }

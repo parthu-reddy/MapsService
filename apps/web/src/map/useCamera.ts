@@ -35,6 +35,8 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
   setView(restored);
   setPrivateFocus(false);
  }
+ // The view names the shown style at once, also while the map is still restyling.
+ useEffect(()=>{setView(old=>old.theme===theme?old:{...old,theme});},[theme]);
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
  // created link only when its public view operands actually change.
  useEffect(()=>{if(shareable())rememberView(view,filters,selection,scope);setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);

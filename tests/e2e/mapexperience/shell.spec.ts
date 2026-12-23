@@ -12,11 +12,23 @@ async function calm(p:Page){
   return {over:[page.scrollWidth-innerWidth,page.scrollHeight-innerHeight],glass:[...document.querySelectorAll('*')].filter(e=>e.checkVisibility({visibilityProperty:true})&&getComputedStyle(e).backdropFilter!=='none'&&(getComputedStyle(e).backdropFilter??'')!=='').length};});
  expect(Math.max(...over),'the page scrolls').toBeLessThanOrEqual(0);expect(glass,'glass surfaces').toBeLessThanOrEqual(4);expect(glass).toBeGreaterThan(0);
 }
+/** Counts the map's WebGL contexts: a restyle makes none, a rebuild makes a second. */
+async function countContexts(p:Page){
+ await p.addInitScript(()=>{
+  const made=new Set<HTMLCanvasElement>(),get=HTMLCanvasElement.prototype.getContext as (this:HTMLCanvasElement,...a:unknown[])=>unknown;
+  Object.assign(window,{mapContexts:made});
+  HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...a:unknown[]){const context=get.apply(this,a);if(a[0]==='webgl2'&&context)made.add(this);return context;} as typeof HTMLCanvasElement.prototype.getContext;
+ });
+ return ()=>p.evaluate(()=>(window as unknown as {mapContexts:Set<unknown>}).mapContexts.size);
+}
+/** As in the location specs: a pinned engine's synthetic fix can be dated ahead of the page clock. */
+const currentFixes=(p:Page)=>p.addInitScript(()=>{const geo=navigator.geolocation,once=geo.getCurrentPosition.bind(geo),watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
+ geo.getCurrentPosition=(ok,err,options)=>once(now(ok),err,options);geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
 type Entry={name:string;heading:string;holds:string};
 const FROM_ANYWHERE:Entry[]=[
  {name:'Search places or PIN codes',heading:'Search',holds:'.search-panel'},
  {name:'Directions',heading:'Directions',holds:'.directions-panel'},
- {name:'Layers',heading:'Layers',holds:'.style-options'},
+ {name:'Layers',heading:'Layers',holds:'[role=radiogroup]'},
  {name:'Account',heading:'Your account',holds:'[data-level=account] p >> nth=0'}];
 const FROM_HOME:Entry[]=[{name:'PIN codes',heading:'PIN codes',holds:'.postal-explorer'},{name:'Studio',heading:'Studio',holds:'.road-panel'}];
 
@@ -73,14 +85,9 @@ test('the picture stays still when a sheet opens, and the centre moves into what
  await expect.poll(async()=>(await view.textContent())!.split(/[ ,]+/).slice(0,2).map(n=>Number(n).toFixed(5))).toEqual(['77.60000','12.97500']);
 });
 test('a style change keeps the map, the selection and the filters',async({page})=>{
- await page.addInitScript(()=>{
-  const made=new Set<HTMLCanvasElement>(),get=HTMLCanvasElement.prototype.getContext as (this:HTMLCanvasElement,...a:unknown[])=>unknown;
-  Object.assign(window,{mapContexts:made});
-  HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...a:unknown[]){const context=get.apply(this,a);if(a[0]==='webgl2'&&context)made.add(this);return context;} as typeof HTMLCanvasElement.prototype.getContext;
- });
- const contexts=()=>page.evaluate(()=>(window as unknown as {mapContexts:Set<unknown>}).mapContexts.size);
+ const contexts=await countContexts(page);
  await page.goto(url+'?lon=77.608&lat=12.975&z=15');await ready(page);
- const open=()=>page.getByRole('button',{name:'Layers',exact:true}).click(),pois=page.getByLabel('Places of interest',{exact:true}),dark=page.getByRole('button',{name:'Dark',exact:true});
+ const open=()=>page.getByRole('button',{name:'Layers',exact:true}).click(),pois=page.getByLabel('Places of interest',{exact:true}),dark=page.getByRole('radio',{name:'Dark',exact:true});
  // The filter comes first: changing one drops the selection.
  await open();await pois.uncheck();await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');
  // The spring has come to rest.
@@ -94,15 +101,40 @@ test('a style change keeps the map, the selection and the filters',async({page})
  await page.keyboard.press('Escape');await expect(title(page)).toHaveText('Explore');await raise(page);
  await page.getByRole('button',{name:'Browse visible features'}).click();const listed=page.getByRole('list',{name:'Visible public features'});
  await expect(listed.getByRole('button',{name:'Inspect osm:way:1',exact:true})).toBeVisible();await expect(listed.getByRole('button',{name:'Inspect osm:node:2',exact:true})).toHaveCount(0);
- await open();await page.getByRole('button',{name:'Streets',exact:true}).click();await dark.click();
- await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(dark).toHaveAttribute('aria-pressed','true');expect(await contexts()).toBe(1);
+ await open();await page.getByRole('radio',{name:'Light',exact:true}).click();await dark.click();
+ await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});await expect(dark).toBeChecked();expect(await contexts()).toBe(1);
+});
+test('Auto follows the system on the living map, and a style in the link wins over Auto',async({page,context})=>{
+ await context.grantPermissions(['geolocation']);await context.setGeolocation({longitude:77.6,latitude:12.975,accuracy:200});
+ const contexts=await countContexts(page),styles:string[]=[];await currentFixes(page);
+ page.on('request',request=>{const style=/\/styles\/(\w+)\.json$/.exec(request.url());if(style)styles.push(style[1]);});
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+ const darkReady=()=>expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ const radio=(name:string)=>page.getByRole('radio',{name,exact:true}),layers=async()=>{await page.getByRole('button',{name:'Layers',exact:true}).click();await raise(page);};
+ // The first map is built dark: no light style is asked for.
+ await page.goto(url);await darkReady();expect(styles).toEqual(['dark']);
+ const locate=page.getByRole('group',{name:'Map controls'}).getByRole('button',{name:'Locate me',exact:true}),dot=page.locator('.maplibregl-marker.location-dot');
+ await locate.click();await expect(dot).toHaveCount(1);await darkReady();await locate.click();await expect(locate).toHaveAttribute('aria-pressed','true');
+ await page.emulateMedia({colorScheme:'light'});await ready(page);
+ expect(await contexts()).toBe(1);await expect(dot).toHaveCount(1);await expect(locate).toHaveAttribute('aria-pressed','true');
+ await page.goto(url+'?style=dark');await darkReady();await layers();await expect(radio('Dark')).toBeChecked();
+});
+test('a chosen style survives a reload, and a recalled view is no choice',async({page},info)=>{
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+ const darkReady=()=>expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ const radio=(name:string)=>page.getByRole('radio',{name,exact:true}),layers=async()=>{await page.getByRole('button',{name:'Layers',exact:true}).click();await raise(page);};
+ await page.goto(url);await ready(page);
+ // The view this tab recalls names the light style it showed. Nobody chose that, so Auto stays.
+ await expect.poll(()=>page.evaluate(()=>Object.values(sessionStorage).join())).toContain('style=streets');
+ await page.reload();await ready(page);await layers();await expect(radio('Auto')).toBeChecked();
+ for(const select of await sheet(page).locator('[data-level=layers] select').all())expect((await select.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+ await radio('Dark').click();await darkReady();await page.waitForTimeout(600);await calm(page);await page.screenshot({path:info.outputPath('layers-dark.png')});
+ await page.reload();await darkReady();await expect(radio('Dark')).toBeChecked();
 });
 test('the controls and the keyboard do the same things',async({page,context},info)=>{
  await context.grantPermissions(['geolocation']);const at=(longitude:number)=>context.setGeolocation({longitude,latitude:12.975,accuracy:200});
  await at(77.6);
- // As in the location specs: a pinned engine's synthetic fix can be dated ahead of the page clock.
- await page.addInitScript(()=>{const geo=navigator.geolocation,once=geo.getCurrentPosition.bind(geo),watch=geo.watchPosition.bind(geo),now=(ok:PositionCallback):PositionCallback=>fix=>ok({coords:fix.coords,timestamp:Date.now()} as GeolocationPosition);
-  geo.getCurrentPosition=(ok,err,options)=>once(now(ok),err,options);geo.watchPosition=(ok,err,options)=>watch(now(ok),err,options);});
+ await currentFixes(page);
  // Camera moves and springs jump, which keeps this long walk inside its time.
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(url+'?lon=77.6&lat=12.975&z=15');await ready(page);

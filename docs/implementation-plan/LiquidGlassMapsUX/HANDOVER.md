@@ -15,7 +15,7 @@ copy. Delete this file when phase 4 is done or a newer handover replaces it.
 Relayed from the user on 23 December 2026: finish a whole phase in one session, because too many sessions also waste tokens. After a phase, update
 this file and move the next phase to one fresh session, once the user has approved that phase. Switch mid-phase only when the session truly cannot
 continue, and only at a committed clean point. Keep a session small: Sonnet subagents build, run long tests and read logs; long output stays in
-files; message the CI/CD session only when one of you must act or wait. This approves nothing: still ask before a public window, a ship or a download.
+files; message the CI/CD session only when one of you must act or wait. This approves nothing: still ask before a push to `main`, a ship or a download.
 
 ## State
 
@@ -23,11 +23,12 @@ files; message the CI/CD session only when one of you must act or wait. This app
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
 - **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
-## Next: P4.5 to P4.11
+## Next: P4.6 to P4.11
 
-- P4.5 to P4.7 all edit `shell/Levels.tsx` or `Shell.tsx`: run them one at a time. Sonnet builds, Opus briefs, reviews, plants a defect and commits.
+- P4.6 and P4.7 both edit `shell/Levels.tsx` or `Shell.tsx`: run them one at a time. Sonnet builds, Opus briefs, reviews, plants a defect and commits.
 - **P4.3 is done**: a theme change restyles the map in place; a coverage change still builds a new one. The shell itself stays light in the dark style.
 - **P4.4 is done**: the control cluster, following, single-key shortcuts and their help. A new shortcut goes in `shell/shortcuts.ts` and `KeyboardHelp.tsx`.
+- **P4.5 is done**: `LayersSheet.tsx` and `map/theme.ts` (Auto, Light, Dark). On/off choices are `role=switch`, the style a `radio`.
 - P4.7: `Selection status` and the visible-feature list are in the home level; the place level is the old inspector's text.
 - P4.8: `workspace.css` still holds the panels' own rules, with literal colours. The panels need them until phases 5 to 7, so move them to tokens
   instead of deleting them. `style.css` now styles only the placeholder screen and `.account`.
@@ -58,7 +59,7 @@ files; message the CI/CD session only when one of you must act or wait. This app
 
 - [ApiGateway pull request 13](https://github.com/parthu-reddy/ApiGateway/pull/13) is open for the Java agent's review and already live on staging. Do not merge its default branch.
 - `main` and staging are free since 23 December 2026, 08:00 IST. The FasterPipeline sessions also push and deploy: ask them, and hear from them, before a
-  push, a ship, a public window or a heavy run on this Mac. Merge `main` into this branch before the P4.12 push (it has the page-start fix as `8fbb93fc1`).
+  push, a ship or a heavy run on this Mac. Merge `main` into this branch before the P4.12 push (it has the page-start fix as `8fbb93fc1`).
 - Message it only when it must act or wait.
 
 ## What the user has approved, in their words
@@ -66,5 +67,8 @@ files; message the CI/CD session only when one of you must act or wait. This app
 - "Start phase 3"; "ship phase 3 to staging once the browser suites pass"; "Yes, make it public" (one window, **used**).
 - "Wait for phase 4" (the compression fix would go out with phase 4; the user has since approved the CI/CD session's ship directly, by its account).
 - "start phase 4 once the measurement is done"; "start P4.2 once the suites pass".
-- **Not approved:** another public window, a ship of phase 4, any download, any phase after 4. Ask each time.
+- **The repository is public** since 23 December 2026, 03:00 UTC, and stays so until this plan and FasterPipeline are finished: the user's decision, recorded in
+  `AGENTS.md` on `main` (`4d271f19a`). Do not make it private and do not ask for a window. Ship with `ship.py`, not `ship_public.py`, which closes it.
+  Every push is public at once, on any branch: first run `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
+- **Not approved:** a push of phase 4 to `main`, its ship, any download, any phase after 4. Ask each time.
 - Told to the user, not yet answered: P12-T029 and P15-T025 are set aside on the old interface and rerun in P9.4.

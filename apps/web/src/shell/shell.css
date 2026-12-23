@@ -77,6 +77,13 @@ body:has(.shell){overflow:hidden}
 .shell .workspace dt{margin-top:14px;color:var(--color-ink-2)}
 .shell .workspace dd{margin:4px 0;overflow-wrap:anywhere;line-height:1.5}
 .shell .view-error{padding:10px 12px;border-radius:var(--radius-sm);background:var(--color-warning-bg);color:var(--color-warning);font-size:13px}
+/* The layers level. The old page's button and label rules still reach it, so a switch, a choice and a select say their
+   own. A select keeps its height in WebKit only without the native look, so it draws its own arrow. */
+.shell .workspace [role=switch]{display:flex;width:100%;min-height:44px;justify-content:space-between;gap:12px;margin:0;padding:0;border:0;background:none;color:var(--color-ink);font-size:14px;text-align:start}
+.shell .workspace [role=switch] small{display:block;margin:2px 0 0;font-size:12px;color:var(--color-ink-2)}
+.shell .workspace [role=radio]{margin:0;font-size:14px}
+.shell [data-level=layers] select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--color-paper-line);border-radius:var(--radius-sm);background:linear-gradient(45deg,transparent 50%,var(--color-ink-2) 50%) right 17px center/5px 5px no-repeat,linear-gradient(135deg,var(--color-ink-2) 50%,transparent 50%) right 12px center/5px 5px no-repeat,var(--color-paper);color:var(--color-ink);font-size:16px}
+.shell .workspace .highways label{display:flex;align-items:center;min-height:44px;margin:0;font-size:14px}
 /* The account's notice belongs to its level now, not to a corner of the page. */
 .shell .account{display:flex;flex-wrap:wrap;margin:0;max-width:none;font-size:14px}
 .shell .account-notice{position:static;width:100%;max-height:none;box-shadow:none}

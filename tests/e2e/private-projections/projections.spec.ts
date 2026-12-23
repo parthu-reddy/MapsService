@@ -349,7 +349,7 @@ for(const target of [{kind:'route',source:'saved-route-selection',color:[161,63,
  });
 }
 
-async function myAreas(page:Page){await page.getByRole('checkbox',{name:'My areas',exact:false}).check();await expect(page.getByRole('list',{name:'Private areas',exact:true})).toContainText(canary);await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(1);}
+async function myAreas(page:Page){await page.getByRole('switch',{name:'My areas',exact:false}).check();await expect(page.getByRole('list',{name:'Private areas',exact:true})).toContainText(canary);await expect.poll(()=>sourceFeatures(page,'authorized-private-areas')).toBe(1);}
 async function moveOverlayMap(page:Page){const canvas=page.locator('.maplibregl-canvas');await canvas.focus();await canvas.press('ArrowRight');}
 test('private overlay access check awaits a queued viewport refresh and revocation clears real pixels',async({page,audit})=>{
  const state=await fixture(page,'overlay');await myAreas(page);await expect.poll(()=>coloredPixels(page,[245,206,225])).toBeGreaterThan(20);

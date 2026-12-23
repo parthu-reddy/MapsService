@@ -10,6 +10,7 @@ const {outsideCoverage}=await at('location');
 const {applyFilters,listedStates,stateBoundary}=await at('filters');
 const {approvedResource}=await at('map-release');
 const {DEFAULT_FILTERS}=await at('model');
+const {keepChoice,shownStyle,startChoice,storedChoice}=await at('theme');
 globalThis.location={href:'https://maps.example/',origin:'https://maps.example'};
 const release='a'.repeat(64);
 const feature=(id,extra={},type='node')=>({sourceLayer:'pois',properties:{feature_ref:`osm:${type}:${id}`,osm_type:type,osm_id:String(id),...extra}});
@@ -90,4 +91,24 @@ test('the map may ask only for files of the checked release',()=>{
   // Inside a release set every address goes through the pin, except the elevation service, which is not part of it.
   const pinned={...from,resource:()=>{throw Error('outside the set');}};
   assert.throws(()=>approvedResource(tiles+'a',pinned),/outside the set/);assert.equal(approvedResource(elevation+'1.png',pinned),elevation+'1.png');
+});
+const browserStore=value=>Object.defineProperty(globalThis,'localStorage',{configurable:true,value});
+const memory=()=>{const kept=new Map();return {getItem:key=>kept.get(key)??null,setItem:(key,value)=>{kept.set(key,String(value));}};};
+test('Auto shows what the system prefers, and a chosen style ignores it',()=>{
+  assert.deepEqual([false,true].map(dark=>shownStyle('auto',dark)),['streets','dark']);
+  for(const choice of ['streets','dark'])for(const dark of [false,true])assert.equal(shownStyle(choice,dark),choice);
+});
+test('a style in the opened link wins over the remembered choice, which wins over Auto',()=>{
+  browserStore(memory());
+  assert.equal(startChoice('','dark'),'auto','a recalled view names a style but chooses none');
+  assert.equal(startChoice('?lon=77.6&z=15','streets'),'auto');
+  assert.equal(startChoice('?style=dark','dark'),'dark');
+  keepChoice('dark');
+  assert.equal(startChoice('','streets'),'dark');assert.equal(startChoice('?style=streets','streets'),'streets');assert.equal(storedChoice(),'dark','a link changes nothing kept');
+  keepChoice('auto');assert.equal(startChoice('','dark'),'auto');
+});
+test('an unknown or unreadable remembered style is Auto, and a refused write is harmless',()=>{
+  const store=memory();browserStore(store);store.setItem('maps.map-style.v1','satellite');assert.equal(storedChoice(),'auto');
+  browserStore({getItem(){throw Error('denied');},setItem(){throw Error('denied');}});
+  assert.equal(storedChoice(),'auto');assert.doesNotThrow(()=>keepChoice('dark'));
 });

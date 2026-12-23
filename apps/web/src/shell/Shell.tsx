@@ -5,7 +5,8 @@ import {Button,IconButton,Surface,surfaceStyle} from '@labouffe/ui';
 import type {Map as MapGL} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type {AssetRelease} from '../map-assets/load';
-import {DEFAULT_FILTERS,DEFAULT_VIEW,parseView,type MapScope,type Theme} from '../map/model';
+import {DEFAULT_FILTERS,DEFAULT_VIEW,parseView,type MapScope} from '../map/model';
+import {startChoice,type StyleChoice} from '../map/theme';
 import {recalledView} from '../map/view-state';
 import {useCamera} from '../map/useCamera';
 import {useLocation} from '../map/useLocation';
@@ -31,7 +32,10 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import '@labouffe/ui/labouffe-ui.css';
 import './shell.css';
 
-function initial():ReturnType<typeof parseView>&{error:string}{try{return {...parseView(location.search||recalledView()),error:''};}catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,error:'This view link is invalid. The default public view is shown.'};}}
+function initial():ReturnType<typeof parseView>&{choice:StyleChoice;error:string}{
+ try{const opened=parseView(location.search||recalledView());return {...opened,choice:startChoice(location.search,opened.view.theme),error:''};}
+ catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,choice:startChoice('',DEFAULT_VIEW.theme),error:'This view link is invalid. The default public view is shown.'};}
+}
 /** The level that shows what a shared link or this tab's last view selected. */
 const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'results':'home';
 
@@ -49,14 +53,13 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // The hooks run their effects in this order, and the map's own comes last: it is built from what the others hold.
  const place=useLocation({map,isCountry,onAsked:()=>camera.setShare(''),onShown:()=>mapStage.current?.focus()}),{locating}=place;
  const selected=useSelection(start.selection,isCountry),{references}=selected;
- const style=useMapStyle({map,start:{theme:start.view.theme,filters:start.filters},onFilters:selected.filtersChanged}),{theme,filters}=style;
- const camera=useCamera({map,start:start.view,theme,filters,selection:references,scope:countryURL?scope:undefined,isCountry,sensitiveLocation:place.sensitive,locating}),{view}=camera;
+ const style=useMapStyle({map,start:{choice:start.choice,filters:start.filters},onFilters:selected.filtersChanged}),{theme,filters}=style;
+ const camera=useCamera({map,start:{...start.view,theme},theme,filters,selection:references,scope:countryURL?scope:undefined,isCountry,sensitiveLocation:place.sensitive,locating}),{view}=camera;
  // The map keeps the first functions it is given, so what a tap opens is read through a ref.
  const tapped=useRef((_hit:boolean)=>{});
  const gestures=useMapGestures({wait:selected.notReady,coordinate:camera.pickCoordinate,select:(at,point)=>tapped.current(selected.press(at,point))}),{picker,setPicker}=gestures;
  const {instance,country,status,failed,ready,retry}=useMapInstance({map,container,source:{releaseURL,release,countryURL,terrainURL,isCountry,assets:startupAssets},scope,fitCountry,style,camera,selection:selected,place,gestures});
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
- function changeTheme(next:Theme){if(next!==theme){camera.setView({...camera.viewRef.current,theme:next});style.setTheme(next);}}
  function browseFeatures(){const current=map.current;if(current&&style.styled.current===current)selected.browse(current);}
  const heading=useRef<HTMLHeadingElement>(null),navigation=useNavigation(levelFor(start.selection),heading,()=>{if(place.locating||place.marker.current)place.clear();else place.dismiss();}),{level,detent,open,back,setDetent}=navigation;
  const [help,setHelp]=useState(false),[single,setSingle]=useState(singleKeys),helpNeeded=useOnceNeeded(()=>help);
@@ -91,7 +94,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    <div className={place.problem?undefined:'sr-only'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button size="sm" variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
-  <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,changeTheme,browseFeatures,
+  <div className="levels"><Levels {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,
    instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }
