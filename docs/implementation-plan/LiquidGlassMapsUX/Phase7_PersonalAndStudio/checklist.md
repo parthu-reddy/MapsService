@@ -16,8 +16,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P7.4 · Opus** (after P7.2, P7.3): Security review of P7.2 and P7.3 before any interface uses them. Open the
       gateway PR.
       Reviewed 23 December 2026: owner-only access, first save, blocked accounts, unknown-ID answers, limits, body sizes, caching and logs.
-      No code change needed. **Still open, so not ticked:** `make permissions-test` and `make delivery-test` need the Keycloak image
-      (user's yes for the download), and the gateway push needs the user's yes. Two facts for P7.5: removing a place only hides it, so
+      No code change needed. Both access suites passed the same day, first time, one after the other: `make permissions-test` 10 of 10
+      (`evidence/P05/permission-runs/20261223T115228.446418Z`) and `make delivery-test` 18 of 18
+      (`evidence/P05/delivery-runs/20261223T115438.120884Z`). They cover the general access rules with migration 0036 in place; the places'
+      own rules are tested in `internal/savedplaces`. **Still open, so not ticked:** the gateway push needs the user's yes. Two facts for P7.5: removing a place only hides it, so
       the page says "Removed from your places", never "Deleted"; and hidden places do not count towards 500 and are never cleared.
 - [ ] **P7.5 · Sonnet** (after P7.4, P5.12): Account menu, Your places, Home and Work chips, star pins, and Save on the
       place card.

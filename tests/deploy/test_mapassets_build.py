@@ -23,6 +23,25 @@ HIGHWAYS = re.findall(r"'([a-z_]+)'", re.search(r'export const HIGHWAYS = \[(.*?
 NAME = ['coalesce', ['get', 'name:en'], ['get', 'name'], '']
 
 
+def evaluate(expression, feature, zoom):
+    """The value of a label's text for one feature: the few operators build.TWO_LINES is made of."""
+    if not isinstance(expression, list):
+        return expression
+    operator, *rest = expression
+    at = lambda part: evaluate(part, feature, zoom)  # noqa: E731
+    if operator == 'step':
+        assert rest[0] == ['zoom']
+        return at(rest[1] if zoom < rest[2] else rest[3])
+    if operator == 'case':
+        return at(next((rest[i + 1] for i in range(0, len(rest) - 1, 2) if at(rest[i])), rest[-1]))
+    if operator == 'coalesce':
+        return next((found for found in map(at, rest) if found is not None), None)
+    text = lambda value: '' if value is None else str(value)  # noqa: E731
+    return {'get': lambda: feature.get(rest[0]), 'has': lambda: rest[0] in feature, '==': lambda: at(rest[0]) == at(rest[1]),
+            'any': lambda: any(map(at, rest)), 'all': lambda: all(map(at, rest)), '+': lambda: sum(map(at, rest)),
+            'to-string': lambda: text(at(rest[0])), 'concat': lambda: ''.join(text(at(part)) for part in rest)}[operator]()
+
+
 def filtered(layer):
     """The classes of a layer filtered to ['in', ['get', 'class'], ['literal', [...]]]."""
     operator, value, (literal, names) = layer['filter']
@@ -83,7 +102,8 @@ class StreetsLayers(unittest.TestCase):
         layers = self.layers
         labels = [(at, layer) for at, layer in enumerate(layers) if layer['type'] == 'symbol']
         for _, layer in labels:
-            self.assertEqual(layer['layout']['text-field'], NAME, layer['id'])
+            # States are gone before the zoom of the second line.
+            self.assertEqual(layer['layout']['text-field'], NAME if layer['id'] == 'states' else build.TWO_LINES, layer['id'])
         places = [at for at, layer in labels if layer['source-layer'] == 'labels']
         roads = [at for at, layer in labels if layer['source-layer'] == 'roads']
         self.assertTrue(places and roads)
@@ -113,6 +133,40 @@ class StreetsLayers(unittest.TestCase):
         self.assertNotIn('://', json.dumps(layers))
 
 
+class LocalNames(unittest.TestCase):
+    """The second label line. The features are as the national tiles of 28 October 2026 hold them."""
+    def test_the_local_name_is_a_second_line_from_zoom_14_and_never_a_guess(self):
+        cases = {
+            'one regional name': ({'name': 'Rajaji Nagar', 'name:ta': 'இராஜாஜி நகர்'}, 'இராஜாஜி நகர்'),
+            'a regional name before Hindi': ({'name': 'Grand Road', 'name:hi': 'बड़ादांडा', 'name:or': 'ବଡ଼ଦାଣ୍ଡ'}, 'ବଡ଼ଦାଣ୍ଡ'),
+            'Hindi alone': ({'name': 'Karampura Flyover', 'name:hi': 'करमपुरा फ्लाईओवर'}, 'करमपुरा फ्लाईओवर'),
+            'the English name first': ({'name': 'ਗੋਬਿੰਦਗੜ ਕਿਲ੍ਹਾ', 'name:en': 'Gobindgarh Fort'}, 'ਗੋਬਿੰਦਗੜ ਕਿਲ੍ਹਾ'),
+            'several regional names': ({'name': 'Kolkata', 'name:en': 'Kolkata', 'name:bn': 'কলকাতা', 'name:ta': 'கொல்கத்தா', 'name:hi': 'कोलकाता'}, None),
+            'no other name': ({'name': 'Church Street'}, None),
+            'the same name again': ({'name': 'கம்பர் அரங்கம்', 'name:ta': 'கம்பர் அரங்கம்'}, None),
+            'English only': ({'name:en': 'Canara Bank'}, None),
+            'Urdu, which is left out': ({'name': 'Charminar', 'name:ur': 'چار مینار'}, None),
+        }
+        for what, (feature, second) in cases.items():
+            with self.subTest(what):
+                first = feature.get('name:en', feature.get('name'))
+                self.assertEqual(evaluate(build.TWO_LINES, feature, 13), first)
+                self.assertEqual(evaluate(build.TWO_LINES, feature, 14), first if second is None else f'{first}\n{second}')
+
+    def test_every_language_of_the_second_line_has_a_pinned_font_and_every_font_a_language(self):
+        schema = json.loads((ROOT / 'pipelines/basemap/schema.v1.json').read_text(encoding='utf-8'))
+        self.assertEqual({f'name:{code}' for code in ['hi', 'ur', *build.REGIONAL]},
+                         set(re.findall(r'name:[a-z]{2}', json.dumps(schema))) - {'name:en'})
+        pinned = {row['file'] for row in json.loads((build.FONTS / 'font-lock.json').read_text(encoding='utf-8'))['files']}
+        self.assertEqual(pinned, {*build.glyphs.FILES, 'OFL.txt'})
+        for script, block in build.glyphs.SCRIPTS.items():
+            first, last = (int(end, 16) for end in block.removeprefix('U+').split('-'))
+            covered = build.glyphs.cmap(build.FONTS / f'NotoSans{script}-Regular.ttf')
+            # A font of another script has no letter of this block. KA is the 22nd place of every one of them.
+            self.assertGreater(len([point for point in range(first, last + 1) if point in covered]), 60, script)
+            self.assertIn(first + 0x15, covered, script)
+
+
 class DarkLayers(StreetsLayers):
     theme = 'dark'
 
@@ -131,6 +185,7 @@ class Bundle(unittest.TestCase):
         for theme in THEMES:
             self.assertEqual(national[theme]['layers'], build.national_layers(theme))
             self.assertEqual(national[theme]['metadata']['synthetic'], False)
+            self.assertEqual(list(national[theme]['font-faces']), build.STACK[1:])
             self.assertIn('OpenStreetMap', national[theme]['sources']['basemap']['attribution'])
             self.assertEqual([layer['id'] for layer in synthetic[theme]['layers']],
                              ['background', 'land', 'water', 'buildings', 'boundaries', 'roads', 'road-labels',

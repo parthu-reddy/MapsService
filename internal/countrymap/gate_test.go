@@ -13,7 +13,7 @@ import (
 func TestGlyphRangesComeFromTheBundleNotMartin(t *testing.T) {
 	var calls atomic.Int32
 	p, _ := fixture(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1) })
-	request(p, "GET", "/assets//glyphs/"+url.PathEscape("Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular")+"/256-511.pbf")
+	request(p, "GET", "/assets//glyphs/"+url.PathEscape("Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular,Noto Sans Tamil Regular,Noto Sans Telugu Regular,Noto Sans Malayalam Regular,Noto Sans Bengali Regular,Noto Sans Gujarati Regular,Noto Sans Gurmukhi Regular,Noto Sans Oriya Regular")+"/256-511.pbf")
 	if calls.Load() != 0 {
 		t.Fatal("a glyph request reached Martin")
 	}

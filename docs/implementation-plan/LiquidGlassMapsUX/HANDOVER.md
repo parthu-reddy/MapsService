@@ -4,32 +4,29 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
 
 ## Where the work is
 
-- MapsService: branch `claude/ux-phases-5-8-d7c76d`, local only, on top of `77bb3aac1`. Worktree `.claude/worktrees/ux-phases-5-8-d7c76d`.
-- ApiGateway: `a617ad4` (type-ahead) and `af88da5` (saved places) on `codex/maps-production-integration` in
-  `~/Documents/MapsDependenciesClones.nosync/ApiGateway`, on top of `8ad37f8`. The text for pull request 13 is the last section of
-  `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`. Both are pushed since; see below.
+- MapsService: branch `claude/maps-phases-5-8-ship` (pull request 41). It holds `claude/ux-phases-5-8-d7c76d` (phases 5 to 8, main checks) and
+  `claude/access-and-fonts-76d157` (seven script fonts, access suites), both merged. Keep the two worktrees: they hold evidence that git ignores.
+- ApiGateway: `a617ad4` (type-ahead), `af88da5` (saved places) and `ec651aa` (script fonts), pull request 13. The user approved its merge on
+  23 December 2026. The record is the last section of `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
 - `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
 ## State
 
 - Built and committed: everything of phases 5 to 8 that needs no decision, and CI/CD phase 7 (merged here, its three checks passed).
 - The main checks ran once and passed; each phase's checklist has its record. P7.4 to P7.8 are built but unticked, because their lines wait for others.
-- Not built: the India type-ahead index (P5.7) and the rest of P8.8. The fonts (P8.3, P8.5) are on the branch named below.
+- Not built: the India type-ahead index (P5.7) and the rest of P8.8.
 - **Out of date, not run:** about 19 files under `tests/e2e` that name old controls or sentences, among them `private-projections*`,
   `directions/routes.spec.ts`, `search/search.spec.ts`, `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`,
   `releasepool/workspace-*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; the tools `scripts/searchui/finalize.py`,
   `scripts/postalexplorer`, `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`
   and `scripts/testing/ux_baseline.mjs`; and `interaction-map.json` of phase 1, about 745 rows behind. No hosted check runs any of them.
 
-## The ship is prepared on another branch
+## Approvals
 
-`SHIP-HANDOFF.md` on `claude/maps-phases-5-8-ship` is newer than this file on approvals and steps. Two branches must be merged into it: this one, and
-`claude/access-and-fonts-76d157` (`6654669b1`: the seven fonts, P8.5, and by its own record both access suites passed). They conflict only in this file.
+`SHIP-HANDOFF.md` has the steps to the ship.
 
-- **Approved and done, by that hand-off and git:** the Keycloak and font downloads; the push of gateway commits `a617ad4` and `af88da5`.
-  `ec651aa` (fonts) is committed on the gateway branch and not pushed.
-- **Not approved:** merging into `main`, the ship, and U3 (where to build the India type-ahead index). Ask for merge and ship once, together.
-- The browser checks here ran without the fonts branch, which also repairs the MapLibre worker. After the merge, run `staging_main_checks.mjs OUT_DIR --preview` once more.
+- **Approved:** the Keycloak and font downloads, pushes to the two pull request branches, and the merge of ApiGateway pull request 13.
+- **Not approved:** merging pull request 41 into `main`, the ship, and U3 (where to build the India type-ahead index). Ask for merge and ship once, together.
 
 ## CI/CD phase 7 goes out in the same ship
 
@@ -41,7 +38,8 @@ Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user'
 ## At the ship
 
 - Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
-- `deploy/java-integration.json` pins `8ad37f8`; move it to the pushed gateway commit.
+- `deploy/java-integration.json` pins gateway commit `ec651aa`.
+- The map bundle is built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
 - Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
 - **Tested:** the new page against today's live server loses search and directions, so a half-finished ship shows exactly that.
 - Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` (it knows the new page; its old version did not) and `p14_oracle.py --record-answers`, then delete the stand-in loop in

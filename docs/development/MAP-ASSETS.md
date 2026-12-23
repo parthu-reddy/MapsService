@@ -14,8 +14,8 @@ python3 scripts/mapassets/build.py /absolute/new/output/directory
 The output directory must not exist. The source-engineering builder reuses the
 unmodified Noto fonts pinned at commit
 `ffebf8c1ee449e544955a7e813c54f9b73848eac` and their exact OFL/copyright notice.
-It checks every font hash, copies the three hash-checked native Martin glyph
-ranges retained in P02, draws the original 1x/2x place icons and writes
+It checks every font hash, copies the glyph ranges that
+`scripts/mapassets/glyphs.py` made and locked in `glyph-lock.json`, draws the original 1x/2x place icons and writes
 streets/dark styles for all seven layers of `maps-basemap-v1`. No font or map
 vendor is contacted at build or runtime. Upstream links in `font-lock.json`
 record provenance only. Retain `fonts/OFL.txt`, `fonts/font-lock.json` and
@@ -30,13 +30,35 @@ node scripts/mapassets/samples.mjs --tiles FILE.mbtiles --out DIR
 python3 scripts/testing/map_style.py
 ```
 
-The candidate has 17 files plus a manifest, under 4 MiB in total, at most 1 MiB
-per file. Glyph coverage is bounded to `0–255`, `2304–2559` and `3072–3327`.
-The Latin glyph range is served as PBF. Local Devanagari and Kannada font-face
-files let the pinned MapLibre 6.15.0 renderer rasterise grapheme clusters; PBF
-codepoint coverage by itself is not proof of correct conjuncts or shaping.
-This is a reviewed Hindi/Kannada/Latin fixture subset, not all Indian scripts,
-names, font fallback or language-wide acceptance. Other ranges return 404.
+The candidate has 53 files plus a manifest, at most 4 MiB in total and 1 MiB per
+file. Measured on 23 December 2026: 4,123,558 bytes of 4,194,304, with the Latin
+font the largest at 569,208. **Only about 70 KB is left**, so another font needs a
+smaller file or a higher limit. Glyph ranges are the 32 in `glyph-lock.json`.
+Latin letters are served as PBF. Nine scripts also have a font-face file:
+Devanagari, Kannada, Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi and
+Odia. The pinned MapLibre 6.15.0 renderer draws whole letter groups from it; PBF
+codepoint coverage by itself is not proof of correct conjuncts or shaping. Other
+ranges return 404. Urdu (`name:ur`) has no pinned font and is not shown.
+
+`SCRIPTS` in `scripts/mapassets/glyphs.py` is where the build starts from. A new
+script also needs `internal/mapassets/assets.go`, `apps/web/src/map-assets/load.ts`
+and `MapsRoutes.java` in ApiGateway.
+
+From zoom 14 a label has a second line in the local script (`TWO_LINES` in
+`build.py`): the one regional name the tile carries, otherwise the Hindi name,
+otherwise `name` where it differs from the first line. A place with several
+regional names, such as a large city, gets no second line, because the tile does
+not say which one is local. Roads with a sharp bend get no label there, because the
+second line would pile up on the inside of the bend.
+
+Browsers split Kannada, Gurmukhi and some Tamil letter groups after the joining mark,
+so MapLibre drew their parts side by side. `joinConjuncts` in
+`scripts/dev/maplibre-assets.mjs` repairs the pinned worker and refuses any other
+worker bytes. The worker is cached for good under its address, so the repaired one
+has its own: `?v=6.15.0-joined`.
+
+A missing script font only logs a warning, and a Mac hides it by using its own
+fonts. `samples.mjs` therefore fails unless the script's own file was served.
 An absent feature name has the explicit `Unnamed POI` fallback. No terrain,
 hillshade, satellite or hybrid source is fabricated; the bundle's capabilities
 record that these lack admitted DEM/imagery.

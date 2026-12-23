@@ -263,7 +263,7 @@ class MapReads(unittest.TestCase):
             (Path(runtime)/'web').mkdir()
             (Path(runtime)/'web/app.js').write_text(prepared['release_url'])
             lock = Path(runtime)/'glyph-lock.json'
-            lock.write_text(json.dumps(dict(ranges=ranges)))
+            lock.write_text(json.dumps(dict(stack=['Noto Sans Regular', 'Noto Sans Tamil Regular'], ranges=ranges)))
             document = json.dumps(dict(attribution='synthetic map', tiles=[
                 f'https://{self.HOST}/public/{snapshot_revision}/tiles/{{z}}/{{x}}/{{y}}.mvt'])).encode()
 
@@ -277,7 +277,7 @@ class MapReads(unittest.TestCase):
                     normal = 200, {'Content-Type': 'application/json'}, document
                 elif path.endswith('.pmtiles'):
                     normal = 206, {}, self.ARCHIVE
-                elif '/glyphs/' in path:
+                elif '/glyphs/Noto%20Sans%20Regular,Noto%20Sans%20Tamil%20Regular/' in path:
                     normal = 200, {'Content-Type': 'application/x-protobuf'}, self.GLYPH
                 else:
                     release = dict(revision=revision, synthetic=True, production_admitted=False)

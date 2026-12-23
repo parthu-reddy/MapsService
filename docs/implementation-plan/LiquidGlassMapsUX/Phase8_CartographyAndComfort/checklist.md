@@ -10,10 +10,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       zooms.
 - [x] **P8.2 · Sonnet** (after P8.1): Apply the palette to every layer, with Python tests in `tests/deploy/`, so CI runs
       them. Delete `countryStyle.ts` and move its test cases.
-- [ ] **P8.3 · Sonnet** (after P8.2): Add pinned fonts for Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi
+- [x] **P8.3 · Sonnet** (after P8.2): Add pinned fonts for Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi
       and Odia. Change all four lists together, with the gateway PR prepared. Second label line. Re-measure bundle limits.
 - [x] **P8.4 · Opus** (after P8.1): Redraw the POI icons as original artwork (1x, 2x) and record their provenance.
-- [ ] **P8.5 · Sonnet** (after P8.3, P8.4): Write the contrast check with one planted defect, build the bundle and take one picture per script.
+- [x] **P8.5 · Sonnet** (after P8.3, P8.4): Write the contrast check with one planted defect, build the bundle and take one picture per script.
 - [ ] **P8.6 · Opus** (after P8.5): Review rendered maps in both themes, in cities of each script. Open the gateway PR,
       commit, ship the gateway first, then the bundle, through a Sonnet agent.
 - [x] **P8.7 · Opus** (after P4.12): Write the wording for `shell/copy.ts`: plain, kind and active, with the required
@@ -69,6 +69,21 @@ Two things later packages need:
   still use `poi` alone until P8.2.
 - **Pinned hash:** the new sprite changes the synthetic bundle, so `SYNTHETIC_BUNDLE_MANIFEST_SHA256` in `tests/deploy/test_national.py` was
   updated with it. That test runs only where the glyph files exist (this Mac) and skips on CI. P8.2 changes the hash again.
+
+## P8.3, P8.5 and P8.6 record, 23 December 2026
+
+- **Fonts:** seven Noto files from the commit already pinned, with hash, size and licence in `font-lock.json`. The bundle has nine scripts,
+  32 glyph ranges and 54 files: 4,123,558 bytes of 4,194,304, so about 70 KB is left. Gateway change: ApiGateway `ec651aa`, local only.
+- **Second line:** from zoom 14, in the local script. The rule, and why a large city has none, is in `docs/development/MAP-ASSETS.md`.
+- **Contrast check:** `liquid_glass_ux.py phase8` passes on the bundle (lowest label 5.10:1, nearest colour 19.9). With place labels planted
+  as `#9aa3ad`, `style_contrast` failed at 2.35:1.
+- **Pictures:** one place per script, light and dark, on the national tiles kept on this Mac. Each was looked at: real, joined letters and
+  no empty boxes. Gujarati shows only one local label in its view. The pictures were not kept in the repository.
+- **Found in the pictures and fixed:** the second line piled up on sharp road bends (`text-max-angle` 20 from zoom 14), and Kannada
+  letter groups were drawn in pieces (`joinConjuncts` in `scripts/dev/maplibre-assets.mjs`).
+- **P8.6 is reviewed but not ticked:** the gateway push and the ship need the user's yes. Order: gateway first, then page, services and map bundle together.
+- **Not tested:** the new address through a running gateway or Cloudflare, browser suites, Safari and Firefox, a phone. The four probes whose
+  refused example changed and the native tile test were not run.
 
 ## P8.7 and P8.8 record, 23 December 2026
 

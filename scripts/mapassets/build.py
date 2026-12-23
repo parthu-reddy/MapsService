@@ -13,7 +13,9 @@ import icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / 'experiments/P02/cartographic/fonts'
-STACK = ['Noto Sans Regular', 'Noto Sans Devanagari Regular', 'Noto Sans Kannada Regular']
+STACK = glyphs.STACK
+# As a person calls them, for the bundle's own description.
+SCRIPT_NAMES = ['Latin', *({'Devanagari': 'Devanagari (Hindi, Marathi)', 'Oriya': 'Odia'}.get(s, s) for s in glyphs.SCRIPTS)]
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -103,6 +105,19 @@ OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="
 OSM_ATTRIBUTION_TEXT = '© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
 
 NAME = ['coalesce', ['get', 'name:en'], ['get', 'name'], '']
+# From LOCAL_FROM a second line gives the name in the local script. The tiles do not say which language is local, and a
+# large city has a name in ten, so a regional name counts only when it is the one there is; then Hindi, then `name` itself
+# where it differs from the first line. `name:ur` needs right-to-left shaping and is left out.
+LOCAL_FROM = 14
+ROAD_BEND = 20  # degrees a road label may turn within a letter or two, once it can have two lines
+REGIONAL = ['kn', 'ta', 'te', 'bn', 'mr', 'gu', 'pa', 'ml', 'or']
+_REGIONAL_COUNT = ['+', *[['case', ['has', f'name:{code}'], 1, 0] for code in REGIONAL]]
+LOCAL_NAME = ['to-string', ['case', ['==', _REGIONAL_COUNT, 1], ['coalesce', *[['get', f'name:{code}'] for code in REGIONAL]],
+                            ['all', ['==', _REGIONAL_COUNT, 0], ['has', 'name:hi']], ['get', 'name:hi'],
+                            ['get', 'name']]]
+TWO_LINES = ['step', ['zoom'], NAME, LOCAL_FROM,
+             ['concat', NAME, ['case', ['any', ['==', LOCAL_NAME, ''], ['==', LOCAL_NAME, ['to-string', NAME]]], '',
+                               ['concat', '\n', LOCAL_NAME]]]]
 CLASS = ['get', 'class']
 
 
@@ -179,9 +194,12 @@ def national_layers(theme):
                      minzoom=SHINE['from'], filter=amber, layout=joined))
     # MapLibre places the labels of the last layer first, so the strongest label is drawn last.
     for label in reversed(LABELS):
-        layout = {'text-font': STACK, 'text-field': NAME, 'text-size': ramp(label['size']), 'text-padding': ramp(label['padding'])}
+        layout = {'text-font': STACK, 'text-field': NAME if label.get('maxzoom', 99) <= LOCAL_FROM else TWO_LINES,
+                  'text-size': ramp(label['size']), 'text-padding': ramp(label['padding'])}
         if label['source'] == 'roads':
-            layout.update({'symbol-placement': 'line', 'symbol-spacing': 400})
+            # The second line runs inside a bend, where its letters would meet: such a road is named on a straighter stretch.
+            layout.update({'symbol-placement': 'line', 'symbol-spacing': 400,
+                           'text-max-angle': ['step', ['zoom'], 45, LOCAL_FROM, ROAD_BEND]})
         elif label['source'] == 'pois':
             layout.update({'icon-image': ['match', CLASS, *[v for name, found in icons.CLASSES.items() for v in (found, name + suffix)],
                                           ['case', ['==', ['slice', CLASS, 0, 5], 'shop:'], icons.SHOP + suffix, 'poi' + suffix]],
@@ -242,12 +260,11 @@ def build(out, source_sha256=None):
         js('sprites/poi'+suffix+'.json',index)
     write('schema.json',(ROOT/'pipelines/basemap/schema.v1.json').read_bytes(),'application/json')
     attribution = OSM_ATTRIBUTION if real else 'MapsService self-authored synthetic fixture; no actual India coverage'
-    js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':['Latin','Devanagari (Hindi)','Kannada'],'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})
+    js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':SCRIPT_NAMES,'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})
     write('ATTRIBUTION.txt',((OSM_ATTRIBUTION_TEXT+'\nMap data: OpenStreetMap, available under the Open Database Licence 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).' if real else attribution)+'\nFonts: unmodified Noto fonts, SIL Open Font License 1.1; see fonts/OFL.txt and font-lock.json.\nSprites and styles: original MapsService artwork.\n').encode(),'text/plain; charset=utf-8')
     for theme in PALETTE:
-        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':'maps-basemap-v1','synthetic':not real,'supported_scripts':['Latin','Devanagari','Kannada']},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
-            STACK[1]:[{'url':'{{ASSETS}}/fonts/NotoSansDevanagari-Regular.ttf','unicode-range':['U+0900-097F']}],
-            STACK[2]:[{'url':'{{ASSETS}}/fonts/NotoSansKannada-Regular.ttf','unicode-range':['U+0C80-0CFF']}]},
+        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':'maps-basemap-v1','synthetic':not real,'supported_scripts':['Latin',*glyphs.SCRIPTS]},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
+            f'Noto Sans {script} Regular':[{'url':'{{ASSETS}}/fonts/NotoSans'+script+'-Regular.ttf','unicode-range':[block]}] for script,block in glyphs.SCRIPTS.items()},
             'sprite':'{{ASSETS}}/sprites/poi','sources':{'basemap':{'type':'vector','url':'{{TILEJSON}}','promoteId':'feature_ref','attribution':attribution}},'layers':national_layers(theme) if real else synthetic_layers(theme)})
     manifest={'version':1,'synthetic':not real,'production_admitted':real,**({'source_sha256':source_sha256} if real else {}),'schema_sha256':sha(ROOT/'pipelines/basemap/schema.v1.json'),'files':files}
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
