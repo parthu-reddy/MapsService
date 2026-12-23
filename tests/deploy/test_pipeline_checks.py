@@ -133,6 +133,7 @@ class Stages(unittest.TestCase):
                 mock.patch.object(ship.preflight, 'preflight', return_value=True), \
                 mock.patch.object(ship, 'stale_pins', return_value=[]), \
                 mock.patch.object(ship, 'nothing_to_ship', return_value=None), \
+                mock.patch.object(ship, 'refuse_measurement'), \
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=['a' * 40, 'b' * 40]), \
                 mock.patch.object(ship, 'tested_base', return_value='c' * 40), \
