@@ -83,3 +83,12 @@ Built and reviewed. Its line stays open because it waits for P7.4 and the shared
   them, so that a phone put away does not lose the way home. This wiring has no unit test: P7.8 must check it.
 - Opening a saved place without a map feature drops a pin there, so its position goes to the address and PIN lookups, as for any pin.
 - The account name is not shown: the browser session carries only the account's ID.
+
+## P7.6 record, 23 December 2026
+
+Built and reviewed; its line stays open because it waits for P7.5. Unit tests, build and type check pass. The card, the shape on the map
+and the "Check access" toast were not seen in a browser, and the real service was not tried.
+
+- **"Your stuff" is last in the suggestions,** so a late private answer never moves a public one. A PIN or a coordinate is never sent to it.
+- **Private search needs public search:** where place search is off, there is no field to type in.
+- **For P7.8:** `tests/e2e/private-projections*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}` still use the old panels.

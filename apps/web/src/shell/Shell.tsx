@@ -102,7 +102,11 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const showMap=()=>{if(detent==='full')setDetent('half');};
  const wide=useMediaQuery(WIDE),[sheetHeight,setSheetHeight]=useState(0),{keepClear}=camera;
  useEffect(()=>{if(instance&&sheetHeight)keepClear(instance,freeSpace(wide,sheetHeight,window.innerHeight));},[instance,wide,sheetHeight,keepClear]);
- const {message:accountMessage}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
+ const {message:accountMessage,session,controller}=useSession(),hasPostal=!unavailable&&(!release||!!release.pin?.services.postal);
+ // Said on the map only to a tab that was signed in: a visitor who never was has no private content to miss. An
+ // unanswered check leaves that as it was.
+ const wasSignedIn=useRef(false);if(session)wasSignedIn.current=session.authenticated;
+ const hidden=wasSignedIn.current&&/^Private content is hidden (because|while)/.test(accountMessage)?accountMessage:'',toast=failed||!!place.problem||!!hidden;
  return <div className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label="Skip links"><a href="#map-viewport">Skip to map</a><a href="#map-search">Skip to search</a><a href="#map-panel">Skip to panel</a></nav>
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
@@ -114,11 +118,12 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   </Surface>
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
   <p id="map-keyboard-help" className="visually-hidden">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
-  {/* One toast for the map and the location: each is read out while all is well, and seen as well once it needs the
+  {/* One toast for the map, the location and hidden private content: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
-  <div className={failed||place.problem?'map-toast':'visually-hidden'} data-surface={(failed||place.problem)&&!help?'glass-float':undefined} style={failed||place.problem?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
+  <div className={toast?'map-toast':'visually-hidden'} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
    <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>Retry map</Button>}</div>
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
+   <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label="Private content status">{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>Check access</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),
