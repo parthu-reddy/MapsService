@@ -125,7 +125,7 @@ def main():
         if a.grep:argv+=['--grep',a.grep]
         _,code=call('browser',argv,timeout=1190,required=False);result=json.loads((run/'playwright.json').read_text());report['stats']=result['stats']
         if code or result['stats'].get('unexpected') or result['stats'].get('skipped'):raise ValueError('browser inventory failed')
-        if not a.grep and result['stats'].get('expected')!=(8 if a.discovery_url else 11)*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
+        if not a.grep and result['stats'].get('expected')!=(11 if a.discovery_url else 12)*len(a.project or PROJECTS):raise ValueError('browser inventory incomplete')
         report['browser_revisions']=json.loads((pkg/'node_modules/playwright-core/browsers.json').read_text());report['cases_passed'].append('RenderedNativeDirectionsSelectionWaypointsCancellationAndRecovery')
         report.update(asset_revision=assetrev,tile_revision=revision,release_url=release,bundle_manifest_sha256=sha(bundle/'manifest.json'),bundle_files_sha256={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file()},build_sha256={str(p.relative_to(ROOT)):sha(p) for p in [runtime/'maps-assets',runtime/'maps-public',*[p for p in (runtime/'web').rglob('*') if p.is_file()]]})
         shutil.copytree(bundle,run/'bundle');shutil.copyfile(runtime/'server.crt',run/'fixture-certificate.crt')
