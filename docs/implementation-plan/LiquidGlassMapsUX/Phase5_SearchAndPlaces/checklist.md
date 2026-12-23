@@ -44,7 +44,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Bengaluru index (P5.2). The gateway text is in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; pushing it to PR 13 waits for the user.
 - [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build
       where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
-- [ ] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
+- [x] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
       order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.
 - [ ] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
       has moved.
