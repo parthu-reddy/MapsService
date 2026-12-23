@@ -193,5 +193,31 @@
    "tests.foundation.test_map_style"
   ],
   "expect": "test_the_named_values_pass ("
+ },
+ {
+  "name": "sheen-hides-the-glyph",
+  "file": "scripts/mapassets/icons.py",
+  "old": "(.22, .6, .35, .3))",
+  "new": "(.22, .6, .35, 1.6))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_glyph_stands_out_from_the_glass_and_a_disc_from_the_accent ("
+ },
+ {
+  "name": "shadow-hides-a-label",
+  "file": "scripts/mapassets/build.py",
+  "old": "rgba(138, 130, 118, .34)",
+  "new": "rgba(90, 80, 66, .7)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_the_named_values_pass ("
  }
 ]

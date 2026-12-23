@@ -22,17 +22,21 @@ def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 # change to both. Roads and fills stay muted, and away from the Maps accent, so a route is always the strongest line.
 PALETTE = {
     'streets': {
-        'land': '#f7f5f0', 'built': '#efebe3', 'park': '#d7e2cb', 'field': '#eceddd', 'sand': '#f1e8d2', 'water': '#b4d3e5',
-        'building': '#e6e0d5', 'building-line': '#d8d0c2', 'boundary': '#958c9c',
-        'road-major': '#ecc68a', 'road-major-casing': '#cda263', 'road-primary': '#f7dfb2', 'road-primary-casing': '#d9bd88',
-        'road-minor': '#ffffff', 'road-minor-casing': '#d9d2c5',
-        'label-place': '#27303a', 'label-area': '#4a515c', 'label-road': '#4a515c', 'label-poi': '#414a56', 'halo': '#f7f5f0'},
+        'land': '#f7f5f0', 'built': '#f0eee9', 'park': '#dae7d3', 'field': '#eceee0', 'sand': '#f2ebd9', 'water': '#bcd8e6',
+        'building': '#ebe8e1', 'building-line': '#fbf9f5', 'boundary': '#9b95a3',
+        'road-major': '#f3dba9', 'road-major-casing': '#dcc08a', 'road-primary': '#faecca', 'road-primary-casing': '#e2d0a4',
+        'road-minor': '#ffffff', 'road-minor-casing': '#dcd8cf',
+        'label-place': '#27303a', 'label-area': '#4a515c', 'label-road': '#4a515c', 'label-poi': '#414a56', 'halo': '#f7f5f0',
+        'shadow': 'rgba(138, 130, 118, .34)', 'water-depth': 'rgba(140, 184, 210, .5)', 'water-shine': 'rgba(240, 248, 252, .9)',
+        'park-shine': 'rgba(238, 245, 230, .9)', 'road-major-shine': '#fbedcb', 'road-primary-shine': '#fff7e4'},
     'dark': {
-        'land': '#141a21', 'built': '#19212a', 'park': '#1b2b27', 'field': '#1a2424', 'sand': '#262620', 'water': '#1a364d',
-        'building': '#222b36', 'building-line': '#28323d', 'boundary': '#767d8a',
-        'road-major': '#7a6239', 'road-major-casing': '#3f3522', 'road-primary': '#5d5039', 'road-primary-casing': '#332d22',
-        'road-minor': '#3a4552', 'road-minor-casing': '#10151b',
-        'label-place': '#d9dee5', 'label-area': '#b2bbc6', 'label-road': '#b2bbc6', 'label-poi': '#c2cad3', 'halo': '#141a21'},
+        'land': '#141a21', 'built': '#19212a', 'park': '#1d2e2b', 'field': '#1a2424', 'sand': '#262620', 'water': '#1d384c',
+        'building': '#26303c', 'building-line': '#36424f', 'boundary': '#767d8a',
+        'road-major': '#696252', 'road-major-casing': '#35322b', 'road-primary': '#524f47', 'road-primary-casing': '#2c2b28',
+        'road-minor': '#37424f', 'road-minor-casing': '#10151b',
+        'label-place': '#d9dee5', 'label-area': '#b2bbc6', 'label-road': '#b2bbc6', 'label-poi': '#c2cad3', 'halo': '#141a21',
+        'shadow': 'rgba(6, 9, 13, .7)', 'water-depth': 'rgba(13, 30, 46, .6)', 'water-shine': 'rgba(74, 118, 150, .7)',
+        'park-shine': 'rgba(52, 78, 70, .8)', 'road-major-shine': '#6d6655', 'road-primary-shine': '#5d5a51'},
 }
 # What a polygon of the tiles' land layer is painted as. A class not listed stays plain land.
 LAND_CLASSES = {
@@ -63,6 +67,11 @@ ROADS = [
     dict(id='paths', colour='road-minor', minzoom=14, casing_from=14, casing=.5,
          classes=['path', 'track', 'footway', 'cycleway', 'pedestrian'], width={14: .4, 17: 1.8, 20: 6}),
 ]
+# Depth, as if lit from above like the glass controls: what stands up casts `shadow`, what lies low has a deep edge, and
+# a `shine` runs along lit edges. It is drawn, not measured: the tiles carry no heights.
+SHADOW = {'offset': {14: .5, 17: 2.5, 20: 7}, 'road': 1.6, 'from': 11}  # px down and right; px of softness past a road's edge
+SHINE = {'from': 12, 'width': .42}  # of the road's own width
+EDGE = {9: .8, 14: 5, 17: 12}  # px the shade of a shore reaches into the water
 BUILDINGS_FROM = 15  # a dense city's outlines crowd the streets below this zoom
 # The label hierarchy, strongest first: a label that meets a stronger one gives way. `size` and `padding` (the clear
 # space a label keeps around itself) are {zoom: px}. `spaced` sets it in spaced capitals, so a state never reads as a city.

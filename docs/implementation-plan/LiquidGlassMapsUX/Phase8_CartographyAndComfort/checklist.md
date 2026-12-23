@@ -29,15 +29,19 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 
 23 December 2026, on local branch `claude/map-style`. The served styles have not changed: applying the values is P8.2.
 
-- **Values:** `PALETTE`, `LAND_CLASSES`, `ROADS`, `BUILDINGS_FROM` and `LABELS` in `scripts/mapassets/build.py`. The layers that use them
+- **Values:** `PALETTE`, `LAND_CLASSES`, `ROADS`, `SHADOW`, `SHINE`, `EDGE`, `BUILDINGS_FROM` and `LABELS` in `scripts/mapassets/build.py`. The layers that use them
   are a proof, `scripts/mapassets/samples.py`, which is never served.
-- **Checks:** `scripts/testing/map_style.py`. The proof passes both: the lowest label is 5.11:1, the nearest colour to the accent is 23.2.
-  Phase 2's `glass_contrast`, run once on the new colours, also passes (lowest 4.55:1). Today's built dark style fails
+- **Checks:** `scripts/testing/map_style.py`. The proof passes both: the lowest label is 5.10:1, the nearest colour to the accent is 19.9.
+  Phase 2's `glass_contrast`, run once on the new colours, also passes (lowest 4.51:1). Today's built dark style fails
   `style_contrast`: the route line would be 1.31:1 against a major road.
-- **Seen failing:** a faint label, a road near the accent, a red road and 12 more. 15 of 15 planted defects are killed by the intended
+- **Seen failing:** a faint label, a road near the accent, a red road and 14 more. 17 of 17 planted defects are killed by the intended
   test (`tests/foundation/mutations/map_style.json`).
 - **Judged by eye** at z6, z10, z14 and z17 in both themes, with Mumbai, Delhi and Kochi besides (`samples.mjs`, on the national tiles kept on this
   Mac). The first pass changed four things: thinner motorway edges, states in spaced capitals, buildings from z15, quieter dark outlines.
+- **Changed after the user saw it,** the same day: a liquid glass, slightly raised finish for icons and map, and softer colours, because the first
+  ones were too strong. Roads went from orange to honey. Buildings and amber roads cast a soft shadow, roads carry a shine and water has a
+  deep edge. It is drawn, not measured: the tiles have no building heights. The proof uses all 32 layers `assets.go` allows, so another
+  layer needs that limit raised.
 
 Two things later packages need:
 
@@ -59,9 +63,11 @@ Two things later packages need:
 - **Artwork:** 27 icons in six families, each for the light and the dark map, at 1x and 2x. They are drawn by code in
   `scripts/mapassets/icons.py`, which states their provenance: composed for this project from circles, bars, lines and polygons. Nothing was
   copied, traced or downloaded.
+- **Finish:** a bead of frosted glass with a deeper glyph of its own hue, and a dim bead with a pale glyph on the dark map. All families share one
+  lightness and strength. The lowest glyph contrast is 3.87:1; symbols need 3:1.
 - **Families:** the plan's five, and `leisure` for parks, sport, stages and sights.
 - **Choice of icon:** `CLASSES` maps tile classes to icons, any other `shop:*` is the shop icon, and the rest get `poi`. The present styles
   still use `poi` alone until P8.2.
 - **One pinned hash must follow.** The new sprite changes the synthetic bundle, so `test_the_synthetic_bundle_is_unchanged` in
   `tests/deploy/test_national.py` fails where the glyph files exist (this Mac). It skips on CI. That folder belonged to another session,
-  so it was left: set `SYNTHETIC_BUNDLE_MANIFEST_SHA256` to `fdbe5c4c7b442d0f0c708c980384cd8a5daadb4bda431cfb73e2e1e65f7b7d0d`. P8.2 changes the hash again.
+  so it was left: set `SYNTHETIC_BUNDLE_MANIFEST_SHA256` to `5897d1820942d9f08d1a126a7dc2b5a0dbef7cf1b5e1b89821f38887fb839773`. P8.2 changes the hash again.

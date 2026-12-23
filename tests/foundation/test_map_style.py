@@ -195,21 +195,25 @@ class Icons(unittest.TestCase):
             self.assertEqual(set(index), {name + end for name in icons.ICONS for end in ('', '-dark')})
             self.assertEqual(len({(cell['x'], cell['y']) for cell in index.values()}), len(index))
             for name, cell in index.items():
-                self.assertEqual((cell['width'], cell['height'], cell['pixelRatio']), (24 * scale, 24 * scale, scale))
-                family = icons.FAMILIES[icons.ICONS[name.removesuffix('-dark')][0]]
-                rim, glyph = icons.FINISH[name.endswith('-dark')]
-                found = {tuple(rows[cell['y'] + y][4 * (cell['x'] + x):][:4]) for y in range(24 * scale) for x in range(24 * scale)}
-                for colour in (family[name.endswith('-dark')], glyph):
-                    self.assertIn((*icons.rgb(colour), 255), found, f'{name} at {scale}x')
+                size = icons.CELL * scale
+                self.assertEqual((cell['width'], cell['height'], cell['pixelRatio']), (size, size, scale))
+                found = {tuple(rows[cell['y'] + y][4 * (cell['x'] + x):][:4]) for y in range(size) for x in range(size)}
+                glyph = icons.FAMILIES[icons.ICONS[name.removesuffix('-dark')][0]][name.endswith('-dark')][1]
+                self.assertIn((*icons.rgb(glyph), 255), found, f'{name} at {scale}x')
+                self.assertTrue(any(0 < p[3] < 60 and max(p[:3]) < 60 for p in found), f'{name} at {scale}x has no soft shadow')
                 self.assertEqual(rows[cell['y']][4 * cell['x']:][:4], bytes(4), name)  # the corner is clear
 
-    def test_a_glyph_stands_out_from_its_disc_and_a_disc_from_the_accent(self):
+    def test_a_glyph_stands_out_from_the_glass_and_a_disc_from_the_accent(self):
         gate = check.gate()
-        for family, discs in icons.FAMILIES.items():
-            for dark, disc in enumerate(discs):
-                self.assertGreaterEqual(gate.contrast(icons.rgb(icons.FINISH[dark][1]), icons.rgb(disc)), 4, family)
+        for family, themes in icons.FAMILIES.items():
+            for dark, (bead, glyph) in enumerate(map(icons.rgb, pair) for pair in themes):
+                # Everywhere a glyph can reach, sheen and glow included.
+                least = min(gate.contrast(glyph, icons.glass(dark, bead, glyph, x / 2, y / 2))
+                            for x in range(12, 37) for y in range(12, 37) if (x / 2 - 12) ** 2 + (y / 2 - 12) ** 2 <= 36)
+                self.assertGreaterEqual(least, 3, family)  # WCAG 1.4.11, for symbols
                 for accent in check.accents(CSS, bool(dark)).values():
-                    self.assertGreaterEqual(check.ciede2000(check.lab(icons.rgb(disc)), check.lab(accent)), check.DIFFERENCE, family)
+                    for colour in (bead, glyph):
+                        self.assertGreaterEqual(check.ciede2000(check.lab(colour), check.lab(accent)), check.DIFFERENCE, family)
 
     def test_each_class_has_one_icon_and_every_icon_and_family_is_used(self):
         listed = [name for names in icons.CLASSES.values() for name in names]

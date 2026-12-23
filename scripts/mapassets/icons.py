@@ -3,27 +3,30 @@
 Provenance: composed for MapsService on 23 December 2026 on a 24-unit grid, from the shapes written below. No icon set,
 font, image or other map's artwork was copied, traced or imported, and nothing is downloaded. The code is the artwork.
 
-Each icon is a white glyph on a soft disc with a thin rim, like the shared `createMapPin` marker of @labouffe/ui. The
-disc's colour is the place's family. One sheet serves both styles, so every icon is there twice: `cafe`, `cafe-dark`.
+Each icon is a glyph on a bead of frosted glass in a paler or dimmer tint of its own colour: a round marker with a thin rim, like the shared `createMapPin` of
+@labouffe/ui, with a sheen above, a glow below and a soft shadow, like its glass surfaces. The bead's colour is the place's family. One sheet serves both styles, so every icon is there twice: `cafe`, `cafe-dark`.
 The style picks an icon with CLASSES and SHOP. `poi` is the icon of any other class.
 """
 import functools
 import math
 
-CELL = 24          # units, and pixels at 1x
+CELL = 28          # units, and pixels at 1x: the 24-unit grid with room for a shadow around it
+LEFT, TOP = 2, 1.4
 COLUMNS = 8
-DISC, RIM = 10, 11.2
-# family: (disc on the light map, disc on the dark map)
+DISC, RIM, DROP = 10, 10.9, 1.1
+WHITE, INK = (255, 255, 255), (16, 22, 30)
+# family: (bead, glyph) on the light map, then on the dark map. Every family has the same lightness and strength in OKLCH and
+# only its hue differs (services is nearly grey), so no kind of place shouts over another.
 FAMILIES = {
-    'food': ('#b0581f', '#a8602f'),
-    'health': ('#ad4259', '#a94e62'),
-    'transport': ('#3a68a4', '#4672a8'),
-    'shopping': ('#7b5296', '#82609c'),
-    'services': ('#5c6775', '#667282'),
-    'leisure': ('#55772f', '#5a7a3a'),
+    'food': (('#f8d6c0', '#80481c'), ('#553c2b', '#f6d3bc')),
+    'health': (('#fcd2d5', '#843f4a'), ('#58383c', '#faced2')),
+    'transport': (('#c6e2fd', '#265b8a'), ('#2f4559', '#c2defb')),
+    'shopping': (('#e7d6f7', '#674881'), ('#493c55', '#e4d3f5')),
+    'services': (('#d7dfe9', '#4c596b'), ('#3d434b', '#d3dce6')),
+    'leisure': (('#d2e5c5', '#446327'), ('#39482e', '#cfe2c0')),
 }
-# (rim, glyph) on the light and the dark map
-FINISH = (('#ffffff', '#ffffff'), ('#141a21', '#eef1f5'))
+# (white in the rim, strength of the shadow, of the glyph's own shadow, of the sheen) on the light and the dark map
+FINISH = ((.85, .34, .1, .62), (.22, .6, .35, .3))
 
 
 # Shapes are signed distances in units: negative inside, positive outside.
@@ -167,31 +170,60 @@ def coverage(distance, x, y, scale):
     return max(0.0, min(1.0, .5 - distance(x, y) * scale))
 
 
+def mix(one, two, share):
+    return tuple(p + (q - p) * share for p, q in zip(one, two))
+
+
+def glass(theme, colour, glyph, x, y):
+    """The disc's colour at a point: a bead of tinted glass lit from above, with a sheen, a lit edge and a low glow."""
+    shine, deep = FINISH[theme][3], INK if theme else glyph
+    down = max(0.0, min(1.0, (y - 2) / 20))
+    seen = mix(mix(colour, WHITE, .1), mix(colour, deep, .16), down)
+    sheen = max(0.0, 1 - ((x - 12) / 7.6) ** 2 - ((y - 3.4) / 3.7) ** 2)
+    seen = mix(seen, WHITE, shine * sheen)
+    glow = max(0.0, 1 - ((x - 12) / 7) ** 2 - ((y - 21.6) / 4.2) ** 2)
+    seen = mix(seen, WHITE, shine / 2 * glow)
+    edge = max(0.0, 1 - abs(math.hypot(x - 12, y - 12) - 9.4) / .8)
+    return mix(seen, WHITE, edge * shine * (1 - .75 * down))
+
+
+def ink(shapes, x, y, scale):
+    """How much of a pixel the glyph covers."""
+    covered = 0.0
+    for item in shapes:
+        if isinstance(item, tuple):
+            covered = min(covered, 1 - coverage(item[1], x, y, scale))
+        else:
+            covered = max(covered, coverage(item, x, y, scale))
+    return covered
+
+
 def draw(name, scale):
     """The icon as two CELL*scale square grids of straight-alpha RGBA rows: for the light and for the dark map."""
     family, shapes = ICONS[name]
-    disc, rim = dot(CELL / 2, CELL / 2, DISC), dot(CELL / 2, CELL / 2, RIM)
+    disc, rim = dot(12, 12, DISC), dot(12, 12, RIM)
     size = CELL * scale
     pictures = [[], []]
     for row in range(size):
         rows = [bytearray(), bytearray()]
         for column in range(size):
-            x, y = (column + .5) / scale, (row + .5) / scale
-            alpha = coverage(rim, x, y, scale)
-            if not alpha:
-                rows[0] += bytes(4)
-                rows[1] += bytes(4)
-                continue
-            fill, ink = coverage(disc, x, y, scale), 0.0
-            for item in shapes if fill else ():
-                if isinstance(item, tuple):
-                    ink = min(ink, 1 - coverage(item[1], x, y, scale))
-                else:
-                    ink = max(ink, coverage(item, x, y, scale))
+            x, y = (column + .5) / scale - LEFT, (row + .5) / scale - TOP
+            solid, fill = coverage(rim, x, y, scale), coverage(disc, x, y, scale)
+            # A soft shadow under the bead.
+            fade = max(0.0, min(1.0, (RIM + 1.6 - math.hypot(x - 12, y - 12 - DROP)) / 3.2))
+            shade = fade * fade * (3 - 2 * fade)
+            glyph = ink(shapes, x, y, scale) if fill else 0
+            under = ink(shapes, x, y - .7, max(1, scale / 2)) if fill else 0
             for theme, pixels in enumerate(rows):
-                edge, glyph = map(rgb, FINISH[theme])
-                base = rgb(FAMILIES[family][theme])
-                pixels += bytes(round((e * (1 - fill) + b * fill) * (1 - ink) + g * ink) for e, b, g in zip(edge, base, glyph))
+                edge, depth, relief, _ = FINISH[theme]
+                alpha = solid + shade * depth * (1 - solid)
+                if alpha < 1 / 510:
+                    pixels += bytes(4)
+                    continue
+                base, mark = map(rgb, FAMILIES[family][theme])
+                body = mix(glass(theme, base, mark, x, y), INK, relief * under)
+                body = mix(mix(base, WHITE, edge), mix(body, mark, glyph), fill)
+                pixels += bytes(round(v) for v in mix(INK, body, solid / alpha))
                 pixels.append(round(255 * alpha))
         for picture, pixels in zip(pictures, rows):
             picture.append(bytes(pixels))
