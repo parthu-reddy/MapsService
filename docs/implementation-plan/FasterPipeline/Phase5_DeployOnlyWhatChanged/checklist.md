@@ -8,7 +8,8 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       services must follow another's restart. Write the failure cases the tests must cover.
 - [x] **P5.2 · Sonnet** (after P1.5): Share one SSH connection per deploy in `scripts/deploy/remote.py`, with tests for a dropped connection, a stale socket and private
       permissions.
-      Built 23 December and tried against a local `sshd` only; the time saved on the server is not measured. Accepted risks: a silently frozen connection can delay the next
+      Built 23 December and tried against a local `sshd`; first real deploy the same day, over one connection opened in 0.5 s and closed cleanly.
+      It saved no visible time: 280 s against 282 s, though the deploys differ (the first `secrets` part took 72 s against 35 s, cause unknown). Accepted risks: a silently frozen connection can delay the next
       call by about a minute (keepalives), and if the master dies in the instant between sending a command and confirming it, OpenSSH may connect directly and send it again.
       The second was read from OpenSSH's design and never seen.
 - [ ] **P5.3 · Sonnet** (after P5.2): Make one secrets pass per deploy and run the CA key search beside the image pull, in `scripts/deploy/stack.py`. Time its three parts

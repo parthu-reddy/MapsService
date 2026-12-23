@@ -7,7 +7,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P6.1 · Sonnet** (after P1.5): Write `scripts/deploy/preflight.py` and `tests/deploy/test_preflight.py`, and call it first in `scripts/deploy/ship.py`. Always remove the
       temporary worktree, also after an interruption.
       Built 23 December. It adds about 80 s before a ship (three runs: 87.6, 78.9 and 79.1 s; load 3 to 4), so the 75 s target of `preflight_quick` is missed by about 4 s. The
-      deploy tests take nearly all of it. Tests that need Go skip there; the hosted `go` and `quick` jobs still run them.
+      deploy tests take nearly all of it. In its first real ship it took 198 s, because browser suites ran on the same Mac (load 17 to 25). Tests that need Go skip there; the hosted `go` and `quick` jobs still run them.
 - [ ] **P6.2 · Sonnet** (after P3.7, P5.7, P6.1): Add `ship.py --plan` and end early when nothing served changed, using the phase 3 and phase 5 fingerprints and no separate path list.
 - [ ] **P6.3 · Sonnet** (after P6.2): Add `ship.py --status` and the refusal while a staging measurement is running. Look for an existing lock in `scripts/performance` first.
 - [x] **P6.4 · Opus** (after P1.3): Design how `scripts/testing/mutate.py` runs defects in separate copies: what is copied, which tools are linked, how many at once, and which
