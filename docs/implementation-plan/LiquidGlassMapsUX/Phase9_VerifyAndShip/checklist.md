@@ -12,9 +12,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P9.6 · Opus** (after P9.4, P9.5): Check the receipts and record the new ledger count with its reason. It will drop by the receipts marked out of date.
 - [x] **P9.7 · Sonnet** (after P9.6): Ship and check staging with the skills. Measure after the deploy and print the
       before-and-after table.
-- [ ] **P9.8 · Sonnet** (after P9.7): Record physical-device gaps as open, update the deployment record, and run
+- [x] **P9.8 · Sonnet** (after P9.7): Record physical-device gaps as open, update the deployment record, and run
       `archive-and-cleanup` when idle.
-- [ ] **P9.9 · Opus** (after P9.8): Final review against plan §5, `PROGRESS.md`, lessons to COMMON-PITFALLS, and a
+- [x] **P9.9 · Opus** (after P9.8): Final review against plan §5, `PROGRESS.md`, lessons to COMMON-PITFALLS, and a
       summary with screenshots for the user.
 
 ## Record, 23 December 2026
@@ -27,7 +27,7 @@ no type-ahead, remove, offline, Firefox (phase 8 record). `shell.spec.ts` names 
 - `node scripts/testing/ui_receipts.mjs 67a87e301 --evidence MAIN_CHECKOUT` follows each old browser test through its helpers and finds the controls that are gone.
   72 receipts do not say which tests they ran; the reading of each, with its reason, is in `execution/maps-priority/ux-out-of-date/readings.json`.
 - 41 are in the ledger of 168. 43 are older and now have rows there, so the ledger has 211 rows and the total stays 507. Status `out_of_date`, set by `record.py` beside the readings.
-- 61 receipts changed in bytes only and are rebound. 46 wait: the evidence drive is mounted but answers with an input/output error.
+- 61 receipts changed in bytes only and are rebound. 46 waited for the evidence drive (P9.8).
   P14-T021 is not rebound, because its snapshot would repeat a server address. Outputs: `execution/maps-priority/ux-out-of-date/logs/`.
 
 **P9.7, ship and live checks.** `d03315f5f` shipped in 365 s (publish 201 s, deploy 56 s). Live, once each: 26 of 26 on desktop light and dark, phone (emulated),
@@ -51,18 +51,11 @@ does not prove it. Phase 3 measured 2.0 to 2.4 s.
 **Not tested, by the testing rule:** real iPhone and Android phones, VoiceOver and TalkBack, desktop Safari, the five-browser suites, Studio and private search with a real account,
 choosing between several routes on the live site, and the 84 procedures above on the new page.
 
-**P9.8 is open for its last part only:** `cleanup.py --docker` refuses while another test process runs on this Mac, and the evidence cannot be moved until the drive can be read.
-P9.9 waits for P9.8; the review itself is this record.
+**P9.8, housekeeping.** The drive can be read again. Of the 46 waiting receipts 4 were already clean and 42 are rebound, with P15-T002, which names one of the 61. The audit now says
+110 clean and one left on purpose, P14-T021. Outputs: `execution/maps-priority/ux-out-of-date/logs/rebind-2.json`.
+Not done: the clean-up audit of Docker, which refuses while another program's process runs on this Mac. 50 GB are free, so nothing needs to be cleaned.
+Physical-device gaps stay open and are listed above. The deployment log is written by the deploy itself.
 
-## Notes for the lessons file, which follows when P9.8 is done
-
-- **Count what a rebuild makes out of date before it starts.** 84 of 491 acceptance passes used controls that are gone. Phase 1 had listed only the
-  receipts that git tracks; 43 of the 84 are older and are kept on this Mac only.
-- **A pinned file is not a used file.** 72 receipts named browser files without saying which tests they ran, and had to be read one by one. A receipt
-  should record the titles of the tests that prove it.
-- **The rebinding tool skipped deleted files.** It called them "other" and left them. A deleted source file is recovered from history like a changed one.
-- **A snapshot can copy something private.** Rebinding P14-T021 would have repeated a server address, so it was undone. Scan evidence like source.
-- **A scan that crashed did not stop the push**, because the commands were chained without checking it. The scan was repeated and was clean. Run the
-  scan as its own step and read its result first (CP-144).
-- **A tick can wait for a decision that its own line does not need.** P5.12 waited for the type-ahead answer although P5.7 says to go on without it, so
-  finished work looked open.
+**P9.9, final review against plan section 5.** The main checks pass and the rest is listed as not tested. The ledger says 407 of 507, 84 out of date. One measurement is
+recorded, with its one miss (first tile on the phone, 3.4 s against 3.0 s). The product is "labouffe Maps" with the teal accent, and accounts have saved places.
+The only open package of the plan is the ship of P5.7.

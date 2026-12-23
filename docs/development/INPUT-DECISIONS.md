@@ -1,12 +1,23 @@
 # Existing Maps input and decision records
 
+## Overture places in search — 23 December 2026
+
+The user downloaded `overture_places_india.parquet` from the BharatLas site and wrote: "can you also merge this to our search and complete the pending work you mentioned before with
+auto suggestion, as backup you can move this to disk afterwards in the same place we're storing other maps orginal data." This admits the file with SHA-256
+`f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1` (646,815,084 bytes, 4,973,908 rows, Overture release 2026-12-16) for the search of this host, through the
+type-ahead index only. It also answers **U3**: the index is built on this Mac, without a search database.
+
+- **Credit:** the page names Overture Maps Foundation and every supplier in the file, with its licence, under the search notices, and on the card of each such place.
+- **Original:** on the archive drive, `Offload/Users/parthureddy/Downloads/`, beside the other original map files; the copy was compared by hash before the source was removed.
+- **Not decided:** using Overture for nearby places, map tiles or addresses, or a newer release.
+
 ## Liquid Glass Maps: who does the work — 22 December 2026
 
 The user asked for the plan to be re-checked and improved, to name the model for each piece of work, and to have Sonnet do most of
 it with Opus guiding. Where Sonnet cannot be relied on, Opus does the work itself. The result is
 [EXECUTION.md](../implementation-plan/LiquidGlassMapsUX/EXECUTION.md). Implementation starts when the user asks for it.
 
-**U3 is open:** where to build the India type-ahead index. Nothing waits for it until package P5.7. The decision of 19 December
+**U3** (where to build the India type-ahead index) was answered on 23 December, above. The decision of 19 December
 still holds: no national build on the serving host.
 
 ## Liquid Glass Maps: product name and saved places — 11 December 2026

@@ -42,8 +42,17 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Reviewed 23 December 2026. Neither the service, the gateway nor the web proxy logs what was typed. Type-ahead has its own
       16 slots. The index files are pinned by hash and checked again at every request. Ranking passed 32 of 32 on the
       Bengaluru index (P5.2). The gateway text is in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; pushing it to PR 13 waits for the user.
-- [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build
-      where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
+- [ ] **P5.7 · Opus** (after P5.6): Build the India index, connect it to search, and ship it.
+      Built and connected 23 December 2026; **only the ship is open.** The user gave the Overture places file and asked to merge it into search. The build runs on the
+      Mac without a search database, from the OSM India extract and that file, so U3 no longer needs a build machine.
+      **India build:** 5,055,073 places, 3,618,957 of them from Overture; 164 s, 5.0 GB peak memory, 1,205,968,157 bytes. The 32 examples pass, slowest 5.7 ms; the slowest
+      spot check was "hdfc bank" at 23 ms. Reading the extract took 272 s. From Overture 3,799,386 of 4,973,908 rows are used; left out are 1,163,202 with a confidence below
+      0.4, 11,218 with unusable names and 102 closed places.
+      Commands: `scripts/national/suggest_osm.py`, `scripts/national/suggest_overture.py`, then `cmd/maps-suggest-build --osm --overture --output`. The result is pinned in
+      `config/deploy/national-services.json`.
+      **To ship, in this order:** merge and pin the ApiGateway change that admits `overture:<uuid>`, merge this work to `main`, `national_services.py prepare` and `push` (1.2 GB), ship,
+      then `national_services_check.py` and `staging_main_checks.mjs`. After the merge run `rebind_ledger.py` once more for the files changed here.
+      **Known limits:** a name together with a locality ("truffles koramangala") finds nothing while typing; nearby places use OpenStreetMap only; some Overture places are wrong or repeated.
 - [x] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
       order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.
 - [x] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour

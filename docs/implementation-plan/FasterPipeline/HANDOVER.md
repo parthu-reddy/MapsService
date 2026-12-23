@@ -1,6 +1,6 @@
 # Handover, 23 December 2026
 
-**Phases 1 to 6 are finished** (23 December), on `main` since `6cd5e1888`. Next is phase 7, with the user's go-ahead.
+**All seven phases are finished** (23 December). The [measured result](README.md#measured-after) is in the README; what follows is the history.
 
 - **Five of the six phase 6 checks pass** on `5bebde24b`, among them `same_verdicts`: 982 verdicts unchanged, 142 new defects killed, six `p14_phase1` defects not run. Do not
   repeat that two-hour run. Its record is `verdicts-after.json` in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`
@@ -54,10 +54,8 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
 | 1 to 5 | nothing | | |
-| 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
-| 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
-
-Recommended order: 6, 7.
+| 6 Fewer failed ships | nothing | | |
+| 7 Prove and hand over | nothing | | |
 
 ## Not proven yet
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-10-26",
+  "updated_date": "2026-12-23",
   "authority": "Direct user instruction to retain duplicates and avoid redundant parsing; OpenCity kept for possible later use.",
   "scope": "Future source-engineering input selection only; source admission and original scenario states unchanged.",
   "production_admitted": false,
@@ -152,6 +152,22 @@
       "evidence": [
         "evidence/P01/opencity-source-review/20261026T012732.502753Z/report.json"
       ]
+    },
+    {
+      "id": "overture-places-india-20261216",
+      "role": "search_places",
+      "use_status": "selected_for_search_index",
+      "files": [
+        {
+          "path": "/Volumes/Parthu/Offload/Users/parthureddy/Downloads/overture_places_india.parquet",
+          "bytes": 646815084,
+          "sha256": "f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1"
+        }
+      ],
+      "origin_url": "https://bharatlas.com/",
+      "upstream": "Overture Maps Foundation, places, release 2026-12-16",
+      "reason": "User decision of 23 December 2026 (docs/development/INPUT-DECISIONS.md): merged into search through the type-ahead index only.",
+      "admission": "served_through_the_type_ahead_index"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Faster pipeline: from commit to live in under 8 minutes
 
-Written 22 December 2026 against `main` at `bd8b3967d`. Nothing here is implemented. It covers the MapsService pipeline (checks, image
+Written 22 December 2026 against `main` at `bd8b3967d`, finished on 23 December 2026; see [measured after](#measured-after). It covers the MapsService pipeline (checks, image
 publishing, deploy to `maps.labouffe.in`). The Food Delivery repositories' own pipelines were not measured. Who does what is in
 [EXECUTION.md](EXECUTION.md).
 
@@ -49,6 +49,22 @@ These are estimates until phase 7 proves them on real ships.
 | Documents, tests or records only | often shipped with the rest | no deploy | the ship says nothing served has changed |
 | A failure in a cheap check | up to 10 min | under 1 min | found before GitHub is involved |
 | Repository public | about 16 min | about 5 min | one run instead of two |
+
+### Measured after
+
+The two ordinary ships after the work, one after the other, on 23 December 2026. Before: the ship of 22 December, when the checks ran on their own before it.
+
+| | Before | `ba347ff28` | `d03315f5f` | Budget |
+| --- | --- | --- | --- | --- |
+| Checks on GitHub | 663 s | 224 s | 186 s | 240 s |
+| Start to image pins | 304 s, after the checks | 237 s, checks included | 198 s, checks included | 300 s |
+| Deploy | 368 s | 111 s | 55 s | 150 s |
+| Containers restarted | 13 | 7 | 0 | |
+| `ship.py`, everything | 1,375 s | 467 s | 365 s | 480 s |
+
+- **Met:** application code in 8 minutes or less, on both.
+- **Missed:** a failure in a cheap check in under 1 minute. The local check before a ship takes 93 to 101 s here, and 107.5 s in the median of phase 6.
+- **Not measured on a real ship:** configuration only, and documents only. The public time no longer applies, because the repository stays public.
 
 No test, scan, pin, provenance check or post-deploy check is removed. The savings come from running things side by side, not repeating
 unchanged work, and finding failures earlier.

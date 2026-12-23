@@ -1,3 +1,13 @@
+## Overture places in search, and India suggestions while typing: built, not shipped — 23 December 2026
+
+Ledger **407/507 passed, 100 remaining**, unchanged.
+
+- **Built:** a type-ahead index of 5.06 million places in India, 3.62 million of them businesses and places from Overture Maps. Search by Enter and the place card use it too.
+- **Checked:** 32 of 32 example searches on the real index, the Go, page and deploy tests, and an Overture place opened in a browser with a stand-in for the server.
+- **Records:** 43 receipts rebound after the drive came back. CI/CD plan closed: a ship takes 6 to 8 minutes, 23 before. Liquid Glass phase 9 closed.
+- **Open:** the ship, which needs the user's yes, and before it the gateway change. Steps in the
+  [phase 5 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase5_SearchAndPlaces/checklist.md).
+
 ## Maps page: offline searches, one wording file, and an honest acceptance count — 23 December 2026
 
 Ledger **407/507 passed, 100 remaining** (491 before). Nothing failed: 84 passes used screens of the old page and are marked out of date.

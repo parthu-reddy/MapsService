@@ -13,12 +13,11 @@ a purpose-built prefix index served by the existing search process (README decis
 
 **Build (`cmd/maps-suggest-build`, offline, operator-run):**
 
-- Input: the restored national Nominatim database, read through the same read-only role and marker checks
-  `countrysearch` already enforces (`transaction_read_only`, not superuser, source SHA-256 = admitted H6 source).
-- Rows: named `placex` objects with `rank_search ≤ 30`, meaning settlements, localities, streets, named POIs and
-  admin areas. Each row has its OSM identity (`osm:{type}:{id}`), category (`class:type`), importance, centroid,
-  a short admin context (locality, city, state), and every `name`, `name:*`, `alt_name`, `old_name` and `short_name`
-  value. Indic scripts are included.
+- Input: two exports of admitted files. `scripts/national/suggest_osm.py` reads the named objects and the state and district borders of the OSM extract;
+  `scripts/national/suggest_overture.py` reads the Overture places. No search database is needed.
+- Rows: named settlements, localities, streets, points of interest and admin areas. Each row has its id (`osm:{type}:{id}` or `overture:{uuid}`), category, importance, point,
+  a short context (locality, city, state) and every name, Indic scripts included. An Overture row also keeps street, city, state, PIN code and website for its card.
+- An Overture place that OSM has by the same name within about 300 m is left out, and so is a repeat within 100 m.
 - Normalisation: NFKC, case fold, strip combining marks for Latin, collapse whitespace and punctuation. The keys are
   each name and each token suffix of a multi-word name ("mg road" also matches "road").
   Initials are also joined ("M G Road", as OSM has it, answers to "mg road"), and digits of any script become ASCII.
@@ -28,8 +27,7 @@ a purpose-built prefix index served by the existing search process (README decis
   format is the package comment of `internal/suggest`. A JSON manifest records source SHA-256, recipe SHA-256,
   row count, byte size, build time and peak RSS. It is pinned and refused on mismatch like every other serving
   artifact.
-- The build is measured before it runs on the full country: first run on the Bengaluru extract and record RSS, time
-  and size. **The India build waits for U3** (README): no national build runs on the serving host.
+- The build runs on a Mac, never on the serving host. Measurements are in the checklist (P5.7).
 - The index has its own memory budget in `deploy/compose.production.json`, with room for the whole file (CP-126).
 
 **Absent index:** the service starts, `suggest` answers `503 SUGGEST_UNAVAILABLE`, and the startup document says
@@ -43,6 +41,8 @@ a purpose-built prefix index served by the existing search process (README decis
   word-start above a suffix token. Distance decay is `1 / (1 + d_km/25)`.
 - Six-digit numerics are also matched against the postal directory's PIN codes (`kind:"pin_code"`). Two numbers
   that read as coordinates inside India are returned as one `kind:"coordinate"` item, labelled in the user's order.
+- **Search by Enter** asks Nominatim first and adds the index's Overture places that it does not have: they fill the free rows, and get up to five rows of a full page. Optional
+  `lon` and `lat` rank them. If the index fails, the answer is Nominatim's alone. `features/overture:{uuid}` is answered from the index.
 - The item shape is `{kind, id, label, secondary, category, point:[lon,lat]}`. No geometry is returned: selecting an
   item calls the existing `features/{id}` for the full canonical record, so provenance checks stay where they are.
 - The response carries the same `release` block as `SearchPage` (`checkSearchPage` reuses it) and

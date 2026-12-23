@@ -21,6 +21,7 @@ import (
 	"testing"
 	"time"
 
+	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/postalgeometry"
 	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/suggest"
@@ -762,10 +763,21 @@ func TestOverturePlacesInSearch(t *testing.T) {
 		want = append(want, f.(map[string]any)["id"].(string))
 	}
 	for i := 0; len(want) < 5; i++ {
-		want = append(want, shop(5-i))
+		want = append(want, shop(i))
 	}
-	if got := ids("/search?q=MG%20Road%2C%20Bengaluru&limit=5&lon=77.6&lat=18"); !slices.Equal(got, want) {
+	if got := ids("/search?q=MG%20Road%2C%20Bengaluru&limit=5&lon=77.6&lat=12.9"); !slices.Equal(got, want) {
 		t.Fatalf("engine first, nearest shops next, nothing twice\n got %v\nwant %v", got, want)
+	}
+	// A full page of the engine gives up at most five places, and at most half of the page.
+	for limit, kept := range map[int]int{50: 45, 10: 5, 4: 2, 1: 1} {
+		full := discovery.Page{}
+		for i := range limit {
+			full.Features = append(full.Features, discovery.Feature{ID: fmt.Sprintf("osm:node:%d", i+1)})
+		}
+		merged := s.withOverture(context.Background(), full, "mg road bengaluru shop", "en", nil, limit).Features
+		if len(merged) != limit || merged[kept-1].ID != fmt.Sprintf("osm:node:%d", kept) || kept < limit && !strings.HasPrefix(merged[kept].ID, "overture:") {
+			t.Fatal("share of a full page", limit, len(merged))
+		}
 	}
 	status, v := get(t, s, "/features/"+overtureID+"?lang=hi")
 	if status != 200 || len(v["features"].([]any)) != 1 {

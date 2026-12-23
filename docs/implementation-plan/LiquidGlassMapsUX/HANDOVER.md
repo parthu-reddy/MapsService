@@ -1,4 +1,4 @@
-# Handover, 23 December 2026: phases 1 to 8 are live, phase 9 is checked, two items are open
+# Handover, 23 December 2026: everything is live except the India suggestions, which wait for their ship
 
 Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
@@ -11,11 +11,10 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
 ## Open
 
 1. **A change to sign-in on labouffe.in waits for the user's yes.** The details are not written here, because this repository is public: ask the user.
-2. **U3, for the user (P5.7):** where to build the India type-ahead index. This Mac cannot: earlier India imports outgrew 19 GB and 32 GB, and it has 12 GB free and no India
-   search database. Until then type-ahead is off and Enter searches. `stack.py configure`, the index mount and its memory limit do not know the index yet. The measured Bengaluru index is
-   `.tools/suggest/bengaluru-20261223/index/` in the main checkout.
-3. **P9.8, housekeeping:** the drive `/Volumes/Parthu` is mounted but every read fails, so evidence stays here. Once it reads again, run
-   `rebind_ledger.py` for the 46 waiting receipts and the `archive-and-cleanup` skill.
+2. **Ship P5.7, India suggestions with Overture places.** Built and tested on branch `claude/overture-search`; the order of the steps is in the
+   [phase 5 checklist](Phase5_SearchAndPlaces/checklist.md). The gateway change is uncommitted in the ApiGateway clone, on `codex/maps-production-integration`.
+   Do not merge the branch before its ship (CP-145).
+3. When P5.7 is live, both plans are finished: follow the repository-visibility section of `AGENTS.md`.
 4. **About 19 old browser test files** name removed controls, among them `private-projections*`, `directions/routes.spec.ts`, `search/search.spec.ts`,
    `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`, `releasepool/workspace-*` and
    `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; also the tools `scripts/searchui/finalize.py`, `scripts/postalexplorer`,

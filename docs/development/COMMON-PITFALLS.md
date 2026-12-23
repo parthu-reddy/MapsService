@@ -6165,7 +6165,15 @@ Prevention rule: decide from the entry in `apps/web/src/shell/copy.ts` or from a
 
 ## CP-144: A check that crashes can look like a check that passed
 
-**LiquidGlassMapsUX P9.7, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase9_VerifyAndShip/checklist.md)): the search for secrets before a push stopped
+**LiquidGlassMapsUX P9.7, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase9_VerifyAndShip/mistakes_and_improvements.md)): the search for secrets before a push stopped
 with an error of its own. The push stood after it in the same command and went ahead. The repeated search found nothing.
 
 Prevention rule: never put a push after a check in one command unless the check's failure, crash included, stops it.
+
+## CP-145: A new data pin on `main` stops every ship until the data is on the server
+
+**LiquidGlassMapsUX P5.7, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase5_SearchAndPlaces/checklist.md)): `stack.py` refuses to configure when
+`config/deploy/national-services.json` differs from the shipment that `national_services.py` prepared. A commit with a new pin therefore blocks the ships of other sessions, and a
+new place id that the gateway does not admit gives suggestions that cannot be opened. Noticed before the merge.
+
+Prevention rule: merge a new data pin only together with its ship. Order: gateway, data push, ship.

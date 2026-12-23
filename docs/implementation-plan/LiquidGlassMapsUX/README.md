@@ -98,7 +98,7 @@ degrades to today's search when its index is absent.
 | [2 Shared glass kit](Phase2_SharedGlassKit/plan.md) | Liquid-glass tokens and primitives in `@labouffe/ui` (FoodDeliveryAppUI PR), Maps pin bump | 1 |
 | [3 Fast start and serving](Phase3_FastStartAndServing/plan.md) | One-round-trip startup, verified-bytes reuse, cache headers (Go + client loader) | 1 |
 | [4 Map shell](Phase4_MapShell/plan.md) | Full-bleed shell, adaptive sheet, control cluster, layers sheet, camera, selection, long-press | 2, 3 |
-| [5 Search and places](Phase5_SearchAndPlaces/plan.md) | Type-ahead suggest service (Go; its India index waits for U3), place details, omnibox, place card, PIN flow | 4 |
+| [5 Search and places](Phase5_SearchAndPlaces/plan.md) | Type-ahead suggest service (Go; India index with Overture places), place details, omnibox, place card, PIN flow | 4 |
 | [6 Directions](Phase6_Directions/plan.md) | Maneuver types, street names, route "via" summary, measured alternatives (Go), directions flow | 4 |
 | [7 Personal and Studio](Phase7_PersonalAndStudio/plan.md) | Saved places resource (Go), account menu, saved items, Studio mode for editors | 4 (5 for saving places) |
 | [8 Cartography and comfort](Phase8_CartographyAndComfort/plan.md) | Calm streets/dark styles baked into the asset bundle, auto theme, motion and copy polish | 2 (style, for the accent colour); 4 (polish) |
@@ -140,10 +140,8 @@ Phases 5, 6 and 7 are independent of each other once 4 lands. Phase 8's style bu
 
 U1 (name) and U2 (saved places) are answered and recorded in `docs/development/INPUT-DECISIONS.md` (11 December 2026).
 
-**U3, open, needed only late in phase 5: where to build the India type-ahead index.** On 19 December the user ruled out national
-builds on the serving host and deferred the choice of a build machine. The code, its tests and a Bengaluru index need no
-decision. Until U3 is answered the live site reports type-ahead as unavailable and the search box keeps today's submit search
-with the new design. Ask when package P5.7 is reached, with the Bengaluru measurements in hand. No other phase needs input.
+**U3, answered 23 December 2026:** the user gave the Overture places file and asked for the merge and the suggestions. The India index is built on this Mac from two files, without a
+search database, so no build machine is needed and none runs on the serving host.
 
 ## Validation
 
