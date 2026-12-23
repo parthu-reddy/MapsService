@@ -1,3 +1,10 @@
+## Liquid Glass Maps phase 3 finished: all six checks pass on staging — 23 December 2026
+
+The page-start fix shipped alone as `8fbb93fc1`. First tile request on a first visit: 2.2 to 2.5 s on desktop and 2.0 to 2.4 s on the iPhone profile (limit
+3.0 s); repeat visits 0.6 to 0.8 s (limit 1.5 s). A run four minutes earlier passed 5 of 6 on a slow connection and is kept: a desktop visitor on a slow
+connection still misses the limits, mostly because of 2.7 MB of first tiles. The images are not scanned (billing). Record and lessons:
+`docs/implementation-plan/LiquidGlassMapsUX/Phase3_FastStartAndServing/`. Phase 4 is in progress on a local branch.
+
 ## Liquid Glass Maps phase 3 is live; two of its six checks still fail — 22 December 2026
 
 Ledger **491/507 passed, 16 remaining** (no change).

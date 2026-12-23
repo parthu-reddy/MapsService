@@ -24,7 +24,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       in the assets service. Change both Caddyfiles and their tests together.
 - [x] **P3.8 · Sonnet** (after P3.6, P3.7): Startup logs on client and server, `budgets.json`, and the `phase3` checks
       with planted defects.
-- [ ] **P3.9 · Opus** (after P3.3, P3.8): Review, especially the integrity path. Run affected suites, commit, then hand
+- [x] **P3.9 · Opus** (after P3.3, P3.8): Review, especially the integrity path. Run affected suites, commit, then hand
       `ship-to-staging` to a Sonnet agent. Measure on staging and judge the budgets. `PROGRESS.md` and lessons.
 
 ## Record, 22 December 2026
@@ -108,3 +108,24 @@ default graphics (`451a142a0`). All 20 visits good. `fileproviderd` again used o
 - **`compressed`** waits for the ship.
 - Pan, zoom and rotate ran at 30 frames a second, against 60 in the 23:53 UTC run of the same build, so the
   difference is the Mac and not the site. Phase 4 must measure this again before it judges its frame floor.
+
+### Third measurement, 23 December 2026, 02:26 and 02:30 UTC: 6 of 6
+
+The user approved shipping the page-start fix alone: `8fbb93fc1` on `main`, receipt `ship/20261223T022425Z-ship.json`, checks run 51226102554, publish run
+51226638263 (no image built). The repository was public from 02:14:29 to 02:20:23 UTC. The scan run 51227062771 was refused for billing, so the images
+are not scanned. The Liquid Glass phase 2 session shipped and measured; the phase 4 session judged both reports again with the gate, with the same result.
+
+| Five visits, lowest to highest | First run, 02:26 | Second run, 02:30 | Limit |
+|---|---|---|---|
+| Desktop, first visit: first tile request | 2.70 to 3.28 s (3 of 5 over) | 2.18 to 2.46 s | 3.0 s |
+| Desktop, first visit: map load event | 5.4 to 7.6 s (all over) | 3.28 to 3.74 s | 5.0 s |
+| iPhone profile, first visit: first tile / map load | within limits | 2.04 to 2.38 / 2.69 to 3.09 s | 3.0 / 5.0 s |
+| Repeat visits: first tile request | within limits | 0.64 to 0.83 s | 1.5 s |
+| Gate | 5 of 6 | **6 of 6** | |
+
+**The first run is kept as the first failure.** The connection was slow then: the same nine tiles (2,702 KB) took 2.0 to 4.4 s, against about 1.0 s before
+and after the second run. Why it was slow is not known. So the limits hold on a normal connection from this Mac; **a desktop visitor on a slow one still
+misses them**, mostly because of the 2.7 MB of first tiles. Pan, zoom and rotate ran at 60 frames a second, so the 30 before was the Mac.
+
+Reports (worktree `liquid-glass-phase2-6b177c`, `evidence/P03/liquid-glass-phase3/`): `20261223T0226Z-staging-page-start` (SHA-256 `986ec60e5431…`) and
+`20261223T0230Z-staging-page-start-2` (`c5a8e70b5041…`).

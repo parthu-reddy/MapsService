@@ -1,4 +1,4 @@
-# Handover, 23 December 2026: P4.2 is done, P4.3 is next
+# Handover, 23 December 2026: phase 4 is in progress
 
 Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first; the checklist's "P4.2" section is the pattern to
 copy. Delete this file when phase 4 is done or a newer handover replaces it.
@@ -19,10 +19,7 @@ files; message the CI/CD session only when one of you must act or wait. This app
 
 ## State
 
-- **Phases 1 to 3** are built and on `main`. **P3.9 is open**: `liquid_glass_ux.py phase3 --report` passes 3 of 6 checks on staging.
-  Desktop first visits miss 3.0 s in 3 of 5 (2.6 to 3.5 s). `compressed` needs the deploy of `f401cd5be`. `single_round_trip` failed in one of 20
-  visits: WebKit cuts off the first account check and starts it again just after the startup answer; the map does not wait for it.
-  Do not raise a budget or weaken a check. After P3.9 passes, write `Phase3_FastStartAndServing/mistakes_and_improvements.md`.
+- **Phases 1 to 3 are done** and live on staging; P3.9 passed 6 of 6 on 23 December 2026. Time the same tiles before and after a staging measurement.
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
 - **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
@@ -60,9 +57,8 @@ files; message the CI/CD session only when one of you must act or wait. This app
 ## Other sessions and pull requests
 
 - [ApiGateway pull request 13](https://github.com/parthu-reddy/ApiGateway/pull/13) is open for the Java agent's review and already live on staging. Do not merge its default branch.
-- The CI/CD session (`local_508cbb0a-9dc5-4787-bef9-46f496619991`, or its successor) was shipping `main` at 06:26 IST on 23 December. **Until it
-  writes that the ship is finished: no push to `main`, no commit in the main checkout, no visibility change.** Then measure staging on a quiet Mac
-  (ask it for quiet and wait for the reply). That deploy has the compression fix, not the 0.3 s fix.
+- `main` and staging are free since 23 December 2026, 08:00 IST. The FasterPipeline sessions also push and deploy: ask them, and hear from them, before a
+  push, a ship, a public window or a heavy run on this Mac. Merge `main` into this branch before the P4.12 push (it has the page-start fix as `8fbb93fc1`).
 - Message it only when it must act or wait.
 
 ## What the user has approved, in their words
