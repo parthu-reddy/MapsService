@@ -1,0 +1,262 @@
+[
+  {
+    "name": "one_at_a_time",
+    "file": "scripts/deploy/stack.py",
+    "old": "WEB_CONNECTIONS = 4 ",
+    "new": "WEB_CONNECTIONS = 1 ",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+    ],
+    "expect": "test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+  },
+  {
+    "name": "eight_at_once",
+    "file": "scripts/deploy/stack.py",
+    "old": "ThreadPoolExecutor(WEB_CONNECTIONS)",
+    "new": "ThreadPoolExecutor(8)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+    ],
+    "expect": "test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+  },
+  {
+    "name": "never_reused",
+    "file": "scripts/deploy/stack.py",
+    "old": "                local.connection = connection\n",
+    "new": "                connection.close()\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+    ],
+    "expect": "test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+  },
+  {
+    "name": "not_closed_at_end",
+    "file": "scripts/deploy/stack.py",
+    "old": "        for connection in opened:\n            connection.close()\n",
+    "new": "        pass\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+    ],
+    "expect": "test_four_at_a_time_each_on_one_kept_connection_closed_at_the_end"
+  },
+  {
+    "name": "no_retry",
+    "file": "scripts/deploy/stack.py",
+    "old": "                    continue\n                raise",
+    "new": "                    raise\n                raise",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_kept_connection_closed_while_idle_is_replaced_and_the_get_repeated"
+    ],
+    "expect": "test_a_kept_connection_closed_while_idle_is_replaced_and_the_get_repeated"
+  },
+  {
+    "name": "first_use_retried",
+    "file": "scripts/deploy/stack.py",
+    "old": "if reused and not local.heard and",
+    "new": "if not local.heard and len(opened) < 2 and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_first_connection_that_is_dropped_is_not_tried_again"
+    ],
+    "expect": "test_a_first_connection_that_is_dropped_is_not_tried_again"
+  },
+  {
+    "name": "timeout_retried",
+    "file": "scripts/deploy/stack.py",
+    "old": "closed_while_idle = (ConnectionResetError,",
+    "new": "closed_while_idle = (TimeoutError, ConnectionResetError,",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_status_or_a_timeout_on_a_kept_connection_is_the_answer"
+    ],
+    "expect": "test_a_status_or_a_timeout_on_a_kept_connection_is_the_answer"
+  },
+  {
+    "name": "status_retried",
+    "file": "scripts/deploy/stack.py",
+    "old": "                answer = response.status, response.headers, response.read(limit)\n",
+    "new": "                answer = response.status, response.headers, response.read(limit)\n                if response.status >= 500 and reused:\n                    response.close()\n                    raise ConnectionResetError\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_status_or_a_timeout_on_a_kept_connection_is_the_answer"
+    ],
+    "expect": "test_a_status_or_a_timeout_on_a_kept_connection_is_the_answer"
+  },
+  {
+    "name": "retry_after_first_byte",
+    "file": "scripts/deploy/stack.py",
+    "old": "reused and not local.heard and",
+    "new": "reused and",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_reset_after_part_of_the_answer_is_not_tried_again"
+    ],
+    "expect": "test_a_reset_after_part_of_the_answer_is_not_tried_again"
+  },
+  {
+    "name": "will_close_kept",
+    "file": "scripts/deploy/stack.py",
+    "old": "if response.isclosed() and not response.will_close:",
+    "new": "if True:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_a_connection_the_server_said_it_would_close_is_not_kept"
+    ],
+    "expect": "test_a_connection_the_server_said_it_would_close_is_not_kept"
+  },
+  {
+    "name": "unread_body_kept",
+    "file": "scripts/deploy/stack.py",
+    "old": "if response.isclosed() and not response.will_close:",
+    "new": "if not response.will_close:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_an_unread_rest_of_a_body_never_answers_the_next_request"
+    ],
+    "expect": "test_an_unread_rest_of_a_body_never_answers_the_next_request"
+  },
+  {
+    "name": "no_cancel",
+    "file": "scripts/deploy/stack.py",
+    "old": "pool.shutdown(wait=True, cancel_futures=True)",
+    "new": "pool.shutdown(wait=True)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_leaving_early_cancels_what_waits_and_leaves_no_thread_or_connection"
+    ],
+    "expect": "test_leaving_early_cancels_what_waits_and_leaves_no_thread_or_connection"
+  },
+  {
+    "name": "not_awaited",
+    "file": "scripts/deploy/stack.py",
+    "old": "pool.shutdown(wait=True, cancel_futures=True)",
+    "new": "pool.shutdown(wait=False, cancel_futures=True)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.WebReader.test_leaving_early_cancels_what_waits_and_leaves_no_thread_or_connection"
+    ],
+    "expect": "test_leaving_early_cancels_what_waits_and_leaves_no_thread_or_connection"
+  },
+  {
+    "name": "second_session_beside_first",
+    "file": "scripts/deploy/stack.py",
+    "old": "            first = get('/api/v1/maps-session/session')\n            closed = {path: get(path) for path in CLOSED_PATHS}\n            unknown, index = get('/api/does-not-exist'), get('/')\n            status, headers, body = first.result()\n            results['tls_edge'] = status == 200\n            session = json.loads(body) if status == 200 else {}\n            results['session'] = status == 200 and 'application/json' in kind(headers) and session.get('available') is True \\\n                and session.get('authenticated') is False\n            _, second, _ = get('/api/v1/maps-session/session').result()  # after the first answer: it tests caching\n",
+    "new": "            first, early = get('/api/v1/maps-session/session'), get('/api/v1/maps-session/session')\n            closed = {path: get(path) for path in CLOSED_PATHS}\n            unknown, index = get('/api/does-not-exist'), get('/')\n            status, headers, body = first.result()\n            results['tls_edge'] = status == 200\n            session = json.loads(body) if status == 200 else {}\n            results['session'] = status == 200 and 'application/json' in kind(headers) and session.get('available') is True \\\n                and session.get('authenticated') is False\n            _, second, _ = early.result()  # after the first answer: it tests caching\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.PublicVerify.test_the_second_session_read_starts_after_the_first_has_answered"
+    ],
+    "expect": "test_the_second_session_read_starts_after_the_first_has_answered"
+  },
+  {
+    "name": "judged_out_of_order",
+    "file": "scripts/deploy/stack.py",
+    "old": "            code, headers, _ = unknown.result()\n            results['unknown_api_404']",
+    "new": "            index.result()\n            code, headers, _ = unknown.result()\n            results['unknown_api_404']",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_public_ingress.PublicVerify.test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once"
+    ],
+    "expect": "test_a_request_that_fails_midway"
+  },
+  {
+    "name": "ports_one_at_a_time",
+    "file": "scripts/deploy/stack.py",
+    "old": "ThreadPoolExecutor(len(SERVER_PORTS))",
+    "new": "ThreadPoolExecutor(1)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_stack_rollout.Access.test_every_port_is_tried_side_by_side_and_open_ones_are_reported_in_order"
+    ],
+    "expect": "test_every_port_is_tried_side_by_side_and_open_ones_are_reported_in_order"
+  },
+  {
+    "name": "glyph_bytes_ignored",
+    "file": "scripts/deploy/stack.py",
+    "old": "and stack_build.sha256(glyph_body) == digest \\\n",
+    "new": "\\\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_map_data.MapReads.test_one_wrong_answer_fails_exactly_its_check_and_is_not_asked_again"
+    ],
+    "expect": "test_one_wrong_answer_fails_exactly_its_check_and_is_not_asked_again"
+  },
+  {
+    "name": "conditional_status_ignored",
+    "file": "scripts/deploy/stack.py",
+    "old": "results['tile_conditional'] = bool(etag) and code == 304",
+    "new": "results['tile_conditional'] = bool(etag)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_map_data.MapReads.test_one_wrong_answer_fails_exactly_its_check_and_is_not_asked_again"
+    ],
+    "expect": "test_one_wrong_answer_fails_exactly_its_check_and_is_not_asked_again"
+  },
+  {
+    "name": "map_judged_out_of_order",
+    "file": "scripts/deploy/stack.py",
+    "old": "            code, _, _ = conditional.result()\n",
+    "new": "            released.result()\n            code, _, _ = conditional.result()\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_map_data.MapReads.test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once"
+    ],
+    "expect": "test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once"
+  },
+  {
+    "name": "glyphs_true_before_every_range_answered",
+    "file": "scripts/deploy/stack.py",
+    "old": "            intact = bool(ranges)",
+    "new": "            intact = results['glyphs'] = bool(ranges)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_map_data.MapReads.test_a_glyph_range_that_never_answers_fails_the_glyphs_check"
+    ],
+    "expect": "test_a_glyph_range_that_never_answers_fails_the_glyphs_check"
+  }
+]

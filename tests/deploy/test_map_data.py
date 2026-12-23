@@ -15,6 +15,8 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
+sys.path.insert(0, str(ROOT/'tests/deploy'))
+from local_site import LocalSite  # noqa: E402
 import origin_probe  # noqa: E402
 import stack  # noqa: E402
 import stack_build  # noqa: E402
@@ -241,6 +243,98 @@ class MapVerify(unittest.TestCase):
         self.assertFalse(ok['map:tile'])  # offline: every network check is a named False, never a crash
         self.assertFalse(restarted['map:profile_health'])
         self.assertEqual(set(ok), {f'map:{name}' for name in stack.MAP_CHECKS})
+
+
+class MapReads(unittest.TestCase):
+    """map_verify against a local keep-alive site that serves a whole synthetic map, with one thing wrong at a time."""
+    HOST = 'maps.example.test'
+    TILE, GLYPH, ARCHIVE = b'bengaluru tile', b'glyph range', b'PMTiles'
+
+    def verify(self, fault=lambda path, headers, answer: answer):
+        tiles = [dict(z=12, x=2926, y=1707, sha256=hashlib.sha256(self.TILE).hexdigest())]
+        ranges = [f'{n * 256}-{n * 256 + 255}' for n in range(6)]
+        bundle = dict(version=1, synthetic=True, production_admitted=False,
+                      files={f'glyphs/{r}.pbf': dict(sha256=hashlib.sha256(self.GLYPH).hexdigest()) for r in ranges})
+        snapshot = dict(version=1, synthetic=True, production_admitted=False, tiles=tiles)
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime:
+            fixtures(source, snapshot=snapshot, bundle=bundle)
+            prepared = stack_build.prepare(source, runtime, f'https://{self.HOST}')
+            revision, snapshot_revision = prepared['release'], prepared['snapshot_sha256']
+            (Path(runtime)/'web').mkdir()
+            (Path(runtime)/'web/app.js').write_text(prepared['release_url'])
+            lock = Path(runtime)/'glyph-lock.json'
+            lock.write_text(json.dumps(dict(ranges=ranges)))
+            document = json.dumps(dict(attribution='synthetic map', tiles=[
+                f'https://{self.HOST}/public/{snapshot_revision}/tiles/{{z}}/{{x}}/{{y}}.mvt'])).encode()
+
+            def answer(handler):
+                path, headers = handler.path, handler.headers
+                if path.endswith('.mvt') and headers.get('If-None-Match') == '"e"':
+                    normal = 304, {}, b''
+                elif path.endswith('.mvt'):
+                    normal = 200, {'Content-Type': stack.VECTOR_TILE, 'ETag': '"e"'}, self.TILE
+                elif path.endswith('.json') and '/public/' in path:
+                    normal = 200, {'Content-Type': 'application/json'}, document
+                elif path.endswith('.pmtiles'):
+                    normal = 206, {}, self.ARCHIVE
+                elif '/glyphs/' in path:
+                    normal = 200, {'Content-Type': 'application/x-protobuf'}, self.GLYPH
+                else:
+                    release = dict(revision=revision, synthetic=True, production_admitted=False)
+                    normal = 200, {}, json.dumps(release).encode()
+                return fault(path, headers, normal)
+
+            healthy = {name: dict(state='running', restarts=0) for name in ('public', 'assets', 'martin')}
+            with LocalSite(answer) as site, mock.patch.object(stack, 'RUNTIME', Path(runtime)), \
+                    mock.patch.object(stack, 'GLYPH_LOCK', lock), mock.patch.object(stack, 'origin_tiles', return_value=True), \
+                    mock.patch('http.client.HTTPSConnection', site.connect):
+                results = stack.map_verify(dict(stack.load_config(), public_hostname=self.HOST), {}, healthy)
+        self.assertEqual(set(results), {f'map:{name}' for name in stack.MAP_CHECKS})
+        self.assertEqual([c.sock for c in site.made], [None] * len(site.made))
+        return results, site
+
+    def false(self, results):
+        return sorted(name.removeprefix('map:') for name, ok in results.items() if not ok)
+
+    def test_a_whole_map_passes_over_a_few_kept_connections(self):
+        results, site = self.verify()
+        self.assertEqual(self.false(results), [])
+        self.assertEqual(len(site.asked), 12)  # TileJSON, tile, sample, conditional, archive, release and six ranges
+        self.assertLessEqual(site.accepted, stack.WEB_CONNECTIONS)
+
+    def test_one_wrong_answer_fails_exactly_its_check_and_is_not_asked_again(self):
+        def only(part, change, conditional=False):
+            return lambda path, headers, answer: change(answer) \
+                if part in path and ('If-None-Match' in headers) is conditional else answer
+        faults = {
+            'glyphs': ('256-511', lambda a: (200, a[1], a[2] + b'!'), False),
+            'glyphs ': ('1280-1535', lambda a: (404, a[1], a[2]), False),
+            'tile_conditional': ('.mvt', lambda a: (200, {}, self.TILE), True),
+            'tile_range': ('.pmtiles', lambda a: (503, a[1], a[2]), False),
+            'release': ('/release.json', lambda a: (200, {}, a[2].replace(b'"revision": "', b'"revision": "x')), False),
+        }
+        for name, (part, change, conditional) in faults.items():
+            with self.subTest(name):
+                results, site = self.verify(only(part, change, conditional))
+                self.assertEqual(self.false(results), [name.strip()])
+                self.assertEqual(len(site.asked), 12)
+
+    def test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once(self):
+        def drop(path, headers, answer):
+            return None if 'If-None-Match' in headers else answer
+
+        def drop_release(path, headers, answer):  # asked with the two before it, and judged after them
+            return None if path.endswith('/release.json') else answer
+        for at_once in (1, stack.WEB_CONNECTIONS):
+            for fault, unmade in ((drop, ['glyphs', 'release', 'tile_conditional', 'tile_range']), (drop_release, ['glyphs', 'release'])):
+                with self.subTest(at_once=at_once, fault=fault.__name__), mock.patch.object(stack, 'WEB_CONNECTIONS', at_once):
+                    results, _ = self.verify(fault)
+                    self.assertEqual(self.false(results), unmade)
+
+    def test_a_glyph_range_that_never_answers_fails_the_glyphs_check(self):
+        # Before 23 December 2026 the check was already true when the read broke off, and nothing turned it back.
+        results, _ = self.verify(lambda path, headers, answer: None if '1280-1535' in path else answer)
+        self.assertEqual(self.false(results), ['glyphs'])
 
 
 class OriginTiles(unittest.TestCase):
