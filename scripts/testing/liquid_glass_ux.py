@@ -4,6 +4,7 @@
   python3 scripts/testing/liquid_glass_ux.py phase1
   python3 scripts/testing/liquid_glass_ux.py phase2 [--package DIR] [--labouffe DIR]
   python3 scripts/testing/liquid_glass_ux.py phase3 --report FILE [--web DIR]
+  python3 scripts/testing/liquid_glass_ux.py phase4 --report FILE --evidence DIR
 
 phase1: every UI element and unmatched spec selector has a decided home (inventory_complete), the interaction map is
 current (inventory_current), no control an acceptance scenario owns is removed without quoting its procedure
@@ -25,6 +26,17 @@ are each within budget and hold no Studio or private module (bundle_budget); and
 and keeps v1/context and v1/sets/ (contract_in_place). That all three servers answer with that one schema is held by the
 Go tests in internal/releasebootstrap, which this check only requires to exist.
 
+phase4: the sources are parsed (liquid_glass_source.mjs; CSS by the tokenizer here) and the browser tests' evidence is
+judged. Every phase 4 target of the interaction map is built and no removed name remains (targets_realised); the old
+layout is gone (old_layout_gone); Maps CSS takes colour, shadow, blur, radius and duration from package tokens
+(tokens_only_from_package); glass is only on the shell's floating parts (glass_roles) and at most four surfaces at once
+(glass_budget); a theme change builds no second map (no_rebuild_on_theme); a desktop pan keeps max(55, baseline - 3)
+fps in the --report ux_baseline report (frame_floor); "Atlas" is gone (brand_renamed); axe-core finds nothing serious
+(a11y_clean); the panels of phases 5 to 7 are mounted in the sheet (panels_rehoused); and the page never scrolls
+(no_page_scroll). --evidence is one map run directory: its report.json must say passed and hold today's hash of every
+file under apps/web/src and of shell.spec.ts, and it is searched for phase4-evidence*.json (format: load_evidence()).
+The frame report must come from a clean tree whose apps/web is today's.
+
 The hand-made fields this gate defines go on ui rows and on selectors that match no ui row:
   target  "kept", "removed", "outside" (selectors only: not the Maps web app) or {"component","accessible_name"}
   reason  {"text", "quotes": [{"scenario","pointer","quote"}]}; required for "removed" and "outside"
@@ -32,6 +44,7 @@ Later phases add their own checks to PHASES. Standard library only; node is run 
 """
 import argparse
 import gzip
+import hashlib
 import importlib.util
 import json
 import re
@@ -1110,7 +1123,580 @@ def phase3(root, run, report=None, web=None):
             ('contract_in_place', lambda: check_contract_in_place(root))]
 
 
-PHASES = {'phase1': phase1, 'phase2': phase2, 'phase3': phase3}
+PHASE4_WEB = 'apps/web'
+PHASE4_SOURCE = 'apps/web/src'
+READER = ROOT / 'scripts/testing/liquid_glass_source.mjs'
+# Which phase builds each component the interaction map names (Phase4_MapShell/plan.md section 2; phases 5 to 7).
+THIS_PHASE = ('Shell', 'ControlCluster', 'KeyboardHelp', 'LayersSheet', 'WhatsHere', 'PlaceCard', 'InThisView')
+LATER_PHASES = {'Omnibox': 5, 'PinCard': 5, 'Directions': 6, 'Studio': 7, 'AccountMenu': 7}
+# A component may take a name from its own file and what that file imports, or from the two files that hold the sheet.
+SHELL_FILES = ('shell/Shell.tsx', 'shell/Levels.tsx')
+# A target the plan replaced: (component, name) -> (the name that must be there instead, why). Stale once it is built.
+TARGET_EXCEPTIONS = {
+    ('Shell', 'Skip to details'): ('Skip to panel', 'plan.md section 5 names the skip link to the sheet "Skip to panel"'),
+    ('Shell', 'Skip to map controls'): ('Skip to search', 'plan.md section 5 has three skip links, none to the controls'),
+}
+# (file, property, value) -> why. Stale once no declaration matches.
+TOKEN_EXCEPTIONS = {
+    ('apps/web/src/shell/shell.css', 'animation', 'location-pulse 2s var(--ease-out) infinite'):
+        'the package has no token for the period of a repeating pulse',
+}
+# The floating parts of the shell that may be glass, as (file under src, class). A sheet header is inside the package.
+GLASS_PLACES = (('shell/Shell.tsx', 'search-pill'), ('shell/Shell.tsx', 'map-toast'),
+                ('shell/ControlCluster.tsx', 'map-controls'))
+GLASS_LIMIT = 4
+COPY = 'A good map starts'
+OLD_FILES = ('Workspace.tsx', 'style.css', 'workspace.css')
+TITLE = 'labouffe Maps'
+MOUNTED = {  # sheet level -> panels of phases 5 to 7; a phase removes what it replaces.
+    'results': ('BoundarySearch', 'CanonicalFeature'), 'pin-code': ('PostalExplorer',),
+    'directions': ('RoutePanel', 'SavedRoutePanel', 'AnalysisPanel'), 'account': ('Account', 'RelationsPanel'),
+    'studio': ('RoadPanel', 'AreaStudio')}
+EVIDENCE = 'phase4-evidence*.json'
+EVIDENCE_FORMAT = 'maps-phase4-evidence-v1'
+# What a run's report.json must have hashed, as it is today, for its evidence to be about this build.
+BOUND_TREE, BOUND_FILES = 'apps/web/src/', ('tests/e2e/mapexperience/shell.spec.ts',)
+NAMED_FILES = 3
+STATES = ('home', 'place', 'pin', 'layers')
+THEMES = ('light', 'dark')
+FRAME_FLOOR, FRAME_MARGIN = 55, 3
+NAMED_COLOURS = frozenset('''aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue
+blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
+darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon
+darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey
+dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey
+honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral
+lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue
+lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue
+mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue
+mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
+paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen
+steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'''.split())
+COLOUR_PROPERTY = re.compile(r'--.+|color|background(-color|-image)?|border(-(top|right|bottom|left|block|inline)'
+                             r'(-(start|end))?)?(-color)?|outline(-color)?|box-shadow|text-shadow|fill|stroke|'
+                             r'caret-color|accent-color|column-rule(-color)?|text-decoration(-color)?|scrollbar-color')
+RADIUS_PROPERTY = re.compile(r'border(-[a-z]+){0,2}-radius')
+TOKEN_PROPERTY = re.compile(f'{COLOUR_PROPERTY.pattern}|{RADIUS_PROPERTY.pattern}|(-webkit-)?backdrop-filter|filter|'
+                            r'(transition|animation)(-.+)?')
+
+
+def split_top(value, separator):
+    """`value` cut at `separator` (a space or a comma) outside every parenthesis and bracket."""
+    parts, depth, current = [], 0, ''
+    for c in value:
+        depth += (c in '([') - (c in ')]')
+        if depth == 0 and (c == separator or separator == ' ' and c.isspace()):
+            parts.append(current)
+            current = ''
+        else:
+            current += c
+    return [p.strip() for p in parts + [current] if p.strip()]
+
+
+def track_count(value):
+    count = 0
+    for part in split_top(value, ' '):
+        repeat = re.fullmatch(r'repeat\(\s*([^,]+?)\s*,(.*)\)', part, re.S)
+        if repeat:
+            count += int(repeat[1]) * track_count(repeat[2]) if repeat[1].isdigit() else 0
+        elif not part.startswith('[') and part != 'none':
+            count += 1
+    return count
+
+
+def columns_of(name, value):
+    """The column track list a grid declaration gives, or ''."""
+    if name == 'grid-template-columns':
+        return value
+    if name in ('grid-template', 'grid'):
+        sides = split_top(value, '/')
+        return sides[1] if len(sides) == 2 else ''
+    return ''
+
+
+def maps_css(root):
+    """([(path, declarations)], problems) for every stylesheet of Maps."""
+    found, problems = [], []
+    for file in sorted((root / PHASE4_SOURCE).rglob('*.css')):
+        name = file.relative_to(root).as_posix()
+        try:
+            found.append((name, css_declarations(file.read_text(encoding='utf-8'))))
+        except (OSError, ValueError) as error:
+            problems.append((f'cannot read the stylesheet: {type(error).__name__}', name))
+    if not found and not problems:
+        problems.append((f'there is no stylesheet under {PHASE4_SOURCE}', None))
+    return found, problems
+
+
+def read_sources(root, run):
+    """({path under src: facts}, problems) from liquid_glass_source.mjs."""
+    try:
+        result = run(['node', str(READER), str(root)], root)
+        if result.returncode != 0:
+            return {}, [(f'liquid_glass_source.mjs exited {result.returncode}: {clip(result.stderr, 300)}', None)]
+        return json.loads(result.stdout), []
+    except FileNotFoundError:
+        return {}, [('node was not found', None)]
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return {}, [(f'liquid_glass_source.mjs gave no answer: {clip(error, 200)}', None)]
+
+
+def fixed_part(pattern):
+    return ''.join(part for part in pattern if part is not None).strip()
+
+
+def has_name(facts, files, wanted):
+    """Whether one of `files` has an element named `wanted`; a computed name counts by its written-out part."""
+    return any(row['literal'] == wanted or any(fixed_part(p) == wanted for p in row['patterns'])
+               for file in files for row in facts.get(file, {}).get('names', []))
+
+
+def component_targets(document):
+    """[(component, accessible name, row)] for every map row that names a new home, and the rows that are removed."""
+    moved, removed, problems = [], [], []
+    for group in ('ui', 'selectors'):
+        rows, bad = rows_of(document, group)
+        problems += bad
+        for subject, row in rows:
+            target = row.get('target')
+            if target == 'removed':
+                removed.append((subject, row))
+            elif isinstance(target, dict):
+                if target_problem(target, group):
+                    problems.append(('a target is not {component, accessible_name}', subject))
+                else:
+                    moved.append((target['component'], target['accessible_name'], subject))
+    return moved, removed, problems
+
+
+def check_targets_realised(document, facts):
+    moved, removed, problems = component_targets(document)
+    everywhere, pending, built, excepted = list(facts), {}, 0, set()
+    for component, name, subject in moved:
+        if component in LATER_PHASES:
+            pending.setdefault(component, set()).add(name)
+            continue
+        if component not in THIS_PHASE:
+            problems.append((f'{clip(component, 40)} belongs to no known phase', subject))
+            continue
+        own = f'shell/{component}.tsx'
+        if own not in facts:
+            problems.append((f'{component} is not built: no {own}', name))
+            continue
+        files = (own, *facts[own]['imports'], *SHELL_FILES)
+        found = has_name(facts, files, name)
+        if (component, name) in TARGET_EXCEPTIONS:
+            excepted.add((component, name))
+            instead = TARGET_EXCEPTIONS[component, name][0]
+            if found:
+                problems.append((f'the exception for {component} "{name}" no longer applies: the name is built', None))
+            elif not has_name(facts, files, instead):
+                problems.append((f'{component} has neither "{name}" nor its replacement "{instead}"', subject))
+        elif found:
+            built += 1
+        else:
+            problems.append((f'{component} has no element named "{name}"', subject))
+    problems += [(f'the exception for {c} "{n}" no longer applies: the map has no such target', None)
+                 for c, n in TARGET_EXCEPTIONS if (c, n) not in excepted and f'shell/{c}.tsx' in facts]
+    for subject, row in removed:
+        literal = row.get('literal')
+        if not filled(literal):
+            problems.append(('a removed row has no written-out name to look for', subject))
+        elif has_name(facts, everywhere, literal) or any(literal in s for f in facts.values() for s in f['strings']):
+            problems.append((f'the removed name "{clip(literal, 80)}" is still in the source', subject))
+    lines = [f'pending, phase {LATER_PHASES[c]}: {c}, {len(n)} names, not checked' for c, n in sorted(pending.items())]
+    lines += [f'exception: {c} "{n}" is "{i}": {why}' for (c, n), (i, why) in TARGET_EXCEPTIONS.items()
+              if (c, n) in excepted]
+    return problems, f'{built} targets built, {len(removed)} removed names gone', *lines
+
+
+def check_old_layout_gone(root, facts):
+    problems = [(f'{file.relative_to(root).as_posix()} still exists', None)
+                for name in OLD_FILES for file in sorted((root / PHASE4_SOURCE).rglob(name))]
+    problems += [(f'the placeholder copy "{COPY}" is still written', name)
+                 for name, found in facts.items() if any(COPY in s for s in found['strings'])]
+    sheets, bad = maps_css(root)
+    for name, declarations in sheets:
+        for _, selectors, prop, value in declarations:
+            if track_count(columns_of(prop, value)) >= 3:
+                problems.append((f'a grid with three or more columns: {clip(value, 80)}',
+                                 f'{name} {clip(",".join(selectors), 60)}'))
+    return problems + bad, f'no old layout file, no placeholder copy, no three-column grid in {len(sheets)} stylesheets'
+
+
+def token_violations(prop, value, tokens):
+    """What one declaration writes out itself instead of naming a package token."""
+    bare = re.sub(r'url\([^)]*\)|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', ' ', value)
+    bare = re.sub(r'\s*!important$', '', bare.strip())
+    words = re.sub(r'--[\w-]+', ' ', bare)
+    found = []
+    if re.search(r'#[0-9a-fA-F]{3,8}\b|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(', words) or (
+            COLOUR_PROPERTY.fullmatch(prop)
+            and any(w.lower() in NAMED_COLOURS for w in re.findall(r'(?<![\w-])[a-zA-Z]+(?![\w(-])', words))):
+        found.append('literal colour')
+    plain = re.compile(r'var\(\s*--[\w-]+\s*\)|none|inherit|initial|unset')
+    if prop == 'box-shadow' and not all(plain.fullmatch(p) for p in split_top(bare, ',')):
+        found.append('literal box-shadow')
+    if prop.endswith('backdrop-filter') and not plain.fullmatch(bare):
+        found.append('literal backdrop-filter')
+    if RADIUS_PROPERTY.fullmatch(prop) and not all(plain.fullmatch(p) or p in ('0', '50%')
+                                                   for p in split_top(bare.replace('/', ' '), ' ')):
+        found.append('literal border-radius')
+    if any(float(n) for n in re.findall(r'(?<![\w.-])(\d*\.?\d+)m?s(?![\w-])', words)):
+        found.append('literal duration')
+    if TOKEN_PROPERTY.fullmatch(prop):
+        found += [f'{n} is not a package token' for n in re.findall(r'var\(\s*(--[\w-]+)', bare) if n not in tokens]
+    return found
+
+
+def package_tokens(root):
+    tokens, problems = set(), []
+    for file in STYLESHEETS:
+        try:
+            tokens |= {d[2] for d in css_declarations((root / PACKAGE / file).read_text(encoding='utf-8'))
+                       if d[2].startswith('--')}
+        except (OSError, ValueError) as error:
+            problems.append((f'{PACKAGE}/{file} cannot be read: {type(error).__name__}', None))
+    return tokens, problems
+
+
+def check_tokens_only_from_package(root):
+    tokens, problems = package_tokens(root)
+    sheets, bad = maps_css(root)
+    problems += bad
+    used, judged = set(), 0
+    for name, declarations in sheets:
+        for _, selectors, prop, value in declarations:
+            judged += 1
+            wrong = token_violations(prop.lower(), value, tokens)
+            if not wrong:
+                continue
+            if (name, prop, value) in TOKEN_EXCEPTIONS:
+                used.add((name, prop, value))
+            else:
+                problems += [(w, f'{name} {clip(",".join(selectors), 60)} {{{prop}:{clip(value, 60)}}}') for w in wrong]
+    problems += [(f'the exception for {name} {prop}:{value} no longer applies', None)
+                 for name, prop, value in TOKEN_EXCEPTIONS if (name, prop, value) not in used]
+    lines = [f'exception: {name} {prop}: {why}' for (name, prop, _), why in TOKEN_EXCEPTIONS.items()]
+    return problems, f'{judged} declarations in {len(sheets)} stylesheets name package tokens', *lines
+
+
+def check_glass_roles(root, facts):
+    problems, placed = [], set()
+    for name, found in facts.items():
+        for use in found['glass']:
+            variants = use['variants']
+            if variants and not any(v.startswith('glass') for v in variants):
+                continue
+            place = next((p for p in GLASS_PLACES if p[0] == name and p[1] in use['classes']), None)
+            if not variants:
+                problems.append((f'{use["what"]} has a variant that is not written out', name))
+            elif place:
+                placed.add(place)
+            elif not (use['what'] in ('ContextMenu', 'ToastRegion') and name.startswith('shell/')):
+                problems.append((f'{use["what"]} is glass outside the shell\'s floating parts',
+                                 f'{name} {" ".join(use["classes"])}'.strip()))
+    sheets, bad = maps_css(root)
+    problems += bad
+    problems += [('Maps CSS makes its own glass with backdrop-filter', f'{name} {clip(",".join(selectors), 60)}')
+                 for name, declarations in sheets for _, selectors, prop, value in declarations
+                 if prop.lower().endswith('backdrop-filter') and value != 'none']
+    return problems, f'glass only on {", ".join(sorted(p[1] for p in placed)) or "nothing"} (and the package\'s sheet)'
+
+
+def check_rebuild_in_source(facts):
+    effects = facts.get('map/useMapInstance.ts', {}).get('map_effects', [])
+    if not effects:
+        return [('map/useMapInstance.ts has no effect that constructs the map', None)]
+    return [('theme is a dependency of the effect that constructs the map, so a theme change rebuilds it', None)
+            for names in effects if 'theme' in names or '(no dependency list)' in names]
+
+
+class Titles(HTMLParser):
+    """The <title> of a page, and every text and attribute value in it."""
+    def __init__(self):
+        super().__init__()
+        self.title, self.texts, self.inside = '', [], False
+
+    def handle_starttag(self, tag, attrs):
+        self.inside = tag == 'title'
+        self.texts += [value for _, value in attrs if value]
+
+    def handle_endtag(self, tag):
+        self.inside = False
+
+    def handle_data(self, data):
+        self.texts.append(data)
+        if self.inside:
+            self.title += data
+
+
+def check_brand_renamed(root, facts):
+    problems, pages = [], sorted((root / PHASE4_WEB).glob('*.html'))
+    index = root / PHASE4_WEB / 'index.html'
+    if index not in pages:
+        problems.append((f'{PHASE4_WEB}/index.html does not exist', None))
+    for page in pages:
+        parsed = Titles()
+        try:
+            parsed.feed(page.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            problems.append(('the page cannot be read', page.name))
+            continue
+        if page == index and parsed.title.strip() != TITLE:
+            problems.append((f'the title of index.html is "{clip(parsed.title, 60)}", not "{TITLE}"', None))
+        problems += [('the page still says "Atlas"', f'{page.name}: {clip(t, 60)}')
+                     for t in parsed.texts if 'atlas' in t.lower()]
+    problems += [('the source still says "Atlas"', f'{name}: {clip(s, 60)}')
+                 for name, found in facts.items() for s in found['strings'] if 'atlas' in s.lower()]
+    return problems, f'the title is {TITLE} and no page or JSX text says Atlas'
+
+
+def check_panels_rehoused(facts):
+    levels = facts.get('shell/Levels.tsx')
+    if not levels:
+        return [('shell/Levels.tsx does not exist', None)], ''
+    problems = []
+    if not any('Levels' in found['tags'] for name, found in facts.items() if name == 'shell/Shell.tsx'):
+        problems.append(('the shell does not render the sheet levels', None))
+    if 'Sheet' not in levels['tags']:
+        problems.append(('shell/Levels.tsx renders no Sheet', None))
+    for level, panels in MOUNTED.items():
+        inside = {tag for p in levels['panels'] if p['level'] == level for tag in p['renders']}
+        problems += [(f'{panel} is not mounted in the {level} level', None) for panel in panels if panel not in inside]
+    return problems, f'{sum(map(len, MOUNTED.values()))} panels of phases 5 to 7 are mounted in sheet levels'
+
+
+def count(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def bound_hashes(root):
+    """{path: sha256} of every source file evidence depends on. Hidden files are the desktop's, not the build's."""
+    files = [f for f in (root / BOUND_TREE).rglob('*') if f.is_file() and not f.name.startswith('.')]
+    files += [root / name for name in BOUND_FILES if (root / name).is_file()]
+    return {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+
+
+def run_problems(root, directory):
+    """Why the run in `directory` does not speak for today's source."""
+    report, wrong = read_json(Path(directory) / 'report.json')
+    if wrong or not isinstance(report, dict):
+        return [(f'--evidence is not a map run directory with a report.json: {wrong or "not an object"}', None)]
+    problems = []
+    if report.get('status') != 'passed':
+        problems.append((f'the run did not pass: its status is {clip(report.get("status"), 40)}', None))
+    inputs = report.get('inputs_sha256')
+    if not isinstance(inputs, dict):
+        return problems + [('report.json has no inputs_sha256', None)]
+    listed = {name: digest for name, digest in inputs.items()
+              if (name.startswith(BOUND_TREE) or name in BOUND_FILES) and not Path(name).name.startswith('.')}
+    today = bound_hashes(root)
+    for what, names in (('are not among the run\'s inputs', set(today) - set(listed)),
+                        ('were in the run and are gone', set(listed) - set(today)),
+                        ('changed since the run', {n for n in set(today) & set(listed) if today[n] != listed[n]})):
+        if names:
+            more = f' and {len(names) - NAMED_FILES} more' if len(names) > NAMED_FILES else ''
+            problems.append((f'source files {what}: {", ".join(sorted(names)[:NAMED_FILES])}{more}', None))
+    problems += [(f'{name} does not exist', None) for name in BOUND_FILES if name not in today]
+    return problems
+
+
+def load_evidence(root, directory):
+    """({(project, state, theme): record}, {project: [theme switch]}, problems) from the browser tests' files under one
+    passed run of the current source."""
+    needed = f'{EVIDENCE} written by tests/e2e/mapexperience/shell.spec.ts (--evidence DIR)'
+    files = sorted(Path(directory).rglob(EVIDENCE)) if directory else []
+    bound = run_problems(root, directory) if directory else []
+    if not files:
+        return {}, {}, bound + [(f'missing evidence: needs {needed}', None)]
+    records, switches, problems = {}, {}, bound
+    for file in files:
+        document, wrong = read_json(file)
+        if wrong or not isinstance(document, dict) or document.get('format') != EVIDENCE_FORMAT \
+                or document.get('project') not in BROWSERS or not isinstance(document.get('states', []), list):
+            problems.append((wrong or f'not a {EVIDENCE_FORMAT} file of a known project', file.name))
+            continue
+        project = document['project']
+        if 'theme_switch' in document:
+            switches.setdefault(project, []).append(document['theme_switch'])
+        for record in document.get('states', []):
+            key = (project, record.get('state'), record.get('theme')) if isinstance(record, dict) else None
+            if not key or key[1] not in STATES or key[2] not in THEMES:
+                problems.append(('a record is not of a known state and theme', file.name))
+            elif key in records:
+                problems.append(('a state is recorded twice: give the gate one run', ' '.join(key)))
+            else:
+                records[key] = record
+    problems += [(f'missing evidence: no record of this state in {needed}', f'{p} {s} {t}')
+                 for p in BROWSERS for s in STATES for t in THEMES if (p, s, t) not in records]
+    return records, switches, problems
+
+
+def check_glass_budget(records):
+    problems = []
+    for key, record in records.items():
+        glass = record.get('glass')
+        if not count(glass) or not glass:
+            problems.append(('no glass surface was counted, so nothing was measured', ' '.join(key)))
+        elif glass > GLASS_LIMIT:
+            problems.append((f'{glass} elements have a backdrop-filter, over {GLASS_LIMIT}', ' '.join(key)))
+    highest = max((r.get('glass') for r in records.values() if count(r.get('glass'))), default=0)
+    return problems, f'at most {highest} glass surfaces in {len(records)} captured states'
+
+
+def check_theme_switches(switches):
+    problems = []
+    for project in BROWSERS:
+        found = switches.get(project, [])
+        if not found:
+            problems.append(('missing evidence: no theme_switch record', project))
+        for switch in found:
+            before = switch.get('contexts_before') if isinstance(switch, dict) else None
+            after = switch.get('contexts_after') if isinstance(switch, dict) else None
+            if not count(before) or not before or not count(after):
+                problems.append(('the theme_switch record counts no WebGL context', project))
+            elif after != before:
+                problems.append((f'a theme switch took the WebGL contexts from {before} to {after}', project))
+    return problems
+
+
+def check_a11y_clean(records):
+    problems = []
+    for key, record in records.items():
+        axe = record.get('axe')
+        if not isinstance(axe, dict) or not filled(axe.get('version')) or not isinstance(axe.get('violations'), list):
+            problems.append(('axe-core was not run', ' '.join(key)))
+            continue
+        for found in axe['violations']:
+            impact = found.get('impact') if isinstance(found, dict) else None
+            if impact not in ('minor', 'moderate'):
+                problems.append((f'{clip(impact, 20)} axe violation '
+                                 f'{clip(found.get("rule") if isinstance(found, dict) else found, 60)}', ' '.join(key)))
+    return problems, f'no serious or critical axe-core violation in {len(records)} captured states'
+
+
+def check_no_page_scroll(records):
+    problems = []
+    for key, record in records.items():
+        scroll = record.get('scroll')
+        names = ('scroll_width', 'scroll_height', 'inner_width', 'inner_height')
+        if not isinstance(scroll, dict) or not all(count(scroll.get(n)) and scroll[n] for n in names):
+            problems.append(('the scroll sizes were not recorded', ' '.join(key)))
+            continue
+        for side, size in (('width', 'inner_width'), ('height', 'inner_height')):
+            over_by = scroll[f'scroll_{side}'] - scroll[size]
+            if over_by > 0:
+                problems.append((f'the page scrolls {over_by} px in {side}', ' '.join(key)))
+    return problems, f'no page scroll in {len(records)} captured states on {len(BROWSERS)} browsers'
+
+
+def frame_build_problems(root, run, measured):
+    """ux_baseline records the commit of the tree it ran from: apps/web must be that commit's, and it must have been clean."""
+    provenance = measured['provenance'] if isinstance(measured.get('provenance'), dict) else {}
+    commit = provenance.get('git_commit')
+    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
+        return [('the frame report names no commit', None)]
+    clean = provenance.get('git_dirty') is False
+    if not clean:
+        return [('the frame report was recorded from a tree with uncommitted changes', None)]
+    try:
+        changed = run(['git', 'diff', '--quiet', commit, '--', PHASE4_WEB], root)
+        added = run(['git', 'ls-files', '--others', '--exclude-standard', '--', PHASE4_WEB], root)
+    except (OSError, subprocess.SubprocessError) as error:
+        return [(f'git could not compare the frame report\'s commit: {clip(error, 200)}', None)]
+    if changed.returncode or added.returncode or added.stdout.strip():
+        return [(f'{PHASE4_WEB} is not what it was at the frame report\'s commit {commit[:12]}', None)]
+    return []
+
+
+def check_frame_floor(root, run, report):
+    needed = 'needs the report.json ux_baseline.mjs recorded for this build (--report FILE)'
+    if report is None:
+        return [(f'missing evidence: {needed}', None)], ''
+    _, problems = load_report(report, run, root)
+    if problems:
+        return [(f'{kind}; {needed}', subject) for kind, subject in problems], ''
+    measured, _ = read_json(Path(report))
+    baseline, wrong = read_json(root / BASELINE)
+
+    def pan(document):
+        found = document['frame_rate']
+        gesture = found['gestures']['pan']
+        if found['browser'] != BROWSERS[0] or gesture['ok'] is not True or not number(gesture['fps']) \
+                or re.search(r'swiftshader|llvmpipe|software|unavailable|not measured', found['renderer'], re.I):
+            raise KeyError
+        return gesture['fps']
+
+    values = []
+    for name, document in ((BASELINE, baseline), ('the report', measured)):
+        try:
+            values.append(pan(document))
+        except (KeyError, TypeError):
+            return [(f'{name} has no hardware {BROWSERS[0]} pan frame rate{": " + wrong if wrong else ""}', None)], ''
+    if measured == baseline:
+        return [(f'the report is the phase 1 baseline, not a new measurement; {needed}', None)], ''
+    unbound = frame_build_problems(root, run, measured)
+    if unbound:
+        return unbound, ''
+    before, now = values
+    floor = max(FRAME_FLOOR, before - FRAME_MARGIN)
+    line = f'frame_floor: desktop pan {now:.1f} fps, floor {floor:.1f} fps (baseline {before:.1f})'
+    tied = (f'frame report: recorded from commit {measured["provenance"]["git_commit"][:12]}, whose apps/web is today\'s; '
+            'it does not record what the site served')
+    return ([] if now >= floor else [(f'the pan runs at {now:.1f} fps, under {floor:.1f}', None)]), line, tied
+
+
+def phase4(root, run, report=None, evidence=None):
+    document, wrong = read_json(root / MAP)
+    cache = {}
+
+    def once(name, make):
+        if name not in cache:
+            cache[name] = make()
+        return cache[name]
+
+    def on_source(check, *needs):
+        def checked():
+            facts, problems = once('facts', lambda: read_sources(root, run))
+            return (problems, '') if problems else check(*needs, facts)
+        return checked
+
+    def on_evidence(check, pick=0):
+        def checked():
+            found = once('evidence', lambda: load_evidence(root, evidence))
+            problems, summary, *lines = check(found[pick])
+            return found[2] + problems, summary, *lines
+        return checked
+
+    def targets():
+        if wrong:
+            return [(f'cannot read {MAP}: {wrong}', None)], ''
+        return on_source(check_targets_realised, document)()
+
+    def rebuild():
+        facts, unread = once('facts', lambda: read_sources(root, run))
+        _, switches, missing = once('evidence', lambda: load_evidence(root, evidence))
+        problems = unread or check_rebuild_in_source(facts)
+        # A missing state is not this check's matter; an unreadable or absent file is.
+        problems += [m for m in missing if not m[0].startswith('missing evidence: no record')]
+        return problems + check_theme_switches(switches), 'theme is not a construction dependency and no switch made a context'
+
+    return [('targets_realised', targets),
+            ('old_layout_gone', on_source(check_old_layout_gone, root)),
+            ('tokens_only_from_package', lambda: check_tokens_only_from_package(root)),
+            ('glass_roles', on_source(check_glass_roles, root)),
+            ('glass_budget', on_evidence(check_glass_budget)),
+            ('no_rebuild_on_theme', rebuild),
+            ('frame_floor', lambda: check_frame_floor(root, run, report)),
+            ('brand_renamed', on_source(check_brand_renamed, root)),
+            ('a11y_clean', on_evidence(check_a11y_clean)),
+            ('panels_rehoused', on_source(check_panels_rehoused)),
+            ('no_page_scroll', on_evidence(check_no_page_scroll))]
+
+
+PHASES = {'phase1': phase1, 'phase2': phase2, 'phase3': phase3, 'phase4': phase4}
 
 
 def describe(problems):
@@ -1133,14 +1719,16 @@ def main(argv=None, root=ROOT, run=run_command):
     parser.add_argument('phase')
     parser.add_argument('--package', help='phase2: a built packages/labouffe-ui directory instead of the pinned one')
     parser.add_argument('--labouffe', help=f'phase2: a FoodDeliveryAppUI checkout whose {REVIEWED} must be the pin')
-    parser.add_argument('--report', help='phase3: the report.json ux_baseline.mjs wrote on staging')
+    parser.add_argument('--report', help='phase3, phase4: the report.json ux_baseline.mjs wrote on staging')
+    parser.add_argument('--evidence', help=f'phase4: a passed map run directory (report.json) holding the {EVIDENCE} files')
     parser.add_argument('--web', help=f'phase3: the built web output, default {WEB}')
     args = parser.parse_args(argv)
     if args.phase not in PHASES:
         print(f"FAIL: {clip(args.phase, 40)} is not implemented; implemented: {', '.join(PHASES)}")
         return 2
     failed = 0
-    options = {'phase2': (args.package, args.labouffe), 'phase3': (args.report, args.web)}.get(args.phase, ())
+    options = {'phase2': (args.package, args.labouffe), 'phase3': (args.report, args.web),
+               'phase4': (args.report, args.evidence)}.get(args.phase, ())
     checks = PHASES[args.phase](root, run, *options)
     for name, check in checks:
         try:

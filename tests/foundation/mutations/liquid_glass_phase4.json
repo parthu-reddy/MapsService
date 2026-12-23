@@ -1,0 +1,668 @@
+[
+ {
+  "name": "phase4-planted-literal-white",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/shell.css",
+  "old": "color:var(--color-ink);background",
+  "new": "color:#fff;background",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL tokens_only_from_package: 1 problem(s): literal colour",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-fifth-glass-surface",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/browser/phase4-evidence-chromium-desktop.json",
+  "old": "  {\"state\": \"layers\", \"theme\": \"dark\", \"glass\": 3, \"scroll\": {\"scroll_width\": 390, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"moderate\", \"nodes\": 1}]}}",
+  "new": "  {\"state\": \"layers\", \"theme\": \"dark\", \"glass\": 5, \"scroll\": {\"scroll_width\": 390, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"moderate\", \"nodes\": 1}]}}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL glass_budget: 1 problem(s): 5 elements have a backdrop-filter",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-glass-on-a-card",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/PlaceCard.tsx",
+  "old": "<button>Share</button>",
+  "new": "<button>Share</button><Surface variant=\"glass-float\"/>",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL glass_roles: 1 problem(s): Surface is glass outside",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-theme-rebuilds-the-map",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/map/useMapInstance.ts",
+  "old": "[container,scope]",
+  "new": "[container,scope,theme]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL no_rebuild_on_theme: 1 problem(s): theme is a dependency",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-three-column-grid",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/shell.css",
+  "old": "grid-template-columns:1fr auto",
+  "new": "grid-template-columns:200px 1fr 200px",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL old_layout_gone: 1 problem(s): a grid with three or more columns",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-missing-accessible-name",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/ControlCluster.tsx",
+  "old": "label=\"Fit India\"",
+  "new": "label=\"India\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL targets_realised: 1 problem(s): ControlCluster has no element named \"Fit India\"",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-ten-pixel-overflow",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/browser/phase4-evidence-webkit-ios-emulated.json",
+  "old": "  {\"state\": \"home\", \"theme\": \"light\", \"glass\": 3, \"scroll\": {\"scroll_width\": 390, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"moderate\", \"nodes\": 1}]}},",
+  "new": "  {\"state\": \"home\", \"theme\": \"light\", \"glass\": 3, \"scroll\": {\"scroll_width\": 400, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"moderate\", \"nodes\": 1}]}},",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL no_page_scroll: 1 problem(s): the page scrolls 10 px in width",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-removed-panel",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/Levels.tsx",
+  "old": "<RoutePanel/>",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL panels_rehoused: 1 problem(s): RoutePanel is not mounted",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-atlas-left-in-text",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/Shell.tsx",
+  "old": ">labouffe Maps</a>",
+  "new": ">atlas</a>",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL brand_renamed: 1 problem(s): the source still says \"Atlas\"",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-axe-violation",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/browser/phase4-evidence-chromium-desktop.json",
+  "old": "  {\"state\": \"pin\", \"theme\": \"light\", \"glass\": 3, \"scroll\": {\"scroll_width\": 390, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"moderate\", \"nodes\": 1}]}},",
+  "new": "  {\"state\": \"pin\", \"theme\": \"light\", \"glass\": 3, \"scroll\": {\"scroll_width\": 390, \"scroll_height\": 844, \"inner_width\": 390, \"inner_height\": 844}, \"axe\": {\"version\": \"4.14.1\", \"violations\": [{\"rule\": \"region\", \"impact\": \"serious\", \"nodes\": 1}]}},",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL a11y_clean: 1 problem(s): serious axe violation",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-missing-evidence",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/browser/phase4-evidence-webkit-ios-emulated.json",
+  "old": "\"project\":\"webkit-ios-emulated\"",
+  "new": "\"project\":\"firefox\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "missing evidence: no record of this state",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-placeholder-copy",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/KeyboardHelp.tsx",
+  "old": "Drop a pin",
+  "new": "A good map starts",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL old_layout_gone: 1 problem(s): the placeholder copy",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-unbuilt-component-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "            problems.append((f'{component} is not built: no {own}', name))\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_missing_accessible_name_or_component_is_not_realised"
+  ],
+  "expect": "FAIL: test_a_missing_accessible_name_or_component_is_not_realised (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-name-anywhere-counts",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "files = (own, *facts[own]['imports'], *SHELL_FILES)",
+  "new": "files = tuple(facts)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_computed_name_counts_by_its_written_part_and_a_name_elsewhere_does_not"
+  ],
+  "expect": "FAIL: test_a_computed_name_counts_by_its_written_part_and_a_name_elsewhere_does_not (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-removed-name-ignored",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "            problems.append((f'the removed name \"{clip(literal, 80)}\" is still in the source', subject))",
+  "new": "            pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_removed_name_that_is_still_written_and_an_unknown_component_fail"
+  ],
+  "expect": "FAIL: test_a_removed_name_that_is_still_written_and_an_unknown_component_fail (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-stale-target-exception",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "                problems.append((f'the exception for {component} \"{name}\" no longer applies: the name is built', None))",
+  "new": "                pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_an_exception_fails_once_it_no_longer_applies"
+  ],
+  "expect": "FAIL: test_an_exception_fails_once_it_no_longer_applies (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-repeat-not-expanded",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "count += int(repeat[1]) * track_count(repeat[2]) if repeat[1].isdigit() else 0",
+  "new": "count += 1",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_three_grid_columns_fail_however_they_are_written"
+  ],
+  "expect": "FAIL: test_three_grid_columns_fail_however_they_are_written (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-unknown-token-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "found += [f'{n} is not a package token'",
+  "new": "found += [] and [f'{n} is not a package token'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_each_kind_of_own_value_fails_tokens"
+  ],
+  "expect": "FAIL: test_each_kind_of_own_value_fails_tokens (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-icon-button-not-glass",
+  "file": "scripts/testing/liquid_glass_source.mjs",
+  "old": "else if(name==='IconButton')",
+  "new": "else if(name==='NoButton')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_glass_outside_the_floating_parts_fails_however_it_is_made"
+  ],
+  "expect": "FAIL: test_glass_outside_the_floating_parts_fails_however_it_is_made (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-nothing-counted-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if not count(glass) or not glass:",
+  "new": "if not count(glass):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_fifth_glass_surface_or_none_counted_fails_the_budget"
+  ],
+  "expect": "FAIL: test_a_fifth_glass_surface_or_none_counted_fails_the_budget (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-second-context-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "elif after != before:",
+  "new": "elif after < before:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_second_context_or_no_record_of_the_switch_fails"
+  ],
+  "expect": "FAIL: test_a_second_context_or_no_record_of_the_switch_fails (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-floor-ignores-baseline",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "floor = max(FRAME_FLOOR, before - FRAME_MARGIN)",
+  "new": "floor = FRAME_FLOOR",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_pan_must_keep_the_floor"
+  ],
+  "expect": "FAIL: test_the_pan_must_keep_the_floor (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-absent-state-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "for p in BROWSERS for s in STATES for t in THEMES if (p, s, t) not in records]",
+  "new": "for p in () for s in STATES for t in THEMES if (p, s, t) not in records]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_missing_evidence_is_a_failure_that_names_the_file"
+  ],
+  "expect": "FAIL: test_missing_evidence_is_a_failure_that_names_the_file (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-duplicate-state-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "                problems.append(('a state is recorded twice: give the gate one run', ' '.join(key)))",
+  "new": "                pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_state_recorded_twice_or_a_malformed_file_fails"
+  ],
+  "expect": "FAIL: test_a_state_recorded_twice_or_a_malformed_file_fails (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-title-unchecked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if page == index and parsed.title.strip() != TITLE:",
+  "new": "if page == index and not parsed.title:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_atlas_in_a_page_or_in_text_fails"
+  ],
+  "expect": "FAIL: test_atlas_in_a_page_or_in_text_fails (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-critical-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if impact not in ('minor', 'moderate'):",
+  "new": "if impact not in ('minor', 'moderate', 'critical'):",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_serious_violation_or_no_axe_run_fails"
+  ],
+  "expect": "FAIL: test_a_serious_violation_or_no_axe_run_fails (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-sheet-not-required",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    if 'Sheet' not in levels['tags']:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_removed_panel_is_not_rehoused"
+  ],
+  "expect": "FAIL: test_a_removed_panel_is_not_rehoused (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-height-unchecked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "(('width', 'inner_width'), ('height', 'inner_height'))",
+  "new": "(('width', 'inner_width'),)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_ten_pixels_of_overflow_either_way_fail"
+  ],
+  "expect": "FAIL: test_ten_pixels_of_overflow_either_way_fail (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-planted-literal-in-studio-css",
+  "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/areas/studio.css",
+  "old": "var(--color-paper)",
+  "new": "#f4f7f5",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_good_tree_passes_all_eleven_checks"
+  ],
+  "expect": "FAIL tokens_only_from_package: 1 problem(s): literal colour",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-stale-source-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if today[n] != listed[n]})",
+  "new": "if False})",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_source_file_or_spec_changed_since_the_run_is_stale_evidence"
+  ],
+  "expect": "FAIL: test_a_source_file_or_spec_changed_since_the_run_is_stale_evidence (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-spec-not-bound",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "files += [root / name for name in BOUND_FILES if (root / name).is_file()]",
+  "new": "pass",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_source_file_or_spec_changed_since_the_run_is_stale_evidence"
+  ],
+  "expect": "FAIL: test_a_source_file_or_spec_changed_since_the_run_is_stale_evidence (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-extra-file-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "set(today) - set(listed)),",
+  "new": "set()),",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_file_the_run_never_saw_or_one_since_removed_is_named_at_most_three"
+  ],
+  "expect": "FAIL: test_a_file_the_run_never_saw_or_one_since_removed_is_named_at_most_three (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-removed-file-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "set(listed) - set(today)),",
+  "new": "set()),",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_file_the_run_never_saw_or_one_since_removed_is_named_at_most_three"
+  ],
+  "expect": "FAIL: test_a_file_the_run_never_saw_or_one_since_removed_is_named_at_most_three (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-failed-run-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if report.get('status') != 'passed':",
+  "new": "if report.get('status') is None:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_run_that_did_not_pass_or_has_no_report_is_no_evidence"
+  ],
+  "expect": "FAIL: test_a_run_that_did_not_pass_or_has_no_report_is_no_evidence (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-no-report-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "        return [(f'--evidence is not a map run directory with a report.json: {wrong or \"not an object\"}', None)]",
+  "new": "        return []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_a_run_that_did_not_pass_or_has_no_report_is_no_evidence"
+  ],
+  "expect": "FAIL: test_a_run_that_did_not_pass_or_has_no_report_is_no_evidence (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-frame-commit-unchecked",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "if changed.returncode or added.returncode or added.stdout.strip():",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_frame_report_must_be_from_a_clean_tree_of_this_web_source"
+  ],
+  "expect": "FAIL: test_the_frame_report_must_be_from_a_clean_tree_of_this_web_source (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ },
+ {
+  "name": "phase4-frame-dirty-accepted",
+  "file": "scripts/testing/liquid_glass_ux.py",
+  "old": "    if not clean:",
+  "new": "    if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_liquid_glass_ux",
+   "-k",
+   "test_the_frame_report_must_be_from_a_clean_tree_of_this_web_source"
+  ],
+  "expect": "FAIL: test_the_frame_report_must_be_from_a_clean_tree_of_this_web_source (",
+  "needs": [
+   "apps/web/node_modules"
+  ]
+ }
+]

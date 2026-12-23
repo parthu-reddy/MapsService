@@ -1,0 +1,134 @@
+{
+ "ui": [
+  {
+   "key": "skip-map",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Skip to map"
+   }
+  },
+  {
+   "key": "details",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Skip to details"
+   }
+  },
+  {
+   "key": "controls",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Skip to map controls"
+   }
+  },
+  {
+   "key": "home",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "labouffe Maps home"
+   }
+  },
+  {
+   "key": "retry",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Retry map"
+   }
+  },
+  {
+   "key": "status",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Map status"
+   }
+  },
+  {
+   "key": "group",
+   "target": {
+    "component": "Shell",
+    "accessible_name": "Map controls"
+   }
+  },
+  {
+   "key": "fit",
+   "target": {
+    "component": "ControlCluster",
+    "accessible_name": "Fit India"
+   }
+  },
+  {
+   "key": "style",
+   "target": {
+    "component": "LayersSheet",
+    "accessible_name": "Map style"
+   }
+  },
+  {
+   "key": "areas",
+   "target": {
+    "component": "LayersSheet",
+    "accessible_name": "My areas"
+   }
+  },
+  {
+   "key": "pin",
+   "target": {
+    "component": "WhatsHere",
+    "accessible_name": "PIN code"
+   }
+  },
+  {
+   "key": "drop",
+   "target": {
+    "component": "WhatsHere",
+    "accessible_name": "Drop pin at map centre"
+   }
+  },
+  {
+   "key": "from",
+   "target": {
+    "component": "PlaceCard",
+    "accessible_name": "Directions from here"
+   }
+  },
+  {
+   "key": "share",
+   "target": {
+    "component": "PlaceCard",
+    "accessible_name": "Share"
+   }
+  },
+  {
+   "key": "inspect",
+   "target": {
+    "component": "PlaceCard",
+    "accessible_name": "Inspect"
+   }
+  },
+  {
+   "key": "view",
+   "target": {
+    "component": "InThisView",
+    "accessible_name": "In this view"
+   }
+  },
+  {
+   "key": "search",
+   "target": {
+    "component": "Omnibox",
+    "accessible_name": "Search"
+   }
+  },
+  {
+   "key": "kept",
+   "target": "kept"
+  }
+ ],
+ "selectors": [
+  {
+   "key": "old-copy",
+   "target": "removed",
+   "literal": "Map awaiting a published data release"
+  }
+ ]
+}

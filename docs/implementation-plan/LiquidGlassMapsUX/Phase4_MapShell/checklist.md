@@ -22,7 +22,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       screen (`Workspace.tsx` went in P4.2). Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
 - [ ] **P4.9 · Sonnet** (after P4.8): Update every affected spec and fixture from the interaction map. Change selectors,
       never weaken an assertion. No new browser test unless the brief names it. Typecheck.
-- [ ] **P4.10 · Sonnet** (after P4.8): Write the `phase4` checks, including `a11y_clean`, `glass_budget` and
+- [x] **P4.10 · Sonnet** (after P4.8): Write the `phase4` checks, including `a11y_clean`, `glass_budget` and
       `panels_rehoused`, with planted defects.
 - [ ] **P4.11 · Sonnet** (after P4.9, P4.10): Run the map, foundation, independent and assets suites on Chromium and
       WebKit iOS; keep first failures. Capture home, place, pin and layers at phone and desktop size, light and dark.
@@ -105,3 +105,17 @@ defects caught: a link's style ignored, the first map always built light, and a 
 - First failures kept: a private road test ran out of 25 s once in Chromium and then passed alone and in the full run (cause not known); the all-browser run
   hit the runner's own 240 s limit; two runs timed out under another session's load.
 - Run browser suites only on a quiet Mac: their time limits fail under load.
+
+## P4.10, 23 December 2026
+
+Built before P4.8, side by side with P4.6 and P4.7, because the gate touches no application file. `liquid_glass_ux.py phase4 --report FILE --evidence RUN` has the
+eleven checks of validation.md. Sources are parsed by `liquid_glass_source.mjs`, CSS by the module's own tokenizer.
+
+- `--evidence` is a map run directory. It counts only if the run passed and every file of `apps/web/src` and `shell.spec.ts` still has the hash that the run
+  recorded, so evidence from older code is refused. `apps/web/index.html` and the shared package are not in those hashes.
+- `--report` must come from a clean, committed tree with an unchanged `apps/web`. It does not record what the site served.
+- Exceptions: two skip-link names that plan section 5 replaces, and the 2 s period of the location pulse, for which the package has no token. Each fails when
+  it no longer applies. The review removed the exceptions for `studio.css`, `roads.css` and `country.css`; P4.8 converts them.
+
+Verified: 82 tests of the gate; the guard. 37 of 37 planted defects caught, run again after the last edit.
+On the tree of that day 2 of 11 pass, as expected before P4.8: the old styles, "Atlas", two components and the browser evidence are still missing.

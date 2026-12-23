@@ -1,5 +1,6 @@
-"""The Liquid Glass phase gate reports each way a phase can be incomplete. Fixtures and a fake runner only: no node, no
-installed packages, no network and no git history (CP-110). The live documents are checked by the script itself."""
+"""The Liquid Glass phase gate reports each way a phase can be incomplete. Fixtures and a fake runner: no network and no
+git history (CP-110). Only the phase 4 tests run node, on their fixture tree, with apps/web's installed parser (the CI
+group that runs these installs it). The live documents are checked by the script itself."""
 import contextlib
 import copy
 import importlib.util
@@ -7,6 +8,7 @@ import io
 import json
 import random
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -658,6 +660,327 @@ class Phase3(unittest.TestCase):
         (self.root / gate.BUDGETS).unlink()
         self.assert_only_fails('budgets.json', 'single_round_trip', 'no_double_download', 'compressed', 'budgets',
                                'bundle_budget')
+
+
+PHASE4_NAMES = ['targets_realised', 'old_layout_gone', 'tokens_only_from_package', 'glass_roles', 'glass_budget',
+                'no_rebuild_on_theme', 'frame_floor', 'brand_renamed', 'a11y_clean', 'panels_rehoused', 'no_page_scroll']
+PHASE4_TREE = ROOT / 'tests/foundation/fixtures/liquid_glass_phase4'
+SRC = 'apps/web/src/'
+
+
+class Phase4(unittest.TestCase):
+    """A small good tree passes all eleven checks; each test spoils a copy of it. The source is really parsed by node
+    (apps/web's installed parser); only the report validator is faked."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        shutil.copytree(PHASE4_TREE, self.root, dirs_exist_ok=True)
+        for file in gate.STYLESHEETS:
+            self.write(f'{gate.PACKAGE}/{file}', (self.root / 'package/theme.css').read_text())
+        self.report = report()
+        gestures = {'pan': {'ok': True, 'fps': 58.0}}
+        self.report['frame_rate'] = {'browser': 'chromium-desktop', 'renderer': 'ANGLE Metal', 'gestures': gestures}
+        self.report['provenance'] = {'git_commit': COMMIT, 'git_dirty': False}
+        self.write(gate.BOUND_FILES[0], '// the shell spec\n')
+        # Unless a test freezes it, the run's report hashes the tree as it is when the gate runs.
+        self.frozen, self.git = False, {'diff': (0, '', ''), 'ls-files': (0, '', '')}
+
+    def stamp(self, **changes):
+        self.write('browser/report.json', {'status': 'passed', 'inputs_sha256': gate.bound_hashes(self.root), **changes})
+        self.frozen = True
+
+    def write(self, name, value):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value if isinstance(value, str) else json.dumps(value))
+
+    def change(self, name, old, new):
+        text = (self.root / name).read_text()
+        self.assertIn(old, text, name)
+        self.write(name, text.replace(old, new, 1))
+
+    def evidence(self, edit, project='chromium-desktop'):
+        name = f'browser/phase4-evidence-{project}.json'
+        document = json.loads((self.root / name).read_text())
+        edit(document)
+        self.write(name, document)
+
+    def run_gate(self, arguments=None):
+        self.write('report.json', self.report)
+        if not self.frozen:
+            self.stamp()
+            self.frozen = False
+        if arguments is None:
+            arguments = ['--report', str(self.root / 'report.json'), '--evidence', str(self.root / 'browser')]
+
+        def run(argv, cwd, stdin=None):
+            if argv[0] == 'git':
+                return subprocess.CompletedProcess(argv, *self.git[argv[1]])
+            return Runner()(argv, cwd, stdin) if '-e' in argv else gate.run_command(argv, cwd, stdin)
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gate.main(['phase4', *arguments], root=self.root, run=run)
+        self.output = out.getvalue()
+        lines = {m[2]: (m[1], m[3]) for m in re.finditer(r'^(PASS|FAIL) (\w+): (.*)$', self.output, re.M)}
+        self.assertEqual(list(lines), PHASE4_NAMES, self.output)
+        self.assertNotIn('crashed', self.output)
+        return code, lines
+
+    def failing(self, **how):
+        return [name for name, (state, _) in self.run_gate(**how)[1].items() if state == 'FAIL']
+
+    def assert_fails(self, check, message, *also):
+        failed = self.failing()
+        self.assertEqual(sorted(failed), sorted([check, *also]), self.output)
+        line = re.search(f'^FAIL {check}: (.*)$', self.output, re.M)[1]
+        self.assertIn(message, line)
+
+    def test_the_good_tree_passes_all_eleven_checks(self):
+        code, _ = self.run_gate()
+        self.assertEqual(code, 0, self.output)
+        self.assertIn('PASS: phase4, 11 of 11', self.output)
+        self.assertIn('pending, phase 5: Omnibox, 1 names, not checked', self.output)
+        self.assertIn('floor 57.0 fps (baseline 60.0)', self.output)
+
+    def test_a_missing_accessible_name_or_component_is_not_realised(self):
+        self.change(SRC + 'shell/ControlCluster.tsx', 'label="Fit India"', 'label="India"')
+        self.assert_fails('targets_realised', 'ControlCluster has no element named "Fit India"')
+        (self.root / SRC / 'shell/ControlCluster.tsx').unlink()
+        self.change(SRC + 'shell/Shell.tsx', "import {ControlCluster} from './ControlCluster';\n", '')
+        self.assertIn('targets_realised', self.failing())
+        self.assertIn('ControlCluster is not built', self.output)
+
+    def test_a_computed_name_counts_by_its_written_part_and_a_name_elsewhere_does_not(self):
+        self.change(SRC + 'shell/PlaceCard.tsx', "'Inspect '+name", "'Look at '+name")
+        self.assert_fails('targets_realised', 'PlaceCard has no element named "Inspect"')
+        self.change(SRC + 'shell/PlaceCard.tsx', "'Look at '+name", "'Inspect '+name")
+        self.change(SRC + 'shell/PlaceCard.tsx', '<button>Share</button>', '')
+        self.change(SRC + 'shell/WhatsHere.tsx', 'PIN</section>', 'PIN<button>Share</button></section>')
+        self.assert_fails('targets_realised', 'PlaceCard has no element named "Share"')
+
+    def test_a_removed_name_that_is_still_written_and_an_unknown_component_fail(self):
+        self.change(SRC + 'shell/KeyboardHelp.tsx', 'Drop a pin', 'Map awaiting a published data release')
+        self.assert_fails('targets_realised', 'the removed name')
+        name = f'{gate.MAP}'
+        self.change(name, '"Omnibox"', '"Omnibux"')
+        self.assertIn('targets_realised', self.failing())
+        self.assertIn('Omnibux belongs to no known phase', self.output)
+
+    def test_an_exception_fails_once_it_no_longer_applies(self):
+        self.change(SRC + 'shell/Shell.tsx', '<a href="#panel">', '<a href="#d">Skip to details</a><a href="#panel">')
+        self.assert_fails('targets_realised', 'the exception for Shell "Skip to details" no longer applies')
+        self.change(SRC + 'shell/Shell.tsx', '<a href="#d">Skip to details</a><a href="#panel">Skip to panel</a>', '')
+        self.assert_fails('targets_realised', 'neither "Skip to details" nor its replacement "Skip to panel"')
+
+    def test_the_old_layout_must_be_gone(self):
+        for name in ('style.css', 'map/workspace.css', 'map/Workspace.tsx'):
+            with self.subTest(name=name):
+                self.write(SRC + name, '')
+                self.assert_fails('old_layout_gone', f'{name} still exists')
+                (self.root / SRC / name).unlink()
+        self.change(SRC + 'shell/KeyboardHelp.tsx', 'Drop a pin', 'A good map starts')
+        self.assert_fails('old_layout_gone', 'placeholder copy')
+
+    def test_three_grid_columns_fail_however_they_are_written(self):
+        sheet = SRC + 'shell/shell.css'
+        original = (self.root / sheet).read_text()
+        for value in ('grid-template-columns:240px 1fr 320px', 'grid-template-columns:repeat(3,minmax(0,1fr))',
+                      'grid-template-columns:[a] 1fr repeat(2,[b] 10px)', 'grid-template:"a b c" 1fr / 1fr 1fr 1fr'):
+            with self.subTest(value=value):
+                self.write(sheet, original + '.x{%s}' % value)
+                self.assert_fails('old_layout_gone', 'three or more columns')
+        self.write(sheet, original + '.x{grid-template-columns:minmax(1px,2px) 1fr;grid-template-rows:1fr 1fr 1fr}')
+        self.assertEqual(self.failing(), [], self.output)
+
+    def test_each_kind_of_own_value_fails_tokens(self):
+        sheet = SRC + 'shell/shell.css'
+        original = (self.root / sheet).read_text()
+        for css, message in (('color:#fff', 'literal colour'), ('background:white', 'literal colour'),
+                             ('border:1px solid rgba(0,0,0,.2)', 'literal colour'), ('--mine:hsl(0 0% 0%)', 'literal colour'),
+                             ('box-shadow:0 0 4px var(--color-ink)', 'literal box-shadow'),
+                             ('backdrop-filter:blur(4px)', 'literal backdrop-filter'),
+                             ('border-top-left-radius:8px', 'literal border-radius'),
+                             ('transition:opacity .2s', 'literal duration'),
+                             ('animation-duration:300ms', 'literal duration'),
+                             ('color:var(--color-mine)', '--color-mine is not a package token')):
+            with self.subTest(css=css):
+                self.write(sheet, original + '.x{%s}' % css)
+                failed = self.failing()
+                self.assertIn('tokens_only_from_package', failed, self.output)
+                self.assertIn(message, self.output)
+        self.write(sheet, original + '.x{content:"#fff red";background:url("#a") var(--color-paper);white-space:nowrap;'
+                                     'border-radius:var(--radius-full) 0;transition:none 0s}')
+        self.assertEqual(self.failing(), [], self.output)
+
+    def test_no_stylesheet_is_excused_and_the_pulse_exception_fails_once_its_rule_is_gone(self):
+        for name in ('areas/studio.css', 'roads/roads.css', 'country.css'):
+            with self.subTest(name=name):
+                original = (self.root / SRC / name).read_text()
+                self.write(SRC + name, '.x{color:#000}')
+                self.assert_fails('tokens_only_from_package', f'literal colour (first: {SRC}{name}')
+                self.write(SRC + name, original)
+        self.change(SRC + 'shell/shell.css', 'location-pulse 2s', 'location-pulse var(--duration-fast)')
+        self.assert_fails('tokens_only_from_package', 'location-pulse 2s var(--ease-out) infinite no longer applies')
+
+    def test_glass_outside_the_floating_parts_fails_however_it_is_made(self):
+        card = SRC + 'shell/PlaceCard.tsx'
+        original = (self.root / card).read_text()
+        for element in ('<Surface variant="glass-float" className="map-toast"/>', '<IconButton label="x">x</IconButton>',
+                        "<div data-surface={name?'glass-overlay':undefined}/>",
+                        "<div style={surfaceStyle({variant:'glass-chrome'})}/>", '<Surface variant={name}/>'):
+            with self.subTest(element=element):
+                self.write(card, original.replace('<button>Share</button>', '<button>Share</button>' + element))
+                self.assert_fails('glass_roles', 'glass' if 'variant={name}' not in element else 'not written out')
+        self.write(card, original.replace('<button>Share</button>', '<button>Share</button><Surface/><Surface variant="solid"/>'))
+        self.assertEqual(self.failing(), [], self.output)
+        self.write(card, original)
+        self.change(SRC + 'shell/shell.css', 'backdrop-filter:none', 'backdrop-filter:var(--color-ink)')
+        self.assert_fails('glass_roles', 'Maps CSS makes its own glass')
+
+    def test_a_fifth_glass_surface_or_none_counted_fails_the_budget(self):
+        for glass, message in ((5, 'over 4'), (0, 'nothing was measured'), (None, 'nothing was measured')):
+            with self.subTest(glass=glass):
+                self.evidence(lambda d: d['states'][3].update(glass=glass))
+                self.assert_fails('glass_budget', message)
+
+    def test_theme_in_the_construction_dependencies_fails(self):
+        self.change(SRC + 'map/useMapInstance.ts', '[container,scope]', '[container,scope,theme]')
+        self.assert_fails('no_rebuild_on_theme', 'theme is a dependency')
+
+    def test_a_second_context_or_no_record_of_the_switch_fails(self):
+        for edit, message in ((lambda d: d['theme_switch'].update(contexts_after=2), 'from 1 to 2'),
+                              (lambda d: d['theme_switch'].update(contexts_before=0, contexts_after=0), 'counts no'),
+                              (lambda d: d.pop('theme_switch'), 'no theme_switch record')):
+            with self.subTest(message=message):
+                shutil.copytree(PHASE4_TREE / 'browser', self.root / 'browser', dirs_exist_ok=True)
+                self.evidence(edit)
+                self.assert_fails('no_rebuild_on_theme', message)
+
+    def test_the_pan_must_keep_the_floor(self):
+        pan = self.report['frame_rate']['gestures']['pan']
+        pan['fps'] = 56.9
+        self.assert_fails('frame_floor', 'under 57.0')
+        pan['fps'] = 57.0
+        self.assertEqual(self.failing(), [], self.output)
+        self.write(gate.BASELINE, {'frame_rate': {'browser': 'chromium-desktop', 'renderer': 'ANGLE Metal',
+                                                  'gestures': {'pan': {'ok': True, 'fps': 50}}}})
+        pan['fps'] = 54.0
+        self.assert_fails('frame_floor', 'under 55.0')
+        pan.update(fps=60, ok=False)
+        self.assert_fails('frame_floor', 'no hardware')
+        pan.update(ok=True)
+        self.report['frame_rate']['renderer'] = 'SwiftShader'
+        self.assert_fails('frame_floor', 'no hardware')
+
+    def test_missing_evidence_is_a_failure_that_names_the_file(self):
+        code, lines = self.run_gate(arguments=[])
+        self.assertEqual(code, 1)
+        for check in ('glass_budget', 'no_rebuild_on_theme', 'a11y_clean', 'no_page_scroll'):
+            self.assertEqual(lines[check][0], 'FAIL', self.output)
+            self.assertIn('phase4-evidence*.json', lines[check][1])
+        self.assertIn('--report', lines['frame_floor'][1])
+        (self.root / 'browser/phase4-evidence-webkit-ios-emulated.json').unlink()
+        self.assertEqual(self.failing(), ['glass_budget', 'no_rebuild_on_theme', 'a11y_clean', 'no_page_scroll'])
+        self.assertIn('webkit-ios-emulated home light', self.output)
+
+    def test_a_state_recorded_twice_or_a_malformed_file_fails(self):
+        self.write('browser/retry/phase4-evidence-again.json', (self.root / 'browser/phase4-evidence-chromium-desktop.json').read_text())
+        self.assertIn('a state is recorded twice', self.failing() and self.output)
+        self.write('browser/retry/phase4-evidence-again.json', '{')
+        self.assertIn('glass_budget', self.failing())
+        self.assertIn('phase4-evidence-again.json', self.output)
+
+    EVIDENCE_CHECKS = ['glass_budget', 'no_rebuild_on_theme', 'a11y_clean', 'no_page_scroll']
+
+    def assert_evidence_refused(self, message):
+        self.assertEqual(self.failing(), self.EVIDENCE_CHECKS, self.output)
+        for check in self.EVIDENCE_CHECKS:
+            self.assertIn(message, re.search(f'^FAIL {check}: (.*)$', self.output, re.M)[1])
+
+    def test_a_source_file_or_spec_changed_since_the_run_is_stale_evidence(self):
+        for name in (SRC + 'shell/shell.css', gate.BOUND_FILES[0]):
+            with self.subTest(name=name):
+                original = (self.root / name).read_text()
+                self.stamp()
+                self.write(name, original + '/* later */\n')
+                self.assert_evidence_refused(f'changed since the run: {name}')
+                self.write(name, original)
+
+    def test_a_file_the_run_never_saw_or_one_since_removed_is_named_at_most_three(self):
+        self.stamp()
+        for number in range(5):
+            self.write(f'{SRC}new{number}.css', '')
+        self.assert_evidence_refused(f'not among the run\'s inputs: {SRC}new0.css, {SRC}new1.css, {SRC}new2.css and 2 more')
+        self.stamp()
+        for number in range(5):
+            (self.root / f'{SRC}new{number}.css').unlink()
+        self.assert_evidence_refused(f'were in the run and are gone: {SRC}new0.css')
+        self.frozen = False
+        self.write(SRC + '.DS_Store', 'x')
+        self.assertEqual(self.failing(), [], self.output)
+
+    def test_a_run_that_did_not_pass_or_has_no_report_is_no_evidence(self):
+        for changes, message in (({'status': 'failed'}, 'its status is failed'), ({'status': 'ran'}, 'its status is ran'),
+                                 ({'inputs_sha256': None}, 'no inputs_sha256')):
+            with self.subTest(changes=changes):
+                self.stamp(**changes)
+                self.assert_evidence_refused(message)
+        (self.root / 'browser/report.json').unlink()
+        self.assert_evidence_refused('not a map run directory with a report.json')
+
+    def test_the_frame_report_must_be_from_a_clean_tree_of_this_web_source(self):
+        self.run_gate()
+        self.assertIn(f'frame report: recorded from commit {COMMIT[:12]}', self.output)
+        for git, message in (({'diff': (1, '', ''), 'ls-files': (0, '', '')}, 'is not what it was'),
+                             ({'diff': (0, '', ''), 'ls-files': (0, 'apps/web/src/new.ts', '')}, 'is not what it was')):
+            with self.subTest(git=git):
+                self.git = git
+                self.assert_fails('frame_floor', message)
+        self.git = {'diff': (0, '', ''), 'ls-files': (0, '', '')}
+        self.report['provenance']['git_dirty'] = True
+        self.assert_fails('frame_floor', 'uncommitted changes')
+        del self.report['provenance']
+        self.assert_fails('frame_floor', 'names no commit')
+
+    def test_atlas_in_a_page_or_in_text_fails(self):
+        self.change('apps/web/index.html', '<title>labouffe Maps', '<title>Atlas · Maps')
+        self.assert_fails('brand_renamed', 'not "labouffe Maps"')
+        self.change('apps/web/index.html', '<title>Atlas · Maps', '<title>labouffe Maps')
+        for old, new in (('>labouffe Maps</a>', '>atlas</a>'), ('<div className="shell">', '<div className="shell" title="Atlas">'),
+                         ('>ready</span>', ">{'Atlas ready'}</span>")):
+            with self.subTest(new=new):
+                original = (self.root / SRC / 'shell/Shell.tsx').read_text()
+                self.change(SRC + 'shell/Shell.tsx', old, new)
+                self.assert_fails('brand_renamed', 'still says "Atlas"')
+                self.write(SRC + 'shell/Shell.tsx', original)
+
+    def test_a_serious_violation_or_no_axe_run_fails(self):
+        for edit, message in ((lambda s: s['axe']['violations'].append({'rule': 'button-name', 'impact': 'serious'}),
+                               'serious axe violation button-name'),
+                              (lambda s: s['axe']['violations'].append({'rule': 'aria', 'impact': 'critical'}), 'critical'),
+                              (lambda s: s.pop('axe'), 'axe-core was not run')):
+            with self.subTest(message=message):
+                shutil.copytree(PHASE4_TREE / 'browser', self.root / 'browser', dirs_exist_ok=True)
+                self.evidence(lambda d: edit(d['states'][0]))
+                self.assert_fails('a11y_clean', message)
+
+    def test_a_removed_panel_is_not_rehoused(self):
+        self.change(SRC + 'shell/Levels.tsx', '<SavedRoutePanel/>', '')
+        self.assert_fails('panels_rehoused', 'SavedRoutePanel is not mounted in the directions level')
+        self.change(SRC + 'shell/Levels.tsx', '<Sheet label="Map panel">', '<div>')
+        self.change(SRC + 'shell/Levels.tsx', '</Sheet>', '</div>')
+        self.assertIn('panels_rehoused', self.failing())
+        self.assertIn('renders no Sheet', self.output)
+
+    def test_ten_pixels_of_overflow_either_way_fail(self):
+        for side, size, value in (('width', 'inner_width', 400), ('height', 'inner_height', 854)):
+            with self.subTest(side=side):
+                shutil.copytree(PHASE4_TREE / 'browser', self.root / 'browser', dirs_exist_ok=True)
+                self.evidence(lambda d: d['states'][5]['scroll'].update({f'scroll_{side}': value}),
+                              'webkit-ios-emulated')
+                self.assert_fails('no_page_scroll', f'the page scrolls 10 px in {side}')
 
 
 if __name__ == '__main__':

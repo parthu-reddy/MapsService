@@ -1,0 +1,12 @@
+{"format":"maps-phase4-evidence-v1","project":"webkit-ios-emulated",
+ "theme_switch":{"contexts_before":1,"contexts_after":1},
+ "states":[
+  {"state": "home", "theme": "light", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "home", "theme": "dark", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "place", "theme": "light", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "place", "theme": "dark", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "pin", "theme": "light", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "pin", "theme": "dark", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "layers", "theme": "light", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}},
+  {"state": "layers", "theme": "dark", "glass": 3, "scroll": {"scroll_width": 390, "scroll_height": 844, "inner_width": 390, "inner_height": 844}, "axe": {"version": "4.14.1", "violations": [{"rule": "region", "impact": "moderate", "nodes": 1}]}}
+ ]}

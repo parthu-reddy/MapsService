@@ -1,0 +1,12 @@
+{
+ "frame_rate": {
+  "browser": "chromium-desktop",
+  "renderer": "ANGLE Metal",
+  "gestures": {
+   "pan": {
+    "ok": true,
+    "fps": 60
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+.shell{position:fixed;inset:0;color:var(--color-ink);background:var(--color-paper)}
+.shell .search-pill{display:grid;grid-template-columns:1fr auto;border-radius:var(--radius-full)}
+.shell .map-toast{border:1px solid var(--color-paper);box-shadow:var(--elevation-2);border-radius:0}
+.shell .location-dot{border-radius:50%;background:color-mix(in srgb,var(--color-ink) 14%,transparent)}
+.shell .location-dot::after{animation:location-pulse 2s var(--ease-out) infinite}
+.shell .pin{transition:opacity var(--duration-fast) var(--ease-out);backdrop-filter:none}
