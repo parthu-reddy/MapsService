@@ -1243,6 +1243,13 @@
    ]
   },
   "deploy": {
+   "test_publish_gate.PublishGate.test_a_passed_commit_publishes_although_the_status_filter_lags": [
+    "test_publish_gate.PublishGate.test_the_commit_asked_for_publishes_from_main"
+   ],
+   "test_publish_gate.PublishGate.test_without_a_successful_run_nothing_is_published": [
+    "test_publish_gate.PublishGate.test_any_other_commit_is_refused",
+    "test_registry.WorkflowScripts.test_pins_are_written_only_when_the_checks_succeeded"
+   ],
    "test_registry.BuildProvenance.test_the_app_job_checks_every_binary_after_the_last_build": [
     "test_publish_plan.PublishPlan.test_go_binaries_are_built_as_configured_and_checked"
    ],

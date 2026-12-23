@@ -3,7 +3,8 @@
 # scripts/deploy/pins.py). The gate job decides what is built and prints why (scripts/deploy/publish_plan.py);
 # config/deploy/images.json says how. An image that is not built keeps its pin byte for byte. This follows the Food Delivery deployment standard:
 # CodingPracticesAcrossAllServices/13_BuildAndDeploy/build-and-ci.md. Images are built only by an authorised workflow,
-# and manual dispatch is the only trigger.
+# and manual dispatch is the only trigger. It names the commit to publish. The foundation checks run in this run,
+# beside the builds, and no pin is written unless they succeed.
 #
 # Never dispatch ApiGateway's own build-and-push workflow for Maps: it pushes food-delivery/api-gateway, rewrites
 # labouffe's Deployment pin on main and prunes every other api-gateway image. Maps builds its gateway here, into
@@ -18,6 +19,10 @@ on:
       images:
         description: Images to build even if nothing changed, separated by spaces
         default: ''
+      commit:
+        description: The full commit to publish; the run refuses any other
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -27,12 +32,15 @@ env:
   REGISTRY: hyd.ocir.io/axboggo7hxqm/maps
 
 jobs:
+  # The foundation checks of this run's commit. Started with `gate`; `pins` waits for them.
+  checks:
+    uses: ./.github/workflows/foundation.yml
+    secrets:
+      CHECKOUT_TOKEN: ${{ secrets.CHECKOUT_TOKEN }}
+
   gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
     outputs:
       gateway: ${{ steps.java.outputs.gateway }}
       deployment: ${{ steps.java.outputs.deployment }}
@@ -45,14 +53,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Publish only main, and only a commit whose foundation checks passed
+      - name: Publish only the commit that was asked for, from main
         env:
-          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           [ "${GITHUB_REF}" = refs/heads/main ] || { echo "publish from main only, not ${GITHUB_REF}"; exit 1; }
-          # Judged by each run's conclusion: the API's status=success filter still listed nothing minutes after a pass.
-          passed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/foundation.yml/runs?head_sha=${GITHUB_SHA}&per_page=100" -q '[.workflow_runs[] | select(.conclusion == "success")] | length')
-          [ "${passed}" -gt 0 ] || { echo "foundation-checks has not passed for ${GITHUB_SHA}"; exit 1; }
+          [ "${COMMIT}" = "${GITHUB_SHA}" ] || { echo "this run is of ${GITHUB_SHA}, not of the commit asked for"; exit 1; }
       - id: java
         name: Java commits pinned by deploy/java-integration.json
         run: |
@@ -278,11 +284,11 @@ jobs:
           if-no-files-found: error
           overwrite: true  # when a job runs again
 
-  # Runs when every planned build succeeded; one that was not planned is skipped. publish_plan.py checks again that the
-  # digests are exactly the planned ones.
+  # Runs when the checks and every planned build succeeded; a build that was not planned is skipped. publish_plan.py
+  # checks again that the digests are exactly the planned ones.
   pins:
-    needs: [gate, build, join, gateway, mirror]
-    if: ${{ !cancelled() && needs.gate.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    needs: [checks, gate, build, join, gateway, mirror]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.gate.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

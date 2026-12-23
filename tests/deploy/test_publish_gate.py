@@ -1,47 +1,64 @@
-"""publish-images runs only for a commit with a successful foundation-checks run, judged by each run's own conclusion."""
+"""publish-images publishes only the commit that was asked for, and only from main. Its checks are a job of the same run."""
 import json
 import os
-import re
 import subprocess
 import tempfile
-import textwrap
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STEP = 'Publish only main, and only a commit whose foundation checks passed'
+STEP = 'Publish only the commit that was asked for, from main'
+SHA = 'ab12' * 10
 
 
-def gate_script():
-    text = (ROOT/'.github/workflows/publish-images.yml').read_text()
-    block = text.split(f'- name: {STEP}', 1)[1].split('run: |\n', 1)[1].split('      - id: java', 1)[0]
-    return textwrap.dedent(block)
-
-
-def run_gate(conclusions, ref='refs/heads/main'):
-    """Run the step with a `gh` whose status filter lags, as GitHub's did on 20 December 2026: it lists nothing."""
-    with tempfile.TemporaryDirectory() as folder:
-        runs = [dict(conclusion=c) for c in conclusions]
-        Path(folder, 'all.json').write_text(json.dumps(dict(total_count=len(runs), workflow_runs=runs)))
-        Path(folder, 'filtered.json').write_text(json.dumps(dict(total_count=0, workflow_runs=[])))
-        stub = Path(folder, 'gh')
-        stub.write_text(f'#!/bin/sh\ncase "$2" in *status=*) f=filtered ;; *) f=all ;; esac\nexec jq -r "$4" "{folder}/$f.json"\n')
-        stub.chmod(0o755)
-        env = dict(os.environ, PATH=f'{folder}:{os.environ["PATH"]}', GITHUB_REF=ref, GITHUB_SHA='a'*40, GITHUB_REPOSITORY='o/r')
-        return subprocess.run(['bash', '-e', '-c', gate_script()], env=env, capture_output=True, text=True).returncode
+def load_workflow():
+    out = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', 'puts JSON.dump(YAML.load_file(ARGV[0]))',
+                          str(ROOT/'.github/workflows/publish-images.yml')], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
 
 
 class PublishGate(unittest.TestCase):
-    def test_a_passed_commit_publishes_although_the_status_filter_lags(self):
-        self.assertEqual(run_gate(['failure', 'success']), 0)
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = load_workflow()
+        cls.gate = cls.workflow['jobs']['gate']
+        cls.step, = [step for step in cls.gate['steps'] if step.get('name') == STEP]
 
-    def test_without_a_successful_run_nothing_is_published(self):
-        for conclusions in ([], ['failure'], ['cancelled', None]):
-            with self.subTest(conclusions):
-                self.assertEqual(run_gate(conclusions), 1)
+    def run_gate(self, commit, ref='refs/heads/main'):
+        """Run the step's own script. A `gh` that records being called stands first on PATH."""
+        with tempfile.TemporaryDirectory() as folder:
+            stub, called = Path(folder, 'gh'), Path(folder, 'called')
+            stub.write_text(f'#!/bin/sh\ntouch "{called}"\n')
+            stub.chmod(0o755)
+            env = dict(os.environ, PATH=f'{folder}{os.pathsep}{os.environ["PATH"]}', GITHUB_REF=ref, GITHUB_SHA=SHA,
+                       COMMIT=commit)
+            code = subprocess.run(['bash', '-e', '-c', self.step['run']], env=env, capture_output=True, text=True).returncode
+            self.assertFalse(called.exists())
+            return code
+
+    def test_the_commit_asked_for_publishes_from_main(self):
+        self.assertEqual(self.run_gate(SHA), 0)
+
+    def test_any_other_commit_is_refused(self):
+        for commit in ('c' * 40, '', SHA[:12], SHA + 'a', SHA.upper(), ' ' + SHA, '*'):
+            with self.subTest(commit=commit):
+                self.assertEqual(self.run_gate(commit), 1)
 
     def test_only_main_publishes(self):
-        self.assertEqual(run_gate(['success'], ref='refs/heads/other'), 1)
+        self.assertEqual(self.run_gate(SHA, ref='refs/heads/other'), 1)
+
+    def test_the_commit_is_required_and_reaches_the_script_only_as_a_variable(self):
+        # Ruby reads the key `on` as true.
+        asked = self.workflow['true']['workflow_dispatch']['inputs']['commit']
+        self.assertEqual((asked['required'], asked['type']), (True, 'string'))
+        self.assertEqual(self.step['env'], {'COMMIT': '${{ inputs.commit }}'})
+        self.assertNotIn('${{', self.step['run'])
+        self.assertEqual({'if', 'continue-on-error'} & set(self.step), set())
+
+    def test_the_gate_needs_no_permission_or_token_of_its_own(self):
+        self.assertNotIn('permissions', self.gate)
+        self.assertNotIn('github.token', json.dumps(self.gate))
+        self.assertEqual(self.workflow['permissions'], {'contents': 'read'})
 
 
 if __name__ == '__main__':

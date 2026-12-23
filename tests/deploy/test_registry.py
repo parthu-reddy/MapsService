@@ -62,7 +62,7 @@ class Workflow(unittest.TestCase):
 
     def steps(self):
         for job in self.workflow['jobs'].values():
-            yield from job['steps']
+            yield from job.get('steps', [])  # `checks` calls a workflow and has none of its own
 
     def test_manual_dispatch_is_the_only_trigger(self):
         trigger = self.workflow.get('on') or self.workflow.get('true')  # Psych reads the key `on` as true
@@ -75,6 +75,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(sorted(local), ['./.github/actions/push-image', './MapsService/.github/actions/push-image'])
         uses = [u for u in uses if u not in local]
         self.assertEqual([u for u in uses if not re.fullmatch(r'[\w.-]+/[\w.-]+@[0-9a-f]{40}', u)], [])
+        called = {name: job['uses'] for name, job in self.workflow['jobs'].items() if 'uses' in job}
+        self.assertEqual(called, dict(checks='./.github/workflows/foundation.yml'))  # at the commit that runs
 
     def test_only_maps_paths_and_never_labouffe_pins(self):
         # The ApiGateway workflow pushes food-delivery/api-gateway and rewrites labouffe's Deployment pin; nothing here may.
@@ -90,7 +92,11 @@ class Workflow(unittest.TestCase):
     def test_secrets_reach_only_the_jobs_that_need_them(self):
         used = {name: set(re.findall(r'secrets\.(\w+)', json.dumps(job))) for name, job in self.workflow['jobs'].items()}
         registry = {'OCIR_USERNAME', 'OCIR_TOKEN'}
-        self.assertEqual(used, dict(gate=registry, build=registry, join=registry, mirror=registry, cleanup=registry, pins=set(),
+        # A called workflow is handed exactly the one secret it declares, never `inherit`, and waits for nothing.
+        self.assertEqual(self.workflow['jobs']['checks'], dict(uses='./.github/workflows/foundation.yml',
+                         secrets=dict(CHECKOUT_TOKEN='${{ secrets.CHECKOUT_TOKEN }}')))
+        self.assertEqual(used, dict(checks={'CHECKOUT_TOKEN'}, gate=registry, build=registry, join=registry, mirror=registry,
+                                    cleanup=registry, pins=set(),
                                     gateway=registry | {'CHECKOUT_TOKEN', 'PACKAGES_TOKEN'}))
 
     def test_a_job_that_was_not_planned_is_skipped_and_a_failed_one_stops_the_pins(self):
@@ -99,8 +105,8 @@ class Workflow(unittest.TestCase):
             build="needs.gate.outputs.builds != '[]'", join="needs.gate.outputs.join == 'true'",
             gateway="needs.gate.outputs.build_gateway == 'true'", mirror="needs.gate.outputs.mirror_source != ''"))
         self.assertEqual(set(jobs['pins']['needs']), set(jobs)-{'pins', 'cleanup'})
-        self.assertEqual(jobs['pins']['if'], "${{ !cancelled() && needs.gate.result == 'success' && "
-                         "!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}")
+        self.assertEqual(jobs['pins']['if'], "${{ !cancelled() && needs.checks.result == 'success' && "
+                         "needs.gate.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}")
         self.assertEqual(jobs['cleanup']['if'], "${{ !cancelled() && needs.pins.result == 'success' }}")
         for name, job in jobs.items():
             self.assertNotIn('continue-on-error', json.dumps(job), name)
@@ -745,10 +751,10 @@ class WorkflowScripts(unittest.TestCase):
     def test_every_digest_reaches_the_jobs_that_read_it(self):
         """An artifact under another name, or a job that does not wait, would stop only the first run that needs it."""
         self.assertEqual({name: job.get('needs') for name, job in self.jobs.items() if name != 'pins'}, dict(
-            gate=None, build='gate', join=['gate', 'build'], gateway='gate', mirror='gate', cleanup='pins'))
+            checks=None, gate=None, build='gate', join=['gate', 'build'], gateway='gate', mirror='gate', cleanup='pins'))
         sent, read = {}, {}
         for name, job in self.jobs.items():
-            for step in job['steps']:
+            for step in job.get('steps', []):
                 if step.get('uses', '').startswith('actions/upload-artifact@'):
                     self.assertNotIn(name, sent)
                     sent[name] = (step['with']['name'], step['with']['path'])
@@ -786,11 +792,19 @@ class WorkflowScripts(unittest.TestCase):
         written = publish_plan.outputs(plan)
         gate = {key: written[re.fullmatch(r'\$\{\{ steps\.plan\.outputs\.(\w+) \}\}', value)[1]]
                 for key, value in self.jobs['gate']['outputs'].items() if 'steps.plan.' in value}
-        results = dict(gate='success')
+        results = dict(checks='success', gate='success')
         for name in ('build', 'join', 'gateway', 'mirror', 'pins', 'cleanup'):
             results[name] = 'success' if self.checks.runs(self.jobs[name], results, dict(gate=gate)) else 'skipped'
         self.assertEqual(set(results), set(self.jobs))
-        return {name for name, result in results.items() if result == 'success'} - {'gate'}
+        return {name for name, result in results.items() if result == 'success'} - {'checks', 'gate'}
+
+    def test_pins_are_written_only_when_the_checks_succeeded(self):
+        pins_job = self.jobs['pins']
+        every = dict.fromkeys(pins_job['needs'], 'success')
+        self.assertTrue(self.checks.runs(pins_job, every, {}))
+        for result in ('failure', 'cancelled', 'skipped'):
+            with self.subTest(result):
+                self.assertFalse(self.checks.runs(pins_job, dict(every, checks=result), {}))
 
     def test_which_jobs_a_plan_runs(self):
         config = json.loads((ROOT/'config/deploy/images.json').read_text())['images']

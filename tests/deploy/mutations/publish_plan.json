@@ -184,8 +184,8 @@
   {
     "name": "gateway_failure_not_awaited",
     "file": ".github/workflows/publish-images.yml",
-    "old": "needs: [gate, build, join, gateway, mirror]",
-    "new": "needs: [gate, build, join, mirror]",
+    "old": "needs: [checks, gate, build, join, gateway, mirror]",
+    "new": "needs: [checks, gate, build, join, mirror]",
     "command": [
       "python3",
       "-m",
