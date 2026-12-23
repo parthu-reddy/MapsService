@@ -1,14 +1,13 @@
 # Phase 3: mistakes and improvements
 
-One part of the phase is still open: the ship of a web-only change (P3.7). Its result belongs in the table below.
-
 ## Result
 
-| | Before (`cc3bb479e`) | Go change (`8080496b7`, run 51213855266) | Web-only change |
+| | Before (`cc3bb479e`) | Go change (`8080496b7`, run 51213855266) | Web-only change (`8fbb93fc1`, run 51226638263) |
 | --- | --- | --- | --- |
-| Images built | 14 | 3: `tools`, `public`, `release` | not shipped yet |
-| Pins changed | 14 | the same 3 | not shipped yet |
-| Publish | 300 s | 199 s, of which 94 s is `cleanup` | not shipped yet |
+| Images built | 14 | 3: `tools`, `public`, `release` | none |
+| Pins changed | 14 | the same 3 | none |
+| Publish | 300 s | 199 s, of which 94 s is `cleanup` | 142 s, of which 94 s is `cleanup` |
+| Whole ship | 822 s | 698 s | 589 s |
 
 ## Mistakes
 
