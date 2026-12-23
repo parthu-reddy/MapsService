@@ -1,4 +1,4 @@
-# Handover, 23 December 2026: phase 4 waits for its ship
+# Handover, 23 December 2026: phase 4 is live
 
 Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first; the checklist's "P4.2" section is the pattern to
 copy. Delete this file when phase 4 is done or a newer handover replaces it.
@@ -23,13 +23,11 @@ files; message the CI/CD session only when one of you must act or wait. This app
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
 - **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
-## What is left of phase 4
+## Phase 4 is finished and live
 
-P4.1 to P4.11 are done. Only P4.12 is open: ask the user, push, ship, then check search, directions and sign-in once on staging, read `frame_floor` there and send the user
-the pictures. Results and everything not tested are in the checklist's last section. The CI/CD plan's phases 4 and 6 are merged into this branch.
-
-Finished on local branches, not merged and not reviewed here: `claude/route-details` (P6.1) and `claude/saved-places` (P7.1, P7.2; the staging database must
-be recreated before its deploy, and the user must say who may save places). Merge them only with the user's yes.
+Shipped on 23 December as `6cd5e1888`, together with P5.1, P5.2, P6.1, P7.1, P7.2, P8.1 and P8.4. Everything is on `main`; no local branch holds unmerged work of this plan.
+Next, each with the user's go-ahead: the rest of phase 5. The user must also say who may save places before P7.5 (any signed-in account, or approved editors only).
+After a ship run `scripts/testing/staging_main_checks.mjs OUT_DIR`. The Bengaluru type-ahead build of P5.2 is still open.
 
 ## Local test setup
 

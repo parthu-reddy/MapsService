@@ -5,10 +5,10 @@ every oracle). Saved places were approved by the user on 11 December 2026 (INPUT
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P7.1 · Opus** (after P4.12): Saved places: schema (edit the existing migration set in place), contract, and the
+- [x] **P7.1 · Opus** (after P4.12): Saved places: schema (edit the existing migration set in place), contract, and the
       failing authority tests: owner scope, identical answers for unknown, foreign and archived IDs, revocation, session
       change, cache identity, one active Home and Work, limit of 500.
-- [ ] **P7.2 · Sonnet** (after P7.1): Implement store and handlers on the `internal/savedroutes` pattern until those
+- [x] **P7.2 · Sonnet** (after P7.1): Implement store and handlers on the `internal/savedroutes` pattern until those
       tests pass, unedited. Add the native PostGIS test and the cleanup table entry.
 - [ ] **P7.3 · Sonnet** (after P7.2): Gateway policies for the new paths on `codex/maps-production-integration`, with
       tests.
@@ -25,8 +25,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 
 ## P7.1 and P7.2: built early, 23 December 2026
 
-Both are built and verified on the local branch `claude/saved-places`. They stay unticked because `liquid_glass_plan.py`
-refuses a tick before P4.12: tick them once P4.12 is ticked and the branch is merged.
+Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has no policy (P7.3) and the page no control (P7.5).
 
 **Rules of the resource**
 
@@ -52,7 +51,7 @@ refuses a tick before P4.12: tick them once P4.12 is ticked and the branch is me
 **Open**
 
 - **Two suites not run.** `make delivery-test` and `make permissions-test` need the pinned Keycloak image, which is not on this
-  Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. Run them before the merge.
+  Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. They were not run before the ship either: run them before P7.4.
 - **Who may save (user decision).** The shared access rule lets only an approved `editor` or `publisher` write, and nothing in
   this repository creates that row at sign-in. An ordinary signed-in account therefore gets 403 when it saves a place. Decide
   before P7.5.

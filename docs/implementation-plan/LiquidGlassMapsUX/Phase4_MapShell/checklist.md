@@ -24,7 +24,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P4.10 · Sonnet** (after P4.8): Write the `phase4` checks, including `a11y_clean`, `glass_budget` and
       `panels_rehoused`, with planted defects.
 - [x] **P4.11 · Sonnet** (after P4.9, P4.10): Run the main checks in `validation.md` that have not passed yet, and one iPhone run. Take the home, place, pin and layers pictures once.
-- [ ] **P4.12 · Opus** (after P4.11): Review the diff and the pictures; decide the stale place card fault first. Ask the user, then commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons. Send the user the pictures.
+- [x] **P4.12 · Opus** (after P4.11): Review the diff and the pictures; decide the stale place card fault first. Ask the user, then commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons. Send the user the pictures.
 
 ## P4.1, 23 December 2026
 
@@ -185,3 +185,14 @@ Out of date, not a fault: `mapexperience/workspace.spec.ts:31` expects a move to
 Failing and not diagnosed: `compatibility/client.spec.ts:128` (no feature list at 640 px and 1.5 zoom), `workflows/flows.spec.ts:23` (1,990 listeners against 1,922 after six
 rebuilds, a slow leak is possible), `areapublication` ("Sign in required to save an area").
 Not tested: the rest of those suites, independent, assets, regional, releasepool, real accounts, VoiceOver, other browsers and real phones.
+
+## P4.12: shipped, 23 December 2026
+
+Shipped as `6cd5e1888` with P5.1, P5.2, P6.1, P7.1, P7.2 and P8.4 in one ship: 435 s, of which publish 228 s and deploy 91 s. No data was removed.
+
+- **The ship ended `deploy_failed` although the site was good.** `web_sign_in` read only the entry script, and the page now names the sign-in from the shell's scripts. The check
+  follows the named files now (`5bf54f01a`) and `stack.py verify` passes every check.
+- `scripts/testing/staging_main_checks.mjs` on the live site: map, search, place, PIN, directions, the sign-in form, dark layers and page errors on desktop, map and search on the
+  emulated iPhone, all passed on the second run. The first run failed three times on the script's own mistakes. Nobody signed in: that needs a real phone number.
+- `frame_floor`: pan 60.0 fps on hardware graphics, floor 55.
+- Open: `ux_baseline.mjs` presses controls of the old page for its search, PIN and directions timings, so those seven fail. Its page loads and frame rates work.

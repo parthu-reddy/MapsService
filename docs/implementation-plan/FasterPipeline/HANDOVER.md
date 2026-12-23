@@ -1,6 +1,6 @@
 # Handover, 23 December 2026
 
-**Phases 1 to 6 are finished** (23 December), on `claude/faster-pipeline-phase6-d22b10`, not pushed. Next is phase 7, with the user's go-ahead.
+**Phases 1 to 6 are finished** (23 December), on `main` since `6cd5e1888`. Next is phase 7, with the user's go-ahead.
 
 - **Five of the six phase 6 checks pass** on `5bebde24b`, among them `same_verdicts`: 982 verdicts unchanged, 142 new defects killed, six `p14_phase1` defects not run. Do not
   repeat that two-hour run. Its record is `verdicts-after.json` in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`
@@ -8,7 +8,6 @@
   (4: 98.6 s, 6: 82.7 s, 8: 95.2 s and a foundation test failed). The tests must cost less; `prof/` in that folder shows where: 164 Python starts of `settle`, 106 rollouts, 936 git
   calls. That work was stopped before any change. The plan now records this
   as a missed target and moves on, because the user wants no more time spent on testing (23 December). Speed it up only if the user asks. The limit stays at 75 s.
-- Then: ask before a push.
 - The user wants only the few main things tested (23 December). Run the affected tests once and nothing wider.
 
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and

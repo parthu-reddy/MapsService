@@ -1,3 +1,12 @@
+## New Maps page live: Liquid Glass phase 4, with CI/CD phases 4 and 6 — 23 December 2026
+
+- **Live on maps.labouffe.in:** one floating panel over a full-screen map, place cards, dropped pins, sharing, a dark theme and the name "labouffe Maps". Route answers carry turn
+  types, street names and "via". Saved places and the type-ahead code are on the server without a control in the page.
+- **Checked on the live site:** map, search, PIN, directions and the sign-in form, once each; pan 60 fps. `stack.py verify` passes every check.
+- **Not tested:** signing in with a real number, real phones, other browsers and the older suites named in the
+  [phase 4 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase4_MapShell/checklist.md). Routes saved before this ship no longer open.
+- **CI/CD:** phases 1 to 6 are done. The pre-ship check takes about 107 s against its 75 s target and is recorded as missed. Next is phase 7, with the user's go-ahead.
+
 ## Liquid Glass Maps phase 3 finished: all six checks pass on staging — 23 December 2026
 
 The page-start fix shipped alone as `8fbb93fc1`. First tile request on a first visit: 2.2 to 2.5 s on desktop and 2.0 to 2.4 s on the iPhone profile (limit

@@ -5,11 +5,10 @@ Pitfalls: CP-012, CP-028, CP-046, CP-095, CP-109. Read `internal/routinggraph/di
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P6.1 · Sonnet** (after P4.12): Failing Go tests, then code: maneuver `type` for every engine value (table
+- [x] **P6.1 · Sonnet** (after P4.12): Failing Go tests, then code: maneuver `type` for every engine value (table
       generated from the enum), `street_names` limits, `roundabout_exit_count`, `summary.via`. Update both routing
       contracts and saved-route decoding in the same change.
-      Built 23 December 2026 on the local branch `claude/route-details`, before P4.12 by the user's go-ahead: phase 4 does
-      not change `directions.ts`. Not pushed or shipped. Tick this box once P4.12 is ticked; the plan check refuses it earlier.
+      Built 23 December 2026 and shipped the same day in `6cd5e1888`; a real Bengaluru route on staging answered with types and `via`.
       - Decisions: all 46 engine values have their own word. A missing `type` is a malformed answer and is refused. A name
         over 256 bytes is dropped, not cut. `via` counts the first name of each step, longest first, and may be empty.
         **Four** contracts carry a maneuver, not two, so all four changed.
