@@ -12,7 +12,7 @@ function full(base='/api/v1/release/'){
  const feature=available=>({available,reason:available?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'});
  return {version:1,base,
   context:{contract:1,release,synthetic:false,expires_at_utc:new Date(Date.now()+60000).toISOString(),services:{graph:set+'graph/',tiles:set+'tiles/',search:set+'search/',postal:set+'postal/'}},
-  route_capabilities:{scope:'country_development',alternatives_supported:false,graph_release:'sha256:'+release,coverage_snapshot:'sha256:'+release,profile_gate:'sha256:'+release,production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:[{profile:'car',available:true,reason:'READY'}]},
+  route_capabilities:{scope:'country_development',alternatives_supported:true,graph_release:'sha256:'+release,coverage_snapshot:'sha256:'+release,profile_gate:'sha256:'+release,production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:[{profile:'car',available:true,reason:'READY'}]},
   search_options:{version:1,scope:'country_development',production_admitted:false,postal_boundaries:'selected_original_source_development'},
   attribution:{version:1,notices:[{services:['graph','search'],text:'© OpenStreetMap contributors, ODbL 1.0',source_sha256:release},{services:['postal'],text:'PIN boundaries, CC0 1.0 licence',source_sha256:release}]},
   assets:{version:1,revision:release,asset_url:origin+'/assets/'+release,tilejson:origin+'/public/'+release+'/basemap.json',files:{},synthetic:false,production_admitted:true},
@@ -57,7 +57,7 @@ test('a release base other than the app base is read the same way',async()=>{
 });
 test('absent optional sections and regional scopes are reported as such',async()=>{
  const document=full();document.search_options=null;document.attribution=null;document.assets=null;
- document.route_capabilities.scope='regional_development';
+ document.route_capabilities={...document.route_capabilities,scope:'regional_development',alternatives_supported:false};
  document.features.search={available:false,reason:'DATA_RELEASE_UNAVAILABLE'};
  document.suggest={available:false,reason:'DATA_RELEASE_UNAVAILABLE'};
  const {result}=await run(()=>reply(document));

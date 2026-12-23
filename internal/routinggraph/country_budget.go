@@ -29,14 +29,18 @@ const ShortRouteMetres = 50000
 // to 18 s while its client gave up at 5 s with no answer (P14-T017 run 20261218T163717Z).
 func (l Lease) directionsTimeout(points []Point) time.Duration {
 	const normal = 4 * time.Second
-	metres := 0.0
-	for i := 1; i < len(points); i++ {
-		metres += segmentMetres([2]float64{points[i-1].Lon, points[i-1].Lat}, [2]float64{points[i].Lon, points[i].Lat})
-	}
-	if metres < ShortRouteMetres {
+	if straightMetres(points) < ShortRouteMetres {
 		return normal
 	}
 	return l.operationTimeout(normal)
+}
+
+// straightMetres is the length of the straight line through the stops.
+func straightMetres(points []Point) (metres float64) {
+	for i := 1; i < len(points); i++ {
+		metres += segmentMetres([2]float64{points[i-1].Lon, points[i-1].Lat}, [2]float64{points[i].Lon, points[i].Lat})
+	}
+	return metres
 }
 func segmentMetres(a, b [2]float64) float64 {
 	const r = math.Pi / 180

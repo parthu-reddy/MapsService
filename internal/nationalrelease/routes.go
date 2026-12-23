@@ -35,7 +35,7 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(w, map[string]any{"graph_release": graph, "coverage_snapshot": coverage, "profile_gate": gate, "production_admitted": false, "eta_model": "static_model",
 			"live_traffic": false, "departure_time": false, "ferry_exclusion": true, "modes": modes, "scope": "country_development",
-			"coverage_model": "extract_envelope_and_original_way_membership", "alternatives_supported": false})
+			"coverage_model": "extract_envelope_and_original_way_membership", "alternatives_supported": true})
 		return
 	}
 	if r.URL.Path != "/directions" || r.Method != "POST" {
@@ -56,7 +56,7 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !httpapi.DecodeObjectLimit(w, r, &q, 16384) {
 		return
 	}
-	if q.RoutingScope != "" && q.RoutingScope != "country_development" || len(q.Locations) < 2 || len(q.Locations) > maxStops || q.Alternatives == nil || *q.Alternatives {
+	if q.RoutingScope != "" && q.RoutingScope != "country_development" || len(q.Locations) < 2 || len(q.Locations) > maxStops || q.Alternatives == nil || *q.Alternatives && len(q.Locations) != 2 {
 		issue(w, 400, "MALFORMED_REQUEST")
 		return
 	}
@@ -70,7 +70,11 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	rs, e := g.graph.Directions(r.Context(), q.Locations, routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries})
+	find := g.graph.Directions
+	if *q.Alternatives {
+		find = g.graph.Alternatives
+	}
+	rs, e := find(r.Context(), q.Locations, routinggraph.ProfileOptions{Profile: q.Profile, Vehicle: q.Vehicle, ExcludeFerries: q.ExcludeFerries})
 	if e != nil {
 		code, status := "GRAPH_UNAVAILABLE", 503
 		for _, v := range []struct {
@@ -96,7 +100,7 @@ func (g *graphService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		rs[i].CoverageValidated = true
 	}
-	set := routing.DirectionSet{Routes: rs, CoverageSnapshot: coverage, CoverageSourceRelease: g.coverage, ProfileGate: gate, AlternativesSupported: false}
+	set := routing.DirectionSet{Routes: rs, CoverageSnapshot: coverage, CoverageSourceRelease: g.coverage, ProfileGate: gate, AlternativesSupported: *q.Alternatives}
 	set.ID = routing.SetID(set)
 	reply(w, set)
 }

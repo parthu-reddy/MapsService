@@ -26,9 +26,24 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
         routes made before it can no longer be opened. Then run `p14_oracle.py --record-answers` and delete the stand-in
         loop in `tests/performance/p14-fixture.mjs`.
       - Open: no browser suite was run. Receipts that pin the changed files wait for phase 9.
-- [ ] **P6.2 · Sonnet** (after P6.1): Measure India alternates once on the Oracle host, a few routes only, against the engine directly. Confirm first that nothing else is measuring there.
-- [ ] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
+- [x] **P6.2 · Sonnet** (after P6.1): Measure India alternates once on the Oracle host, a few routes only, against the engine directly. Confirm first that nothing else is measuring there.
+      Measured 23 December 2026 with `scripts/performance/alternates_probe.py` (8 pairs, 3 times each, straight to the
+      engine). One route: median 58 ms, p95 740 ms. Three routes: median 71 ms, p95 908 ms, against a limit of 4 s. Engine
+      memory 1.86 to 1.93 GB. Two pairs (6 of 24 answers) found no road within 50 m, with and without alternates. The figures
+      leave out our own check of each extra route. Bengaluru places for §6.2b: 22 of 24 named pairs routed, 2 refused with
+      `PATH_VERIFICATION_UNAVAILABLE`.
+- [x] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
       together, or record why not.
+      Decided 23 December 2026:
+      - Alternatives are on for India, between two stops less than 50 km apart. Three long routes would not fit the 2 MiB
+        answer (Delhi to Bengaluru grows from 119 to 387 kB at the engine alone), so a longer trip shows one route.
+      - An extra route that is private, repeated, not verifiable or out of time is left out and logged as
+        `alternative_dropped`. It never costs the user the first route. A first route that needs a retry still gets one route.
+      - §6.2b: no server change now. No named pair in the sample was refused for a private road or for no road nearby.
+        City-centre points still can be. Moving the start to the nearest public road needs an engine search that
+        leaves private roads out, and an answer that says how far the start moved; neither exists. Until then P6.5 names the
+        reason and the stop, and P6.6 lets the user drag it.
+      - Page and server must go out together: each refuses the other's old shape.
 - [ ] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
       requests, validation of the new fields, icon for every `type`.
 - [ ] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.

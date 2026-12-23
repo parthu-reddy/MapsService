@@ -3,8 +3,8 @@ import {ReleaseError} from './release';
 import {coordinate} from './model';
 export type Stop={lon:number;lat:number};
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
-export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:false;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
-export type RouteRequest={routing_scope?:'country_development';alternatives?:false;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
+export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:boolean;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
+export type RouteRequest={routing_scope?:'country_development';alternatives?:boolean;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
 export const MANEUVER_TYPES=['none','start','start_right','start_left','destination','destination_right','destination_left','becomes','continue','slight_right','right','sharp_right','u_turn_right','u_turn_left','sharp_left','left','slight_left','ramp_straight','ramp_right','ramp_left','exit_right','exit_left','stay_straight','stay_right','stay_left','merge','roundabout_enter','roundabout_exit','ferry_enter','ferry_exit','transit','transit_transfer','transit_remain_on','transit_connection_start','transit_connection_transfer','transit_connection_destination','post_transit_connection_destination','merge_right','merge_left','elevator_enter','steps_enter','escalator_enter','building_enter','building_exit','level_change','park_vehicle'] as const;
 export type ManeuverType=typeof MANEUVER_TYPES[number];
 export type Maneuver={type:ManeuverType;street_names:string[];roundabout_exit_count?:number;instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
@@ -17,7 +17,7 @@ const streetName=(v:unknown):v is string=>typeof v==='string'&&v!==''&&new TextE
 export function checkRouteCapabilities(c:RouteCapabilities){try{return checkedCapabilities(c);}catch{throw invalid();}}
 function checkedCapabilities(c:RouteCapabilities){
  if(!c||c.production_admitted!==false||c.eta_model!=='static_model'||c.live_traffic!==false||c.departure_time!==false||typeof c.ferry_exclusion!=='boolean'||!Array.isArray(c.modes)||c.modes.length>8||new Set(c.modes.map(m=>m.profile)).size!==c.modes.length||c.modes.some(m=>typeof m.available!=='boolean'||typeof m.profile!=='string'||m.available&&!['car','truck','bicycle','pedestrian'].includes(m.profile)))throw invalid();
- if(c.scope!==undefined&&!['country_development','regional_development','inactive_synthetic_validated_profiles'].includes(c.scope)||['regional_development','country_development'].includes(c.scope??'')&&c.alternatives_supported!==false)throw invalid();
+ if(c.scope!==undefined&&!['country_development','regional_development','inactive_synthetic_validated_profiles'].includes(c.scope)||c.scope==='regional_development'&&c.alternatives_supported!==false||c.scope==='country_development'&&c.alternatives_supported!==true)throw invalid();
  if(c.modes.some(m=>m.available)&&(!hash(c.graph_release)||!hash(c.coverage_snapshot)||!hash(c.profile_gate)))throw invalid();
  return c;
 }
@@ -35,7 +35,7 @@ export function routeInputs(rows:[string,string][],profile:Mode,vehicle:string[]
 export function routeRequest(rows:[string,string][],profile:Mode,c:RouteCapabilities,ferry:boolean,vehicle:string[]):RouteRequest{
  const input=routeInputs(rows,profile,vehicle);
  if(!c.modes.some(m=>m.profile===profile&&m.available))throw Error('This travel mode is unavailable. Check availability.');
- return {...input,...(c.scope==='country_development'?{routing_scope:'country_development' as const}:{}),profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(['regional_development','country_development'].includes(c.scope??'')?{alternatives:false as const}:{})};
+ return {...input,...(c.scope==='country_development'?{routing_scope:'country_development' as const}:{}),profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(['regional_development','country_development'].includes(c.scope??'')?{alternatives:c.scope==='country_development'&&input.locations.length===2}:{})};
 }
 export function checkDirections(s:DirectionSet,q:RouteRequest){try{return checkedDirections(s,q);}catch{throw invalid();}}
 function checkedDirections(s:DirectionSet,q:RouteRequest){

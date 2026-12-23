@@ -81,7 +81,9 @@ test('only explicit validated static modes can be offered',()=>{
 
 test('regional primary-route capability is explicit and preserves every path check',()=>{
  const regional={...caps,scope:'regional_development',alternatives_supported:false};
- const country={...regional,scope:'country_development'};checkRouteCapabilities(country);assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).alternatives,false);assert.throws(()=>checkRouteCapabilities({...country,alternatives_supported:true}));
+ const country={...regional,scope:'country_development',alternatives_supported:true};checkRouteCapabilities(country);assert.throws(()=>checkRouteCapabilities({...country,alternatives_supported:false}));
+ const near=routeRequest([['77','12'],['77.001','12']],'car',country,false,[]);assert.equal(near.alternatives,true);assert.equal(checkDirections(result(),near).routes.length,result().routes.length);assert.throws(()=>checkDirections({...result(),alternatives_supported:false},near));
+ assert.equal(routeRequest([['77','12'],['77.001','12'],['77.002','12']],'car',country,false,[]).alternatives,false);
  checkRouteCapabilities(regional);const request=routeRequest([['77','12'],['77.001','12']],'car',regional,false,[]);assert.equal(request.alternatives,false);
  assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).routing_scope,'country_development');
  const response={...result(),alternatives_supported:false};assert.equal(checkDirections(response,request).routes.length,1);

@@ -26,7 +26,7 @@ def main():
   bad=copy.deepcopy(q);bad['locations'][1]['lon']=120;request(graph+'directions',bad,422)
   bad=copy.deepcopy(q);bad['graph_release']='sha256:'+'0'*64;request(graph+'directions',bad,409)
   bad=copy.deepcopy(q);bad['locations'][1]=copy.deepcopy(bad['locations'][0]);request(graph+'directions',bad,400)
-  bad=copy.deepcopy(q);bad['alternatives']=True;request(graph+'directions',bad,400)
+  bad=copy.deepcopy(q);bad['alternatives']=True;bad['locations'].insert(1,{'lon':77.5857517,'lat':12.9235041});request(graph+'directions',bad,400)
   bad=copy.deepcopy(q);bad['departure_time']='2026-10-29T10:00:00+05:30';request(graph+'directions',bad,400)
   request(graph+'capabilities?bad=1',expected=400)
   delhi=next(case for case in corpus['cases'] if case['id']=='delhi_auto')['locations'][0]

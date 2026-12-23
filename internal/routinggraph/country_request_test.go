@@ -30,6 +30,8 @@ type countryEngine struct {
 	// protobufFails answers searches with exclusions "no route"; protobufAlternate
 	// adds an alternate to them that was not asked for.
 	protobufFails, protobufAlternate atomic.Bool
+	// offers answers a search that asks for alternates with two of them.
+	offers bool
 }
 
 func (f *countryEngine) serve(t *testing.T) *httptest.Server {
@@ -73,6 +75,8 @@ func (f *countryEngine) serve(t *testing.T) *httptest.Server {
 				_, _ = w.Write([]byte(`{"error_code":442}`))
 			case protobuf && f.protobufAlternate.Load():
 				_, _ = w.Write([]byte(strings.Replace(body, `{"trip":`, `{"alternates":[`+body+`],"trip":`, 1)))
+			case f.offers && bytes.Contains(raw, []byte(`"alternates":2`)):
+				_, _ = w.Write([]byte(strings.Replace(body, `{"trip":`, `{"alternates":[`+body+`,`+body+`],"trip":`, 1)))
 			default:
 				_, _ = w.Write([]byte(body))
 			}
@@ -439,5 +443,56 @@ func waitFor(t *testing.T, ok func() bool) {
 			t.Fatal("condition not reached")
 		}
 		time.Sleep(2 * time.Millisecond)
+	}
+}
+
+// A second or third route on the country graph is a bonus: one that is private or repeated is left out, and the first
+// route is still answered. A first route that needs a retry gets one route, as before.
+func TestCountryAlternativesNeverCostTheFirstRoute(t *testing.T) {
+	for name, c := range map[string]struct {
+		ways, want []int
+		searches   int32
+	}{
+		"three routes":              {[]int{3, 4, 5}, []int{3, 4, 5}, 1},
+		"private second route":      {[]int{3, 1, 5}, []int{3, 5}, 1},
+		"repeated second route":     {[]int{3, 3, 5}, []int{3, 5}, 1},
+		"no usable second or third": {[]int{3, 1, 2}, []int{3}, 1},
+		"private first route":       {[]int{1, 4, 5}, []int{4}, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := &countryEngine{traceWays: c.ways, offers: true}
+			r := countryPool(t, f, func(context.Context) error { return nil })
+			out, e := r.Alternatives(context.Background(), routePoints, ProfileOptions{Profile: "car"})
+			if e != nil || len(out) != len(c.want) || f.routes.Load() != c.searches {
+				t.Fatal("routes", e, len(out), f.routes.Load())
+			}
+			for i, way := range c.want {
+				if out[i].EdgeWalks[0][0].Way != fmt.Sprint(way) {
+					t.Fatalf("route %d uses way %s, want %d", i, out[i].EdgeWalks[0][0].Way, way)
+				}
+			}
+		})
+	}
+}
+
+// Directions, a long request and a request with a stop on the way ask the engine for one route.
+func TestCountryAlternativesOnlyForTwoNearStops(t *testing.T) {
+	f := &countryEngine{traceWays: []int{3}, offers: true}
+	r := countryPool(t, f, func(context.Context) error { return nil })
+	car := ProfileOptions{Profile: "car"}
+	far := Point{Lon: routePoints[0].Lon + .5, Lat: routePoints[0].Lat}
+	if out, e := r.Directions(context.Background(), routePoints, car); e != nil || len(out) != 1 {
+		t.Fatal("one route", e, len(out))
+	}
+	// The fake engine answers for routePoints only, so these two fail after the search that is checked here.
+	_, _ = r.Alternatives(context.Background(), []Point{routePoints[0], far}, car)
+	_, _ = r.Alternatives(context.Background(), []Point{routePoints[0], {Lon: 77.6, Lat: 12.97}, routePoints[1]}, car)
+	if len(f.routeBodies) != 3 {
+		t.Fatal("searches", len(f.routeBodies))
+	}
+	for i, body := range f.routeBodies {
+		if !bytes.Contains(body, []byte(`"alternates":0`)) {
+			t.Fatalf("search %d asked for alternates", i)
+		}
 	}
 }

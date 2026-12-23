@@ -165,66 +165,81 @@ func (l Lease) directionsAttempt(ctx context.Context, points []Point, opt Profil
 	if json.Unmarshal(raw, &doc) != nil || len(doc.Trip) == 0 || len(doc.Alternates) > alternates {
 		return nil, nil, ErrResponse
 	}
-	candidates := append([]json.RawMessage{raw}, doc.Alternates...)
 	release, _ := opt.Release(l.GraphRelease)
-	out := make([]Direction, 0, len(candidates))
+	out := make([]Direction, 0, 1+len(doc.Alternates))
 	seen := map[string]bool{}
-	for _, candidate := range candidates {
-		route, ferry, modes, err := parseProfileCandidateLimit(ctx, candidate, points, native.mode, native.kind, l.vertexLimit())
-		if err != nil {
-			return nil, nil, err
+	for i, candidate := range append([]json.RawMessage{raw}, doc.Alternates...) {
+		d, err := l.checkedDirection(ctx, candidate, points, opt, native, release)
+		if err == nil {
+			// Duplicated native paths are protocol errors, not extra choices.
+			path, _ := json.Marshal(d.EdgeWalks)
+			if seen[string(path)] {
+				err = ErrResponse
+			}
+			seen[string(path)] = true
 		}
-		if opt.ExcludeFerries && ferry {
-			return nil, nil, ErrRouteAccess
+		if err != nil && i > 0 && l.pool.countryBudget {
+			// The first route is already proven. On the country graph a second choice that uses a private road, cannot be
+			// verified or runs out of time is left out: it must not cost the user the answer they asked for.
+			slog.Info("country_directions", "operation", "country_directions", "stage", "alternative_dropped", "error_kind", directionErrorKind(err))
+			continue
 		}
-		walks, err := l.directionAccess(ctx, route, opt)
 		if err != nil {
 			var denied *sourceAccessError
-			if errors.As(err, &denied) {
-				return nil, denied, err
-			}
-			return nil, nil, err
+			errors.As(err, &denied)
+			return nil, denied, err
 		}
-		// Duplicated native paths are protocol errors, not extra choices.
-		path, _ := json.Marshal(walks)
-		if seen[string(path)] {
-			return nil, nil, ErrResponse
-		}
-		seen[string(path)] = true
-		route.GraphRelease, route.ProfileRelease = l.GraphRelease, release
-		route.Profile, route.ETAModel = opt.Profile, "static_model"
-		route.Requested = append([]Point(nil), points...)
-		d := Direction{ProfileRoute: ProfileRoute{Route: route, NativeMode: native.mode, NativeType: native.kind, UsesFerry: ferry, ManeuverModes: modes}, EdgeWalks: walks}
-		identity, _ := json.Marshal(d)
-		sum := sha256.Sum256(identity)
-		d.ID = "sha256:" + hex.EncodeToString(sum[:])
-		d.ComputedAt = time.Now().UTC().Format(time.RFC3339Nano)
 		out = append(out, d)
 	}
 	return out, nil, nil
 }
 
+// checkedDirection holds one native path to the profile, ferry, path and source-access rules.
+func (l Lease) checkedDirection(ctx context.Context, candidate json.RawMessage, points []Point, opt ProfileOptions, native nativeRoute, release string) (Direction, error) {
+	route, ferry, modes, err := parseProfileCandidateLimit(ctx, candidate, points, native.mode, native.kind, l.vertexLimit())
+	if err != nil {
+		return Direction{}, err
+	}
+	if opt.ExcludeFerries && ferry {
+		return Direction{}, ErrRouteAccess
+	}
+	walks, err := l.directionAccess(ctx, route, opt)
+	if err != nil {
+		return Direction{}, err
+	}
+	route.GraphRelease, route.ProfileRelease = l.GraphRelease, release
+	route.Profile, route.ETAModel = opt.Profile, "static_model"
+	route.Requested = append([]Point(nil), points...)
+	d := Direction{ProfileRoute: ProfileRoute{Route: route, NativeMode: native.mode, NativeType: native.kind, UsesFerry: ferry, ManeuverModes: modes}, EdgeWalks: walks}
+	identity, _ := json.Marshal(d)
+	sum := sha256.Sum256(identity)
+	d.ID = "sha256:" + hex.EncodeToString(sum[:])
+	d.ComputedAt = time.Now().UTC().Format(time.RFC3339Nano)
+	return d, nil
+}
+
 // logCountryDirections records one line per country directions request. It names
 // counts and a finite cause only: no coordinates, way or edge identifiers.
 func logCountryDirections(started time.Time, attempts, avoided int, readinessReused, avoidReused bool, err error) {
-	kind := "none"
+	slog.Info("country_directions", "operation", "country_directions", "stage", "response", "attempts", attempts,
+		"avoided_edges", avoided, "readiness_reused", readinessReused, "avoid_reused", avoidReused, "duration_seconds", time.Since(started).Seconds(), "error_kind", directionErrorKind(err))
+}
+func directionErrorKind(err error) string {
 	switch {
 	case err == nil:
+		return "none"
 	case errors.Is(err, ErrRouteAccess):
-		kind = "route_access"
+		return "route_access"
 	case errors.Is(err, ErrBusy):
-		kind = "busy"
+		return "busy"
 	case errors.Is(err, ErrNoRoute):
-		kind = "no_route"
+		return "no_route"
 	case errors.Is(err, ErrUnavailable), errors.Is(err, ErrStale):
-		kind = "unavailable"
+		return "unavailable"
 	case errors.Is(err, ErrInput), errors.Is(err, ErrLocationsTooClose), errors.Is(err, ErrNoNearbyRoad), errors.Is(err, ErrTooComplex):
-		kind = "input"
-	default:
-		kind = "engine_response"
+		return "input"
 	}
-	slog.Info("country_directions", "operation", "country_directions", "stage", "response", "attempts", attempts,
-		"avoided_edges", avoided, "readiness_reused", readinessReused, "avoid_reused", avoidReused, "duration_seconds", time.Since(started).Seconds(), "error_kind", kind)
+	return "engine_response"
 }
 
 // Keep the W04 source guard for every alternative, including destination-only
