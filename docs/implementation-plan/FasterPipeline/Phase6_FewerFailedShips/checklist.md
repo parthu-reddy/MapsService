@@ -27,4 +27,5 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P6.6 · Sonnet** (after P6.3, P6.5): Add the phase 6 checks and planted defects. Update the `run-affected-tests` skill and `docs/testing/AUTOMATION.md`.
       Built 23 December: six checks, of which four run real preflights, a real plan and a real planted-defect run over scratch repositories in 34 s. 12 planted defects, all
       caught. One of the reviewer's four survived at first: nothing tested a file that stays changed after a planted-defect run.
-- [ ] **P6.7 · Opus** (after P6.6): Record the verdicts already compared and the missed `preflight_quick` target, commit and write the lessons. No further defect or timed runs.
+- [x] **P6.7 · Opus** (after P6.6): Record the verdicts already compared and the missed `preflight_quick` target, commit and write the lessons. No further defect or timed runs.
+      Closed 23 December with one missed target: median 107.5 s against 75 s. See `mistakes_and_improvements.md`.
