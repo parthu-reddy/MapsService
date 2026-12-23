@@ -103,7 +103,7 @@ test('invalid answers and service errors fail, log without places, and can be re
  h.calls[1].reject(Error('Routing is busy. Try again shortly.'));await settle();assert.equal(h.last().message,'Routing is busy. Try again shortly.');assert.equal(h.last().retryable,true);
  h.calc.retry();await h.ok(2);assert.equal(h.last().phase,'ready');h.calc.retry();assert.equal(h.calls.length,3);
  assert.equal(logs.length,2);
- for(const line of logs){assert.deepEqual(Object.keys(line),['operation','stage','request_id','elapsed_ms','error_kind']);assert.equal(line.operation,'routing_workflow');assert.equal(line.stage,'directions');assert.equal(line.error_kind,'directions_rejected');assert.doesNotMatch(JSON.stringify(line),/Place|77/);}
+ for(const line of logs){assert.deepEqual(Object.keys(line),['operation','stage','request_id','elapsed_ms','error_kind']);assert.equal(line.operation,'routing_workflow');assert.equal(line.stage,'directions');assert.equal(line.error_kind,'directions_rejected');const {request_id,...rest}=line;assert.match(request_id,/^[a-f0-9-]{36}$/);assert.doesNotMatch(JSON.stringify(rest),/Place|77/);}
  assert.notEqual(logs[0].request_id,logs[1].request_id);
 });
 test('stop aborts, clears timers and reports nothing more',async()=>{
