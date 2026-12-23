@@ -6,6 +6,7 @@ import {borderLength,bounds,checkCode,checkGeometry,checkPage,PAGE_SIZE,postalMe
 import type {ReleaseClient} from '../map/release';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {neighboursMessage,NO_PIN,officeName,splitOffices} from './pin';
+import {COPY} from '../shell/copy';
 
 type Props={map:MapGL|null;release?:ReleaseClient;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null;onSearch:()=>void};
 
@@ -22,23 +23,23 @@ export function PinLevel({map,onSelection,restore,requestedPIN,release,onSearch}
  function pageParams(t:PostalCode,include:boolean,cursor?:string){const p=new URLSearchParams({release_id:t.release.release_id,include_geometry:'true',format:'geojson',include_corners:String(include),limit:String(PAGE_SIZE)});if(cursor)p.set('cursor',cursor);return p;}
  async function select(code:string,include=corners,expectedRelease?:string){
   const {signal,token}=begin();reset();asked.current=code;setMessage('Loading postal boundary and neighbours…');
-  if(!validPIN(code)){setMessage('Enter exactly six ASCII digits for an Indian PIN.');setBusy(false);return;}
+  if(!validPIN(code)){setMessage(COPY.postal.digits);setBusy(false);return;}
   try{
-   const t=checkCode(await postalRequest<PostalCode>(code,new URLSearchParams(),signal,release),code);if(!active(token))return;if(expectedRelease&&t.release.release_id!==expectedRelease)throw Error('The selected postal release changed. Search the PIN again.');setTarget(t);onSelection?.({code,release:t.release.release_id,corners:include});
+   const t=checkCode(await postalRequest<PostalCode>(code,new URLSearchParams(),signal,release),code);if(!active(token))return;if(expectedRelease&&t.release.release_id!==expectedRelease)throw Error(COPY.postal.moved);setTarget(t);onSelection?.({code,release:t.release.release_id,corners:include});
    if(!t.geometry_available){setMessage(postalMessages.GEOMETRY_UNAVAILABLE);return;}
    const g=checkGeometry(await postalRequest<PostalFeature>(code+'/geometry',new URLSearchParams({release_id:t.release.release_id}),signal,release),code,t.release.boundary_release_id);if(!active(token))return;setGeometry(g);fit.current=!expectedRelease;
    if(!t.dataset_complete||t.state==='INCOMPLETE_DATASET'){setMessage(postalMessages.INCOMPLETE_DATASET);return;}
    const p=checkPage(await postalRequest<PostalPage>(code+'/neighbors',pageParams(t,include),signal,release),t);if(!active(token))return;
    if(!include&&p.features.some(f=>f.properties.relation==='POINT_CONTACT'))throw Error('Unexpected corner contacts. Retry the search.');
    setPage(p);setFeatures(p.features);setMessage(neighboursMessage(p.state));
-  }catch(error){if(active(token)){onSelection?.(undefined);setTarget(null);setGeometry(null);setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:'Postal data is unavailable. Retry the search.');}}
+  }catch(error){if(active(token)){onSelection?.(undefined);setTarget(null);setGeometry(null);setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:COPY.postal.unavailable);}}
   finally{if(active(token))setBusy(false);}
  }
  async function more(){if(!target||!page?.next_cursor)return;const t=target,old=page,loaded=features,{signal,token}=begin();
   try{const next=checkPage(await postalRequest<PostalPage>(t.postal_code+'/neighbors',pageParams(t,corners,old.next_cursor!),signal,release),t,old);if(!active(token))return;
    const all=[...loaded,...next.features];if(new Set(all.map(f=>f.id)).size!==all.length||all.length>next.total_count||(!next.next_cursor&&all.length!==next.total_count)||next.next_cursor===old.next_cursor)throw Error('Postal pages are inconsistent. Retry the search.');
-   setPage(next);setFeatures(all);setMessage('More exact neighbours loaded.');
-  }catch(error){if(active(token)){setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:'Postal neighbours are unavailable.');}}finally{if(active(token))setBusy(false);}
+   setPage(next);setFeatures(all);setMessage(COPY.postal.moreNeighbours);
+  }catch(error){if(active(token)){setPage(null);setFeatures([]);setMessage(error instanceof Error?error.message:COPY.postal.neighboursFailed);}}finally{if(active(token))setBusy(false);}
  }
  actions.current={select:code=>{void select(code);}};
  useEffect(()=>{if(restore)void select(restore.code,!!restore.corners,restore.release);},[]);

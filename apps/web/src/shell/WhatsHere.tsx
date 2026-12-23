@@ -8,6 +8,7 @@ import {PrivateBoundaryLookup} from '../map/PrivateBoundaryLookup';
 import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
+import {COPY} from './copy';
 
 type Props={save?:(target:Target)=>ReactNode;pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
  onDirections:(destination:boolean)=>void;onPIN?:(code:string)=>void;onPlace:(place:PlaceRequest)=>void};
@@ -20,7 +21,7 @@ export function WhatsHere({pin,release,countrySearch,addressAvailable,postalAvai
   <div className="level-links"><button onClick={()=>onDirections(true)}>Directions to here</button><button onClick={()=>onDirections(false)}>Directions from here</button></div>
   {save?.({point:pin.point,name:'Dropped pin'})}
   {addressAvailable?<Address point={pin.point} release={release} countrySearch={countrySearch} onPlace={onPlace}/>:<section aria-label="Address"><h3>Address or nearest place</h3><p>Place search is not available yet.</p></section>}
-  <section aria-label="PIN code">{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>Postal boundaries are not available here.</p></>}</section>
+  <section aria-label="PIN code">{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>{COPY.postal.notHere}</p></>}</section>
   {privateAreas&&<PrivateBoundaryLookup point={pin.point} sequence={pin.sequence}/>}
  </section>;
 }
@@ -29,7 +30,7 @@ function Coordinates({point:[lon,lat]}:{point:[number,number]}){
  const [message,setMessage]=useState('');
  async function copy(order:string,value:string){
   try{await navigator.clipboard.writeText(value);setMessage('Copied '+order+'.');}
-  catch{setMessage('Could not copy. Select the coordinates and copy them by hand.');}
+  catch{setMessage(COPY.search.copyByHand);}
  }
  return <section aria-label="Coordinates"><dl>{[['longitude, latitude',lon+', '+lat],['latitude, longitude',lat+', '+lon]].map(([order,value])=>
   <div key={order} className="coordinate-row"><dt>{order[0].toUpperCase()+order.slice(1)}</dt><dd><span>{value}</span><button aria-label={'Copy '+order} onClick={()=>void copy(order,value)}>Copy</button></dd></div>)}</dl>
@@ -48,7 +49,7 @@ function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,
     if(epoch.current.current(token))setFound({page});
    }catch(error){
     if(!epoch.current.current(token))return;
-    setFound({error:abort.signal.aborted?'Search timed out. Try again.':error instanceof Error?error.message:'Search is unavailable. Try again.'});
+    setFound({error:abort.signal.aborted?COPY.search.timedOut:error instanceof Error?error.message:COPY.search.unavailable});
     console.info(JSON.stringify({operation:'whats_here_address',stage:'reverse',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:abort.signal.aborted?'deadline_exceeded':'response_unavailable'}));
    }finally{clearTimeout(timer);}
   })();
@@ -57,7 +58,7 @@ function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,
  const {page,error}=found,nearest=page?.features[0],others=page?.features.slice(1)??[];
  const show=(id:string)=>page&&onPlace({id,release:page.release.release_id,index:page.release.index_release});
  return <section aria-label="Address"><h3>Address or nearest place</h3>
-  <p role="status" aria-label="Address lookup status">{error??(!page?'Looking up the address…':nearest?'Nearest source places. Similar names may refer to different places.':'No source-backed matches in this candidate. This is not an exhaustive inventory.')}</p>
+  <p role="status" aria-label="Address lookup status">{error??(!page?'Looking up the address…':nearest?COPY.search.nearest:COPY.search.none)}</p>
   {!page&&!error&&<SkeletonRows/>}
   {error&&<button onClick={()=>setRetry(n=>n+1)}>Retry address lookup</button>}
   {nearest&&<><h4>{nearest.label.text}</h4><p>{nearest.id} · {nearest.geometry_status}</p><AddressList address={nearest.address}/><button onClick={()=>show(nearest.id)} aria-label={'Select '+nearest.id}>Select</button></>}

@@ -14,11 +14,13 @@ import {keptStops} from '../places/forget';
 import {usePrivateScope,useSession} from '../Session';
 import {createCalculator,type RouteState} from './calculate';
 import {dropIndex,failureHint,MODES,stopName,unavailableModes} from './options';
+import {hintDone,hintWanted} from '../shell/hints';
 import {RouteCards} from './RouteCards';
 import {StopField} from './StopField';
 import {Steps} from './Steps';
 import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapStops,typeStop,type StopRow} from './stops';
 import {useRouteMap,useStopPins,type Step,type StopPin} from './useRouteMap';
+import {COPY} from '../shell/copy';
 
 type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
  locate:()=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
@@ -30,7 +32,8 @@ const keepTouch=(event:Event)=>event.stopPropagation();
 /** Choose where from and where to, and the route appears by itself. */
 export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice,locate,onSaved,onSelection}:Props){
  const [rows,setRows]=useState<readonly StopRow[]>(emptyStops),[cleared,setCleared]=useState(0),[profile,setProfile]=useState<Mode>('car'),[ferry,setFerry]=useState(false);
- const [vehicle,setVehicle]=useState(['','','','']),[draft,setDraft]=useState(vehicle),[over,setOver]=useState<number|null>(null),[note,setNote]=useState('');
+ const [vehicle,setVehicle]=useState(['','','','']),[draft,setDraft]=useState(vehicle),[over,setOver]=useState<number|null>(null),[note,setNote]=useState(''),[hinting,setHinting]=useState(()=>hintWanted('drag-stop'));
+ const endHint=()=>{if(hinting){hintDone('drag-stop');setHinting(false);}};
  const [route,setRoute]=useState(WAITING),[selected,setSelected]=useState(0),[step,setStep]=useState<Step>(null),[steps,setSteps]=useState(false);
  const [seen,setSeen]=useState(shown),[asked,setAsked]=useState<{caps?:RouteCapabilities;error?:string}>({}),[attempt,setAttempt]=useState(0);
  const {session}=useSession(),caps=routes??asked.caps,{result,request}=route,active=result?.routes[selected];
@@ -41,10 +44,10 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
   if(routes||!seen)return;
   const abort=new AbortController(),started=performance.now(),run=crypto.randomUUID();
   const log=(error_kind:'capability_unavailable'|'deadline_exceeded')=>console.info(JSON.stringify({operation:'routing_workflow',stage:'capabilities',request_id:run,elapsed_ms:Math.round(performance.now()-started),error_kind}));
-  const timer=setTimeout(()=>{log('deadline_exceeded');abort.abort();setAsked({error:'Directions timed out. Try again.'});},8000);setAsked({});
+  const timer=setTimeout(()=>{log('deadline_exceeded');abort.abort();setAsked({error:COPY.route.timedOut});},8000);setAsked({});
   void (async()=>{
    try{const found=checkRouteCapabilities(await directionRequest<RouteCapabilities>('capabilities',abort.signal,undefined,release));if(!abort.signal.aborted)setAsked({caps:found});}
-   catch(e){if(!abort.signal.aborted){log('capability_unavailable');setAsked({error:e instanceof Error?e.message:'Directions are unavailable.'});}}
+   catch(e){if(!abort.signal.aborted){log('capability_unavailable');setAsked({error:e instanceof Error?e.message:COPY.route.unavailable});}}
    finally{clearTimeout(timer);}
   })();
   return ()=>{clearTimeout(timer);abort.abort();};
@@ -54,7 +57,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  useEffect(()=>{if(!caps)return;calculator.current=calculate(caps);return ()=>{calculator.current?.stop();calculator.current=null;};},[caps,release]);
  useEffect(()=>{setNote('');if(seen)calculator.current?.plan({stops:rows,profile,ferry,vehicle});},[caps,release,seen,rows,profile,ferry,vehicle]);
  /** Drops this request and keeps the stops: the next change asks again. */
- function cancel(){if(!caps)return;calculator.current?.stop();calculator.current=calculate(caps);showRoute({...WAITING,message:'Directions cancelled.'});}
+ function cancel(){if(!caps)return;calculator.current?.stop();calculator.current=calculate(caps);showRoute({...WAITING,message:COPY.route.cancelled});}
  useEffect(()=>onSelection(result&&request?{set:result,alternative:selected,request}:null),[result,selected]);
  useEffect(()=>{if(endpointChoice)setRows(old=>setStop(old,endpointChoice.destination?old.length-1:0,endpointChoice.endpoint));},[endpointChoice]);
  useLayoutEffect(()=>{if(focus.current){root.current?.querySelector<HTMLElement>(focus.current)?.focus();focus.current='';}});
@@ -68,7 +71,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const pins=useMemo(()=>!visible?[]:rows.flatMap((row,i):StopPin[]=>row.endpoint?[{key:rowID(row),name:stopName(i,rows.length),point:row.endpoint.point,
   tone:i===0?'customer':'destination',text:i===0||i===rows.length-1?'':String(i+1)}]:[]),[rows,visible,cleared]);
  useStopPins(map,pins,(key,point)=>{
-  try{const row=rows.find(r=>rowID(r)===key),endpoint=dragged(point,row?.endpoint);if(row)set(row.key,endpoint);return true;}
+  try{const row=rows.find(r=>rowID(r)===key),endpoint=dragged(point,row?.endpoint);if(row)set(row.key,endpoint);endHint();return true;}
   catch(e){setNote((e as Error).message);return false;}
  });
  function addOne(){const next=addStop(rows);focus.current='[data-stop="'+next[next.length-2].key+'"] input';setRows(next);}
@@ -85,7 +88,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
  const truck=profile==='truck',usable=(mode:string)=>!caps||caps.modes.some(m=>m.profile===mode&&m.available),missing=caps?unavailableModes(caps):'';
  const commit=()=>{if(draft.some((value,i)=>value!==vehicle[i]))setVehicle(draft);};
  const none=caps&&!caps.modes.some(m=>m.available);
- const message=note||(!caps&&seen?asked.error??'Checking routing availability…':none?'Directions are unavailable until routing data is ready.'
+ const message=note||(!caps&&seen?asked.error??'Checking routing availability…':none?COPY.route.notReady
   :route.phase==='ready'?'Directions ready.':route.phase==='failed'?[route.message,failureHint(route.message)].filter(Boolean).join(' '):route.message);
  const country=caps?.scope==='country_development',regional=caps?.scope==='regional_development';
  return <section ref={root} className="directions-panel" aria-label="Directions">
@@ -126,7 +129,7 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
    {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>Try again</button>}
    {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>Cancel directions</button></>}
    {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>Try again</button>}
-   {active&&result&&<><RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+   {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>Got it</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
     {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
    {caps&&<details><summary>About these directions</summary>
     {(country||regional)&&<p>{country?'India development directions use the existing OSM extract. Source access is checked; complete coverage and road-law validation remain pending. Other routes are offered between two stops less than 50 km apart.':'Regional development directions show one verified route. Native alternatives are unavailable.'}</p>}

@@ -28,6 +28,9 @@ import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,underSheet,WIDE} from '
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
 import {keepSingleKeys,singleKeys,useShortcuts} from './shortcuts';
+import {COPY} from './copy';
+import {hintDone,hintWanted} from './hints';
+import {useOnline} from './useOnline';
 // The typeface the shared tokens name, served from Maps itself.
 import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
@@ -37,7 +40,7 @@ import './shell.css';
 
 function initial():ReturnType<typeof parseView>&{choice:StyleChoice;error:string}{
  try{const opened=parseView(location.search||recalledView());return {...opened,choice:startChoice(location.search,opened.view.theme),error:''};}
- catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,choice:startChoice('',DEFAULT_VIEW.theme),error:'This view link is invalid. The default public view is shown.'};}
+ catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,choice:startChoice('',DEFAULT_VIEW.theme),error:COPY.map.badLink};}
 }
 /** The whole application: the map fills the page and one sheet over it holds one task at a time. Every panel stays
  * mounted and only the current level is shown, so moving between levels loses no half-finished search, route or edit.
@@ -63,7 +66,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const {instance,country,ready}=built;
  // Without a release the same toast carries the news and the way to ask again, in the middle of the empty map. It gives no
  // reason: nothing published, a fault and a lost connection all end here.
- const status=unavailable?unavailable.checking?'Checking map availability…':'The map is not available right now. Try again in a moment.':built.status;
+ const status=unavailable?unavailable.checking?COPY.map.checking:COPY.map.down:built.status;
  const failed=!!unavailable||built.failed,retry=unavailable?.retry??built.retry;
  useLayoutEffect(()=>paintPage(theme),[theme]);
  function changeScope(next:MapScope){if(next===scope)return;place.clear();selected.forgetReferences();camera.setShare('');style.forgetStates();setPin(null);fitCountry.current=next==='india';camera.reset({...DEFAULT_VIEW,theme});setScope(next);}
@@ -73,7 +76,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const [pin,setPin]=useState<Pin|null>(null),pins=useRef(0),pinned=stack.includes('pin');
  // No pin where the studio draws on the map.
  const canDrop=()=>level!=='studio';
- function dropPin(at:{wrap():{lng:number;lat:number}},saved=false){const {lng,lat}=at.wrap();navigator.vibrate?.(10);setPin(droppedPin(lng,lat,++pins.current,saved));open('pin');}
+ function dropPin(at:{wrap():{lng:number;lat:number}},saved=false){const {lng,lat}=at.wrap();navigator.vibrate?.(10);endHint();setPin(droppedPin(lng,lat,++pins.current,saved));open('pin');}
+ const [hinting,setHinting]=useState(()=>hintWanted('press-hold'));
+ function endHint(){if(!hinting)return;hintDone('press-hold');setHinting(false);}
  const dropAtCentre=()=>{if(map.current&&canDrop())dropPin(map.current.getCenter());};
  useDropGestures(instance,canDrop,dropPin);
  const dropPinAt=([lng,lat]:[number,number],saved?:boolean)=>dropPin({wrap:()=>({lng,lat})},saved);
@@ -106,7 +111,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  // Said on the map only to a tab that was signed in: a visitor who never was has no private content to miss. An
  // unanswered check leaves that as it was.
  const wasSignedIn=useRef(false);if(session)wasSignedIn.current=session.authenticated;
- const hidden=wasSignedIn.current&&/^Private content is hidden (because|while)/.test(accountMessage)?accountMessage:'',toast=failed||!!place.problem||!!hidden;
+ const hidden=wasSignedIn.current&&/^Private content is hidden (because|while)/.test(accountMessage)?accountMessage:'',offline=!useOnline();
+ // The hint waits for a map that is ready and for a toast with nothing else to say.
+ const urgent=failed||!!place.problem||!!hidden||offline,hint=hinting&&ready&&level==='home'&&!urgent,toast=urgent||hint;
  return <div className="shell" data-shape={wide?'card':'bottom'} data-unavailable={!!unavailable||undefined} style={{'--edge':EDGE+'px','--pill-height':PILL_HEIGHT+'px','--below-pill':BELOW_PILL+'px','--card-width':CARD_WIDTH+'px','--sheet-clear':wide?'0px':sheetHeight+'px'} as CSSProperties}>
   <nav className="skip-links" aria-label="Skip links"><a href="#map-viewport">Skip to map</a><a href="#map-search">Skip to search</a><a href="#map-panel">Skip to panel</a></nav>
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
@@ -118,12 +125,14 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   </Surface>
   <ControlCluster map={instance} ready={ready} bearing={view.bearing} pitch={view.pitch} isCountry={isCountry} wide={wide} place={place} openLayers={()=>open('layers')} openHelp={()=>setHelp(true)}/>
   <p id="map-keyboard-help" className="visually-hidden">On the map, use arrow keys to pan, +/− to zoom, and Shift + arrows to rotate or tilt. Keyboard shortcuts lists the rest. Use coordinate fields and In this view for a keyboard alternative.</p>
-  {/* One toast for the map, the location and hidden private content: each is read out while all is well, and seen as well once it needs the
+  {/* One toast for the map, the location, hidden private content, the connection and the first hint: each is read out while all is well, and seen as well once it needs the
     visitor. A dialog over it is glass already, so it is then solid. */}
   <div className={toast?'map-toast':'visually-hidden'} data-surface={toast&&!help?'glass-float':undefined} style={toast?surfaceStyle({variant:help?'solid':'glass-float',radius:'lg',elevation:3}):undefined}>
    <div className={failed?undefined:'visually-hidden'}><span role="status" aria-label="Map status">{status}</span>{failed&&<Button variant="secondary" disabled={unavailable?.checking} onClick={retry}>Retry map</Button>}</div>
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
    <div className={hidden?undefined:'visually-hidden'}><span role="status" aria-label="Private content status">{hidden}</span>{hidden&&<Button variant="secondary" onClick={()=>{void controller.refresh();mapStage.current?.focus();}}>Check access</Button>}</div>
+   <div className={offline?undefined:'visually-hidden'}><span role="status" aria-label="Connection status">{offline?COPY.map.offline:''}</span></div>
+   {hint&&<div><span>{COPY.map.pressHold}</span><Button variant="secondary" onClick={()=>{endHint();mapStage.current?.focus();}}>Got it</Button></div>}
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
   <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,dropPinAt,removePin:()=>setPin(null),

@@ -12,11 +12,11 @@ test('the first five offices are listed and the rest folded away, each by its be
 });
 test('a lookup says missing coverage before it says anything about matches',()=>{
  const said=(state,count)=>pointMessage({state,ambiguous:count>1,matches:Array(count).fill({})});
- assert.equal(said('INCOMPLETE_DATASET',2),'Postal coverage is incomplete. Additional boundaries may exist.');
+ assert.equal(said('INCOMPLETE_DATASET',2),'Our PIN code map has gaps. Another PIN code may cover this point too.');
  assert.equal(said('OUT_OF_COVERAGE',0),'This point is outside supported postal coverage.');
- assert.equal(said('AMBIGUOUS_MATCH',2),'This point matches multiple postal boundaries. No unique address is inferred.');
- assert.equal(said('COMPLETE_EMPTY',0),'No postal boundary matches this point in the complete release.');
- assert.equal(said('MATCH',1),'One postal boundary matches this point. This does not establish an address.');
+ assert.equal(said('AMBIGUOUS_MATCH',2),'More than one PIN code covers this point, so we can\'t say which one is right.');
+ assert.equal(said('COMPLETE_EMPTY',0),'No PIN code area covers this point.');
+ assert.equal(said('MATCH',1),'One PIN code area covers this point. This isn\'t a confirmed address.');
  assert.equal(neighboursMessage('COMPLETE_EMPTY'),'No exact neighbours in this complete postal release.');
  assert.equal(neighboursMessage('COMPLETE'),'Postal boundary and exact neighbours loaded.');
 });

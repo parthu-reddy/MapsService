@@ -13,6 +13,7 @@ import {ShareView} from '../shell/ShareView';
 import {CATEGORIES,categoryWords} from './categories';
 import {detailRows,featurePoint} from './results';
 import type {Found} from './useFoundPlace';
+import {COPY} from '../shell/copy';
 
 type Props={save?:(target:Target)=>ReactNode;map:MapGL|null;found:Found|null;shown:boolean;release?:ReleaseClient;countrySearch:boolean;postalAvailable:boolean;sharing:ComponentProps<typeof ShareView>;
  onDirections:(choice:EndpointChoice)=>void;onPIN?:(code:string)=>void;onNearby:(category:string,point:[number,number])=>void;onCancel:()=>void;onSearch:()=>void};
@@ -52,14 +53,14 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
  const {feature,page,ref}=place,endpoint=featureEndpoint(feature,page.release),centre=featurePoint(feature),rows=detailRows(feature.details),kind=categoryWords(feature.category);
  const directions=(destination:boolean)=>endpoint&&onDirections({endpoint,destination,sequence:++choice.current});
  async function copy(){const [lon,lat]=endpoint!.point;
-  try{await navigator.clipboard.writeText(lat+', '+lon);setCopied({sequence,message:'Copied latitude, longitude.'});}
-  catch{setCopied({sequence,message:'Could not copy. Open About this data to read the coordinates.'});}
+  try{await navigator.clipboard.writeText(lat+', '+lon);setCopied({sequence,message:COPY.search.copied});}
+  catch{setCopied({sequence,message:COPY.search.copyFailed});}
  }
  return <section className="found-place" aria-label="Selected search detail">
   <h3>{feature.label.text}</h3>
   {kind&&<p className="found-kind">{kind}</p>}
   <AddressList address={feature.address}/>
-  {!endpoint&&<p>This shape has no exact point endpoint. Pick route coordinates explicitly.</p>}
+  {!endpoint&&<p>{COPY.search.noPoint}</p>}
   <div className="place-actions" role="group" aria-label="Search route endpoint">
    {endpoint&&<><Button variant="secondary" onClick={()=>directions(true)}>Directions to here</Button><Button variant="secondary" onClick={()=>directions(false)}>Directions from here</Button><Button variant="secondary" onClick={()=>void copy()}>Copy</Button></>}
    {shown&&<ShareView {...sharing}/>}

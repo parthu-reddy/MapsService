@@ -2,8 +2,9 @@ import {telephone,type PlaceDetails,type SearchFeature,type Suggestion} from '..
 import {boundsOf} from '../map/uncover';
 import {readings,type Reading} from './readings';
 import type {Recent} from './recents';
+import {COPY} from '../shell/copy';
 
-export const NO_MATCHES='No source-backed matches in this candidate. This is not an exhaustive inventory.';
+export const NO_MATCHES=COPY.search.none;
 export type Choice={type:'recent';recent:Recent}|{type:'coordinate';reading:Reading}|{type:'pin';code:string}|{type:'place';id:string};
 export type Option={id:string;group:'Recent'|'Coordinates'|'PIN codes'|'Places';label:string;secondary:string;category:string|null;choice:Choice};
 /** An empty field offers what was searched before; text offers its coordinate readings, then the server's suggestions.

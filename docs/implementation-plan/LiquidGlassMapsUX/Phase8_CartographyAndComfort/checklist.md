@@ -16,7 +16,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P8.5 · Sonnet** (after P8.3, P8.4): Write the contrast check with one planted defect, build the bundle and take one picture per script.
 - [ ] **P8.6 · Opus** (after P8.5): Review rendered maps in both themes, in cities of each script. Open the gateway PR,
       commit, ship the gateway first, then the bundle, through a Sonnet agent.
-- [ ] **P8.7 · Opus** (after P4.12): Write the wording for `shell/copy.ts`: plain, kind and active, with the required
+- [x] **P8.7 · Opus** (after P4.12): Write the wording for `shell/copy.ts`: plain, kind and active, with the required
       procedure strings kept exactly.
 - [ ] **P8.8 · Sonnet** (after P8.7, P5.12, P6.9, P7.9): Move every visible string to `copy.ts`. Automatic theme, motion
       fixes, hints, haptics and the offline message, tests first.
@@ -69,3 +69,15 @@ Two things later packages need:
   still use `poi` alone until P8.2.
 - **Pinned hash:** the new sprite changes the synthetic bundle, so `SYNTHETIC_BUNDLE_MANIFEST_SHA256` in `tests/deploy/test_national.py` was
   updated with it. That test runs only where the glyph files exist (this Mac) and skips on CI. P8.2 changes the hash again.
+
+## P8.7 and P8.8 record, 23 December 2026
+
+- **P8.7:** `shell/copy.ts` holds 111 messages for a visitor: search, PIN codes, directions, location and the map. What the old ones
+  said about gaps, unchecked addresses and unknown areas is still said. The scenario files name only two texts of the page, and both are unchanged.
+- **P8.8 is built in part, and its line stays open:**
+  - Done: both hints, the offline message, a short buzz on a pin drop and on each sheet height, and no spring in the pin drop. The automatic
+    theme was already there. `tests/map/comfort.test.mjs` checks the wording, the 900 ms limit and reduced motion.
+  - **Not moved to `copy.ts`:** button names, headings, the long "about this data" notes, and the texts of sign-in, saved routes, Studio and
+    the editors. Moving them changes nothing a visitor sees and touches about 40 files; it is needed only for translation.
+  - **Not built:** requests do not pause while offline and resume after it. They fail with their usual message and can be tried again.
+- **Not seen in a browser yet:** that is P8.9. Browser specs that quote an old sentence inside a pattern still have to be updated there.

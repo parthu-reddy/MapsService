@@ -2,12 +2,13 @@ import {useEffect,useState} from 'react';
 import {Shell} from '../shell/LazyShell';
 import {releaseStartup,type Startup} from './startup';
 import {countryOption} from './country';
+import {COPY} from '../shell/copy';
 
 /** One startup document and its pinned client own the lifetime of this whole public workspace, including style
  * retries. `initial` is the document the caller already read; a connection retry reads it again. */
 export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?:Startup;terrainURL?:string}){
  const [found,setFound]=useState<Startup|undefined>(initial);
- const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState('Checking map availability…'),[failed,setFailed]=useState(false);
+ const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState(COPY.map.checking),[failed,setFailed]=useState(false);
  const [countryURL,setCountryURL]=useState<string>();
  useEffect(()=>{
   const abort=new AbortController();let client:Startup['client']|undefined;

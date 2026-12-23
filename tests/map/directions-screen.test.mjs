@@ -64,7 +64,7 @@ test('a press chooses a grey line, unless the selected line lies over it or no r
  assert.equal(otherRouteAt(map(false,grey),{x:1,y:1}),null);
 });
 test('a failure about a road adds how to answer it',()=>{
- for(const message of ['A stop is more than 50 metres from a road. Move it onto or next to a road.','Mapped access restrictions block this route. Try a public-road point near the start or destination.'])
-  assert.equal(failureHint(message),'Drag the pin of that stop to a nearby road.');
- for(const message of ['Routing is busy. Try again shortly.','Directions timed out. Try again.','No connected route was found. Try different stops.'])assert.equal(failureHint(message),'');
+ for(const message of ['One stop is more than 50 metres from a road. Move it closer to one.','A private or restricted road blocks this route. Move the start or destination to a public road.'])
+  assert.equal(failureHint(message),'Drag its pin to a road nearby.');
+ for(const message of ['Directions are busy. Try again in a moment.','Directions took too long. Try again.','No road joins these stops. Try different ones.'])assert.equal(failureHint(message),'');
 });

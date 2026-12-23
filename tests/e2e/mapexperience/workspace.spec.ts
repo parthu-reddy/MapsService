@@ -92,7 +92,7 @@ test('superseded resource request cannot restore the old style; Retry recovers r
  let held!:()=>void;const barrier=new Promise<void>(r=>held=r);let delay=true;
  await context.route('**/release.json',async route=>{if(delay){delay=false;await barrier;}await route.continue().catch(()=>{});});
  await page.goto(url);await expect(status(page)).toContainText('Checking');await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
- await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText('Map resources could not be loaded. Check the release and retry.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText('The map didn\'t load. Check your connection and try again.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
 });
 test('late tile response cannot restore old style filter or selection',async({page,context})=>{
  let release!:()=>void,entered!:()=>void,completed!:()=>void,first=true;

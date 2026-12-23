@@ -3,8 +3,9 @@ import {checkPostalPoint,postalRequest,type PostalPoint} from '../map/postal';
 import type {ReleaseClient} from '../map/release';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {pointMessage} from './pin';
+import {COPY} from '../shell/copy';
 
-const CHECKING='Checking exact postal boundaries…';
+const CHECKING=COPY.postal.checking;
 
 export function PostalAtPoint({point,release,onPIN}:{point:[number,number];release?:ReleaseClient;onPIN?:(code:string)=>void}){
  const [result,setResult]=useState<PostalPoint|null>(null);
@@ -22,7 +23,7 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
     if(current&&!controller.signal.aborted){setResult(checked);setMessage(pointMessage(checked));}
    }catch{
     if(current){
-     setMessage('Postal boundaries are unavailable for this lookup.');
+     setMessage(COPY.postal.lookupFailed);
      console.info(JSON.stringify({operation:'postal_point_lookup',stage:'matches',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:controller.signal.aborted?'deadline_exceeded':'response_unavailable'}));
     }
    }finally{clearTimeout(timeout);}

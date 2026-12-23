@@ -154,7 +154,7 @@ test('dropped and stalled requests are reported in readable words and a retry re
  await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
  let release!:()=>void;const stalled=new Promise<void>(done=>release=done);
  await page.route(searchURL,async r=>{await stalled;await r.abort().catch(()=>{});},{times:1});await searchPIN(page);
- await expect(searchStatus(page)).toHaveText('Search timed out. Try again.',{timeout:15000});release();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
+ await expect(searchStatus(page)).toHaveText('Search took too long. Try again.',{timeout:15000});release();await searchPIN(page);await expect(button(page,'Explore PIN boundary')).toBeVisible();
  await openLevel(page,'directions');await button(page,'Check routing availability').click();await expect(button(page,'Calculate directions')).toBeEnabled();
  for(const [i,loc] of recorded.request.locations.entries())for(const [key,label] of [['lon','longitude'],['lat','latitude']])await page.getByLabel(`Stop ${i+1} ${label}`,{exact:true}).fill(String(loc[key]));
  const directions=page.getByRole('status',{name:'Directions status',exact:true});

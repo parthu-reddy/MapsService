@@ -5,13 +5,14 @@ import {headingOf,locationFix,outsideCoverage} from './location';
 import {locationMarker} from './location-marker';
 import {RequestEpoch} from './model';
 import {forgetView} from './view-state';
+import {COPY} from '../shell/copy';
 
 const HELD='View sharing is paused to protect your location.';
 const STOPPED='Following stopped. Your location stays shown in this tab. '+HELD;
-const REVOKED='Location permission denied or revoked. Location cleared; pick coordinates to continue.';
+const REVOKED=COPY.location.revoked;
 /** How far, in screen pixels, another camera move may leave the fix from the middle before following ends. */
 const LET_GO=40;
-const refused=(error:{code:number})=>error.code===1?'Location permission denied. You can still browse and pick coordinates.':error.code===3?'Location timed out. Try again or pick coordinates.':'Location unavailable. You can still browse and pick coordinates.';
+const refused=(error:{code:number})=>error.code===1?COPY.location.denied:error.code===3?COPY.location.timedOut:COPY.location.unavailable;
 
 /** A location fix, asked for only by a press: the Locate button or a directions stop (`once`); asked again while one is shown, it follows the device.
  * `sensitive` stays true after a fix, so that the camera is never remembered or shared again in this tab. Coordinates
@@ -27,7 +28,7 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
  function stopWatching(){watching.current?.();watching.current=null;setFollowing(false);}
  function removeMarker(){stopWatching();marker.current?.remove();marker.current=null;setShown(false);}
  function detach(){epoch.current.next();clearTimeout(timer.current);removeMarker();setLocating(false);}
- function clear(text='Location cleared. You can browse and pick coordinates; sharing stays paused after a location fix.',failed=false){detach();say(text,failed);}
+ function clear(text=COPY.location.cleared,failed=false){detach();say(text,failed);}
  useEffect(()=>{
   let disposed=false,permission:PermissionStatus|undefined;
   const changed=()=>{if(permission?.state==='denied')clear(REVOKED,used.current);};
@@ -67,11 +68,11 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
    return;
   }
   forgetView();removeMarker();used.current=true;
-  if(!window.isSecureContext){say('Location requires a secure connection. You can still browse and pick coordinates.',true);return;}
-  if(!navigator.geolocation){say('Location is unsupported. You can still browse and pick coordinates.',true);return;}
-  onAsked();setLocating(true);say('Waiting for location permission…');const token=epoch.current.next();
+  if(!window.isSecureContext){say(COPY.location.insecure,true);return;}
+  if(!navigator.geolocation){say(COPY.location.unsupported,true);return;}
+  onAsked();setLocating(true);say(COPY.location.waiting);const token=epoch.current.next();
   const finish=(text:string,failed=false)=>{if(!epoch.current.current(token))return false;epoch.current.next();clearTimeout(waiting);setLocating(false);say(text,failed);return true;};
-  const waiting=setTimeout(()=>finish('Location timed out. Try again or pick coordinates.',true),10000);
+  const waiting=setTimeout(()=>finish(COPY.location.timedOut,true),10000);
   timer.current=waiting;
   navigator.geolocation.getCurrentPosition(position=>{
    if(!epoch.current.current(token))return;
@@ -90,11 +91,11 @@ export function useLocation({map,isCountry,onAsked,onShown}:{map:RefObject<MapGL
    let waiting:ReturnType<typeof setTimeout>|undefined,settled=false;
    const fail=(text:string)=>{if(settled)return;settled=true;clearTimeout(waiting);say(text);reject(Error(text));};
    forgetView();used.current=true;
-   if(!window.isSecureContext)return fail('Location requires a secure connection. You can still browse and pick coordinates.');
-   if(!navigator.geolocation)return fail('Location is unsupported. You can still browse and pick coordinates.');
-   onAsked();say('Waiting for location permission…');
+   if(!window.isSecureContext)return fail(COPY.location.insecure);
+   if(!navigator.geolocation)return fail(COPY.location.unsupported);
+   onAsked();say(COPY.location.waiting);
    // The platform's own limit does not cover a permission question left open.
-   waiting=setTimeout(()=>fail('Location timed out. Try again or pick coordinates.'),10000);
+   waiting=setTimeout(()=>fail(COPY.location.timedOut),10000);
    navigator.geolocation.getCurrentPosition(position=>{
     try{
      const fix=locationFix(position);sensitive.current=true;

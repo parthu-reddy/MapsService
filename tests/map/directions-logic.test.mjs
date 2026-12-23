@@ -68,13 +68,13 @@ test('an identical plan changes nothing while pending, in flight, answered or fa
  const h=harness();h.calc.plan(plan());h.calc.plan(plan());assert.equal(h.calls.length,1);assert.equal(h.states.length,1);
  await h.ok(0);h.calc.plan(plan([77,77.001],{vehicle:['1','','','']}));assert.equal(h.states.length,2);
  h.calc.plan(plan([77,77.002]));mock.timers.tick(100);h.calc.plan(plan([77,77.002]));mock.timers.tick(150);assert.equal(h.calls.length,2);
- h.calls[1].reject(Error('Routing is busy. Try again shortly.'));await settle();const count=h.states.length;
+ h.calls[1].reject(Error('Directions are busy. Try again in a moment.'));await settle();const count=h.states.length;
  h.calc.plan(plan([77,77.002]));mock.timers.tick(1000);assert.equal(h.states.length,count);assert.equal(h.calls.length,2);
 });
 test('incomplete and invalid plans cancel what is running and forget it',async()=>{
  for(const [bad,phase,message] of [
   [plan([77,null]),'waiting',/^Choose a start and a destination\.$/],
-  [plan([77,77]),'failed',/^Adjacent stops must differ/],
+  [plan([77,77]),'failed',/^Two stops in a row are the same/],
   [plan([77,77.001],{profile:'truck'}),'failed',/^Truck needs height/]]){
   const h=harness();h.calc.plan(plan());h.calc.plan(bad);
   assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.last().phase,phase);assert.match(h.last().message,message);assert.equal(h.last().retryable,false);assert.equal(h.last().request,null);
@@ -82,7 +82,7 @@ test('incomplete and invalid plans cancel what is running and forget it',async()
   h.calc.plan(plan());mock.timers.tick(250);assert.equal(h.calls.length,2);
  }
  const h=harness({...caps,modes:caps.modes.map(m=>({...m,available:false}))});h.calc.plan(plan());
- assert.equal(h.last().message,'This travel mode is unavailable. Check availability.');assert.equal(h.calls.length,0);
+ assert.equal(h.last().message,'This way of travelling isn\'t available right now.');assert.equal(h.calls.length,0);
 });
 test('a pending plan is dropped when the list becomes incomplete',async()=>{
  const h=harness();h.calc.plan(plan());await h.ok(0);h.calc.plan(plan([77,77.002]));h.calc.plan(plan([77,null]));mock.timers.tick(1000);assert.equal(h.calls.length,1);
@@ -91,16 +91,16 @@ test('a pending plan is dropped when the list becomes incomplete',async()=>{
 test('the deadline is 8 s, or 22 s for the country graph',async()=>{
  for(const [capabilities,ms] of [[caps,8000],[{...caps,scope:'country_development',alternatives_supported:true},22000]]){
   logs.length=0;const h=harness(capabilities);h.calc.plan(plan());mock.timers.tick(ms-1);assert.equal(h.last().phase,'calculating');
-  mock.timers.tick(1);assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.last().phase,'failed');assert.equal(h.last().message,'Directions timed out. Try again.');assert.equal(h.last().retryable,true);
+  mock.timers.tick(1);assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.last().phase,'failed');assert.equal(h.last().message,'Directions took too long. Try again.');assert.equal(h.last().retryable,true);
   const count=h.states.length;h.calls[0].reject(new DOMException('aborted','AbortError'));await settle();assert.equal(h.states.length,count);
   assert.deepEqual(logs.map(l=>l.error_kind),['deadline_exceeded']);
  }
 });
 test('invalid answers and service errors fail, log without places, and can be retried',async()=>{
  const h=harness();h.calc.plan(plan());h.calls[0].resolve({...answer(h.calls[0].request),profile_gate:hash('9')});await settle();
- assert.match(h.last().message,/inconsistent/);assert.equal(h.last().retryable,true);assert.equal(h.last().result,null);
+ assert.match(h.last().message,/went wrong/);assert.equal(h.last().retryable,true);assert.equal(h.last().result,null);
  h.calc.retry();assert.equal(h.last().phase,'calculating');assert.equal(h.last().retryable,false);assert.deepEqual(h.calls[1].request,h.calls[0].request);h.calc.retry();assert.equal(h.calls.length,2);
- h.calls[1].reject(Error('Routing is busy. Try again shortly.'));await settle();assert.equal(h.last().message,'Routing is busy. Try again shortly.');assert.equal(h.last().retryable,true);
+ h.calls[1].reject(Error('Directions are busy. Try again in a moment.'));await settle();assert.equal(h.last().message,'Directions are busy. Try again in a moment.');assert.equal(h.last().retryable,true);
  h.calc.retry();await h.ok(2);assert.equal(h.last().phase,'ready');h.calc.retry();assert.equal(h.calls.length,3);
  assert.equal(logs.length,2);
  for(const line of logs){assert.deepEqual(Object.keys(line),['operation','stage','request_id','elapsed_ms','error_kind']);assert.equal(line.operation,'routing_workflow');assert.equal(line.stage,'directions');assert.equal(line.error_kind,'directions_rejected');const {request_id,...rest}=line;assert.match(request_id,/^[a-f0-9-]{36}$/);assert.doesNotMatch(JSON.stringify(rest),/Place|77/);}
@@ -120,6 +120,6 @@ test('every maneuver type has an icon and bicycle steps on foot say to dismount'
  for(const [profile,mode] of [['bicycle','bicycle'],['pedestrian','pedestrian'],['car','drive']])assert.equal(stepText(m,profile,mode),'Turn left.');
 });
 test('a request that throws at once is still reported after calculating',async()=>{
- const states=[];createCalculator({capabilities:caps,onChange:s=>states.push(s),ask:()=>{throw Error('Routing is busy. Try again shortly.');}}).plan(plan());await settle();
+ const states=[];createCalculator({capabilities:caps,onChange:s=>states.push(s),ask:()=>{throw Error('Directions are busy. Try again in a moment.');}}).plan(plan());await settle();
  assert.deepEqual(states.map(s=>s.phase),['calculating','failed']);
 });

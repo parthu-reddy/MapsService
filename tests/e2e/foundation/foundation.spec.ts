@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 // Only HTTP fault responses are substituted in the explicitly labelled fault
 // cases. Recovery and normal availability use the real owned Go edge process.
 const origins:{origin:string;base:string}[]=JSON.parse(process.env.MAPS_FOUNDATION_ORIGINS!);
-const checking='Checking map availability…',unavailable='The map is not available right now. Try again in a moment.';
+const checking='Looking for the map…',unavailable='The map is not available right now. Try again in a moment.';
 const mapStatus=(page:Page)=>page.getByRole('status',{name:'Map status'});
 const test=base.extend<{audit:void}>({audit:[async({page,context,browser},use,info)=>{
   const diagnostics={project:info.project.name,engine:browser.browserType().name(),version:browser.version(),pageErrors:[] as string[],console:[] as {type:string;text:string}[],network:[] as unknown[],unexpected:[] as string[]};

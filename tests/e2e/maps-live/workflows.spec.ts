@@ -483,7 +483,7 @@ test('original P12-T004 copies safe view links and checks current destination au
  async function returnFromPrivate(label:string,previous:URL,endpoint:string,fields:string[],checkSelection:(page:Page)=>Promise<void>){
   await expect(shareButton(page)).toBeDisabled();
   await expect(linkField(page)).toHaveCount(0);
-  await expect(page.getByText('Public links are paused while the map is focused on a private selection.')).toBeVisible();
+  await expect(page.getByText('You can\'t share this view, because it shows something private.')).toBeVisible();
   await page.getByRole('button',{name:'Return to public map view',exact:true}).click();
   await mapReady(page);
   const restored=await copy();

@@ -97,10 +97,10 @@ for(const [name,plant] of rejects)test('the schema rejects '+name,()=>{
 });
 test('a failed interaction exits non-zero, keeps its message and writes no baseline',async()=>{
   const value=measured(2);
-  value.browsers['chromium-desktop'].interactions.reverse_lookup=summarize([{ok:true,ms:5,message:'done'},{ok:false,ms:null,message:'Search is unavailable. Try again.'}]);
+  value.browsers['chromium-desktop'].interactions.reverse_lookup=summarize([{ok:true,ms:5,message:'done'},{ok:false,ms:null,message:'Search isn\'t working right now. Try again.'}]);
   const result=await record(value);
   assert.equal(result.code,1);
-  assert.match(result.text,/reverse_lookup run 2: Search is unavailable/);
+  assert.match(result.text,/reverse_lookup run 2: Search isn't working/);
   assert.equal(result.read('baseline.json'),null);
   assert.equal(result.read('baseline.failed.json').browsers['chromium-desktop'].interactions.reverse_lookup.median_ms,null);
 });

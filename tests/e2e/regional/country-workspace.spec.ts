@@ -112,7 +112,7 @@ test('India basemap lives in the feature workspace with separate regional servic
   // provider outage/restart acceptance is owned by the separate recovery suite.
   const failurePin=audit.filter(r=>r.url.endsWith('/graph/directions')&&r.status===200).at(-1)!.headers['x-maps-release'];
   await page.route('**/graph/directions',r=>r.fulfill({status:503,contentType:'application/json',headers:{'X-Maps-Release':failurePin,'X-Maps-Contract':'1'},body:JSON.stringify({error:{code:'RELEASE_UNAVAILABLE'}})}));
-  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');await expect(page.getByLabel('Selected route summary')).toHaveCount(0);
+  await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('The map service is having trouble. Wait a moment, then try again.');await expect(page.getByLabel('Selected route summary')).toHaveCount(0);
   await expect(page.getByLabel('Stop 1 longitude',{exact:true})).toHaveValue('77.58762972945192');await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toHaveValue('77.591891');
   await page.unroute('**/graph/directions');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('Directions ready.');await expect(page.getByLabel('Selected route summary')).toContainText((publicRoad.distance_m/1000).toFixed(2)+' km');await expect.poll(()=>color(page,[104,69,192]),{timeout:15000}).toBeGreaterThan(25);
   await page.getByLabel('Stop 2 longitude',{exact:true}).fill('120');await page.getByRole('button',{name:'Calculate directions',exact:true}).click();await expect(page.getByRole('status',{name:'Directions status',exact:true})).toContainText('leaves supported coverage');
@@ -143,7 +143,7 @@ if(process.env.MAPS_COMPACT_PLACES==='1')test('country settlement and selected P
  // ID is not described as a known deletion; no API response is substituted.
  const sourceLink=new URL(origin+base);sourceLink.searchParams.set('feature','osm:node:9223372036854775807');sourceLink.searchParams.set('search_release',found.release.release_id);sourceLink.searchParams.set('index',found.release.index_release);
  await page.goto(sourceLink.href);await expect(state(page)).toHaveText('Streets map ready.',{timeout:45000});
- await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('This source feature is unavailable in this search index. Select another feature.');
+ await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('This place isn\'t in search yet. Choose another one.');
  await expect(page.getByLabel('Selected search detail')).toHaveCount(0);await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);
  await settleAudit();const missing=audit.filter(r=>r.url.includes('/search/features/osm:node:9223372036854775807')).at(-1)!;
  expect(missing.status).toBe(404);expect(JSON.parse(missing.body)).toEqual({error:{code:'FEATURE_UNAVAILABLE',message:'The regional request could not be completed.'}});

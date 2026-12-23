@@ -11,6 +11,7 @@ import {addressLine,NO_MATCHES,type Option} from '../search/results';
 import {createTypeahead} from '../search/typeahead';
 import {placeOptions,stopOptions,type StopOption} from './options';
 import type {StopRow} from './stops';
+import {COPY} from '../shell/copy';
 
 type Props={name:string;row:StopRow;map:MapGL|null;release?:ReleaseClient;suggest:boolean;
  locate?:()=>Promise<[number,number]>;onType:(text:string)=>void;onSet:(endpoint:Endpoint)=>void};
@@ -32,8 +33,8 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
  useEffect(()=>{if(reopen&&input.current===document.activeElement)input.current!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));},[reopen]);
  async function run(work:(signal:AbortSignal,current:()=>boolean)=>Promise<void>){
   const token=clear('Searching…'),c=new AbortController(),current=()=>epoch.current.current(token);abort.current=c;
-  timer.current=setTimeout(()=>{if(current())clear('Search timed out. Try again.');},8000);
-  try{await work(c.signal,current);}catch(e){if(current())setMessage(e instanceof Error?e.message:'Search is unavailable. Try again.');}
+  timer.current=setTimeout(()=>{if(current())clear(COPY.search.timedOut);},8000);
+  try{await work(c.signal,current);}catch(e){if(current())setMessage(e instanceof Error?e.message:COPY.search.unavailable);}
   finally{if(current())clearTimeout(timer.current);}
  }
  function place(id:string,label:string){
@@ -41,15 +42,15 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
   void run(async(signal,current)=>{
    const page=checkSearchPage(await discoveryRequest<SearchPage>('features/'+id,new URLSearchParams({lang:'en'}),signal,release));if(!current())return;
    const feature=page.features[0];
-   if(page.features.length!==1||feature.id!==id)throw Error('This result changed. Submit again before choosing it.');
+   if(page.features.length!==1||feature.id!==id)throw Error(COPY.search.resultChanged);
    const endpoint=featureEndpoint(feature,page.release);
-   if(!endpoint){setMessage('This shape has no exact point endpoint. Pick route coordinates explicitly.');return;}
+   if(!endpoint){setMessage(COPY.search.noPoint);return;}
    remember({text:feature.label.text,place:{id,label:feature.label.text,secondary:addressLine(feature.address)}});
    setMessage('');onSet(endpoint);
   });
  }
  function here(){
-  const token=clear('Waiting for location permission…'),current=()=>epoch.current.current(token);
+  const token=clear(COPY.location.waiting),current=()=>epoch.current.current(token);
   locate!().then(point=>{if(current()){setMessage('');onSet({label:'Your location',id:'coordinate',point});}},(e:Error)=>{if(current())setMessage(e.message);});
  }
  function choose({choice,label}:StopOption){
@@ -64,8 +65,8 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
   if(read.length){setReopen(n=>n+1);return;}
   void run(async(signal,current)=>{
    const v=await discoveryRequest<any>('search',new URLSearchParams({q:searchText(text),limit:'5',lang:'en'}),signal,release);if(!current())return;
-   if(v.kind==='pin'||v.kind==='postcode_observation'){setMessage('A PIN code has no exact point. Choose a place or a coordinate.');return;}
-   const page=checkSearchPage(v);setFound(placeOptions(page.features));setMessage(page.features.length?'Choose a source result. Similar names may refer to different places.':NO_MATCHES);setReopen(n=>n+1);
+   if(v.kind==='pin'||v.kind==='postcode_observation'){setMessage(COPY.route.pinNoPoint);return;}
+   const page=checkSearchPage(v);setFound(placeOptions(page.features));setMessage(page.features.length?COPY.search.pick:NO_MATCHES);setReopen(n=>n+1);
   });
  }
  function change(text:string){

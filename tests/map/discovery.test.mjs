@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
-registerHooks({resolve(s,c,next){return next(s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
+registerHooks({resolve(s,c,next){return next(s==='../shell/copy'?'../shell/copy.ts':s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
 const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText,telephone}=await import('../../apps/web/src/map/discovery.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};
@@ -19,7 +19,7 @@ test('response validation rejects source skew duplicates malformed geometry and 
  assert.equal(checkSearchPage({...page(),features:distinctFeats(0)}).features.length,0);
  assert.equal(checkSearchPage({...page(),features:distinctFeats(49)}).features.length,49);
  assert.equal(checkSearchPage({...page(),features:distinctFeats(50)}).features.length,50);
- assert.throws(()=>checkSearchPage({...page(),features:distinctFeats(51)}),/inconsistent/);
+ assert.throws(()=>checkSearchPage({...page(),features:distinctFeats(51)}),/changed while loading/);
  for(const mutate of [
   p=>p.release.index_release='x',p=>p.release.production_admitted=true,p=>p.release.source_sha256='x',
   p=>p.release.prepared_sha256='x',p=>p.release.coverage_release_id='bad-uuid',p=>p.release.source_id='',p=>p.release.source_effective_at=123,
@@ -32,7 +32,7 @@ test('response validation rejects source skew duplicates malformed geometry and 
   p=>p.features[0].name={private:'inert'},p=>p.features[0].name=undefined,p=>p.features[0].name='x'.repeat(16385),p=>p.features[0].category={private:'inert'},p=>p.features[0].category=undefined,p=>p.features[0].category='k'.repeat(256)+':'+ 'v'.repeat(4097),
   p=>p.features[0].address=null,p=>p.features[0].address=[],p=>p.features[0].address={['a'.repeat(257)]:'v'},p=>p.features[0].address={k:'v'.repeat(16385)},p=>p.features[0].address={k:123},
   p=>p.next_cursor='c'.repeat(4097),p=>p.next_cursor=123
- ]){const p=page();mutate(p);assert.throws(()=>checkSearchPage(p),/inconsistent/);}
+ ]){const p=page();mutate(p);assert.throws(()=>checkSearchPage(p),/changed while loading/);}
  const pointEndW=structuredClone(feature);pointEndW.geometry.coordinates=[-180,-90];assert.equal(checkSearchPage({...page(),features:[pointEndW]}).features.length,1);
  const pointEndE=structuredClone(feature);pointEndE.geometry.coordinates=[180,90];assert.equal(checkSearchPage({...page(),features:[pointEndE]}).features.length,1);
  const node1={...structuredClone(feature),id:'osm:node:1',osm_type:'node',osm_id:'1'},way1={...structuredClone(feature),id:'osm:way:1',osm_type:'way',osm_id:'1'};
@@ -42,7 +42,7 @@ test('response validation rejects source skew duplicates malformed geometry and 
  assert.equal(line10k_a.geometry.coordinates.length,10000);assert.equal(line10k_b.geometry.coordinates.length,10000);assert.equal(line10k_a.geometry.coordinates.length+line10k_b.geometry.coordinates.length,20000);
  assert.equal(checkSearchPage({...page(),features:[line10k_a,line10k_b]}).features.length,2);
  const line10k_b_overflow={...structuredClone(line10k_b),geometry:{type:'LineString',coordinates:[...line10k_b.geometry.coordinates,[77.5,12.5]]}};
- assert.equal(line10k_a.geometry.coordinates.length+line10k_b_overflow.geometry.coordinates.length,20001);assert.throws(()=>checkSearchPage({...page(),features:[line10k_a,line10k_b_overflow]}),/inconsistent/);
+ assert.equal(line10k_a.geometry.coordinates.length+line10k_b_overflow.geometry.coordinates.length,20001);assert.throws(()=>checkSearchPage({...page(),features:[line10k_a,line10k_b_overflow]}),/changed while loading/);
  const boundLabel={...structuredClone(feature),label:{...feature.label,text:'x'.repeat(4096)}};assert.equal(checkSearchPage({...page(),features:[boundLabel]}).features[0].label.text,'x'.repeat(4096));
  const sourceCategory='k'.repeat(256)+':'+ 'v'.repeat(4096);assert.equal(checkSearchPage({...page(),features:[{...structuredClone(feature),category:sourceCategory}]}).features[0].category,sourceCategory);
  const boundKey={...structuredClone(feature),address:{['k'.repeat(256)]:'v'}},boundValue={...structuredClone(feature),address:{k:'v'.repeat(16384)}};
@@ -70,9 +70,9 @@ test('place details are accepted only as the seven checked OpenStreetMap facts',
   website:['http://example.com','javascript:alert(1)','JavaScript://example.com/%0Aalert(1)','data:text/html,x','//example.com','example.com','HTTPS://example.com','https://','https:///path','https:example.com','https://user@example.com','https://user:secret@example.com','https://@example.com','https://exa mple.com','https://example.com/a b','https://example.com\\@evil.example','https://example.com/\u00a0x','https://exa<mple.com','https://ex%61mple.com','https://example.com:port','https://example.com/'+'a'.repeat(240)],
   wheelchair:['Yes','true','partial','yes;no'],
   cuisine:[long],brand:['a\tb'],operator:['a\u007fb']
- }))for(const v of values)assert.throws(()=>checkSearchPage(detailed({[key]:v})),/inconsistent/,key+' '+JSON.stringify(v));
+ }))for(const v of values)assert.throws(()=>checkSearchPage(detailed({[key]:v})),/changed while loading/,key+' '+JSON.stringify(v));
  for(const details of [null,[],'phone',7,{email:'a@example.com'},{'contact:phone':'+918023456789'},{toString:'x'},JSON.parse('{"__proto__":"x"}')])
-  assert.throws(()=>checkSearchPage(detailed(details)),/inconsistent/,JSON.stringify(details));
+  assert.throws(()=>checkSearchPage(detailed(details)),/changed while loading/,JSON.stringify(details));
 });
 test('a telephone link carries only the plus sign and digits',()=>{
  assert.equal(telephone('+91 (80) 2345-67.89'),'tel:+918023456789');assert.equal(telephone('080-2345 6789'),'tel:08023456789');
@@ -86,7 +86,7 @@ test('a suggest page is accepted only with the search release, known kinds and t
  assert.equal(checkSuggestPage({...suggestions(),suggestions:[]},release).suggestions.length,0);
  const many=n=>suggestions(...Array.from({length:n},(_,i)=>({...item,id:'osm:node:'+(100+i)})));
  assert.equal(checkSuggestPage(many(10),release).suggestions.length,10);
- assert.throws(()=>checkSuggestPage(many(11)),/inconsistent/);
+ assert.throws(()=>checkSuggestPage(many(11)),/changed while loading/);
  assert.equal(checkSuggestPage(suggestions({...item,label:'x'.repeat(4096)})).suggestions.length,1);
  for(const mutate of [
   p=>p.release=null,p=>p.release.index_release='x',p=>p.release.production_admitted=true,p=>p.release.source_id='',p=>p.exhaustive=true,p=>delete p.exhaustive,
@@ -96,8 +96,8 @@ test('a suggest page is accepted only with the search release, known kinds and t
   p=>p.suggestions[0].label='',p=>p.suggestions[0].label=7,p=>p.suggestions[0].label='x'.repeat(4097),
   p=>p.suggestions[0].secondary=null,p=>p.suggestions[0].secondary='x'.repeat(4097),p=>delete p.suggestions[0].category,p=>p.suggestions[0].category='x'.repeat(4354),
   p=>p.suggestions[0].point=null,p=>p.suggestions[0].point=[77],p=>p.suggestions[0].point=[77,12,0],p=>p.suggestions[0].point=['77',12],p=>p.suggestions[0].point=[NaN,12],p=>p.suggestions[0].point=[181,12],p=>p.suggestions[0].point=[77,-91]
- ]){const p=suggestions();mutate(p);assert.throws(()=>checkSuggestPage(p),/inconsistent/,String(mutate));}
- assert.throws(()=>checkSuggestPage(null),/inconsistent/);
+ ]){const p=suggestions();mutate(p);assert.throws(()=>checkSuggestPage(p),/changed while loading/,String(mutate));}
+ assert.throws(()=>checkSuggestPage(null),/changed while loading/);
  assert.throws(()=>checkSuggestPage(suggestions(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);
 });
 test('suggest is a path the discovery transport will request',async()=>{
@@ -127,16 +127,16 @@ test('discovery transport bounds streams, cancels readers and never exposes upst
    let cancelled=false;
    const response=bytes.length>1048576?new Response(new ReadableStream({start(c){c.enqueue(bytes);},cancel(){cancelled=true;}}),{headers:{'X-Request-ID':'bad request id private'}}):undefined;
    // Invalid JSON/UTF8 need EOF; overflow must cancel before reaching EOF.
-   if(bytes.length<=1048576){const finite=new Response(bytes);await assert.rejects(run(finite),/inconsistent/);}else{await assert.rejects(run(response),/inconsistent/);assert.equal(cancelled,true);assert.equal(response.body.locked,false);}
+   if(bytes.length<=1048576){const finite=new Response(bytes);await assert.rejects(run(finite),/changed while loading/);}else{await assert.rejects(run(response),/changed while loading/);assert.equal(cancelled,true);assert.equal(response.body.locked,false);}
   }
   const exact=new TextEncoder().encode('"'+'a'.repeat(1048574)+'"');assert.equal(exact.length,1048576);assert.equal((await run(new Response(exact))).length,1048574);
-  const broken=new Response(new ReadableStream({start(c){c.error(Error('PRIVATE-ERROR-CANARY'));}}));await assert.rejects(run(broken),/inconsistent/);assert.equal(broken.body.locked,false);
+  const broken=new Response(new ReadableStream({start(c){c.error(Error('PRIVATE-ERROR-CANARY'));}}));await assert.rejects(run(broken),/changed while loading/);assert.equal(broken.body.locked,false);
   const abort=new AbortController();let entered,cancelled=false;const held=new Promise(r=>entered=r);
   const pending=discoveryRequest('features/osm:node:1',new URLSearchParams(),abort.signal,{fetch:async()=>new Response(new ReadableStream({pull(){entered();},cancel(){cancelled=true;}}))});
   await held;abort.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,true);
-  let fetched=false;await assert.rejects(discoveryRequest('../private',new URLSearchParams(),signal,{fetch:async()=>{fetched=true;throw Error('private');}}),/unavailable/);assert.equal(fetched,false);
-  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_NOT_FOUND","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/no longer available/);
-  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_UNAVAILABLE","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/unavailable in this search index/);
+  let fetched=false;await assert.rejects(discoveryRequest('../private',new URLSearchParams(),signal,{fetch:async()=>{fetched=true;throw Error('private');}}),/isn.t (working|available)|unavailable/);assert.equal(fetched,false);
+  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_NOT_FOUND","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/no longer on the map/);
+  await assert.rejects(run(new Response('{"error":{"code":"FEATURE_UNAVAILABLE","detail":"PRIVATE-ERROR-CANARY"}}',{status:404})),/in search yet/);
   assert.equal(JSON.stringify(logs).includes('CANARY'),false);assert.ok(logs.some(x=>x.cause==='request_cancelled'));
   for(const row of logs){assert.deepEqual(Object.keys(row).sort(),['cause','elapsed_ms','operation','request_id','stage']);assert.equal(row.operation,'public_search');assert.ok(Number.isFinite(row.elapsed_ms));}
  }finally{console.info=original;}

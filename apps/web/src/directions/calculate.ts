@@ -1,6 +1,7 @@
 import {checkDirections,routeRequest,type DirectionSet,type Mode,type RouteCapabilities,type RouteRequest} from '../map/directions';
 import {RequestEpoch} from '../map/model';
 import {complete,type StopRow} from './stops';
+import {COPY} from '../shell/copy';
 
 export type RoutePlan={stops:readonly StopRow[];profile:Mode;ferry:boolean;vehicle:string[]};
 export type RouteState={phase:'waiting'|'calculating'|'ready'|'failed';message:string;request:RouteRequest|null;result:DirectionSet|null;retryable:boolean};
@@ -17,8 +18,8 @@ export function createCalculator({ask,capabilities,onChange}:{ask:(request:Route
   const controller=new AbortController(),token=epoch.next(),started=performance.now(),requestId=crypto.randomUUID();
   const log=(error_kind:'cancelled'|'directions_rejected'|'deadline_exceeded')=>console.info(JSON.stringify({operation:'routing_workflow',stage:'directions',request_id:requestId,elapsed_ms:Math.round(performance.now()-started),error_kind}));
   abandon=()=>{log('cancelled');controller.abort();};
-  deadline=setTimeout(()=>{epoch.next();abandon=null;log('deadline_exceeded');controller.abort();emit('failed','Directions timed out. Try again.',request,null,true);},limit);
-  let result:DirectionSet|null=null,message='Directions are unavailable.';
+  deadline=setTimeout(()=>{epoch.next();abandon=null;log('deadline_exceeded');controller.abort();emit('failed',COPY.route.timedOut,request,null,true);},limit);
+  let result:DirectionSet|null=null,message=COPY.route.unavailable;
   // The wrapper turns a synchronous throw into a rejection, so it is never reported before "calculating".
   try{result=checkDirections(await (async()=>ask(request,controller.signal))(),request);}
   catch(e){if(e instanceof Error)message=e.message;}

@@ -44,6 +44,7 @@ import {WhatsHere} from './WhatsHere';
 import type {Level} from './navigation';
 import {BELOW_PILL} from './space';
 import type {useNavigation} from './useNavigation';
+import {COPY} from './copy';
 
 /** What a deployment served by a pinned release says about its connection to it. */
 export type Connection={message:string;failed:boolean};
@@ -112,12 +113,12 @@ export function Levels({releaseURL,release,countryURL,countryRouting,countrySear
  return <>
   {shortcuts.length>0&&<section className="place-shortcuts"><ChipRow label="Your shortcuts">{shortcuts.map(({place:to,text,Icon})=><Chip key={text} icon={<Icon size={16}/>} onClick={()=>directionsToPlace(to!)}>{text}</Chip>)}</ChipRow></section>}
   {inStudio&&tools.length>0&&<StudioRail tools={tools} chosen={tool} choose={setTool} close={back} wide={wide}/>}
-  <Sheet label="Map panel" detent={detent} onDetentChange={setDetent} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
+  <Sheet label="Map panel" detent={detent} onDetentChange={next=>{if(next!==detent)navigator.vibrate?.(10);setDetent(next);}} placement={wide?'floating-start':'bottom'} offsetTop={BELOW_PILL} onHeightChange={setSheetHeight} onDismiss={depth>1?back:undefined}
    header={<div className="sheet-header">{depth>1&&<IconButton surface="none" label="Back" onClick={back}><ArrowLeft size={20}/></IconButton>}<h1 id="map-panel" ref={heading} tabIndex={-1}>{TITLES[level]}</h1></div>}>
    <div className="workspace">
    {start.error&&<p className="view-error" role="alert">{start.error}</p>}
    {connection&&(level==='home'||connection.failed)&&<div className="release-notice"><p role="status" aria-label="Map version status">{connection.message}</p><button onClick={()=>location.reload()}>Reload current map</button></div>}
-   {privateFocus&&<><p role="status">Public links are paused while the map is focused on a private selection.</p><button disabled={!ready||locating||place.sensitive.current} onClick={camera.returnToPublicView}>Return to public map view</button></>}
+   {privateFocus&&<><p role="status">{COPY.map.privateView}</p><button disabled={!ready||locating||place.sensitive.current} onClick={camera.returnToPublicView}>Return to public map view</button></>}
    <p role="status" aria-label="Selection status" hidden={level!=='home'&&!(level==='place'&&!found)}>{selected.message}</p>
    <Panel {...panel('home')}>
     <InThisView ready={ready} browse={browseFeatures} items={selected.visible} inspect={f=>{selected.choose(f);open('place');}}/>

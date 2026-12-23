@@ -58,7 +58,7 @@ async function coordinate(page:Page){
  const input=page.getByRole('region',{name:'Location search',exact:true});
  await openLevel(input.page(),'results');await input.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('lonlat:'+point.join(','));
  await input.getByRole('button',{name:'Search places',exact:true}).click();
- await expect(input.getByRole('status',{name:'Search status',exact:true})).toHaveText('Exact coordinate selected. Postal boundaries may be ambiguous.');await ready(page);
+ await expect(input.getByRole('status',{name:'Search status',exact:true})).toHaveText('This exact point is selected. More than one PIN code may cover it.');await ready(page);
 }
 /** A reverse lookup is a dropped pin: its card names the nearest places, the PIN boundaries and the permitted areas there. */
 async function reverse(page:Page){
@@ -95,7 +95,7 @@ async function postalOnMap(page:Page){
  expect(Number(query.get('lat'))).toBeGreaterThan(12.97);expect(Number(query.get('lat'))).toBeLessThan(12.98);
  // postal() verifies the wire body. Use the click response and rendered choices
  // here, since Chromium may discard a cached response body from its debugger.
- await expect(controls.getByRole('status',{name:'Postal boundary lookup status',exact:true})).toHaveText('This point matches multiple postal boundaries. No unique address is inferred.');
+ await expect(controls.getByRole('status',{name:'Postal boundary lookup status',exact:true})).toHaveText('More than one PIN code covers this point, so we can\'t say which one is right.');
  for(const pin of postalCodes)await expect(controls.getByRole('button',{name:'Explore PIN '+pin,exact:true})).toBeVisible();
  await expect(controls.getByRole('heading',{name:/^PIN /})).toHaveCount(0);
 }

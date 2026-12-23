@@ -1,5 +1,6 @@
 import type {ReleaseClient} from './release';
 import {coordinate,publicFeatureID} from './model';
+import {COPY} from '../shell/copy';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheelchair'|'cuisine'|'brand'|'operator',string>>;
 export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails};
@@ -13,7 +14,7 @@ export type EndpointChoice={endpoint:Endpoint;destination:boolean;sequence:numbe
 const uuid=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 const hash=(s:unknown)=>typeof s==='string'&&/^sha256:[a-f0-9]{64}$/.test(s);
 const digest=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
-const invalid=()=>Error('Search data is inconsistent or changed. Submit again.');
+const invalid=()=>Error(COPY.search.inconsistent);
 // The source parser accepts a 256-byte tag key and 4096-byte value; category
 // concatenates those with one colon. Keep the complete source value bounded.
 const SOURCE_CATEGORY_LIMIT=256+1+4096;
@@ -84,11 +85,11 @@ export function coordinateEndpoint(raw:string,v:any,allowCountry=false):Endpoint
   const page=checkSearchPage({release:v.coordinate_release,features:[],next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}});
   return {label:'Chosen coordinate; postal coverage may be unavailable',id:'coordinate',release:'Search '+page.release.release_id+' / '+page.release.index_release,point:expected};
  }
- if(v.postal.supported_coverage!==true)throw Error('Coordinate is outside supported coverage.');
+ if(v.postal.supported_coverage!==true)throw Error(COPY.search.coordinateOutside);
  return {label:'Chosen coordinate',id:'coordinate',release:'Postal '+v.postal.release.release_id+' / coverage '+v.postal.release.coverage_release_id,point:expected};
 }
-export function searchText(s:string){if(!s.trim()||new TextEncoder().encode(s).length>128||/[\u0000-\u001f\u007f]/.test(s))throw Error('Enter up to 128 UTF-8 bytes of search text.');return s;}
-const messages:Record<string,string>={SEARCH_UNAVAILABLE:'Local search is unavailable. Try again; coordinate and PIN search may still work.',POSTAL_UNAVAILABLE:'Postal data is unavailable. Try again.',SEARCH_BUSY:'Search is busy. Try again.',PRIVATE_SEARCH_UNAVAILABLE:'Private content search is not connected yet.',OUT_OF_COVERAGE:'This location is outside supported coverage.',UNKNOWN_POSTAL_CODE:'This PIN is unknown in the selected directory.',AMBIGUOUS_COORDINATES:'Use lonlat:longitude,latitude or latlon:latitude,longitude.',FEATURE_NOT_FOUND:'This source feature is no longer available. Submit again.',FEATURE_UNAVAILABLE:'This source feature is unavailable in this search index. Select another feature.',STALE_SEARCH_CONTEXT:'The search release changed. Submit again.',SOURCE_CONTEXT_MISMATCH:'The search source changed. Submit again.',TOO_COMPLEX:'The query exceeds search limits. Use a smaller query or area.'};
+export function searchText(s:string){if(!s.trim()||new TextEncoder().encode(s).length>128||/[\u0000-\u001f\u007f]/.test(s))throw Error(COPY.search.tooLong);return s;}
+const messages:Record<string,string>={SEARCH_UNAVAILABLE:COPY.search.localPartly,POSTAL_UNAVAILABLE:COPY.postal.unavailableTry,SEARCH_BUSY:COPY.search.busy,PRIVATE_SEARCH_UNAVAILABLE:'Private content search is not connected yet.',OUT_OF_COVERAGE:COPY.search.outside,UNKNOWN_POSTAL_CODE:COPY.postal.unknown,AMBIGUOUS_COORDINATES:'Use lonlat:longitude,latitude or latlon:latitude,longitude.',FEATURE_NOT_FOUND:COPY.search.gone,FEATURE_UNAVAILABLE:COPY.search.notIndexed,STALE_SEARCH_CONTEXT:COPY.search.releaseMoved,SOURCE_CONTEXT_MISMATCH:COPY.search.sourceMoved,TOO_COMPLEX:COPY.search.tooWide};
 export async function discoveryRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
  const started=performance.now(),deadline=AbortSignal.any([signal,AbortSignal.timeout(10000)]);
  let response:Response|undefined,stage='request',serviceMessage:string|undefined;
@@ -108,11 +109,11 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
   const data=new Uint8Array(bytes);let offset=0;for(const b of chunks){data.set(b,offset);offset+=b.length;}
   stage='decode';
   let v;try{v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{throw invalid();}
-  if(!response.ok){serviceMessage=messages[v?.error?.code]??'Search could not be completed. Try again.';diagnostic('service_rejected');throw Error(serviceMessage);}
+  if(!response.ok){serviceMessage=messages[v?.error?.code]??COPY.search.failed;diagnostic('service_rejected');throw Error(serviceMessage);}
   return v as T;
  }catch(error){
-  if(deadline.aborted){diagnostic(signal.aborted?'request_cancelled':'request_timeout');if(signal.aborted)throw new DOMException('Search cancelled','AbortError');throw Error('Local search timed out. Try again.');}
-  if(stage==='request'){diagnostic('request_unavailable');throw Error('Local search is unavailable. Try again.');}
+  if(deadline.aborted){diagnostic(signal.aborted?'request_cancelled':'request_timeout');if(signal.aborted)throw new DOMException('Search cancelled','AbortError');throw Error(COPY.search.localTimedOut);}
+  if(stage==='request'){diagnostic('request_unavailable');throw Error(COPY.search.localUnavailable);}
   if(!serviceMessage)diagnostic('response_invalid');
   throw serviceMessage?Error(serviceMessage):invalid();
  }finally{

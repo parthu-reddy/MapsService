@@ -221,10 +221,10 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await expect(postal).toContainText('Source date: Unknown');
   await page.getByLabel('Indian PIN',{exact:true}).fill('345678');
   await page.getByRole('button',{name:'Search PIN',exact:true}).click();
-  await expect(postalState).toHaveText('This PIN is known, but its boundary is unavailable. Neighbours cannot be determined.');
+  await expect(postalState).toHaveText('We know this PIN code but not its area, so we can\'t show its neighbours.');
   await page.getByLabel('Indian PIN',{exact:true}).fill('999999');
   await page.getByRole('button',{name:'Search PIN',exact:true}).click();
-  await expect(postalState).toHaveText('This PIN is unknown in the selected directory.');
+  await expect(postalState).toHaveText('We don\'t know this PIN code. Check the number.');
   expect(postalReads).toBeGreaterThan(0);
   expect(cookieSent,'Public postal reads must omit account cookies').toBe(false);
 

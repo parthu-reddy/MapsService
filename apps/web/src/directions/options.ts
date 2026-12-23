@@ -2,6 +2,7 @@ import type {Direction,Maneuver,RouteCapabilities} from '../map/directions';
 import type {SearchFeature,Suggestion} from '../map/discovery';
 import type {Recent} from '../search/recents';
 import {addressLine,searchOptions,type Option} from '../search/results';
+import {COPY} from '../shell/copy';
 
 export type StopOption=Option|{id:'here';group:undefined;label:string;secondary:string;category:null;choice:{type:'here'}};
 /** What a stop field offers: the device's own place in an empty field, then what search offers. A PIN has no exact point,
@@ -40,4 +41,4 @@ export const stepStreets=(maneuver:Maneuver)=>maneuver.street_names.filter(name=
 export const lineFeatures=(routes:readonly Direction[],selected:number)=>routes.flatMap((route,i)=>route.legs.map(leg=>(
  {type:'Feature' as const,properties:{selected:i===selected,route_id:route.id},geometry:{type:'LineString' as const,coordinates:leg.coordinates}})));
 /** A failure about reaching a road can be answered by moving a pin. */
-export const failureHint=(message:string)=>/\broad\b|snap/i.test(message)?'Drag the pin of that stop to a nearby road.':'';
+export const failureHint=(message:string)=>message===COPY.route.offRoad||message===COPY.route.blocked?COPY.route.dragHint:'';

@@ -43,7 +43,7 @@ body:has(.shell){overflow:hidden}
 .shell .pin-marker{pointer-events:none}
 /* The package's pin rims itself with the paper colour, which is nearly the ground of the dark map. */
 .shell .pin-marker>*{border-color:var(--color-white)!important}
-.shell .pin-marker>*{animation:maps-pin-drop var(--duration-slow) var(--ease-spring) backwards}
+.shell .pin-marker>*{animation:maps-pin-drop var(--duration-slow) var(--ease-out) backwards}
 @keyframes maps-pin-drop{from{transform:translateY(-28px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.shell .pin-marker>*{animation:none}}
 
