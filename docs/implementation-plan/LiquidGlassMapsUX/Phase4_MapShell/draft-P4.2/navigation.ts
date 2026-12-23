@@ -1,0 +1,45 @@
+import type {Detent} from '@labouffe/ui';
+
+/** Every place the sheet can be. What a level shows lives in the map's hooks and the panels; this is only its name, so
+ * nothing private can reach the browser's history, which keeps the names across a reload. */
+export const LEVELS=['home','results','place','pin-code','directions','layers','account','studio'] as const;
+export type Level=typeof LEVELS[number];
+export type Navigation={stack:readonly Level[];detent:Detent};
+export type Move={type:'open';level:Level}|{type:'back'}|{type:'home'}|{type:'detent';detent:Detent}
+ /** The browser went to a history entry this page wrote. */
+ |{type:'restored';stack:readonly Level[]};
+
+/** How much of a phone's screen a level takes when it opens. */
+const OPENS_AT:Record<Level,Detent>={home:'peek',results:'half',place:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'full'};
+const at=(stack:readonly Level[]):Navigation=>({stack,detent:OPENS_AT[stack.at(-1)!]});
+export const HOME=at(['home']);
+export const levelOf=(state:Navigation):Level=>state.stack.at(-1)!;
+export const sameStack=(a:readonly Level[],b:readonly Level[])=>a.length===b.length&&a.every((level,i)=>level===b[i]);
+
+export function navigate(state:Navigation,move:Move):Navigation{
+ const {stack}=state;
+ switch(move.type){
+  case 'detent':return move.detent===state.detent?state:{stack,detent:move.detent};
+  case 'home':return stack.length===1?state:HOME;
+  case 'back':return stack.length===1?state:at(stack.slice(0,-1));
+  case 'restored':return sameStack(stack,move.stack)?state:at(move.stack);
+  case 'open':{
+   // A level that is already open further down is returned to, so Back never walks through the same one twice.
+   const open=stack.indexOf(move.level);
+   if(open<0)return at([...stack,move.level]);
+   if(open<stack.length-1)return at(stack.slice(0,open+1));
+   return state.detent==='peek'?at(stack):state;
+  }
+ }
+}
+
+/** What the browser's history needs after a move: a new entry, some steps back, or nothing. */
+export function historyStep(before:readonly Level[],after:readonly Level[]):{push:readonly Level[]}|{back:number}|null{
+ if(sameStack(before,after))return null;
+ return before.length>after.length&&sameStack(before.slice(0,after.length),after)?{back:before.length-after.length}:{push:after};
+}
+/** The stack in a history entry, or null for an entry this page did not write. */
+export function readEntry(state:unknown):Level[]|null{
+ const stack=typeof state==='object'&&state!==null&&'sheet' in state?state.sheet:null;
+ return Array.isArray(stack)&&stack[0]==='home'&&new Set(stack).size===stack.length&&stack.every(level=>LEVELS.includes(level))?stack as Level[]:null;
+}
