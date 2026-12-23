@@ -206,5 +206,31 @@
       "tests.deploy.test_stack_rollout.Rollout.test_mount_checks_name_every_long_running_service_and_fail_one_with_no_answer"
     ],
     "expect": "test_mount_checks_name_every_long_running_service_and_fail_one_with_no_answer"
+  },
+  {
+    "name": "registry_asked_for_every_image",
+    "file": "scripts/deploy/stack.py",
+    "old": "PULL = 'pull --quiet --policy missing'",
+    "new": "PULL = 'pull --quiet'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_only_images_the_server_lacks_are_asked_of_the_registry"
+    ],
+    "expect": "test_only_images_the_server_lacks_are_asked_of_the_registry"
+  },
+  {
+    "name": "registry_asked_for_the_tools_image",
+    "file": "scripts/deploy/stack.py",
+    "old": "docker image inspect '__TOOLS_IMAGE__' >/dev/null 2>&1 || docker pull",
+    "new": "docker pull",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_only_images_the_server_lacks_are_asked_of_the_registry"
+    ],
+    "expect": "test_only_images_the_server_lacks_are_asked_of_the_registry"
   }
 ]

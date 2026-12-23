@@ -224,6 +224,7 @@ class Order(unittest.TestCase):
         def compose(target, script, operation, stage, **kwargs):
             calls.append(stage)
             if stage == 'pull':
+                self.assertEqual(script, '__COMPOSE__ pull --quiet --policy missing')  # an old image may be on the server alone
                 pulling.set()
                 self.assertTrue(searching.wait(5), 'the CA key search does not run beside the pull')
                 if pull:

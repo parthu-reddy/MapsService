@@ -144,6 +144,8 @@ class Sandbox:
         self.maps = self.root/'maps'
         self.runtime, self.private = self.maps/'runtime', self.maps/'runtime/private'
         self.containers, self.events, self.faults = {}, [], []
+        self.on_server, self.in_registry = True, False  # the pinned images, as after the registry's clean-up
+        self.pulled = []
         self.fail = None  # a service whose start fails, or a maps-db action that does
         self.own_python, self.compiled = False, (None, None)
         self.ids = itertools.count(1)
@@ -244,9 +246,19 @@ class Sandbox:
         if command == 'cp':
             Path(rest[1]).write_text('maps-db')
             return 0, ''
-        if command in ('pull', 'rm'):
+        if command == 'image':
+            return int(not self.on_server), ''
+        if command == 'pull':
+            return self.pull('tools', missing=False)
+        if command == 'rm':
             return 0, ''
         raise ValueError('unknown docker command')
+
+    def pull(self, what, missing):
+        if missing and self.on_server:
+            return 0, ''
+        self.pulled.append(what)
+        return int(not self.in_registry), ''
 
     def compose(self, argv):
         options, words = {}, iter(argv)
@@ -269,7 +281,9 @@ class Sandbox:
                 self.events.append(('database', rest[-1]))
                 return int(rest[-1] == self.fail), ''
             return 0, ''
-        if word in ('pull', 'cp'):
+        if word == 'pull':
+            return self.pull('services', '--policy missing' in ' '.join(rest))
+        if word == 'cp':
             return 0, ''
         raise ValueError('unknown compose command')
 

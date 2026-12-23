@@ -117,6 +117,7 @@ SERVER_ROOT = '/opt/maps'
 SERVER_RUNTIME = f'{SERVER_ROOT}/runtime'
 SERVER_REPO = f'{SERVER_ROOT}/repo'
 SERVICE_INPUTS = f'{SERVER_REPO}/deploy/service_inputs.py'
+PULL = 'pull --quiet --policy missing'
 # The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory);
 # national_basemap.py push puts it here and Martin mounts it read-only.
 SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
@@ -431,15 +432,16 @@ before=$(containers)
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
 hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 # Every image comes from OCIR by digest (Phase 6); nothing is built or loaded here. maps-db comes out of the pinned tools
-# image instead of being built on a laptop.
-$C pull --quiet
+# image instead of being built on a laptop. Only an image the server lacks is asked of the registry: a digest never changes,
+# and the registry's clean-up deletes earlier images that the server keeps for a rollback.
+$C __PULL__
 # Martin mounts the national archive read-only; without it Martin and then public fail with errors that do not say why.
 [ -s __BASEMAP__/basemap.mbtiles ] || { echo basemap_archive_missing >&2; exit 4; }
 # Valhalla and the release service mount the national data read-only; national_services.py push puts it there.
 [ -s __NATIONAL_MANIFEST__ ] || { echo national_data_missing >&2; exit 5; }
 # The nominatim service serves the sealed national search build; national_search.py seal writes this manifest.
 [ -s __SEARCH_MANIFEST__ ] || { echo national_search_missing >&2; exit 6; }
-docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
+docker image inspect '__TOOLS_IMAGE__' >/dev/null 2>&1 || docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
 rm -f __TOOLS__/applied
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
@@ -578,7 +580,7 @@ def up_script(tools_image):
     script = UP_SCRIPT
     for name, value in dict(COMPOSE=COMPOSE, TOOLS=TOOLS, RUNTIME=SERVER_RUNTIME, BASEMAP=SERVER_BASEMAP, PROJECT=PROJECT,
                             NATIONAL_MANIFEST=SERVER_NATIONAL_MANIFEST, SEARCH_MANIFEST=SERVER_SEARCH_MANIFEST,
-                            SERVICE_INPUTS=SERVICE_INPUTS, INPUTS_OVERRIDE=INPUTS_OVERRIDE, TOOLS_IMAGE=tools_image,
+                            SERVICE_INPUTS=SERVICE_INPUTS, INPUTS_OVERRIDE=INPUTS_OVERRIDE, PULL=PULL, TOOLS_IMAGE=tools_image,
                             STARTED='|'.join(STARTED_FIRST), BOOT_UNIT_B64=base64.b64encode(BOOT_UNIT.encode()).decode(),
                             BOOT_NAME=BOOT_NAME, RETIRED_UNIT=RETIRED_UNIT).items():
         script = script.replace(f'__{name}__', value)
@@ -1369,7 +1371,7 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as worker:
         search = worker.submit(timings.beside, 'ca_key_search', ca_key_search, target)
         with timings.part('pull'):
-            remote_compose(target, '__COMPOSE__ pull --quiet', 'stack_deploy', 'pull', timeout=900)
+            remote_compose(target, f'__COMPOSE__ {PULL}', 'stack_deploy', 'pull', timeout=900)
             pulled = len(set(remote.run(target, operate.IMAGE_IDS, 'stack_deploy', 'images_after', root=True).split()) - images_before)
             stages['pull'] = 'done' if pulled else 'reused'
         with timings.part('ca_key_search_wait'):

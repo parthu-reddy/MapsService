@@ -275,6 +275,15 @@ class Rollout(Rolled):
         self.assertIn('secrets_install_failed:1', done.stderr)
         self.assertEqual(box.events, [('up', ('secrets-init',))])
 
+    def test_only_images_the_server_lacks_are_asked_of_the_registry(self):
+        box = self.box()  # the registry has deleted them all: on 23 December a rollback stopped here
+        self.assertEqual(box.pulled, [])
+        box.on_server = False
+        self.run_box(box, set(), failed=1)
+        box.in_registry, box.pulled = True, []
+        self.run_box(box, set())
+        self.assertEqual(box.pulled, ['services', 'tools'])
+
     def test_a_failing_migration_leaves_no_applied_mark(self):
         box = self.box()
         box.fail = 'migrate'
