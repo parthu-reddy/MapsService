@@ -232,5 +232,18 @@
       "tests.deploy.test_service_inputs.Rollout.test_only_images_the_server_lacks_are_asked_of_the_registry"
     ],
     "expect": "test_only_images_the_server_lacks_are_asked_of_the_registry"
+  },
+  {
+    "name": "one_current_container_is_enough",
+    "file": "scripts/deploy/service_inputs.py",
+    "old": "bool(labels) and all(row.get(HASH)",
+    "new": "bool(labels) and any(row.get(HASH)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_service_inputs.Rollout.test_a_service_is_current_only_when_each_of_its_containers_is"
+    ],
+    "expect": "test_a_service_is_current_only_when_each_of_its_containers_is"
   }
 ]

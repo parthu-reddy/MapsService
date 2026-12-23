@@ -1,6 +1,16 @@
 # Handover, 23 December 2026
 
-Phases 1, 2, 3 and 5 are finished, and so are P6.1, P6.4 and P6.5. Phase 4 runs in a session of its own since 23 December.
+**Phases 1 to 6 are finished** (23 December), on `claude/faster-pipeline-phase6-d22b10`, not pushed. Next is phase 7, with the user's go-ahead.
+
+- **Five of the six phase 6 checks pass** on `5bebde24b`, among them `same_verdicts`: 982 verdicts unchanged, 142 new defects killed, six `p14_phase1` defects not run. Do not
+  repeat that two-hour run. Its record is `verdicts-after.json` in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`
+- **`preflight_quick` fails:** 101.4, 105.6, 107.5, 111.8 and 119.6 s, median 107.5 s, limit 75 s, on a Mac that other sessions also used. More files at a time do not solve it
+  (4: 98.6 s, 6: 82.7 s, 8: 95.2 s and a foundation test failed). The tests must cost less; `prof/` in that folder shows where: 164 Python starts of `settle`, 106 rollouts, 936 git
+  calls. That work was stopped before any change. The plan now records this
+  as a missed target and moves on, because the user wants no more time spent on testing (23 December). Speed it up only if the user asks. The limit stays at 75 s.
+- Then: ask before a push.
+- The user wants only the few main things tested (23 December). Run the affected tests once and nothing wider.
+
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
 [phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
 
@@ -31,7 +41,7 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 1. **Deploy.** 42 s with no change, 57 s for a Caddyfile change, 77 s for one image, 83 s for an app change, 121 s when everything restarts, against 238 to 280 s
    ([phase 5](Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)).
 2. **Preflight, 89 s on a quiet Mac.** The deploy tests run four files at a time since phase 5 (79 s). `foundation` is now the longest group (84 s).
-3. **Cleanup, 94 s,** no longer holds up the ship since phase 4: it goes on when the pins are written. Not yet seen on a real ship.
+3. **Cleanup, 94 s,** no longer holds up the ship: the deploy of `d95e89825` started 8 s after the pins, while cleanup still ran.
 
 ## How to split the work into sessions
 
@@ -44,12 +54,11 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
-| 1, 2, 3, 5 | nothing | | |
-| 4 One run | built and tested on this Mac; one real ship (P4.6) | now | a yes for that ship. The scan work in P4.3 stays on hold |
+| 1 to 5 | nothing | | |
 | 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
 | 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
 
-Recommended order: 4, 6, 7.
+Recommended order: 6, 7.
 
 ## Not proven yet
 

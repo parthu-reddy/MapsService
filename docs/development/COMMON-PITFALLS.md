@@ -142,6 +142,7 @@ from prevention that still depends on following the instructions.
 | [CP-137](#cp-137-a-rollback-that-asks-the-registry-fails-once-the-registry-is-cleaned) | Rollback | Pull only images the server lacks, and do a real rollback after changing retention or deploy code. |
 | [CP-138](#cp-138-tests-that-pass-can-still-break-the-time-limit-of-their-group) | Adding tests | Run the whole preflight before a push that adds tests; a group over its limit refuses every ship. |
 | [CP-139](#cp-139-two-subagents-with-one-scratch-folder-run-each-others-scripts) | Subagents | Give each subagent a scratch folder of its own, and check the diff of every worktree afterwards. |
+| [CP-140](#cp-140-a-job-that-needs-another-can-still-run-when-that-one-was-skipped) | CI workflows | With a status function in `if`, ask for `needs.<job>.result == 'success'` for every needed job. |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6124,3 +6125,11 @@ One subagent left `tests.py` and `edit.py` in the shared scratch folder. Another
 package, which ran the edit and rewrote a file in the wrong worktree.
 
 Prevention rule: name a separate scratch folder in each subagent's brief, never call a helper `tests.py`, and check `git status` in every worktree after each subagent.
+
+## CP-140: A job that `needs` another can still run when that one was skipped
+
+**FasterPipeline Phase 4, 23 December 2026** ([record](../implementation-plan/FasterPipeline/Phase4_OneRun/mistakes_and_improvements.md)):
+The job that writes the image pins has its own `if` with a status function, because builds may be skipped. Such a condition replaces GitHub's rule that every needed
+job must succeed. Listing the new `checks` job under `needs` alone would have let pins be written when the checks were skipped. Found while designing, before it ran.
+
+Prevention rule: when a job's `if` uses `always()` or `!cancelled()`, name the result it requires of every needed job, and test the condition over all combinations of results.

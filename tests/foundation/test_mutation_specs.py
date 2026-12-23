@@ -3,16 +3,13 @@ scripts/testing/mutate.py refuse the run, so the defect is never planted; on 22 
 stale that way. Kept out of test_mutate.py, which mutate.json's defects run: this test fails on any file under mutation."""
 import ast
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def specs():
-    found = {p for top in ('tests', 'internal', 'proxy') for pattern in ('mutations/*.json', '*_mutations.json')
-             for p in (ROOT/top).rglob(pattern) if 'node_modules' not in p.parts}
-    return sorted(found)
+sys.path.insert(0, str(ROOT/'scripts/testing'))
+from mutation_verdicts import specs  # noqa: E402
 
 
 class MutationSpecs(unittest.TestCase):

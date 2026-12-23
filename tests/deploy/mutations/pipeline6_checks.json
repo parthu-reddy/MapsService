@@ -1,0 +1,158 @@
+[
+ {
+  "name": "preflight_in_the_working_folder",
+  "file": "scripts/deploy/preflight.py",
+  "old": "run_checks(copy/'tree', logs, run_id, stopped)",
+  "new": "run_checks(ROOT, logs, run_id, stopped)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight.Checks.test_the_working_folder_does_not_change_the_result"
+  ],
+  "expect": "test_the_working_folder_does_not_change_the_result"
+ },
+ {
+  "name": "deploy_change_treated_as_a_document",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "current is True and found == {} and",
+  "new": "current is True and found is not None and set(found) <= {'files'} and",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Answer.test_nothing_needs_every_question_answered_with_no_difference"
+  ],
+  "expect": "test_nothing_needs_every_question_answered_with_no_difference"
+ },
+ {
+  "name": "two_defects_share_one_copy",
+  "file": "scripts/testing/mutate.py",
+  "old": "    def defect(self, entry):\n        copy = self.free.get()\n",
+  "new": "    def defect(self, entry):\n        copy = self.free.queue[0]\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_mutate.OneAtATime.test_defects_that_run_side_by_side_never_share_a_copy"
+  ],
+  "expect": "test_defects_that_run_side_by_side_never_share_a_copy"
+ },
+ {
+  "name": "catches_ignores_gh_calls",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "        if calls:\n            raise Fail(f'{case}: {len(calls)} gh calls were made')\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.Phase6.test_a_ship_must_stop_at_its_preflight_with_no_gh_call"
+  ],
+  "expect": "test_a_ship_must_stop_at_its_preflight_with_no_gh_call"
+ },
+ {
+  "name": "quick_judges_the_fastest_run",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "median = statistics.median(times)",
+  "new": "median = times[0]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.Phase6.test_the_median_of_five_whole_runs_is_judged"
+  ],
+  "expect": "test_the_median_of_five_whole_runs_is_judged"
+ },
+ {
+  "name": "quick_counts_one_run_five_times",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "if len({record.get('finished') for record in records}) != PREFLIGHT_RUNS:",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.Phase6.test_records_that_are_not_five_runs_of_one_commit_are_refused"
+  ],
+  "expect": "test_records_that_are_not_five_runs_of_one_commit_are_refused"
+ },
+ {
+  "name": "cleanup_ignores_a_copy_left",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "if found['left'] or found['running']:",
+  "new": "if found['running']:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.Phase6.test_a_copy_or_a_check_left_behind_is_refused"
+  ],
+  "expect": "test_a_copy_or_a_check_left_behind_is_refused"
+ },
+ {
+  "name": "nothing_accepts_a_served_commit_that_ended",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "if served['ended'] == 'nothing' or not (served['dispatched'] or served['deployed']):",
+  "new": "if False:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.Phase6.test_a_served_commit_that_ends_with_nothing_is_refused"
+  ],
+  "expect": "test_a_served_commit_that_ends_with_nothing_is_refused"
+ },
+ {
+  "name": "verdicts_of_another_spec_version_accepted",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "    if outdated:\n        raise Fail(f'the --after record",
+  "new": "    if False:\n        raise Fail(f'the --after record",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.SameVerdicts.test_a_record_of_another_version_of_a_spec_is_refused"
+  ],
+  "expect": "test_a_record_of_another_version_of_a_spec_is_refused"
+ },
+ {
+  "name": "verdicts_hide_what_was_not_run",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "named = f'not run, by name: {\", \".join(allowed) or \"none\"}'",
+  "new": "named = 'not run, by name: none'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.SameVerdicts.test_a_defect_that_was_not_run_is_named_in_the_reason"
+  ],
+  "expect": "test_a_defect_that_was_not_run_is_named_in_the_reason"
+ },
+ {
+  "name": "untouched_not_looked_at_during",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "(('while a defect was planted', during), ('after the run', after))",
+  "new": "(('after the run', after),)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.CheckoutUntouched.test_a_run_that_touches_the_checkout_only_while_a_defect_is_planted_is_refused"
+  ],
+  "expect": "test_a_run_that_touches_the_checkout_only_while_a_defect_is_planted_is_refused"
+ },
+ {
+  "name": "untouched_not_looked_at_after",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "('after the run', after)",
+  "new": "('after the run', before)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.CheckoutUntouched.test_a_file_left_changed_added_or_removed_is_refused"
+  ],
+  "expect": "test_a_file_left_changed_added_or_removed_is_refused"
+ }
+]

@@ -19,9 +19,8 @@ the report does not have.
 
 publish-images calls foundation-checks as its job `checks`, so a publish run also lists jobs `checks / <name>`. They are
 read the same way, with the names without that prefix. `pins_seconds` runs from the run's start to the end of its `pins`
-job, the moment a ship goes on; `checks_seconds` of a publish run to the end of `checks / verify`. A ship with no
-foundation-checks run of its own takes its checks time from its publish run. Runs from before have neither and are read
-as they are.
+job, the moment a ship goes on; `checks_seconds` of a publish run to the end of `checks / verify`. A ship takes
+its checks time from its publish run, whatever else ran beside it. Runs from before have neither and are read as they are.
 """
 import argparse
 import concurrent.futures
@@ -312,6 +311,8 @@ def read_ship(path):
     return dict(started=document['started'], commit=commit if commit is None else safe(commit),
                 seconds=document['elapsed_ms'] / 1000, passed=document['passed'] is True,
                 skip_publish=document['skip_publish'] is True, error_kind=safe(document['error_kind']),
+                # Receipts written before P6.2 have no such key: every one of them went on to deploy or failed.
+                nothing_to_ship=document.get('nothing_to_ship') is True,
                 stages=[dict(name=safe(s['name']), seconds=s['elapsed_ms'] / 1000,
                              run_id=None if s['run_id'] is None else int(s['run_id']),
                              error_kind=safe(s['error_kind'])) for s in document['stages']],
@@ -366,7 +367,8 @@ def facts(deploys, listed, ships):
         published = [r for r in rows['publish'] or [] if r['status'] == 'completed' and r['conclusion'] == 'success']
         changed = deploy is not None and pins is not None and deploy['pins'] != pins
         commit = max(published, key=lambda r: r['_'])['sha'] if published else None
-        shipped = [s['commit'] for s in ships if s['passed'] and not s['skip_publish'] and inside(s['_'], after, upto)]
+        shipped = [s['commit'] for s in ships if s['passed'] and not s['skip_publish'] and not s['nothing_to_ship']
+                   and inside(s['_'], after, upto)]
         if not published and shipped:
             commit = shipped[-1]
         out.append(dict(after=after, upto=upto, deploy=deploy, rows=rows, publishing=bool(published or shipped) or changed,
@@ -392,7 +394,7 @@ def build(evidence, ask=gh, run_git=git, cache=None, last=None):
             problems.append(f'{workflow} runs unknown: {failure}')
     groups = facts(deploys, listed, ships)
     if not groups[-1]['deploy'] and not any(groups[-1]['rows'].values()) and \
-            not any(inside(s['_'], groups[-1]['after'], None) for s in ships):
+            not any(inside(s['_'], groups[-1]['after'], None) and not s['nothing_to_ship'] for s in ships):
         groups.pop()
     previous = None  # commit of the publishing deploy before this ship
     for group in groups:
@@ -421,11 +423,11 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
     # The publish run whose pins this ship could take: the newest whose `pins` succeeded, whatever happened to it later.
     pinned = next((a for a in reversed(runs) if a['kind'] == 'publish' and a['pins_seconds'] is not None),
                   good['publish'])
-    checked_in_publish = not any(a['kind'] == 'checks' for a in runs) and bool(pinned) and \
-        pinned['checks_seconds'] is not None
+    # The ship waited for these checks. A foundation-checks run started beside it, by hand, held nothing up.
+    checked_in_publish = bool(pinned) and pinned['checks_seconds'] is not None
     commit = group['publish_commit']
     if not published:
-        commit = next((s['commit'] for s in reversed(mine) if s['commit']), None) or \
+        commit = next((s['commit'] for s in reversed(mine) if s['commit'] and not s['nothing_to_ship']), None) or \
             (good['checks'] and good['checks']['commit'])
     complete = known and not any(a['outcome'] == 'unknown' for a in runs)
     oldest, commit_status = None, 'unknown'

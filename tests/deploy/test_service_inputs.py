@@ -254,6 +254,18 @@ class Rollout(Rolled):
         del box.containers['valhalla']
         self.run_box(box, VALHALLA)
 
+    def test_a_service_is_current_only_when_each_of_its_containers_is(self):
+        box = self.box()
+        second = box.create('a second proxy', '', {})  # nothing follows the proxy
+        second['Config']['Labels'] = dict(box.containers['proxy']['Config']['Labels'])
+        self.assertEqual(stale(box), set())
+        for name in ('proxy', 'a second proxy'):
+            labels, key = box.containers[name]['Config']['Labels'], 'com.docker.compose.config-hash'
+            with self.subTest(old=name):
+                held, labels[key] = labels[key], 'of the old image'
+                self.assertEqual(stale(box), {'proxy'})
+                labels[key] = held
+
     def test_a_stopped_container_is_started_and_not_replaced(self):
         box = self.box()
         box.containers['valhalla']['State']['Running'] = False

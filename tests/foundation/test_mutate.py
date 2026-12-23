@@ -366,6 +366,24 @@ class OneAtATime(Repository):
         self.assertEqual([p for p in overlapping if p[0].startswith('alone')], [])
         self.assertEqual(len(runs), 12)  # a baseline and a defect each
 
+    def test_defects_that_run_side_by_side_never_share_a_copy(self):
+        for name in ('one.py', 'two.py'):
+            self.write(name, "x = 'GOOD'\n")
+        self.commit()
+        # A mutated run waits for the other defect to be planted too, then looks: the other file must be unmutated.
+        code = ("import sys, time; from pathlib import Path\n"
+                "mine, other, shared = sys.argv[1], sys.argv[2], Path(sys.argv[3])\n"
+                "if 'BAD' not in Path(mine).read_text(): sys.exit(0)\n"
+                "(shared/mine).touch(); end = time.monotonic() + 20\n"
+                "while not (shared/other).exists() and time.monotonic() < end: time.sleep(0.02)\n"
+                "time.sleep(0.2)\n"
+                "sys.exit('test_other_mutated' if 'BAD' in Path(other).read_text() else 'test_guard')\n")
+        entries = [self.entry(mine, code=code, args=[mine, other, str(self.outside)]) | {'file': mine}
+                   for mine, other in (('one.py', 'two.py'), ('two.py', 'one.py'))]
+        with unittest.mock.patch.object(mutate, 'WORKERS', 2):
+            _, results = self.run_spec(entries)
+        self.assertEqual({r['outcome'] for r in results.values()}, {'killed'})
+
     def test_node_tests_over_performance_measure_time(self):
         self.assertTrue(mutate.measures_time({'command': ['node', '--test', 'tests/performance/p14-load.test.mjs']}))
         self.assertFalse(mutate.measures_time({'command': ['node', '--test', 'tests/map/capabilities.test.mjs']}))

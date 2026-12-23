@@ -1,0 +1,444 @@
+[
+ {
+  "name": "vault_check_installs",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "if [ \"$CHECK\" = 1 ]; then\n",
+  "new": "if [ \"$CHECK\" = 2 ]; then\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+  ],
+  "expect": "test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+ },
+ {
+  "name": "vault_check_leaves_out_secrets_env",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "relay-dsn areas-dsn areas-config.json secrets.env\"",
+  "new": "relay-dsn areas-dsn areas-config.json\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+  ],
+  "expect": "test_a_check_names_what_a_run_would_replace_and_changes_nothing"
+ },
+ {
+  "name": "vault_check_creates_an_absent_value",
+  "file": "scripts/deploy/vault_secrets.sh",
+  "old": "    [ \"$CHECK\" != 1 ] || { printf 'absent secret: %s\\n' \"$1\" >&2; exit 1; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.Vault.test_a_check_fails_on_an_absent_or_unreadable_value_and_creates_none"
+  ],
+  "expect": "test_a_check_fails_on_an_absent_or_unreadable_value_and_creates_none"
+ },
+ {
+  "name": "ca_check_issues_a_ca",
+  "file": "scripts/deploy/internal_ca.sh",
+  "old": "  [ \"${MAPS_SECRETS_CHECK:-}\" != 1 ] || { echo due; exit 0; }\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.InternalCA.test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+  ],
+  "expect": "test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+ },
+ {
+  "name": "ca_check_issues_leaves",
+  "file": "scripts/deploy/internal_ca.sh",
+  "old": "[ \"$renew\" = 1 ] || exit 0\n[ \"${MAPS_SECRETS_CHECK:-}\" != 1 ] || { echo due; exit 0; }\n",
+  "new": "[ \"$renew\" = 1 ] || exit 0\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_public_ingress.InternalCA.test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+  ],
+  "expect": "test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+ },
+ {
+  "name": "plan_failure_taken_as_nothing",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "found = dict(commit=commit, nothing=False, capabilities=None, unknown=[kind]",
+  "new": "found = dict(commit=commit, nothing=True, capabilities=None, unknown=[kind]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_no_copy_or_no_answer_is_never_nothing"
+  ],
+  "expect": "test_no_copy_or_no_answer_is_never_nothing"
+ },
+ {
+  "name": "unread_server_taken_as_nothing",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "        answered, value = ask('server', server)\n",
+  "new": "        answered, value = ask('server', server)\n        if not answered:\n            unknown.pop()\n            answered, value = True, (None, None, {})\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Answer.test_nothing_needs_every_question_answered_with_no_difference"
+  ],
+  "expect": "test_nothing_needs_every_question_answered_with_no_difference"
+ },
+ {
+  "name": "web_not_current_ignored",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "and current is True and found == {}",
+  "new": "and mapped and found == {}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Answer.test_nothing_needs_every_question_answered_with_no_difference"
+  ],
+  "expect": "test_nothing_needs_every_question_answered_with_no_difference"
+ },
+ {
+  "name": "capabilities_not_asked",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "_, capabilities = ask('capabilities', ship.capabilities)",
+  "new": "capabilities = {}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_an_unanswered_question_goes_on_and_names_it"
+  ],
+  "expect": "test_an_unanswered_question_goes_on_and_names_it"
+ },
+ {
+  "name": "working_folder_instead_of_copy",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "str(tree/'scripts/deploy/ship_plan.py')",
+  "new": "str(ROOT/'scripts/deploy/ship_plan.py')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_a_commit_of_documents_only_is_nothing_to_ship_whatever_the_working_folder_holds"
+  ],
+  "expect": "test_a_commit_of_documents_only_is_nothing_to_ship_whatever_the_working_folder_holds"
+ },
+ {
+  "name": "deploy_change_taken_as_a_document",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "                differs = pending(config, target, compose)\n",
+  "new": "                differs = pending(config, target, compose)\n                differs.pop('files', None)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_one_changed_served_file_of_each_kind_goes_on"
+  ],
+  "expect": "test_one_changed_served_file_of_each_kind_goes_on"
+ },
+ {
+  "name": "ship_ends_without_proof",
+  "file": "scripts/deploy/ship.py",
+  "old": "return answer['capabilities'] if answer['nothing'] is True else None",
+  "new": "return answer['capabilities']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship.ShipReceipt.test_a_plan_that_fails_or_does_not_prove_nothing_never_ends_or_fails_the_ship"
+  ],
+  "expect": "test_a_plan_that_fails_or_does_not_prove_nothing_never_ends_or_fails_the_ship"
+ },
+ {
+  "name": "plan_flag_writes_a_receipt",
+  "file": "scripts/deploy/ship.py",
+  "old": "    if args.plan:\n        try:\n",
+  "new": "    if args.plan:\n        Receipt(args.skip_publish).write(None)\n        try:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship.ShipReceipt.test_plan_prints_and_starts_nothing_merges_nothing_and_leaves_no_receipt"
+  ],
+  "expect": "test_plan_prints_and_starts_nothing_merges_nothing_and_leaves_no_receipt"
+ },
+ {
+  "name": "waiting_counted_from_an_ended_early_ship",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "if r['passed'] and not r['nothing_to_ship'] and r['commit']",
+  "new": "if r['passed'] and r['commit']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+  ],
+  "expect": "test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+ },
+ {
+  "name": "report_takes_an_ended_early_ship_as_published",
+  "file": "scripts/deploy/pipeline_report.py",
+  "old": "and not s['skip_publish'] and not s['nothing_to_ship']\n                   and inside",
+  "new": "and not s['skip_publish']\n                   and inside",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun.test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+  ],
+  "expect": "test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+ },
+ {
+  "name": "checks_take_an_ended_early_ship_as_published",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "and not s['skip_publish'] and not s['nothing_to_ship']]",
+  "new": "and not s['skip_publish']]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.ShipReceipt.test_the_default_is_the_newest_passed_publishing_ship"
+  ],
+  "expect": "test_the_default_is_the_newest_passed_publishing_ship"
+ },
+ {
+  "name": "pins_commit_counted_as_waiting",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": " and not ship.is_pins_commit(sha)[0]",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+  ],
+  "expect": "test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+ },
+ {
+  "name": "ship_lock_is_shared",
+  "file": "scripts/deploy/ship.py",
+  "old": "fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)\n",
+  "new": "fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.OneLock.test_a_second_ship_is_refused_before_it_does_anything"
+  ],
+  "expect": "test_a_second_ship_is_refused_before_it_does_anything"
+ },
+ {
+  "name": "ship_lock_in_each_checkout",
+  "file": "scripts/deploy/ship.py",
+  "old": "return Path(common).parent/RECEIPTS.relative_to(ROOT)",
+  "new": "return RECEIPTS",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.OneLock.test_every_checkout_locks_in_the_main_one"
+  ],
+  "expect": "test_every_checkout_locks_in_the_main_one"
+ },
+ {
+  "name": "ship_lock_not_given_to_the_deploy",
+  "file": "scripts/deploy/ship.py",
+  "old": "pass_fds=() if LOCK is None else (LOCK,)",
+  "new": "pass_fds=()",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.OneLock.test_the_lock_lives_as_long_as_the_deploy_a_stopped_ship_leaves_behind"
+  ],
+  "expect": "test_the_lock_lives_as_long_as_the_deploy_a_stopped_ship_leaves_behind"
+ },
+ {
+  "name": "ship_measurement_not_asked_first",
+  "file": "scripts/deploy/ship.py",
+  "old": "    refuse_measurement()\n    stage(receipt, 'fetch',",
+  "new": "    stage(receipt, 'fetch',",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Refusal.test_a_measurement_refuses_before_anything_starts_in_both_modes"
+  ],
+  "expect": "test_a_measurement_refuses_before_anything_starts_in_both_modes"
+ },
+ {
+  "name": "ship_measurement_not_asked_before_the_deploy",
+  "file": "scripts/deploy/ship.py",
+  "old": "    refuse_measurement()  # again",
+  "new": "    pass  # again",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Refusal.test_a_measurement_started_during_the_publish_stops_the_deploy"
+  ],
+  "expect": "test_a_measurement_started_during_the_publish_stops_the_deploy"
+ },
+ {
+  "name": "ship_only_this_checkout_is_measured",
+  "file": "scripts/deploy/ship.py",
+  "old": "    roots = worktrees()\n",
+  "new": "    roots = worktrees()[:1]\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Mac.test_a_live_controller_is_seen_and_a_killed_one_frees_it"
+  ],
+  "expect": "test_a_live_controller_is_seen_and_a_killed_one_frees_it"
+ },
+ {
+  "name": "ship_unreadable_run_folder_is_quiet",
+  "file": "scripts/deploy/ship.py",
+  "old": "            except FileNotFoundError:\n                continue\n",
+  "new": "            except OSError:\n                continue\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Mac.test_a_run_folder_that_cannot_be_read_is_not_quiet"
+  ],
+  "expect": "test_a_run_folder_that_cannot_be_read_is_not_quiet"
+ },
+ {
+  "name": "ship_unknown_measurement_lets_through",
+  "file": "scripts/deploy/ship.py",
+  "old": "            raise Failed('measurement_unknown', f'{side}: {getattr(failure, \"kind\", type(failure).__name__)}')\n",
+  "new": "            found = False\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Server.test_a_server_that_does_not_answer_in_full_is_unknown"
+  ],
+  "expect": "test_a_server_that_does_not_answer_in_full_is_unknown"
+ },
+ {
+  "name": "ship_cut_server_answer_is_quiet",
+  "file": "scripts/deploy/ship.py",
+  "old": "    if answer[-1:] != ['looked']:\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Server.test_a_server_that_does_not_answer_in_full_is_unknown"
+  ],
+  "expect": "test_a_server_that_does_not_answer_in_full_is_unknown"
+ },
+ {
+  "name": "ship_p13_container_is_not_seen",
+  "file": "scripts/deploy/ship.py",
+  "old": "(p14_oracle.LABEL, p13_oracle.LABEL, build_drill.LABEL))",
+  "new": "(p14_oracle.LABEL, build_drill.LABEL))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Server.test_a_running_container_of_any_measurement_refuses"
+  ],
+  "expect": "test_a_running_container_of_any_measurement_refuses"
+ },
+ {
+  "name": "ship_builder_container_is_not_seen",
+  "file": "scripts/deploy/ship.py",
+  "old": "(p14_oracle.LABEL, p13_oracle.LABEL, build_drill.LABEL))",
+  "new": "(p14_oracle.LABEL, p13_oracle.LABEL))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Server.test_a_running_container_of_any_measurement_refuses"
+  ],
+  "expect": "test_a_running_container_of_any_measurement_refuses"
+ },
+ {
+  "name": "ship_progress_is_written_in_place",
+  "file": "scripts/deploy/ship.py",
+  "old": "                    os.replace(partial.name, self.folder/'progress.json')\n",
+  "new": "                    (self.folder/'progress.json').write_text(json.dumps(document) + '\\n')\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Progress.test_progress_is_replaced_whole_never_rewritten_in_place"
+  ],
+  "expect": "test_progress_is_replaced_whole_never_rewritten_in_place"
+ },
+ {
+  "name": "ship_progress_failure_ends_the_ship",
+  "file": "scripts/deploy/ship.py",
+  "old": "            print(f'ship progress not written: {type(failure).__name__}', file=sys.stderr)\n",
+  "new": "            raise\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Progress.test_progress_that_cannot_be_written_changes_nothing"
+  ],
+  "expect": "test_progress_that_cannot_be_written_changes_nothing"
+ },
+ {
+  "name": "ship_progress_without_the_running_stage",
+  "file": "scripts/deploy/ship.py",
+  "old": "        self.running = (name, time.monotonic(), utc())\n        self.progress()\n",
+  "new": "        self.running = (name, time.monotonic(), utc())\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Progress.test_each_stage_and_the_end_are_reported"
+  ],
+  "expect": "test_each_stage_and_the_end_are_reported"
+ },
+ {
+  "name": "ship_status_forgets_the_unfinished_ship",
+  "file": "scripts/deploy/ship.py",
+  "old": "        if not ended:\n            return [f'the ship of",
+  "new": "        if False:\n            return [f'the ship of",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Status.test_a_ship_that_left_no_receipt_names_its_stage"
+  ],
+  "expect": "test_a_ship_that_left_no_receipt_names_its_stage"
+ },
+ {
+  "name": "ship_status_reads_only_this_checkout",
+  "file": "scripts/deploy/ship.py",
+  "old": "    receipts = []\n    for root in worktrees():\n",
+  "new": "    receipts = []\n    for root in worktrees()[:1]:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Status.test_the_newest_receipt_of_any_checkout_is_the_last_result"
+  ],
+  "expect": "test_the_newest_receipt_of_any_checkout_is_the_last_result"
+ },
+ {
+  "name": "ship_status_ignores_the_lock",
+  "file": "scripts/deploy/ship.py",
+  "old": "    running = held(folder/'ship.lock')\n",
+  "new": "    running = False\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_status.Status.test_a_running_ship_shows_its_stage_seconds_run_and_finished_stages"
+  ],
+  "expect": "test_a_running_ship_shows_its_stage_seconds_run_and_finished_stages"
+ }
+]

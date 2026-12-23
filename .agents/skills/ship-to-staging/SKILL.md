@@ -21,6 +21,10 @@ job cancels the run and ends the ship. Every stage logs one JSON line (`operatio
 - Before anything starts on GitHub, `scripts/deploy/preflight.py` runs the guard, the foundation and deploy tests,
   contracts-check and the address scan on a clean copy of the commit (about 1 to 2 minutes). A pass is reused for the same
   commit; `ship_public.py` runs it before it opens the repository. There is no flag to skip it.
+- One ship runs on this Mac at a time, from any checkout, and none while a staging measurement runs (asked before anything
+  starts and again before the deploy). `python3 scripts/deploy/ship.py --status` says what the running ship is doing, or
+  how the last one ended; it and `--plan` change nothing and work during a ship.
+- Browser measurements (`scripts/testing/ux_baseline.mjs`) hold no lock, so ship.py does not see them: do not ship while one runs.
 - `publish-images` builds only the images whose inputs changed, or whose 7-day refresh is due; its `gate` job prints why for each. A publish
   that builds nothing is a success and leaves `main` where it was. A failed `cleanup` job after the pins does not stop the ship.
 - Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It needs proof that the
@@ -39,6 +43,10 @@ job cancels the run and ends the ship. Every stage logs one JSON line (`operatio
 
 | `error_kind` | Meaning | Next |
 |---|---|---|
+| `ship_running` | Another ship, or the deploy a stopped ship left behind, holds the lock | `ship.py --status`; wait for it. Do not delete `ship.lock` |
+| `ship_lock_unreadable` | The lock file in the main checkout cannot be opened | Report the named error |
+| `measurement_running` | A staging measurement runs (`mac`: a p14 controller; `server`: a p13, p14 or national build container) | Wait for it to end; do not stop it |
+| `measurement_unknown` | That could not be read for the named side, so nothing was started or deployed | Fix what the message names (target, ssh, run folder) and ship again |
 | `local_ahead_of_origin` | Unpushed local commits | Report; pushing is the user's call |
 | `preflight_failed` | A local check failed on the exact commit; nothing was started | Read the named tests and the private log it prints; fix, push, ship again |
 | `pins_not_committed` | The publish passed but a pin on `main` is not of this commit | Read the publish run's `gate` and `pins` jobs; report the named images |

@@ -45,6 +45,9 @@ if sys.argv[4] == 'preflight':
     sys.exit(0 if preflight.preflight(sha) else 1)
 import ship
 ship.RECEIPTS = repo/'evidence/ship'
+ship.nothing_to_ship = lambda sha: None
+ship.refuse_measurement = lambda: None
+ship.shared_folder = lambda: repo/'evidence/shared'
 ship.run = lambda argv, check=True: ''
 ship.full_sha = lambda ref: sha
 ship.subprocess = SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=0))
@@ -54,10 +57,14 @@ sys.exit(ship.main())
 
 
 def gone(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return True
+    """Ended within 10 s, far less than the check sleeps. A killed process answers until launchd has cleared it, some 20 ms."""
+    end = time.monotonic()+10
+    while time.monotonic() < end:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
     return False
 
 
@@ -122,6 +129,8 @@ class Checks(Scratch):
         with mock.patch.object(ship, 'run', lambda argv, check=True: asked.append(argv) or ''), \
                 mock.patch.object(ship, 'subprocess', SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=0))), \
                 mock.patch.object(ship, 'full_sha', return_value=sha), \
+                mock.patch.object(ship, 'nothing_to_ship', return_value=None), \
+                mock.patch.object(ship, 'refuse_measurement'), \
                 mock.patch.object(ship, 'ensure_foundation', github), mock.patch.object(ship, 'wait', github), \
                 contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(ship.Failed) as caught:
             ship.ship(skip_publish=False)
@@ -199,7 +208,8 @@ class Checks(Scratch):
         commands = preflight.hosted_commands(ROOT, Path('/logs'))
         self.assertEqual(commands, {
             'repository-guard': ['python3', 'scripts/dev/repository_guard.py'],
-            'foundation': ['python3', 'scripts/dev/unittest_outcomes.py', 'tests/foundation', '/logs/foundation-outcomes.json'],
+            'foundation': ['python3', 'scripts/dev/unittest_outcomes.py', '--jobs=4', 'tests/foundation',
+                           '/logs/foundation-outcomes.json'],
             'deploy': ['python3', 'scripts/dev/unittest_outcomes.py', '--jobs=4', 'tests/deploy', '/logs/deploy-outcomes.json'],
             'contracts-check': ['make', 'contracts-check']})
 
@@ -214,6 +224,8 @@ class Records(Scratch):
         self.assertIs(self.preflight(sha)[0], True)
         record = json.loads((self.repo/f'evidence/preflight/{sha}.json').read_text())
         self.assertEqual((record['commit'], sorted(record['seconds'])), (sha, sorted(preflight.CHECKS)))
+        # What pipeline_checks.py phase6 judges: the whole run, at least as long as its longest check.
+        self.assertGreaterEqual(record['elapsed_seconds'], max(record['seconds'].values()))
         self.assertEqual(list((self.repo/'evidence/preflight/logs').iterdir()), [])
         with mock.patch.object(preflight, 'check', side_effect=AssertionError('ran again')):
             self.assertIs(self.preflight(sha)[0], True)

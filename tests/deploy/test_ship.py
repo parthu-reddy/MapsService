@@ -51,6 +51,16 @@ class Child:
         return -9 if self.killed else self.code
 
 
+def planned(nothing=None):
+    """No test of ship() makes the plan's copy or asks the server, except where it says what the plan found."""
+    return mock.patch.object(ship, 'nothing_to_ship', return_value=nothing)
+
+
+def unmeasured():
+    """No staging measurement runs; test_ship_status.py tests the question itself."""
+    return mock.patch.object(ship, 'refuse_measurement')
+
+
 def web_child():
     """No test of ship() starts the real web build."""
     return mock.patch.object(ship.subprocess, 'Popen', return_value=Child())
@@ -283,7 +293,7 @@ class Publishing(unittest.TestCase):
             self.children.append(argv)
             return ship.subprocess.CompletedProcess(argv, 0)
         out = io.StringIO()
-        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), web_child(), \
+        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), planned(), web_child(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'run', child), mock.patch.object(ship.time, 'sleep', clock.sleep), \
                 mock.patch.object(ship, 'full_sha', return_value=A), mock.patch.object(ship, 'capabilities', return_value={}), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
@@ -364,7 +374,7 @@ class WebBuild(unittest.TestCase):
                 order.append('deploy')
             return ship.subprocess.CompletedProcess(argv, 0)
         err = io.StringIO()
-        with mock.patch.object(ship, 'run', run), preflight(), pinned(), \
+        with mock.patch.object(ship, 'run', run), preflight(), pinned(), planned(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'Popen', popen), mock.patch.object(ship.subprocess, 'run', deploy), \
                 mock.patch.object(ship.os, 'killpg', killpg), mock.patch.object(ship.stack, 'RUNTIME', Path(temp.name)), \
                 mock.patch.object(ship.time, 'sleep'), mock.patch.object(ship, 'full_sha', return_value=A), \
@@ -571,7 +581,7 @@ class SkipPublish(unittest.TestCase):
         def child(argv, **_):
             self.order.append(list(argv[1:]))
             return ship.subprocess.CompletedProcess(argv, 0)
-        with mock.patch.object(ship, 'run', run), preflight(), \
+        with mock.patch.object(ship, 'run', run), preflight(), planned(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', return_value=A), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
@@ -644,7 +654,7 @@ class Capabilities(unittest.TestCase):
 
 class ShipReceipt(unittest.TestCase):
     """Every ship leaves a receipt with the seconds of each stage, however it ends."""
-    ORDER = ['fetch', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
+    ORDER = ['fetch', 'plan', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -652,8 +662,11 @@ class ShipReceipt(unittest.TestCase):
         self.folder = Path(temp.name)/'ship'
         self.clock, self.err = Clock(), io.StringIO()
 
-    def ship(self, argv=(), wait=None, deploy_code=0, folder=None, checked=True, stale=()):
+    def ship(self, argv=(), wait=None, deploy_code=0, folder=None, checked=True, stale=(), nothing=None, plan=None):
+        self.commands = []
+
         def run(command, check=True):
+            self.commands.append(command)
             self.clock.sleep(1)
             return URL if command[:4] == ['gh', 'workflow', 'run', 'publish-images.yml'] else ''
 
@@ -669,7 +682,9 @@ class ShipReceipt(unittest.TestCase):
         with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
                 mock.patch.object(ship.time, 'monotonic', self.clock), \
                 mock.patch.object(ship.sys, 'argv', ['ship.py', *argv]), \
-                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), web_child(), \
+                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), web_child(), unmeasured(), \
+                mock.patch.object(ship, 'shared_folder', return_value=self.folder.parent/'shared'), \
+                (mock.patch.object(ship.ship_plan, 'plan', plan) if plan else planned(nothing)), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
@@ -691,8 +706,9 @@ class ShipReceipt(unittest.TestCase):
     def test_a_successful_ship_lists_every_stage_in_order_with_run_ids(self):
         self.assertEqual(self.ship(), 0)
         doc = self.only()
-        self.assertEqual(sorted(doc), ['commit', 'elapsed_ms', 'error_kind', 'finished', 'kind', 'passed', 'schema_version',
-                                       'skip_publish', 'stages', 'started'])
+        self.assertEqual(sorted(doc), ['commit', 'elapsed_ms', 'error_kind', 'finished', 'kind', 'nothing_to_ship', 'passed',
+                                       'schema_version', 'skip_publish', 'stages', 'started'])
+        self.assertIs(doc['nothing_to_ship'], False)
         self.assertEqual((doc['schema_version'], doc['kind'], doc['commit'], doc['passed'], doc['error_kind'], doc['skip_publish']),
                          (1, 'ship', A, True, None, False))
         for when in ('started', 'finished'):
@@ -711,7 +727,42 @@ class ShipReceipt(unittest.TestCase):
         doc = self.only()
         self.assertIs(doc['skip_publish'], True)
         self.assertEqual([s['name'] for s in doc['stages']],
-                         ['fetch', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities'])
+                         ['fetch', 'plan', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities'])
+
+    def test_nothing_to_ship_ends_after_the_plan_with_nothing_started_in_either_mode(self):
+        for argv in ((), ('--skip-publish',)):
+            with self.subTest(argv=argv):
+                self.folder = self.folder.parent/f'nothing{len(argv)}'
+                # Every one of these fails or records a command if it is reached.
+                self.assertEqual(self.ship(argv, nothing={'search': {'available': True}}, checked=False, deploy_code=1), 0)
+                doc = self.only()
+                self.assertEqual(([s['name'] for s in doc['stages']], doc['passed'], doc['nothing_to_ship']),
+                                 (['fetch', 'plan'], True, True))
+                self.assertEqual(self.commands, [['git', 'fetch', '-q', 'origin']])
+
+    def test_a_plan_that_fails_or_does_not_prove_nothing_never_ends_or_fails_the_ship(self):
+        def broken(sha, full=False):
+            raise RuntimeError('a detail that stays out of the log')
+
+        def unsure(sha, full=False):
+            return dict(nothing=False, capabilities={}, lines=['a ship goes on'])
+        for number, plan in enumerate((broken, unsure)):
+            with self.subTest(plan=plan.__name__):
+                self.folder = self.folder.parent/f'plan{number}'
+                self.assertEqual(self.ship(plan=plan), 0)
+                doc = self.only()
+                self.assertEqual(([s['name'] for s in doc['stages']], doc['nothing_to_ship']), (self.ORDER, False))
+        self.assertIn('"stage": "plan_unanswered"', self.err.getvalue())
+        self.assertIn('RuntimeError', self.err.getvalue())
+        self.assertNotIn('a detail', self.err.getvalue())
+
+    def test_plan_prints_and_starts_nothing_merges_nothing_and_leaves_no_receipt(self):
+        def plan(sha, full=False):
+            self.assertEqual((sha, full), (A, True))
+            return dict(lines=['the plan'], answered=True)
+        self.assertEqual(self.ship(['--plan'], plan=plan, deploy_code=1, checked=False), 0)
+        self.assertEqual(self.commands, [['git', 'fetch', '-q', 'origin']])
+        self.assertFalse(self.folder.exists())
 
     def test_a_failed_preflight_is_the_last_stage_in_both_modes(self):
         for argv in ((), ('--skip-publish',)):
@@ -721,7 +772,7 @@ class ShipReceipt(unittest.TestCase):
                 doc = self.only()
                 self.assertEqual((doc['error_kind'], doc['commit'], doc['stages'][-1]['name'], doc['stages'][-1]['error_kind']),
                                  ('preflight_failed', A, 'preflight', 'preflight_failed'))
-                self.assertEqual([s['name'] for s in doc['stages']], ['fetch', 'preflight'])
+                self.assertEqual([s['name'] for s in doc['stages']], ['fetch', 'plan', 'preflight'])
 
     def test_a_publish_that_left_an_old_pin_stops_before_the_deploy(self):
         self.assertEqual(self.ship(stale=['app']), 1)

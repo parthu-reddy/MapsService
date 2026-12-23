@@ -5,6 +5,7 @@
 # key, or would expire before a freshly issued leaf plus the renewal window. Leaves and stores are reissued when any is
 # missing, near expiry, not signed by the current CA, or unreadable with the current store password (a rotated Vault
 # value). Each set of outputs is staged and moved into place, so a failed run leaves the previous set.
+# With MAPS_SECRETS_CHECK=1 nothing is changed: it prints `due` when a run would issue anything.
 set -eu
 umask 077
 ROOT=${1:-/opt/maps/runtime/private}
@@ -28,6 +29,7 @@ ca_valid() {
 
 renew=0
 if ! ca_valid; then
+  [ "${MAPS_SECRETS_CHECK:-}" != 1 ] || { echo due; exit 0; }
   castage=$(mktemp -d "$ROOT/ca/.new.XXXXXX")
   openssl req -x509 -newkey rsa:3072 -nodes -keyout "$castage/key.pem" -subj /CN=maps-internal-ca -days "$CA_DAYS" -sha256 \
     -addext basicConstraints=critical,CA:TRUE,pathlen:0 -addext keyUsage=critical,keyCertSign,cRLSign \
@@ -52,6 +54,7 @@ for name in gateway-ca edge-ca database-ca; do
   cmp -s "$ROOT/ca.pem" "$ROOT/$name.pem" || renew=1
 done
 [ "$renew" = 1 ] || exit 0
+[ "${MAPS_SECRETS_CHECK:-}" != 1 ] || { echo due; exit 0; }
 
 stage=$(mktemp -d "$ROOT/.ca.XXXXXX")
 leaf() { # leaf <name> <SAN>

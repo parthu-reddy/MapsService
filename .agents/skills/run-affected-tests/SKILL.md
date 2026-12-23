@@ -19,7 +19,20 @@ python3 scripts/e2e/tags.py --changed
 # Contract gates
 make contracts-test
 make contracts-check
+
+# Before a ship: the guard, foundation, deploy, contracts and address checks on a clean copy of a commit
+python3 scripts/deploy/preflight.py --commit HEAD
+
+# What a ship would build, restart and carry; then what a running or the last ship is doing. Both change nothing.
+python3 scripts/deploy/ship.py --plan
+python3 scripts/deploy/ship.py --status
+
+# Planted defects: each runs in a disposable copy, so the checkout is not edited
+python3 scripts/testing/mutate.py SPEC --out DIR [NAME ...]
 ```
+
+The preflight sees only committed files, so it finds a test that needs an ignored one. It cannot find Linux-only
+failures. `ship.py` runs it first. `ship.py --plan` reads `origin/main` after a fetch, not your uncommitted work.
 
 Pick the affected packages from `git diff --name-only`; list what you chose and why. A new assertion counts only
 after it was seen failing with the defect put back, then passing once reverted. Never write end-to-end tests.

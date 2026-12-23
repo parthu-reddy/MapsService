@@ -1,5 +1,7 @@
 #!/bin/sh
 # Populate Maps private values through OCI instance-principal authentication.
+# With MAPS_SECRETS_CHECK=1 nothing is created or installed: it prints `differs:<file>` for each file a run would replace,
+# never a value, and fails when a value is missing or unreadable.
 set -eu
 umask 077
 : "${MAPS_VAULT_OCID:?set MAPS_VAULT_OCID}"
@@ -14,6 +16,7 @@ case "$MAPS_AREAS_COVERAGE_RELEASE" in
 esac
 case "$MAPS_AREAS_COVERAGE_KIND" in synthetic|admitted) ;; *) echo invalid_areas_coverage_kind >&2; exit 1 ;; esac
 ROOT=${1:-/opt/maps/runtime/private}
+CHECK=${MAPS_SECRETS_CHECK:-}
 mkdir -p "$ROOT"
 chmod 0700 "$ROOT"
 stage=$(mktemp -d "$ROOT/.vault.XXXXXX")
@@ -34,6 +37,7 @@ hex64() { # Passwords are interpolated into SQL literals, DSNs and env files: on
 ensure() { # ensure <vault-name>: absent values are generated on the VM, never sent from a laptop.
   id=$(oci vault secret list --compartment-id "$MAPS_COMPARTMENT_OCID" --vault-id "$MAPS_VAULT_OCID" --name "$1" --lifecycle-state ACTIVE --all --auth instance_principal --query 'data[0].id' --raw-output)
   if [ "$id" = None ] || [ -z "$id" ]; then
+    [ "$CHECK" != 1 ] || { printf 'absent secret: %s\n' "$1" >&2; exit 1; }
     case "$1" in
       maps-relay-aes-key) value=$(openssl rand 32 | base64 -w0 | tr '+/' '-_' | tr -d '=\n' | base64 -w0) ;;
       maps-security-journal-key) value=$(openssl rand 32 | base64 -w0) ;;
@@ -96,15 +100,19 @@ printf 'postgres://areas_runtime:%s@database:5432/maps?sslmode=verify-full&sslro
 printf '{"version":1,"mode":"%s","database_file":"/run/maps/areas-dsn","coverage_release":"%s"}' "$MAPS_AREAS_COVERAGE_KIND" "$MAPS_AREAS_COVERAGE_RELEASE" > "$stage/areas-config.json"
 chmod 0600 "$stage/areas-dsn" "$stage/areas-config.json"
 chmod 0400 "$stage/database_password"
-for file in store_password database_password relay_password client_key_secret martin_password areas_password relay-aes-key security-journal-key relay-dsn areas-dsn areas-config.json; do
+# Martin verifies the database's certificate and name: verify-full here, its CA in martin.national.yaml (ssl_root_cert).
+printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=verify-full\n' \
+  "$(cat "$stage/store_password")" "$(cat "$stage/client_key_secret")" "$(cat "$stage/martin_password")" > "$stage/secrets.env"
+chmod 0600 "$stage/secrets.env"
+files="store_password database_password relay_password client_key_secret martin_password areas_password relay-aes-key security-journal-key relay-dsn areas-dsn areas-config.json secrets.env"
+if [ "$CHECK" = 1 ]; then
+  for file in $files; do cmp -s "$stage/$file" "$ROOT/$file" || echo "differs:$file"; done
+  exit 0
+fi
+for file in $files; do
   if [ -f "$ROOT/$file" ] && cmp -s "$stage/$file" "$ROOT/$file"; then :; else mv "$stage/$file" "$ROOT/$file"; fi
 done
 # Owner and mode go on the installed file: an unchanged value is not moved, so a stage-only chown never reaches it
 # (5 December 2026: the uid change 999 -> 70 left the existing file owned by 999 and stack.py secrets --check failed).
 chmod 0400 "$ROOT/database_password"
 chown 70:0 "$ROOT/database_password"  # postgres in deploy/Dockerfile.postgis (Alpine)
-# Martin verifies the database's certificate and name: verify-full here, its CA in martin.national.yaml (ssl_root_cert).
-printf 'MAPS_GATEWAY_TLS_KEY_STORE_PASSWORD=%s\nMAPS_GATEWAY_CLIENT_KEY_SECRET=%s\nMAPS_MARTIN_DSN=postgres://martin_runtime:%s@database:5432/maps?sslmode=verify-full\n' \
-  "$(cat "$ROOT/store_password")" "$(cat "$ROOT/client_key_secret")" "$(cat "$ROOT/martin_password")" > "$stage/secrets.env"
-chmod 0600 "$stage/secrets.env"
-if [ -f "$ROOT/secrets.env" ] && cmp -s "$stage/secrets.env" "$ROOT/secrets.env"; then :; else mv "$stage/secrets.env" "$ROOT/secrets.env"; fi

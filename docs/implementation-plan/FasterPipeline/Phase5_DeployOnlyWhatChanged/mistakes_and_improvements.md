@@ -30,6 +30,8 @@ Seconds on staging. The first two columns are the deploys before this phase.
 - **A check could stay true after a broken read.** `map:glyphs` was set before the ranges were read. A range that never answered left it true. It is now set last.
 - **A pin change of `tools` alone was not noticed** by the old rule, so its migrations would have been skipped. `migrations_applied` now compares the image.
 - **One planted defect of P5.4 survived** its first full run: no test broke the release request. The agent had reported its tests, not the defects.
+- **A second container of a service was never tested.** A later cross-check of the phase replaced "each container is current" with "one is", and every test still passed. The code was
+  right; it now has a test and a planted defect.
 
 ## Unknown
 
