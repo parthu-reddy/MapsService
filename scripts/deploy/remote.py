@@ -9,14 +9,20 @@ and the key path are never logged. A failed call keeps the tail of its remote
 stderr in a private file under the gitignored evidence/ tree and logs only that
 file's path (stderr_path), so a `remote_failed` says why without a manual rerun;
 a call whose stderr could carry a secret passes retain_stderr=False.
+
+Inside `shared_connection(target)` the calls to that target use one SSH connection; each is still its own remote
+command with its own exit status. Sharing is only a saved handshake: without it every call connects by itself.
 """
+import contextlib
 import json
 import os
 import secrets
 import shlex
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -25,6 +31,9 @@ DEFAULT_TARGET = 'oracle-staging'
 REQUIRED = {'schema_version', 'name', 'host', 'user', 'ssh_key_path'}
 STDERR_DIR = ROOT/'evidence/deploy/remote-stderr'
 STDERR_TAIL = 8192
+SHARE_READY_SECONDS = 15  # the ConnectTimeout of every call
+SHARE_CLOSE_SECONDS = 5
+_share = None  # the one _Share in use; a deploy makes its calls from one thread
 
 
 class RemoteError(Exception):
@@ -73,12 +82,112 @@ def log(operation, stage, run_id, started, error_kind=None, stderr_path=None):
     print(json.dumps(record), file=sys.stderr)
 
 
-def ssh_argv(target):
+def _direct_argv(target):
     # Keepalives: on 1 December a dropped path left a 15-minute upload hanging with the server still waiting, because
     # neither side probed the connection. These bound detection to about a minute.
     return ['ssh', '-i', target['ssh_key_path'], '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes',
             '-o', 'ConnectTimeout=15', '-o', 'StrictHostKeyChecking=yes', '-o', 'ServerAliveInterval=15',
             '-o', 'ServerAliveCountMax=4', f"{target['user']}@{target['host']}"]
+
+
+def ssh_argv(target):
+    argv = _direct_argv(target)
+    shared = _share.options(target) if _share else []
+    return [*argv[:-1], *shared, argv[-1]]
+
+
+class _Share:
+    """One master connection for one target, started by the first call that asks for it, so whatever refuses before
+    the first call still refuses with the server never contacted. The master runs a remote `cat` fed by a pipe only this
+    process holds: however this process ends, the pipe closes, the cat ends and the master with it."""
+
+    def __init__(self, target):
+        self.target, self.tried, self.master, self.folder = target, False, None, None
+
+    def options(self, target):
+        if any(target.get(key) != self.target.get(key) for key in ('host', 'user', 'ssh_key_path')):
+            return []
+        if not self.tried:
+            self.tried = True  # once: a server that will not share is not asked again before every call
+            self.start()
+        if not self.folder:
+            return []
+        # ControlMaster=no: with the socket missing or refusing, ssh connects by itself (ssh_config(5)).
+        return ['-o', 'ControlMaster=no', '-o', f'ControlPath={self.folder}/s']
+
+    def start(self):
+        run_id, started = secrets.token_hex(8), time.monotonic()
+        ready = False
+        try:
+            # /tmp, not $TMPDIR: a Unix socket path is limited to about 104 bytes and macOS's $TMPDIR is long.
+            self.folder = tempfile.mkdtemp(prefix='maps-ssh-', dir='/tmp')  # mode 0700
+            argv = _direct_argv(self.target)
+            path = ['-o', f'ControlPath={self.folder}/s']
+            # Its own session: no terminal, and a Ctrl-C meant for this run does not cut it before the calls end.
+            self.master = subprocess.Popen([*argv[:-1], '-M', '-T', *path, '-o', 'ControlPersist=no', argv[-1], 'cat >/dev/null'],
+                                           stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                           start_new_session=True)
+            while not ready and self.master.poll() is None and time.monotonic()-started < SHARE_READY_SECONDS:
+                ready = subprocess.run([*argv[:-1], *path, '-O', 'check', argv[-1]], capture_output=True,
+                                       timeout=SHARE_READY_SECONDS).returncode == 0
+                if not ready:
+                    time.sleep(0.05)
+        except (OSError, subprocess.SubprocessError):
+            pass  # logged below; the calls connect one by one, as without sharing
+        finally:
+            if not ready:
+                self.stop()
+        log('remote_share', 'start', run_id, started, None if ready else 'share_unavailable')
+
+    def stop(self):
+        """End the master, only that child, and remove the folder. Returns a finite error kind, or None."""
+        master, folder, self.master, self.folder = self.master, self.folder, None, None
+        kind = None
+        try:
+            if master:
+                if master.poll() is not None:
+                    kind = 'master_lost'
+                master.stdin.close()
+                master.wait(SHARE_CLOSE_SECONDS)
+        except (OSError, subprocess.TimeoutExpired):
+            # A call abandoned at its timeout keeps its channel, and the master, until its remote command ends.
+            kind = 'master_terminated'
+        finally:
+            if master and master.poll() is None:
+                master.terminate()
+                try:
+                    master.wait(SHARE_CLOSE_SECONDS)
+                except subprocess.TimeoutExpired:
+                    master.kill()
+                    master.wait()
+            if folder:
+                shutil.rmtree(folder, ignore_errors=True)
+        return kind
+
+    def close(self):
+        if not self.master:
+            return
+        run_id, started = secrets.token_hex(8), time.monotonic()
+        try:
+            kind = self.stop()
+        except Exception:  # never in place of the caller's own result or exception
+            kind = 'close_failed'
+        log('remote_share', 'close', run_id, started, kind)
+
+
+@contextlib.contextmanager
+def shared_connection(target):
+    """Calls to `target` made inside share one SSH connection. Inside another use it changes nothing."""
+    global _share
+    if _share:
+        yield
+        return
+    share = _share = _Share(target)
+    try:
+        yield
+    finally:
+        _share = None
+        share.close()
 
 
 def wrapper(root=False):
