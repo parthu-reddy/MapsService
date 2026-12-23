@@ -55,3 +55,32 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 
 Known and left: `stack.py` rebuilds the web files only when `apps/web` changes, so an edit to a `scripts/dev/*.mjs` plugin alone would not
 reach staging. The CI/CD session owns that file.
+
+## Staging, 22 December 2026 (23:34 to 00:00 UTC)
+
+Shipped as `cc3bb479e` with ApiGateway `8ad37f8` ([PR #13](https://github.com/parthu-reddy/ApiGateway/pull/13), open for review). Checks run
+51198934738 (206 s), images run 51199575302. The repository was public from 23:34:20 to 23:43:19 UTC. The vulnerability scan was refused for
+billing, so these images are not scanned.
+
+Medians of five visits from this Mac, all 20 visits good. The host was quiet except for macOS's `fileproviderd`, which used one of ten processors.
+
+| | Before | Now | Limit |
+|---|---|---|---|
+| Desktop, first visit: first tile request / ready | 12.4 / 13.8 s | 4.9 / 6.9 s | 3.0 s first tile |
+| Desktop, first visit: map load event | not recorded | 6.8 s | 5.0 s |
+| Desktop, repeat visit: first tile request / ready | 9.7 / 10.7 s | 1.0 / 2.0 s | 1.5 s first tile |
+| iPhone profile, first visit: first tile request / ready | 10.6 / 11.2 s | 2.7 / 3.5 s | 3.0 s first tile |
+| iPhone profile, first visit: map load event | not recorded | 3.4 s | 5.0 s |
+| iPhone profile, repeat visit: first tile request / ready | 10.4 / 11.1 s | 1.0 / 1.2 s | 1.5 s first tile |
+
+`liquid_glass_ux.py phase3 --report` passes **4 of 6**. One request before the map, no asset twice, bundle and contract pass. Open:
+
+- **`budgets`, desktop first visit.** All five visits miss both limits. The recorder makes desktop Chromium draw on the processor (SwiftShader).
+  In a new profile that blocks the page for 0.8 to 2.2 s while WebGL starts. The same browser with its default graphics, five visits alternating
+  with the recorder's settings: first tile request after 2.5 to 2.9 s, against 4.6 to 5.1 s. The limits stay as they are. The map load event is
+  not yet measured with default graphics.
+- **`compressed`, `basemap.json`.** 3.1 KB, sent without compression. `internal/publicmaps` now serves both JSON files as gzip when asked. Two
+  planted defects were caught. Not deployed yet.
+
+Not judged: a first run stopped when leaving the page took over 6 s, and a second was stopped by hand. Test suites of another session were running
+on the Mac. The timeout did not recur in five tries and one full run; its cause is not known.
