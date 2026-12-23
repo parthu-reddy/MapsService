@@ -6203,3 +6203,37 @@ Prevention rules:
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
 - `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
+
+## CP-148: A restored database signs people back in
+
+Observed 24 Dec 2026 in the isolated restore drill. The database dump holds the sealed browser sessions and worker credentials of its
+moment. After a restore, sessions from before the loss worked again although every lost grant change had been applied again. The
+earlier drills accepted this because they only checked what those sessions could read.
+
+Prevention rules:
+
+- A restore ends every session and worker credential the copy holds before any service starts (`INVALIDATE_SQL` in
+  `scripts/recovery/staging_restore.py`), and its check requires that none is left.
+- When a new table holds a sign-in, key or token, decide what a restored copy of it may still do, and add it to that step.
+- In a drill, ask old sessions whether they are still signed in, not only whether they can read a revoked record.
+
+## CP-149: A refusal test can pass for the wrong reason
+
+Observed 24 Dec 2026. The first proxy certificate drill reported that an expired certificate was refused. The client had refused it because
+the throwaway certificate lacked a key identifier, and it refused the good certificate for the same reason.
+
+Prevention rules:
+
+- Assert the reason of a refusal (`certificate has expired`, `unable to get local issuer`, `not valid for`), not only that one happened.
+- Run the good case through the same client first. If it is refused too, the refusals prove nothing.
+
+## CP-150: One drill's containers make another drill fail
+
+Observed 24 Dec 2026. `scripts/recovery/probe.py` failed twice with `preexisting_resource_changed` because a second drill replaced its own
+containers at the same time. A rebuild drill failed with `ROUTING_UNAVAILABLE` (`upstream_deadline`) while other sessions held the Mac at load 58.
+
+Prevention rules:
+
+- Run recovery drills one at a time, and do not edit a drill's files while it runs (`input_drift`).
+- Check `uptime` before a drill with product time limits. Record the load with a failure, and repeat the run when the Mac is calm.
+- Do not lengthen a product time limit to make a loaded Mac pass.

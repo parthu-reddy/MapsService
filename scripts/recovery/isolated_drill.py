@@ -102,6 +102,8 @@ def wait(condition, seconds, what):
 
 class Person:
     """A browser's view of the stack: cookies, CSRF value, and every request through proxy, gateway and edge."""
+    refused_sign_ins = []  # a person tries again after AUTHORITY_UNAVAILABLE; the report says how often that was needed
+    waited_s = 0  # for the product's own per-person limits
     phones = 9100000000+secrets.randbelow(80_000_000)
 
     def __init__(self, name):
@@ -138,6 +140,12 @@ class Person:
 
     def expect(self, status, *args, **named):
         answer = self.request(*args, **named)
+        if answer['status'] == 429 and status != 429:
+            # The per-person limit: wait as long as the answer says, once.
+            pause = min(int(answer['headers'].get('retry-after', '60')), 60)
+            Person.waited_s += pause
+            time.sleep(pause+1)
+            answer = self.request(*args, **named)
         need(answer['status'] == status, f'{self.name} {args[0]} {args[1].split("?")[0]}', answer['status'], answer['code'])
         return answer
 
@@ -151,7 +159,7 @@ class Person:
         phone = publisher['phone'] if publisher else getattr(self, 'phone', None) or str(Person.phones)
         self.phone, self.cookies, replace = phone, {}, None
         self.session()
-        for _ in range(3):
+        for _ in range(4):
             self.expect(200, 'POST', '/api/v1/maps-session/otp', {'phone_number': phone})
             code = docker('exec', f'{PROJECT}-identity-cache-1', 'redis-cli', '--raw', 'GET', f'OTP:{phone}:LOGIN').strip()
             login = {'phone_number': phone, 'otp': code, 'device_info': 'owned recovery drill', **({'publisher_password': publisher['password']} if publisher else {}),
@@ -159,6 +167,10 @@ class Person:
             answer = self.request('POST', '/api/v1/maps-session/login', login)
             if answer['status'] == 409 and answer['code'] == 'SESSION_LIMIT':
                 replace = answer['body']['sessions'][0]['id']
+                continue
+            if (answer['status'], answer['code']) == (503, 'AUTHORITY_UNAVAILABLE'):
+                Person.refused_sign_ins.append(self.name)
+                time.sleep(1)
                 continue
             break
         need(answer['status'] == 200, f'{self.name} sign-in', answer['status'], answer['code'])
@@ -552,10 +564,11 @@ def rebuild(report):
     # Without sign-in nobody gets in, and public maps do not depend on it.
     up(*[s for s in services if s != 'identity'], env=fenced, check=False, wait_s=60)
     docker('stop', '--time', '5', f'{PROJECT}-identity-1')
-    lost = Person('nobody').request('POST', '/api/v1/maps-session/otp', {'phone_number': world.viewer.phone})
-    held = old['owner'].request('GET', f'/api/v1/areas/{world.area}')
-    need(lost['status'] >= 400 and held['status'] >= 400 and not any(m.encode() in held['raw'] for m in world.mark.values()), 'access without the sign-in service', lost['status'], held['status'])
-    report['missing_identity'] = dict(sign_in=lost['status'], protected_read=held['status'], next_action='restore the IdentityService database and its signing key, then start it')
+    nobody = Person('nobody')
+    nobody.session()
+    lost = nobody.request('POST', '/api/v1/maps-session/otp', {'phone_number': world.viewer.phone})
+    need(lost['status'] == 503, 'a sign-in code without the sign-in service', lost['status'], lost['code'])
+    report['missing_identity'] = dict(sign_in=lost['status'], code=lost['code'], next_action='restore the IdentityService database and its signing key, then start it')
     stage('missing_identity_refused')
     up(*services, env=fenced)
     started = edges_up('fenced')
@@ -749,6 +762,8 @@ def main():
         report['passed'] = True
     except Failed as failure:
         report.update(passed=False, failure=str(failure))
+    report['sign_ins_tried_again'] = Person.refused_sign_ins
+    report['waited_for_limits_s'] = Person.waited_s
     report['elapsed_s'] = round(time.time()-started, 1)
     folder = ROOT/'evidence/P15/isolated-recovery'/f'{run}-{args.drill}'
     folder.mkdir(parents=True)

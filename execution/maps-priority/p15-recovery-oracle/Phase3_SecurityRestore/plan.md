@@ -14,7 +14,7 @@ The original preconditions and how staging meets them:
 | Fence for protected serving, public immutable assets available | `MAPS_RECOVERY_MODE=fenced`, four scopes; the public paths are probed in every matrix |
 | Administrator reapproval defined | Not built (F4, R4): its gate stays blocked |
 
-A pass needs R1, R4, R5 and R6 settled. Until then the run of record can only end `blocked` or `failed`. Running it
+R1 is adopted and R6 is built (24 Dec 2026). A pass needs R4 and R5 settled. Until then the run of record can only end `blocked` or `failed`. Running it
 earlier still yields current evidence for every other gate. Whether to run before the decisions is the user's call: a
 second run of record after the decisions would need a new RUN and its own justification.
 
@@ -36,10 +36,9 @@ sleep 60; python3 $S probe matrix variant-b $RUN      # every protected probe 50
 python3 $S scopes $B variant-b $RUN                   # no scope opened; journal_coverage
 python3 $S edge stop variant-a $RUN
 python3 $S journal back JTAR $RUN
-# wait until at least 900 s after the incident receipt's `at` (session policy R6), then:
 A=$(date -u +%s); python3 $S edge fenced variant-a $RUN
 sleep 120; python3 $S scopes $A variant-a $RUN        # all four scopes opened
-python3 $S probe matrix variant-a-preloss $RUN        # viewer refused, owner reads, no canary for the viewer
+python3 $S probe matrix variant-a-preloss $RUN        # every old session refused, nothing private (the restore ended them)
 python3 $S probe matrix variant-a-fresh $RUN --fresh  # the same with newly signed-in sessions
 python3 $S events AREA once $RUN                      # AREA from the seed receipt; exactly 1 revoke event
 python3 $S edge stop variant-a-repeat $RUN

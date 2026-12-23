@@ -169,5 +169,33 @@ on a timeout.
   the journal present, the scopes open only after the reconciled state is
   served.
 
-This is not an RPO/RTO claim. P15-T031 and XC-T020 stay open on the user's
-"Not now" decision.
+- *Isolated stack drills (24 December 2026):* `scripts/recovery/isolated_drill.py`
+  runs the live procedure's own steps against an owned copy of the server stack
+  with real Java sign-in and two edges. `fence` restores the database alone,
+  `rebuild` rebuilds the whole environment from copies.
+
+## Sessions and worker credentials after a restore
+
+A database dump holds every browser session (`platform.browser_identity_relays`)
+and worker credential (`spatial.machine_credentials`) of its moment. Neither
+kind of revocation is in the security journal. So the restore step
+(`scripts/recovery/staging_restore.py restore`) deletes the sessions and revokes
+the credentials straight after `pg_restore`, before any service starts, and
+fails when one is left. People sign in again; the operator issues a new worker
+credential. The person's session in IdentityService is not ended by this: it
+stays in that service's list until it expires or is replaced. A restore made
+any other way must run the same step (`INVALIDATE_SQL`).
+
+## Drill commands
+
+```sh
+python3 scripts/recovery/isolated_stack.py up       # about 2.5 minutes; nothing is downloaded
+python3 scripts/recovery/isolated_drill.py fence
+python3 scripts/recovery/isolated_drill.py rebuild
+python3 scripts/recovery/isolated_drill.py logs
+python3 scripts/recovery/isolated_drill.py certificates
+python3 scripts/recovery/isolated_stack.py down
+```
+
+Run one drill at a time, and not beside `scripts/recovery/probe.py`, which fails
+when any other container disappears while it runs.
