@@ -24,9 +24,29 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 
 ## Where the time is now
 
-1. **Deploy, 280 s.** `secrets` 72 s and `up_secrets` 29 s (P5.3), public and map checks 117 s (P5.4), restarts 49 s (P5.5). P5.3 is ready and is the recommended next package.
+1. **Deploy, 280 s.** `secrets` 72 s and `up_secrets` 29 s (P5.3), public and map checks 117 s (P5.4), restarts 49 s (P5.5). P5.3 is ready.
 2. **Preflight.** Splitting the deploy tests into three groups side by side took 51 s instead of about 85 s here, with every test. That would meet the 75 s target.
-3. **Cleanup, 94 s.** The ship waits for it although the pins are already written. It need not (new idea, in no package).
+3. **Cleanup, 94 s.** The ship waits for it although the pins are already written. P4.3 and P4.4 end that wait.
+
+## How to split the work into sessions
+
+The user's rule, relayed on 23 December: complete one whole phase in one session, and start a fresh session for the next phase. Switch in the middle of a phase only when the
+session truly cannot continue, and then at a committed, clean point. Never switch during a ship, a public window or a running test.
+
+## What remains in each phase
+
+This list approves nothing. It is here so the user can approve a whole phase at once.
+
+| Phase | Remaining | Can start | What it needs from the user besides approval |
+| --- | --- | --- | --- |
+| 1, 2 | nothing | | |
+| 3 Build only what changed | P3.6 tests and checks for the new publish; P3.7 review with one Go ship and one web-only ship | now | a yes for each public window |
+| 5 Deploy only what changed | P5.3 one secrets pass; P5.4 checks side by side; P5.5 restart only what changed; P5.6 tests; P5.7 review with four real deploys | now | deploys and one rollback on staging |
+| 4 One run | P4.1 to P4.6, the whole phase | after phase 3 | public windows. The scan work in P4.3 stays on hold |
+| 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
+| 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
+
+Recommended order: 3 (short, and phases 4 and 6 wait for it), 5 (the deploy is now the longest part of a ship), 4, 6, 7.
 
 ## Not proven yet
 
@@ -57,7 +77,7 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 - For hosted checks without a ship: `python3 scripts/deploy/ship_public.py --user-confirmed --checks 2`, in the main checkout. It opens the window, runs `foundation-checks`
   twice and closes it.
 - D2 (refresh age): 7 days, accepted by the user on 23 December; one setting in `config/deploy/images.json`.
-- The session "UI/UX: Liquid Glass Maps phase 2" works on the same `main` and ships from it. Message it and wait for its answer before a push, ship, deploy or public window.
+- The UI/UX work (since 23 December in `local_12be6285-7a0f-45df-a905-981538017ea0`, "Liquid Glass phase 4") uses the same `main` and ships from it. Message that session and wait for its answer before a push, ship, deploy or public window.
 - Do not touch these in the main checkout; they belong to others: `execution/maps-priority/p14-t020-oracle/Phase4_InFlightWrite/checklist.md`,
   `MapsService-workspace.code-workspace`, `scripts/performance/compare_runs.py`.
 - Run the address check (`scripts/deploy/validate_plan.py`) in the main checkout; it refuses to run in a worktree.
