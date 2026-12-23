@@ -1088,6 +1088,11 @@ vm.emit(dict(public=answers, signed=signed, checks=checks, statuses=statuses, cl
 '''
 
 
+def refused_answers(public):
+    """endpoint -> status of every answer that is not a 200. On 23 December 2026 one 504 was recorded as if it were an answer."""
+    return {name: answer['status'] for name, answer in sorted(public.items()) if answer['status'] != 200}
+
+
 def record_answers():
     import stack
     target = remote.load_target()
@@ -1098,6 +1103,9 @@ def record_answers():
     removed = payload.get('cleanup') or {}
     if payload.get('error_kind') or not removed.get('ok') or any(n for n in (removed.get('remaining') or {}).values()):
         raise SystemExit(json.dumps(dict(error_kind=payload.get('error_kind') or 'cleanup_incomplete', cleanup=removed)))
+    refused = refused_answers(payload['public'])
+    if refused:
+        raise SystemExit(json.dumps(dict(error_kind='answer_not_ok', refused=refused)))
     data = scrub(json.dumps(dict(recorded_at_utc=load.stamp(), public=payload['public'], signed=payload['signed'], checks=payload['checks']),
                             indent=1, sort_keys=True).encode() + b'\n')
     FIXTURE.parent.mkdir(parents=True, exist_ok=True)

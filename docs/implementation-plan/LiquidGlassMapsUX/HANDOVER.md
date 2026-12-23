@@ -1,63 +1,46 @@
-# Handover, 23 December 2026: phases 5 to 8 are built and checked, not shipped
+# Handover, 23 December 2026: phases 5 to 8 are live, with a few items open
 
 Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
-## Where the work is
-
-- MapsService: branch `claude/maps-phases-5-8-ship` (pull request 41). It holds `claude/ux-phases-5-8-d7c76d` (phases 5 to 8, main checks) and
-  `claude/access-and-fonts-76d157` (seven script fonts, access suites), both merged. Keep the two worktrees: they hold evidence that git ignores.
-- ApiGateway: `a617ad4` (type-ahead), `af88da5` (saved places) and `ec651aa` (script fonts), pull request 13. The user approved its merge on
-  23 December 2026. The record is the last section of `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
-- `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
-
 ## State
 
-- Built and committed: everything of phases 5 to 8 that needs no decision, and CI/CD phase 7 (merged here, its three checks passed).
-- The main checks ran once and passed; each phase's checklist has its record. P7.4 to P7.8 are built but unticked, because their lines wait for others.
-- Not built: the India type-ahead index (P5.7) and the rest of P8.8.
-- **Out of date, not run:** about 19 files under `tests/e2e` that name old controls or sentences, among them `private-projections*`,
-  `directions/routes.spec.ts`, `search/search.spec.ts`, `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`,
-  `releasepool/workspace-*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; the tools `scripts/searchui/finalize.py`,
-  `scripts/postalexplorer`, `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`
-  and `scripts/testing/ux_baseline.mjs`; and `interaction-map.json` of phase 1, about 745 rows behind. No hosted check runs any of them.
+- **Live on `https://maps.labouffe.in`:** MapsService pull request 41 (`ba347ff28`) and ApiGateway pull request 13 (`ec651aa`), shipped in that order: the gateway
+  alone (`98cabc14b`, 409 s), then page, services and map bundle (467 s). Migration 0036 is applied: never edit 0001 to 0036.
+- **Live check, once, 20 of 20:** `evidence/ux-live-checks-20261223` in the main checkout. Desktop light and dark, emulated iPhone, sign-in form.
+- `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
-## Approvals
+## Open
 
-`SHIP-HANDOFF.md` has the steps to the ship.
+1. **The user signs in, saves Home and removes it** (P7.9). No agent can sign in for them. P7.5 to P7.8 are built and live; tick them with it.
+2. **U3, for the user:** where to build the India type-ahead index (P5.7). Until then type-ahead is off and Enter searches. `stack.py configure`, the index
+   mount and its memory limit do not know the index yet. The measured Bengaluru index is `.tools/suggest/bengaluru-20261223/index/` in the main checkout.
+3. **The rest of P8.8:** some button names are not in `copy.ts`, and requests do not wait while offline. Then P8.9, P8.10 and phase 9.
+4. **About 19 old browser test files** name removed controls, among them `private-projections*`, `directions/routes.spec.ts`, `search/search.spec.ts`,
+   `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`, `releasepool/workspace-*` and
+   `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; also the tools `scripts/searchui/finalize.py`, `scripts/postalexplorer`,
+   `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`,
+   `scripts/testing/ux_baseline.mjs`, and `interaction-map.json` of phase 1. No hosted check runs any of them.
+5. **Failing since phase 4, cause not found:** `compatibility/client.spec.ts:128`, `workflows/flows.spec.ts:23` (a slow memory leak is possible), `areapublication`.
+6. **Directions to Cubbon Park and Vidhana Soudha fail:** their first search result is more than 50 m from a road.
+7. Saved routes and analyses stay hidden on the live site: the national directions service issues no `save_selection` ticket (`internal/nationalrelease`).
+8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after the deploy, cause not found. The same request then passed 3 of 3, and 24 of 24
+   others in three cities, slowest 2.4 s.
 
-- **Approved:** the Keycloak and font downloads, pushes to the two pull request branches, and the merge of ApiGateway pull request 13.
-- **Not approved:** merging pull request 41 into `main`, the ship, and U3 (where to build the India type-ahead index). Ask for merge and ship once, together.
+Not tested: a real account, choosing between several routes, real phones, Firefox and desktop Safari.
 
-## CI/CD phase 7 goes out in the same ship
+## Going back
 
-Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user's wish for one ship. It approves no push and no ship.
-
-- Merged here with `--no-ff`; `test_ship`, `pipeline_plan.py` and `repository_guard.py` passed.
-- Leave P7.2 and P7.4 of FasterPipeline open. The shared ship is the first of the two they measure: keep its receipt.
-
-## At the ship
-
-- Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
-- `deploy/java-integration.json` pins gateway commit `ec651aa`.
-- The map bundle is `.tools/deploy/oracle-staging/national-20261223-ten-fonts` in the main checkout, pinned in `config/deploy/oracle-staging.json`.
-  It was built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
-- Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
-- **Tested:** the new page against today's live server loses search and directions, so a half-finished ship shows exactly that.
-- Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` (it knows the new page; its old version did not) and `p14_oracle.py --record-answers`, then delete the stand-in loop in
-  `tests/performance/p14-fixture.mjs`.
-- `stack.py configure`, the index mount and its memory limit do not know the type-ahead index yet (P5.7).
+`python3 scripts/deploy/stack.py deploy --rollback <pin>` changes one image. The page and map bundle go back only by shipping a commit that restores
+them; the old bundle is kept in `.tools/deploy/oracle-staging/national` in the main checkout, the live one in `national-20261223-ten-fonts`.
 
 ## Local setup
 
 - `go` is `.tools/go/go1.27.5-darwin-arm64/go/bin/go`; set `GOTOOLCHAIN=local GOFLAGS=-mod=readonly`, and `GOCACHE` and `GOPATH` under `.tools`.
-- `setup-worktree.sh` in the sessions' shared notes folder (`~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/`)
-  clones dependencies and tools into a new worktree.
-- The measured Bengaluru type-ahead index is in the main checkout, `.tools/suggest/bengaluru-20261223/index/`. Do not rebuild it.
-- Run Docker suites one at a time.
-- Leave `.claude/worktrees/liquid-glass-phase2-6b177c` and `.claude/worktrees/epic-wilson-404829` in place: they hold evidence that git ignores.
+- The map bundle is about 70 KB below its 4 MiB limit. After a change to it, run `national_basemap.py prepare --out NEW_DIR --pin` (CP-142).
+- Keep `.tools/mapassets/glyphs/20261223T115630Z`, and the worktrees `ux-phases-5-8-d7c76d`, `access-and-fonts-76d157`, `liquid-glass-phase2-6b177c` and
+  `epic-wilson-404829`: they hold evidence or files that git ignores. Run Docker suites one at a time.
 
 ## Rules in force
 
-- Test only the few main things, once, at the end (user, 23 December). A push, a ship and any download each need a new yes.
+- Test only the few main things, once (user, 23 December). A ship and any download each need a new yes.
 - The repository is public until both plans finish. Before a push: `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
-- Ask the FasterPipeline sessions before a push, a ship or a heavy run on this Mac.
