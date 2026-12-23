@@ -80,3 +80,17 @@ One line per `stack.py deploy`, written by `scripts/deploy/operate.py` from ever
 | 20261222T060601Z | `543d54e14854f885` | ok | `evidence/deploy/oracle-staging/stack/20261222T061104Z-deploy.json` |
 | 20261222T093158Z | `21902abe5a9da790` | ok | `evidence/deploy/oracle-staging/stack/20261222T093738Z-deploy.json` |
 | 20261222T140305Z | `2246253d6d587411` | ok | `evidence/deploy/oracle-staging/stack/20261222T140914Z-deploy.json` |
+| 20261222T234321Z | `576eda1b6bb5f19f` | ok | `evidence/deploy/oracle-staging/stack/20261222T234803Z-deploy.json` |
+| 20261223T010328Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T010808Z-deploy.json` |
+| 20261223T022026Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T022424Z-deploy.json` |
+| 20261223T033304Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T033505Z-deploy.json` |
+| 20261223T033516Z | `0e2f9b9758c94827` | FAILED at after_verify | `evidence/deploy/oracle-staging/stack/20261223T033703Z-deploy.json` |
+| 20261223T034030Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T034111Z-deploy.json` |
+| 20261223T034136Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T034233Z-deploy.json` |
+| 20261223T034241Z | `0c5123a9690c9ba5` | FAILED at pull | `evidence/deploy/oracle-staging/stack/20261223T034253Z-deploy.json` |
+| 20261223T034602Z | `0c5123a9690c9ba5` | ok | `evidence/deploy/oracle-staging/stack/20261223T034718Z-deploy.json` |
+| 20261223T034728Z | `0e2f9b9758c94827` | ok | `evidence/deploy/oracle-staging/stack/20261223T034843Z-deploy.json` |
+| 20261223T041244Z | `44b9b7b77f849a90` | ok | `evidence/deploy/oracle-staging/stack/20261223T041407Z-deploy.json` |
+| 20261223T100251Z | `2df45d4d8441dc17` | FAILED | `evidence/deploy/oracle-staging/stack/20261223T100420Z-deploy.json` |
+| 20261223T132443Z | `9637dd566ce77d4e` | ok | `evidence/deploy/oracle-staging/stack/20261223T132606Z-deploy.json` |
+| 20261223T133258Z | `888ce3afc07a5d30` | ok | `evidence/deploy/oracle-staging/stack/20261223T133449Z-deploy.json` |
