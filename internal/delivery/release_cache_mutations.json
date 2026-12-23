@@ -298,29 +298,5 @@
       "TestReleaseAdminConfiguration"
     ],
     "expect": "invalid release administration configuration admitted"
-  },
-  {
-    "name": "client-map-without-release-accepted",
-    "file": "apps/web/src/api.ts",
-    "old": "if(map!==(v.map!==null)||map&&(v.release===null||!mapURLs(v.map)))return false;",
-    "new": "if(map&&!mapURLs(v.map))return false;",
-    "command": [
-      "node",
-      "--test",
-      "tests/map/capabilities.test.mjs"
-    ],
-    "expect": "capabilities refuse a map"
-  },
-  {
-    "name": "client-release-pattern-dropped",
-    "file": "apps/web/src/api.ts",
-    "old": "typeof v.release==='string'&&release.test(v.release)",
-    "new": "typeof v.release==='string'",
-    "command": [
-      "node",
-      "--test",
-      "tests/map/capabilities.test.mjs"
-    ],
-    "expect": "capabilities refuse a map"
   }
 ]

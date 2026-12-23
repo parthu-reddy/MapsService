@@ -668,6 +668,7 @@ PHASE4_TREE = ROOT / 'tests/foundation/fixtures/liquid_glass_phase4'
 SRC = 'apps/web/src/'
 
 
+@unittest.skipUnless((ROOT / 'apps/web/node_modules/vite').is_dir(), 'web packages are not installed')
 class Phase4(unittest.TestCase):
     """A small good tree passes all eleven checks; each test spoils a copy of it. The source is really parsed by node
     (apps/web's installed parser); only the report validator is faked."""
