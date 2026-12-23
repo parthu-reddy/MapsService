@@ -6152,4 +6152,4 @@ builder and to the list the page requires, but `config/deploy/oracle-staging.jso
 have served a page that refuses its bundle, so no map. The browser check of the merged branches found it, because the live bundle has the old list too.
 
 Prevention rules: after a change to the bundle, run `scripts/deploy/national_basemap.py prepare --build DIR --out NEW_DIR --pin` and commit the pin. `stack.py`
-now refuses a pinned bundle whose files differ from the page's list (`map_data_bundle_differs_from_page`), before anything is published.
+now refuses a pinned bundle whose files differ from the page's list (`map_data_bundle_differs_from_page`), before anything reaches the server.
