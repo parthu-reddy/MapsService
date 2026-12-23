@@ -50,5 +50,16 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       has moved.
 - [x] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
       required ambiguity and directory-only wording.
-- [ ] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [x] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+
+## P5.11 record, 23 December 2026: main checks
+
+Run with `scripts/testing/staging_main_checks.mjs OUT_DIR --preview`: the built page, with the live site's own map, search and PIN answers.
+
+- **Pass:** a suggestion opens its place card (Chromium light and dark, iPhone); the same with type-ahead off, where Enter searches, and nothing
+  asked for a suggestion; PIN 560001 opens with its boundary and neighbours (Chromium). No page errors.
+- **Suggestions came from a stand-in** built on the live search. The real `suggest` service was not tried in a browser.
+- **Found by looking, and fixed:** the card's buttons lay below a list of raw address fields. It now shows name, category, address, then the
+  buttons, as the plan says; the fields are under "About this data".
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.

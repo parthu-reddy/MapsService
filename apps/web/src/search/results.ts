@@ -43,6 +43,11 @@ export function featurePoint(f:SearchFeature):[number,number]|null{
  const box=f.geometry&&boundsOf([f.geometry.coordinates]);
  return box?[(box[0][0]+box[1][0])/2,(box[0][1]+box[1][1])/2]:null;
 }
+/** What a card calls a place, and the rest of its full label: the source's label starts with the name. */
+export function placeHeading({name,label}:Pick<SearchFeature,'name'|'label'>):{title:string;where:string}{
+ const full=label.text;
+ return name&&full.startsWith(name+', ')?{title:name,where:full.slice(name.length+2)}:{title:full,where:''};
+}
 export function addressLine(address:SearchFeature['address']):string{
  return ['addr:housenumber','addr:street','addr:city','addr:state'].map(k=>address[k]).filter(Boolean).join(', ')||'State unknown';
 }

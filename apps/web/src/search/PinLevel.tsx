@@ -8,15 +8,15 @@ import {SkeletonRows} from '../map/SkeletonRows';
 import {neighboursMessage,NO_PIN,officeName,splitOffices} from './pin';
 import {COPY} from '../shell/copy';
 
-type Props={map:MapGL|null;release?:ReleaseClient;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null;onSearch:()=>void};
+type Props={map:MapGL|null;release?:ReleaseClient;quiet?:boolean;onSelection?:(value:PublicSelection['pin'])=>void;restore?:PublicSelection['pin'];requestedPIN?:{code:string;sequence:number}|null;onSearch:()=>void};
 
 /** One PIN: its offices, boundary, neighbours and sources. It has no field of its own; a PIN is opened from a search, a
- * place or a shared link, or by tapping a neighbour. */
-export function PinLevel({map,onSelection,restore,requestedPIN,release,onSearch}:Props){
+ * place or a shared link, or by tapping a neighbour. While `quiet`, its areas leave the map to a route. */
+export function PinLevel({map,onSelection,restore,requestedPIN,release,onSearch,quiet}:Props){
  const [corners,setCorners]=useState(!!restore?.corners),[busy,setBusy]=useState(false);
  const [message,setMessage]=useState(NO_PIN),[target,setTarget]=useState<PostalCode|null>(null),[geometry,setGeometry]=useState<PostalFeature|null>(null),[page,setPage]=useState<PostalPage|null>(null),[features,setFeatures]=useState<PostalFeature[]>([]);
- const epoch=useRef(new RequestEpoch()),controller=useRef<AbortController|null>(null),current=useRef({geometry,features}),actions=useRef({select:(_code:string)=>{}}),fit=useRef(false),asked=useRef('');
- current.current={geometry,features};
+ const epoch=useRef(new RequestEpoch()),controller=useRef<AbortController|null>(null),current=useRef({geometry,features,quiet}),actions=useRef({select:(_code:string)=>{}}),fit=useRef(false),asked=useRef('');
+ current.current={geometry,features,quiet};
  function begin(){controller.current?.abort();const abort=new AbortController();controller.current=abort;const token=epoch.current.next();setBusy(true);return {signal:abort.signal,token};}
  const active=(token:number)=>epoch.current.current(token);
  function reset(){onSelection?.(undefined);setTarget(null);setGeometry(null);setPage(null);setFeatures([]);}
@@ -55,14 +55,14 @@ export function PinLevel({map,onSelection,restore,requestedPIN,release,onSearch}
     map.addLayer({id:'postal-corners',type:'line',source:'postal-explorer',filter:['==',['get','relation'],'POINT_CONTACT'],paint:{'line-color':corner,'line-width':4,'line-dasharray':[2,2]}});
    }
    update();};
-  const update=()=>{const {geometry:g,features:f}=current.current;const data=g?[{...g,properties:{...g.properties,relation:'SELECTED'}},...f]:[];(map.getSource('postal-explorer') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:data});if(g&&fit.current){fit.current=false;map.fitBounds(bounds([g,...f]),{padding:35,maxZoom:14,duration:0});}};
+  const update=()=>{const {geometry:g,features:f,quiet:hidden}=current.current;const data=g&&!hidden?[{...g,properties:{...g.properties,relation:'SELECTED'}},...f]:[];(map.getSource('postal-explorer') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:data});if(g&&fit.current){fit.current=false;map.fitBounds(bounds([g,...f]),{padding:35,maxZoom:14,duration:0});}};
   const ensure=()=>{if(map.isStyleLoaded()&&!map.getSource('postal-explorer'))install();};
   if(map.isStyleLoaded())install();map.on('style.load',install);map.on('load',install);map.on('idle',ensure);
   return ()=>{map.off('style.load',install);map.off('load',install);map.off('idle',ensure);};
  },[map]);
- useEffect(()=>{if(!map?.getSource('postal-explorer'))return;const data=geometry?[{...geometry,properties:{...geometry.properties,relation:'SELECTED'}},...features]:[];(map.getSource('postal-explorer') as GeoJSONSource).setData({type:'FeatureCollection',features:data});
+ useEffect(()=>{if(!map?.getSource('postal-explorer'))return;const data=geometry&&!quiet?[{...geometry,properties:{...geometry.properties,relation:'SELECTED'}},...features]:[];(map.getSource('postal-explorer') as GeoJSONSource).setData({type:'FeatureCollection',features:data});
   if(geometry&&fit.current){fit.current=false;map.fitBounds(bounds([geometry,...features]),{padding:35,maxZoom:14,duration:0});}
- },[map,geometry,features]);
+ },[map,geometry,features,quiet]);
  useEffect(()=>{if(!map)return;const click=(event:{point:{x:number;y:number}})=>{if(!map.getLayer('postal-fill')||otherRouteAt(map,event.point)!==null)return;const hit=map.queryRenderedFeatures([event.point.x,event.point.y],{layers:['postal-fill']})[0];if(hit&&validPIN(hit.properties.postal_code))actions.current.select(hit.properties.postal_code);};map.on('click',click);return ()=>{map.off('click',click);};},[map]);
  const offices=target&&splitOffices(target.offices);
  return <section className="pin-level" aria-label="Postal explorer">

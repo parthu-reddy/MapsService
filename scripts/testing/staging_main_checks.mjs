@@ -1,71 +1,204 @@
 #!/usr/bin/env node
-// The few main checks of the live site after a ship, once each, with pictures (user, 23 December 2026: test only the main things).
+// The few main checks of the site, once each, with pictures (user, 23 December 2026: test only the main things).
 //
-//   node scripts/testing/staging_main_checks.mjs OUT_DIR [ORIGIN]
+//   node scripts/testing/staging_main_checks.mjs OUT_DIR [NAME]                 the live site, after a ship
+//   node scripts/testing/staging_main_checks.mjs OUT_DIR --preview [NAME]       a page that is built and not shipped, after
+//     VITE_PUBLIC_MAP_RELEASE=$(node scripts/testing/staging_main_checks.mjs --release) npm --prefix apps/web run build
 //
-// Map, search, PIN and directions on desktop Chromium; map and search on an emulated iPhone; both side by side. It reads public pages
-// only: nobody signs in, so sign-in is checked as far as its phone number form. Prints one line per check and exits 1 on any failure.
-import {mkdirSync,writeFileSync} from 'node:fs';
+// Set PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers. NAME runs one visit. Prints one line per check, exits 1 on a failure.
+// Live, it reads public pages only: nobody signs in, so sign-in is checked as far as its phone number form.
+// --preview opens the same live address and gives the browser the new page's own files from apps/web/dist; everything public (map, search,
+// PIN, directions) is answered by the live site. Nothing private reaches it: the session, saved places and areas are answered here, by a
+// stand-in, and so are suggestions and the promise of up to three routes, for as long as the live site has neither. So it proves the page,
+// not those services.
+import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const ORIGIN='https://maps.labouffe.in',API='/api/v1/';
+if(process.argv[2]==='--release'){
+ const {assets}=await (await fetch(ORIGIN+API+'release/bootstrap')).json();
+ console.log(assets.asset_url+'/release.json');process.exit(0);
+}
+const preview=process.argv.includes('--preview'),[out,only]=process.argv.slice(2).filter(a=>a!=='--preview'),DIST=fileURLToPath(new URL('../../apps/web/dist/',import.meta.url));
+if(!out||preview&&!existsSync(DIST+'index.html')){console.error('usage: staging_main_checks.mjs OUT_DIR [--preview] [NAME]; --preview needs a build');process.exit(2);}
+if(preview&&!readdirSync(DIST+'assets').some(f=>f.endsWith('.js')&&readFileSync(DIST+'assets/'+f,'utf8').includes(ORIGIN+'/assets/'))){
+ console.error('this build names no live map: build it with VITE_PUBLIC_MAP_RELEASE as above');process.exit(2);
+}
 const {chromium,webkit,devices}=createRequire(new URL('../../tests/e2e/package.json',import.meta.url))('@playwright/test');
-const [out,origin='https://maps.labouffe.in']=process.argv.slice(2);
-if(!out){console.error('usage: staging_main_checks.mjs OUT_DIR [ORIGIN]');process.exit(2);}
 mkdirSync(out,{recursive:true});
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'};
+const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,AT='2026-12-23T10:00:00.000000Z',csrf='c'.repeat(43);
 const results=[];
-async function visit(name,type,options,checks){
- const browser=await type.launch(),page=await (await browser.newContext(options)).newPage(),errors=[];
+
+/** Answers for one browser: `state` is its account and its places. */
+async function answers(context,state){
+ const json=(route,value,status=200,headers={})=>route.fulfill({status,headers:{'content-type':'application/json','cache-control':'private, no-store',...headers},body:JSON.stringify(value)});
+ await context.route(url=>url.origin===ORIGIN,async route=>{
+  const request=route.request(),url=new URL(request.url()),file=path.join(DIST,url.pathname==='/'?'index.html':decodeURIComponent(url.pathname));
+  if(file.startsWith(DIST)&&path.extname(file)&&existsSync(file))return route.fulfill({status:200,contentType:TYPES[path.extname(file)]??'application/octet-stream',body:readFileSync(file)});
+  const at=url.pathname;
+  if(at===API+'release/bootstrap'){
+   const live=await route.fetch(),value=await live.json();
+   return route.fulfill({response:live,json:{...value,route_capabilities:{...value.route_capabilities,alternatives_supported:true},suggest:{available:state.suggest,reason:state.suggest?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'}}});
+  }
+  // The live service gives one route; the new one says that two stops may have others.
+  if(at.includes('/graph/')&&request.method()==='POST'){
+   const live=await route.fetch({postData:{...request.postDataJSON(),alternatives:false}}),value=await live.json();
+   return live.ok()&&value.routes?route.fulfill({response:live,json:{...value,alternatives_supported:request.postDataJSON().locations.length===2}}):route.fulfill({response:live});
+  }
+  if(at.endsWith('/suggest')){
+   state.suggested++;
+   const search=new URL(url);search.pathname=at.replace(/suggest$/,'search');search.search=new URLSearchParams({q:url.searchParams.get('q')??'',limit:'5',lang:'en'});
+   const live=await route.fetch({url:search.href}),page=await live.json();
+   if(!live.ok()||!page.features)return route.fulfill({response:live});
+   const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',point:f.geometry.coordinates}));
+   return route.fulfill({response:live,json:{release:page.release,suggestions,exhaustive:false}});
+  }
+  if(at.startsWith(API+'maps-session/')){
+   const name=at.split('/').at(-1);state.session.push(name);
+   if(name==='logout'){state.signedIn=false;return json(route,{local_invalidated:true,upstream_revoked:true});}
+   if(name==='session')return json(route,state.signedIn?{available:true,authenticated:true,mfa:false,subject:'tester',authority:ORIGIN,csrf,expires_at:new Date(Date.now()+3600e3).toISOString()}:{available:true,authenticated:false,mfa:false,csrf});
+   return json(route,{});
+  }
+  if(!at.startsWith(API)||at.startsWith(API+'release/'))return route.continue();
+  // Everything else under the API belongs to an account.
+  state.private.push(request.method()+' '+at);
+  if(!state.signedIn)return json(route,{code:'UNAUTHENTICATED'},401);
+  const [,id,action]=at.match(/\/places(?:\/([^/]+))?(?:\/(archive|restore))?$/)??[];
+  if(!at.startsWith(API+'places'))return json(route,{items:[]});
+  if(request.method()==='GET')return json(route,{items:state.places.filter(p=>!p.archived).map(({archived,...p})=>p)});
+  const place=state.places.find(p=>p.id===id);
+  if(action){place.archived=action==='archive';place.revision++;}
+  else if(place)Object.assign(place,request.postDataJSON(),{revision:place.revision+1});
+  else state.places.push({id:uuid(state.places.length+1),revision:1,...request.postDataJSON(),created_at:AT,updated_at:AT});
+  const now=place??state.places.at(-1);
+  return json(route,{event_id:uuid(900+now.revision),resource_id:now.id,revision:now.revision,epoch:1});
+ });
+}
+async function visit(name,type,options,start,checks){
+ if(only&&only!==name)return;
+ const browser=await type.launch(type===chromium?{args:['--use-gl=angle','--use-angle=swiftshader']}:{});
+ const context=await browser.newContext({serviceWorkers:'block',...options}),state={suggest:true,signedIn:false,places:[],private:[],session:[],suggested:0,...start},errors=[];
+ if(preview)await answers(context,state);const page=await context.newPage();page.setDefaultTimeout(20000);
  page.on('pageerror',e=>errors.push(e.message));
- const shot=label=>page.screenshot({path:path.join(out,`${name}-${label}.png`)});
+ if(process.env.VERBOSE)page.on('console',m=>console.log('  console',m.type(),m.text().slice(0,400)));
+ let broken=false;
  const check=async(label,run)=>{
+  if(broken)return results.push({name,label,passed:false,error:'not run: an earlier step failed'}),console.log(`skip ${name} ${label}`);
   const at=Date.now();let error=null,note='';
-  try{note=await run()??'';}catch(e){error=e.message.split('\n').slice(0,4).join(' ');}
-  try{await shot(label);}catch(e){error??='no picture: '+e.message.split('\n')[0];}
+  try{note=await run()??'';}catch(e){error=e.message.split('\n').slice(0,5).join(' ');broken=true;}
+  try{await page.screenshot({path:path.join(out,`${name}-${label}.png`)});}catch(e){error??='no picture: '+e.message.split('\n')[0];}
   results.push({name,label,passed:!error,seconds:(Date.now()-at)/1000,note,error});
   console.log(`${error?'FAIL':'pass'} ${name} ${label} ${((Date.now()-at)/1000).toFixed(1)}s ${error??note}`);
  };
- try{await checks(page,check);}finally{await check('no-page-errors',async()=>{if(errors.length)throw Error(errors.join(' | '));});await browser.close();}
+ try{await checks(page,check,state);broken=false;await check('no-page-errors',async()=>{if(errors.length)throw Error(errors.join(' | '));});}finally{await browser.close();}
 }
-const until=(locator,ms=20000)=>locator.first().waitFor({state:'visible',timeout:ms});
 const button=(p,name)=>p.getByRole('button',{name,exact:true});
-async function raise(p){const grip=button(p,'Expand panel');if(await grip.count()){await grip.click();await p.waitForTimeout(700);}}
-const loads=async p=>{
- const at=Date.now();await p.goto(origin+'/');
- await p.getByRole('status',{name:'Map status'}).filter({hasText:'map ready'}).waitFor({state:'attached',timeout:40000});const ready=Date.now()-at;
- await p.waitForTimeout(2500);const title=await p.title();if(title!=='labouffe Maps')throw Error('title is '+title);return `ready in ${ready} ms`;
+const seen=(locator,ms)=>locator.first().waitFor({state:'visible',timeout:ms});
+const status=(p,name,text,ms=30000)=>p.getByRole('status',{name,exact:true}).filter({hasText:text}).waitFor({state:'attached',timeout:ms});
+const need=(ok,text)=>{if(!ok)throw Error(text);};
+const raise=async p=>{await p.waitForTimeout(700);const grip=button(p,'Expand panel');if(await grip.count()&&await grip.isVisible()){await grip.click();await p.waitForTimeout(700);}};
+const loads=async p=>{const at=Date.now();await p.goto(ORIGIN+'/');await status(p,'Map status','map ready',60000);await p.waitForTimeout(2000);return `ready in ${Date.now()-at} ms`;};
+const field=(p,name)=>p.getByRole('combobox',{name,exact:true});
+const typed=preview?6000:2500;
+const pick=async(p,box,text,name=new RegExp(text,'i'))=>{await box.click();await box.pressSequentially(text,{delay:40});
+ // Suggestions come by themselves where the site has them; Enter searches everywhere.
+ const row=p.getByRole('option').filter({hasText:name}).or(p.getByRole('list',{name:'Search results'}).getByRole('listitem').filter({hasText:name}).getByRole('button'));
+ if(!await seen(row,typed).then(()=>true,()=>false)){await box.press('Enter');await seen(row);}
+ await row.first().click();
 };
-const searches=async(p,query)=>{
- await button(p,'Search places or PIN codes').click();await p.waitForTimeout(700);await raise(p);
- await p.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill(query);await button(p,'Search places').click();
- await until(p.getByRole('list',{name:'Search results'}).getByRole('button').or(p.getByLabel('Search PIN result')));
- return (await p.getByRole('status',{name:'Search status',exact:true}).textContent())?.slice(0,120);
+const suggestion=async(p,check)=>{
+ await check('search-opens-the-place',async()=>{
+  await button(p,'Search places or PIN codes').click();await p.waitForTimeout(700);
+  await pick(p,field(p,'Search places, addresses, PIN codes'),'Cubbon');
+  await seen(p.getByRole('heading',{level:1,name:'Place details'}));await seen(button(p,'Directions to here'));await p.waitForTimeout(1500);
+ });
 };
-await Promise.all([
- visit('desktop',chromium,{viewport:{width:1280,height:800}},async(p,check)=>{
-  await check('map',()=>loads(p));
-  await check('search',()=>searches(p,'Cubbon Park'));
-  await check('place',async()=>{await p.getByRole('list',{name:'Search results'}).getByRole('button').first().click();await until(p.getByLabel('Selected search detail'));await p.waitForTimeout(2500);});
-  await check('pin',async()=>{await p.getByLabel('Place, address, PIN or coordinate',{exact:true}).fill('560001');await button(p,'Search places').click();await until(p.getByLabel('Search PIN result'));});
-  await check('directions',async()=>{
-   await button(p,'Directions').click();await button(p,'Check routing availability').click();
-   const state=p.getByRole('status',{name:'Directions status'});await state.filter({hasText:'Choose stops'}).waitFor({timeout:20000});
-   for(const [i,[lon,lat]] of [['77.5946','12.9716'],['77.6408','12.9784']].entries()){await p.getByLabel(`Stop ${i+1} longitude`,{exact:true}).fill(lon);await p.getByLabel(`Stop ${i+1} latitude`,{exact:true}).fill(lat);}
-   const answered=p.waitForResponse(r=>/directions|route/.test(new URL(r.url()).pathname)&&r.request().method()==='POST',{timeout:30000});
-   await button(p,'Calculate directions').click();const answer=await answered;
-   await state.filter({hasText:'Directions ready'}).waitFor({timeout:30000});await p.waitForTimeout(2500);
-   const text=await answer.text(),types=[...new Set([...text.matchAll(/"type":"([a-z_]+)"/g)].map(m=>m[1]))],via=text.match(/"via":\[[^\]]*\]/)?.[0];
-   if(!via||!types.length)throw Error('the answer has no turn types or via');return `${via}, ${types.length} turn types`;
-  });
-  await check('sign-in',async()=>{
-   await p.goto(origin+'/');await p.getByRole('status',{name:'Map status'}).filter({hasText:'map ready'}).waitFor({state:'attached',timeout:40000});
-   await p.getByRole('button',{name:/^Account/}).click();await p.waitForTimeout(2500);
-   await button(p,'Sign in').click();await until(p.getByRole('button',{name:/Send One-Time OTP/}));
-  });
- }),
- visit('desktop-dark',chromium,{viewport:{width:1280,height:800},colorScheme:'dark'},async(p,check)=>{
-  await check('map',()=>loads(p));await check('layers',async()=>{await button(p,'Layers').click();await p.waitForTimeout(900);});}),
- visit('iphone',webkit,devices['iPhone 15'],async(p,check)=>{
-  await check('map',()=>loads(p));await check('search',()=>searches(p,'Cubbon Park'));}),
-]);
-writeFileSync(path.join(out,'report.json'),JSON.stringify({origin,finished_at_utc:new Date().toISOString(),results},null,2)+'\n');
+const route=async(p,check)=>{
+ await check('two-stops-give-a-route',async()=>{
+  await loads(p);await button(p,'Directions').click();await raise(p);
+  const boxes=p.locator('.route-stops').getByRole('combobox');
+  // Beside a road: the centre of a park is more than 50 metres from one, and the route service refuses it.
+  await pick(p,boxes.nth(0),'Chinnaswamy');await p.getByLabel('Stop 1 source').waitFor({state:'attached'});
+  await boxes.nth(1).fill('lonlat:77.6408,12.9784');await boxes.nth(1).press('Enter');
+  await status(p,'Directions status','Directions ready.');
+  need(!await p.getByRole('button',{name:/calculate/i}).count(),'a Calculate button is shown');await p.waitForTimeout(1500);
+  return p.getByRole('radio',{name:/^Route 1/}).getAttribute('aria-label');
+ });
+ await check('steps',async()=>{
+  await button(p,'Steps').click();const list=p.locator('.route-steps li');await seen(list);await p.waitForTimeout(800);
+  need(await list.locator('svg').count()>=await list.count(),'a step has no icon');return await list.count()+' steps';
+ });
+};
+
+const desktop={viewport:{width:1280,height:800}};
+await visit('desktop',chromium,desktop,{},async(p,check,state)=>{
+ await check('map',()=>loads(p));
+ await suggestion(p,check);
+ await check('pin-search-opens-it',async()=>{
+  await button(p,'Search places or PIN codes').click();const box=field(p,'Search places, addresses, PIN codes');await box.fill('560001');await box.press('Enter');
+  await seen(p.getByLabel('Search PIN result').or(p.getByRole('heading',{name:/PIN 560001/})));
+  const show=button(p,'Show boundary');if(await show.count())await show.click();
+  await seen(p.getByRole('heading',{name:/PIN 560001/}));await p.waitForTimeout(2500);
+ });
+ await route(p,check);
+ await check('drag-changes-the-route',async()=>{
+  await button(p,'Back to routes').click();
+  const before=await p.getByLabel('Selected route identity').textContent(),pin=p.locator('.stop-pin').last(),box=await pin.boundingBox();
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(box.x+40,box.y+70,{steps:8});await p.mouse.up();
+  await p.waitForFunction(old=>{const now=document.querySelector('[aria-label="Selected route identity"]')?.textContent;return now&&now!==old;},before,{timeout:30000});
+  await status(p,'Directions status','Directions ready.');await p.waitForTimeout(1200);
+ });
+ if(preview)await check('signed-out-asked-for-nothing-private',async()=>{need(!state.private.length,'asked: '+state.private.join(', '));return state.suggested+' suggestion requests';});
+});
+await visit('dark',chromium,{...desktop,colorScheme:'dark'},{},async(p,check)=>{
+ await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
+});
+if(preview)await visit('no-type-ahead',chromium,desktop,{suggest:false},async(p,check,state)=>{
+ await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
+ await check('asked-for-no-suggestion',async()=>need(!state.suggested,'it asked '+state.suggested+' times'));
+});
+if(!preview)await visit('sign-in',chromium,desktop,{},async(p,check)=>{
+ await check('map',()=>loads(p));
+ await check('form',async()=>{await p.getByRole('button',{name:/^Account/}).click();await button(p,'Sign in').click();await seen(p.getByRole('button',{name:/Send One-Time OTP/}));});
+});
+if(preview)await visit('account',chromium,desktop,{signedIn:true},async(p,check,state)=>{
+ await check('map',()=>loads(p));
+ await suggestion(p,check);
+ await check('save-home',async()=>{
+  const save=p.getByLabel('Selected search detail').getByRole('button',{name:'Save',exact:true});
+  need(await save.count()===1,await save.count()+' Save buttons');await save.click();await button(p,'Save as Home').click();await seen(p.getByText('Saved as Home',{exact:true}));
+  need(state.places.length===1&&state.places[0].kind==='home','nothing was saved');
+ });
+ await check('home-is-listed-and-leads-home',async()=>{
+  // The address reopens the place, above the search it came from.
+  await loads(p);for(let n=0;n<4&&await button(p,'Back').count();n++){await button(p,'Back').click();await p.waitForTimeout(600);}
+  await button(p,'Directions home').click();await seen(p.getByRole('heading',{level:1,name:'Directions'}));
+  need((await p.locator('.route-stops').getByRole('combobox').last().inputValue()).length>0,'the destination is empty');
+ });
+ await check('studio-opens-and-closes',async()=>{
+  await p.getByRole('button',{name:/^Account/}).click();await seen(p.getByRole('region',{name:'Your places'}));
+  await button(p,'Open Studio').click();const rail=p.getByRole('toolbar',{name:'Studio tools'});await seen(rail);await button(p,'Compare').click();await p.waitForTimeout(800);
+  await p.screenshot({path:path.join(out,'account-studio.png')});
+  await button(p,'Close Studio').click();await rail.waitFor({state:'detached'});
+ });
+ await check('sign-out-clears-home',async()=>{
+  await p.getByRole('button',{name:/^Account/}).click().catch(()=>{});await button(p,'Sign out').click();await seen(button(p,'Sign in'));
+  await button(p,'Directions').click();await p.waitForTimeout(500);
+  need((await p.locator('.route-stops').getByRole('combobox').last().inputValue())==='','the saved place is still in the directions');
+ });
+});
+if(preview)await visit('remove',chromium,desktop,{signedIn:true,places:[{id:uuid(1),kind:'home',label:'Home',point:[77.5951,12.9764],revision:1,created_at:AT,updated_at:AT}]},async(p,check,state)=>{
+ await check('map',()=>loads(p));
+ await check('remove-home',async()=>{
+  await p.getByRole('button',{name:/^Account/}).click();
+  await p.getByRole('region',{name:'Your places'}).getByRole('button',{name:/^Remove/}).click();await status(p,'Saved places status','Removed from your places.');
+  await p.waitForTimeout(400);need(state.places[0].archived,'it was not removed');
+ });
+});
+await visit('iphone',webkit,devices['iPhone 13'],{},async(p,check)=>{
+ await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
+});
+writeFileSync(path.join(out,'report'+(only?'-'+only:'')+'.json'),JSON.stringify({origin:ORIGIN,finished_at_utc:new Date().toISOString(),results},null,2)+'\n');
 process.exit(results.every(r=>r.passed)?0:1);

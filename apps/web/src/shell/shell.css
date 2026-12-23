@@ -26,9 +26,10 @@ body:has(.shell){overflow:hidden}
 .shell[data-shape=card] .map-controls{top:calc(var(--edge) + var(--safe-top))}
 
 /* The shortcuts to Home and Work: under the pill and clear of the controls on a phone; beside the card on a desktop,
-   where the card holds the room under the pill. A toast stands over them. */
+   where the card holds the room under the pill. A toast takes their place and they step below it. */
 .shell .place-shortcuts{position:fixed;z-index:1;top:calc(var(--below-pill) + var(--safe-top));left:var(--edge);max-width:calc(100% - 2*var(--edge) - 60px)}
 .shell[data-shape=card] .place-shortcuts{top:calc(var(--edge) + var(--safe-top));left:calc(2*var(--edge) + var(--card-width));max-width:calc(100% - var(--card-width) - 4*var(--edge) - 48px)}
+.shell:has(.map-toast) .place-shortcuts{margin-top:80px}
 /* The chip's pill is what shows, and over the map it needs an opaque ground. */
 .shell .place-shortcuts [data-pill]{background:var(--color-paper)!important;box-shadow:var(--elevation-2)}
 .shell .place-pin{pointer-events:none}
@@ -117,7 +118,7 @@ body:has(.shell){overflow:hidden}
 .shell [data-level]>:first-child{border-top:0;margin-top:0;padding-top:0}
 .shell [data-level]>:first-child>h2:first-child{margin-top:4px}
 .shell [data-level][hidden]{display:none}
-.shell .level-links{display:flex;gap:8px;flex-wrap:wrap}
+.shell .level-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .shell .workspace ul[aria-label="Visible public features"]{list-style:none;padding:0;margin:12px 0}
 .shell .workspace ul[aria-label="Visible public features"] li{margin:6px 0}
 .shell .workspace ul[aria-label="Visible public features"] button{width:100%;text-align:start}
@@ -142,8 +143,9 @@ body:has(.shell){overflow:hidden}
 .shell [data-level=layers] select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--color-paper-line);border-radius:var(--radius-sm);background:linear-gradient(45deg,transparent 50%,var(--color-ink-2) 50%) right 17px center/5px 5px no-repeat,linear-gradient(135deg,var(--color-ink-2) 50%,transparent 50%) right 12px center/5px 5px no-repeat,var(--color-paper);color:var(--color-ink);font-size:16px}
 .shell .workspace .highways label{display:flex;align-items:center;min-height:44px;margin:0;font-size:14px}
 /* The place card and sharing: what can be done comes before where the details came from. */
-.shell .place-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.shell .place-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0}
 .shell .share-view{margin:8px 0}
+.shell .place-actions .share-view{margin:0}
 /* Search. The field draws itself, so the panels' rules for buttons and inputs do not reach into it. */
 .shell .workspace .search-box input{margin:0;padding:0;border:0;background:transparent;font-size:16px}
 .shell .workspace .search-box input:focus-visible{outline:none}
@@ -153,6 +155,7 @@ body:has(.shell){overflow:hidden}
 .shell .workspace .result-list{list-style:none;padding:0}
 .shell .workspace .result-list button{display:flex;width:100%;align-items:center;gap:10px;text-align:start}
 .shell .result-list svg{flex-shrink:0}
+.shell .found-place .found-where{margin:0 0 8px;color:var(--color-ink-2);font-size:13px}
 .shell .found-place h4{margin:14px 0 6px;font-weight:700}
 .shell .found-place dd span{display:block}
 .shell .found-place a{color:var(--color-maps-accent-ink)}
