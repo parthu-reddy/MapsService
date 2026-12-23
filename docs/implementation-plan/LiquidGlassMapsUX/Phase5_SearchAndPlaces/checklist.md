@@ -10,15 +10,19 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       `tests/fixtures/suggest/queries.json`.
       Done 23 December 2026, started before P4.12 with the user's go-ahead because it
       touches no page; P5.3 now carries that dependency. 32 queries over 509 real Bengaluru rows; their
-      importance is Nominatim's default formula, not measured. The corpus threshold is null until P5.2's build is measured.
-- [ ] **P5.2 · Sonnet** (after P5.1): Implement the index package and `cmd/maps-suggest-build`. Reuse the read-only
+      importance is Nominatim's default formula, not measured. The corpus threshold comes from P5.2's build.
+- [x] **P5.2 · Sonnet** (after P5.1): Implement the index package and `cmd/maps-suggest-build`. Reuse the read-only
       database checks in `internal/countrysearch`. Build Bengaluru and record time, memory and size.
       State on 23 December 2026: the code is done and reviewed. The Go tests pass with `-race`, and ten planted defects each
       failed a named test. The SQL and the command ran against a restored 15-row Nominatim 5.3.2 test database.
-      **Open: the Bengaluru build.** It was not run on the Mac; the user decides where it runs. Afterwards record time, memory
-      and size here, run the corpus on that index and set its threshold. The command, from the repository root:
-      `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o <binary> ./cmd/maps-suggest-build`, then
-      `scripts/national/suggest_region.sh .tools/regional/bengaluru/v1 <binary> <Nominatim image> <new output folder>`.
+      **Bengaluru build, 23 December 2026, on the Mac by the user's choice** (container capped at 2 CPUs and 2 GiB, other work
+      running): 35,157 rows read, 315 without a searchable name, 28,459 indexed; 1.16 s, 47 MB peak memory, 4.4 MB index;
+      8.7 s with the database restore. A second build gave the same index SHA-256 (`88ba65aa…49f7`). The corpus passed 32 of
+      32, so its threshold is 1.0; it fails when importance is ignored. The slowest query took 0.2 ms. No prefix passed the
+      32,768 limit, so the precomputed tables are proven by tests only, and these numbers do not predict India's.
+      Commands, from the repository root: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o <binary>
+      ./cmd/maps-suggest-build`, `scripts/national/suggest_region.sh .tools/regional/bengaluru/v1 <binary> <Nominatim image>
+      <new output folder>`, then `SUGGEST_INDEX=<output>/index go test -v -run TestCorpusOnBuiltIndex ./internal/suggest`.
 - [ ] **P5.3 · Sonnet** (after P4.12, P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
       adapter's allow-list and the logs (never the query text). Add the benchmark.
 - [ ] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,

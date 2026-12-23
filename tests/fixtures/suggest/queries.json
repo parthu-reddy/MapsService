@@ -7,8 +7,8 @@
   "features_sha256": "27dc1ea1d0d8e5e09fc27ab81bb7aa0acd71484784410dd918760667a6dccda5",
   "rows_sha256": "e41d67b336713e31965dd2d90361d51341538dab7582baa4e043c9058a92b98d"
  },
- "threshold": null,
- "threshold_note": "Set from the first run on an index built from the Bengaluru search database (P5.2). Null means not measured, and a gate must refuse it. The fixture rows must pass every entry.",
+ "threshold": 1.0,
+ "threshold_note": "Share of entries that must pass, from the first run on the index built from the Bengaluru search database on 23 December 2026 (32 of 32). Never lower it without recording why.",
  "entries": [
   {
    "script": "latin",

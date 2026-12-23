@@ -126,9 +126,9 @@ def main():
                     'many OSM ways and the index keeps one of them. Typos are excluded.',
         attribution='(c) OpenStreetMap contributors, ODbL 1.0',
         source=dict(region='bengaluru', extract_sha256=sha(pbf), features_sha256=sha(features), rows_sha256=sha(out)),
-        threshold=None,
-        threshold_note='Set from the first run on an index built from the Bengaluru search database (P5.2). Null means '
-                       'not measured, and a gate must refuse it. The fixture rows must pass every entry.',
+        threshold=1.0,
+        threshold_note='Share of entries that must pass, from the first run on the index built from the Bengaluru search '
+                       'database on 23 December 2026 (32 of 32). Never lower it without recording why.',
         entries=entries)
     (HERE / 'queries.json').write_text(json.dumps(corpus, ensure_ascii=False, indent=1) + '\n')
     print(json.dumps(dict(rows=len(rows), entries=len(entries))))
