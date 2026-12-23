@@ -287,3 +287,27 @@ Written 16 December 2026, before any P14-T007 run. Each limit was read in the so
     - either accept the co-located generator's rare late drops as a stated limitation of the procedure, or give the
       generator more CPU or a separate host (H28-GEN).
     - A new run of record needs both decided first.
+- **S23. The two points S22 left open, settled 24 December 2026, before any new run.** The user's instruction of 24 December
+  (relayed by the starting session) is to complete the procedures that were kept pending for their long run time. That is
+  the go-ahead for a new run of record. No original assertion, rate, duration or limit changes.
+  - **Generator CPU: 1 CPU a shard, was 0.3 (`SOAK_PLACEMENT`).** Read again from run 20261217T081025Z's retained rows and
+    per-second samples:
+    - All six late offers fell in four short episodes (254-313 ms late against the 250 ms limit). In each one the shard
+      had just spent its quota: 8-11 throttled periods in a second, 0.70-1.18 s of throttled thread time a second.
+    - The host had idle time in those same seconds (busy 0.86-0.91), and steal was 1-3 ticks. So the quota caused the
+      lateness, not a full host.
+    - A shard uses 0.13 core at the median and 0.32 at most, so the higher cap changes when it may run, not how much it
+      uses. P14-T017 runs with the same cap (`DRILL_PLACEMENT`).
+    - `max_lag_ms` stays 250 and a dropped offer still fails the run.
+  - **Database shmem is judged against the memory Postgres reserves (validation.md item 9).** Read live on 24 December:
+    `shared_buffers` 128 MB, `shared_memory_size` 150 MB, `dynamic_shared_memory_type` posix, 1.0 MiB used in `/dev/shm`.
+    - Postgres reserves the 150 MB once, at start, and cannot enlarge it. The first run's 47 to 107 MiB was that
+      reservation being touched for the first time.
+    - The series is bounded only while its maximum is at most 150 + 8 MiB and every sample of the run itself reports the
+      150 MiB reservation. Otherwise S11's rule judges it. No other series is exempt.
+    - The sampler now records `shared_memory_bytes`. Tests were seen failing first, and mutations
+      `reservation_cap_ignored` and `reservation_not_read_from_the_run` are killed.
+  - **The live release differs from the first run's** (proxy admission, one Valhalla replica, larger Martin and release
+    limits, the new search data). One bounded calibration on it comes first. The soak starts only if that calibration
+    passes every scaled gate.
+  - **Run of record:** the first `soak` stage started after the commit that holds this note, whatever its result (S3).
