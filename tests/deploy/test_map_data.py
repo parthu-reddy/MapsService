@@ -322,10 +322,14 @@ class MapReads(unittest.TestCase):
     def test_a_request_that_fails_midway_leaves_the_same_checks_unmade_however_many_run_at_once(self):
         def drop(path, headers, answer):
             return None if 'If-None-Match' in headers else answer
+
+        def drop_release(path, headers, answer):  # asked with the two before it, and judged after them
+            return None if path.endswith('/release.json') else answer
         for at_once in (1, stack.WEB_CONNECTIONS):
-            with self.subTest(at_once=at_once), mock.patch.object(stack, 'WEB_CONNECTIONS', at_once):
-                results, _ = self.verify(drop)
-                self.assertEqual(self.false(results), ['glyphs', 'release', 'tile_conditional', 'tile_range'])
+            for fault, unmade in ((drop, ['glyphs', 'release', 'tile_conditional', 'tile_range']), (drop_release, ['glyphs', 'release'])):
+                with self.subTest(at_once=at_once, fault=fault.__name__), mock.patch.object(stack, 'WEB_CONNECTIONS', at_once):
+                    results, _ = self.verify(fault)
+                    self.assertEqual(self.false(results), unmade)
 
     def test_a_glyph_range_that_never_answers_fails_the_glyphs_check(self):
         # Before 23 December 2026 the check was already true when the read broke off, and nothing turned it back.
