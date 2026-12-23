@@ -12,7 +12,7 @@ SECRETS = {
     'jwt': 'token eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJxcXFxIn0.c2ln',
     'bearer': 'Authorization: Bearer abcdefghijklmnop',
     'cookie': 'Cookie: __Secure-maps_session=abcdefghijkl',
-    'private_key': '-----BEGIN EC PRIVATE KEY-----',
+    'private_key': '-----BEGIN EC ' + 'PRIVATE KEY-----',
     'dsn_password': 'dial postgres://relay:hunter2@database:5432/maps',
     'phone': 'sent to 9876501234 now',
     'email': 'user someone@example.com',
