@@ -22,7 +22,7 @@ async function type(p:Page,target:Locator,value:string){await tabTo(p,target);aw
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 const area={format:'maps-area-v1',crs:'EPSG:4326',document:{name:'Keyboard area',attributes:{exact:'0.12345678901234567890',feedback:'text, not colour'},geometry:{type:'Polygon',coordinates:[[[77.6,12.974],[77.606,12.974],[77.606,12.98],[77.6,12.98],[77.6,12.974]]]}}};
 /** A level, by pointer or by keyboard alone. Studio is opened from the home level, which Back leads to. */
-async function reach(p:Page,level:Exclude<Level,'home'>,keyboard:boolean){
+async function reach(p:Page,level:Exclude<Level,'home'|'pin-code'>,keyboard:boolean){
  if(!keyboard)return openLevel(p,level);
  if(level==='studio')while(await title(p).textContent()!=='Explore'){const before=await title(p).textContent();await activate(p,backButton(p));await expect(title(p)).not.toHaveText(before!);}
  await activate(p,opener(p,level));

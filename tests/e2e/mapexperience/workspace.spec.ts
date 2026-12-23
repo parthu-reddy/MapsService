@@ -1,5 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {COPY} from '../../../apps/web/src/shell/copy';
 import {chooseStyle,freeCentre,openLevel,zoomIn,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!,inspectorFixture=process.env.MAPS_INSPECTOR_FIXTURE==='owned-disposable';
 const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:string[]}}>({audit:[async({page,context,browser},use,info)=>{
@@ -33,7 +34,7 @@ test('inspector preserves type-qualified IDs, exact release and unknown fields; 
  await page.getByRole('button',{name:'Inspect osm:node:4',exact:true}).click();const inspector=page.getByRole('region',{name:'Feature inspector'});
  await expect(inspector.locator(':scope > h3')).toHaveText('Unknown name');await expect(inspector.locator('dd').filter({hasText:/^Unknown$/})).toHaveCount(1);
  await expect(inspector.locator('dd').filter({hasText:/^[a-f0-9]{64}$/})).toHaveCount(1);
- await point(page,'77.6','12.975');await expect(page.getByLabel('Feature inspector')).not.toContainText('osm:node:4');
+ await point(page,'77.6','12.975');await expect(inspector).toHaveCount(0);
  const at=await freeCentre(page);await page.mouse.click(at.x,at.y);
  await expect(inspector).toContainText('osm:way:1');
  await point(page,'77.588','12.976');await expect.poll(()=>ids(page)).toContain('osm:relation:1');await page.getByRole('button',{name:'Inspect osm:relation:1',exact:true}).click();await expect(inspector).toContainText('osm:relation:1');
@@ -56,7 +57,7 @@ test('coordinate precision, rejection, picking, z0 and z22 overzoom, scale and c
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('public view link restores allowed state and rejects forged role and private payload',async({page})=>{
- await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toContainText('invalid');
+ await open(page,'?role=admin&area=private');await expect(page.getByRole('alert')).toHaveText(COPY.map.badLink);
  await openLevel(page,'home');await page.getByRole('button',{name:'Share',exact:true}).click();const publicLink=page.getByLabel('Public view link',{exact:true});const link=await publicLink.inputValue();expect(link).not.toMatch(/admin|area|private|token/);
  // Ordinary focus/scroll and a repeated creation retain the same view. This
  // catches a late identical-camera idle erasing the just-created link.
@@ -67,7 +68,7 @@ test('public view link restores allowed state and rejects forged role and privat
 // Distinct hostile-link contracts use isolated pages and the original per-case
 // deadline; the normal link journey keeps its complete original assertions.
 for(const [fault,query] of [['satellite','?style=satellite'],['hybrid','?style=hybrid'],['script','?style='+encodeURIComponent('<script>window.__viewLinkExecuted=1</script>')],['extreme','?z=99&lon=999&lat=-100'],['oversize','?lon='+'1'.repeat(2100)],['filter_sql','?highways='+encodeURIComponent("primary');DROP TABLE maps;--")],['filter_highway','?highways=unknown'],['filter_state','?state=unknown']])test('public view link rejects '+fault+' values with safe usable fallback',async({page,audit})=>{
- await open(page,query);await expect(page.getByRole('alert')).toContainText('invalid');await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
+ await open(page,query);await expect(page.getByRole('alert')).toHaveText(COPY.map.badLink);await expect(page.getByLabel('Map view')).toContainText('z14.00');expect(await page.evaluate(()=>(window as any).__viewLinkExecuted)).toBeUndefined();
  await openLevel(page,'layers');await page.getByText('Map availability',{exact:true}).click();await expect(page.getByText('Terrain, hillshade, satellite and hybrid are unavailable',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Satellite',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Hybrid',exact:true})).toHaveCount(0);
  expect(audit.requests.every(r=>[new URL(url).origin,origin].includes(new URL(r.url).origin))).toBe(true);
 });

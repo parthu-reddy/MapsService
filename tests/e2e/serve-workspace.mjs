@@ -80,6 +80,13 @@ const handleClient=national=>async(req,res)=>{
       if(handled)return;
     }
     if(pathname.startsWith(config.base+'api/')){
+      // The search service answers a PIN with the postal directory's own entry (internal/discovery/handler.go), so the
+      // postal fixture does too: the entry and its refusals are the postal service's.
+      const code=/^\d{6}$/.exec(new URL(req.url,'https://fixture.invalid').searchParams.get('q')??'')?.[0];
+      if(config.postal&&!replay&&code&&req.method==='GET'&&pathname===config.base+'api/v1/search'){
+       const found=await fetch(config.postal+'/api/v1/countries/IN/postal-codes/'+code),body=await found.json();
+       res.writeHead(found.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(found.ok?{kind:'pin',postal:body}:body));return;
+      }
       if(replay&&req.method==='GET'){
        const u=new URL(req.url,'https://fixture.invalid'),q=u.searchParams;let k='/'+pathname.slice(config.base.length);
        if(k==='/api/v1/search')k+='?q='+encodeURIComponent(q.get('q')??'');

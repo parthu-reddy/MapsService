@@ -3,7 +3,7 @@ import path from 'node:path';
 const run=process.env.MAPS_E2E_RUN_DIR;
 if(!run)throw Error('Use python3 scripts/e2e/run.py so evidence and owned fixtures are configured');
 export default defineConfig({
-  testDir:'./specs',fullyParallel:false,workers:1,retries:0,forbidOnly:true,maxFailures:1,
+  testDir:'./specs',fullyParallel:false,workers:1,retries:0,forbidOnly:true,maxFailures:Number(process.env.MAPS_E2E_MAX_FAILURES??1),
   timeout:35000,globalTimeout:900000,expect:{timeout:7000},
   outputDir:path.join(run,'artifacts'),
   reporter:[['line'],['json',{outputFile:path.join(run,'playwright.json')}],['junit',{outputFile:path.join(run,'junit.xml')}],['html',{outputFolder:path.join(run,'html'),open:'never'}]],
