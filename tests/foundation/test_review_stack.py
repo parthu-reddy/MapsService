@@ -103,6 +103,26 @@ class OwnedOnly(unittest.TestCase):
         with patch.object(review.stack, 'PROJECT', 'maps-local-identity'):
             self.assertNotIn(review.stack.REVIEW_OVERLAY, review.stack.compose_command(), 'Fixture budgets reached the developer stack')
 
+    def test_a_stand_in_must_be_an_image_the_stack_uses_and_already_here(self):
+        with patch.object(review, 'docker', return_value='sha256:1'):
+            self.assertEqual(review.stand_ins(['caddy=owned:local']), {'caddy': 'owned:local'})
+            self.assertEqual(review.stand_ins(None), {})
+            with self.assertRaises(SystemExit):
+                review.stand_ins(['unknown=owned:local'])
+        with patch.object(review, 'docker', return_value=''), self.assertRaises(SystemExit):
+            review.stand_ins(['caddy=absent:local'])
+
+    def test_a_stand_in_is_never_pulled_and_replaces_only_its_own_pin(self):
+        asked = []
+        found = {name: 'sha256:'+'0'*64 for name in review.PULLED}
+        with patch.object(review, 'docker', side_effect=lambda *args, **_: asked.append(args) or 'sha256:1'), \
+             patch.object(review.pins, 'reference', side_effect=lambda name, digest: 'pinned/'+name), \
+             patch.object(review.pins, 'load', return_value=(found, [])):
+            images = review.pull_missing(None, {'caddy': 'owned:local'})
+        self.assertEqual(images, {name: 'pinned/'+name for name in review.PULLED} | {'caddy': 'owned:local'})
+        self.assertNotIn('pinned/caddy', [argument for call in asked for argument in call])
+        self.assertFalse([call for call in asked if call[0] == 'pull'])
+
     def test_an_unverified_identity_jar_is_refused(self):
         jar = self.root/'identity.jar'
         jar.write_bytes(b'not the verified build')

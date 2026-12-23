@@ -189,17 +189,26 @@ def required_inputs(retained):
             ROOT/'apps/web/node_modules', ROOT/'tests/e2e/node_modules']
 
 
-def pull_missing(registry_config):
+def stand_ins(values):
+    """NAME=IMAGE pairs for pinned images that may not be pulled. Each must be one the stack uses, and be here already."""
+    chosen = dict(value.split('=', 1) for value in values or [])
+    for name, image in chosen.items():
+        if name not in PULLED or not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
+            raise SystemExit(f'--stand-in {name}={image}: not an image this stack uses, or not on this machine')
+    return chosen
+
+
+def pull_missing(registry_config, chosen):
     found, failures = pins.load()
     if failures:
         raise SystemExit('; '.join(failures))
     for name in PULLED:
         image = pins.reference(name, found[name])
-        if not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
+        if name not in chosen and not docker('image', 'inspect', '--format', '{{.Id}}', image, check=False):
             stack.step(f'pulling the pinned {name} image')
             # Only the pull uses the pull-only login: that folder has no build or compose plugin.
             docker(*(('--config', registry_config) if registry_config.is_dir() else ()), 'pull', '--quiet', image, timeout=900)
-    return {name: pins.reference(name, found[name]) for name in PULLED}
+    return {name: pins.reference(name, found[name]) for name in PULLED} | chosen
 
 
 def java_sources():
@@ -315,9 +324,10 @@ def map_services(images):
     compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '90', *MAP_SERVICES)
 
 
-def features(retained, routing):
+def features(retained, routing, chosen):
     """The existing fixture scripts, in dependency order."""
-    options = {'routing': ['--analyses', '--retained-runtime', routing], 'discovery': ['--retained-runtime', retained/'discovery']}
+    options = {'routing': ['--analyses', '--retained-runtime', routing], 'discovery': ['--retained-runtime', retained/'discovery',
+                                                                                                     *(['--nominatim-image', chosen['nominatim']] if 'nominatim' in chosen else [])]}
     for name in FEATURES:
         stack.step(f'adding the {name} fixture')
         stack.run(sys.executable, ROOT/f'scripts/dev/local_{name}_fixture.py', *options.get(name, []),
@@ -428,16 +438,18 @@ def up(args):
     origin, started = f'https://localhost:{args.port}', time.monotonic()
     os.environ['PATH'] = f'{GOROOT}/bin{os.pathsep}{os.environ["PATH"]}'
     os.environ['VITE_MAPS_RESOURCE_OBSERVER'] = 'owned-test'
-    images = pull_missing(args.registry_config)
+    chosen = stand_ins(args.stand_in)
+    images = pull_missing(args.registry_config, chosen)
     stack.RUNTIME.mkdir(mode=0o700, parents=True)
     try:
         workspace, commits = java_sources()
         prepared = public_data(origin, args.archive_report)
         write_overlay(overlay(images))
         stack.up(argparse.Namespace(workspace=workspace, port=args.port, java_home=args.java_home, go=GOROOT/'bin/go',
-                                    gateway_image=images['gateway'], identity_jar=jar))
+                                    gateway_image=images['gateway'], identity_jar=jar, proxy_image=chosen.get('caddy'),
+                                    identity_cache_image=chosen.get('redis')))
         map_services(images)
-        features(args.retained, routing)
+        features(args.retained, routing, chosen)
         independent_client(origin, prepared)
         verify(origin, prepared)
     except BaseException:
@@ -451,7 +463,7 @@ def up(args):
                for name in sorted(docker('inspect', '--format', '{{.Name}}', *labelled('container')).replace('/', '').split())}
     receipt = {'status': 'ready', 'project': PROJECT, 'origin': origin, 'base': '/', 'synthetic': True, 'production_admitted': False,
                'maps_commit': stack.run('git', 'rev-parse', 'HEAD').strip(), 'uncommitted': stack.run('git', 'status', '--porcelain').splitlines(),
-               'java': commits, 'identity_jar_sha256': IDENTITY_JAR_SHA256, 'gateway_image': images['gateway'], 'containers': running,
+               'java': commits, 'identity_jar_sha256': IDENTITY_JAR_SHA256, 'gateway_image': images['gateway'], 'stand_ins': chosen, 'containers': running,
                'public_data': prepared, 'elapsed_s': round(time.monotonic()-started)}
     folder = evidence('setup')
     folder.mkdir(parents=True)
@@ -576,6 +588,7 @@ def main():
     parser.add_argument('--routing-runtime', type=Path, help='a directions probe runtime (g4/ and corpus.json); default the newest current one')
     parser.add_argument('--identity-jar', type=Path, default=CLONES/'IdentityService/target/identity-service-0.0.1-SNAPSHOT.jar')
     parser.add_argument('--registry-config', type=Path, default=ROOT/'.tools/ocir-docker', help='docker config folder holding the pull-only registry login')
+    parser.add_argument('--stand-in', action='append', metavar='NAME=IMAGE', help='use this image, already here, for a pinned one that may not be pulled; the receipt names it (scripts/e2e/review_local_images.py)')
     parser.add_argument('--java-home', type=Path, default=Path('/opt/homebrew/opt/openjdk@21'))
     parser.add_argument('--keep', action='store_true', help='leave a failed setup in place for diagnosis')
     args = parser.parse_args()
