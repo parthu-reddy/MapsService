@@ -159,6 +159,7 @@ func TestNativeSavedPlaces(t *testing.T) {
 	t.Run("OwnerScope", func(t *testing.T) { ownerScope(t, f) })
 	t.Run("UnknownForeignArchivedIDsAnswerAlike", func(t *testing.T) { idParity(t, f) })
 	t.Run("RevocationStopsReadsWritesAndReplays", func(t *testing.T) { revocation(t, f) })
+	t.Run("AnySignedInAccountSavesItsOwn", func(t *testing.T) { ordinaryAccount(t, f) })
 	t.Run("SessionChangeNeverCarriesAnOwner", func(t *testing.T) { sessionChange(t, f) })
 	t.Run("CacheIdentityBindsCallerRevisionAndEpoch", func(t *testing.T) { cacheIdentity(t, f) })
 	t.Run("OneActiveHomeAndWorkPerOwner", func(t *testing.T) { singleKind(t, f) })
@@ -311,12 +312,9 @@ func revocation(t *testing.T, f *fixture) {
 		unknown[i] = ask(h, at(unknownID, 2)[i], key("revoked", "unknown", i))
 	}
 	before := f.ledger(t)
-	refusedLikeUnknown := func(why string, reads bool) {
+	refusedLikeUnknown := func(why string) {
 		t.Helper()
 		for i := range unknown {
-			if i == 0 && !reads {
-				continue
-			}
 			if got := ask(h, at(r.ResourceID, 2)[i], key("revoked", why, i)); !reflect.DeepEqual(got, unknown[i]) {
 				t.Fatalf("%s: operation %d differs from an unknown ID\n%+v\n%+v", why, i, got, unknown[i])
 			}
@@ -333,32 +331,125 @@ func revocation(t *testing.T, f *fixture) {
 		}
 	}
 	f.exec(t, `UPDATE spatial.actor_authorities SET active=false WHERE subject='revoked-a'`)
-	refusedLikeUnknown("inactive", true)
+	refusedLikeUnknown("inactive")
 	// An empty page would read as "you saved nothing".
 	if page, _, err := f.store.List(f.ctx, a, "", MaxPage); !errors.Is(err, access.ErrDenied) {
 		t.Fatal("inactive list", page, err)
 	}
-	f.exec(t, `UPDATE spatial.actor_authorities SET active=true,approved=false WHERE subject='revoked-a'`)
-	refusedLikeUnknown("unapproved", false)
-	if got, _, err := f.store.Read(f.ctx, a, r.ResourceID); err != nil || got.Label != "still mine" {
-		t.Fatal("an unapproved owner keeps reading what is theirs", err)
-	}
-	f.exec(t, `UPDATE spatial.actor_authorities SET approved=true,role='viewer' WHERE subject='revoked-a'`)
-	refusedLikeUnknown("viewer", false)
-	if f.ledger(t) != before {
+	if f.ledger(t) != before || f.account(t, "revoked-a") != "editor|true|false" {
 		t.Fatal("a refused request changed rows")
 	}
-	f.exec(t, `UPDATE spatial.actor_authorities SET role='editor' WHERE subject='revoked-a'`)
-	if got, _, err := f.store.Read(f.ctx, a, r.ResourceID); err != nil || got.Revision != 2 {
-		t.Fatal(got, err)
+	// Losing the editor role or its approval is not losing the account.
+	revision := int64(2)
+	for _, state := range []string{"active=true,approved=false", "role='viewer'", "role='unapproved'"} {
+		f.exec(t, `UPDATE spatial.actor_authorities SET `+state+` WHERE subject='revoked-a'`)
+		if _, err := f.store.Replace(f.ctx, a, r.ResourceID, key("revoked", state[:4], revision), revision, starred("still mine")); err != nil {
+			t.Fatal(state, err)
+		}
+		revision++
+		if got, _, err := f.store.Read(f.ctx, a, r.ResourceID); err != nil || got.Revision != revision {
+			t.Fatal(state, got, err)
+		}
 	}
-	// An account the ledger has never seen is refused the same way.
-	stranger := person{"never-provisioned", time.Now().Add(time.Hour)}
-	if _, _, err := f.store.List(f.ctx, stranger, "", MaxPage); !errors.Is(err, access.ErrDenied) {
+}
+
+// account is the ledger's row for one subject, or "none".
+func (f *fixture) account(t *testing.T, subject string) string {
+	t.Helper()
+	return f.text(t, `SELECT coalesce((SELECT role||'|'||approved||'|'||active FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2),'none')`, issuer, subject)
+}
+
+// ordinaryAccount: a person who only signed in, whom no operator ever added.
+func ordinaryAccount(t *testing.T, f *fixture) {
+	p, other := person{"ordinary-p", time.Now().Add(time.Hour)}, person{"ordinary-q", time.Now().Add(time.Hour)}
+	h := f.handler(p)
+	// Looking adds nothing, and a person without places has an empty list.
+	if got := ask(h, exchange{"GET", base, "", ""}, ""); got.Status != 200 || !strings.Contains(got.Body, `"items":[]`) {
+		t.Fatal(got)
+	}
+	for i, x := range at(unknownID, 1) {
+		if got := ask(h, x, key("ordinary", "unknown", i)); got.Status != 404 {
+			t.Fatal(got)
+		}
+	}
+	// Neither does a save that fails, whether by its input or in the database.
+	bad := starred("x")
+	bad.Kind = "office"
+	if _, err := f.store.Create(f.ctx, p, key("ordinary", "bad"), bad); !errors.Is(err, ErrInput) {
 		t.Fatal(err)
 	}
-	if got := ask(f.handler(stranger), at(r.ResourceID, 2)[0], ""); !reflect.DeepEqual(got, unknown[0]) {
-		t.Fatal(got)
+	f.exec(t, `ALTER TABLE spatial.saved_places ADD CONSTRAINT refuse_all CHECK(label<>'refused')`)
+	if _, err := f.store.Create(f.ctx, p, key("ordinary", "refused"), starred("refused")); !errors.Is(err, access.ErrUnavailable) {
+		t.Fatal(err)
+	}
+	f.exec(t, `ALTER TABLE spatial.saved_places DROP CONSTRAINT refuse_all`)
+	if f.account(t, "ordinary-p") != "none" {
+		t.Fatal("an account was added without a saved place")
+	}
+	// The first saves of a new account race and all succeed.
+	var wg sync.WaitGroup
+	receipts, results := make([]access.Receipt, 4), make([]error, 4)
+	for i := range results {
+		wg.Go(func() { receipts[i], results[i] = f.store.Create(f.ctx, p, key("ordinary", i), starred("mine")) })
+	}
+	wg.Wait()
+	if err := errors.Join(results...); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.account(t, "ordinary-p"); got != "viewer|false|true" {
+		t.Fatal("a first save must add an unapproved viewer, got", got)
+	}
+	id := receipts[0].ResourceID
+	if _, err := f.store.Replace(f.ctx, p, id, key("ordinary", "edit"), 1, starred("moved")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.store.Archive(f.ctx, p, id, key("ordinary", "archive"), 2); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.store.Restore(f.ctx, p, id, key("ordinary", "restore"), 3); err != nil {
+		t.Fatal(err)
+	}
+	if page, _, err := f.store.List(f.ctx, p, "", MaxPage); err != nil || len(page.Items) != 4 {
+		t.Fatal(page, err)
+	}
+	// Another ordinary account sees and changes none of it.
+	if page, _, err := f.store.List(f.ctx, other, "", MaxPage); err != nil || len(page.Items) != 0 {
+		t.Fatal(page, err)
+	}
+	if _, err := f.store.Replace(f.ctx, other, id, key("ordinary", "steal"), 4, starred("taken")); !errors.Is(err, access.ErrNotFound) {
+		t.Fatal(err)
+	}
+	// Saving a place opens nothing else in the shared ledger.
+	const area = "20000000-0000-4000-8000-000000000077"
+	for _, who := range []person{p, other} {
+		if err := f.store.authority.Create(f.ctx, who, area, "area", nil); !errors.Is(err, access.ErrDenied) {
+			t.Fatal(who.subject, "created an area", err)
+		}
+	}
+	if f.account(t, "ordinary-q") != "none" {
+		t.Fatal("a refused area added an account")
+	}
+	// A blocked account stays blocked: a save neither re-adds nor reactivates it.
+	f.exec(t, `UPDATE spatial.actor_authorities SET active=false WHERE subject='ordinary-p'`)
+	before := f.ledger(t)
+	if _, err := f.store.Create(f.ctx, p, key("ordinary", "blocked"), starred("back")); !errors.Is(err, access.ErrDenied) {
+		t.Fatal(err)
+	}
+	if f.ledger(t) != before || f.account(t, "ordinary-p") != "viewer|false|false" {
+		t.Fatal("a blocked account came back")
+	}
+	// The service's own credential can add a plain account and no more.
+	for _, sql := range []string{
+		`INSERT INTO spatial.actor_authorities(issuer,subject,role) VALUES('urn:fixture','forged','publisher')`,
+		`INSERT INTO spatial.actor_authorities(issuer,subject,approved) VALUES('urn:fixture','forged',true)`,
+		`INSERT INTO spatial.actor_authorities(issuer,subject) VALUES('urn:fixture','ordinary-p') ON CONFLICT(issuer,subject) DO UPDATE SET active=true`,
+		`UPDATE spatial.actor_authorities SET role='editor',approved=true`,
+		`DELETE FROM spatial.actor_authorities`,
+	} {
+		var refused *pgconn.PgError
+		if _, err := f.pool.Exec(f.ctx, sql); !errors.As(err, &refused) || refused.Code != "42501" {
+			t.Fatal(sql, err)
+		}
 	}
 }
 

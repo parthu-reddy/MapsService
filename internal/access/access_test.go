@@ -76,6 +76,39 @@ func TestScopeAndResourceMatrix(t *testing.T) {
 	}
 }
 
+// A saved place belongs to one account, not to an editor: any active account
+// writes its own, nobody writes another's, and no role shares or publishes one.
+func TestAnyActiveAccountWritesOnlyItsOwnPlaces(t *testing.T) {
+	own := Resource{Kind: "place", OwnerIssuer: "issuer", OwnerSubject: "a", Visibility: "private", Publication: "draft"}
+	all := []string{"read", "edit", "export", "publish"}
+	for _, role := range []string{"viewer", "unapproved", "editor", "publisher", "operator"} {
+		for _, approved := range []bool{false, true} {
+			a := actor{issuer: "issuer", subject: "a", role: role, approved: approved, active: true, expires: time.Now().Add(time.Hour)}
+			for action, want := range map[string]bool{"read": true, "create": true, "edit": true, "grant": false, "revoke": false, "publish": false, "withdraw": false} {
+				if allowed(a, action, own, all) != want {
+					t.Error(role, approved, action, "is not", want)
+				}
+			}
+			for name, change := range map[string]func(*actor){
+				"inactive": func(a *actor) { a.active = false }, "expired": func(a *actor) { a.expires = time.Now().Add(-time.Second) },
+				"other subject": func(a *actor) { a.subject = "b" }, "other issuer": func(a *actor) { a.issuer = "other" },
+			} {
+				other := a
+				change(&other)
+				if allowed(other, "edit", own, all) || allowed(other, "create", own, all) {
+					t.Error(role, approved, name, "wrote a place")
+				}
+			}
+			// The rule is about places only.
+			area := own
+			area.Kind = "area"
+			if editor := approved && role == "editor"; allowed(a, "create", area, nil) != editor || allowed(a, "edit", area, nil) != editor {
+				t.Error(role, approved, "area rule changed")
+			}
+		}
+	}
+}
+
 // Frozen command bytes: adding trusted authorization policy must not change the
 // identity of durable receipts created by an older binary.
 func TestMutationPolicyPreservesDurableCommandBytes(t *testing.T) {

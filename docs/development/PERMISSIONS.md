@@ -17,10 +17,17 @@ P05-W03 must supply that boundary before mounting any domain route.
 Migration 0005 adds spatial actor/resource authorities, resource grants and a
 minimal append-only permission journal. Existing migrations remain unchanged.
 Actor identity is the exact issuer plus opaque subject. Authentication never
-provisions or approves an actor. A database operator supplies actor authorities
-through its separate controlled provisioning path; `maps_spatial` can read and
-lock them but cannot change approval, role, active state or epoch. No production
-actor approvals or publication policy are supplied in this continuation.
+approves an actor. A database operator supplies approvals and roles through its
+separate controlled provisioning path; `maps_spatial` can read and lock actors
+but cannot change approval, role, active state or epoch. No production actor
+approvals or publication policy are supplied in this continuation.
+
+Saved places are the one exception to editor-only creation (user decision,
+23 December 2026): any active account creates and edits its own `place`, whatever
+its role, and nobody can grant or publish one. The first successful save adds an
+unknown account as an unapproved viewer, in the same transaction. `maps_spatial`
+may insert only issuer and subject, so role, approval and active state take their
+defaults. An existing row is never changed: a blocked account stays blocked.
 
 Approved editors create private drafts; ownership is derived from the principal.
 An editor can edit own or explicitly edit-granted records. Viewers may read or

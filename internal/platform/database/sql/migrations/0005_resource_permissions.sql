@@ -1,9 +1,10 @@
 -- Spatial-domain authority ledger. No existing content is made public, and
--- authentication alone never inserts or approves an actor.
+-- signing in never approves an actor. Saving a first private place adds the
+-- account as an unapproved viewer.
 CREATE TABLE spatial.actor_authorities (
   issuer text NOT NULL CHECK (length(issuer) BETWEEN 1 AND 2048),
   subject text NOT NULL CHECK (length(subject) BETWEEN 1 AND 256),
-  role text NOT NULL CHECK (role IN ('viewer','unapproved','editor','publisher','operator')),
+  role text NOT NULL DEFAULT 'viewer' CHECK (role IN ('viewer','unapproved','editor','publisher','operator')),
   approved boolean NOT NULL DEFAULT false,
   active boolean NOT NULL DEFAULT true,
   epoch bigint NOT NULL DEFAULT 1 CHECK (epoch > 0),
@@ -40,9 +41,10 @@ CREATE TABLE spatial.permission_events (
   epoch bigint NOT NULL,
   recorded_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
--- Service credentials can use current approvals but cannot provision, approve
--- or elevate themselves. Operator management remains a separate trusted path.
-GRANT SELECT ON spatial.actor_authorities TO maps_spatial;
+-- The service can add an account with the defaults (an unapproved viewer), but
+-- cannot choose a role, approve, block or unblock one. Operator management
+-- remains a separate trusted path.
+GRANT SELECT, INSERT(issuer,subject) ON spatial.actor_authorities TO maps_spatial;
 -- Row locks require UPDATE privilege; one inert column is sufficient. The
 -- service cannot change role, approval, active state or the authority epoch.
 ALTER TABLE spatial.actor_authorities ADD COLUMN lock_marker boolean NOT NULL DEFAULT false;
