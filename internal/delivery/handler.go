@@ -332,7 +332,9 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request, p access.Identity
 	for scan := 0; scan < 100; scan++ {
 		last := ""
 		count := 0
-		store, predicate := h.Store, "true"
+		// A saved place is private to its own resource and has no summary. Skipping
+		// it here keeps an owner's places from using up the bounded scan.
+		store, predicate := h.Store, "r.kind<>'place'"
 		if kind == "area" {
 			predicate = "r.kind='area'"
 		}

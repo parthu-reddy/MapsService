@@ -24,7 +24,7 @@ func TestRecoveringFencesEveryProtectedPath(t *testing.T) {
 	}
 	public := []string{"/api/v1/capabilities", "/api/v1/routes/capabilities", "/api/v1/routes/analyses/capabilities", "/api/v1/auth/session", "/api/v1/maps-session/session", "/terrain/1/2/3.png"}
 	protected := map[string][]recoveryfence.Scope{
-		"/api/v1/areas": {recoveryfence.Areas}, "/api/v1/areas/x/export": {recoveryfence.Areas}, "/api/v1/area-editor/validate": {recoveryfence.Areas},
+		"/api/v1/areas": {recoveryfence.Areas}, "/api/v1/places": {recoveryfence.Areas}, "/api/v1/places/x/archive": {recoveryfence.Areas}, "/api/v1/areas/x/export": {recoveryfence.Areas}, "/api/v1/area-editor/validate": {recoveryfence.Areas},
 		"/api/v1/metadata/public/x": {recoveryfence.Areas}, "/api/v1/metadata/records/x/history": {recoveryfence.Areas}, "/api/v1/spatial/relations": {recoveryfence.Areas},
 		"/api/v1/roads/sections/x": {recoveryfence.Roads}, "/api/v1/road-metadata/records/x": {recoveryfence.Roads}, "/api/v1/saved-routes/x": {recoveryfence.Roads},
 		"/api/v1/inspection/public-routes/a/0": {recoveryfence.Roads}, "/api/v1/routes/directions": {recoveryfence.Controls}, "/api/v1/editor-routes/matrix": {recoveryfence.Controls},

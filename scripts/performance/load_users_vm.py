@@ -55,6 +55,7 @@ CLEANUP_STEPS = (
     ('spatial.area_revisions', 'area_id IN (SELECT id FROM doomed)'),
     ('spatial.area_records', 'id IN (SELECT id FROM doomed)'),
     ('spatial.delivery_jobs', 'resource_id IN (SELECT id FROM doomed)'),
+    ('spatial.saved_places', 'id IN (SELECT id FROM doomed)'),
     ('spatial.resource_authorities', 'id IN (SELECT id FROM doomed)'),
 )
 FK_CLOSURE_SQL = """WITH RECURSIVE ref(tbl) AS (

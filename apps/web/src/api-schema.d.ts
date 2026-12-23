@@ -397,6 +397,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's active places in id order
+         * @description Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else.
+         */
+        get: operations["listPlaces"];
+        put?: never;
+        /**
+         * Save a place
+         * @description Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else. At most one active home, one active work and 500 active places in all.
+         */
+        post: operations["createPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One active place
+         * @description Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else.
+         */
+        get: operations["readPlace"];
+        /**
+         * Replace the whole value of an active place
+         * @description An omitted feature_ref removes it.
+         */
+        put: operations["replacePlace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove a place from every read
+         * @description Frees its Home or Work slot and its place in the limit. Restore undoes it.
+         */
+        post: operations["archivePlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/places/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo an archive
+         * @description Refused while another active Home or Work holds the slot, or at the limit.
+         */
+        post: operations["restorePlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -721,6 +815,61 @@ export interface components {
             /** @enum {string} */
             code: "RELEASE_UNAVAILABLE" | "RELEASE_RELOAD_REQUIRED" | "RELEASE_BUSY";
             remedy: string;
+        };
+        PlaceInput: {
+            /** @description 1 to 64 UTF-8 bytes (not characters), not blank, without control characters. */
+            label: string;
+            /** @enum {string} */
+            kind: "home" | "work" | "starred";
+            /** @description The public map feature the place was saved from. Never resolved by this resource. */
+            feature_ref?: string;
+            /** @description [longitude, latitude] in degrees, returned exactly as stored. */
+            point: [
+                number,
+                number
+            ];
+        };
+        Place: {
+            id: string;
+            revision: number;
+            /** @description 1 to 64 UTF-8 bytes (not characters), not blank, without control characters. */
+            label: string;
+            /** @enum {string} */
+            kind: "home" | "work" | "starred";
+            /** @description The public map feature the place was saved from. Never resolved by this resource. */
+            feature_ref?: string;
+            /** @description [longitude, latitude] in degrees, returned exactly as stored. */
+            point: [
+                number,
+                number
+            ];
+            created_at: string;
+            updated_at: string;
+        };
+        PlacePage: {
+            items: components["schemas"]["Place"][];
+            /** @description Pass as after for the next page. Absent on the last page. */
+            next_after?: string;
+        };
+        /** @description Proof of one committed command, the same for every replay of its key. It holds no label or coordinate. */
+        PlaceReceipt: {
+            event_id: string;
+            resource_id: string;
+            revision: number;
+            epoch: number;
+        };
+        PlaceError: {
+            error: {
+                /** @enum {string} */
+                code: "MALFORMED_REQUEST" | "AUTHENTICATION_REQUIRED" | "DENIED" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "IDEMPOTENCY_CONFLICT" | "PLACE_KIND_TAKEN" | "PLACE_LIMIT" | "PLACE_ACTIVE" | "STALE_REVISION" | "PRECONDITION_REQUIRED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "PLACES_UNAVAILABLE";
+                message: string;
+                request_id: string;
+            };
+        };
+        /** @description The session guard answers before the resource does, in its own shape. */
+        PlaceSessionRefusal: {
+            /** @enum {string} */
+            code: "SIGN_IN_REQUIRED" | "ADMISSION_EXCEEDED" | "AUTHORITY_UNAVAILABLE";
         };
     };
     responses: never;
@@ -2462,6 +2611,726 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReleaseRefusal"];
+                };
+            };
+        };
+    };
+    listPlaces: {
+        parameters: {
+            query?: {
+                after?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    /** @description Private cache identity: caller, revisions and authorisation revision. Never equal for two callers. */
+                    "X-Maps-Cache-Key"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacePage"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description Unsupported method */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    createPlace: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session CSRF token */
+                "X-CSRF-Token": string;
+                /** @description One key per command. A retry with the same key and body returns the first receipt. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceReceipt"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Request exceeds 4096 bytes */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Unsupported content type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    readPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The place */
+            200: {
+                headers: {
+                    ETag?: string;
+                    /** @description Private cache identity: caller, revisions and authorisation revision. Never equal for two callers. */
+                    "X-Maps-Cache-Key"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Unsupported method */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    replacePlace: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session CSRF token */
+                "X-CSRF-Token": string;
+                /** @description One key per command. A retry with the same key and body returns the first receipt. */
+                "Idempotency-Key": string;
+                /** @description The ETag of the revision being changed. */
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceInput"];
+            };
+        };
+        responses: {
+            /** @description Replaced */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceReceipt"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description The place changed since the revision in If-Match */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Request exceeds 4096 bytes */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Unsupported content type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description If-Match is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    archivePlace: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session CSRF token */
+                "X-CSRF-Token": string;
+                /** @description One key per command. A retry with the same key and body returns the first receipt. */
+                "Idempotency-Key": string;
+                /** @description The ETag of the revision being changed. */
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceReceipt"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description The place changed since the revision in If-Match */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Request exceeds 4096 bytes */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Unsupported content type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description If-Match is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+        };
+    };
+    restorePlace: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session CSRF token */
+                "X-CSRF-Token": string;
+                /** @description One key per command. A retry with the same key and body returns the first receipt. */
+                "Idempotency-Key": string;
+                /** @description The ETag of the revision being changed. */
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceReceipt"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description No current session. The same answer for every ID */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Origin or CSRF refused, or this account may not use saved places */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["BrowserAuthError"];
+                };
+            };
+            /** @description No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description The place changed since the revision in If-Match */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Request exceeds 4096 bytes */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Unsupported content type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description If-Match is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
+                };
+            };
+            /** @description Admission exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description Authority or storage unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"] | components["schemas"]["PlaceSessionRefusal"];
+                };
+            };
+            /** @description The request ran out of time. Retry with the same key */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceError"];
                 };
             };
         };

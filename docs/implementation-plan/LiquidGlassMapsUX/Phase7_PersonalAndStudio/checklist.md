@@ -22,3 +22,40 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Delete the stacked panels once moved.
 - [ ] **P7.8 · Sonnet** (after P7.7): Update the sign-in, saved-place and Studio specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+
+## P7.1 and P7.2: built early, 23 December 2026
+
+Both are built and verified on the local branch `claude/saved-places`. They stay unticked because `liquid_glass_plan.py`
+refuses a tick before P4.12: tick them once P4.12 is ticked and the branch is merged.
+
+**Rules of the resource**
+
+- The table is `spatial.saved_places` (migration 0035), which also adds the ledger kind `place`. It is in the
+  spatial ledger, which areas already use on the live site.
+- Only the owner can use a place. The store ignores a grant, and the database refuses to store one.
+- Only the present value is kept, so there is no history of where someone lives. Archived places are kept without an end date.
+- The limit of 500 counts active places. A second active Home or Work answers 409 and does not replace the first.
+- On an ID, an account that lost access gets the unknown-ID answer. On the collection it gets 403, never an empty list.
+- `/resources`, `/search/resources`, export jobs and grants never show a place. The listing skips places: with 120 of them,
+  `limit=1` answered 422 `TOO_COMPLEX` before that change.
+
+**Verified**
+
+- `make saved-places-test`: 13 cases on a throwaway PostGIS, including a database restart. It reports `id_parity`.
+- 11 planted defects in the owner, revocation, session, archive, limit and cache rules each made the matching case fail. A
+  twelfth, dropping the kind check on writes, changed nothing: the place lookup after it gives the same refusal.
+- `load_users_vm.py` is the only job that deletes an owner's rows (searched all Python, shell, JavaScript, Go and SQL). It
+  covers the table, and the native test runs its real SQL and compares its list with the foreign keys.
+- `make database-test`, `scripts/dbupgrade/probe.py` and its `--rolling-applications` run pass with 35 migrations. They pin the
+  number of migrations in integration-only files, which the ordinary Go tests do not run, so the P7.1 commit alone fails them.
+
+**Open**
+
+- **Two suites not run.** `make delivery-test` and `make permissions-test` need the pinned Keycloak image, which is not on this
+  Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. Run them before the merge.
+- **Who may save (user decision).** The shared access rule lets only an approved `editor` or `publisher` write, and nothing in
+  this repository creates that row at sign-in. An ordinary signed-in account therefore gets 403 when it saves a place. Decide
+  before P7.5.
+- **Staging database.** Nothing is recreated: 0005 is unchanged and 0035 replaces its kind check, as 0021 does for routing (changed at the merge, 23 December).
+- **Gateway.** ApiGateway has no policy for these paths yet (P7.3).
+- **Erasure.** No route deletes a place for good; archive only hides it. The plan asks for no more.
