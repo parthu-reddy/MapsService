@@ -1129,10 +1129,12 @@ def generation_current(target):
 def deploy(config, target, images, rollback=None):
     """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
     is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM.
+    The calls share one SSH connection, opened by the first of them.
     A raising run carries `deploy_record` (stages reached, the stage it stopped in, a named error) for its receipt."""
     stages, started, timings = {}, stamp(), Timings()
     try:
-        outcome = run_deploy(config, target, images, rollback, stages, started, timings)
+        with remote.shared_connection(target):
+            outcome = run_deploy(config, target, images, rollback, stages, started, timings)
         return dict(outcome, **timings.record())
     except Exception as failure:
         if isinstance(failure, remote.RemoteError):
