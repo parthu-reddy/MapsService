@@ -81,7 +81,8 @@ test('real Java sign-in saves and reloads a private area then clears access acro
   await reloadWithRelease(page,true);
   const own=page.getByRole('option').filter({hasText:label});
   await openOwnArea(page,label,label);
-  await searchField(page).fill(label);await expect(own).toHaveCount(1,{timeout:15000});
+  // The chosen area's name is already in the field, so clear it: the same text again is no new search.
+  await searchField(page).fill('');await searchField(page).fill(label);await expect(own).toHaveCount(1,{timeout:15000});
   await searchField(page).fill(label+' changed');
   await expect(own).toHaveCount(0);
   await openOwnArea(page,label,label);
