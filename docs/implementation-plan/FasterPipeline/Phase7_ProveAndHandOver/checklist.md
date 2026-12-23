@@ -10,6 +10,8 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Not tested: no real ship has printed a warning.
 - [ ] **P7.2 · Sonnet** (after P7.1): Read the receipts of the next two ordinary ships, made for real work, and generate the before and after table. No ship is made only to measure.
       Open. The shared ship with LiquidGlassMapsUX phases 5 to 8 is the first ship to measure.
-- [ ] **P7.3 · Sonnet** (after P7.1): Update the ship, deploy and diagnose skills and `docs/testing/AUTOMATION.md` to match the code. Run only the commands whose text changed, in their read-only form.
+- [x] **P7.3 · Sonnet** (after P7.1): Update the ship, deploy and diagnose skills and `docs/testing/AUTOMATION.md` to match the code. Run only the commands whose text changed, in their read-only form.
+      Done on 23 December: the three skills and `AUTOMATION.md`. Run: `ship.py --status`, the receipt listing, and a syntax check of `staging_main_checks.mjs`.
+      Not run: `ship.py --plan` and the main checks (both reach the server), and `stack.py deploy --expect-noop` (a real deploy, which the skill had called read-only).
 - [ ] **P7.4 · Opus** (after P7.2, P7.3): Check the key figures against the raw receipts, state missed targets, write the pitfalls and lessons, and close the plan.
       Open. It waits for the two ships of P7.2; the shared UI ship is the first of them.
