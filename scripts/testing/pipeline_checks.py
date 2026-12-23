@@ -135,11 +135,14 @@ class Context:
 
     @functools.cached_property
     def ship(self):
-        """--ship, or the newest passed publishing one."""
+        """--ship, or the newest passed publishing one. A ship that ended with nothing to ship published nothing."""
         if self.args.ship:
-            return load(self.args.ship, load_ship, 'ship')
+            named = load(self.args.ship, load_ship, 'ship')
+            if named['nothing_to_ship']:
+                raise Fail('that ship had nothing to ship, so it published and deployed nothing')
+            return named
         found, unreadable = report.read_receipts(self.args.evidence/'ship', '*-ship.json', load_ship)
-        good = [s for s in found if s['passed'] and not s['skip_publish']]
+        good = [s for s in found if s['passed'] and not s['skip_publish'] and not s['nothing_to_ship']]
         newest = good[-1]['path'].name if good else ''
         if any(name > newest for name in unreadable):
             raise Fail('a ship receipt newer than the last good one is unreadable')

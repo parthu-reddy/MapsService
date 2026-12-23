@@ -231,9 +231,14 @@ def map_data(config, fixtures=None):
     return prepared
 
 
+def web_key(config):
+    """What the web build is made from: apps/web's committed tree, the prepared fixtures and the origin."""
+    return sha256_text(web_inputs() + stack_build.tree_digest(RUNTIME/'public-maps', RUNTIME/'map-assets') + origin(config))
+
+
 def build_web(config):
-    """Reuse the web build while apps/web's committed tree, the prepared fixtures and the origin are unchanged."""
-    key = sha256_text(web_inputs() + stack_build.tree_digest(RUNTIME/'public-maps', RUNTIME/'map-assets') + origin(config))
+    """Reuse the web build while what it is made from is unchanged."""
+    key = web_key(config)
     marker = RUNTIME/'web.inputs'
     if (RUNTIME/'web/index.html').is_file() and marker.is_file() and marker.read_text().strip() == key:
         return False

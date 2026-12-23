@@ -45,6 +45,7 @@ if sys.argv[4] == 'preflight':
     sys.exit(0 if preflight.preflight(sha) else 1)
 import ship
 ship.RECEIPTS = repo/'evidence/ship'
+ship.nothing_to_ship = lambda sha: None
 ship.run = lambda argv, check=True: ''
 ship.full_sha = lambda ref: sha
 ship.subprocess = SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=0))
@@ -122,6 +123,7 @@ class Checks(Scratch):
         with mock.patch.object(ship, 'run', lambda argv, check=True: asked.append(argv) or ''), \
                 mock.patch.object(ship, 'subprocess', SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=0))), \
                 mock.patch.object(ship, 'full_sha', return_value=sha), \
+                mock.patch.object(ship, 'nothing_to_ship', return_value=None), \
                 mock.patch.object(ship, 'ensure_foundation', github), mock.patch.object(ship, 'wait', github), \
                 contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(ship.Failed) as caught:
             ship.ship(skip_publish=False)

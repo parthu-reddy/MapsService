@@ -4,8 +4,10 @@ dispatch publish-images for that commit, follow that one run until its `pins` jo
 `pins` needs all of them), fast-forward to the pins commit it writes, run `stack.py deploy`, then read the live
 capabilities. The first failed job cancels the run. A failed preflight stops the ship before anything is started on GitHub.
 The web app is built by `stack.py web` while the publish run works; if that fails, the deploy builds it itself.
+A ship that ship_plan.py proves would change nothing ends after the fetch.
 
     python3 scripts/deploy/ship.py                 # ship origin/main
+    python3 scripts/deploy/ship.py --plan          # say what a ship would build, restart and carry; change nothing
     python3 scripts/deploy/ship.py --skip-publish  # pins already current: no publish, but the checks must have passed
 
 On 5 December 2026 a hand-written shell chain looked up the foundation run with `gh run list -c <short sha>`. gh matches
@@ -34,6 +36,7 @@ import image_inputs  # noqa: E402
 import pins  # noqa: E402
 import preflight  # noqa: E402
 import remote  # noqa: E402
+import ship_plan  # noqa: E402
 import stack  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,6 +94,7 @@ class Receipt:
 
     def __init__(self, skip_publish):
         self.skip_publish, self.commit, self.stages = skip_publish, None, []
+        self.nothing_to_ship = False
         self.started, self.clock = utc(), time.monotonic()
         self.running, self.written = None, False
 
@@ -115,7 +119,8 @@ class Receipt:
             finished = utc()
             document = dict(schema_version=1, kind='ship', started=self.started, finished=finished,
                             elapsed_ms=round((time.monotonic()-self.clock)*1000), commit=self.commit,
-                            skip_publish=self.skip_publish, passed=error_kind is None, error_kind=error_kind,
+                            skip_publish=self.skip_publish, nothing_to_ship=self.nothing_to_ship,
+                            passed=error_kind is None, error_kind=error_kind,
                             stages=self.stages)
             keep_receipt(finished, 'ship', document)
             self.written = True
@@ -182,6 +187,19 @@ def tested_base(sha):
 def passed_preflight(sha):
     if not preflight.preflight(sha):
         raise Failed('preflight_failed', sha)
+
+
+def nothing_to_ship(sha):
+    """The live capabilities when the plan proved that a ship of `sha` would change nothing, else None. A plan that
+    fails is logged by name and the ship goes on."""
+    run_id, started = secrets.token_hex(8), time.monotonic()
+    try:
+        answer = ship_plan.plan(sha)
+        print('\n'.join(answer['lines']), file=sys.stderr, flush=True)
+        return answer['capabilities'] if answer['nothing'] is True else None
+    except Exception as failure:
+        remote.log('ship', 'plan_unanswered', run_id, started, type(failure).__name__)
+        return None
 
 
 def stale_pins(sha):
@@ -403,6 +421,10 @@ def ship(skip_publish, receipt=None):
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], cwd=ROOT).returncode:
         raise Failed('local_ahead_of_origin', 'push first: publish-images builds origin/main only')
     sha = receipt.commit = full_sha('origin/main')
+    nothing = stage(receipt, 'plan', nothing_to_ship, sha)
+    receipt.nothing_to_ship = nothing is not None
+    if nothing is not None:
+        return nothing
     stage(receipt, 'preflight', passed_preflight, sha)
     if skip_publish:
         # 7 Dec 2026: a --skip-publish deploy shipped 55db62a5d, whose foundation run would have failed the repository
@@ -426,7 +448,17 @@ def ship(skip_publish, receipt=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--skip-publish', action='store_true')
+    parser.add_argument('--plan', action='store_true', help='print what a ship would do; start and change nothing')
     args = parser.parse_args()
+    if args.plan:
+        try:
+            run(['git', 'fetch', '-q', 'origin'])
+            answer = ship_plan.plan(full_sha('origin/main'), full=True)
+        except Failed as failure:
+            print(f'ship plan failed: {failure}', file=sys.stderr)
+            return 1
+        print('\n'.join(answer['lines']))
+        return 0 if answer['answered'] else 1
     receipt = Receipt(args.skip_publish)
 
     def terminated(number, _frame):

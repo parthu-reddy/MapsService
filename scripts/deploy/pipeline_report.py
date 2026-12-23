@@ -312,6 +312,8 @@ def read_ship(path):
     return dict(started=document['started'], commit=commit if commit is None else safe(commit),
                 seconds=document['elapsed_ms'] / 1000, passed=document['passed'] is True,
                 skip_publish=document['skip_publish'] is True, error_kind=safe(document['error_kind']),
+                # Receipts written before P6.2 have no such key: every one of them went on to deploy or failed.
+                nothing_to_ship=document.get('nothing_to_ship') is True,
                 stages=[dict(name=safe(s['name']), seconds=s['elapsed_ms'] / 1000,
                              run_id=None if s['run_id'] is None else int(s['run_id']),
                              error_kind=safe(s['error_kind'])) for s in document['stages']],
@@ -366,7 +368,8 @@ def facts(deploys, listed, ships):
         published = [r for r in rows['publish'] or [] if r['status'] == 'completed' and r['conclusion'] == 'success']
         changed = deploy is not None and pins is not None and deploy['pins'] != pins
         commit = max(published, key=lambda r: r['_'])['sha'] if published else None
-        shipped = [s['commit'] for s in ships if s['passed'] and not s['skip_publish'] and inside(s['_'], after, upto)]
+        shipped = [s['commit'] for s in ships if s['passed'] and not s['skip_publish'] and not s['nothing_to_ship']
+                   and inside(s['_'], after, upto)]
         if not published and shipped:
             commit = shipped[-1]
         out.append(dict(after=after, upto=upto, deploy=deploy, rows=rows, publishing=bool(published or shipped) or changed,
@@ -392,7 +395,7 @@ def build(evidence, ask=gh, run_git=git, cache=None, last=None):
             problems.append(f'{workflow} runs unknown: {failure}')
     groups = facts(deploys, listed, ships)
     if not groups[-1]['deploy'] and not any(groups[-1]['rows'].values()) and \
-            not any(inside(s['_'], groups[-1]['after'], None) for s in ships):
+            not any(inside(s['_'], groups[-1]['after'], None) and not s['nothing_to_ship'] for s in ships):
         groups.pop()
     previous = None  # commit of the publishing deploy before this ship
     for group in groups:
@@ -425,7 +428,7 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
         pinned['checks_seconds'] is not None
     commit = group['publish_commit']
     if not published:
-        commit = next((s['commit'] for s in reversed(mine) if s['commit']), None) or \
+        commit = next((s['commit'] for s in reversed(mine) if s['commit'] and not s['nothing_to_ship']), None) or \
             (good['checks'] and good['checks']['commit'])
     complete = known and not any(a['outcome'] == 'unknown' for a in runs)
     oldest, commit_status = None, 'unknown'

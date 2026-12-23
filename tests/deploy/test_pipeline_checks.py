@@ -31,8 +31,8 @@ import ship  # noqa: E402  (pipeline_checks put scripts/deploy on the path)
 
 COMMIT = recorded_tests.HEAD
 CHECKS, PUBLISH = recorded_tests.CHECKS, recorded_tests.PUBLISH
-STAGES = ['fetch', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
-SKIP_STAGES = ['fetch', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities']
+STAGES = ['fetch', 'plan', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
+SKIP_STAGES = ['fetch', 'plan', 'preflight', 'foundation', 'fast_forward', 'deploy', 'capabilities']
 
 
 class GitHub(recorded_tests.GitHub):
@@ -118,6 +118,7 @@ class Stages(unittest.TestCase):
         with mock.patch.object(ship, 'run', return_value=''), \
                 mock.patch.object(ship.preflight, 'preflight', return_value=True), \
                 mock.patch.object(ship, 'stale_pins', return_value=[]), \
+                mock.patch.object(ship, 'nothing_to_ship', return_value=None), \
                 mock.patch.object(ship.subprocess, 'run', return_value=ship.subprocess.CompletedProcess([], 0)), \
                 mock.patch.object(ship, 'full_sha', side_effect=['a' * 40, 'b' * 40]), \
                 mock.patch.object(ship, 'tested_base', return_value='c' * 40), \
@@ -158,9 +159,9 @@ class ShipReceipt(Case):
 
     def test_a_complete_receipt_passes_in_both_modes(self):
         self.ship()
-        self.assertIn('all 9 stages', self.passes(self.check))
+        self.assertIn('all 10 stages', self.passes(self.check))
         path = self.ship(SKIP_STAGES, skip_publish=True)
-        self.assertIn('all 6 stages', self.passes(self.check, '--ship', str(path)))
+        self.assertIn('all 7 stages', self.passes(self.check, '--ship', str(path)))
 
     def test_a_missing_stage_is_refused(self):
         self.ship([n for n in STAGES if n != 'fetch_pins'])
@@ -173,7 +174,7 @@ class ShipReceipt(Case):
     def test_a_missing_run_id_is_refused(self):
         path = self.ship()
         document = json.loads(path.read_text())
-        document['stages'][3]['run_id'] = None
+        document['stages'][4]['run_id'] = None
         path.write_text(json.dumps(document))
         self.refuses(self.check, 'stage publish has no run ID')
 
@@ -188,7 +189,9 @@ class ShipReceipt(Case):
         self.ship()
         self.ship([], finished='20261222T100000Z', passed=False, error_kind='x')
         self.ship(SKIP_STAGES, finished='20261222T110000Z', skip_publish=True)
-        self.assertIn('all 9 stages', self.passes(self.check))
+        ended = self.ship(['fetch', 'plan'], finished='20261222T113000Z', nothing_to_ship=True)
+        self.assertIn('all 10 stages', self.passes(self.check))
+        self.refuses(self.check, 'had nothing to ship', '--ship', str(ended))
         (self.evidence/'ship/20261222T120000Z-ship.json').write_text('{')
         self.refuses(self.check, 'unreadable')
 
