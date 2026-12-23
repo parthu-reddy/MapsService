@@ -24,6 +24,8 @@ logs one JSON line (`operation=ship`, `stage`, `elapsed_ms`, `error_kind`).
   that builds nothing is a success and leaves `main` where it was.
 - Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It still waits for
   foundation-checks to pass on the newest commit that is not a publish-images pins commit, and refuses to deploy otherwise.
+- **The repository is public until the CI/CD and UI/UX plans are finished** (user, 23 December 2026; see `AGENTS.md`). Use `ship.py` as above.
+  Do not make it private, and do not use `ship_public.py`. The next point applies only after it is private again.
 - Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
   `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again when publishing ends, on any
   failure, or after 40 minutes. The vulnerability scan ship.py starts afterwards is then refused; it does not block the deploy.
