@@ -1,8 +1,7 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
-import {PNG} from 'pngjs';
 import {COPY} from '../../../apps/web/src/shell/copy';
-import {chooseStyle,dropPinAt,freeCentre,MAP_ONLY,openLevel,rebuildMap,searchField as input,searchFor,stopField,title,typeStop} from '../shell';
+import {chooseStyle,dropPinAt,freeCentre,markedPixels,openLevel,rebuildMap,searchField as input,searchFor,stopField,title,typeStop} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!;
 const test=base.extend<{audit:{rows:any[];pending:Promise<unknown>[]}}>({audit:[async({page,context,browser},use,info)=>{
  const rows:any[]=[],pending:Promise<unknown>[]=[],errors:string[]=[],consoleLog:any[]=[],network:any[]=[];
@@ -34,11 +33,6 @@ async function choose(p:Page,id:string){await p.getByRole('button',{name:'Select
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true});
 /** Directions calculate as soon as both ends are known. */
 const ready=(p:Page)=>expect(p.getByRole('status',{name:'Directions status'})).toHaveText('Directions ready.');
-/** Pixels of the found place's own colour, which the theme decides. */
-async function marked(p:Page){
- const [r,g,b]=await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d')!;c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--color-maps-accent-ink').trim();c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data];});
- const png=PNG.sync.read(await p.locator('.map-canvas').screenshot({style:MAP_ONLY}));let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-r)<4&&Math.abs(png.data[i+1]-g)<4&&Math.abs(png.data[i+2]-b)<4)n++;return n;
-}
 
 test('same-name state context and one-edit typo require explicit selection',async({page,audit},info)=>{
  await open(page);
@@ -80,7 +74,7 @@ test('PIN and coordinate states remain exact while advanced autocomplete stays u
 test('reverse and category queries keep uncertainty source details and manual location usable',async({page,context})=>{
  await open(page);await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).not.toContainText('Waiting',{timeout:12000});
  // A reverse lookup is a dropped pin: its card names the nearest source places.
- await dropPinAt(page,'77.6','12.98');const address=page.getByRole('region',{name:'Address',exact:true});await expect(address.getByRole('button',{name:/^Select /})).toHaveCount(1);await expect(address).toContainText('address unverified');await openLevel(page,'results');await button(page,'Cafes').click();await expect(button(page,'Select osm:node:101')).toBeVisible();await expect(page.getByRole('region',{name:'Location search'})).toContainText('not admitted for production');await choose(page,'osm:node:101');await expect(page.getByLabel('Selected search detail')).toContainText('Meridian Test Road');await expect.poll(()=>marked(page)).toBeGreaterThan(15);await chooseStyle(page,'Dark','results');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>marked(page)).toBeGreaterThan(15);await rebuildMap(page);await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>marked(page)).toBeGreaterThan(15);expect(page.url()).toBe(url);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await dropPinAt(page,'77.6','12.98');const address=page.getByRole('region',{name:'Address',exact:true});await expect(address.getByRole('button',{name:/^Select /})).toHaveCount(1);await expect(address).toContainText('address unverified');await openLevel(page,'results');await button(page,'Cafes').click();await expect(button(page,'Select osm:node:101')).toBeVisible();await expect(page.getByRole('region',{name:'Location search'})).toContainText('not admitted for production');await choose(page,'osm:node:101');await expect(page.getByLabel('Selected search detail')).toContainText('Meridian Test Road');await expect.poll(()=>markedPixels(page)).toBeGreaterThan(15);await chooseStyle(page,'Dark','results');await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>markedPixels(page)).toBeGreaterThan(15);await rebuildMap(page);await expect(page.getByRole('status',{name:'Map status'})).toHaveText('Dark map ready.',{timeout:25000});await expect.poll(()=>markedPixels(page)).toBeGreaterThan(15);expect(page.url()).toBe(url);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('stale missing or malformed details never substitute another point or enable routing',async({page,context})=>{
  await open(page);await search(page,'Twin Stop');await context.route('**/features/osm:node:9102?*',async route=>{const response=await route.fetch();const body=await response.json();body.release.index_release='sha256:'+'f'.repeat(64);await route.fulfill({response,json:body});});await page.getByRole('button',{name:'Select osm:node:9102',exact:true}).click();expect([COPY.search.inconsistent,COPY.search.resultChanged,COPY.search.releaseChanged]).toContain(await status(page).textContent());await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);await context.unroute('**/features/osm:node:9102?*');

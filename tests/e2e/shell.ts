@@ -1,4 +1,5 @@
 import {expect,type Page} from '@playwright/test';
+import {PNG} from 'pngjs';
 import {COPY} from '../../apps/web/src/shell/copy';
 
 /** How every spec of the product's own page moves around the shell: one sheet, one level of it shown at a time. */
@@ -90,4 +91,14 @@ export async function contextLoss(p:Page,selector:string){return p.locator(selec
 export async function rebuildMap(p:Page,beforeRetry?:()=>Promise<unknown>){
  await contextLoss(p,'.map-canvas canvas');await expect(p.getByRole('status',{name:'Map status'})).toHaveText(COPY.map.lostGraphics);
  await beforeRetry?.();await p.getByRole('button',{name:'Retry map',exact:true}).click();
+}
+/** Pixels of the map in the colour the page marks a found place or a chosen route with, which the theme decides.
+ * Stop pins are left out: they share the colour. */
+export async function markedPixels(p:Page){
+ const [r,g,b]=await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d')!;c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--color-maps-accent-ink').trim();c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data];});
+ return pixels(p,[r,g,b]);
+}
+export async function pixels(p:Page,[r,g,b]:number[]){
+ const png=PNG.sync.read(await p.locator('.map-canvas').screenshot({style:MAP_ONLY+'.maplibregl-marker{visibility:hidden!important}'}));
+ let n=0;for(let i=0;i<png.data.length;i+=4)if(Math.abs(png.data[i]-r)<4&&Math.abs(png.data[i+1]-g)<4&&Math.abs(png.data[i+2]-b)<4)n++;return n;
 }
