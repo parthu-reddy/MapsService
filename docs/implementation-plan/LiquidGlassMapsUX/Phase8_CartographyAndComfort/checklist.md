@@ -69,6 +69,5 @@ Two things later packages need:
 - **Families:** the plan's five, and `leisure` for parks, sport, stages and sights.
 - **Choice of icon:** `CLASSES` maps tile classes to icons, any other `shop:*` is the shop icon, and the rest get `poi`. The present styles
   still use `poi` alone until P8.2.
-- **One pinned hash must follow.** The new sprite changes the synthetic bundle, so `test_the_synthetic_bundle_is_unchanged` in
-  `tests/deploy/test_national.py` fails where the glyph files exist (this Mac). It skips on CI. That folder belonged to another session,
-  so it was left: set `SYNTHETIC_BUNDLE_MANIFEST_SHA256` to `5897d1820942d9f08d1a126a7dc2b5a0dbef7cf1b5e1b89821f38887fb839773`. P8.2 changes the hash again.
+- **Pinned hash:** the new sprite changes the synthetic bundle, so `SYNTHETIC_BUNDLE_MANIFEST_SHA256` in `tests/deploy/test_national.py` was
+  updated with it. That test runs only where the glyph files exist (this Mac) and skips on CI. P8.2 changes the hash again.
