@@ -4,7 +4,7 @@ Pitfalls: CP-010, CP-012, CP-038, CP-039, CP-042, CP-104.
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P4.1 · Opus** (after P2.9, P3.9): Split `Workspace.tsx` into the hooks of plan §2 with **no visible change**.
+- [x] **P4.1 · Opus** (after P2.9, P3.9): Split `Workspace.tsx` into the hooks of plan §2 with **no visible change**.
       Unit tests first for the camera, selection, location and gesture logic. All existing specs pass unedited. Commit
       alone.
 - [ ] **P4.2 · Opus** (after P4.1): Build `Shell.tsx` and `navigation.ts`, with the sheet, camera padding, history and
@@ -29,3 +29,13 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P4.12 · Opus** (after P4.11): Review the diff and every screenshot; fix what looks or feels wrong. Commit, ship
       through a Sonnet agent, measure frame rate and startup on staging, send the user the screenshots. `PROGRESS.md`
       and lessons.
+
+## P4.1, 23 December 2026
+
+`Workspace.tsx` went from 258 to 66 lines. Decisions that need no browser are in `camera`, `selection`, `gestures`, `filters`, `map-release` and
+`location`, with 11 new unit tests; 12 of 12 planted defects are caught (one survived until the test for overlapping features was added). No browser
+test was edited. On Chromium: map, assets, independent, start-up page, postal, private overlays, terrain, roads (11), saved areas (20), workflows (10) and
+area studio (11) pass; map and start-up page also on the iPhone profile.
+
+First failures kept: roads and saved areas were marked failed by "unrelated resources missing" with every test passing, because two suites ran at once and
+each removes its own containers. One workflow test ran out of its 35 s under the same load, and passed in 22 s alone. Run Docker suites one at a time.

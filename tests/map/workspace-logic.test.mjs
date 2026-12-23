@@ -1,0 +1,93 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+registerHooks({resolve(s,c,next){return next(s.startsWith('.')&&!/\.[a-z]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
+const at=name=>import('../../apps/web/src/map/'+name+'.ts');
+const {cameraIsPublic,coordinateMessage,viewOf}=await at('camera');
+const {firstSelection,restoredSelection,visibleSelections}=await at('selection');
+const {pressMeaning}=await at('gestures');
+const {outsideCoverage}=await at('location');
+const {applyFilters,listedStates,stateBoundary}=await at('filters');
+const {approvedResource}=await at('map-release');
+const {DEFAULT_FILTERS}=await at('model');
+globalThis.location={href:'https://maps.example/',origin:'https://maps.example'};
+const release='a'.repeat(64);
+const feature=(id,extra={},type='node')=>({sourceLayer:'pois',properties:{feature_ref:`osm:${type}:${id}`,osm_type:type,osm_id:String(id),...extra}});
+
+test('the view keeps the camera and brings a centre past the antimeridian back',()=>{
+  const map={getCenter:()=>({lat:12.5,lng:437.6,wrap:()=>({lng:77.6})}),getZoom:()=>14,getBearing:()=>-30,getPitch:()=>45};
+  assert.deepEqual(viewOf(map,'dark'),{lon:77.6,lat:12.5,zoom:14,bearing:-30,pitch:45,theme:'dark'});
+});
+test('each private state alone stops the camera from being remembered or shared',()=>{
+  const open={privateFocus:false,sensitiveLocation:false,locating:false};
+  assert.equal(cameraIsPublic(open),true);
+  for(const key of Object.keys(open))assert.equal(cameraIsPublic({...open,[key]:true}),false,key);
+});
+test('a latitude beyond the map is kept and said',()=>{
+  for(const lat of [85.06,-89])assert.match(coordinateMessage(lat),/Mercator/);
+  for(const lat of [85.05,0])assert.match(coordinateMessage(lat),/without rounding/);
+});
+test('a press selects the topmost feature with a public identity',()=>{
+  const anonymous={sourceLayer:'water',properties:{class:'lake'}},forged={sourceLayer:'pois',properties:{feature_ref:'osm:node:7',osm_type:'node',osm_id:'8'}};
+  const found=firstSelection([anonymous,forged,feature(1,{name:'First'}),feature(2)],release);
+  assert.deepEqual([found.ref,found.layer,found.properties.name,found.release],['osm:node:1','pois','First',release]);
+  assert.equal(firstSelection([anonymous,forged],release),null);
+});
+test('a remembered feature returns only in the release it was chosen in',()=>{
+  let asked=0;const features=()=>{asked++;return [feature(1),feature(2)];};
+  assert.equal(restoredSelection(features,{id:'osm:node:2',release},release).ref,'osm:node:2');
+  assert.equal(restoredSelection(features,{id:'osm:node:9',release},release),null);
+  asked=0;assert.equal(restoredSelection(features,{id:'osm:node:2',release:'b'.repeat(64)},release),null);assert.equal(asked,0);
+});
+test('visible features are listed once each, and only the country map cuts the list',()=>{
+  const many=Array.from({length:201},(_,i)=>feature(1000+i));
+  const all=visibleSelections([...many,many[0]],release,false),cut=visibleSelections(many,release,true);
+  assert.deepEqual([all.items.length,all.message],[201,'Choose a visible feature below.']);
+  assert.equal(cut.items.length,200);assert.match(cut.message,/first 200 of 201/);
+  assert.equal(visibleSelections(many.slice(0,200),release,true).message,'Choose a visible feature below.');
+  assert.deepEqual(visibleSelections([],release,true),{items:[],message:'No public features in this view.'});
+  // The features come topmost first, so a label over its own building stays the label.
+  assert.deepEqual(visibleSelections([{...feature(1),sourceLayer:'labels'},{...feature(1),sourceLayer:'buildings'}],release,false).items.map(i=>i.layer),['labels']);
+  assert.deepEqual(visibleSelections([feature(2),feature(1)],release,true).items.map(i=>i.ref),['osm:node:1','osm:node:2']);
+});
+test('a press waits while the map moves, then belongs to the coordinate form or the selection',()=>{
+  for(const picker of [null,'coordinates','search',0])assert.equal(pressMeaning(false,picker),'wait');
+  assert.equal(pressMeaning(true,'coordinates'),'coordinate');
+  for(const picker of [null,'search',0,3])assert.equal(pressMeaning(true,picker),'select');
+});
+test('a fix outside the coverage is refused; on its edge, or on a map without limits, it is shown',()=>{
+  for(const point of [[66.9,20],[99.1,20],[80,4.9],[80,38.1]])assert.match(outsideCoverage(point,true),/India basemap/);
+  for(const point of [[67,5],[99,38]])assert.equal(outsideCoverage(point,true),null);
+  assert.match(outsideCoverage([80,20],false,{contains:()=>false}),/Bengaluru/);
+  assert.equal(outsideCoverage([80,20],false,{contains:()=>true}),null);
+  for(const none of [null,undefined])assert.equal(outsideCoverage([0,0],false,none),null);
+});
+test('filters narrow the style\'s own, never replace them, and can be undone',()=>{
+  const own=['==',['get','kind'],'x'],layers=[{id:'road','source-layer':'roads'},{id:'state','source-layer':'boundaries'},{id:'pois','source-layer':'pois'},{id:'paper'}];
+  const filters=new Map([['road',own]]),visibility={},originals=new Map();
+  const map={getStyle:()=>({layers}),getFilter:id=>filters.get(id),getLayer:id=>layers.find(l=>l.id===id),setFilter:(id,f)=>filters.set(id,f),setLayoutProperty:(id,name,value)=>{visibility[id]=value;}};
+  const apply=(f,state='')=>applyFilters(map,{...DEFAULT_FILTERS,...f},state,originals);
+  apply({highways:['primary'],pois:false},'osm:relation:5');
+  assert.deepEqual(filters.get('road'),['all',own,['in',['get','class'],['literal',['primary']]]]);
+  assert.deepEqual(filters.get('state'),['any',['!',stateBoundary],['==',['get','feature_ref'],'osm:relation:5']]);
+  assert.deepEqual(visibility,{road:'visible',pois:'none'});
+  apply({highways:['path'],roads:false},'hidden');
+  assert.deepEqual(filters.get('road'),['all',own,['in',['get','class'],['literal',['path']]]]);
+  assert.deepEqual(filters.get('state'),['!',stateBoundary]);assert.deepEqual(visibility,{road:'none',pois:'visible'});
+  apply({});assert.equal(filters.get('state'),undefined);
+});
+test('states are listed by name, and the chosen one stays after the map has left it',()=>{
+  const state=(id,name)=>feature(id,{name},'relation'),kept={id:'osm:relation:9',name:'Goa'};
+  assert.deepEqual(listedStates([state(2,'Kerala'),state(1,'Assam'),state(2,'Kerala')],[kept,{id:'osm:relation:8',name:'Bihar'}],kept.id).map(s=>s.name),['Assam','Goa','Kerala']);
+  assert.deepEqual(listedStates([state(3,'')],[],'').map(s=>s.name),['osm:relation:3']);
+});
+test('the map may ask only for files of the checked release',()=>{
+  const tiles='https://tiles.example/public/'+release+'/',assets='https://tiles.example/assets/'+release+'/',elevation='https://maps.example/terrain/';
+  const from={tilePrefix:tiles,assetPrefix:assets,elevationPrefix:elevation,resource:raw=>raw};
+  for(const good of [tiles+'tiles/1/2/3.mvt',assets+'styles/streets.json',elevation+'1.png'])assert.equal(approvedResource(good,from),good);
+  for(const bad of ['https://evil.example/a',tiles+'../'+'b'.repeat(64)+'/tiles/1.mvt',tiles+'a?x=1',tiles+'a#x','https://user@tiles.example/public/'+release+'/a'])assert.throws(()=>approvedResource(bad,from),/Unapproved/,bad);
+  assert.throws(()=>approvedResource(elevation+'1.png',{...from,elevationPrefix:undefined}),/Unapproved/);
+  // Inside a release set every address goes through the pin, except the elevation service, which is not part of it.
+  const pinned={...from,resource:()=>{throw Error('outside the set');}};
+  assert.throws(()=>approvedResource(tiles+'a',pinned),/outside the set/);assert.equal(approvedResource(elevation+'1.png',pinned),elevation+'1.png');
+});
