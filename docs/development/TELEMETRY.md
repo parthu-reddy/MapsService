@@ -540,3 +540,9 @@ total of `cpu.pressure`: the time in which something was ready to run and had no
   no reading; a role with several containers, such as the generator, is read only when all of them answered.
 - The Oracle VM's kernel provides these files (checked 22 December 2026).
 - `scripts/performance/tile_hops.py RUN` collects the tile hop records of a run; `--waits` summarises both.
+
+## Service process
+
+`operation=service_run`, `stage=serve`, message `service stopped unexpectedly`: a service could not open its listener or
+stopped without a signal. `error_kind` is `address_in_use`, `address_unavailable`, `permission_denied` or `serve_error`,
+with `run_id` and `duration_seconds` since the start. The error text is never logged, because it holds addresses.

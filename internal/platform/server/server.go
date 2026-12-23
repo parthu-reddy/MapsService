@@ -184,11 +184,27 @@ func run(kind string, domain http.Handler, defaultAddr string, transport *tls.Co
 		listen := serve
 		serve = func() error { return listenWhenReady(ctx, kind, monitor, 100*time.Millisecond, listen) }
 	}
+	started := time.Now()
 	slog.Info("service starting", "service", kind, "address", addr)
 	if err := serveWithDrain(ctx, kind, srv, &draining, drainWait, serve); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		slog.Error("service stopped unexpectedly", "service", kind)
+		logStopped(kind, started, err)
 		os.Exit(1)
 	}
+}
+
+// logStopped names why the listener could not open or ended without a signal. The error's own
+// text stays out of the log: it holds addresses.
+func logStopped(kind string, started time.Time, err error) {
+	cause := "serve_error"
+	switch {
+	case errors.Is(err, syscall.EADDRINUSE):
+		cause = "address_in_use"
+	case errors.Is(err, syscall.EADDRNOTAVAIL):
+		cause = "address_unavailable"
+	case errors.Is(err, syscall.EACCES):
+		cause = "permission_denied"
+	}
+	slog.Error("service stopped unexpectedly", "service", kind, "operation", "service_run", "stage", "serve", "run_id", rand.Text(), "duration_seconds", time.Since(started).Seconds(), "error_kind", cause)
 }
 
 // listenWhenReady calls listen only once ready reports true. A signal before then returns
