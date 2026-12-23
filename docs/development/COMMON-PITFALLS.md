@@ -6203,3 +6203,35 @@ Prevention rules:
 - Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
 - `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
 - The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).
+
+## CP-150: A resized map container answers with its old size until the map is told
+
+Observed 24 Dec 2026. After the window was narrowed, the page asked the map which point lay under the free part of the screen while the map
+still held its old size, and the view jumped about 840 px west. `keepClear` (`apps/web/src/map/camera.ts`) now resizes the map first and keeps
+its centre.
+
+- Call `map.resize()` before `project` or `unproject` whenever the container may have changed size. `tests/map/space.test.mjs` covers it.
+
+## CP-151: An internal code can reach a visitor through an error's message
+
+Observed 24 Dec 2026. With the PIN service down on a pinned release, the page said "RELEASE_UNAVAILABLE". A `ReleaseError` carries only its
+code, and one of four callers showed `error.message` unchanged.
+
+- Turn a `ReleaseError` into words where the request is made (`apps/web/src/map/postal.ts`), and test the refusal, not only the answer.
+
+## CP-152: A browser fixture must offer what the page asks for before it shows a tool
+
+Observed 24 Dec 2026. The rebuilt page shows search, PIN codes and directions only when its startup document offers them, and Studio, route
+saving and road details only to a signed-in account. Older fixtures offered neither, so whole suites failed at their first step.
+
+- `tests/e2e/release-fixture.mjs` serves the startup document in front of live fixture services. A release attached hides saved routes, so the
+  directions suite has an account instead of a release.
+- A made-up answer to a pinned release needs that release's headers (`pinned` in `tests/e2e/shell.ts`); without them the page refuses it unread.
+
+## CP-153: A test's own time limit can turn a busy machine into a product failure
+
+Observed 24 Dec 2026. Every case of a routing fault test had 100 ms, although only one was about time: it failed 2 of 40 runs on a loaded Mac.
+Chromium drawing in software slowed the browser suites the same way.
+
+- Give a short limit only to the case that measures one. Set `MAPS_E2E_ANGLE=metal` on a Mac.
+- Before raising a limit, read each case: here the stalled engine did need its short one.

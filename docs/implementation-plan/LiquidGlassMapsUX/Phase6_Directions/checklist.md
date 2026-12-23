@@ -73,6 +73,6 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
   filled a line of its own; "Add stop" broke in two; the PIN areas of an earlier search covered the route.
 - **Not fixed, and already so on the live site:** the route service refuses a stop more than 50 m from a road. The first result for Cubbon Park and
   for Vidhana Soudha is such a point, so directions to them fail with "One stop is more than 50 metres from a road".
-  **Fixed 23 December 2026, not shipped.** Of 54 well-known places, the middle of 31 has no car road within 50 m. On the pinned India graph, 210 of 216 routes by car and on foot, to and
+  **Fixed and shipped 23 December 2026 (`b8540cc9f`).** Of 54 well-known places, the middle of 31 has no car road within 50 m. On the pinned India graph, 210 of 216 routes by car and on foot, to and
   from each, now succeed. The rest: Kaziranga National Park (four; 2.6 km from a road) and two walks whose path the engine cannot confirm, as before. Slowest 1.2 s on the Mac.
 - The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.
