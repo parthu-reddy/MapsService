@@ -138,4 +138,19 @@ body:has(.shell){overflow:hidden}
 .shell .found-place h4{margin:14px 0 6px;font-weight:700}
 .shell .found-place dd span{display:block}
 .shell .found-place a{color:var(--color-maps-accent-ink)}
+/* The PIN level and the PIN codes found at a point. A neighbour's edge is marked as the map draws it. */
+.shell .pin-level h3{margin:4px 0;font-size:18px;font-weight:700}
+.shell .pin-level p,.shell .pin-level li{font-size:13px;line-height:1.6}
+.shell .pin-level ul,.shell .postal-at-point ul{list-style:none;padding:0}
+.shell .pin-level li{margin:8px 0}
+.shell .pin-level ul[aria-label="Postal neighbours"] li{border-left:3px solid var(--color-success);padding-left:8px}
+.shell .pin-level ul[aria-label="Postal neighbours"] li.corner{border-left:3px dashed var(--color-warning)}
+.shell .pin-level li span{display:block;font-size:12px;margin-top:4px}
+.shell .postal-release{overflow-wrap:anywhere}
+.shell .postal-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;margin-top:16px}
+.shell .postal-legend span{padding-left:7px;border-left:3px solid}
+.shell .postal-legend .selected{border-color:var(--color-info)}
+.shell .postal-legend .edge{border-color:var(--color-success)}
+.shell .postal-legend .corner{border-color:var(--color-warning);border-left-style:dashed}
+.shell .postal-at-point li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
 .shell .share-view small{display:block;margin:4px 0;font-size:12px;line-height:1.5;color:var(--color-ink-2)}

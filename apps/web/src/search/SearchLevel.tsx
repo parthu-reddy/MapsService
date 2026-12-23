@@ -5,7 +5,7 @@ import type {Map as MapGL} from 'maplibre-gl';
 import {checkCountryPostcodeObservation,checkSearchPage,coordinateEndpoint,discoveryRequest,searchText,type Endpoint,type EndpointChoice,type SearchFeature,type SearchPage,type SuggestPage} from '../map/discovery';
 import {RequestEpoch} from '../map/model';
 import {checkCode,type PostalCode} from '../map/postal';
-import {PostalPointLookup} from '../map/PostalPointLookup';
+import {PostalAtPoint} from './PostalAtPoint';
 import {PrivateBoundaryLookup} from '../map/PrivateBoundaryLookup';
 import {PrivateContentSearch} from '../map/PrivateContentSearch';
 import type {ReleaseClient} from '../map/release';
@@ -88,7 +88,7 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  // The field has its own button of this name while it holds text.
  const clearable=!query&&(busy||!!(listed||endpoint||pin||observedPIN||asked.length));
  const privateParts=privateBoundaries&&<><PrivateContentSearch/><PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/></>;
- const postal=postalBoundaries&&lookup.point&&<PostalPointLookup key={lookup.sequence} point={lookup.point} release={release} onPIN={onPIN}/>;
+ const postal=postalBoundaries&&lookup.point&&<PostalAtPoint key={lookup.sequence} point={lookup.point} release={release} onPIN={onPIN}/>;
  if(!available)return <><section className="search-level" aria-label="Location search"><p role="status">Place search is not available yet. The map remains available.</p></section>{privateParts}</>;
  return <><section className="search-level" aria-label="Location search">
   <div data-search-field><SearchField className="search-box" label="Search places, addresses, PIN codes" placeholder="Search places or PIN codes" value={query} onChange={change} optionsLabel="Suggestions" onSubmit={submit}

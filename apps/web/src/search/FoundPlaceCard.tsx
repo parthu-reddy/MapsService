@@ -3,7 +3,7 @@ import {Button,Chip,ChipRow} from '@labouffe/ui';
 import type {GeoJSONSource,Map as MapGL} from 'maplibre-gl';
 import {CanonicalFeature} from '../map/CanonicalFeature';
 import {featureEndpoint,type EndpointChoice} from '../map/discovery';
-import {PostalPointLookup} from '../map/PostalPointLookup';
+import {PostalAtPoint} from './PostalAtPoint';
 import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
@@ -67,7 +67,7 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
   {status}
   {rows.length>0&&<section aria-label="From OpenStreetMap"><h4>From OpenStreetMap</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{
    row.href?<a href={row.href} {...row.key==='website'?{target:'_blank',rel:'noopener noreferrer nofollow'}:{}}>{row.lines[0]}</a>:row.lines.map((line,i)=><span key={i}>{line}</span>)}</dd></div>)}</dl></section>}
-  {postalAvailable&&endpoint&&<section aria-label="PIN code"><PostalPointLookup key={sequence} point={endpoint.point} release={release} onPIN={onPIN}/></section>}
+  {postalAvailable&&endpoint&&<section aria-label="PIN code"><PostalAtPoint key={sequence} point={endpoint.point} release={release} onPIN={onPIN}/></section>}
   {centre&&<section aria-label="Nearby"><h4>Nearby</h4><ChipRow label="Place categories">{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} onClick={()=>onNearby(c.value,centre)}>{c.label}</Chip>)}</ChipRow></section>}
   <details key={feature.id}><summary>About this data</summary>
    <p>{feature.id} · {feature.geometry_status}</p>

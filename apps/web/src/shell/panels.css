@@ -27,21 +27,7 @@ body{margin:0}
 .capability p{font-size:11px;color:var(--color-ink-2)}
 
 /* The sections of the panels, each under a line. */
-.postal-explorer,.directions-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
-
-.postal-explorer h2{font-size:19px}
-.postal-explorer h3{font-size:16px}
-.postal-explorer p,.postal-explorer li{font-size:12px;line-height:1.6}
-.postal-explorer ul{list-style:none;padding:0}
-.postal-explorer li{margin:10px 0;border-left:3px solid var(--color-success);padding-left:8px}
-.postal-explorer li.corner{border-left:3px dashed var(--color-warning)}
-.postal-explorer li span{display:block;font-size:11px;margin-top:4px}
-.postal-release{overflow-wrap:anywhere}
-.postal-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;margin-top:16px}
-.postal-legend span{padding-left:7px;border-left:3px solid}
-.postal-legend .selected{border-color:var(--color-info)}
-.postal-legend .edge{border-color:var(--color-success)}
-.postal-legend .corner{border-color:var(--color-warning);border-left-style:dashed}
+.directions-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
 
 .directions-panel h2{font-size:21px}
 .directions-panel h3{font-size:13px}

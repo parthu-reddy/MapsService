@@ -106,7 +106,7 @@ SPOKEN = 'voiceover'
 # Product files that belong to one feature. Anything else that could reach a browser is shared, and shared means every test.
 OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'apps/web/src/areas/|internal/(areas|privateareas)/|apps/web/src/map/(PrivateAreas|SaveSelection|private-areas)\.', 'areas'),
-    (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/map/(PostalExplorer|PostalPointLookup|postal)\.', 'postal'),
+    (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/(map/postal|search/(PinLevel|PostalAtPoint|pin))\.', 'postal'),
     (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/(search/|map/(CanonicalFeature|discovery)\.)', 'search'),
     (r'internal/savedroutes/|apps/web/src/map/(RoutePanel|SavedRoutePanel|directions|saved-route)\.', 'routes'),
     (r'internal/(roads|roadnative)/|apps/web/src/roads/', 'roads'),

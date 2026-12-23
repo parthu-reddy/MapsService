@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {checkSearchPage,discoveryRequest,type PlaceRequest,type SearchPage} from '../map/discovery';
 import type {Pin} from '../map/gestures';
 import {RequestEpoch} from '../map/model';
-import {PostalPointLookup} from '../map/PostalPointLookup';
+import {PostalAtPoint} from '../search/PostalAtPoint';
 import {PrivateBoundaryLookup} from '../map/PrivateBoundaryLookup';
 import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
@@ -18,7 +18,7 @@ export function WhatsHere({pin,release,countrySearch,addressAvailable,postalAvai
   <Coordinates point={pin.point}/>
   <div className="level-links"><button onClick={()=>onDirections(true)}>Directions to here</button><button onClick={()=>onDirections(false)}>Directions from here</button></div>
   {addressAvailable?<Address point={pin.point} release={release} countrySearch={countrySearch} onPlace={onPlace}/>:<section aria-label="Address"><h3>Address or nearest place</h3><p>Place search is not available yet.</p></section>}
-  <section aria-label="PIN code">{postalAvailable?<PostalPointLookup point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>Postal boundaries are not available here.</p></>}</section>
+  <section aria-label="PIN code">{postalAvailable?<PostalAtPoint point={pin.point} release={release} onPIN={onPIN}/>:<><h3>PIN code</h3><p>Postal boundaries are not available here.</p></>}</section>
   {privateAreas&&<PrivateBoundaryLookup point={pin.point} sequence={pin.sequence}/>}
  </section>;
 }

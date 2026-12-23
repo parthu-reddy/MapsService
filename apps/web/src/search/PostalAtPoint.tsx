@@ -1,19 +1,12 @@
 import {useEffect,useState} from 'react';
-import {checkPostalPoint,postalMessages,postalRequest,type PostalPoint} from './postal';
-import type {ReleaseClient} from './release';
-import {SkeletonRows} from './SkeletonRows';
-
-function resultMessage(result:PostalPoint){
- if(result.state==='INCOMPLETE_DATASET')return 'Postal coverage is incomplete. Additional boundaries may exist.';
- if(result.state==='OUT_OF_COVERAGE')return postalMessages.OUT_OF_COVERAGE;
- if(result.ambiguous)return 'This point matches multiple postal boundaries. No unique address is inferred.';
- if(result.matches.length===0)return 'No postal boundary matches this point in the complete release.';
- return 'One postal boundary matches this point. This does not establish an address.';
-}
+import {checkPostalPoint,postalRequest,type PostalPoint} from '../map/postal';
+import type {ReleaseClient} from '../map/release';
+import {SkeletonRows} from '../map/SkeletonRows';
+import {pointMessage} from './pin';
 
 const CHECKING='Checking exact postal boundaries…';
 
-export function PostalPointLookup({point,release,onPIN}:{point:[number,number];release?:ReleaseClient;onPIN?:(code:string)=>void}){
+export function PostalAtPoint({point,release,onPIN}:{point:[number,number];release?:ReleaseClient;onPIN?:(code:string)=>void}){
  const [result,setResult]=useState<PostalPoint|null>(null);
  const [message,setMessage]=useState(CHECKING);
  const [retry,setRetry]=useState(0);
@@ -26,7 +19,7 @@ export function PostalPointLookup({point,release,onPIN}:{point:[number,number];r
   void (async()=>{
    try{
     const checked=checkPostalPoint(await postalRequest<PostalPoint>('at-point',new URLSearchParams({lon:String(lon),lat:String(lat)}),controller.signal,release));
-    if(current&&!controller.signal.aborted){setResult(checked);setMessage(resultMessage(checked));}
+    if(current&&!controller.signal.aborted){setResult(checked);setMessage(pointMessage(checked));}
    }catch{
     if(current){
      setMessage('Postal boundaries are unavailable for this lookup.');
@@ -36,12 +29,12 @@ export function PostalPointLookup({point,release,onPIN}:{point:[number,number];r
   })();
   return ()=>{current=false;clearTimeout(timeout);controller.abort();};
  },[lon,lat,release,retry]);
- return <section aria-label="Postal boundaries at this point"><h3>Postal boundaries at this point</h3>
+ return <section className="postal-at-point" aria-label="Postal boundaries at this point"><h3>Postal boundaries at this point</h3>
   <p role="status" aria-label="Postal boundary lookup status">{message}</p>
   {message===CHECKING&&<SkeletonRows/>}
   {result&&result.matches.length>0&&<ul aria-label="Postal boundary candidates">{result.matches.map(match=><li key={match.postal_code}>
-   {onPIN?<button onClick={()=>onPIN(match.postal_code)}>Explore PIN {match.postal_code}</button>:<>PIN {match.postal_code}</>}
-   {match.on_boundary&&<span> · on the boundary</span>}
+   <span>PIN {match.postal_code}{match.on_boundary&&' · on the boundary'}</span>
+   {onPIN&&<button aria-label={'Show boundary of PIN '+match.postal_code} onClick={()=>onPIN(match.postal_code)}>Show boundary</button>}
   </li>)}</ul>}
   {message.startsWith('Postal boundaries are unavailable')&&<button onClick={()=>setRetry(n=>n+1)}>Retry postal boundary lookup</button>}
  </section>;
