@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -177,6 +178,26 @@ func (r *durableRegistry) WhileRetirable(ctx context.Context, h string, w time.D
 
 func (r *durableRegistry) WhileRetirableGuard(ctx context.Context, h string, w time.Duration, fn func(context.Context, func() error) error) error {
 	return r.WhileRetirable(ctx, h, w, func() error { return fn(ctx, ctx.Err) })
+}
+
+func TestWarmNamesTheServiceThatRefused(t *testing.T) {
+	_, r, ss := setup(t)
+	for want, probe := range map[string]func(context.Context) error{
+		"RELEASE_UNAVAILABLE: search probe refused":         func(context.Context) error { return errors.New("private backend text") },
+		"RELEASE_UNAVAILABLE: search probe ran out of time": func(ctx context.Context) error { <-ctx.Done(); return ctx.Err() },
+	} {
+		m, err := New(r, time.Minute, 50*time.Millisecond)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts := adapters(ss[0], nil)
+		search := parts["search"]
+		search.Probe = probe
+		parts["search"] = search
+		if err = m.Warm(context.Background(), ss[0].SHA256, parts); err == nil || err.Error() != want || !errors.Is(err, ErrUnavailable) {
+			t.Fatalf("warm failure %v, want %s", err, want)
+		}
+	}
 }
 
 func TestDurableRetentionReconstructsPinAndNeverExtendsExpiry(t *testing.T) {
