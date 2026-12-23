@@ -56,6 +56,11 @@ def planned(nothing=None):
     return mock.patch.object(ship, 'nothing_to_ship', return_value=nothing)
 
 
+def unmeasured():
+    """No staging measurement runs; test_ship_status.py tests the question itself."""
+    return mock.patch.object(ship, 'refuse_measurement')
+
+
 def web_child():
     """No test of ship() starts the real web build."""
     return mock.patch.object(ship.subprocess, 'Popen', return_value=Child())
@@ -288,7 +293,7 @@ class Publishing(unittest.TestCase):
             self.children.append(argv)
             return ship.subprocess.CompletedProcess(argv, 0)
         out = io.StringIO()
-        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), planned(), web_child(), \
+        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), planned(), web_child(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'run', child), mock.patch.object(ship.time, 'sleep', clock.sleep), \
                 mock.patch.object(ship, 'full_sha', return_value=A), mock.patch.object(ship, 'capabilities', return_value={}), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
@@ -369,7 +374,7 @@ class WebBuild(unittest.TestCase):
                 order.append('deploy')
             return ship.subprocess.CompletedProcess(argv, 0)
         err = io.StringIO()
-        with mock.patch.object(ship, 'run', run), preflight(), pinned(), planned(), \
+        with mock.patch.object(ship, 'run', run), preflight(), pinned(), planned(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'Popen', popen), mock.patch.object(ship.subprocess, 'run', deploy), \
                 mock.patch.object(ship.os, 'killpg', killpg), mock.patch.object(ship.stack, 'RUNTIME', Path(temp.name)), \
                 mock.patch.object(ship.time, 'sleep'), mock.patch.object(ship, 'full_sha', return_value=A), \
@@ -576,7 +581,7 @@ class SkipPublish(unittest.TestCase):
         def child(argv, **_):
             self.order.append(list(argv[1:]))
             return ship.subprocess.CompletedProcess(argv, 0)
-        with mock.patch.object(ship, 'run', run), preflight(), planned(), \
+        with mock.patch.object(ship, 'run', run), preflight(), planned(), unmeasured(), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', return_value=A), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
@@ -677,7 +682,8 @@ class ShipReceipt(unittest.TestCase):
         with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
                 mock.patch.object(ship.time, 'monotonic', self.clock), \
                 mock.patch.object(ship.sys, 'argv', ['ship.py', *argv]), \
-                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), web_child(), \
+                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), web_child(), unmeasured(), \
+                mock.patch.object(ship, 'shared_folder', return_value=self.folder.parent/'shared'), \
                 (mock.patch.object(ship.ship_plan, 'plan', plan) if plan else planned(nothing)), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \

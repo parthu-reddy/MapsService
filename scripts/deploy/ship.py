@@ -5,9 +5,13 @@ dispatch publish-images for that commit, follow that one run until its `pins` jo
 capabilities. The first failed job cancels the run. A failed preflight stops the ship before anything is started on GitHub.
 The web app is built by `stack.py web` while the publish run works; if that fails, the deploy builds it itself.
 A ship that ship_plan.py proves would change nothing ends after the fetch.
+One ship runs on this Mac at a time (`ship_running`), and none while a staging measurement does (`measurement_running`;
+`measurement_unknown` when that cannot be read). Browser measurements (scripts/testing/ux_baseline.mjs) hold no lock and
+are not seen: do not ship while one runs.
 
     python3 scripts/deploy/ship.py                 # ship origin/main
     python3 scripts/deploy/ship.py --plan          # say what a ship would build, restart and carry; change nothing
+    python3 scripts/deploy/ship.py --status        # say what the running or the last ship is doing or did; change nothing
     python3 scripts/deploy/ship.py --skip-publish  # pins already current: no publish, but the checks must have passed
 
 On 5 December 2026 a hand-written shell chain looked up the foundation run with `gh run list -c <short sha>`. gh matches
@@ -17,7 +21,9 @@ commit is resolved to its full sha first, every wait has a deadline, and each st
 Every ship, however it ends, leaves a receipt of its stages under evidence/deploy/oracle-staging/ship/.
 """
 import argparse
+import calendar
 import contextlib
+import fcntl
 import json
 import os
 import re
@@ -60,6 +66,9 @@ WEB_DEADLINE = 5*60
 # them (each is logged with its kept stderr). One failure ended a ship on 7 Dec 2026 while the publish run it watched
 # went on to succeed.
 POLL_FAILURES = 60//POLL
+# The descriptor of this process's ship lock (main() takes it). deploy() hands it to the deploy, which a SIGTERM leaves
+# running: the lock then lasts as long as that does.
+LOCK = None
 
 
 class Failed(Exception):
@@ -89,25 +98,64 @@ def keep_receipt(finished, kind, document):
                 number += 1
 
 
-class Receipt:
-    """What one ship did and how long each stage took. Names, numbers and error kinds only: never detail text."""
+def held(path):
+    """Whether a process holds an exclusive flock on `path`. An absent file is not held; any other trouble raises."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY)
+    except FileNotFoundError:
+        return False
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(descriptor)
+    return False
 
-    def __init__(self, skip_publish):
+
+class Receipt:
+    """What one ship did and how long each stage took. Names, numbers and error kinds only: never detail text.
+    With `progress`, the same is kept in that folder's progress.json while the ship runs, for --status."""
+
+    def __init__(self, skip_publish, progress=None):
         self.skip_publish, self.commit, self.stages = skip_publish, None, []
         self.nothing_to_ship = False
         self.started, self.clock = utc(), time.monotonic()
         self.running, self.written = None, False
+        self.folder, self.run_id, self.ended = progress, None, None
+        self.progress()
+
+    def progress(self):
+        """Replace progress.json in one step. A failure to write is reported and changes nothing else."""
+        if not self.folder:
+            return
+        try:
+            running = self.running and dict(name=self.running[0], started=self.running[2])
+            document = dict(schema_version=1, started=self.started, commit=self.commit, skip_publish=self.skip_publish,
+                            run_id=self.run_id, stages=self.stages, running=running, ended=self.ended)
+            self.folder.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile('w', dir=self.folder, suffix='.tmp', delete=False) as partial:
+                try:
+                    partial.write(json.dumps(document) + '\n')
+                    partial.flush()
+                    os.replace(partial.name, self.folder/'progress.json')
+                finally:
+                    Path(partial.name).unlink(missing_ok=True)
+        except Exception as failure:
+            print(f'ship progress not written: {type(failure).__name__}', file=sys.stderr)
 
     def open(self, name):
-        self.running = (name, time.monotonic())
+        self.running = (name, time.monotonic(), utc())
+        self.progress()
 
     def close(self, run_id=None, error_kind=None):
         if not self.running:  # write() already closed it
             return
-        name, started = self.running
+        name, started, _ = self.running
         self.running = None
         self.stages.append(dict(name=name, elapsed_ms=round((time.monotonic()-started)*1000), run_id=run_id,
                                 error_kind=error_kind))
+        self.progress()
 
     def write(self, error_kind=None):
         """Once, atomically, never over an earlier receipt. A failure to write is reported and changes nothing else."""
@@ -124,6 +172,8 @@ class Receipt:
                             stages=self.stages)
             keep_receipt(finished, 'ship', document)
             self.written = True
+            self.ended = dict(finished=finished, passed=error_kind is None, error_kind=error_kind)
+            self.progress()
         except Exception as failure:
             print(f'ship receipt not written: {type(failure).__name__}', file=sys.stderr)
 
@@ -139,6 +189,83 @@ def run(argv, check=True):
         remote.log('ship', step, run_id, started, 'command_failed', kept)
         raise Failed('command_failed', ' '.join(argv[:3]))
     return result.stdout.strip()
+
+
+def worktrees():
+    """Every checkout of this repository, the main one first."""
+    listed = run(['git', 'worktree', 'list', '--porcelain']).splitlines()
+    return [Path(line.removeprefix('worktree ')) for line in listed if line.startswith('worktree ')]
+
+
+def shared_folder():
+    """The main checkout's receipt folder: where every checkout's ship takes the one lock and reports its progress."""
+    common = run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'])
+    return Path(common).parent/RECEIPTS.relative_to(ROOT)
+
+
+def take_lock(folder):
+    """The descriptor holding the one ship lock of this Mac until it is closed by every process that has it."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        descriptor = os.open(folder/'ship.lock', os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError as failure:
+        raise Failed('ship_lock_unreadable', type(failure).__name__)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(descriptor)
+        raise Failed('ship_running', 'see: ship.py --status')
+    except OSError as failure:
+        os.close(descriptor)
+        raise Failed('ship_lock_unreadable', type(failure).__name__)
+    return descriptor
+
+
+def measuring_here():
+    """Whether a p14 controller on this Mac, in any checkout, holds the lock of its run folder."""
+    sys.path.append(str(ROOT/'scripts/performance'))
+    import p14_oracle
+    roots = worktrees()
+    if not roots:
+        raise Failed('command_failed', 'git listed no worktree')
+    for procedure in p14_oracle.PROCEDURES.values():
+        runs = procedure['runs'].relative_to(p14_oracle.ROOT)
+        for root in roots:
+            try:
+                found = list(os.scandir(root/runs))
+            except FileNotFoundError:
+                continue
+            if any(entry.is_dir() and held(Path(entry.path)/'controller.lock') for entry in found):
+                return True
+    return False
+
+
+def measuring_on_the_server():
+    """Whether a measurement's container runs on the server: a stage outlives its controller, and p13 takes no lock.
+    Nor does a build calibration of p14, whose builders carry the national builds' own label."""
+    sys.path.append(str(ROOT/'scripts/performance'))
+    import build_drill
+    import p13_oracle
+    import p14_oracle
+    script = ''.join(f'docker ps -q --filter label={label}\n' for label in
+                     (p14_oracle.LABEL, p13_oracle.LABEL, build_drill.LABEL))
+    answer = remote.run(remote.load_target(), f'set -eu\n{script}echo looked\n', 'ship', 'measurement', timeout=60,
+                        root=True).split()
+    if answer[-1:] != ['looked']:
+        raise ValueError('the answer is cut short')
+    return len(answer) > 1
+
+
+def refuse_measurement():
+    """Raise when a staging measurement runs, or when that cannot be read. The server is asked only when this Mac is
+    quiet."""
+    for side, measuring in (('mac', measuring_here), ('server', measuring_on_the_server)):
+        try:
+            found = measuring()
+        except Exception as failure:
+            raise Failed('measurement_unknown', f'{side}: {getattr(failure, "kind", type(failure).__name__)}')
+        if found:
+            raise Failed('measurement_running', side)
 
 
 def full_sha(ref):
@@ -410,13 +537,16 @@ def stage(receipt, name, fn, *args, waits=False):
 
 
 def deploy():
-    result = subprocess.run([sys.executable, 'scripts/deploy/stack.py', 'deploy'], cwd=ROOT)
+    refuse_measurement()  # again: one can have started during the publish
+    result = subprocess.run([sys.executable, 'scripts/deploy/stack.py', 'deploy'], cwd=ROOT,
+                            pass_fds=() if LOCK is None else (LOCK,))
     if result.returncode:
         raise Failed('deploy_failed', f'stack.py exit {result.returncode}')
 
 
 def ship(skip_publish, receipt=None):
     receipt = receipt or Receipt(skip_publish)
+    refuse_measurement()
     stage(receipt, 'fetch', run, ['git', 'fetch', '-q', 'origin'])
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], cwd=ROOT).returncode:
         raise Failed('local_ahead_of_origin', 'push first: publish-images builds origin/main only')
@@ -431,7 +561,7 @@ def ship(skip_publish, receipt=None):
         # guard; nothing had run it. Deploying now needs the checks to have passed on the newest non-pins commit.
         stage(receipt, 'foundation', proven_checks, tested_base(sha), sha, waits=True)
     else:
-        run_id = stage(receipt, 'dispatch', dispatch, sha)
+        run_id = receipt.run_id = stage(receipt, 'dispatch', dispatch, sha)
         web = start_web(sha)
         stage(receipt, 'publish', follow, run_id, waits=True)  # a failed publish neither waits for the build nor ends it
         try:
@@ -445,11 +575,86 @@ def ship(skip_publish, receipt=None):
     return stage(receipt, 'capabilities', capabilities)
 
 
+def seconds_since(stamp):
+    return max(0, round(time.time() - calendar.timegm(time.strptime(stamp, '%Y%m%dT%H%M%SZ'))))
+
+
+def stage_line(stages):
+    return ', '.join(f"{s['name']} {s['seconds']:.0f} s" + (f" ({s['error_kind']})" if s['error_kind'] else '')
+                     for s in stages) or 'none'
+
+
+def status_lines():
+    """What --status prints. Reads only: no network, nothing written, nothing waited for."""
+    import pipeline_report
+    folder = shared_folder()
+    running = held(folder/'ship.lock')
+    try:
+        progress = json.loads((folder/'progress.json').read_text())
+        finished = [dict(name=s['name'], seconds=s['elapsed_ms']/1000, error_kind=s['error_kind'])
+                    for s in progress['stages']]
+        now = progress['running']
+        where = now['name'] if now else finished[-1]['name'] if finished else 'start'
+        ran = seconds_since(now['started']) if now else None
+        ended, started, commit = progress['ended'], progress['started'], (progress['commit'] or 'unknown')[:12]
+        run_id = progress['run_id']
+    except FileNotFoundError:
+        progress, unreadable = None, False
+    except (OSError, ValueError, KeyError, TypeError):
+        progress, unreadable = None, True
+    else:
+        unreadable = False
+    if running:
+        if progress is None:
+            return ['a ship is running; its progress cannot be read' if unreadable else
+                    'a ship is running; it has not reported progress']
+        if ended:
+            return [f"the ship of {commit} ended ({ended['error_kind'] or 'passed'}) in stage {where}, but a process it "
+                    'started still holds the lock (its deploy)', f'finished stages: {stage_line(finished)}']
+        lines = [f'a ship of {commit} is running' + (' (skip publish)' if progress['skip_publish'] else ''),
+                 f'stage: {where}, {ran} s in it' if now else f'between stages, after {where}']
+        if run_id:
+            lines.append(f'run ID: {run_id}')
+        return [*lines, f'finished stages: {stage_line(finished)}']
+    receipts = []
+    for root in worktrees():
+        receipts += pipeline_report.read_receipts(root/RECEIPTS.relative_to(ROOT), '*-ship.json',
+                                                  pipeline_report.read_ship)[0]
+    last = max(receipts, key=lambda r: r['_'], default=None)
+    lines = ['progress.json cannot be read'] if unreadable else []
+    if progress and (last is None or last['started'] < started):
+        if not ended:
+            return [f'the ship of {commit} ended without a receipt in stage {where}',
+                    f'finished stages: {stage_line(finished)}']
+        # Its receipt went with the checkout that held it.
+        return [f"last ship: {commit}, {ended['error_kind'] or 'passed'}, finished {ended['finished']}",
+                f'stages: {stage_line(finished)}']
+    if last is None:
+        return [*lines, 'no ship is recorded']
+    result = 'nothing to ship' if last['passed'] and last['nothing_to_ship'] else \
+        'passed' if last['passed'] else last['error_kind']
+    return [*lines, f"last ship: {(last['commit'] or 'unknown')[:12]}, {result}, started {last['started']}, "
+            f"{last['seconds']:.0f} s", f"stages: {stage_line(last['stages'])}"]
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    global LOCK
+    parser = argparse.ArgumentParser(
+        description=__doc__.split('\n\n')[0],
+        epilog='Refuses while a staging measurement runs (p13, p14). Browser measurements (scripts/testing/'
+               'ux_baseline.mjs) hold no lock and are not seen: do not ship while one runs.')
     parser.add_argument('--skip-publish', action='store_true')
-    parser.add_argument('--plan', action='store_true', help='print what a ship would do; start and change nothing')
+    only = parser.add_mutually_exclusive_group()
+    only.add_argument('--plan', action='store_true', help='print what a ship would do; start and change nothing')
+    only.add_argument('--status', action='store_true', help='print what the running or last ship does or did')
     args = parser.parse_args()
+    if args.status:
+        try:
+            print('\n'.join(status_lines()))
+        except (Failed, OSError) as failure:
+            print(f'ship status unreadable: {getattr(failure, "kind", type(failure).__name__)}', file=sys.stderr)
+            return 1
+        return 0
     if args.plan:
         try:
             run(['git', 'fetch', '-q', 'origin'])
@@ -459,7 +664,13 @@ def main():
             return 1
         print('\n'.join(answer['lines']))
         return 0 if answer['answered'] else 1
-    receipt = Receipt(args.skip_publish)
+    try:
+        folder = shared_folder()
+        LOCK = take_lock(folder)
+    except Failed as failure:  # not a ship: it leaves no receipt and no progress over the running one's
+        print(f'ship failed: {failure}', file=sys.stderr)
+        return 1
+    receipt = Receipt(args.skip_publish, progress=folder)
 
     def terminated(number, _frame):
         # Written here, not by raising: an exception would make subprocess.run kill a deploy that is under way.
@@ -480,6 +691,8 @@ def main():
     finally:
         receipt.write(error_kind)
         signal.signal(signal.SIGTERM, previous)
+        os.close(LOCK)
+        LOCK = None
     print(json.dumps({name: feature.get('available') for name, feature in sorted(doc.items())}))
     return 0
 

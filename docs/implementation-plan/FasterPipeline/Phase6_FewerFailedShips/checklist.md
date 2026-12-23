@@ -13,7 +13,11 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       17 planted defects, all caught. The reviewer's fourth defect survived at first: no test had a pins commit among the waiting ones. The plan takes about 2 s against a fake
       server; the real server is not measured, because the copy needs this code on `main`. `test_ship_plan.py` takes 28 s alone, over its 20 s aim. The `foundation` tests now run
       four files at a time (32 s instead of 84 s), which the preflight needs for `preflight_quick`.
-- [ ] **P6.3 · Sonnet** (after P6.2): Add `ship.py --status` and the refusal while a staging measurement is running. Look for an existing lock in `scripts/performance` first.
+- [x] **P6.3 · Sonnet** (after P6.2): Add `ship.py --status` and the refusal while a staging measurement is running. Look for an existing lock in `scripts/performance` first.
+      Built 23 December. One lock in the main checkout serves every worktree, and a deploy left behind by a stopped ship keeps it. The controllers' own `controller.lock` is read
+      on this Mac; the server is asked for labelled containers. The review found that a build calibration was not seen: it takes no lock and its builders have the national builds'
+      label, which is now asked for too. 17 planted defects and four of the reviewer's, all caught. The server question ran only against a fake `docker`. Browser measurements
+      hold no lock and stay unseen.
 - [x] **P6.4 · Opus** (after P1.3): Design how `scripts/testing/mutate.py` runs defects in separate copies: what is copied, which tools are linked, how many at once, and which
       specs must stay alone.
 - [x] **P6.5 · Sonnet** (after P6.4): Build it and delete the in-place path with its journal. Update `tests/foundation/test_mutate.py`. Every existing spec must give the same
