@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('map_style', ROOT / 'scripts/testing/map_style.py')
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
-samples = check.module('scripts/mapassets/samples.py')
-build, icons = samples.build, samples.icons
+build = check.module('scripts/mapassets/build.py')
+icons = build.icons
 SCHEMA = json.loads((ROOT / 'pipelines/basemap/schema.v1.json').read_text())['layers']
 # The accents of the package pinned on 23 December 2026. The script itself reads the installed one.
 CSS = ''':root { --color-maps-accent: #245d50; --color-maps-accent-ink: #245d50; }
@@ -24,7 +24,7 @@ CSS = ''':root { --color-maps-accent: #245d50; --color-maps-accent-ink: #245d50;
 
 class Checks(unittest.TestCase):
     def setUp(self):
-        self.styles = {theme: {'layers': copy.deepcopy(samples.layers(theme))} for theme in check.THEMES}
+        self.styles = {theme: {'layers': copy.deepcopy(build.national_layers(theme))} for theme in check.THEMES}
 
     def paint(self, theme, id, **paint):
         layer = next(row for row in self.styles[theme]['layers'] if row['id'] == id)
@@ -165,9 +165,9 @@ class NamedValues(unittest.TestCase):
         found = [name for label in build.LABELS if label['source'] == 'labels' for name in label['classes']]
         self.assertEqual(sorted(found), sorted(SCHEMA['labels']['minzoom_by_class']))
 
-    def test_the_proof_reads_all_seven_tile_layers_within_the_style_limit(self):
+    def test_the_national_layers_read_all_seven_tile_layers_within_the_style_limit(self):
         for theme in check.THEMES:
-            layers = samples.layers(theme)
+            layers = build.national_layers(theme)
             self.assertEqual({row['source-layer'] for row in layers if 'source-layer' in row}, set(SCHEMA))
             self.assertLessEqual(len(layers), 32)  # maxStyleLayers, internal/mapassets/assets.go
 
@@ -220,7 +220,7 @@ class Icons(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)))
         self.assertEqual(set(icons.CLASSES) | {icons.SHOP, 'poi'}, set(icons.ICONS))
         for theme, end in (('streets', ''), ('dark', '-dark')):
-            chosen = next(row for row in samples.layers(theme) if row['id'] == 'pois')['layout']['icon-image']
+            chosen = next(row for row in build.national_layers(theme) if row['id'] == 'pois')['layout']['icon-image']
             self.assertEqual(set(check.values(chosen, 17)), {name + end for name in icons.ICONS})
         self.assertEqual({family for family, _ in icons.ICONS.values()}, set(icons.FAMILIES))
 

@@ -31,7 +31,7 @@ const painted = JSON.parse(execFileSync('python3', ['-c', STYLES], {cwd: ROOT, e
 const palette = theme => {
   const of = (layer, spare) => painted[`${theme} ${layer}`] ?? spare;
   return {ground: of('background', '#f5f2e9'), land: of('land'), water: of('water'), building: of('buildings', '#49515b'),
-    road: of('roads-local', '#ffffff'), major: of('roads-major', '#e0bc79')};
+    road: of('roads-paths', '#ffffff'), major: of('roads-major', '#e0bc79')};
 };
 
 const bundle = theme => esbuild.buildSync({

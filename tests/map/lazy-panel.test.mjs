@@ -65,7 +65,7 @@ test('the page preloads the workspace chunks the entry does not already bring, a
   for(const base of ['/','/maps/']){
     const found=tags(base,built());
     assert.deepEqual(found.map(t=>t.attrs.href),
-      ['assets/Shell-c.js','assets/maplibre-d.js','assets/maplibre-gl-worker.mjs?v='+version].map(f=>base+f));
+      ['assets/Shell-c.js','assets/maplibre-d.js','assets/maplibre-gl-worker.mjs?v='+version+'-joined'].map(f=>base+f));
     for(const tag of found){assert.equal(tag.tag,'link');assert.equal(tag.attrs.rel,'modulepreload');assert.equal(tag.injectTo,'head');}
   }
 });

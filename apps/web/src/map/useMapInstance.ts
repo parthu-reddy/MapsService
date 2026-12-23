@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState,type RefObject} from 'react';
-import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters,type StyleSpecification} from 'maplibre-gl';
-import {countryStyle} from '../countryStyle';
+import {addProtocol,LngLat,Map as MapGL,ScaleControl,type RequestParameters} from 'maplibre-gl';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
 import {creditControl,scaleAfterZoom} from './credit';
@@ -14,6 +13,7 @@ import type {useLocation} from './useLocation';
 import type {useMapGestures} from './useMapGestures';
 import type {useMapStyle} from './useMapStyle';
 import type {useSelection} from './useSelection';
+import {COPY} from '../shell/copy';
 
 addProtocol('verified',loadVerified);
 
@@ -26,7 +26,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
  place:ReturnType<typeof useLocation>;gestures:ReturnType<typeof useMapGestures>}){
  const {releaseURL,release,countryURL,terrainURL,isCountry,assets}=source,{theme}=style;
  const [instance,setInstance]=useState<MapGL|null>(null),[country,setCountry]=useState<CountryMap|null>(null);
- const [status,setStatus]=useState('Checking public map resources…'),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+ const [status,setStatus]=useState(COPY.map.loading),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const epoch=useRef(new RequestEpoch()),chosen=useRef(theme);chosen.current=theme;
  // The living map's own way to another theme; it answers false where only a new map will do.
  const restyle=useRef<((next:Theme)=>boolean)|null>(null),building=useRef(theme);
@@ -37,28 +37,25 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
   building.current=theme;
   // No release to build from: the shell shows that itself.
   if(!releaseURL&&!release&&!countryURL)return;
-  selection.mapReplaced();setReady(false);setFailed(false);setStatus('Checking public map resources…');camera.setShare('');
+  selection.mapReplaced();setReady(false);setFailed(false);setStatus(COPY.map.loading);camera.setShare('');
   void(async()=>{
    try{
     const from=await mapRelease(source,abort.signal,setCountry);if(!live())return;
     const {regionalBounds}=from;
     selection.release.current=from.revision;
     const v=camera.viewRef.current;
-    const unavailable=()=>{if(live()){broken=true;verified?.mapLoad('resources_unavailable');fail('Map resources could not be loaded. Check the release and retry.');}};
+    const unavailable=()=>{if(live()){broken=true;verified?.mapLoad('resources_unavailable');fail(COPY.map.failed);}};
     const checked=verified=new VerifiedAssets(from.assets,unavailable,from.inSet);
-    let mapStyle:string|StyleSpecification=from.assetPrefix+'styles/'+theme+'.json';
-    if(isCountry)mapStyle=countryStyle(JSON.parse(new TextDecoder().decode(await checked.bytes('styles/'+theme+'.json',abort.signal))));
-    if(!live())return;
     style.styleReplaced();
     // A regional source limits supported centre coordinates. Requiring the
     // entire viewport to fit its footprint shifts valid edge selections away
     // from their own source geometry, even when fitBounds requests its centre.
     const centerBounds=!isCountry&&release?.pin?.synthetic===false?regionalBounds:undefined;
-    try{m=new MapGL({container:container.current!,trackResize:true,style:mapStyle,center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:regionalBounds?8:0,maxZoom:22,maxBounds:regionalBounds,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
+    try{m=new MapGL({container:container.current!,trackResize:true,style:from.assetPrefix+'styles/'+theme+'.json',center:[v.lon,v.lat],zoom:v.zoom,bearing:v.bearing,pitch:v.pitch,minZoom:regionalBounds?8:0,maxZoom:22,maxBounds:regionalBounds,maxPitch:60,attributionControl:false,localIdeographFontFamily:false,
      transformConstrain:centerBounds?(p,z)=>({center:new LngLat(Math.max(centerBounds[0][0],Math.min(centerBounds[1][0],p.lng)),Math.max(centerBounds[0][1],Math.min(centerBounds[1][1],p.lat))),zoom:Math.max(8,Math.min(22,z))}):undefined,
      // MapLibre 6.15's declaration omits Fetch's valid "omit" value. Keep it
      // at runtime so same-origin public maps also send no account cookies.
-     transformRequest:raw=>{const url=approvedResource(raw,from);return {url:checked.owns(url)?checked.url(url):url,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error('Map graphics are unavailable. Search, directions and coordinate forms remain available. Retry map after graphics support returns.');}
+     transformRequest:raw=>{const url=approvedResource(raw,from);return {url:checked.owns(url)?checked.url(url):url,credentials:'omit'} as unknown as RequestParameters;}});}catch{checked.mapLoad('graphics_unavailable');throw Error(COPY.map.noGraphics);}
     const current=m;
     current.once('load',()=>{if(live()&&!broken)checked.mapLoad(null);});
     observeMapResources(current,'workspace');map.current=current;setInstance(current);current.addControl(new ScaleControl({unit:'metric'}));scaleAfterZoom(current);creditControl(current);
@@ -75,14 +72,14 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
        if(!live()||own.signal.aborted||broken)return;
        style.styleReplaced();style.styled.current=null;switching=false;refreshStates=true;
        // A full replacement, because only that fires style.load, on which the overlays put themselves back.
-       current.setStyle(isCountry?countryStyle(input):input,{diff:false});
+       current.setStyle(input,{diff:false});
       }catch{if(live()&&!own.signal.aborted)unavailable();}
      })();
      return true;
     };
     current.on('style.load',()=>{if(live())style.styleLoaded(current);});
     current.on('error',event=>{if('sourceId' in event&&typeof event.sourceId==='string'&&event.sourceId.startsWith('maps-elevation'))return;unavailable();});
-    current.on('webglcontextlost',()=>{if(live()){graphicsLost=true;interactive=false;fail('Map graphics were interrupted. Forms and results are retained. Restore graphics or Retry map.');}});
+    current.on('webglcontextlost',()=>{if(live()){graphicsLost=true;interactive=false;fail(COPY.map.lostGraphics);}});
     current.on('webglcontextrestored',()=>{if(live()){graphicsLost=false;setFailed(false);setStatus('Restoring map graphics…');}});
     current.on('idle',()=>{
      if(!live()||broken||graphicsLost||switching)return;
@@ -94,7 +91,7 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
     current.on('moveend',event=>{if(!live())return;refreshStates=true;const view=viewOf(current,chosen.current);if(madeRoom(event))camera.shiftView(view);else{camera.setView(view);camera.setShare('');}});
     current.on('click',event=>{if(live())gestures.press(current,event,interactive);});
     // Permission is requested only by the Locate button, and a position is watched only while it follows.
-   }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:'Map unavailable. Retry map.');}
+   }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:COPY.map.unavailable);}
   })();
   return ()=>{epoch.current.next();abort.abort();restyle.current=null;place.detach();m?.remove();verified?.close();map.current=null;style.styled.current=null;setInstance(null);};
  },[releaseURL,release,countryURL,scope,attempt,terrainURL,assets]);

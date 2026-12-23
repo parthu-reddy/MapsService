@@ -39,6 +39,15 @@ instruction elsewhere, AGENTS.md's full run at final acceptance included. Do not
 6. **Never cut:** the automatic checks in CI and in the ship, the secret scan before a push, and the unit tests for private data and access rules.
 7. **One heavy run at a time on this Mac,** with no parallel session beside it.
 
+## One ship at the end: build phases 5 to 8 together
+
+User, 23 December 2026: "make as many changes/phases as possible at a time and test them at the end as we have hickup with CI/CD". So:
+
+- Build phases 5, 6, 7 and 8 one after another on one local branch, with rule 1 (unit tests, build, type check) only. No browser runs and no ship between phases.
+- Every package is still reviewed by Opus and committed locally with its ID. Leave each phase's ship package open, and note in its checklist that it waits for the shared ship.
+- At the end run every phase's main checks once, together, then ask the user before the one push and ship.
+- Decisions only the user can make (U3, a gateway pull request to merge, image downloads) are collected and asked together. Work that does not depend on them goes on.
+
 ## How a package runs
 
 Opus is the main session and stays in charge. Each Sonnet package is one subagent call with `model: "sonnet"`.

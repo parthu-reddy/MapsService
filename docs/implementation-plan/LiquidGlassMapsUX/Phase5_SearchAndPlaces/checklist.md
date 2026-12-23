@@ -23,21 +23,43 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Commands, from the repository root: `CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o <binary>
       ./cmd/maps-suggest-build`, `scripts/national/suggest_region.sh .tools/regional/bengaluru/v1 <binary> <Nominatim image>
       <new output folder>`, then `SUGGEST_INDEX=<output>/index go test -v -run TestCorpusOnBuiltIndex ./internal/suggest`.
-- [ ] **P5.3 · Sonnet** (after P4.12, P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
+- [x] **P5.3 · Sonnet** (after P4.12, P5.2): Serve `suggest` with the absent-index behaviour, update the contract, the release
       adapter's allow-list and the logs (never the query text). Add the benchmark.
-- [ ] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
+      Built 23 December 2026 in `internal/nationalrelease/suggest.go`. The index is optional (`suggest` in the set's configuration) and has its
+      own 16-request gate. `suggest.available` is a field of its own in the startup document, because `features` must match `/api/v1/capabilities`.
+      A configured index changes the set's identity. One request took 35 µs over the 509 fixture rows. **Not tested:** `Start` with a real index
+      (needs the routing engine). **For P5.7:** `stack.py configure`, the mount and the memory limit do not know the index yet.
+- [x] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
       with tests.
-- [ ] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
+      Built 23 December 2026: ApiGateway `a617ad4`, merged in pull request 13. It admits the release-set path alone: no service with an index answers
+      `/api/v1/suggest` directly, and the gateway admits only paths that a service serves.
+- [x] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
       and every rejection, on server and client.
-- [ ] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
+      Built 23 December 2026. Lookup alone asks for the tags. A value that fails its rule is dropped, never logged. Not
+      checked: that the deployed India database holds these tags (the build script imports the `full` style).
+- [x] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
       corpus. Open the gateway PR.
+      Reviewed 23 December 2026. Neither the service, the gateway nor the web proxy logs what was typed. Type-ahead has its own
+      16 slots. The index files are pinned by hash and checked again at every request. Ranking passed 32 of 32 on the
+      Bengaluru index (P5.2). The gateway text is in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; pushing it to PR 13 waits for the user.
 - [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build
       where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
-- [ ] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
+- [x] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
       order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.
-- [ ] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
+- [x] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
       has moved.
-- [ ] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
+- [x] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
       required ambiguity and directory-only wording.
-- [ ] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [x] **P5.11 · Sonnet** (after P5.10): Update the search and PIN specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P5.12 · Opus** (after P5.7, P5.11): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+
+## P5.11 record, 23 December 2026: main checks
+
+Run with `scripts/testing/staging_main_checks.mjs OUT_DIR --preview`: the built page, with the live site's own map, search and PIN answers.
+
+- **Pass:** a suggestion opens its place card (Chromium light and dark, iPhone); the same with type-ahead off, where Enter searches, and nothing
+  asked for a suggestion; PIN 560001 opens with its boundary and neighbours (Chromium). No page errors.
+- **Suggestions came from a stand-in** built on the live search. The real `suggest` service was not tried in a browser.
+- **Found by looking, and fixed:** the card's buttons lay below a list of raw address fields. It now shows name, category, address, then the
+  buttons, as the plan says; the fields are under "About this data".
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.

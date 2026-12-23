@@ -128,7 +128,7 @@
  {
   "name": "phase4-planted-removed-panel",
   "file": "tests/foundation/fixtures/liquid_glass_phase4/apps/web/src/shell/Levels.tsx",
-  "old": "<RoutePanel/>",
+  "old": "<DirectionsLevel/>",
   "new": "",
   "command": [
    "python3",
@@ -138,7 +138,7 @@
    "-k",
    "test_the_good_tree_passes_all_eleven_checks"
   ],
-  "expect": "FAIL panels_rehoused: 1 problem(s): RoutePanel is not mounted",
+  "expect": "FAIL panels_rehoused: 1 problem(s): DirectionsLevel is not mounted",
   "needs": [
    "apps/web/node_modules"
   ]

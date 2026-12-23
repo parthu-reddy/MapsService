@@ -1,6 +1,7 @@
 import {publicJSON,type ReleaseClient} from './release';
 import type {Feature,MultiPolygon,Polygon} from 'geojson';
 import type {components} from '../api-schema';
+import {COPY} from '../shell/copy';
 export type PostalCode=components['schemas']['PostalCode'];
 export type PostalPoint=components['schemas']['PostalPoint'];
 export type PostalFeature=Feature<Polygon|MultiPolygon,{country_iso:string;postal_code:string;boundary_release_id:string;relation?:string;shared_border_m?:number}>;
@@ -39,7 +40,7 @@ export function checkGeometry(f:PostalFeature,code:string,boundary:string){
 export function checkPage(p:PostalPage,target:PostalCode,prior?:PostalPage){
  checkCode(p.target,target.postal_code);
  if(p.type!=='FeatureCollection'||JSON.stringify(p.target.release)!==JSON.stringify(target.release)||!p.complete||!['COMPLETE','COMPLETE_EMPTY'].includes(p.state)||!uuid(p.adjacency_release_id)||!p.algorithm_version||!Number.isInteger(p.total_count)||p.total_count<0||p.total_count>128||!Array.isArray(p.features)||p.features.length>PAGE_SIZE||p.returned_count!==p.features.length||p.returned_count>p.total_count||p.next_cursor!==null&&(typeof p.next_cursor!=='string'||!p.next_cursor||p.next_cursor.length>1024))throw Error('Postal neighbours changed or returned an invalid page. Retry the search.');
- if(prior&&(p.adjacency_release_id!==prior.adjacency_release_id||p.algorithm_version!==prior.algorithm_version||p.total_count!==prior.total_count))throw Error('The postal release changed. Retry the search.');
+ if(prior&&(p.adjacency_release_id!==prior.adjacency_release_id||p.algorithm_version!==prior.algorithm_version||p.total_count!==prior.total_count))throw Error(COPY.postal.released);
  if(p.state==='COMPLETE_EMPTY'&&p.total_count!==0||p.next_cursor&&p.returned_count===0||!prior&&!p.next_cursor&&p.returned_count!==p.total_count)throw Error('Postal page counts are inconsistent. Retry the search.');
  const seen=new Set<string>();
  for(const f of p.features){const c=f.properties.postal_code;checkGeometry(f,c,target.release.boundary_release_id);const {relation,shared_border_m:len}=f.properties;if(!validPIN(c)||c===target.postal_code||seen.has(c)||!['EDGE_NEIGHBOUR','POINT_CONTACT'].includes(relation??'')||typeof len!=='number'||!Number.isFinite(len)||(relation==='EDGE_NEIGHBOUR'?len<=0:len!==0))throw Error('Postal neighbour identity is inconsistent.');seen.add(c);}
@@ -50,11 +51,11 @@ export function bounds(features:PostalFeature[]):[[number,number],[number,number
  let west=180,south=90,east=-180,north=-90;
  const walk=(v:unknown):void=>{const a=v as unknown[];if(typeof a[0]==='number'){const [x,y]=a as number[];west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y);}else a.forEach(walk);};features.forEach(f=>walk(f.geometry.coordinates));return [[west,south],[east,north]];
 }
-export const postalMessages:Record<string,string>={UNKNOWN_POSTAL_CODE:'This PIN is unknown in the selected directory.',GEOMETRY_UNAVAILABLE:'This PIN is known, but its boundary is unavailable. Neighbours cannot be determined.',INCOMPLETE_DATASET:'Postal coverage is incomplete. A missing result cannot mean there are no neighbours.',COMPLETE_EMPTY:'No exact neighbours in this complete postal release.',OUT_OF_COVERAGE:'This point is outside supported postal coverage.',DATA_RELEASE_UNAVAILABLE:'Postal data is not available yet.',POSTAL_UNAVAILABLE:'Postal data is temporarily unavailable. Retry the search.',ADJACENCY_UNAVAILABLE:'The neighbour graph is unavailable. Retry the search.',RELEASE_MISMATCH:'The postal release changed. Retry the search.',TOO_COMPLEX:'This boundary page is too complex to display. Try an individual PIN.'};
+export const postalMessages:Record<string,string>={UNKNOWN_POSTAL_CODE:COPY.postal.unknown,GEOMETRY_UNAVAILABLE:COPY.postal.noBoundary,INCOMPLETE_DATASET:COPY.postal.maybeMore,COMPLETE_EMPTY:'No exact neighbours in this complete postal release.',OUT_OF_COVERAGE:'This point is outside supported postal coverage.',DATA_RELEASE_UNAVAILABLE:COPY.postal.notYet,POSTAL_UNAVAILABLE:COPY.postal.temporarily,ADJACENCY_UNAVAILABLE:'The neighbour graph is unavailable. Retry the search.',RELEASE_MISMATCH:COPY.postal.released,TOO_COMPLEX:COPY.postal.tooComplex};
 export async function postalRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
  const suffix=path+(params.size?'?'+params:'');
  const response=release?await release.fetch('postal',suffix,signal):await fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}});
  const value=await publicJSON(response,1048576);
- if(!response.ok)throw Error(postalMessages[value?.error?.code]??'Postal data is unavailable. Retry the search.');
+ if(!response.ok)throw Error(postalMessages[value?.error?.code]??COPY.postal.unavailable);
  return value as T;
 }

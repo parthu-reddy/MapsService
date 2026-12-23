@@ -34,7 +34,7 @@ func validRequest(r *http.Request, host string) bool {
 	if r.URL.RawQuery == "" {
 		return true
 	}
-	return (r.URL.Path == "/assets/maplibre-gl-worker.mjs" || r.URL.Path == "/assets/maplibre-gl-shared.mjs") && r.URL.RawQuery == "v=6.15.0"
+	return (r.URL.Path == "/assets/maplibre-gl-worker.mjs" || r.URL.Path == "/assets/maplibre-gl-shared.mjs") && r.URL.RawQuery == "v=6.15.0-joined"
 }
 
 func main() {

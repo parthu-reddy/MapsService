@@ -3,14 +3,14 @@ import {SessionProvider,useSession} from '../../../apps/web/src/Session';
 import {Account} from '../../../apps/web/src/Account';
 import {Inspector} from '../../../apps/web/src/metadata/Inspector';
 import {useMetadata} from '../../../apps/web/src/metadata/useMetadata';
-import {SavedRoutePanel} from '../../../apps/web/src/map/SavedRoutePanel';
+import {SavedRoutes} from '../../../apps/web/src/directions/SavedRoutes';
 import {RoadPanel} from '../../../apps/web/src/roads/RoadPanel';
 import {useSavedAreas} from '../../../apps/web/src/areas/useSavedAreas';
 import {ResourceExport} from '../../../apps/web/src/areas/ResourceExport';
 import {useState,useEffect,useRef} from 'react';
 import {Map as MapGL,type StyleSpecification} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {BoundarySearch} from '../../../apps/web/src/map/PrivateBoundaryLookup';
+import {SearchLevel} from '../../../apps/web/src/search/SearchLevel';
 import {PrivateAreas} from '../../../apps/web/src/map/PrivateAreas';
 import {SaveSelection} from '../../../apps/web/src/map/SaveSelection';
 import type {DirectionSet} from '../../../apps/web/src/map/directions';
@@ -41,7 +41,7 @@ function Fixture(){
   <button onClick={()=>void controller.refresh().then(()=>setAccessChecks(n=>n+1))}>Check fixture access</button><output aria-label="Completed fixture access checks">{accessChecks}</output>
   <p aria-label="Public fixture">Public map availability is independent.</p>
   {realMap&&<><div ref={canvas} aria-label="Projection test map" style={{width:640,height:480}}/><p role="status" aria-label="Projection map status">{ready?'Map ready.':'Starting map…'}</p><button disabled={!ready} onClick={()=>map?.setStyle(style(),{diff:false})}>Switch fixture map style</button></>}
-  {kind==='export-job'?<ResourceExport id={id} revision={1}/>:kind==='overlay'?<PrivateAreas map={map}/>:kind==='save'?<><SaveSelection set={{...directionsFixture[0].body,save_selection:'a'.repeat(64)} as DirectionSet} alternative={0} onSaved={id=>{setSaveCallbacks(n=>n+1);setSavedRequest(old=>({id,sequence:(old?.sequence??0)+1}));}}/><output aria-label="Saved route callback count">{saveCallbacks}</output><SavedRoutePanel map={map} requested={savedRequest}/></>:kind==='boundaries'?<BoundarySearch privateBoundaries postalBoundaries map={map} onEndpoint={()=>{}} countrySearch/>:kind==='route'?<SavedRoutePanel map={map}/>:kind==='road'?<RoadPanel map={map}/>:kind==='area'?<Areas map={map}/>:kind==='editor'?<Metadata/>:<Inspector target={'areas/'+id+'/1'}/>}
+  {kind==='export-job'?<ResourceExport id={id} revision={1}/>:kind==='overlay'?<PrivateAreas map={map}/>:kind==='save'?<><SaveSelection set={{...directionsFixture[0].body,save_selection:'a'.repeat(64)} as DirectionSet} alternative={0} onSaved={id=>{setSaveCallbacks(n=>n+1);setSavedRequest(old=>({id,sequence:(old?.sequence??0)+1}));}}/><output aria-label="Saved route callback count">{saveCallbacks}</output><SavedRoutes map={map} requested={savedRequest}/></>:kind==='boundaries'?<SearchLevel privateBoundaries postalBoundaries map={map} onEndpoint={()=>{}} onPlace={()=>{}} onDrop={()=>{}} countrySearch/>:kind==='route'?<SavedRoutes map={map}/>:kind==='road'?<RoadPanel map={map}/>:kind==='area'?<Areas map={map}/>:kind==='editor'?<Metadata/>:<Inspector target={'areas/'+id+'/1'}/>}
  </main>;
 }
 createRoot(document.getElementById('root')!).render(<SessionProvider><Fixture/></SessionProvider>);

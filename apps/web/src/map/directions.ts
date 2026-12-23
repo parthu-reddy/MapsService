@@ -1,10 +1,11 @@
 import type {ReleaseClient} from './release';
 import {ReleaseError} from './release';
 import {coordinate} from './model';
+import {COPY} from '../shell/copy';
 export type Stop={lon:number;lat:number};
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
-export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:false;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
-export type RouteRequest={routing_scope?:'country_development';alternatives?:false;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
+export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:boolean;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
+export type RouteRequest={routing_scope?:'country_development';alternatives?:boolean;locations:Stop[];profile:Mode;graph_release:string;coverage_snapshot:string;profile_gate:string;exclude_ferries:boolean;vehicle?:{height_m:number;width_m:number;length_m:number;weight_kg:number}};
 export const MANEUVER_TYPES=['none','start','start_right','start_left','destination','destination_right','destination_left','becomes','continue','slight_right','right','sharp_right','u_turn_right','u_turn_left','sharp_left','left','slight_left','ramp_straight','ramp_right','ramp_left','exit_right','exit_left','stay_straight','stay_right','stay_left','merge','roundabout_enter','roundabout_exit','ferry_enter','ferry_exit','transit','transit_transfer','transit_remain_on','transit_connection_start','transit_connection_transfer','transit_connection_destination','post_transit_connection_destination','merge_right','merge_left','elevator_enter','steps_enter','escalator_enter','building_enter','building_exit','level_change','park_vehicle'] as const;
 export type ManeuverType=typeof MANEUVER_TYPES[number];
 export type Maneuver={type:ManeuverType;street_names:string[];roundabout_exit_count?:number;instruction:string;begin_shape_index:number;end_shape_index:number;distance_m:number;duration_s:number};
@@ -12,19 +13,19 @@ export type Direction={id:string;computed_at_utc:string;graph_release:string;pro
 export type DirectionSet={id:string;routes:Direction[];coverage_snapshot:string;coverage_source_release_id:string;profile_gate:string;alternatives_supported:boolean;save_selection?:string;road_inspection?:number[]};
 const hash=(v:unknown)=>typeof v==='string'&&/^sha256:[a-f0-9]{64}$/.test(v);
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
-const invalid=()=>Error('The route response is inconsistent. Check availability and calculate again.');
+const invalid=()=>Error(COPY.route.inconsistent);
 const streetName=(v:unknown):v is string=>typeof v==='string'&&v!==''&&new TextEncoder().encode(v).length<=256;
 export function checkRouteCapabilities(c:RouteCapabilities){try{return checkedCapabilities(c);}catch{throw invalid();}}
 function checkedCapabilities(c:RouteCapabilities){
  if(!c||c.production_admitted!==false||c.eta_model!=='static_model'||c.live_traffic!==false||c.departure_time!==false||typeof c.ferry_exclusion!=='boolean'||!Array.isArray(c.modes)||c.modes.length>8||new Set(c.modes.map(m=>m.profile)).size!==c.modes.length||c.modes.some(m=>typeof m.available!=='boolean'||typeof m.profile!=='string'||m.available&&!['car','truck','bicycle','pedestrian'].includes(m.profile)))throw invalid();
- if(c.scope!==undefined&&!['country_development','regional_development','inactive_synthetic_validated_profiles'].includes(c.scope)||['regional_development','country_development'].includes(c.scope??'')&&c.alternatives_supported!==false)throw invalid();
+ if(c.scope!==undefined&&!['country_development','regional_development','inactive_synthetic_validated_profiles'].includes(c.scope)||c.scope==='regional_development'&&c.alternatives_supported!==false||c.scope==='country_development'&&c.alternatives_supported!==true)throw invalid();
  if(c.modes.some(m=>m.available)&&(!hash(c.graph_release)||!hash(c.coverage_snapshot)||!hash(c.profile_gate)))throw invalid();
  return c;
 }
 export function routeInputs(rows:[string,string][],profile:Mode,vehicle:string[]):Pick<RouteRequest,'locations'|'vehicle'>{
  if(rows.length<2||rows.length>16)throw Error('Use 2 to 16 stops, in visit order.');
  const locations=rows.map((row,i)=>{if(row.some(value=>!value.trim()))throw Error('Stop '+(i+1)+' needs a longitude and latitude. Enter both or use Pick on map.');const [lon,lat]=coordinate(...row);return {lon,lat};});
- if(locations.some((p,i)=>i>0&&p.lon===locations[i-1].lon&&p.lat===locations[i-1].lat))throw Error('Adjacent stops must differ. Move a stop to calculate a route.');
+ if(locations.some((p,i)=>i>0&&p.lon===locations[i-1].lon&&p.lat===locations[i-1].lat))throw Error(COPY.route.sameStop);
  const q:Pick<RouteRequest,'locations'|'vehicle'>={locations};
  if(profile==='truck'){
   const limits=[[.1,10],[.1,5],[.1,30],[100,100000]];
@@ -34,8 +35,8 @@ export function routeInputs(rows:[string,string][],profile:Mode,vehicle:string[]
 }
 export function routeRequest(rows:[string,string][],profile:Mode,c:RouteCapabilities,ferry:boolean,vehicle:string[]):RouteRequest{
  const input=routeInputs(rows,profile,vehicle);
- if(!c.modes.some(m=>m.profile===profile&&m.available))throw Error('This travel mode is unavailable. Check availability.');
- return {...input,...(c.scope==='country_development'?{routing_scope:'country_development' as const}:{}),profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(['regional_development','country_development'].includes(c.scope??'')?{alternatives:false as const}:{})};
+ if(!c.modes.some(m=>m.profile===profile&&m.available))throw Error(COPY.route.modeCheck);
+ return {...input,...(c.scope==='country_development'?{routing_scope:'country_development' as const}:{}),profile,graph_release:c.graph_release,coverage_snapshot:c.coverage_snapshot,profile_gate:c.profile_gate,exclude_ferries:ferry,...(['regional_development','country_development'].includes(c.scope??'')?{alternatives:c.scope==='country_development'&&input.locations.length===2}:{})};
 }
 export function checkDirections(s:DirectionSet,q:RouteRequest){try{return checkedDirections(s,q);}catch{throw invalid();}}
 function checkedDirections(s:DirectionSet,q:RouteRequest){
@@ -63,17 +64,21 @@ function checkedDirections(s:DirectionSet,q:RouteRequest){
   const via=r.summary?.via;if(!Array.isArray(via)||via.length>2||new Set(via).size!==via.length||via.some(name=>!streets.has(name)))throw invalid();
  }return s;
 }
-const messages:Record<string,string>={PATH_VERIFICATION_UNAVAILABLE:'The engine could not verify this directed path. Move a stop or try a longer route.',LOCATIONS_TOO_CLOSE:'Adjacent stops must be more than 5 metres apart for verified directions.',NO_ROUTE:'No connected route was found. Try different stops.',OUT_OF_COVERAGE:'A stop, snapped point or route leaves supported coverage.',IDENTICAL_LOCATIONS:'Adjacent stops must differ.',ROUTE_ACCESS_REJECTED:'Mapped access restrictions block this route. Try a public-road point near the start or destination.',RELEASE_MISMATCH:'Routing data changed. Check availability and calculate again.',ROUTING_BUSY:'Routing is busy. Try again shortly.',GRAPH_UNAVAILABLE:'The routing engine is unavailable. Try again.',COVERAGE_UNAVAILABLE:'Route coverage checks are unavailable. Try again.',PROFILE_UNAVAILABLE:'This travel mode is unavailable.',CAPABILITY_UNAVAILABLE:'This routing option is unavailable.',MALFORMED_REQUEST:'Check the stops and vehicle dimensions.',TOO_COMPLEX:'This route is too long to show in full. Add a stop part way or choose closer stops.',NO_NEARBY_ROAD:'A stop is more than 50 metres from a road. Move it onto or next to a road.'};
-Object.assign(messages,{RELEASE_UNAVAILABLE:'Map services are temporarily unavailable. Wait a moment, then calculate again.',RELEASE_RELOAD_REQUIRED:'This map release has expired or changed. Reload the current map, then calculate again.',RELEASE_CONTEXT_MISMATCH:'The map response could not be verified. Reload the current map, then calculate again.'});
+const messages:Record<string,string>={PATH_VERIFICATION_UNAVAILABLE:COPY.route.unverified,LOCATIONS_TOO_CLOSE:COPY.route.tooNear,NO_ROUTE:COPY.route.none,OUT_OF_COVERAGE:COPY.route.outside,IDENTICAL_LOCATIONS:COPY.route.same,ROUTE_ACCESS_REJECTED:COPY.route.blocked,RELEASE_MISMATCH:COPY.route.dataMoved,ROUTING_BUSY:COPY.route.busy,GRAPH_UNAVAILABLE:COPY.route.engineDown,COVERAGE_UNAVAILABLE:COPY.route.coverageDown,PROFILE_UNAVAILABLE:COPY.route.mode,CAPABILITY_UNAVAILABLE:COPY.route.option,MALFORMED_REQUEST:'Check the stops and vehicle dimensions.',TOO_COMPLEX:COPY.route.tooLong,NO_NEARBY_ROAD:COPY.route.offRoad};
+Object.assign(messages,{RELEASE_UNAVAILABLE:COPY.route.mapsDown,RELEASE_RELOAD_REQUIRED:COPY.route.reload,RELEASE_CONTEXT_MISMATCH:COPY.route.unsure});
 export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest,release?:ReleaseClient):Promise<T>{
  let response:Response;
  try{response=release?await release.fetch('graph',path,signal,body):await fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});}
  catch(error){if(error instanceof ReleaseError&&messages[error.code])throw Error(messages[error.code]);throw error;}
  const reader=response.body?.getReader();if(!reader)throw invalid();const parts:Uint8Array[]=[];let size=0;
- try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>(body?.routing_scope==='country_development'?2097152:1048576))throw Error('The route exceeds the display budget. Use fewer stops.');parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}
+ try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>(body?.routing_scope==='country_development'?2097152:1048576))throw Error(COPY.route.tooMuch);parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}
  const raw=new Uint8Array(size);let offset=0;for(const part of parts){raw.set(part,offset);offset+=part.length;}
  let value;try{value=JSON.parse(new TextDecoder().decode(raw));}catch{throw invalid();}
- if(!response.ok)throw Error(messages[value?.error?.code]??'Directions are unavailable. Check availability and try again.');return value as T;
+ if(!response.ok)throw Error(messages[value?.error?.code]??COPY.route.unavailableTry);return value as T;
 }
 export const routeDistance=(m:number)=>m>=1000?(m/1000).toFixed(2)+' km':m.toFixed(0)+' m';
-export const routeTime=(s:number)=>s<60?Math.ceil(s)+' sec':Math.ceil(s/60)+' min';
+export function routeTime(s:number){
+ if(s<60)return Math.ceil(s)+' sec';
+ const minutes=Math.ceil(s/60),rest=minutes%60;
+ return minutes<60?minutes+' min':(minutes-rest)/60+' hr'+(rest?' '+rest+' min':'');
+}

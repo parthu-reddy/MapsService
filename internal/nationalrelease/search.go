@@ -9,17 +9,25 @@ import (
 
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/routinggraph"
+	"mapsservice.local/maps/internal/suggest"
 )
 
 // searchService answers address, place and POI search from the national Nominatim engine and PIN and coordinate
-// queries from the postal boundaries.
+// queries from the postal boundaries. Type-ahead answers from its own index behind its own gate.
 type searchService struct {
 	geocoder *geocoder
 	postal   *postalService
 	gate     chan struct{}
+	// suggest is nil when no index is configured.
+	suggest     *suggest.Index
+	suggestGate chan struct{}
 }
 
 func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/suggest" {
+		s.suggestions(w, r)
+		return
+	}
 	if r.Method != "GET" {
 		issue(w, 405, "METHOD_NOT_ALLOWED")
 		return

@@ -77,6 +77,12 @@ func (r *RegionalDevelopment) QueueSnapshot() QueueSnapshot    { return r.pool.Q
 func (r *RegionalDevelopment) Directions(ctx context.Context, points []Point, opt ProfileOptions) ([]Direction, error) {
 	return r.lease.directionsConfigured(ctx, points, opt, false)
 }
+
+// Alternatives is Directions with up to two more routes, for two stops less than ShortRouteMetres apart. Three long
+// routes would not fit the answer limit, so a longer request gets one route.
+func (r *RegionalDevelopment) Alternatives(ctx context.Context, points []Point, opt ProfileOptions) ([]Direction, error) {
+	return r.lease.directionsConfigured(ctx, points, opt, len(points) == 2 && straightMetres(points) < ShortRouteMetres)
+}
 func sourceAccess(tags map[string]string, profile string) string {
 	v := tags["access"]
 	keys := []string{"vehicle", "motor_vehicle", "motorcar"}

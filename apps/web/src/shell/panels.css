@@ -27,44 +27,31 @@ body{margin:0}
 .capability p{font-size:11px;color:var(--color-ink-2)}
 
 /* The sections of the panels, each under a line. */
-.postal-explorer,.directions-panel,.search-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
+.directions-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
 
-.postal-explorer h2{font-size:19px}
-.postal-explorer h3{font-size:16px}
-.postal-explorer p,.postal-explorer li{font-size:12px;line-height:1.6}
-.postal-explorer ul{list-style:none;padding:0}
-.postal-explorer li{margin:10px 0;border-left:3px solid var(--color-success);padding-left:8px}
-.postal-explorer li.corner{border-left:3px dashed var(--color-warning)}
-.postal-explorer li span{display:block;font-size:11px;margin-top:4px}
-.postal-release{overflow-wrap:anywhere}
-.postal-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;margin-top:16px}
-.postal-legend span{padding-left:7px;border-left:3px solid}
-.postal-legend .selected{border-color:var(--color-info)}
-.postal-legend .edge{border-color:var(--color-success)}
-.postal-legend .corner{border-color:var(--color-warning);border-left-style:dashed}
-
-.directions-panel h2{font-size:21px}
 .directions-panel h3{font-size:13px}
 .directions-panel p{font-size:12px;line-height:1.6}
-.directions-panel .route-stops{list-style:none;padding:0;margin:10px 0}
-.directions-panel .route-actions{display:flex;gap:5px;flex-wrap:wrap}
-.route-choices label{padding:10px 6px;border:1px solid var(--color-paper-line);border-radius:var(--radius-xs)}
-.route-choices input{accent-color:var(--color-maps-accent)}
-.directions-panel [aria-label="Selected route instructions"] ol{padding-left:18px}
-.directions-panel [aria-label="Selected route instructions"] button{text-align:left;width:100%;margin:4px 0}
-.directions-panel [aria-label="Selected route instructions"] span{display:block;font-size:11px;margin-top:5px}
+.shell .directions-panel p:empty{margin:0}
 .directions-panel details p{overflow-wrap:anywhere}
+.directions-panel .route-stops{list-style:none;padding:0;margin:0}
+.route-stops li{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:2px;margin:6px 0;border-radius:var(--radius-sm)}
+.route-stops li[data-over]{outline:2px dashed var(--color-maps-accent)}
+.route-stops .stop-field{flex:1;min-width:0}
+.workspace .route-stops .stop-handle{min-width:44px;height:48px;margin:0;padding:0;border:0;background:none;color:var(--color-ink-2);cursor:grab;touch-action:none}
+.stop-tools{display:flex;flex-basis:100%;justify-content:flex-end}
+.workspace .stop-tools button,.workspace .stop-actions [data-lb-ui]{min-width:44px;margin:0;padding:0;border:0;background:none}
+.stop-actions>button{display:inline-flex;align-items:center;gap:6px}
+.stop-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.route-card{margin:8px 0;padding:4px 10px;border:1px solid var(--color-paper-line);border-radius:var(--radius-sm)}
+.route-card[data-selected]{border-color:var(--color-maps-accent);box-shadow:var(--elevation-1)}
+.workspace .route-card label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-height:44px;cursor:pointer}
+.workspace .route-card input{flex:none;align-self:center;width:20px;min-height:20px;height:20px;margin:0;padding:0;accent-color:var(--color-maps-accent)}
+.route-time{font-size:22px;font-weight:700}
+.route-about{display:flex;flex-basis:100%;flex-direction:column;color:var(--color-ink-2);overflow-wrap:anywhere}
+.route-steps ol{list-style:none;padding:0}
+.workspace .route-steps li button{display:flex;width:100%;align-items:center;gap:10px;text-align:start}
+.route-steps li svg{flex-shrink:0}
 .routing-disclosure{color:var(--color-info);background:var(--color-info-bg);padding:10px;border-radius:var(--radius-xs)}
-
-.search-panel h2{font-size:21px}
-.search-panel h3{font-size:15px}
-.search-panel p,.search-panel dl{font-size:12px;line-height:1.6}
-.search-panel ul{list-style:none;padding:0}
-.search-panel li{margin:8px 0}
-.search-panel li button{width:100%;text-align:left}
-.search-panel li span{display:block;font-size:11px}
-.search-panel button{margin:4px 4px 4px 0}
-.search-panel .search-provenance,.directions-panel [aria-label$=" source"]{overflow-wrap:anywhere}
 
 .saved-route-panel h2{font-size:21px}
 .saved-route-panel h3{font-size:14px}
@@ -72,7 +59,6 @@ body{margin:0}
 .saved-route-panel button{margin:4px 4px 4px 0}
 .saved-route-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 
-.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:var(--color-ink-2)}
 .account{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px}
 .account form{margin:0}
 .account-notice{display:flex;flex-direction:column;gap:12px;width:100%;padding:16px;background:var(--color-paper);border:1px solid var(--color-paper-line);border-radius:var(--radius-md);font-size:13px;line-height:1.5}

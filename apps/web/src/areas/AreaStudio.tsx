@@ -11,6 +11,7 @@ import {AreaDocument,type AreaFeature} from './document';
 import {editRingVertex,type VertexOperation} from './vertices';
 import {canonicalExport,documentJSON,metadataJSON,editorRequest,IMPORT_BYTES,NAME_BYTES,fitsBytes,type AreaInput,type Result} from './model';
 import './studio.css';
+import {drawStyles} from './draw-styles';
 import {approximateAreaM2} from './preview';
 import {useSavedAreas} from './useSavedAreas';
 import {observeMapResources} from '../map/resource-observer';
@@ -23,7 +24,7 @@ const preserve:TransformStyleFunction=(previous,next)=>{
  return {...next,sources:{...next.sources,...Object.fromEntries(Object.entries(previous.sources).filter(([id])=>owns(id)))},layers:[...next.layers,...previous.layers.filter(l=>'source'in l&&typeof l.source==='string'&&owns(l.source))]};
 };
 /** The studio behind LazyAreaStudio's button: `opener` is that button and `onOverlayStatus` fills its status line. */
-export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverlayStatus}:{releaseURL:string;workspaceMap:MapGL|null;open:boolean;setOpen:(open:boolean)=>void;opener:RefObject<HTMLButtonElement|null>;onOverlayStatus:(text:string)=>void}){
+export function AreaStudio({releaseURL,workspaceMap,shown,open,setOpen,opener,onOverlayStatus}:{/** False once another level or tool covers the Studio panel: a modal dialog must not stay open unseen. */shown:boolean;releaseURL:string;workspaceMap:MapGL|null;open:boolean;setOpen:(open:boolean)=>void;opener:RefObject<HTMLButtonElement|null>;onOverlayStatus:(text:string)=>void}){
  const {controller:session}=useSession();
  const [revision,setRevision]=useState(0),[message,setMessage]=useState('Create an area or import an explicit EPSG:4326 document. Drafts stay in this tab.'),[ready,setReady]=useState(false);
  const metadataRaw=useRef('{"attributes":{}}'),doc=useRef<AreaDocument|null>(null),metadata=useRef<Omit<AreaInput,'geometry'>>({name:'Untitled area',attributes:{}}),[name,setName]=useState('Untitled area');
@@ -62,12 +63,12 @@ export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverla
   pending.current={kind,part,revision:doc.current?.value.revision??0};setDrawing(true);invalidate();draw.current.setMode('polygon');setMessage('Choose at least three vertices; close on the first vertex or press Enter. Escape discards drawing.');
  }
  useEffect(()=>{
-  if(!open)return;dialog.current?.showModal();let disposed=false,m:MapGL|undefined,verified:VerifiedAssets|undefined,stopGraphics:(()=>void)|undefined,graphicsLost=false,restoring=false;const controller=new AbortController();setReady(false);finishDrawing();theme.current=false;
+  if(!open)return;dialog.current?.showModal();let disposed=false,m:MapGL|undefined,verified:VerifiedAssets|undefined,stopGraphics:(()=>void)|undefined,graphicsLost=false,restoring=false;const controller=new AbortController();setReady(false);finishDrawing();theme.current=document.documentElement.classList.contains('dark');
   const unavailable=()=>{if(!disposed)setMessage('Area map resource unavailable. Draft and coordinate controls are retained.');};
   void(async()=>{try{
    const release=await readRelease(new URL(releaseURL,location.href).href,controller.signal);if(disposed)return;const checked=verified=new VerifiedAssets(release,unavailable);assets.current=release.asset_url+'/styles/';
    const prefixes=[release.asset_url+'/',release.tilejson.slice(0,release.tilejson.lastIndexOf('/')+1)];
-   m=new MapGL({container:element.current!,trackResize:true,style:assets.current+'streets.json',center:[77.603,12.977],zoom:14,maxZoom:22,attributionControl:{compact:true},localIdeographFontFamily:false,transformRequest:raw=>{const u=new URL(raw,location.href);if(u.search||u.hash||u.username||!prefixes.some(p=>u.href.startsWith(p)))throw Error('Unapproved map resource');return {url:checked.owns(u.href)?checked.url(u.href):u.href,credentials:'omit'} as unknown as RequestParameters;}});
+   m=new MapGL({container:element.current!,trackResize:true,style:assets.current+(theme.current?'dark':'streets')+'.json',center:[77.603,12.977],zoom:14,maxZoom:22,attributionControl:{compact:true},localIdeographFontFamily:false,transformRequest:raw=>{const u=new URL(raw,location.href);if(u.search||u.hash||u.username||!prefixes.some(p=>u.href.startsWith(p)))throw Error('Unapproved map resource');return {url:checked.owns(u.href)?checked.url(u.href):u.href,credentials:'omit'} as unknown as RequestParameters;}});
    observeMapResources(m,'editor');map.current=m;m.addControl(new NavigationControl());const current=m;
    m.getCanvas().setAttribute('aria-label','Interactive area map');
    // Stop the adapter before MapLibre's target-phase context-loss listener
@@ -76,7 +77,8 @@ export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverla
    const pauseDrawing=()=>draw.current?.stop(),canvas=m.getCanvas();canvas.addEventListener('webglcontextlost',pauseDrawing,true);stopGraphics=()=>canvas.removeEventListener('webglcontextlost',pauseDrawing,true);
    m.on('load',()=>{
     if(disposed)return;
-    const editor=new TerraDraw({adapter:new TerraDrawMapLibreGLAdapter({map:current,coordinatePrecision:15,prefixId:'area-draw'}),modes:[new TerraDrawPolygonMode({styles:{fillOpacity:0,outlineWidth:2}}),new TerraDrawSelectMode({flags:{polygon:{feature:{draggable:true,coordinates:{draggable:true,midpoints:true,deletable:true}}}}})]});
+    const drawn=drawStyles(name=>getComputedStyle(document.documentElement).getPropertyValue(name));
+    const editor=new TerraDraw({adapter:new TerraDrawMapLibreGLAdapter({map:current,coordinatePrecision:15,prefixId:'area-draw'}),modes:[new TerraDrawPolygonMode({styles:{fillOpacity:0,outlineWidth:2,...drawn.polygon}}),new TerraDrawSelectMode({styles:drawn.select,flags:{polygon:{feature:{draggable:true,coordinates:{draggable:true,midpoints:true,deletable:true}}}}})]});
     draw.current=editor;editor.start();refresh(undefined,false);setReady(true);
     editor.on('finish',(id,context)=>{
      if(loading.current)return;const operation=pending.current,captured=editor.getSnapshotFeature(id) as Feature<Polygon>|undefined;
@@ -137,6 +139,7 @@ export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverla
  const savedControls=useSavedAreas({open,locked:drawing,version:revision,getDraft:inputJSON,getRepair:()=>acceptedRepair.current?.after===inputJSON()?acceptedRepair.current:null,loadDraft:loadSaved,onPrivateClear:clearSavedDraft,map:workspaceMap});
  useEffect(()=>onOverlayStatus(savedControls.overlayStatus),[savedControls.overlayStatus,onOverlayStatus]);
  function close(){invalidate();resources.current.dispose();finishDrawing();setOpen(false);queueMicrotask(()=>opener.current?.focus());}
+ useEffect(()=>{if(open&&!shown)close();},[open,shown]);
  return <>{open&&<dialog ref={dialog} className="area-studio" aria-label="Area studio" onKeyDown={e=>{
   // The dialog lives inside the sheet, which closes a level on Escape. Here Escape belongs to the studio alone.
   if(e.key!=='Escape')return;
@@ -149,7 +152,7 @@ export function AreaStudio({releaseURL,workspaceMap,open,setOpen,opener,onOverla
   const first=controls[0],last=controls.at(-1),active=document.activeElement;
   if(first&&((e.shiftKey?active===first:active===last)||!e.currentTarget.contains(active))){e.preventDefault();(e.shiftKey?last:first)?.focus();}
  }} onCancel={e=>{e.preventDefault();if(pending.current)cancel();else close();}}>
-  <header><div><span className="eyebrow">AREA STUDIO</span><h2>Your area, precisely.</h2></div><button onClick={close}>Close area studio</button></header>
+  <header><h2>Area studio</h2><button aria-label="Close area studio" onClick={close}>Close</button></header>
   <div className="area-layout"><aside className="area-tools" aria-label="Area tools">
    <p>Unsaved drafts stay in this tab.</p>{savedControls.controls}<label>Area name<input value={name} onChange={e=>{if(!fitsBytes(e.target.value,NAME_BYTES)){setMessage('Area name exceeds the supported size.');return;}setName(e.target.value);metadata.current.name=e.target.value;invalidate();localRevision.current++;setRevision(localRevision.current);}}/></label>
    <div className="area-actions"><button disabled={!ready||drawing} onClick={()=>begin(doc.current?'part':'new')}>{doc.current?'Draw new part':'Draw area'}</button><button disabled={!doc.current||!ready||drawing} onClick={()=>begin('hole')}>Draw hole</button>{drawing&&<button onClick={cancel}>Cancel drawing</button>}</div>

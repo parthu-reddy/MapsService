@@ -258,7 +258,7 @@ test('original P12-T002 selection persists across style changes and reload', asy
   expect(restoredPoiData.release.index_release).toBe(searchData.release.index_release);
   expect(restoredPoiData.features[0].id).toBe(poiId);
   await expect(search.getByLabel('Selected search detail', {exact: true})).toContainText('Meridian Test Cafe');
-  await expect(search.getByRole('status', {name: 'Search status', exact: true})).toContainText('Public selection restored from its current source response.');
+  await expect(search.getByRole('status', {name: 'Search status', exact: true})).toContainText('Opened from your link, with today\'s details.');
 
   await measure('reload');
   await chooseStyle(page, 'Light');

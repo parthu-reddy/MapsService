@@ -1,66 +1,63 @@
-# Handover, 23 December 2026: phase 4 is live
+# Handover, 23 December 2026: phases 5 to 8 are built and checked, not shipped
 
-Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first; the checklist's "P4.2" section is the pattern to
-copy. Delete this file when phase 4 is done or a newer handover replaces it.
+Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
 ## Where the work is
 
-- Branch `claude/epic-wilson-404829`, commit `d9003dafc` and this handover's own commit. It is **not pushed**; it is only on this Mac. It contains
-  `claude/liquid-glass-phase2-6b177c`. Continue from it, not from `main`.
-- Leave two worktrees in place: `.claude/worktrees/liquid-glass-phase2-6b177c` (its git-ignored `evidence/P03/liquid-glass-phase3/` holds the phase 3
-  staging reports) and `.claude/worktrees/epic-wilson-404829` (`evidence/P06/map-runs/` holds the P4.2 runs and screenshots).
-
-## One phase, one session
-
-Relayed from the user on 23 December 2026: finish a whole phase in one session, because too many sessions also waste tokens. After a phase, update
-this file and move the next phase to one fresh session, once the user has approved that phase. Switch mid-phase only when the session truly cannot
-continue, and only at a committed clean point. Keep a session small: Sonnet subagents build, run long tests and read logs; long output stays in
-files; message the CI/CD session only when one of you must act or wait. This approves nothing: still ask before a push to `main`, a ship or a download.
+- MapsService: branch `claude/maps-phases-5-8-ship` (pull request 41). It holds `claude/ux-phases-5-8-d7c76d` (phases 5 to 8, main checks) and
+  `claude/access-and-fonts-76d157` (seven script fonts, access suites), both merged. Keep the two worktrees: they hold evidence that git ignores.
+- ApiGateway: `a617ad4` (type-ahead), `af88da5` (saved places) and `ec651aa` (script fonts), pull request 13. The user approved its merge on
+  23 December 2026. The record is the last section of `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
+- `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
 ## State
 
-- **Phases 1 to 3 are done** and live on staging; P3.9 passed 6 of 6 on 23 December 2026. Time the same tiles before and after a staging measurement.
-- **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
-- **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
+- Built and committed: everything of phases 5 to 8 that needs no decision, and CI/CD phase 7 (merged here, its three checks passed).
+- The main checks ran once and passed; each phase's checklist has its record. P7.4 to P7.8 are built but unticked, because their lines wait for others.
+- Not built: the India type-ahead index (P5.7) and the rest of P8.8.
+- **Out of date, not run:** about 19 files under `tests/e2e` that name old controls or sentences, among them `private-projections*`,
+  `directions/routes.spec.ts`, `search/search.spec.ts`, `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`,
+  `releasepool/workspace-*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; the tools `scripts/searchui/finalize.py`,
+  `scripts/postalexplorer`, `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`
+  and `scripts/testing/ux_baseline.mjs`; and `interaction-map.json` of phase 1, about 745 rows behind. No hosted check runs any of them.
 
-## Phase 4 is finished and live
+## Approvals
 
-Shipped on 23 December as `6cd5e1888`, together with P5.1, P5.2, P6.1, P7.1, P7.2, P8.1 and P8.4. Everything is on `main`; no local branch holds unmerged work of this plan.
-Next, each with the user's go-ahead: the rest of phase 5. The user must also say who may save places before P7.5 (any signed-in account, or approved editors only).
-After a ship run `scripts/testing/staging_main_checks.mjs OUT_DIR`. The Bengaluru type-ahead build of P5.2 is still open.
+`SHIP-HANDOFF.md` has the steps to the ship.
 
-## Local test setup
+- **Approved:** the Keycloak and font downloads, pushes to the two pull request branches, and the merge of ApiGateway pull request 13.
+- **Not approved:** merging pull request 41 into `main`, the ship, and U3 (where to build the India type-ahead index). Ask for merge and ship once, together.
 
-- Scripts for this are in the sessions' shared notes folder
-  (`~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/`), all run from the worktree's root:
-  `setup-worktree.sh` clones dependencies, tools and the basemap archive into a new worktree; `map-suite.sh --project P --grep G` runs the map suite with
-  the older pins swapped in for the run only; `plant-unit-defects.py DIR` plants defects in a copy; `contact-sheet.py OUT WIDTH COLUMNS FILES` joins screenshots.
+## CI/CD phase 7 goes out in the same ship
 
-- This Mac lacks the newest Planetiler image. `scripts/basemap/probe.py` ran with `config/technology/P02-candidates.json`,
-  `deploy/pins/planetiler.env` and `internal/nationaltiles/planetiler_pin.go` temporarily at `fddc00840`. Restore them (`git checkout --`) before a commit.
-- It also needs `experiments/P02/node_modules` and `tools/api-types/node_modules` linked from the main checkout. Remove the links before a commit.
-- Run Docker suites one at a time. Two at once fail each other with "unrelated resources missing", although every test passes.
-- The Studio test "unadmitted extension" needs `scripts/mapexperience/probe.py --unadmitted-extension`; the area editor runner never sets it.
+Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user's wish for one ship. It approves no push and no ship.
 
-## Never run
+- Merged here with `--no-ff`; `test_ship`, `pipeline_plan.py` and `repository_guard.py` passed.
+- Leave P7.2 and P7.4 of FasterPipeline open. The shared ship is the first of the two they measure: keep its receipt.
 
-`session_recovery.py` (sign-in recovery: the Keycloak image is not on this Mac and a download needs the user's yes) and the general specs of
-`scripts/e2e/run.py` (they need a preview server). Phase 3 shipped without both, and the user knew.
+## At the ship
 
-## Other sessions and pull requests
+- Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
+- `deploy/java-integration.json` pins gateway commit `ec651aa`.
+- The map bundle is `.tools/deploy/oracle-staging/national-20261223-ten-fonts` in the main checkout, pinned in `config/deploy/oracle-staging.json`.
+  It was built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
+- Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
+- **Tested:** the new page against today's live server loses search and directions, so a half-finished ship shows exactly that.
+- Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` (it knows the new page; its old version did not) and `p14_oracle.py --record-answers`, then delete the stand-in loop in
+  `tests/performance/p14-fixture.mjs`.
+- `stack.py configure`, the index mount and its memory limit do not know the type-ahead index yet (P5.7).
 
-- [ApiGateway pull request 13](https://github.com/parthu-reddy/ApiGateway/pull/13) is open for the Java agent's review and already live on staging. Do not merge its default branch.
-- `main` and staging are free since 23 December 2026, 08:00 IST. The FasterPipeline sessions also push and deploy: ask them, and hear from them, before a
-  push, a ship or a heavy run on this Mac. Merge `main` into this branch before the P4.12 push (it has the page-start fix as `8fbb93fc1`).
-- Message it only when it must act or wait.
+## Local setup
 
-## What the user has approved, in their words
+- `go` is `.tools/go/go1.27.5-darwin-arm64/go/bin/go`; set `GOTOOLCHAIN=local GOFLAGS=-mod=readonly`, and `GOCACHE` and `GOPATH` under `.tools`.
+- `setup-worktree.sh` in the sessions' shared notes folder (`~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/`)
+  clones dependencies and tools into a new worktree.
+- The measured Bengaluru type-ahead index is in the main checkout, `.tools/suggest/bengaluru-20261223/index/`. Do not rebuild it.
+- Run Docker suites one at a time.
+- Leave `.claude/worktrees/liquid-glass-phase2-6b177c` and `.claude/worktrees/epic-wilson-404829` in place: they hold evidence that git ignores.
 
-- "Start phase 3"; "ship phase 3 to staging once the browser suites pass"; "Yes, make it public" (one window, **used**).
-- "Wait for phase 4" (the compression fix would go out with phase 4; the user has since approved the CI/CD session's ship directly, by its account).
-- "start phase 4 once the measurement is done"; "start P4.2 once the suites pass".
-- **The repository is public** since 23 December 2026, 03:00 UTC, and stays so until this plan and FasterPipeline are finished: the user's decision, recorded in
-  `AGENTS.md` on `main` (`4d271f19a`). Do not make it private and do not ask for a window. Ship with `ship.py`, not `ship_public.py`, which closes it.
-  Every push is public at once, on any branch: first run `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
-- **Not approved:** a push of phase 4 to `main`, its ship, any download, any phase after 4. Ask each time.
-- Told to the user, not yet answered: P12-T029 and P15-T025 are set aside on the old interface and rerun in P9.4.
+## Rules in force
+
+- Test only the few main things, once, at the end (user, 23 December). A push, a ship and any download each need a new yes.
+- The repository is public until both plans finish. Before a push: `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
+- Ask the FasterPipeline sessions before a push, a ship or a heavy run on this Mac.

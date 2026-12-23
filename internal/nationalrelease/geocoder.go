@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"mapsservice.local/maps/internal/discovery"
 )
@@ -149,6 +151,8 @@ type place struct {
 	Display  string            `json:"display_name"`
 	Address  map[string]string `json:"address"`
 	Error    string            `json:"error"`
+	// Extratags is asked for by Lookup only. Its values are whatever OSM import kept, so they are not assumed text.
+	Extratags map[string]any `json:"extratags"`
 }
 
 func (g *geocoder) page(rows []place, center *[2]float64, radius float64, limit int) (discovery.Page, error) {
@@ -237,6 +241,76 @@ func feature(r place) (discovery.Feature, bool, error) {
 	return f, true, nil
 }
 
+var (
+	phoneNumber = regexp.MustCompile(`^\+?\(?[0-9]([ .()-]*[0-9])*$`)
+	// webAddress admits no user info and no escaped or punctuated host. The browser applies the same expression
+	// (apps/web/src/map/discovery.ts), so what is served here is never refused there.
+	webAddress = regexp.MustCompile(`^https://[\p{L}\p{M}\p{N}_-]+(\.[\p{L}\p{M}\p{N}_-]+)*\.?(:[0-9]{1,5})?([/?#].*)?$`)
+)
+
+// spaceOrMark is white space, with the byte order mark that JavaScript also treats as space.
+func spaceOrMark(r rune) bool { return unicode.IsSpace(r) || r == '\ufeff' }
+
+// detailText trims one OSM value and holds it to 1..256 bytes of text without control characters. The JSON decoder
+// turns invalid UTF-8 into U+FFFD, so that is refused too.
+func detailText(v string) (string, bool) {
+	v = strings.TrimFunc(v, spaceOrMark)
+	return v, v != "" && len(v) <= 256 && utf8.ValidString(v) && !strings.ContainsRune(v, utf8.RuneError) && strings.IndexFunc(v, unicode.IsControl) < 0
+}
+
+// phone is the first valid number of a `;` separated list.
+func phone(v string) (string, bool) {
+	for _, part := range strings.Split(v, ";") {
+		part, ok := detailText(part)
+		digits := 0
+		for _, c := range part {
+			if c >= '0' && c <= '9' {
+				digits++
+			}
+		}
+		if ok && digits >= 6 && digits <= 15 && phoneNumber.MatchString(part) {
+			return part, true
+		}
+	}
+	return "", false
+}
+
+func website(v string) (string, bool) {
+	v, ok := detailText(v)
+	if !ok || !webAddress.MatchString(v) || strings.ContainsRune(v, '\\') || strings.IndexFunc(v, spaceOrMark) >= 0 {
+		return "", false
+	}
+	u, e := url.Parse(v)
+	return v, e == nil && u.Host != "" && u.User == nil
+}
+
+func wheelchair(v string) (string, bool) {
+	v, _ = detailText(v)
+	return v, v == "yes" || v == "no" || v == "limited" || v == "designated"
+}
+
+// details keeps the facts that pass their rule and drops the rest without a word: the values are not logged.
+func details(tags map[string]any) map[string]string {
+	var out map[string]string
+	for _, d := range []struct {
+		key, fallback string
+		check         func(string) (string, bool)
+	}{{key: "opening_hours", check: detailText}, {"phone", "contact:phone", phone}, {"website", "contact:website", website},
+		{key: "wheelchair", check: wheelchair}, {key: "cuisine", check: detailText}, {key: "brand", check: detailText}, {key: "operator", check: detailText}} {
+		for _, tag := range []string{d.key, d.fallback} {
+			raw, _ := tags[tag].(string)
+			if v, ok := d.check(raw); ok {
+				if out == nil {
+					out = map[string]string{}
+				}
+				out[d.key] = v
+				break
+			}
+		}
+	}
+	return out
+}
+
 func haversine(lon1, lat1, lon2, lat2 float64) float64 {
 	const r = 6371008.8
 	p1, p2 := lat1*math.Pi/180, lat2*math.Pi/180
@@ -268,12 +342,15 @@ func (g *geocoder) Lookup(ctx context.Context, id, lang string) (discovery.Page,
 	}
 	var rows []place
 	if e := g.get(ctx, "/lookup", url.Values{"osm_ids": {osmType[parts[1]] + parts[2]}, "format": {"jsonv2"}, "addressdetails": {"1"},
-		"accept-language": {language(lang)}}, &rows); e != nil || len(rows) > 1 {
+		"extratags": {"1"}, "accept-language": {language(lang)}}, &rows); e != nil || len(rows) > 1 {
 		return discovery.Page{}, errEngine
 	}
 	p, e := g.page(rows, nil, 0, 1)
 	if e == nil && len(p.Features) == 1 && p.Features[0].ID != id {
 		return discovery.Page{}, errEngine
+	}
+	if e == nil && len(p.Features) == 1 {
+		p.Features[0].Details = details(rows[0].Extratags)
 	}
 	return p, e
 }

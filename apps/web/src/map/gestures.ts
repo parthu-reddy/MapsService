@@ -1,5 +1,11 @@
-/** Which directions stop the next press on the map belongs to, by its index. Only one can wait at a time. */
-export type Picker=null|number;
+type Lines={getLayer(id:string):unknown;queryRenderedFeatures(at:[number,number],options:{layers:string[]}):{properties:Record<string,unknown>}[]};
+/** The alternative route whose grey line is at this point, or null. A press there chooses that route and nothing under it.
+ * Where the selected line runs over a grey one, the press is not the grey one's. */
+export function otherRouteAt(map:Lines,{x,y}:{x:number;y:number}):string|null{
+ if(!map.getLayer('directions-others-hit')||map.queryRenderedFeatures([x,y],{layers:['directions-selected-casing']}).length)return null;
+ const hit=map.queryRenderedFeatures([x,y],{layers:['directions-others-hit']})[0];
+ return hit?String(hit.properties.route_id):null;
+}
 
 export const LONG_PRESS_MS=500,SLOP=8;
 export type Pointer={pointerId:number;pointerType:string;isPrimary:boolean;button:number;clientX:number;clientY:number};
@@ -32,8 +38,9 @@ export function dropGesture<At>(drop:(at:At)=>void,allowed:()=>boolean,clock:Clo
  };
 }
 
-export type Pin={point:[number,number];sequence:number};
-/** A dropped pin, to about a tenth of a metre. `sequence` tells a newer pin from an older one at the same place. */
-export function droppedPin(lng:number,lat:number,sequence:number):Pin{
- return {point:[Number(lng.toFixed(6)),Number(lat.toFixed(6))],sequence};
+export type Pin={point:[number,number];sequence:number;saved?:boolean};
+/** A dropped pin, to about a tenth of a metre. `sequence` tells a newer pin from an older one at the same place;
+ * `saved` marks one of the account's own places. */
+export function droppedPin(lng:number,lat:number,sequence:number,saved=false):Pin{
+ return {point:[Number(lng.toFixed(6)),Number(lat.toFixed(6))],sequence,...(saved?{saved}:{})};
 }

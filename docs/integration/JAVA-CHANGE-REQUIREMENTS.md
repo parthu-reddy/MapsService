@@ -1006,3 +1006,18 @@ Liquid Glass Maps phase 3 serves search options and attribution inside `api/v1/r
 `api/v1/release/search-options.json` and `api/v1/release/attribution.json`. A new test proves that the document's
 `If-None-Match`, 304, `ETag` and `Cache-Control` pass through the gateway unchanged. 73 affected Maps tests pass.
 `deploy/java-integration.json` pins `8ad37f8`.
+
+## Type-ahead and saved places through the gateway — 23 December 2026
+
+Three commits on `codex/maps-production-integration`, on top of `8ad37f8`, in ApiGateway pull request 13. The user approved its merge on
+23 December 2026. `deploy/java-integration.json` pins `ec651aa`, which goes live with the MapsService ship.
+- `a617ad4`: admits `GET` on the release set's `/search/suggest`, in the public read-only class of `search`. The direct path
+  `/api/v1/suggest` stays closed, because no service behind it holds an index.
+- `af88da5`: admits saved places as private routes of their owner. Collection: `GET`, `POST`. One record: `GET`, `PUT`.
+  Archive and restore: `POST`. The session cookie and its CSRF token are required, other credentials are refused, and a body is at
+  most 4,096 bytes. History and grant paths are not admitted.
+- `ec651aa`: admits the map fonts of Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi and Odia, and a letter-shape address that
+  lists one to ten of the pinned fonts. The live three-font address still passes, so the gateway can go first.
+Tests: `mvn -o -q test -DforkCount=2 -Dtest='MapsGatewayFilterTest,MapsGatewayConfigurationTest'` passed 31 and 19 at `af88da5`,
+and 31 and 20 at `ec651aa`, with `MapsCorsFilterTest` (4).
+Not tested: the new paths through a running gateway.

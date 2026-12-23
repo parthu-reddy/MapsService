@@ -1,0 +1,144 @@
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent} from 'react';
+import {ArrowDown,ArrowUp,ArrowUpDown,GripVertical,Plus,X} from 'lucide-react';
+import {IconButton,SegmentedControl,Switch} from '@labouffe/ui';
+import type {Map as MapGL} from 'maplibre-gl';
+import {mapsIdentity} from '../auth-lifecycle';
+import {Inspector} from '../LazyInspector';
+import type {RouteSelection} from '../map/analyses';
+import {checkRouteCapabilities,directionRequest,routeDistance,routeTime,type DirectionSet,type Mode,type RouteCapabilities} from '../map/directions';
+import type {Endpoint,EndpointChoice} from '../map/discovery';
+import type {ReleaseClient} from '../map/release';
+import {SaveSelection} from '../map/SaveSelection';
+import {SkeletonRows} from '../map/SkeletonRows';
+import {keptStops} from '../places/forget';
+import {usePrivateScope,useSession} from '../Session';
+import {createCalculator,type RouteState} from './calculate';
+import {dropIndex,failureHint,MODES,stopName,unavailableModes} from './options';
+import {hintDone,hintWanted} from '../shell/hints';
+import {RouteCards} from './RouteCards';
+import {StopField} from './StopField';
+import {Steps} from './Steps';
+import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapStops,typeStop,type StopRow} from './stops';
+import {useRouteMap,useStopPins,type Step,type StopPin} from './useRouteMap';
+import {COPY} from '../shell/copy';
+
+type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
+ locate:()=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
+const WAITING:RouteState={phase:'waiting',message:'Choose a start and a destination.',request:null,result:null,retryable:false};
+const DIMENSIONS=['Height (m)','Width (m)','Length (m)','Weight (kg)'];
+// The sheet drags by a finger on its content; a finger on a drag handle is the handle's.
+const keepTouch=(event:Event)=>event.stopPropagation();
+
+/** Choose where from and where to, and the route appears by itself. */
+export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice,locate,onSaved,onSelection}:Props){
+ const [rows,setRows]=useState<readonly StopRow[]>(emptyStops),[cleared,setCleared]=useState(0),[profile,setProfile]=useState<Mode>('car'),[ferry,setFerry]=useState(false);
+ const [vehicle,setVehicle]=useState(['','','','']),[draft,setDraft]=useState(vehicle),[over,setOver]=useState<number|null>(null),[note,setNote]=useState(''),[hinting,setHinting]=useState(()=>hintWanted('drag-stop'));
+ const endHint=()=>{if(hinting){hintDone('drag-stop');setHinting(false);}};
+ const [route,setRoute]=useState(WAITING),[selected,setSelected]=useState(0),[step,setStep]=useState<Step>(null),[steps,setSteps]=useState(false);
+ const [seen,setSeen]=useState(shown),[asked,setAsked]=useState<{caps?:RouteCapabilities;error?:string}>({}),[attempt,setAttempt]=useState(0);
+ const {session}=useSession(),caps=routes??asked.caps,{result,request}=route,active=result?.routes[selected];
+ const root=useRef<HTMLElement>(null),focus=useRef(''),drag=useRef<number|null>(null),calculator=useRef<ReturnType<typeof createCalculator>|null>(null);
+ useEffect(()=>{if(shown)setSeen(true);},[shown]);
+ // Without a release there is no startup document, so the capabilities are read when directions are first wanted.
+ useEffect(()=>{
+  if(routes||!seen)return;
+  const abort=new AbortController(),started=performance.now(),run=crypto.randomUUID();
+  const log=(error_kind:'capability_unavailable'|'deadline_exceeded')=>console.info(JSON.stringify({operation:'routing_workflow',stage:'capabilities',request_id:run,elapsed_ms:Math.round(performance.now()-started),error_kind}));
+  const timer=setTimeout(()=>{log('deadline_exceeded');abort.abort();setAsked({error:COPY.route.timedOut});},8000);setAsked({});
+  void (async()=>{
+   try{const found=checkRouteCapabilities(await directionRequest<RouteCapabilities>('capabilities',abort.signal,undefined,release));if(!abort.signal.aborted)setAsked({caps:found});}
+   catch(e){if(!abort.signal.aborted){log('capability_unavailable');setAsked({error:e instanceof Error?e.message:COPY.route.unavailable});}}
+   finally{clearTimeout(timer);}
+  })();
+  return ()=>{clearTimeout(timer);abort.abort();};
+ },[routes,seen,release,attempt]);
+ function showRoute(next:RouteState){setRoute(next);setSelected(0);setStep(null);setSteps(false);}
+ const calculate=(capabilities:RouteCapabilities)=>createCalculator({capabilities,onChange:showRoute,ask:(q,signal)=>directionRequest<DirectionSet>('directions',signal,q,release)});
+ useEffect(()=>{if(!caps)return;calculator.current=calculate(caps);return ()=>{calculator.current?.stop();calculator.current=null;};},[caps,release]);
+ useEffect(()=>{setNote('');if(seen)calculator.current?.plan({stops:rows,profile,ferry,vehicle});},[caps,release,seen,rows,profile,ferry,vehicle]);
+ /** Drops this request and keeps the stops: the next change asks again. */
+ function cancel(){if(!caps)return;calculator.current?.stop();calculator.current=calculate(caps);showRoute({...WAITING,message:COPY.route.cancelled});}
+ useEffect(()=>onSelection(result&&request?{set:result,alternative:selected,request}:null),[result,selected]);
+ useEffect(()=>{if(endpointChoice)setRows(old=>setStop(old,endpointChoice.destination?old.length-1:0,endpointChoice.endpoint));},[endpointChoice]);
+ useLayoutEffect(()=>{if(focus.current){root.current?.querySelector<HTMLElement>(focus.current)?.focus();focus.current='';}});
+ usePrivateScope({validate:async()=>{},clear:reason=>setRows(old=>keptStops(reason,old))},'saved_places');
+ const rowID=(row:StopRow)=>cleared+':'+row.key;
+ const at=(list:readonly StopRow[],key:number)=>list.findIndex(r=>r.key===key);
+ const set=(key:number,endpoint:Endpoint)=>setRows(old=>setStop(old,at(old,key),endpoint));
+ function choose(index:number){setSelected(index);setStep(null);}
+ useRouteMap(map,result,selected,step,choose);
+ const visible=shown||!!result;
+ const pins=useMemo(()=>!visible?[]:rows.flatMap((row,i):StopPin[]=>row.endpoint?[{key:rowID(row),name:stopName(i,rows.length),point:row.endpoint.point,
+  tone:i===0?'customer':'destination',text:i===0||i===rows.length-1?'':String(i+1)}]:[]),[rows,visible,cleared]);
+ useStopPins(map,pins,(key,point)=>{
+  try{const row=rows.find(r=>rowID(r)===key),endpoint=dragged(point,row?.endpoint);if(row)set(row.key,endpoint);endHint();return true;}
+  catch(e){setNote((e as Error).message);return false;}
+ });
+ function addOne(){const next=addStop(rows);focus.current='[data-stop="'+next[next.length-2].key+'"] input';setRows(next);}
+ function dragOver(event:PointerEvent,from:number){
+  const middles=[...root.current!.querySelectorAll('.route-stops>li')].map(li=>{const box=li.getBoundingClientRect();return box.top+box.height/2;});
+  return dropIndex(middles,from,event.clientY);
+ }
+ const endDrag=()=>{drag.current=null;setOver(null);};
+ function showStep(leg:number,index:number){
+  setStep([leg,index]);const target=active?.legs[leg];
+  // Not essential, so that reduced motion jumps there.
+  if(map&&target)map.easeTo({center:target.coordinates[target.maneuvers[index].begin_shape_index],zoom:16,duration:800,essential:false});
+ }
+ const truck=profile==='truck',usable=(mode:string)=>!caps||caps.modes.some(m=>m.profile===mode&&m.available),missing=caps?unavailableModes(caps):'';
+ const commit=()=>{if(draft.some((value,i)=>value!==vehicle[i]))setVehicle(draft);};
+ const none=caps&&!caps.modes.some(m=>m.available);
+ const message=note||(!caps&&seen?asked.error??'Checking routing availability…':none?COPY.route.notReady
+  :route.phase==='ready'?'Directions ready.':route.phase==='failed'?[route.message,failureHint(route.message)].filter(Boolean).join(' '):route.message);
+ const country=caps?.scope==='country_development',regional=caps?.scope==='regional_development';
+ return <section ref={root} className="directions-panel" aria-label="Directions">
+  <div hidden={steps&&!!active}>
+   <div className="stops">
+    <ol className="route-stops" aria-label="Ordered stops">{rows.map((row,i)=>{const n=i+1,name=stopName(i,rows.length);return <li key={rowID(row)} data-stop={row.key} data-over={over===i||undefined}>
+     <button type="button" className="stop-handle" data-handle={row.key} aria-label={'Reorder stop '+n} ref={el=>{el?.addEventListener('touchstart',keepTouch);}}
+      onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current=i;}}
+      onPointerMove={e=>{if(drag.current!==null)setOver(dragOver(e,drag.current));}}
+      onPointerUp={e=>{const from=drag.current;if(from===null)return;const to=dragOver(e,from);endDrag();setRows(old=>moveStop(old,from,to));}}
+      onPointerCancel={endDrag}
+      onKeyDown={e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();focus.current='[data-handle="'+row.key+'"]';setRows(moveStop(rows,i,i+(e.key==='ArrowUp'?-1:1)));}}><GripVertical size={18} aria-hidden="true"/></button>
+     <StopField name={name} row={row} map={map} release={release} suggest={suggest} locate={locate} onType={text=>setRows(old=>typeStop(old,at(old,row.key),text))} onSet={endpoint=>set(row.key,endpoint)}/>
+     <div className="stop-tools">
+      <IconButton surface="none" label={'Move stop '+n+' up'} disabled={i===0} onClick={()=>setRows(moveStop(rows,i,i-1))}><ArrowUp size={18}/></IconButton>
+      <IconButton surface="none" label={'Move stop '+n+' down'} disabled={i===rows.length-1} onClick={()=>setRows(moveStop(rows,i,i+1))}><ArrowDown size={18}/></IconButton>
+      <IconButton surface="none" label={'Remove stop '+n} disabled={rows.length===2} onClick={()=>setRows(removeStop(rows,i))}><X size={18}/></IconButton>
+     </div>
+    </li>;})}</ol>
+    <div className="stop-actions">
+     <IconButton surface="none" label="Swap start and destination" onClick={()=>setRows(swapStops)}><ArrowUpDown size={20}/></IconButton>
+     <button type="button" disabled={rows.length>=MAX_STOPS} onClick={addOne}><Plus size={16} aria-hidden="true"/> Add stop</button>
+     <button type="button" onClick={()=>{setCleared(c=>c+1);setRows(emptyStops());}}>Clear route</button>
+    </div>
+   </div>
+   <div role="group" aria-describedby={missing?'route-modes-missing':undefined}>
+    <SegmentedControl label="Travel mode" value={profile} onChange={setProfile} options={MODES.map(m=>({...m,disabled:!usable(m.value)}))}/>
+   </div>
+   {missing&&<p id="route-modes-missing" className="search-secondary">{missing}</p>}
+   <details><summary>More options</summary>
+    <Switch label="Truck" checked={truck} disabled={!truck&&!usable('truck')} onChange={on=>setProfile(on?'truck':MODES.find(m=>usable(m.value))?.value??'car')}>Truck</Switch>
+    {truck&&<fieldset><legend>Truck dimensions · SI units</legend>{DIMENSIONS.map((label,i)=><label key={label}>{label}<input aria-label={label} inputMode="decimal" maxLength={16} value={draft[i]}
+      onChange={e=>setDraft(old=>old.map((v,j)=>i===j?e.target.value:v))} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter')commit();}}/></label>)}</fieldset>}
+    <label><input type="checkbox" checked={ferry} disabled={!caps?.ferry_exclusion} onChange={e=>setFerry(e.target.checked)}/>Exclude ferries</label>
+   </details>
+   <p role="status" aria-label="Directions status" aria-live="polite">{message}</p>
+   {!caps&&asked.error&&<button type="button" onClick={()=>setAttempt(n=>n+1)}>Try again</button>}
+   {route.phase==='calculating'&&<><SkeletonRows/><button type="button" onClick={cancel}>Cancel directions</button></>}
+   {route.phase==='failed'&&route.retryable&&<button type="button" onClick={()=>calculator.current?.retry()}>Try again</button>}
+   {active&&result&&<>{hinting&&<p className="level-links"><span>{COPY.map.dragStop}</span><button type="button" onClick={endHint}>Got it</button></p>}<RouteCards routes={result.routes} selected={selected} onChoose={choose} onSteps={()=>setSteps(true)}/><p aria-label="Selected route summary">Route {selected+1} · {routeDistance(active.distance_m)} · {routeTime(active.duration_s)} · static-model estimate</p>
+    {!release&&<SaveSelection key={(result.save_selection??result.id)+':'+selected} set={result} alternative={selected} onSaved={onSaved}/>}</>}
+   {caps&&<details><summary>About these directions</summary>
+    {rows.map((row,i)=>row.endpoint&&<p key={rowID(row)} aria-label={'Stop '+(i+1)+' source'}>{row.endpoint.label} · {row.endpoint.id}{row.endpoint.release&&<><br/>Search release: {row.endpoint.release}</>}</p>)}
+    {(country||regional)&&<p>{country?'India development directions use the existing OSM extract. Source access is checked; complete coverage and road-law validation remain pending. Other routes are offered between two stops less than 50 km apart.':'Regional development directions show one verified route. Native alternatives are unavailable.'}</p>}
+    {!none&&<p className="routing-disclosure">{country?'India development routing · static-model estimate. No live traffic. No timezone database. Complete legal and geographic validation pending.':regional?'Regional development routing · static-model time estimate. No live traffic. One verified route; stops keep their exact visit order.':'Synthetic routing preview · static-model time estimate. No live traffic. Alternatives are available for two stops; added stops keep their exact visit order.'}</p>}
+    {active&&result&&<><div aria-label="Route endpoint snapping">{active.legs.map((l,i)=><p key={i}>Leg {i+1}: requested {active.requested_locations[i].lon}, {active.requested_locations[i].lat} → {active.requested_locations[i+1].lon}, {active.requested_locations[i+1].lat}. Routed path starts {l.coordinates[0].join(', ')} and ends {l.coordinates.at(-1)!.join(', ')}.</p>)}</div>
+     <details><summary>Route data and identity</summary><p>Selected route: <output aria-label="Selected route identity">{active.id}</output></p><p>Graph: {active.graph_release}<br/>Profile: {active.profile_release}<br/>Coverage: {result.coverage_snapshot}</p><p>Exact directed walk retained for the selected path. Saving preserves this calculation and its ordered stops.</p></details></>}
+   </details>}
+  </div>
+  {steps&&active&&<Steps route={active} step={step} onStep={showStep} onBack={()=>{setSteps(false);setStep(null);focus.current='.route-steps-open';}}>
+   {result&&!release&&(!mapsIdentity||session?.authenticated&&result.road_inspection?.includes(selected))&&<Inspector label="Calculated route road metadata" key={'inspection:'+(result.save_selection??result.id)+':'+selected} target={result.save_selection?`routes/${result.save_selection}/${selected}`:null}/>}</Steps>}
+ </section>;
+}

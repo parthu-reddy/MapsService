@@ -238,7 +238,7 @@ func TestNativeReleaseTileChainSwitchAndIsolation(t *testing.T) {
 					get(t, h, face.URL, nil, 200)
 				}
 			}
-			glyph := strings.ReplaceAll(s.Glyphs, "{fontstack}", "Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular")
+			glyph := strings.ReplaceAll(s.Glyphs, "{fontstack}", "Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular,Noto Sans Tamil Regular,Noto Sans Telugu Regular,Noto Sans Malayalam Regular,Noto Sans Bengali Regular,Noto Sans Gujarati Regular,Noto Sans Gurmukhi Regular,Noto Sans Oriya Regular")
 			for _, group := range []string{"0-255", "2304-2559", "3072-3327"} {
 				body := get(t, h, strings.ReplaceAll(glyph, "{range}", group), nil, 200)
 				if !bytes.Equal(body.Body.Bytes(), mustRead(t, filepath.Join(os.Getenv("MAPS_RELEASE_TILES_ASSETS"), "glyphs", group+".pbf"))) {

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {readFile} from 'node:fs/promises';
-registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='../areas/response'&&context.parentURL?.endsWith('/analyses.ts')?specifier+'.ts':['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
+registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='../shell/copy'?'../shell/copy.ts':specifier==='../areas/response'&&context.parentURL?.endsWith('/analyses.ts')?specifier+'.ts':['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
 const {MANEUVER_TYPES,checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
 const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);
@@ -28,7 +28,7 @@ test('route request preserves visit order repeated stops and strict SI units',()
  for(const v of [['0.09','2.5','8','10000'],['10.01','2.5','8','10000'],['3','0.09','8','10000'],['3','5.01','8','10000'],['3','2.5','0.09','10000'],['3','2.5','30.01','10000'],['3','2.5','8','90'],['3','2.5','8','100010']])assert.throws(()=>routeRequest([['1','2'],['2','2']],'truck',caps,false,v));
  for(const badH of ['3e0','+3',' 3','3,0'])assert.throws(()=>routeRequest([['1','2'],['2','2']],'truck',caps,false,[badH,'2.5','8','10000']));
  const unavailCarCaps={...caps,modes:caps.modes.map(m=>m.profile==='car'?{...m,available:false}:m)};
- assert.throws(()=>routeRequest([['1','2'],['2','2']],'car',unavailCarCaps,false,[]),/travel mode is unavailable/);
+ assert.throws(()=>routeRequest([['1','2'],['2','2']],'car',unavailCarCaps,false,[]),/way of travelling isn.t available/);
 });
 test('response identity geometry SI summaries and narrative are one checked unit',()=>{
  assert.equal(checkDirections(result(),q).routes[0].edge_walks[0][0].edge_id,'9007199254740993');
@@ -41,7 +41,7 @@ test('response identity geometry SI summaries and narrative are one checked unit
   s=>s.routes[0].edge_walks[0][0].edge_id='edge_abc',s=>s.routes[0].edge_walks[0][0].osm_way_id='1'+'0'.repeat(20),s=>s.routes[0].edge_walks[0][0].forward='true',s=>s.routes[0].edge_walks[0][0].end_shape_index=s.routes[0].edge_walks[0][0].begin_shape_index,
   s=>s.routes[0].legs[0].maneuvers[0].begin_shape_index=1,s=>s.routes[0].legs[0].maneuvers[0].end_shape_index=0,
   s=>s.save_selection='a'.repeat(63),s=>s.save_selection='sha256:'+'a'.repeat(64),s=>s.save_selection='g'.repeat(64)
- ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/inconsistent/);}
+ ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/went wrong/);}
  const coords1000=Array.from({length:1000},(_,i)=>[+(77+i*(.001/999)).toFixed(7),12]);
  assert.equal(coords1000.length,1000);assert.deepEqual(coords1000[0],[77,12]);assert.deepEqual(coords1000[999],[77.001,12]);
  const res1000=result();res1000.routes[0].legs[0].coordinates=coords1000;res1000.routes[0].legs[0].maneuvers[0].end_shape_index=999;res1000.routes[0].edge_walks[0][0].end_shape_index=999;
@@ -49,11 +49,11 @@ test('response identity geometry SI summaries and narrative are one checked unit
  const bq=routeRequest([['77','12'],['77.001','12']],'bicycle',caps,false,[]),bRes=result();
  bRes.routes[0].profile='bicycle';bRes.routes[0].maneuver_modes=[[{travel_mode:'pedestrian',travel_type:'foot'}]];
  assert.equal(checkDirections(bRes,bq).routes[0].profile,'bicycle');
- const bResBad=structuredClone(bRes);bResBad.routes[0].maneuver_modes[0][0].travel_type='car';assert.throws(()=>checkDirections(bResBad,bq),/inconsistent/);
+ const bResBad=structuredClone(bRes);bResBad.routes[0].maneuver_modes[0][0].travel_type='car';assert.throws(()=>checkDirections(bResBad,bq),/went wrong/);
  const sToken={...result(),save_selection:'a'.repeat(64)};assert.equal(checkDirections(sToken,q).save_selection,'a'.repeat(64));
  const res3=result(),r1=structuredClone(res3.routes[0]),r2={...structuredClone(res3.routes[0]),id:hash('7')},r3={...structuredClone(res3.routes[0]),id:hash('9')};
  res3.routes=[r1,r2,r3];assert.equal(checkDirections(res3,q).routes.length,3);
- const r4={...structuredClone(res3.routes[0]),id:hash('b')};assert.throws(()=>checkDirections({...res3,routes:[r1,r2,r3,r4]},q),/inconsistent/);
+ const r4={...structuredClone(res3.routes[0]),id:hash('b')};assert.throws(()=>checkDirections({...res3,routes:[r1,r2,r3,r4]},q),/went wrong/);
 });
 test('maneuver type, street names, exit count and via are checked, and types match the contract',async()=>{
  const step=s=>s.routes[0].legs[0].maneuvers[0],spec=JSON.parse(await readFile(new URL('../../contracts/openapi/routing-directions-candidate-v1.json',import.meta.url),'utf8'));
@@ -71,7 +71,7 @@ test('maneuver type, street names, exit count and via are checked, and types mat
   s=>delete s.routes[0].summary,s=>s.routes[0].summary=null,s=>s.routes[0].summary={},s=>s.routes[0].summary.via='NH 44',s=>s.routes[0].summary.via=[''],
   s=>s.routes[0].summary.via=['NH 44','NH 44'],s=>s.routes[0].summary.via=['A road the route never uses'],
   s=>{step(s).street_names=['a','b','c'];s.routes[0].summary.via=['a','b','c'];}
- ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/inconsistent/,mutate.toString());}
+ ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/went wrong/,mutate.toString());}
 });
 test('only explicit validated static modes can be offered',()=>{
  assert.equal(checkRouteCapabilities(caps),caps);
@@ -81,7 +81,9 @@ test('only explicit validated static modes can be offered',()=>{
 
 test('regional primary-route capability is explicit and preserves every path check',()=>{
  const regional={...caps,scope:'regional_development',alternatives_supported:false};
- const country={...regional,scope:'country_development'};checkRouteCapabilities(country);assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).alternatives,false);assert.throws(()=>checkRouteCapabilities({...country,alternatives_supported:true}));
+ const country={...regional,scope:'country_development',alternatives_supported:true};checkRouteCapabilities(country);assert.throws(()=>checkRouteCapabilities({...country,alternatives_supported:false}));
+ const near=routeRequest([['77','12'],['77.001','12']],'car',country,false,[]);assert.equal(near.alternatives,true);assert.equal(checkDirections(result(),near).routes.length,result().routes.length);assert.throws(()=>checkDirections({...result(),alternatives_supported:false},near));
+ assert.equal(routeRequest([['77','12'],['77.001','12'],['77.002','12']],'car',country,false,[]).alternatives,false);
  checkRouteCapabilities(regional);const request=routeRequest([['77','12'],['77.001','12']],'car',regional,false,[]);assert.equal(request.alternatives,false);
  assert.equal(routeRequest([['77','12'],['77.001','12']],'car',country,false,[]).routing_scope,'country_development');
  const response={...result(),alternatives_supported:false};assert.equal(checkDirections(response,request).routes.length,1);
@@ -97,17 +99,17 @@ test('release failures have readable routing recovery without changing the pin o
  globalThis.fetch=async()=>{requests++;return response;};
  try{
   const client=new ReleaseClient(base);await client.connect();
-  const unavailable='Map services are temporarily unavailable. Wait a moment, then calculate again.';
+  const unavailable='The map service is having trouble. Wait a moment, then try again.';
   for(const status of [429,503]){
    response=new Response('{}',{status,headers});
    await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:unavailable});assert.equal(client.pin.release,release);
   }
   for(const status of [409,426]){
    response=new Response('{}',{status,headers});
-   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'This map release has expired or changed. Reload the current map, then calculate again.'});assert.equal(client.pin.release,release);
+   await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'The map was updated. Reload the page, then try again.'});assert.equal(client.pin.release,release);
   }
   response=new Response('{}',{headers:{...headers,'X-Maps-Release':'b'.repeat(64)}});
-  await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'The map response could not be verified. Reload the current map, then calculate again.'});
+  await assert.rejects(directionRequest('directions',new AbortController().signal,q,client),{message:'We couldn\'t trust that answer. Reload the page, then try again.'});
   let recovered=0;client.onRecovery=()=>recovered++;response=new Response('{"ok":true}',{headers});
   assert.deepEqual(await directionRequest('directions',new AbortController().signal,q,client),{ok:true});assert.equal(recovered,1);assert.equal(client.pin.release,release);assert.equal(requests,7);
   const abort=new AbortController();globalThis.fetch=async()=>{abort.abort();throw new DOMException('Request cancelled','AbortError');};

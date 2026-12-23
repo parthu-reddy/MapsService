@@ -26,16 +26,49 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
         routes made before it can no longer be opened. Then run `p14_oracle.py --record-answers` and delete the stand-in
         loop in `tests/performance/p14-fixture.mjs`.
       - Open: no browser suite was run. Receipts that pin the changed files wait for phase 9.
-- [ ] **P6.2 · Sonnet** (after P6.1): Measure India alternates once on the Oracle host, a few routes only, against the engine directly. Confirm first that nothing else is measuring there.
-- [ ] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
+- [x] **P6.2 · Sonnet** (after P6.1): Measure India alternates once on the Oracle host, a few routes only, against the engine directly. Confirm first that nothing else is measuring there.
+      Measured 23 December 2026 with `scripts/performance/alternates_probe.py` (8 pairs, 3 times each, straight to the
+      engine). One route: median 58 ms, p95 740 ms. Three routes: median 71 ms, p95 908 ms, against a limit of 4 s. Engine
+      memory 1.86 to 1.93 GB. Two pairs (6 of 24 answers) found no road within 50 m, with and without alternates. The figures
+      leave out our own check of each extra route. Bengaluru places for §6.2b: 22 of 24 named pairs routed, 2 refused with
+      `PATH_VERIFICATION_UNAVAILABLE`.
+- [x] **P6.3 · Opus** (after P6.2): Review P6.1. Decide on plan §6.2b. Apply the rule in plan §6.2: enable alternates in all four places
       together, or record why not.
-- [ ] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
+      Decided 23 December 2026:
+      - Alternatives are on for India, between two stops less than 50 km apart. Three long routes would not fit the 2 MiB
+        answer (Delhi to Bengaluru grows from 119 to 387 kB at the engine alone), so a longer trip shows one route.
+      - An extra route that is private, repeated, not verifiable or out of time is left out and logged as
+        `alternative_dropped`. It never costs the user the first route. A first route that needs a retry still gets one route.
+      - §6.2b: no server change now. No named pair in the sample was refused for a private road or for no road nearby.
+        City-centre points still can be. Moving the start to the nearest public road needs an engine search that
+        leaves private roads out, and an answer that says how far the start moved; neither exists. Until then P6.5 names the
+        reason and the stop, and P6.6 lets the user drag it.
+      - Page and server must go out together: each refuses the other's old shape.
+- [x] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
       requests, validation of the new fields, icon for every `type`.
-- [ ] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.
+- [x] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.
       Delete `RoutePanel.tsx` once moved.
-- [ ] **P6.6 · Sonnet** (after P6.5): Steps level, route and alternative lines, draggable stop pins with a keyboard
+- [x] **P6.6 · Sonnet** (after P6.5): Steps level, route and alternative lines, draggable stop pins with a keyboard
       equivalent.
-- [ ] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
+- [x] **P6.7 · Sonnet** (after P6.6): Save route and road details with unchanged privacy behaviour. Delete
       `SavedRoutePanel.tsx` once moved.
-- [ ] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [x] **P6.8 · Sonnet** (after P6.7): Update the directions spec for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P6.9 · Opus** (after P6.8): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+
+## P6.5 to P6.7 record, 23 December 2026
+
+- Unit tests, build and type check pass. The browser came with P6.8, below.
+- **Your location is never a default.** The plan set it as the start wherever permission exists. It is now an option to press, so a position is never sent unasked.
+- **Saved routes** moved to the account level and road details to the steps. Both stay hidden on the live site: its directions carry no
+  `save_selection` (see the end of phase 7's checklist).
+- Motorcycle and transit are no longer listed: they were never available.
+
+## P6.8 record, 23 December 2026: main checks
+
+- **Pass:** two stops give a route with steps and no Calculate button (Chromium light and dark, iPhone); dragging a stop changes the route (Chromium).
+  The live route service answered. It has one route today, so the choice between several was not seen.
+- **Found by looking, and fixed:** search ids and hashes stood under every stop (now in "About these directions"); the radio button of a route card
+  filled a line of its own; "Add stop" broke in two; the PIN areas of an earlier search covered the route.
+- **Not fixed, and already so on the live site:** the route service refuses a stop more than 50 m from a road. The first result for Cubbon Park and
+  for Vidhana Soudha is such a point, so directions to them fail with "One stop is more than 50 metres from a road".
+- The older browser specs still name controls that are gone; they were not updated and not run, and are listed in `HANDOVER.md`.

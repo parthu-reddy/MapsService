@@ -7,8 +7,14 @@ description: Find the actual cause of a failed staging deploy or an unavailable 
 
 Read-only investigation. State causes only from what the logs show; label anything else a hypothesis.
 
-1. Read the newest receipt: `ls -t evidence/deploy/oracle-staging/stack/ | head`. A `*-up-failure/diagnostics.txt`
-   holds container states and log tails captured at the failure.
+1. For a ship, `python3 scripts/deploy/ship.py --status` names the last one's stages and error; its receipts are in
+   `evidence/deploy/oracle-staging/ship/`. Then read the newest deploy receipt:
+   `ls -t evidence/deploy/oracle-staging/stack/ | head`. `failed_stage`, `error`, `checks` and `restart_reasons` say what
+   failed and why services restarted. A `*-up-failure/diagnostics.txt` holds container states and log tails captured at
+   a failed `up`.
+   - `web_sign_in` failed: `sign_in_served` in `scripts/deploy/stack.py` follows the files that the page's scripts name, to
+     any depth, to find the shared sign-in screen, its scoped stylesheet and font. A screen moved to another chunk still
+     passes; a missing file or wrong content type does not.
 2. Read a service's logs on the VM (the SSH target lives outside git, in `.tools/deploy/oracle-staging/target.json`):
 
 ```bash

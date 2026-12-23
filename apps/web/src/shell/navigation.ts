@@ -10,7 +10,10 @@ export type Move={type:'open';level:Level}|{type:'back'}|{type:'home'}|{type:'de
  |{type:'restored';stack:readonly Level[]};
 
 /** How much of a phone's screen a level takes when it opens. */
-const OPENS_AT:Record<Level,Detent>={home:'peek',results:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'full'};
+const OPENS_AT:Record<Level,Detent>={home:'peek',results:'half',place:'half',pin:'half','pin-code':'half',directions:'half',layers:'half',account:'full',studio:'half'};
+/** The level that shows what a shared link or this tab's last view selected. */
+export const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'place':'home';
+
 const at=(stack:readonly Level[]):Navigation=>({stack,detent:OPENS_AT[stack.at(-1)!]});
 export const HOME=at(['home']);
 export const levelOf=(state:Navigation):Level=>state.stack.at(-1)!;

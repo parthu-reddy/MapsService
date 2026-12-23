@@ -30,7 +30,7 @@ function nationalRelease(pathname,query,send){
   if(pathname===base+'bootstrap')return json(200,{version:1,base,context:context(),route_capabilities:capabilities,
     search_options:{version:1,production_admitted:false,scope:'regional_development',postal_boundaries:'selected_original_source_development'},
     attribution:{version:1,notices:[{services:['graph','search','postal'],text:'Synthetic retained fixture data; not a production map release.',source_sha256:releaseId}]},
-    assets:null,features:{map:feature(true),postal:feature(true),routing:feature(true),editing:feature(false),search:feature(true),terrain:feature(false)}});
+    assets:null,features:{map:feature(true),postal:feature(true),routing:feature(true),editing:feature(false),search:feature(true),terrain:feature(false)},suggest:feature(false)});
   if(pathname===base+'v1/context')return json(200,context());
   if(!pathname.startsWith(set))return null;
   const rest=pathname.slice(set.length),setHeaders={'X-Maps-Release':releaseId,'X-Maps-Contract':'1'};

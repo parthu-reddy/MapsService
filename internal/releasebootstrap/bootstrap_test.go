@@ -203,6 +203,11 @@ func TestDocumentCarriesEverySection(t *testing.T) {
 	same(t, "attribution", v["attribution"], notices)
 	same(t, "assets", v["assets"], assets(sum("assets")))
 	same(t, "features", v["features"], []byte(`{"map":{"available":true,"reason":"RELEASE_ACTIVE"},"routing":{"available":true,"reason":"RELEASE_ACTIVE"},"search":{"available":true,"reason":"RELEASE_ACTIVE"},"postal":{"available":true,"reason":"RELEASE_ACTIVE"},"editing":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"},"terrain":{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"}}`))
+	same(t, "suggest", v["suggest"], []byte(`{"available":false,"reason":"DATA_RELEASE_UNAVAILABLE"}`))
+	c.Suggest = true
+	indexed := document(t, ask(mount(t, c), "GET", base+"bootstrap", ""))
+	same(t, "suggest", indexed["suggest"], []byte(`{"available":true,"reason":"RELEASE_ACTIVE"}`))
+	contract(t, indexed)
 	if n := w.Body.Len(); n > MaxBytes {
 		t.Fatal("document exceeds the browser's bound", n)
 	}

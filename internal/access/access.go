@@ -77,6 +77,10 @@ func Current(ctx context.Context, p Identity) (Identity, error) {
 	return next, nil
 }
 
+// PlaceKind is the one personal kind: an account's own Home, Work and starred
+// points. Every other kind is content that only an approved editor may write.
+const PlaceKind = "place"
+
 type Beginner interface {
 	Begin(context.Context) (pgx.Tx, error)
 }
@@ -99,6 +103,7 @@ func (s Store) sql(query string) string {
 type actor struct {
 	issuer, subject, role string
 	approved, active, mfa bool
+	registered            bool // The ledger has a row for this account.
 	expires               time.Time
 	identity              Identity
 }
@@ -155,6 +160,9 @@ func allowed(a actor, action string, r Resource, grants []string) bool {
 		}
 		return owner || has(action)
 	}
+	if r.Kind == PlaceKind {
+		return owner && (action == "create" || action == "edit")
+	}
 	editor := a.approved && (a.role == "editor" || a.role == "publisher")
 	if !editor || a.role == "publisher" && !a.mfa {
 		return false
@@ -199,6 +207,8 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 		} else if err != nil {
 			rollback(tx)
 			return nil, a, ErrUnavailable
+		} else {
+			a.registered = true
 		}
 	}
 	// The actor row lock can wait past the decision, and allowed runs next.
@@ -207,6 +217,22 @@ func (s Store) begin(ctx context.Context, p Identity) (pgx.Tx, actor, error) {
 		return nil, a, err
 	}
 	return tx, a, nil
+}
+
+// register adds a verified account the ledger has not seen, as an unapproved
+// viewer. The row commits only with the save that needs it. An existing row,
+// also one a concurrent save adds first, is read and never changed, so a blocked
+// account stays blocked.
+func (s Store) register(ctx context.Context, tx pgx.Tx, a actor) (actor, error) {
+	if _, err := tx.Exec(ctx, s.sql(`INSERT INTO spatial.actor_authorities(issuer,subject) VALUES($1,$2) ON CONFLICT DO NOTHING`), a.issuer, a.subject); err != nil {
+		return a, ErrUnavailable
+	}
+	if err := tx.QueryRow(ctx, s.sql(`SELECT role,approved,active FROM spatial.actor_authorities WHERE issuer=$1 AND subject=$2 FOR SHARE`), a.issuer, a.subject).Scan(&a.role, &a.approved, &a.active); err != nil {
+		return a, ErrUnavailable
+	}
+	a.registered = true
+	// Waiting for a concurrent save can outlast the decision.
+	return current(ctx, a)
 }
 func rollback(tx pgx.Tx) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
@@ -260,7 +286,12 @@ func (s Store) create(ctx context.Context, p Identity, id, kind string, effect E
 		return err
 	}
 	defer rollback(tx)
-	if !allowed(a, "create", Resource{}, nil) {
+	if kind == PlaceKind && a.subject != "" && !a.registered {
+		if a, err = s.register(ctx, tx, a); err != nil {
+			return err
+		}
+	}
+	if !allowed(a, "create", Resource{Kind: kind, OwnerIssuer: a.issuer, OwnerSubject: a.subject}, nil) {
 		return denied(a, false)
 	}
 	if m != nil {

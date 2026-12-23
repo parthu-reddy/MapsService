@@ -9,7 +9,7 @@ type Props=ComponentProps<typeof Loaded>;
 const Studio=lazyPanel<Props>(()=>import('./AreaStudio').then(m=>m.AreaStudio),'Area studio');
 /** The button and overlay status are always here. The studio, its editor and terra-draw load for a signed-in account,
  * to restore a saved area this tab was showing, or when the button is used. */
-export function AreaStudio(props:Pick<Props,'releaseURL'|'workspaceMap'>){
+export function AreaStudio(props:Pick<Props,'releaseURL'|'workspaceMap'|'shown'>){
  const {session}=useSession();
  const [open,setOpen]=useState(false),[status,setStatus]=useState('No saved area selected.');
  const opener=useRef<HTMLButtonElement>(null);

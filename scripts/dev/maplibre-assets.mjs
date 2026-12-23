@@ -13,9 +13,25 @@ export function repairContextCleanup(code,version){
   if(version!=='6.15.0'||createHash('sha256').update(code).digest('hex')!==pinnedHash||code.split(destroyStart).length!==2)throw Error('MAPLIBRE_CONTEXT_CLEANUP_PIN_MISMATCH');
   return code.replace(destroyStart,'destroy(){TE().off(SE,this._rtlPluginLoaded);this._frameRequest&&=(this._frameRequest.abort(),null),this._loadStyleRequest');
 }
+// Browsers end a Kannada, Gurmukhi or Tamil cluster at the mark that joins two letters, and MapLibre 6.15.0 draws each
+// cluster alone, so ರಸ್ತೆ (road) came out in pieces with the mark showing. The worker, which lays text out, keeps such a pair
+// together. Tamil joins only two pairs, as in ஸ்ரீ and க்ஷ; everywhere else its mark is meant to show.
+const pinnedWorkerHash='1c69066368331aae63967ed24a9affcf962cf55fcc6d8f532a8b040f736dbcfa';
+const clusterRule='/^\\p{gc=Mc}/u.test(t)}';
+export function joinConjuncts(code,version){
+  if(version!=='6.15.0'||createHash('sha256').update(code).digest('hex')!==pinnedWorkerHash||code.split(clusterRule).length!==2)throw Error('MAPLIBRE_CONJUNCT_PIN_MISMATCH');
+  return code.replace(clusterRule,()=>clusterRule.slice(0,-1)+String.raw`||/[\u0C95-\u0CB9\u0CDE]\u0CBC?\u0CCD$/.test(e)&&/^[\u0C95-\u0CB9\u0CDE]/.test(t)||/[\u0A15-\u0A39\u0A59-\u0A5E]\u0A3C?\u0A4D$/.test(e)&&/^[\u0A15-\u0A39]/.test(t)||/[\u0BB6\u0BB8]\u0BCD$/.test(e)&&/^\u0BB0\u0BC0/.test(t)||/\u0B95\u0BCD$/.test(e)&&/^\u0BB7/.test(t)}`);
+}
+// The worker is cached for good under its address, so the repaired one needs an address of its own.
+export const workerQuery=version=>version+'-joined';
+const workerAddress='return n.searchParams.set(`v`,l),n.href';
+function addressWorker(code){
+  if(code.split(workerAddress).length!==2)throw Error('MAPLIBRE_WORKER_ADDRESS_MISMATCH');
+  return code.replace(workerAddress,()=>'return n.searchParams.set(`v`,l+`'+workerQuery('')+'`),n.href');
+}
 // The page asks for the two things the map would otherwise wait for: the workspace chunk (MapLibre with it) and the
 // MapLibre worker, which is only requested once a map exists. MapLibre 6.15 names its worker beside its own module,
-// with its version as the query, and starts it as a module worker; the preload must use that exact URL.
+// with a query (workerQuery), and starts it as a module worker; the preload must use that exact URL.
 export function maplibrePreload(){
   let base='/';
   return {name:'maps-startup-preload',apply:'build',configResolved(config){base=config.base;},
@@ -31,7 +47,7 @@ export function maplibrePreload(){
       const already=closure(entry);
       const files=[...closure(workspace)].filter(name=>!already.has(name));
       const {version}=JSON.parse(readFileSync(resolve(import.meta.dirname,'../../apps/web/node_modules/maplibre-gl/package.json'),'utf8'));
-      files.push('assets/maplibre-gl-worker.mjs?v='+version);
+      files.push('assets/maplibre-gl-worker.mjs?v='+workerQuery(version));
       return files.map(file=>({tag:'link',attrs:{rel:'modulepreload',crossorigin:true,href:base+file},injectTo:'head'}));
     }}};
 }
@@ -39,8 +55,10 @@ export function maplibreAssets(){
   return {name:'maps-local-maplibre-worker',enforce:'pre',transform(code,id){
     if(!id.replaceAll('\\','/').endsWith('/maplibre-gl/dist/maplibre-gl.mjs'))return null;
     const {version}=JSON.parse(readFileSync(resolve(import.meta.dirname,'../../apps/web/node_modules/maplibre-gl/package.json'),'utf8'));
-    return {code:repairContextCleanup(code,version),map:null};
+    return {code:addressWorker(repairContextCleanup(code,version)),map:null};
   },generateBundle(){
-    for(const name of ['maplibre-gl-worker.mjs','maplibre-gl-shared.mjs'])this.emitFile({type:'asset',fileName:'assets/'+name,source:readFileSync(resolve(import.meta.dirname,'../../apps/web/node_modules/maplibre-gl/dist',name))});
+    const installed=name=>readFileSync(resolve(import.meta.dirname,'../../apps/web/node_modules/maplibre-gl',name),'utf8');
+    this.emitFile({type:'asset',fileName:'assets/maplibre-gl-worker.mjs',source:joinConjuncts(installed('dist/maplibre-gl-worker.mjs'),JSON.parse(installed('package.json')).version)});
+    this.emitFile({type:'asset',fileName:'assets/maplibre-gl-shared.mjs',source:installed('dist/maplibre-gl-shared.mjs')});
   }};
 }

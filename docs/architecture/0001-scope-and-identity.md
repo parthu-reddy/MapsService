@@ -4,7 +4,8 @@
 and generic metadata; implementation of the main plan is authorised.
 
 The first product serves public map readers and approved editors. Ordinary
-authentication or registration does not grant creation. New editable records
+authentication or registration does not grant creation, except of the account's
+own private saved places (user decision, 23 December 2026). New editable records
 start as private drafts. Publishing requires a publisher role and ownership or
 a current resource grant permitting both read and publish. Approved-editor
 status alone cannot publish another person's content. A resource owner can

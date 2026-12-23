@@ -22,7 +22,7 @@ test('live MVT search and native directions share the workspace pin through recr
  if(process.env.MAPS_RELEASE_STARTUP==='owned-disposable'){
   const bootstrap=audit.find(r=>r.url.endsWith('/api/v1/release/bootstrap'));
   expect(bootstrap?.status).toBe(200);const document=JSON.parse(bootstrap.body);expect(document).toMatchObject({version:1,base:prefix});
-  expect(Object.keys(document).sort()).toEqual(['assets','attribution','base','context','features','route_capabilities','search_options','version']);
+  expect(Object.keys(document).sort()).toEqual(['assets','attribution','base','context','features','route_capabilities','search_options','suggest','version']);
  }
  // The independently authored native street style paints roads #b16b29.
  await expect.poll(()=>color(page,[177,107,41])).toBeGreaterThan(20);
@@ -82,10 +82,10 @@ test('live MVT search and native directions share the workspace pin through recr
  await expect(page.getByRole('status',{name:'Postal status',exact:true})).toContainText('RELEASE_UNAVAILABLE');
  await expect(page.getByLabel('Postal page count')).toHaveCount(0);
  await openLevel(page,'results');await page.getByRole('button',{name:'Search places',exact:true}).click();
- await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('Local search is unavailable. Try again.');
+ await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('Search isn\'t working right now. Try again.');
  await expect.poll(()=>audit.some(row=>row.url.includes('/search/search?')&&row.status===503&&JSON.parse(row.body).code==='RELEASE_UNAVAILABLE'&&row.headers['cache-control']==='no-store')).toBe(true);
  await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
- await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');
+ await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('The map service is having trouble. Wait a moment, then try again.');
  await expect.poll(()=>audit.some(row=>row.url.endsWith('/graph/capabilities')&&row.status===503&&JSON.parse(row.body).code==='RELEASE_UNAVAILABLE'&&row.headers['cache-control']==='no-store')).toBe(true);
  // Independent transport check: revoked native tiles cannot escape the same gate.
  const tile=data.find(r=>r.url.endsWith('/tiles/map.json'))!;
@@ -133,7 +133,7 @@ if(process.env.MAPS_POOL_OUTAGE_DIRECTORY)test('actual graph and search stops pr
    else await expect(page.getByRole('status',{name:'Search status',exact:true})).toContainText('Local search is unavailable.',{timeout:12000});
    await openLevel(page,'directions');await page.getByRole('button',{name:'Check routing availability',exact:true}).click();
    if(stateName==='search')await route(page,[[1,['77.65','12.95']],[2,['77.655','12.95']]]);
-   else await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('Map services are temporarily unavailable. Wait a moment, then calculate again.');
+   else await expect(page.getByRole('status',{name:'Directions status',exact:true})).toHaveText('The map service is having trouble. Wait a moment, then try again.');
    if(stateName!=='search'){
     const capabilities=dataCaps;
     const attempt=await request.post(origin+pin.services.graph+'directions',{data:{profile:'car',locations:[{lon:77.65,lat:12.95},{lon:77.655,lat:12.95}],exclude_ferries:false,graph_release:capabilities.graph_release,coverage_snapshot:capabilities.coverage_snapshot,profile_gate:capabilities.profile_gate}});
@@ -230,10 +230,10 @@ test('search release skew preserves selected source across actual publication an
  const detail=audit.find(r=>r.url===detailURL&&r.status===200)!;expect(JSON.parse(detail.body).features[0].geometry.coordinates).toEqual([77.597,12.975]);expect(detail.headers['x-maps-release']).toBe(hashes[0]);
  await page.screenshot({path:info.outputPath('skew-retained-selection.png'),animations:'disabled',scale:'css'});
  const stale=(id:string)=>origin+(process.env.MAPS_POOL_UI_BASE??prefix)+'?lon=77.6&lat=12.97&z=12&feature='+encodeURIComponent(id)+'&search_release='+s1.release_id+'&index='+encodeURIComponent(s1.index_release);
- await page.goto(stale('osm:node:2'));await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('The selected search release changed. Search again.');await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveText('Manual coordinate');
+ await page.goto(stale('osm:node:2'));await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('The map was updated. Search again.');await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);await expect(page.getByLabel('Stop 1 source',{exact:true})).toHaveText('Manual coordinate');
  const currentDetail=audit.filter(r=>r.url.includes('/sets/'+hashes[1]+'/search/features/osm:node:2')&&r.status===200).at(-1)!;
  const s2=JSON.parse(currentDetail.body).release;expect(s2.index_release).not.toBe(s1.index_release);expect(s2.source_sha256).toBe(review.review.s2_source_sha256);expect(JSON.parse(currentDetail.body).features[0].name).toBe('Synthetic Cafe');expect(JSON.parse(currentDetail.body).features[0].geometry.coordinates).toEqual([77.5965,12.9745]);
- await page.goto(stale('osm:node:9102'));await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('This source feature is no longer available. Submit again.');await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);
+ await page.goto(stale('osm:node:9102'));await expect(state(page)).toHaveText('Streets map ready.',{timeout:25000});await expect(page.getByRole('status',{name:'Search status',exact:true})).toHaveText('This place is no longer on the map. Search again.');await expect(page.getByLabel('Search route endpoint')).toHaveCount(0);
  expect(audit.some(r=>r.url.includes('/sets/'+hashes[1]+'/search/features/osm:node:9102')&&r.status===404)).toBe(true);
  // An explicit fresh search on S2 may choose the actual changed feature.
  await find('Synthetic Cafe');await page.getByRole('button',{name:'Select osm:node:2',exact:true}).click();await expect(page.getByLabel('Selected search detail')).toContainText('Synthetic Cafe');await page.getByRole('button',{name:'Use as destination',exact:true}).click();await expect(page.getByLabel('Stop 2 longitude',{exact:true})).toHaveValue('77.5965');await expect(page.getByLabel('Stop 2 latitude',{exact:true})).toHaveValue('12.9745');

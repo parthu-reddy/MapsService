@@ -86,7 +86,7 @@ test('Back, Escape on the map and the browser each close one level, and a reload
 async function releasedServices(p:Page){
  const base=new URL('api/v1/release/',url).pathname,release='a'.repeat(64),set=base+'v1/sets/'+release+'/',id='00000000-0000-4000-8000-000000000001',on={available:true,reason:'RELEASE_ACTIVE'};
  await p.route('**'+base+'bootstrap',r=>r.fulfill({json:{version:1,base,context:{contract:1,release,expires_at_utc:new Date(Date.now()+3600000).toISOString(),synthetic:true,services:Object.fromEntries(['graph','tiles','search','postal'].map(s=>[s,set+s+'/']))},
-  route_capabilities:{production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:false,modes:[]},search_options:null,attribution:null,assets:null,features:{map:on,postal:on,routing:on,editing:on,search:on,terrain:on}}}));
+  route_capabilities:{production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:false,modes:[]},search_options:null,attribution:null,assets:null,features:{map:on,postal:on,routing:on,editing:on,search:on,terrain:on},suggest:{available:false,reason:'DATA_RELEASE_UNAVAILABLE'}}}));
  const headers={'X-Maps-Release':release,'X-Maps-Contract':'1'};
  const answers={
   address:{headers,json:{release:{release_id:id,index_release:'sha256:'+release,source_id:'fixture-source',source_sha256:release,prepared_sha256:release,coverage_release_id:id,source_effective_at:null,production_admitted:false},

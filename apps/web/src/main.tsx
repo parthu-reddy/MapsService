@@ -11,9 +11,10 @@ import {startup,type Startup} from './map/startup';
 import {paintPage,PREFERS_DARK,startTheme} from './map/theme';
 import {SessionProvider} from './Session';
 import {Shell} from './shell/LazyShell';
+import {COPY} from './shell/copy';
 const terrainURL=import.meta.env.VITE_TERRAIN_CAPABILITIES||undefined;
 const releaseURL=import.meta.env.VITE_PUBLIC_MAP_RELEASE,releaseBase=import.meta.env.VITE_PUBLIC_RELEASE_BASE;
-const checking=<p role="status">Checking map availability…</p>;
+const checking=<p role="status">{COPY.map.checking}</p>;
 
 /** The startup answer of this deployment's own host: undefined while it is asked, null where nothing is published. */
 function useStartup(){
@@ -33,7 +34,7 @@ function ConfiguredApp(){
 function StaticMap({releaseURL}:{releaseURL:string}){
  const {found}=useStartup();
  if(found===undefined)return checking;
- return <SessionProvider><Shell releaseURL={releaseURL} release={found?.client} countryRouting={found?.routing} countrySearch={found?.search} notices={found?.notices} assets={found?.assets} searchAvailable={!!found?.searchAvailable} terrainURL={terrainURL}/></SessionProvider>;
+ return <SessionProvider><Shell releaseURL={releaseURL} release={found?.client} routes={found?.routes} countryRouting={found?.routing} countrySearch={found?.search} notices={found?.notices} assets={found?.assets} searchAvailable={!!found?.searchAvailable} suggest={found?.suggest} terrainURL={terrainURL}/></SessionProvider>;
 }
 paintPage(startTheme(location.search,matchMedia(PREFERS_DARK).matches));
 const node=document.getElementById('root');if(!node)throw new Error('Missing application root');

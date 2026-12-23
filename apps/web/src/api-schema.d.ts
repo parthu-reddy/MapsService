@@ -810,6 +810,8 @@ export interface components {
                 search: components["schemas"]["Capability"];
                 terrain: components["schemas"]["Capability"];
             };
+            /** @description Whether the set's search service holds a type-ahead index. The browser asks for suggestions only when available. */
+            suggest: components["schemas"]["Capability"];
         };
         ReleaseRefusal: {
             /** @enum {string} */

@@ -2,12 +2,13 @@ import {useEffect,useState} from 'react';
 import {Shell} from '../shell/LazyShell';
 import {releaseStartup,type Startup} from './startup';
 import {countryOption} from './country';
+import {COPY} from '../shell/copy';
 
 /** One startup document and its pinned client own the lifetime of this whole public workspace, including style
  * retries. `initial` is the document the caller already read; a connection retry reads it again. */
 export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?:Startup;terrainURL?:string}){
  const [found,setFound]=useState<Startup|undefined>(initial);
- const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState('Checking map availability…'),[failed,setFailed]=useState(false);
+ const [connected,setConnected]=useState(false),[attempt,setAttempt]=useState(0),[message,setMessage]=useState(COPY.map.checking),[failed,setFailed]=useState(false);
  const [countryURL,setCountryURL]=useState<string>();
  useEffect(()=>{
   const abort=new AbortController();let client:Startup['client']|undefined;
@@ -27,5 +28,5 @@ export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?
   return()=>{abort.abort();if(client){client.onFailure=undefined;client.onRecovery=undefined;}};
  },[base,initial,attempt]);
  if(!connected||!found)return <div className="release-notice"><p role="status" aria-label="Map version status">{message}</p><button onClick={()=>setAttempt(n=>n+1)}>Retry map connection</button><button onClick={()=>location.reload()}>Reload current map</button></div>;
- return <Shell connection={{message,failed}} releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} terrainURL={terrainURL}/>;
+ return <Shell connection={{message,failed}} releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} suggest={found.suggest} routes={found.routes} terrainURL={terrainURL}/>;
 }

@@ -12,7 +12,9 @@ const STYLES:{value:StyleChoice;label:string}[]=[{value:'auto',label:'Auto'},{va
 const NO_AREAS='Private overlays await the identity connection';
 
 /** How the map looks and what it shows: the everyday choices first, then coverage, elevation and the fine print. */
-export function LayersSheet({map,ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices}:{
+export function LayersSheet({map,ready,style,countryURL,scope,changeScope,country,countrySearch,countryRouting,terrainURL,publicOnly,release,notices,yourPlaces}:{
+ /** The stars of the account's places, for a signed-in visitor only. */
+ yourPlaces?:{shown:boolean;show:(on:boolean)=>void};
  map:MapGL|null;ready:boolean;style:ReturnType<typeof useMapStyle>;countryURL?:string;scope:MapScope;changeScope:(next:MapScope)=>void;
  country:CountryMap|null;countrySearch:boolean;countryRouting:boolean;terrainURL?:string;publicOnly:boolean;release?:ReleaseClient;notices:string[]}){
  const {choice,chooseStyle,filters,setFilters,stateFilter}=style,isCountry=scope==='india';
@@ -22,6 +24,7 @@ export function LayersSheet({map,ready,style,countryURL,scope,changeScope,countr
    <Switch label="Roads" checked={filters.roads} onChange={roads=>setFilters({...filters,roads})}>Roads</Switch>
    <Switch label="Places of interest" checked={filters.pois} onChange={pois=>setFilters({...filters,pois})}>Places of interest</Switch>
    {!publicOnly?<PrivateAreas map={map}/>:<Switch label={'My areas '+NO_AREAS} checked={false} disabled onChange={()=>{}}><span>My areas <small>{NO_AREAS}</small></span></Switch>}
+   {yourPlaces&&<Switch label="Your places" checked={yourPlaces.shown} onChange={yourPlaces.show}>Your places</Switch>}
    <label>State<select aria-label="State" value={stateFilter} disabled={!ready} onChange={e=>style.setStateFilter(e.target.value)}><option value="">All state boundaries</option><option value="hidden">Hide state boundaries</option>{style.states.map(state=><option key={state.id} value={state.id}>{state.name}</option>)}</select></label>
   </fieldset>
   {countryURL&&<fieldset><legend>Map coverage</legend><label>Basemap<select aria-label="Map coverage" value={scope} onChange={e=>changeScope(e.target.value as MapScope)}><option value="india">India basemap</option><option value="regional">Bengaluru detail</option></select></label>{isCountry&&<p aria-label="India basemap scope">India OSM basemap · {country?.omissions.toLocaleString('en-IN')??'Checking'} polygon shapes omitted and recorded. {countrySearch?'Place search includes country development data. Directions use the India development graph when available. PIN boundary availability follows the selected source; nearby POIs remain regional.':countryRouting?'Directions use the India development graph. Search and postal data remain limited to Bengaluru.':'Search, directions and postal data remain limited to Bengaluru.'}</p>}</fieldset>}

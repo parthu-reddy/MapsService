@@ -6,7 +6,7 @@ const back={type:'back'},home={type:'home'};
 
 test('each level opens over the last one, at the height it needs, and Back returns one at a time',()=>{
   const deep=go('results','place','directions','studio');
-  assert.deepEqual([levelOf(deep),deep.detent],['studio','full']);
+  assert.deepEqual([levelOf(deep),deep.detent],['studio','half']);
   const once=navigate(deep,back);assert.deepEqual([levelOf(once),once.detent],['directions','half']);
   assert.deepEqual(go('results','place',back,back),HOME);
   assert.deepEqual(go('results','place',home),HOME);

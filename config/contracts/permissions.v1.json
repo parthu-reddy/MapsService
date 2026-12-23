@@ -27,6 +27,7 @@
   "rule_order": [
     "invalid_or_revoked_identity_denies_private_operations",
     "public_published_read_and_export",
+    "active_account_creates_and_edits_own_saved_place_only",
     "approved_editor_creation",
     "owner_or_current_resource_grant",
     "publisher_role_and_publish_entitlement",

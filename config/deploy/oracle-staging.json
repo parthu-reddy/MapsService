@@ -94,9 +94,9 @@
   ],
   "cloudflare_ipv4_sha256": "ec7cbcfadc91344da6b906b2c564ddd0c9f35de1054f50502762743fee07c5bf",
   "map_data": {
-    "fixtures": "/Users/parthureddy/Documents/MapsService.nosync/.tools/deploy/oracle-staging/national",
+    "fixtures": "/Users/parthureddy/Documents/MapsService.nosync/.tools/deploy/oracle-staging/national-20261223-ten-fonts",
     "snapshot_manifest_sha256": "e866f81f3e51c43ccf315b0adcdd0e84a6a4172ce6b0e0b5b5189c5c73be7deb",
-    "bundle_manifest_sha256": "d5d81929554ede1cbec3ddb4924ede2a6d479a15c82048de1f7dc79a89844067",
+    "bundle_manifest_sha256": "87251dbdf4062339f602b9771f57cda0e22540955cc6ccc226f6808c0ed0beaa",
     "reason": "H6 (3 Dec 2026, docs/development/INPUT-DECISIONS.md): the OSM India basemap built from india-261018.osm.pbf (ac4a79b5...6c06) is admitted for public serving with ODbL attribution. stack_build.admit accepts only synthetic fixtures or a manifest naming that admitted source hash; postal, coverage, political and DEM data stay unadmitted.",
     "archive_sha256": "a9c3c21cc20082ce0fbcf3de91004bfc197bbe8de6859d06edd55e3363d3935a",
     "archive_path": "/Users/parthureddy/Documents/MapsService.nosync/.tools/national/india-basemap/20261028T143938.192467Z/basemap.mbtiles"

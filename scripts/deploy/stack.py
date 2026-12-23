@@ -217,6 +217,12 @@ def web_inputs():
     return sha256_text(git(ROOT, 'ls-tree', '-r', 'HEAD', '--', 'apps/web'))
 
 
+def page_map_files():
+    """The files the page requires of a map bundle: REQUIRED_ASSETS in apps/web/src/map-assets/load.ts."""
+    text = (ROOT/'apps/web/src/map-assets/load.ts').read_text()
+    return set(re.findall(r'"([^"]+)"', re.search(r'REQUIRED_ASSETS[^=]*= \[(.*?)\];', text, re.S).group(1)))
+
+
 def map_data(config, fixtures=None):
     """Prepare the map-data fixtures in RUNTIME for the public origin. Admission (synthetic and not production-admitted)
     is checked on the source bytes before anything is copied or sent. The default source is the retained owned fixture
@@ -228,6 +234,10 @@ def map_data(config, fixtures=None):
         bundle = stack_build.sha256((source/stack_build.BUNDLE).read_bytes())
         if prepared['snapshot_sha256'] != settings['snapshot_manifest_sha256'] or bundle != settings['bundle_manifest_sha256']:
             raise CheckFailed('map_data_fixture_hash_differs')
+        # The page refuses a bundle with any other list of files, and then shows no map (23 Dec 2026: seven new fonts were
+        # merged while the configuration still named the bundle without them). national_basemap.py prepare --pin makes it.
+        if set(json.loads((source/stack_build.BUNDLE).read_bytes()).get('files') or {}) != page_map_files():
+            raise CheckFailed('map_data_bundle_differs_from_page')
     return prepared
 
 
@@ -1186,9 +1196,9 @@ def identity_verify(config, target):
 
 MAP_CHECKS = ('basemap_tilejson', 'tile', 'tile_range', 'tile_conditional', 'release', 'glyphs', 'admission', 'attribution',
               'coverage', 'origin_tiles', 'profile_health')
-# The font stack the bundle's styles name; MapLibre asks for glyphs/<this, URL-escaped>/<range>.pbf.
-FONT_STACK = 'Noto Sans Regular,Noto Sans Devanagari Regular,Noto Sans Kannada Regular'
-GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'  # scripts/mapassets/glyphs.py
+# Written by scripts/mapassets/glyphs.py: every glyph range of the bundle, and the font stack its styles name. MapLibre asks
+# for glyphs/<the stack, URL-escaped>/<range>.pbf.
+GLYPH_LOCK = ROOT/'scripts/mapassets/glyph-lock.json'
 VECTOR_TILE = 'application/vnd.mapbox-vector-tile'
 
 
@@ -1287,8 +1297,9 @@ def map_verify(config, target, found):
             # staging answered 404 for 256-511 and 8192-8447, which the bundle did not then carry.
             files = json.loads(bundle_raw)['files']
             ranges = {name: row['sha256'] for name, row in files.items() if name.startswith('glyphs/')}
-            stack = urllib.parse.quote(FONT_STACK, safe=',')
-            locked = {f'glyphs/{label}.pbf' for label in json.loads(GLYPH_LOCK.read_text())['ranges']}
+            lock = json.loads(GLYPH_LOCK.read_text())
+            stack = urllib.parse.quote(','.join(lock['stack']), safe=',')
+            locked = {f'glyphs/{label}.pbf' for label in lock['ranges']}
             intact = bool(ranges) and set(ranges) == locked  # every range a pinned font covers, nothing else
             glyphs = [(digest, get(f'/assets/{revision}/glyphs/{stack}/{name[len("glyphs/"):]}'))
                       for name, digest in sorted(ranges.items())]

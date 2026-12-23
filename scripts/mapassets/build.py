@@ -13,13 +13,15 @@ import icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / 'experiments/P02/cartographic/fonts'
-STACK = ['Noto Sans Regular', 'Noto Sans Devanagari Regular', 'Noto Sans Kannada Regular']
+STACK = glyphs.STACK
+# As a person calls them, for the bundle's own description.
+SCRIPT_NAMES = ['Latin', *({'Devanagari': 'Devanagari (Hindi, Marathi)', 'Oriya': 'Odia'}.get(s, s) for s in glyphs.SCRIPTS)]
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
 # The map's look ("calm streets", LiquidGlassMapsUX phase 8): every colour, width and size a style may use, by name.
-# scripts/testing/map_style.py judges styles made of them; scripts/mapassets/samples.py draws them on real tiles. Hold a
-# change to both. Roads and fills stay muted, and away from the Maps accent, so a route is always the strongest line.
+# national_layers makes the national bundle's styles of them; scripts/testing/map_style.py judges those, and
+# scripts/mapassets/samples.mjs photographs them on real tiles. Hold a change to both. Roads and fills stay muted, and away from the Maps accent, so a route is always the strongest line.
 PALETTE = {
     'streets': {
         'land': '#f7f5f0', 'built': '#f0eee9', 'park': '#dae7d3', 'field': '#eceee0', 'sand': '#f2ebd9', 'water': '#bcd8e6',
@@ -102,40 +104,136 @@ def sprite(scale):
 OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · ODbL 1.0'
 OSM_ATTRIBUTION_TEXT = '© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright'
 
-def national_layers(layers, dark):
-    """The country-scale display of the shared layers: roads and boundaries split by class and zoom so a 41M-road
-    basemap stays legible and light at India scale. Ported from apps/web/src/countryStyle.ts (the local preview's
-    client-side adaptation); that file stays for the loopback preview."""
-    out = []
-    for layer in layers:
-        copy = json.loads(json.dumps(layer))
-        if layer['id'] == 'roads':
-            for id, minzoom, width, classes in [('major',5,4,['motorway','trunk']),('primary',7,3,['primary','motorway_link','trunk_link','primary_link']),
-                    ('secondary',9,2.5,['secondary','secondary_link']),('tertiary',10,2,['tertiary','tertiary_link']),
-                    ('local',12,1.1,['residential','unclassified','service','living_street']),('paths',14,.6,['path','track','footway','cycleway','pedestrian'])]:
-                quiet = id in ('local','paths')
-                out.append({**json.loads(json.dumps(layer)),'id':'roads-'+id,'minzoom':minzoom,'filter':['in',['get','class'],['literal',classes]],
-                            'paint':{'line-color':('#77818c' if dark else '#ffffff') if quiet else ('#c9a265' if dark else '#e0bc79'),
-                                     'line-width':['interpolate',['linear'],['zoom'],5,.4,14,width,22,width*4]}})
-        elif layer['id'] == 'boundaries':
-            for id, minzoom, levels in [('country',4,['2']),('state',5,['3','4']),('district',8,['5','6']),('local',11,['7','8','9','10'])]:
-                out.append({**copy,'id':'boundaries-'+id,'minzoom':minzoom,'filter':['all',['==',['get','class'],'administrative'],['in',['get','admin_level'],['literal',levels]]]})
-        elif layer['id'] == 'place-labels':
-            copy['layout'] = {**copy['layout'],'text-field':['coalesce',['get','name:en'],['get','name'],''],'text-size':13,'text-offset':[0,0]}
-            out.append(copy)
-        elif layer['id'] == 'road-labels':
-            copy.update(minzoom=14); copy['layout'] = {**copy['layout'],'text-size':12,'symbol-spacing':400}
-            out.append(copy)
-        elif layer['id'] == 'pois':
-            copy.update(minzoom=15,filter=['any',['has','name'],['has','name:en']])
-            copy['layout'] = {**copy['layout'],'text-field':['coalesce',['get','name:en'],['get','name'],''],'text-size':12,'icon-size':.65}
-            out.append(copy)
-        elif layer['id'] == 'buildings':
-            copy['paint'] = {'fill-color':'#49515b' if dark else '#dfd6c8','fill-outline-color':'#64717b' if dark else '#c9bead'}
-            out.append(copy)
+NAME = ['coalesce', ['get', 'name:en'], ['get', 'name'], '']
+# From LOCAL_FROM a second line gives the name in the local script. The tiles do not say which language is local, and a
+# large city has a name in ten, so a regional name counts only when it is the one there is; then Hindi, then `name` itself
+# where it differs from the first line. `name:ur` needs right-to-left shaping and is left out.
+LOCAL_FROM = 14
+ROAD_BEND = 20  # degrees a road label may turn within a letter or two, once it can have two lines
+REGIONAL = ['kn', 'ta', 'te', 'bn', 'mr', 'gu', 'pa', 'ml', 'or']
+_REGIONAL_COUNT = ['+', *[['case', ['has', f'name:{code}'], 1, 0] for code in REGIONAL]]
+LOCAL_NAME = ['to-string', ['case', ['==', _REGIONAL_COUNT, 1], ['coalesce', *[['get', f'name:{code}'] for code in REGIONAL]],
+                            ['all', ['==', _REGIONAL_COUNT, 0], ['has', 'name:hi']], ['get', 'name:hi'],
+                            ['get', 'name']]]
+TWO_LINES = ['step', ['zoom'], NAME, LOCAL_FROM,
+             ['concat', NAME, ['case', ['any', ['==', LOCAL_NAME, ''], ['==', LOCAL_NAME, ['to-string', NAME]]], '',
+                               ['concat', '\n', LOCAL_NAME]]]]
+CLASS = ['get', 'class']
+
+
+def ramp(stops, base=1, more=0):
+    """{zoom: number} as a zoom curve, each number raised by `more`."""
+    return ['interpolate', ['exponential', base] if base != 1 else ['linear'], ['zoom'],
+            *[v for zoom, value in stops.items() for v in (zoom, round(value + more, 2))]]
+
+
+def half(stops):
+    return {zoom: value / 2 for zoom, value in stops.items()}
+
+
+def national_layers(theme):
+    """The layers of the national (admitted OSM India) styles, 'streets' or 'dark': the approved look, drawn from the
+    named values above."""
+    colour = PALETTE[theme]
+    suffix = '-dark' if theme == 'dark' else ''
+
+    def layer(id, kind, source, paint, **more):
+        return {'id': id, 'type': kind, 'source': 'basemap', 'source-layer': source, 'paint': paint, **more}
+
+    def classes(names):
+        return ['in', CLASS, ['literal', names]]
+
+    out = [{'id': 'background', 'type': 'background', 'paint': {'background-color': colour['land']}},
+           layer('land', 'fill', 'land', {'fill-color': ['match', CLASS, *[v for name, found in LAND_CLASSES.items()
+                                                                          for v in (found, colour[name])], colour['land']]}),
+           layer('land-shine', 'line', 'land', {'line-color': colour['park-shine'], 'line-width': 1.2, 'line-blur': .6},
+                 minzoom=13, filter=classes(LAND_CLASSES['park'])),
+           layer('water', 'fill', 'water', {'fill-color': colour['water']}),
+           # A polygon's inside is on the right of its line, so a positive offset stays in the water.
+           layer('water-depth', 'line', 'water', {'line-color': colour['water-depth'], 'line-width': ramp(EDGE),
+                                                  'line-blur': ramp(EDGE), 'line-offset': ramp(half(EDGE))}, minzoom=9),
+           layer('water-shine', 'line', 'water', {'line-color': colour['water-shine'], 'line-width': 1.1, 'line-blur': .4}, minzoom=12),
+           layer('buildings-shadow', 'fill', 'buildings',
+                 {'fill-color': colour['shadow'], 'fill-antialias': False,
+                  'fill-translate': ['interpolate', ['linear'], ['zoom'],
+                                     *[v for zoom, px in SHADOW['offset'].items() for v in (zoom, ['literal', [round(px * .6, 2), px]])]]},
+                 minzoom=BUILDINGS_FROM),
+           layer('buildings', 'fill', 'buildings', {'fill-color': colour['building'], 'fill-outline-color': colour['building-line']},
+                 minzoom=BUILDINGS_FROM)]
+    for id, minzoom, levels, width in [('country', 4, ['2'], 1.4), ('state', 5, ['3', '4'], 1), ('district', 8, ['5', '6'], .8),
+                                       ('local', 11, ['7', '8', '9', '10'], .7)]:
+        out.append(layer('boundaries-' + id, 'line', 'boundaries',
+                         {'line-color': colour['boundary'], 'line-width': width, 'line-dasharray': [4, 2]}, minzoom=minzoom,
+                         filter=['all', ['==', CLASS, 'administrative'], ['in', ['get', 'admin_level'], ['literal', levels]]]))
+    joined = {'line-cap': 'round', 'line-join': 'round'}
+    major, primary = ROADS[:2]
+
+    def of_both(change):
+        """One zoom curve for the two amber roads, each from its own ramp."""
+        zooms = [z for z in major['width'] if z in primary['width'] and z >= SHADOW['from']]
+        return ['interpolate', ['exponential', WIDTH_BASE], ['zoom'],
+                *[v for z in zooms for v in (z, ['match', CLASS, major['classes'], change(major['width'][z]), change(primary['width'][z])])]]
+
+    amber = classes(major['classes'] + primary['classes'])
+    out.append(layer('roads-shadow', 'line', 'roads',
+                     {'line-color': colour['shadow'], 'line-width': of_both(lambda w: round(w + 4 * SHADOW['road'], 2)),
+                      'line-blur': 2 * SHADOW['road'], 'line-translate': [.6, 1.4]},
+                     minzoom=SHADOW['from'], filter=amber, layout=joined))
+    for road in reversed(ROADS):
+        out.append(layer(f"roads-{road['id']}-casing", 'line', 'roads',
+                         {'line-color': colour[road['colour'] + '-casing'],
+                          'line-width': ramp(road['width'], WIDTH_BASE, 2 * road['casing'])},
+                         minzoom=max(road['minzoom'], road['casing_from']), filter=classes(road['classes']), layout=joined))
+    for road in reversed(ROADS):
+        out.append(layer(f"roads-{road['id']}", 'line', 'roads',
+                         {'line-color': colour[road['colour']], 'line-width': ramp(road['width'], WIDTH_BASE)},
+                         minzoom=road['minzoom'], filter=classes(road['classes']), layout=joined))
+    out.append(layer('roads-shine', 'line', 'roads',
+                     {'line-color': ['match', CLASS, major['classes'], colour['road-major-shine'], colour['road-primary-shine']],
+                      'line-width': of_both(lambda w: round(w * SHINE['width'], 2)), 'line-blur': of_both(lambda w: round(w * .2, 2))},
+                     minzoom=SHINE['from'], filter=amber, layout=joined))
+    # MapLibre places the labels of the last layer first, so the strongest label is drawn last.
+    for label in reversed(LABELS):
+        layout = {'text-font': STACK, 'text-field': NAME if label.get('maxzoom', 99) <= LOCAL_FROM else TWO_LINES,
+                  'text-size': ramp(label['size']), 'text-padding': ramp(label['padding'])}
+        if label['source'] == 'roads':
+            # The second line runs inside a bend, where its letters would meet: such a road is named on a straighter stretch.
+            layout.update({'symbol-placement': 'line', 'symbol-spacing': 400,
+                           'text-max-angle': ['step', ['zoom'], 45, LOCAL_FROM, ROAD_BEND]})
+        elif label['source'] == 'pois':
+            layout.update({'icon-image': ['match', CLASS, *[v for name, found in icons.CLASSES.items() for v in (found, name + suffix)],
+                                          ['case', ['==', ['slice', CLASS, 0, 5], 'shop:'], icons.SHOP + suffix, 'poi' + suffix]],
+                           'icon-size': 1, 'icon-padding': ramp(label['padding']), 'text-max-width': 8,
+                           'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.2,
+                           'text-justify': 'auto', 'text-optional': False})
         else:
-            out.append(copy)
+            layout.update({'text-max-width': 8})
+        if 'spaced' in label:
+            layout.update({'text-transform': 'uppercase', 'text-letter-spacing': label['spaced']})
+        more = {'filter': classes(label['classes'])} if label['classes'] else {'filter': ['any', ['has', 'name'], ['has', 'name:en']]}
+        if 'maxzoom' in label:
+            more['maxzoom'] = label['maxzoom']
+        out.append(layer(label['id'], 'symbol', label['source'],
+                         {'text-color': colour[label['colour']], 'text-halo-color': colour['halo'], 'text-halo-width': HALO_WIDTH},
+                         minzoom=label['minzoom'], layout=layout, **more))
     return out
+
+
+def synthetic_layers(theme):
+    """The nine plain layers of the synthetic fixture's styles; browser specs read its multi-script labels."""
+    dark=theme=='dark'
+    bg,land,water,building,road,border,text,halo=('#14232e','#203b39','#184d68','#48586c','#edbe69','#a6b0c3','#f4f7fc','#14232e') if dark else ('#f5f2e9','#dbe8cc','#a8d5e8','#d4c7b7','#b16b29','#687688','#1d3446','#ffffff')
+    def layer(id,kind,source,paint,**kw):return {'id':id,'type':kind,'source':'basemap','source-layer':source,'paint':paint,**kw}
+    font={'text-font':STACK,'text-size':16,'text-max-width':16}
+    return [{'id':'background','type':'background','paint':{'background-color':bg}},
+        layer('land','fill','land',{'fill-color':land}),layer('water','fill','water',{'fill-color':water}),
+        layer('buildings','fill','buildings',{'fill-color':building,'fill-outline-color':border},minzoom=13),
+        layer('boundaries','line','boundaries',{'line-color':border,'line-width':1.5,'line-dasharray':[4,2]}),
+        layer('roads','line','roads',{'line-color':road,'line-width':['interpolate',['linear'],['zoom'],4,1,14,4,22,12]}),
+        layer('road-labels','symbol','roads',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'symbol-placement':'line','text-field':['coalesce',['get','name:en'],['get','name'],'']}),
+        layer('place-labels','symbol','labels',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},layout={**font,'text-anchor':'bottom','text-offset':[0,-2],'text-variable-anchor':['bottom','top','left','right'],'text-field':['format',['coalesce',['get','name'],''],{},['case',['has','name:hi'],['concat','\n',['get','name:hi']],''],{},['case',['has','name:kn'],['concat','\n',['get','name:kn']],''],{}]}),
+        layer('pois','symbol','pois',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'icon-image':'poi','text-field':['coalesce',['get','name'],'Unnamed POI'],'text-offset':[0,1.5],'text-anchor':'top','text-size':13})]
+
 
 def build(out, source_sha256=None):
     """The bundle of owned synthetic fixtures, or (source_sha256 given) the display of the admitted OSM India basemap."""
@@ -162,26 +260,12 @@ def build(out, source_sha256=None):
         js('sprites/poi'+suffix+'.json',index)
     write('schema.json',(ROOT/'pipelines/basemap/schema.v1.json').read_bytes(),'application/json')
     attribution = OSM_ATTRIBUTION if real else 'MapsService self-authored synthetic fixture; no actual India coverage'
-    js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':['Latin','Devanagari (Hindi)','Kannada'],'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})
+    js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':SCRIPT_NAMES,'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})
     write('ATTRIBUTION.txt',((OSM_ATTRIBUTION_TEXT+'\nMap data: OpenStreetMap, available under the Open Database Licence 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).' if real else attribution)+'\nFonts: unmodified Noto fonts, SIL Open Font License 1.1; see fonts/OFL.txt and font-lock.json.\nSprites and styles: original MapsService artwork.\n').encode(),'text/plain; charset=utf-8')
-    for theme in ['streets','dark']:
-        dark=theme=='dark'
-        bg,land,water,building,road,border,text,halo=('#14232e','#203b39','#184d68','#48586c','#edbe69','#a6b0c3','#f4f7fc','#14232e') if dark else ('#f5f2e9','#dbe8cc','#a8d5e8','#d4c7b7','#b16b29','#687688','#1d3446','#ffffff')
-        def layer(id,kind,source,paint,**kw):return {'id':id,'type':kind,'source':'basemap','source-layer':source,'paint':paint,**kw}
-        font={'text-font':STACK,'text-size':16,'text-max-width':16}
-        layers=[{'id':'background','type':'background','paint':{'background-color':bg}},
-            layer('land','fill','land',{'fill-color':land}),layer('water','fill','water',{'fill-color':water}),
-            layer('buildings','fill','buildings',{'fill-color':building,'fill-outline-color':border},minzoom=13),
-            layer('boundaries','line','boundaries',{'line-color':border,'line-width':1.5,'line-dasharray':[4,2]}),
-            layer('roads','line','roads',{'line-color':road,'line-width':['interpolate',['linear'],['zoom'],4,1,14,4,22,12]}),
-            layer('road-labels','symbol','roads',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'symbol-placement':'line','text-field':['coalesce',['get','name:en'],['get','name'],'']}),
-            layer('place-labels','symbol','labels',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},layout={**font,'text-anchor':'bottom','text-offset':[0,-2],'text-variable-anchor':['bottom','top','left','right'],'text-field':['format',['coalesce',['get','name'],''],{},['case',['has','name:hi'],['concat','\n',['get','name:hi']],''],{},['case',['has','name:kn'],['concat','\n',['get','name:kn']],''],{}]}),
-            layer('pois','symbol','pois',{'text-color':text,'text-halo-color':halo,'text-halo-width':2},minzoom=12,layout={**font,'icon-image':'poi','text-field':['coalesce',['get','name'],'Unnamed POI'],'text-offset':[0,1.5],'text-anchor':'top','text-size':13})]
-        if real: layers=national_layers(layers,dark)
-        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':'maps-basemap-v1','synthetic':not real,'supported_scripts':['Latin','Devanagari','Kannada']},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
-            STACK[1]:[{'url':'{{ASSETS}}/fonts/NotoSansDevanagari-Regular.ttf','unicode-range':['U+0900-097F']}],
-            STACK[2]:[{'url':'{{ASSETS}}/fonts/NotoSansKannada-Regular.ttf','unicode-range':['U+0C80-0CFF']}]},
-            'sprite':'{{ASSETS}}/sprites/poi','sources':{'basemap':{'type':'vector','url':'{{TILEJSON}}','promoteId':'feature_ref','attribution':attribution}},'layers':layers})
+    for theme in PALETTE:
+        js('styles/'+theme+'.json',{'version':8,'name':'MapsService '+theme,'metadata':{'schema_id':'maps-basemap-v1','synthetic':not real,'supported_scripts':['Latin',*glyphs.SCRIPTS]},'glyphs':'{{ASSETS}}/glyphs/{fontstack}/{range}.pbf','font-faces':{
+            f'Noto Sans {script} Regular':[{'url':'{{ASSETS}}/fonts/NotoSans'+script+'-Regular.ttf','unicode-range':[block]}] for script,block in glyphs.SCRIPTS.items()},
+            'sprite':'{{ASSETS}}/sprites/poi','sources':{'basemap':{'type':'vector','url':'{{TILEJSON}}','promoteId':'feature_ref','attribution':attribution}},'layers':national_layers(theme) if real else synthetic_layers(theme)})
     manifest={'version':1,'synthetic':not real,'production_admitted':real,**({'source_sha256':source_sha256} if real else {}),'schema_sha256':sha(ROOT/'pipelines/basemap/schema.v1.json'),'files':files}
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
     return manifest

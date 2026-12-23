@@ -106,14 +106,18 @@ SPOKEN = 'voiceover'
 # Product files that belong to one feature. Anything else that could reach a browser is shared, and shared means every test.
 OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'apps/web/src/areas/|internal/(areas|privateareas)/|apps/web/src/map/(PrivateAreas|SaveSelection|private-areas)\.', 'areas'),
-    (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/map/(PostalExplorer|PostalPointLookup|postal)\.', 'postal'),
-    (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/map/(SearchPanel|CanonicalFeature|discovery)\.', 'search'),
-    (r'internal/savedroutes/|apps/web/src/map/(RoutePanel|SavedRoutePanel|directions|saved-route)\.', 'routes'),
+    (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/(map/postal|search/(PinLevel|PostalAtPoint|pin))\.', 'postal'),
+    (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/(search/|map/(CanonicalFeature|discovery)\.)', 'search'),
+    (r'internal/savedroutes/|apps/web/src/(directions/|map/(directions|saved-route)\.)', 'routes'),
     (r'internal/(roads|roadnative)/|apps/web/src/roads/', 'roads'),
     (r'internal/relations/|apps/web/src/map/(RelationsPanel|relations)\.', 'relations'),
+    # The rail and its panels; each tool's own files are tagged by what they are.
+    (r'apps/web/src/studio/', 'areas'), (r'apps/web/src/studio/', 'roads'),
     (r'internal/terrain/|apps/web/src/map/(TerrainControl|terrain)\.', 'terrain'),
     (r'internal/metadata/|apps/web/src/metadata/', 'metadata'),
     (r'apps/web/src/(signin/|signin-device\.)', 'session'),
+    # An account's own places: shown, cleared and hidden with its session.
+    (r'internal/savedplaces/|apps/web/src/places/', 'session'),
 )]
 UNRELATED = re.compile(r'(docs|execution|phased-plan|evidence|\.agents|\.claude)/|(.*/)?[^/]+\.md$|tests/(?!e2e/|fixtures/)|scripts/e2e/(tags|videos)\.py$|.*_test\.go$|.*\.test\.tsx?$')
 

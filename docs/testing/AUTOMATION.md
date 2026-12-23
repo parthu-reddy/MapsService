@@ -258,6 +258,12 @@ beside it (CP-113). Generator tests under `tests/performance` and entries marked
 (default `origin/main`). `ship.py` runs it first. A pass is recorded per commit and reused. It adds to the hosted checks and replaces none.
 `ship.py --plan` says what a ship would build, restart and carry, and changes nothing. A ship that would change nothing ends early.
 `ship.py --status` shows the running or the last ship and its stage, so no hand-written wait loop is needed (CP-099).
+When a ship ends it warns for each stage over `config/deploy/pipeline-budgets.json`; the outcome does not change.
+
+`stack.py verify`, and so every deploy, finds the sign-in screen by following the files the page's scripts name.
+After a ship, `node scripts/testing/staging_main_checks.mjs OUT_DIR` checks the main journeys on the live site once (map,
+search, place, PIN, directions with its steps and a dragged stop, the same in dark and on an emulated iPhone, and the sign-in form); nobody signs in.
+`--preview` runs the same journeys, and saved places and Studio against a stand-in, on a page that is built but not shipped.
 
 `python3 scripts/testing/pipeline_checks.py phase6 --measure HEAD --after RECORD` proves these. It needs five preflights of one commit,
 on a quiet Mac, and a verdict record made with `mutation_verdicts.py collect`. A defect that was not run must be named with `--allow-missing SPEC:NAME`.
@@ -382,7 +388,7 @@ The shared local/hosted `python3 scripts/dev/ci.py` command now selects all exis
 `tests/map/*.test.mjs` files serially as a required gate and hashes their inputs.
 It previously ran those models only through regional/Maps93 commands. The shared
 CI inventory is now14gates; a historical13-gate pass remains historical. The hosted
-workflow already calls this same command on push and pull request.
+workflow calls this same command; it is started by hand or by a publish run, never by a push or pull request.
 
 Actual country browser journeys remain the reusable local command
 `python3 scripts/regional/verify.py --stage browser-root --stage browser-subpath`.

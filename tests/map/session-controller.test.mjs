@@ -251,3 +251,39 @@ test('a definite answer forgets the selection even while the page is leaving',as
  const out=await open();
  try{fire('beforeunload');server({logout:down});await out.c.logout();assert.deepEqual(out.reasons,['signed_out']);assert.equal(out.kept(),false);}finally{out.stop();}
 });
+
+const {kept,keptStops}=await import('../../apps/web/src/places/forget.ts');
+const {addStop,dragged,emptyStops,setStop,swapStops,typeStop}=await import('../../apps/web/src/directions/stops.ts');
+const {droppedPin}=await import('../../apps/web/src/map/gestures.ts');
+const HOME={label:'Secret home',id:'coordinate',point:[77.6,12.9],saved:true},CAFE={label:'Cafe',id:'osm:node:5',release:'r',point:[77.7,12.8]};
+/** What Levels and DirectionsLevel hold, cleared by the same functions under a real controller. */
+function screen(c){
+ const s={stops:setStop(setStop(addStop(emptyStops()),0,CAFE),2,HOME),card:{id:'osm:node:9',saved:true},pin:droppedPin(77.6,12.9,1,true)};
+ c.register({validate:async()=>{},clear:r=>{s.stops=keptStops(r,s.stops);s.card=kept(r,s.card);s.pin=kept(r,s.pin);}});
+ return s;
+}
+const leaves={
+ 'signing out':async c=>{server({'logout':json(200,{local_invalidated:true,upstream_revoked:true})});await c.logout();},
+ 'a session that ended elsewhere':async c=>{server({session:json(200,anonymous)});await c.refresh();},
+ 'another account':async c=>{server({session:json(200,{...signedIn(),subject:'other'})});await c.refresh();},
+};
+for(const [name,leave] of Object.entries(leaves))test(name+' takes a saved place out of the directions, the place card and the pin; a searched place stays',async()=>{
+ const c=live();server({session:json(200,signedIn())});await c.refresh();
+ const saved=screen(c),searched=screen(c);
+ searched.stops=setStop(searched.stops,2,CAFE);searched.card={id:'osm:node:5',saved:false};searched.pin=droppedPin(77.7,12.8,2);
+ const before={...searched};
+ await leave(c);
+ assert.deepEqual(saved.stops.map(r=>[r.endpoint,r.text]),[[CAFE,'Cafe'],[null,''],[null,'']]);
+ assert.equal(saved.card,null);assert.equal(saved.pin,null);assert.doesNotMatch(JSON.stringify(saved),/Secret|77\.6/);
+ assert.deepEqual(searched,before);
+});
+test('a saved stop is known after a swap or a drag, and what is left of its typed name goes too',()=>{
+ const rows=setStop(setStop(emptyStops(),0,CAFE),1,HOME);
+ assert.deepEqual(keptStops('signed_out',swapStops(rows)).map(r=>r.text),['','Cafe']);
+ assert.equal(kept('signed_out',dragged([77.61,12.91],HOME)),null);assert.ok(kept('signed_out',dragged([77.61,12.91],CAFE)));
+ assert.equal(keptStops('signed_out',typeStop(rows,1,'Secret hom'))[1].text,'');
+});
+test('a tab that is only hidden, offline or unverified keeps the way home',()=>{
+ const rows=setStop(emptyStops(),1,HOME);
+ for(const reason of ['inactive','offline','authority_unavailable']){assert.equal(keptStops(reason,rows),rows);assert.equal(kept(reason,HOME),HOME);}
+});

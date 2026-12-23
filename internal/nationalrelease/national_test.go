@@ -1,14 +1,19 @@
 package nationalrelease
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -16,6 +21,7 @@ import (
 	"time"
 
 	"mapsservice.local/maps/internal/postalgeometry"
+	"mapsservice.local/maps/internal/suggest"
 )
 
 func square(code string, x0, y0, x1, y1 float64) string {
@@ -382,6 +388,145 @@ func TestGeocoderRefusals(t *testing.T) {
 	}
 }
 
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// A place's details are the seven checked OpenStreetMap facts. Only a lookup asks for them and returns them; a value
+// that fails its rule is dropped and never fails the answer.
+func TestPlaceDetailsAreCheckedAndLookupOnly(t *testing.T) {
+	_, root := postalFixture(t, nil)
+	answers := readAnswers(t)
+	const searchKey = "/search?MG Road, Bengaluru"
+	var rows []map[string]any
+	d := json.NewDecoder(strings.NewReader(answers[searchKey]))
+	d.UseNumber()
+	if err := d.Decode(&rows); err != nil || len(rows) == 0 {
+		t.Fatal("recorded search answer", err)
+	}
+	row := rows[0]
+	kind := fmt.Sprint(row["osm_type"])
+	id := fmt.Sprintf("osm:%s:%v", kind, row["osm_id"])
+	lookupKey := fmt.Sprintf("/lookup?%s%v", osmType[kind], row["osm_id"])
+	// answer makes the engine give this row, with these extratags, to both the lookup and the search.
+	answer := func(extratags ...any) {
+		delete(row, "extratags")
+		if len(extratags) == 1 {
+			row["extratags"] = extratags[0]
+		}
+		raw, _ := json.Marshal([]any{row})
+		answers[lookupKey], answers[searchKey] = string(raw), string(raw)
+	}
+	answer()
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, answers), strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked := map[string]string{}
+	next := g.client.Transport
+	g.client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+		asked[r.URL.Path] = r.URL.Query().Get("extratags")
+		return next.RoundTrip(r)
+	})
+	lookup := func() map[string]string {
+		t.Helper()
+		page, err := g.Lookup(context.Background(), id, "en")
+		if err != nil || len(page.Features) != 1 {
+			t.Fatal("lookup", err, page)
+		}
+		return page.Features[0].Details
+	}
+	check := func(name string, tags map[string]any, want map[string]string) {
+		t.Helper()
+		answer(tags)
+		if got := lookup(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s: got %q want %q", name, got, want)
+		}
+	}
+	one := func(key, value string) map[string]any { return map[string]any{key: value} }
+
+	every := map[string]string{"opening_hours": "Mo-Su 09:00-22:00", "phone": "+91 (80) 2345-67.89", "website": "https://example.com/menu?a=1#b",
+		"wheelchair": "limited", "cuisine": "indian;chinese", "brand": "Café Coffee Day", "operator": "ಬಿಬಿಎಂಪಿ"}
+	tags := map[string]any{"email": "a@example.com", "fax": "+918023456789"}
+	for k, v := range every {
+		tags[k] = " " + v + " "
+	}
+	check("every key, trimmed, others left out", tags, every)
+
+	for _, v := range []string{"yes", "no", "limited", "designated"} {
+		check("wheelchair "+v, one("wheelchair", v), map[string]string{"wheelchair": v})
+	}
+	for _, v := range []string{"123456", "+123456789012345", "080-2345 6789", "(080) 2345 6789", "+91.80.2345.6789", "91 (80) 2345 6789"} {
+		check("phone "+v, one("phone", v), map[string]string{"phone": v})
+	}
+	for _, v := range []string{"https://example.com", "https://www.example.co.in:8443/a%20b?q=https://x.example/@y", "https://ಉದಾಹರಣೆ.ಭಾರತ/"} {
+		check("website "+v, one("website", v), map[string]string{"website": v})
+	}
+	long := strings.Repeat("é", 128)
+	check("256 bytes", one("brand", long), map[string]string{"brand": long})
+
+	for key, values := range map[string][]string{
+		"opening_hours": {"", "   ", long + "x", "Mo\nTu", "Mo\x00", "Mo\u0085Tu", "Mo\ufffd"},
+		"phone": {"12345", "1234567890123456", "++9180234567", "91+80234567", "((080) 2345 6789", "080 2345 6789 ext 2", "080/23456789",
+			"+91 80 2345 6789,+91 80 2345 6780", "tel:+918023456789", "080\t23456789", "123456-", "phone", ";"},
+		"website": {"http://example.com", "javascript:alert(1)", "JavaScript://example.com/%0Aalert(1)", "data:text/html,x", "//example.com",
+			"example.com", "HTTPS://example.com", "https://", "https:///path", "https:example.com", "https://user@example.com",
+			"https://user:secret@example.com", "https://@example.com", "https://exa mple.com", "https://example.com/a b", "https://example.com\\@evil.example",
+			"https://example.com/\u00a0x", "https://exa<mple.com", "https://ex%61mple.com", "https://example.com/%zz", "https://example.com:port",
+			"https://example.com;https://other.example/ x", "https://example.com/" + strings.Repeat("a", 240)},
+		"wheelchair": {"Yes", "true", "partial", "yes;no"},
+		"cuisine":    {long + "x"},
+		"brand":      {"a\tb"},
+		"operator":   {"a\x7fb"},
+	} {
+		for _, v := range values {
+			check(key+" "+strconv.Quote(v), one(key, v), nil)
+		}
+	}
+	check("first valid phone", one("phone", "call us; +91 80 2345 6789 ;+91 80 2345 6780"), map[string]string{"phone": "+91 80 2345 6789"})
+	check("first valid phone of a long list", one("phone", strings.Repeat("080 23456789;", 40)), map[string]string{"phone": "080 23456789"})
+
+	contact := map[string]any{"contact:phone": "+918023456789", "contact:website": "https://contact.example"}
+	check("contact fallback when absent", contact, map[string]string{"phone": "+918023456789", "website": "https://contact.example"})
+	contact["phone"], contact["website"] = "none", "http://plain.example"
+	check("contact fallback when rejected", contact, map[string]string{"phone": "+918023456789", "website": "https://contact.example"})
+	contact["phone"], contact["website"] = "080 23456789", "https://plain.example"
+	check("own tag before contact", contact, map[string]string{"phone": "080 23456789", "website": "https://plain.example"})
+	check("bad contact values", map[string]any{"contact:phone": "x", "contact:website": "http://contact.example"}, nil)
+	check("non-string values", map[string]any{"phone": 91802345, "website": []any{"https://a.example"}, "wheelchair": true, "brand": map[string]any{}, "cuisine": nil, "operator": "BBMP"},
+		map[string]string{"operator": "BBMP"})
+
+	for name, tags := range map[string][]any{"absent": nil, "null": {nil}, "empty": {map[string]any{}}} {
+		answer(tags...)
+		if got := lookup(); got != nil {
+			t.Fatal(name, "extratags gave details", got)
+		}
+	}
+	answer(map[string]any{"cuisine": "indian", "website": "javascript:alert(1)"})
+	s := &searchService{geocoder: g, gate: make(chan struct{}, 1)}
+	status, v := get(t, s, "/features/"+id)
+	if status != 200 || !reflect.DeepEqual(v["features"].([]any)[0].(map[string]any)["details"], map[string]any{"cuisine": "indian"}) {
+		t.Fatal("details in the answer", status, v)
+	}
+	status, v = get(t, s, "/search?q=MG%20Road%2C%20Bengaluru&limit=5")
+	found, _ := v["features"].([]any)
+	if status != 200 || len(found) != 1 {
+		t.Fatal("search", status, v)
+	}
+	if _, set := found[0].(map[string]any)["details"]; set {
+		t.Fatal("search answered with details", found[0])
+	}
+	if _, err = g.Reverse(context.Background(), 77.5946, 12.9716, "en"); err != nil {
+		t.Fatal(err)
+	}
+	if asked["/lookup"] != "1" || asked["/search"] != "" || asked["/reverse"] != "" {
+		t.Fatal("extratags asked of the engine", asked)
+	}
+	if _, err = g.POIs(context.Background(), "amenity:cafe", 77.5946, 12.9716, 1000, "en", 50); err != nil || asked["/search"] != "" {
+		t.Fatal("extratags asked for nearby places", err, asked)
+	}
+}
+
 func TestConfigShape(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	h := strings.Repeat("a", 64)
@@ -392,15 +537,24 @@ func TestConfigShape(t *testing.T) {
 	if !Valid(valid) {
 		t.Fatal("valid configuration refused")
 	}
+	indexed := valid
+	indexed.Suggest = &suggest.Config{Directory: "/d/index", ManifestSHA: h}
+	if !Valid(indexed) {
+		t.Fatal("configured suggest index refused")
+	}
 	for name, mutate := range map[string]func(*Config){
-		"basemap":  func(c *Config) { c.BasemapRelease = "x" },
-		"assets":   func(c *Config) { c.AssetsURL = "http://assets:8793/assets/" },
-		"notice":   func(c *Config) { c.OSMNotice = "short" },
-		"newline":  func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
-		"engine":   func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
-		"relative": func(c *Config) { c.Postal.Adjacency = "adjacency.json" },
-		"search":   func(c *Config) { c.Search.EngineURL = "http://nominatim:8080/search" },
-		"manifest": func(c *Config) { c.Search.ManifestSHA = "x" },
+		"basemap":          func(c *Config) { c.BasemapRelease = "x" },
+		"assets":           func(c *Config) { c.AssetsURL = "http://assets:8793/assets/" },
+		"notice":           func(c *Config) { c.OSMNotice = "short" },
+		"newline":          func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
+		"engine":           func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
+		"relative":         func(c *Config) { c.Postal.Adjacency = "adjacency.json" },
+		"search":           func(c *Config) { c.Search.EngineURL = "http://nominatim:8080/search" },
+		"manifest":         func(c *Config) { c.Search.ManifestSHA = "x" },
+		"suggest relative": func(c *Config) { c.Suggest = &suggest.Config{Directory: "index", ManifestSHA: h} },
+		"suggest unclean":  func(c *Config) { c.Suggest = &suggest.Config{Directory: "/d/../index", ManifestSHA: h} },
+		"suggest hash":     func(c *Config) { c.Suggest = &suggest.Config{Directory: "/d/index", ManifestSHA: "x"} },
+		"suggest empty":    func(c *Config) { c.Suggest = &suggest.Config{} },
 	} {
 		c := valid
 		mutate(&c)
@@ -428,7 +582,13 @@ func TestUUIDOfIsVersion4(t *testing.T) {
 func TestBootstrapNoticesAndOptions(t *testing.T) {
 	h, osm, pin := strings.Repeat("a", 64), strings.Repeat("b", 64), strings.Repeat("c", 64)
 	c := Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
-	got, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin)
+	if open, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, true); err != nil || !open.Suggest {
+		t.Fatal("an open index is not announced", err)
+	}
+	got, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, false)
+	if err == nil && got.Suggest {
+		t.Fatal("an absent index is announced")
+	}
 	if err != nil || got.Base != Base || got.Assets == nil || len(got.Notices) != 2 {
 		t.Fatal(err, got)
 	}
@@ -438,4 +598,313 @@ func TestBootstrapNoticesAndOptions(t *testing.T) {
 	if o := got.SearchOptions; o.Scope != "country_development" || o.PostalNeighbors != AdjacencyAlgorithm || o.ProductionAdmitted || o.SearchSource != nil {
 		t.Fatal("options", *o)
 	}
+}
+
+// suggestIndex builds a real index from rows, as cmd/maps-suggest-build does from the database.
+func suggestIndex(t testing.TB, source string, rows []suggest.Row) suggest.Config {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	identity := suggest.Identity{Source: source, Recipe: strings.Repeat("d", 64), System: "9876543210123456789"}
+	if _, err = suggest.Build(context.Background(), dir, identity, func(yield func(suggest.Row) error) error {
+		for _, r := range rows {
+			if e := yield(r); e != nil {
+				return e
+			}
+		}
+		return nil
+	}, suggest.Options{}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, suggest.ManifestFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return suggest.Config{Directory: dir, ManifestSHA: sum(raw)}
+}
+
+var canaryRows = []suggest.Row{{OSMType: "node", OSMID: 7, Category: "place:suburb", Importance: 0.3, Lon: 77.123456, Lat: 12.987654,
+	Names: map[string]string{"name": "Zzqxcanary Nagar", "name:hi": "कैनरी नगर"}, Context: []string{"Bengaluru", "Karnataka"}}}
+
+// suggestService is a search service over the three-PIN fixture and, when rows are given, a real index.
+func suggestService(t *testing.T, rows []suggest.Row) *searchService {
+	t.Helper()
+	c, root := postalFixture(t, nil)
+	p, err := openPostal(context.Background(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, readAnswers(t)), strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &searchService{geocoder: g, postal: p, gate: make(chan struct{}, 1), suggestGate: make(chan struct{}, 1)}
+	if rows != nil {
+		config := suggestIndex(t, strings.Repeat("c", 64), rows)
+		if s.suggest, err = openSuggest(context.Background(), &config, strings.Repeat("c", 64)); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(s.suggest.Close)
+	}
+	return s
+}
+
+// captureLog records every line the package writes while the test runs.
+func captureLog(t testing.TB, to io.Writer) {
+	t.Helper()
+	original := log
+	log = slog.New(slog.NewJSONHandler(to, nil))
+	t.Cleanup(func() { log = original })
+}
+
+func TestSuggestWithoutAnIndex(t *testing.T) {
+	s := suggestService(t, nil)
+	for _, path := range []string{"/suggest?q=zzq", "/suggest?q=560001", "/suggest?q=zzq&lon=77&lat=12&limit=3&lang=hi"} {
+		if status, v := get(t, s, path); status != 503 || errorCode(v) != "SUGGEST_UNAVAILABLE" {
+			t.Fatal(path, status, v)
+		}
+	}
+	if status, v := get(t, s, "/search?q=560003"); status != 200 || v["kind"] != "pin" {
+		t.Fatal("search must keep working", status, v)
+	}
+}
+
+func TestSuggestPlacesPinsAndCoordinates(t *testing.T) {
+	s := suggestService(t, canaryRows)
+	items := func(path string) []any {
+		t.Helper()
+		status, v := get(t, s, path)
+		list, ok := v["suggestions"].([]any)
+		if status != 200 || !ok || v["exhaustive"] != false || len(v) != 3 {
+			t.Fatal(path, status, v)
+		}
+		release, _ := json.Marshal(v["release"])
+		want, _ := json.Marshal(s.geocoder.release)
+		var a, b any
+		_, _ = json.Unmarshal(release, &a), json.Unmarshal(want, &b)
+		if !reflect.DeepEqual(a, b) {
+			t.Fatal("release", string(release), string(want))
+		}
+		return list
+	}
+	expect := func(path, want string) {
+		t.Helper()
+		got, _ := json.Marshal(items(path))
+		if string(got) != want {
+			t.Fatalf("%s\n got %s\nwant %s", path, got, want)
+		}
+	}
+	expect("/suggest?q=zzqx&lon=77.1&lat=12.9", `[{"category":"place:suburb","id":"osm:node:7","kind":"place","label":"Zzqxcanary Nagar","point":[77.123456,12.987654],"secondary":"Bengaluru, Karnataka"}]`)
+	if got := items("/suggest?q=zzqx&lang=hi")[0].(map[string]any)["label"]; got != "कैनरी नगर" {
+		t.Fatal("language", got)
+	}
+	expect("/suggest?q=560001", `[{"category":"","id":"pin:560001","kind":"pin_code","label":"560001","point":[77.05,12.05],"secondary":"PIN code"}]`)
+	expect("/suggest?q=12.5%2C77.5", `[{"category":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","point":[77.5,12.5],"secondary":""}]`)
+	expect("/suggest?q=110001", `[]`)
+	expect("/suggest?q=nothingmatches&limit=1", `[]`)
+}
+
+func TestSuggestRefusesBadParameters(t *testing.T) {
+	s := suggestService(t, canaryRows)
+	for query, want := range map[string]string{
+		"q=a&x=1": "MALFORMED_REQUEST", "q=a&q=b": "MALFORMED_REQUEST", "q=a&lon=77": "MALFORMED_REQUEST", "q=a&lat=12": "MALFORMED_REQUEST",
+		"q=a&lon=x&lat=12": "MALFORMED_REQUEST", "q=a&lon=NaN&lat=12": "MALFORMED_REQUEST", "q=a&lon=Inf&lat=12": "MALFORMED_REQUEST",
+		"q=a&lon=181&lat=12": "MALFORMED_REQUEST", "q=a&lon=77&lat=-91": "MALFORMED_REQUEST", "q=a&lon=&lat=": "MALFORMED_REQUEST",
+		"q=a&lang=%21": "MALFORMED_REQUEST", "q=a;b": "MALFORMED_REQUEST", "q=%zz": "MALFORMED_REQUEST",
+		"q=a&limit=0": "INVALID_LIMIT", "q=a&limit=11": "INVALID_LIMIT", "q=a&limit=x": "INVALID_LIMIT", "q=a&limit=": "INVALID_LIMIT",
+		"": "INVALID_QUERY", "q=": "INVALID_QUERY", "q=%21%21": "INVALID_QUERY", "q=a%0A": "INVALID_QUERY", "q=" + strings.Repeat("a", 65): "INVALID_QUERY",
+	} {
+		if status, v := get(t, s, "/suggest?"+query); status != 400 || errorCode(v) != want {
+			t.Error(query, status, v)
+		}
+	}
+	if status, _ := get(t, s, "/suggest?q=a&limit=10&lon=-180&lat=90&lang=en,hi"); status != 200 {
+		t.Fatal("boundary values refused", status)
+	}
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, httptest.NewRequest("POST", "/suggest?q=a", nil))
+	if w.Code != 405 {
+		t.Fatal("method", w.Code)
+	}
+}
+
+// Typing never takes a search slot, and has its own bound.
+func TestSuggestHasItsOwnGate(t *testing.T) {
+	s := suggestService(t, canaryRows)
+	s.gate <- struct{}{}
+	if status, v := get(t, s, "/suggest?q=zzqx"); status != 200 {
+		t.Fatal("a full search gate stopped suggest", status, v)
+	}
+	<-s.gate
+	s.suggestGate <- struct{}{}
+	if status, v := get(t, s, "/suggest?q=zzqx"); status != 429 || errorCode(v) != "SEARCH_BUSY" {
+		t.Fatal("suggest gate", status, v)
+	}
+	if status, v := get(t, s, "/search?q=560003"); status != 200 {
+		t.Fatal("a full suggest gate stopped search", status, v)
+	}
+}
+
+// One line per request, and never what was typed, where the user is or what was found.
+func TestSuggestLogsNoQueryBiasOrLabel(t *testing.T) {
+	s := suggestService(t, canaryRows)
+	absent := suggestService(t, nil)
+	var out bytes.Buffer
+	captureLog(t, &out)
+	paths := []string{"/suggest?q=zzqxcanary&lon=77.123456&lat=12.987654", "/suggest?q=zzqxcanary&lon=77.123456",
+		"/suggest?q=zzqxcanary&limit=99", "/suggest?q=12.987654%2C77.123456", "/suggest?q=560001&lang=zzqxcanary"}
+	for _, path := range paths {
+		get(t, s, path)
+		get(t, absent, path)
+	}
+	s.suggestGate <- struct{}{}
+	get(t, s, paths[0])
+	text := out.String()
+	for _, private := range []string{"zzqx", "canary", "nagar", "77.123456", "12.987654", "osm:node:7", "Bengaluru"} {
+		if strings.Contains(strings.ToLower(text), strings.ToLower(private)) {
+			t.Fatal("private text logged:", private, text)
+		}
+	}
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+	if len(lines) != 2*len(paths)+1 {
+		t.Fatal("one line per request", len(lines), text)
+	}
+	for _, line := range lines {
+		var v map[string]any
+		if json.Unmarshal([]byte(line), &v) != nil || v["operation"] != "suggest" || v["stage"] == "" || v["stage"] == nil {
+			t.Fatal(line)
+		}
+		for k := range v {
+			if !strings.Contains(" time level msg operation stage request_id duration_seconds results status error_kind ", " "+k+" ") {
+				t.Fatal("unexpected field", k, line)
+			}
+		}
+		for _, k := range []string{"duration_seconds", "results", "status"} {
+			if _, ok := v[k]; !ok {
+				t.Fatal("missing", k, line)
+			}
+		}
+		if v["status"] != 200.0 && v["error_kind"] == nil {
+			t.Fatal("failure without a cause", line)
+		}
+	}
+	// The request id the host set is carried.
+	out.Reset()
+	<-s.suggestGate
+	w := httptest.NewRecorder()
+	w.Header().Set("X-Request-ID", "owned-request")
+	s.ServeHTTP(w, httptest.NewRequest("GET", paths[0], nil))
+	if w.Code != 200 || !strings.Contains(out.String(), `"request_id":"owned-request"`) || !strings.Contains(out.String(), `"results":1`) {
+		t.Fatal(w.Code, out.String())
+	}
+}
+
+// A PIN whose bounds centre lies outside its own outline is placed on the outline, never in another area.
+func TestPINPointStaysOnItsOwnArea(t *testing.T) {
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := `{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[` +
+		`{"type":"Feature","properties":{"Pincode":"560009"},"geometry":{"type":"Polygon","coordinates":[[[77,12],[77.3,12],[77.3,12.05],[77.05,12.05],[77.05,12.3],[77,12.3],[77,12]]]}},` +
+		`{"type":"Feature","properties":{"Pincode":"560010"},"geometry":{"type":"MultiPolygon","coordinates":[[[[78,13],[78.1,13],[78.1,13.1],[78,13.1],[78,13]]],[[[79,14],[79.1,14],[79.1,14.1],[79,14.1],[79,14]]]]}}]}`
+	source := filepath.Join(root, "boundaries.geojson")
+	_ = os.WriteFile(source, []byte(body), 0600)
+	m, err := postalgeometry.Inspect(context.Background(), source, sum([]byte(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	index, _ := json.Marshal(m)
+	_ = os.WriteFile(filepath.Join(root, "index.json"), index, 0600)
+	g, err := postalgeometry.Open(context.Background(), postalgeometry.Config{Source: source, Index: filepath.Join(root, "index.json"), IndexSHA: sum(index)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer g.Close()
+	lookup := (&postalService{geometry: g}).pinLookup(context.Background())
+	for code, want := range map[string][2]float64{"560009": {77, 12}, "560010": {78, 13}} {
+		lon, lat, secondary, ok := lookup(code)
+		if !ok || lon != want[0] || lat != want[1] || secondary != "PIN code" {
+			t.Fatal(code, lon, lat, secondary, ok)
+		}
+	}
+	if _, _, _, ok := lookup("110001"); ok {
+		t.Fatal("unknown PIN found")
+	}
+}
+
+// A configured index is pinned like every other file: it must be this graph's, and it changes the set's identity.
+func TestSuggestSourceAndIdentity(t *testing.T) {
+	config := suggestIndex(t, strings.Repeat("c", 64), canaryRows)
+	if x, err := openSuggest(context.Background(), &config, strings.Repeat("e", 64)); err != ErrInvalid || x != nil {
+		t.Fatal("index of another source accepted", x, err)
+	}
+	changed := config
+	changed.ManifestSHA = strings.Repeat("0", 64)
+	if _, err := openSuggest(context.Background(), &changed, strings.Repeat("c", 64)); err == nil {
+		t.Fatal("manifest hash not enforced")
+	}
+	if x, err := openSuggest(context.Background(), nil, strings.Repeat("c", 64)); x != nil || err != nil {
+		t.Fatal("no index configured", x, err)
+	}
+	c := Config{OSMNotice: "osm", PostalNotice: "postal"}
+	if skewEvidence(c) != sum([]byte("osm\npostal")) {
+		t.Fatal("identity changed without an index")
+	}
+	without := skewEvidence(c)
+	c.Suggest = &config
+	with := skewEvidence(c)
+	c.Suggest = &changed
+	if with == without || skewEvidence(c) == with || skewEvidence(c) == without {
+		t.Fatal("index not part of the identity")
+	}
+}
+
+// BenchmarkSuggestHandler times one request over the index of the retained Bengaluru fixture rows.
+func BenchmarkSuggestHandler(b *testing.B) {
+	f, err := os.Open("../../tests/fixtures/suggest/rows.ndjson")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer f.Close()
+	rows := []suggest.Row{}
+	for lines := bufio.NewScanner(f); lines.Scan(); {
+		var r struct {
+			ID         string
+			Category   string
+			Importance float64
+			Point      [2]float64
+			Names      map[string]string
+			Context    []string
+		}
+		if err = json.Unmarshal(lines.Bytes(), &r); err != nil {
+			b.Fatal(err)
+		}
+		row := suggest.Row{Category: r.Category, Importance: r.Importance, Lon: r.Point[0], Lat: r.Point[1], Names: r.Names, Context: r.Context}
+		if _, err = fmt.Sscanf(strings.ReplaceAll(r.ID, ":", " "), "osm %s %d", &row.OSMType, &row.OSMID); err != nil {
+			b.Fatal(err)
+		}
+		rows = append(rows, row)
+	}
+	config := suggestIndex(b, strings.Repeat("c", 64), rows)
+	index, err := openSuggest(context.Background(), &config, strings.Repeat("c", 64))
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer index.Close()
+	captureLog(b, io.Discard)
+	s := &searchService{geocoder: &geocoder{}, postal: &postalService{}, suggest: index, suggestGate: make(chan struct{}, 16)}
+	queries := []string{"i", "indir", "koramang", "mg+road", "road", "st"}
+	b.ResetTimer()
+	for i := range b.N {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", "/suggest?lon=77.6&lat=12.975&q="+queries[i%len(queries)], nil))
+		if w.Code != 200 {
+			b.Fatal(w.Code, w.Body)
+		}
+	}
+	b.ReportMetric(float64(len(rows)), "rows")
 }

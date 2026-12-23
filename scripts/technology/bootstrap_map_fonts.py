@@ -18,7 +18,7 @@ def main():
   if len(data)>2_000_000:raise ValueError('Tiny asset budget exceeded')
   (run/name).write_bytes(data);return data
  source='https://api.github.com/repos/notofonts/noto-fonts/commits/main';commit=json.loads(fetch(source,'commit.json'))['sha']
- for name,path in [('NotoSans-Regular.ttf','hinted/ttf/NotoSans/NotoSans-Regular.ttf'),('NotoSansKannada-Regular.ttf','hinted/ttf/NotoSansKannada/NotoSansKannada-Regular.ttf'),('NotoSansDevanagari-Regular.ttf','hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf'),('OFL.txt','LICENSE')]:
+ for name,path in [('NotoSans-Regular.ttf','hinted/ttf/NotoSans/NotoSans-Regular.ttf'),('NotoSansKannada-Regular.ttf','hinted/ttf/NotoSansKannada/NotoSansKannada-Regular.ttf'),('NotoSansDevanagari-Regular.ttf','hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf'),*[(f'NotoSans{s}-Regular.ttf',f'hinted/ttf/NotoSans{s}/NotoSans{s}-Regular.ttf') for s in ['Tamil','Telugu','Malayalam','Bengali','Gujarati','Gurmukhi','Oriya']],('OFL.txt','LICENSE')]:
   url='https://raw.githubusercontent.com/notofonts/noto-fonts/'+commit+'/'+path;data=fetch(url,name)
   if name.endswith('.ttf') and data[:4]!=b'\x00\x01\x00\x00':raise ValueError('Expected TrueType font')
   if name=='OFL.txt' and b'SIL OPEN FONT LICENSE Version 1.1' not in data:raise ValueError('Upstream licence mismatch')
