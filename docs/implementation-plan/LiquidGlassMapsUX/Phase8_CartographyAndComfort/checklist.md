@@ -5,14 +5,14 @@ Pitfalls: CP-012, CP-095. Read `docs/development/MAP-ASSETS.md`, `scripts/mapass
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P8.1 · Opus** (after P2.9): Choose the light and dark palette, road ramps and label hierarchy as named values in
+- [x] **P8.1 · Opus** (after P2.9): Choose the light and dark palette, road ramps and label hierarchy as named values in
       `build.py`. Write the `style_contrast` and `no_saturated_conflict` checks and judge rendered samples at four
       zooms.
 - [ ] **P8.2 · Sonnet** (after P8.1): Apply the palette to every layer, with Python tests in `tests/deploy/`, so CI runs
       them. Delete `countryStyle.ts` and move its test cases.
 - [ ] **P8.3 · Sonnet** (after P8.2): Add pinned fonts for Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi
       and Odia. Change all four lists together, with the gateway PR prepared. Second label line. Re-measure bundle limits.
-- [ ] **P8.4 · Opus** (after P8.1): Redraw the POI icons as original artwork (1x, 2x) and record their provenance.
+- [x] **P8.4 · Opus** (after P8.1): Redraw the POI icons as original artwork (1x, 2x) and record their provenance.
 - [ ] **P8.5 · Sonnet** (after P8.3, P8.4): Write `scripts_render` and the other style checks with planted defects.
       Build the bundle and run the assets suite.
 - [ ] **P8.6 · Opus** (after P8.5): Review rendered maps in both themes, in cities of each script. Open the gateway PR,
@@ -24,3 +24,44 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P8.9 · Sonnet** (after P8.8): Write the comfort checks with planted defects, run the suites, take the
       screenshots.
 - [ ] **P8.10 · Opus** (after P8.6, P8.9): Review, commit, ship through a Sonnet agent. `PROGRESS.md` and lessons.
+
+## P8.1 record
+
+23 December 2026, on local branch `claude/map-style`. The served styles have not changed: applying the values is P8.2.
+
+- **Values:** `PALETTE`, `LAND_CLASSES`, `ROADS`, `BUILDINGS_FROM` and `LABELS` in `scripts/mapassets/build.py`. The layers that use them
+  are a proof, `scripts/mapassets/samples.py`, which is never served.
+- **Checks:** `scripts/testing/map_style.py`. The proof passes both: the lowest label is 5.11:1, the nearest colour to the accent is 23.2.
+  Phase 2's `glass_contrast`, run once on the new colours, also passes (lowest 4.55:1). Today's built dark style fails
+  `style_contrast`: the route line would be 1.31:1 against a major road.
+- **Seen failing:** a faint label, a road near the accent, a red road and 12 more. 15 of 15 planted defects are killed by the intended
+  test (`tests/foundation/mutations/map_style.json`).
+- **Judged by eye** at z6, z10, z14 and z17 in both themes, with Mumbai, Delhi and Kochi besides (`samples.mjs`, on the national tiles kept on this
+  Mac). The first pass changed four things: thinner motorway edges, states in spaced capitals, buildings from z15, quieter dark outlines.
+
+Two things later packages need:
+
+- **The route line is `--color-maps-accent-ink`, not `--color-maps-accent`** (P6). On the dark map the fill accent `#2f7a69` needs every
+  road darker than about `#242424` for 3:1, and such roads cannot be seen on `#141a21`. In light the two tokens are equal. `map_style.py`
+  measures the route against the ink, and keeps roads and fills away from both.
+- **The sea is painted as land,** as it is today. The tiles hold no ocean polygons (`schema.v1.json`: "no inferred land or ocean
+  fill"), and parks mapped only as `leisure=park` have no polygon either. A colour cannot fix that; it needs a tile rebuild.
+
+**To connect the checks** once `claude/epic-wilson-404829` is merged, in `scripts/testing/liquid_glass_ux.py`: load `map_style.py` by path, add
+`'phase8': lambda root, run, bundle=None: map_style.checks(root, bundle)` to `PHASES`, and pass `--bundle` through `options`.
+`checks` already returns the `(name, function)` pairs a phase returns.
+
+**For P8.2:** move `samples.layers` into `build.py` in place of the present layers and `national_layers`, delete `samples.py`, and make
+`samples.mjs` and `load_styles` build the bundle itself.
+
+## P8.4 record
+
+- **Artwork:** 27 icons in six families, each for the light and the dark map, at 1x and 2x. They are drawn by code in
+  `scripts/mapassets/icons.py`, which states their provenance: composed for this project from circles, bars, lines and polygons. Nothing was
+  copied, traced or downloaded.
+- **Families:** the plan's five, and `leisure` for parks, sport, stages and sights.
+- **Choice of icon:** `CLASSES` maps tile classes to icons, any other `shop:*` is the shop icon, and the rest get `poi`. The present styles
+  still use `poi` alone until P8.2.
+- **One pinned hash must follow.** The new sprite changes the synthetic bundle, so `test_the_synthetic_bundle_is_unchanged` in
+  `tests/deploy/test_national.py` fails where the glyph files exist (this Mac). It skips on CI. That folder belonged to another session,
+  so it was left: set `SYNTHETIC_BUNDLE_MANIFEST_SHA256` to `fdbe5c4c7b442d0f0c708c980384cd8a5daadb4bda431cfb73e2e1e65f7b7d0d`. P8.2 changes the hash again.

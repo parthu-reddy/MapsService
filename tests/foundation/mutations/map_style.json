@@ -1,0 +1,197 @@
+[
+ {
+  "name": "only-the-halo-judged",
+  "file": "scripts/testing/map_style.py",
+  "old": "behind = [(g.over(g.colour(text), base), 'its halo') for text in halos] + fills",
+  "new": "behind = [(g.over(g.colour(text), base), 'its halo') for text in halos]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_label_is_held_to_every_fill_and_not_only_its_halo ("
+ },
+ {
+  "name": "only-the-fills-judged",
+  "file": "scripts/testing/map_style.py",
+  "old": "behind = [(g.over(g.colour(text), base), 'its halo') for text in halos] + fills",
+  "new": "behind = fills",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_label_against_its_halo ("
+ },
+ {
+  "name": "one-branch-of-a-match",
+  "file": "scripts/testing/map_style.py",
+  "old": "for output in [*rest[2:-1:2], rest[-1]]",
+  "new": "for output in [rest[-1]]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_label_is_held_to_every_branch_of_a_fill ("
+ },
+ {
+  "name": "last-zoom-not-judged",
+  "file": "scripts/testing/map_style.py",
+  "old": "ZOOMS = (10, 14, 17)",
+  "new": "ZOOMS = (10, 14)",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_label_that_fades_out_at_one_zoom_fails_there ("
+ },
+ {
+  "name": "no-halo-accepted",
+  "file": "scripts/testing/map_style.py",
+  "old": "if min(widths) < HALO:",
+  "new": "if min(widths) < 0:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_label_without_a_halo_or_with_see_through_text_fails ("
+ },
+ {
+  "name": "route-line-not-judged",
+  "file": "scripts/testing/map_style.py",
+  "old": "if ratio < ROUTE:",
+  "new": "if ratio < 1:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_road_that_hides_the_route_line_fails ("
+ },
+ {
+  "name": "bright-dark-road-accepted",
+  "file": "scripts/testing/map_style.py",
+  "old": "colours if dark else (), lines",
+  "new": "(), lines",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_dark_road_as_light_as_a_label_fails ("
+ },
+ {
+  "name": "empty-zoom-accepted",
+  "file": "scripts/testing/map_style.py",
+  "old": "                if not found:\n",
+  "new": "                if found is None:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_style_with_no_label_or_road_at_a_zoom_fails ("
+ },
+ {
+  "name": "near-accent-accepted",
+  "file": "scripts/testing/map_style.py",
+  "old": "if difference < DIFFERENCE:",
+  "new": "if difference < 0:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_road_near_the_accent_fails ("
+ },
+ {
+  "name": "conflict-only-at-label-zooms",
+  "file": "scripts/testing/map_style.py",
+  "old": "for zoom in range(23):",
+  "new": "for zoom in ZOOMS:",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_fill_near_the_accent_between_the_label_zooms_fails ("
+ },
+ {
+  "name": "red-accepted",
+  "file": "scripts/testing/map_style.py",
+  "old": "math.hypot(a, b) > SATURATED",
+  "new": "math.hypot(a, b) > 999",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_a_saturated_red_fails ("
+ },
+ {
+  "name": "unknown-expression-skipped",
+  "file": "scripts/testing/map_style.py",
+  "old": "    raise ValueError(f'cannot evaluate {json.dumps(expression)[:120]}')",
+  "new": "    return []",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_expressions ("
+ },
+ {
+  "name": "rotation-term-dropped",
+  "file": "scripts/testing/map_style.py",
+  "old": " + twist * (dc / sc) * (dh / sh))",
+  "new": ")",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_ciede2000_matches_published_pairs ("
+ },
+ {
+  "name": "dark-icon-missing",
+  "file": "scripts/mapassets/icons.py",
+  "old": "zip(('', '-dark'), draw(name, scale))",
+  "new": "zip(('',), draw(name, scale))",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_both_sizes_hold_every_icon_for_both_maps_in_its_own_cell ("
+ },
+ {
+  "name": "palette-label-too-faint",
+  "file": "scripts/mapassets/build.py",
+  "old": "'label-poi': '#414a56'",
+  "new": "'label-poi': '#8f98a4'",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_map_style"
+  ],
+  "expect": "test_the_named_values_pass ("
+ }
+]
