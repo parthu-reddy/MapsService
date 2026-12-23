@@ -873,8 +873,10 @@ def exposure(target, config):
 
 PUBLIC_CHECKS = ('tls_edge', 'session', 'private_not_cached', 'unknown_api_404', 'web_index', 'web_assets', 'web_sign_in',
                  'http_redirect', *(f'closed:{path}' for path in CLOSED_PATHS))
-# Vite lists a lazy chunk's files in the entry bundle's __vite__mapDeps (captured from the live bundle, 10 Dec 2026).
-SIGN_IN_CHUNK = re.compile(rb'"assets/(Sheet-[A-Za-z0-9_-]+)\.(js|css)"')
+# Vite lists the files a script loads later in its __vite__mapDeps. The page loads in steps, so the entry names the shell's
+# files and only those name the sign-in's (captured from the live bundle, 23 Dec 2026).
+LAZY_FILE = re.compile(rb'"assets/([A-Za-z0-9_.-]+\.(?:js|css))"')
+LAZY_FILES_LIMIT = 60
 # labouffe's shared sign-in (@labouffe/ui): its scoped root attribute, its copy, and its reset scoped to that root.
 SIGN_IN_ROOT, SIGN_IN_COPY = b'data-lb-ui', b'Send One-Time OTP'
 SIGN_IN_SCOPE = re.compile(rb'@scope\s*\(\[data-lb-ui\]\)')
@@ -887,20 +889,25 @@ def sign_in_served(bundles, fetch):
     apps/web/labouffe-ui.pin.json) and its stylesheet, with the reset scoped to the screen and labouffe's typeface
     served from Maps itself. A deploy that serves the old Maps form, a stale bundle, a missing chunk or a font that
     falls back to the app's HTML fails here by name."""
-    found = {}
-    for body in bundles:
-        for match in SIGN_IN_CHUNK.finditer(body):
-            found.setdefault(match[2], match[0].decode().strip('"'))
-    if set(found) != {b'js', b'css'}:
+    scripts, styles, seen, unread = [], [], set(), list(bundles)
+    while unread:
+        for name in LAZY_FILE.findall(unread.pop()):
+            if name in seen:
+                continue
+            seen.add(name)
+            if len(seen) > LAZY_FILES_LIMIT:
+                return False
+            code, headers, body = fetch('/assets/' + name.decode())
+            script = name.endswith(b'.js')
+            if code != 200 or ('javascript' if script else 'text/css') not in (headers.get('Content-Type') or ''):
+                return False
+            (scripts if script else styles).append(body)
+            if script:
+                unread.append(body)
+    if not any(SIGN_IN_ROOT in script and SIGN_IN_COPY in script for script in scripts):
         return False
-    code, headers, script = fetch('/' + found[b'js'])
-    if code != 200 or 'javascript' not in (headers.get('Content-Type') or '') or SIGN_IN_ROOT not in script \
-            or SIGN_IN_COPY not in script:
-        return False
-    code, headers, style = fetch('/' + found[b'css'])
-    font = SIGN_IN_FONT.search(style)
-    if code != 200 or 'text/css' not in (headers.get('Content-Type') or '') or SIGN_IN_SCOPE.search(style) is None \
-            or font is None:
+    font = next(filter(None, map(SIGN_IN_FONT.search, styles)), None)
+    if font is None or not any(map(SIGN_IN_SCOPE.search, styles)):
         return False
     code, headers, face = fetch(font[1].decode())
     return code == 200 and 'font/woff2' in (headers.get('Content-Type') or '') and face.startswith(b'wOF2')

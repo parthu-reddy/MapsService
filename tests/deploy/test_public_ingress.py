@@ -625,6 +625,18 @@ class PublicVerify(unittest.TestCase):
                 results = self.verify(self.routes(override))
                 self.assertEqual([n for n, ok in results.items() if not ok], [name])
 
+    def test_the_sign_in_is_found_through_the_scripts_that_name_it(self):
+        """The live page of 23 December 2026: the entry names the shell, and the shell names the sign-in and the styles."""
+        script, style = {'content-type': 'text/javascript'}, {'content-type': 'text/css'}
+        split = self.SHEET_CSS.index(b'@layer')
+        routes = {('https', '/assets/app-1.js'): (200, script, b'm.f=["assets/Shell-a.js","assets/Shell-b.css"]'),
+                  ('https', '/assets/Shell-a.js'): (200, script, b'm.f=["assets/app-1.js","assets/Sheet-vLV60kkC.js","assets/own-c.css"]'),
+                  ('https', '/assets/Shell-b.css'): (200, style, self.SHEET_CSS[:split]),
+                  ('https', '/assets/own-c.css'): (200, style, self.SHEET_CSS[split:])}
+        self.assertEqual([n for n, ok in self.verify(self.routes(routes)).items() if not ok], [])
+        routes['https', '/assets/Shell-a.js'] = (200, script, b'm.f=["assets/own-c.css"]')
+        self.assertEqual([n for n, ok in self.verify(self.routes(routes)).items() if not ok], ['web_sign_in'])
+
     def test_each_shared_sign_in_fault_fails_only_web_sign_in(self):
         sheet, css = ('https', '/assets/Sheet-vLV60kkC.js'), ('https', '/assets/Sheet-0-VJSSk0.css')
         faults = {
