@@ -3,7 +3,7 @@
   "status": "implementation_in_progress",
   "active_unit_id": "OG10",
   "current_work_package_id": "P06-W05",
-  "updated_at_utc": "2026-12-23T13:58:11.221807+00:00",
+  "updated_at_utc": "2026-12-23T23:45:29.142354+00:00",
   "work_packages": {
     "P00-W01": {
       "id": "P00-W01",
@@ -42255,16 +42255,28 @@
       "run_id": "20261027T034113.295341Z"
     },
     "P06-T024": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P06/scenarios/P06-T024/manifest.json",
-      "run_id": "20261027T041452.419328Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+      "run_id": "20261223T233035.516233Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P06/scenarios/P06-T024/manifest.json",
+        "run_id": "20261027T041452.419328Z"
+      }
     },
     "P06-T025": {
-      "status": "out_of_date",
-      "scope": "browser_fixture_acceptance",
-      "evidence_path": "evidence/P06/scenarios/P06-T025/manifest.json",
-      "run_id": "20261027T041452.419328Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers.",
+      "run_id": "20261223T233035.516233Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "browser_fixture_acceptance",
+        "evidence_path": "evidence/P06/scenarios/P06-T025/manifest.json",
+        "run_id": "20261027T041452.419328Z"
+      }
     },
     "P07-T005": {
       "status": "passed",
@@ -42963,10 +42975,16 @@
       "run_id": "20261027T075945.870167Z"
     },
     "P06-T016": {
-      "status": "out_of_date",
-      "scope": "native_archive_and_independent_map_client_fixture_acceptance",
-      "evidence_path": "evidence/P06/scenarios/P06-T016/manifest.json",
-      "run_id": "20261027T075945.870167Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (missing) in 5 browsers.",
+      "run_id": "20261223T232603.601380Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "native_archive_and_independent_map_client_fixture_acceptance",
+        "evidence_path": "evidence/P06/scenarios/P06-T016/manifest.json",
+        "run_id": "20261027T075945.870167Z"
+      }
     },
     "P11-T013": {
       "status": "out_of_date",
@@ -43143,10 +43161,16 @@
       "run_id": "20261027T094059.917013Z"
     },
     "P06-T015": {
-      "status": "out_of_date",
-      "scope": "current_synthetic_public_assets_and_native_domain_fixture_procedure",
-      "evidence_path": "evidence/P06/scenarios/P06-T015/manifest.json",
-      "run_id": "20261027T094059.917013Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers.",
+      "run_id": "20261223T232603.601380Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "current_synthetic_public_assets_and_native_domain_fixture_procedure",
+        "evidence_path": "evidence/P06/scenarios/P06-T015/manifest.json",
+        "run_id": "20261027T094059.917013Z"
+      }
     },
     "P06-T006": {
       "status": "passed",
@@ -43257,10 +43281,16 @@
       "run_id": "20261027T103302.434900Z"
     },
     "P12-T008": {
-      "status": "out_of_date",
-      "scope": "current_supported_browser_negative_imagery_navigation_procedure",
-      "evidence_path": "evidence/P12/scenarios/P12-T008/manifest.json",
-      "run_id": "20261027T114324.409807Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers.",
+      "run_id": "20261223T233035.516233Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "current_supported_browser_negative_imagery_navigation_procedure",
+        "evidence_path": "evidence/P12/scenarios/P12-T008/manifest.json",
+        "run_id": "20261027T114324.409807Z"
+      }
     },
     "P14-T001": {
       "status": "passed",
@@ -43719,10 +43749,16 @@
       "run_id": "20261027T193044.026691Z"
     },
     "P13-T003": {
-      "status": "out_of_date",
-      "scope": "Native semantic asset-reference rejection and independent rendered compatible-bundle procedure.",
-      "evidence_path": "evidence/P13/scenarios/P13-T003/manifest.json",
-      "run_id": "20261027T193219.363460Z"
+      "status": "passed",
+      "evidence_path": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 1 browser.",
+      "run_id": "20261223T232603.601380Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Native semantic asset-reference rejection and independent rendered compatible-bundle procedure.",
+        "evidence_path": "evidence/P13/scenarios/P13-T003/manifest.json",
+        "run_id": "20261027T193219.363460Z"
+      }
     },
     "P13-T013": {
       "status": "out_of_date",
@@ -43803,10 +43839,16 @@
       "run_id": "maps-public-fixture-review-20261028T061208"
     },
     "P06-T019": {
-      "status": "out_of_date",
-      "scope": "Declared pinned fixture/browser procedure: malformed public filter and injection values receive safe refusals, with current fixed A/B authority and independent minimal client prerequisites",
-      "evidence_path": "evidence/P06/scenarios/P06-T019/manifest.json",
-      "run_id": "filter-review-20261029T113101.377879Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: map tests (public view link restores, public view link rejects) in 5 browsers.",
+      "run_id": "20261223T233035.516233Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Declared pinned fixture/browser procedure: malformed public filter and injection values receive safe refusals, with current fixed A/B authority and independent minimal client prerequisites",
+        "evidence_path": "evidence/P06/scenarios/P06-T019/manifest.json",
+        "run_id": "filter-review-20261029T113101.377879Z"
+      }
     },
     "P13-T026": {
       "status": "passed",
@@ -43815,10 +43857,16 @@
       "run_id": "20261029T220954.500131Z"
     },
     "P06-T021": {
-      "status": "out_of_date",
-      "scope": "Complete original feature-inspector procedure in declared self-authored native MVT/source fixture and supported five-profile desktop/emulated-browser scope at root/subpath, with separate actual native discovery, two fixed Go overlay actors and independent MapLibre prerequisite.",
-      "evidence_path": "evidence/P06/scenarios/P06-T021/manifest.json",
-      "run_id": "20261029T223722.133080Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261223T234243.801424Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original feature-inspector procedure in declared self-authored native MVT/source fixture and supported five-profile desktop/emulated-browser scope at root/subpath, with separate actual native discovery, two fixed Go overlay actors and independent MapLibre prerequisite.",
+        "evidence_path": "evidence/P06/scenarios/P06-T021/manifest.json",
+        "run_id": "20261029T223722.133080Z"
+      }
     },
     "P13-T023": {
       "status": "passed",
@@ -43947,10 +43995,16 @@
       "run_id": "20261101T053943.288854Z"
     },
     "P12-T007": {
-      "status": "out_of_date",
-      "scope": "Complete original declared local procedure: Complete decoder/rendered seams, known elevations, voids and native-overzoom original fixture assertions. Existing actual-TIFF engineering pixels remain non-admission evidence; no source admission or bridge deck precision claimed. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
-      "evidence_path": "evidence/P12/scenarios/P12-T007/manifest.json",
-      "run_id": "20261101T062328.772647Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser.",
+      "run_id": "20261223T234347.084332Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Complete original declared local procedure: Complete decoder/rendered seams, known elevations, voids and native-overzoom original fixture assertions. Existing actual-TIFF engineering pixels remain non-admission evidence; no source admission or bridge deck precision claimed. Full owning work-package/deployment/source/operator/Java and production gates remain separate.",
+        "evidence_path": "evidence/P12/scenarios/P12-T007/manifest.json",
+        "run_id": "20261101T062328.772647Z"
+      }
     },
     "P13-T008": {
       "status": "passed",
@@ -44091,16 +44145,28 @@
       "run_id": "20261102T104614.849820Z"
     },
     "P06-T017": {
-      "status": "out_of_date",
-      "scope": "Original bounded local terrain/imagery capability procedure with actual user-approved DSM, pinned fixture/actors/independent client and desktop/Android root/subpath rendering.",
-      "evidence_path": "evidence/P06/scenarios/P06-T017/manifest.json",
-      "run_id": "20261102T130429.659603Z"
+      "status": "passed",
+      "evidence_path": "evidence/P06/P06-T017/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261223T234347.084332Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Original bounded local terrain/imagery capability procedure with actual user-approved DSM, pinned fixture/actors/independent client and desktop/Android root/subpath rendering.",
+        "evidence_path": "evidence/P06/scenarios/P06-T017/manifest.json",
+        "run_id": "20261102T130429.659603Z"
+      }
     },
     "P12-T006": {
-      "status": "out_of_date",
-      "scope": "Original missing/withheld-to-accepted terrain fixture procedure using the exact bounded user-approved actual DSM and original-TIFF pixel references.",
-      "evidence_path": "evidence/P12/scenarios/P12-T006/manifest.json",
-      "run_id": "20261102T130429.659603Z"
+      "status": "passed",
+      "evidence_path": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
+      "scope": "Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+      "run_id": "20261223T234347.084332Z",
+      "previous_state": {
+        "status": "out_of_date",
+        "scope": "Original missing/withheld-to-accepted terrain fixture procedure using the exact bounded user-approved actual DSM and original-TIFF pixel references.",
+        "evidence_path": "evidence/P12/scenarios/P12-T006/manifest.json",
+        "run_id": "20261102T130429.659603Z"
+      }
     },
     "P12-T032": {
       "status": "passed",

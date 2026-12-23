@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "P06-T015",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers.",
+  "command": [
+    "python3 scripts/mapassets/probe.py"
+  ],
+  "started_at_utc": "2026-12-23T23:26:23.191000+00:00",
+  "finished_at_utc": "2026-12-23T23:27:43.483648+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "0a5f536f5eee63a0928dfbbc6bc09f80bddc1b83d3ec752ddec7e32ea65f36f3",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "c84c4227aa4dadd70bfb2edebb8f5f59de18a77c1926d129cf85faaae64687f8",
+    "tests/e2e/assets/assets.spec.ts": "dd78eeebd14cf93e551ab1aa6f4d07b8c8e54b51c607b194ed01e647c0874ce4"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T015/rebuilt-page/browser-steps.json",
+      "sha256": "c4897ea0492781942bf382576d768f71aa36bdd75e9a280720aab65ba235c343"
+    },
+    {
+      "path": "evidence/P06/P06-T015/rebuilt-page/runs/assets-20261223T232603.601380Z.json",
+      "sha256": "da9da29f19b0890ba4d5474b57658d22a90f2ba4f101ce9c4c99b249c0d1e9da"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

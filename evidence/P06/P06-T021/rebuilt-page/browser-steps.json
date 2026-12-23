@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "P06-T021",
+  "verdict": "passed",
+  "commit": "fc4012682269f87ff27fe4abcb6cd0510d914274",
+  "passed_tests": {
+    "inspector": {
+      "chromium-desktop": [
+        "canonical inspector clears previous detail on malformed-name",
+        "canonical inspector clears previous detail on missing",
+        "canonical inspector clears previous detail on wrong-id",
+        "canonical inspector distinguishes same-number node and way on one source release",
+        "canonical inspector gives explicit deleted tile-reference state",
+        "canonical inspector gives explicit stale tile-reference state",
+        "canonical inspector ignores late details after a new typed selection",
+        "canonical inspector keeps missing source name and address unknown"
+      ]
+    },
+    "map": {
+      "chromium-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "firefox-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "webkit-desktop": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "chromium-android-emulated": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ],
+      "webkit-ios-emulated": [
+        "inspector preserves type-qualified IDs, exact release and unknown fields; map clicks select"
+      ]
+    }
+  },
+  "earlier_receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}

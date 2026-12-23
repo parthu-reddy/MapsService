@@ -2,9 +2,9 @@
   "schema_version": 1,
   "delivery_target": 211,
   "baseline_passed": 296,
-  "current_passed": 407,
-  "new_passed": 111,
-  "remaining": 100,
+  "current_passed": 418,
+  "new_passed": 122,
+  "remaining": 89,
   "production_ready": false,
   "rows": [
     {
@@ -2374,7 +2374,7 @@
       "title": "Terrain and imagery capability state is truthful",
       "owner": "OG08",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T017",
         "phase_id": "P06",
@@ -2437,8 +2437,8 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG08_PublicMapHosting/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the terrain and imagery states were read from the old layer panel. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T017/rebuilt-page/manifest.json",
       "non_java_continuation": {
         "evidence_directory": "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z",
         "remaining_original_assertions": [
@@ -2454,7 +2454,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": true,
         "current_identity_gateway_flag": false,
@@ -2559,7 +2559,7 @@
       "title": "Malformed filter and injection values never become SQL",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T019",
         "phase_id": "P06",
@@ -2623,11 +2623,11 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Create public view link'). The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (public view link restores, public view link rejects) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T019/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T019/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T020",
@@ -2709,7 +2709,7 @@
       "title": "Feature inspector distinguishes types releases and missing attributes",
       "owner": "OG09",
       "group": "procedure_review",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T021",
         "phase_id": "P06",
@@ -2766,12 +2766,12 @@
       "transitive_external_gates": [],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG09_MapExperienceAndFeatureInspection/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Browse visible features'). The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P06/P06-T021/rebuilt-page/manifest.json",
       "review": "evidence/P06/inspector-acceptance/20261029T223722.133080Z/reviews/P06-T021.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T021/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T026",
@@ -6046,7 +6046,7 @@
       "title": "Terrain hillshade requires admitted DEM",
       "owner": "OG16",
       "group": "source_dem_admission",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T006",
         "phase_id": "P12",
@@ -6110,8 +6110,8 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): hillshade was switched on in the old layer panel. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser; map tests (inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T006/rebuilt-page/manifest.json",
       "non_java_nine_20261102": {
         "status": "unfinished",
         "review": "evidence/acceptance/non-java-nine/20261102T072249.346252Z/original-nine-review.json",
@@ -6124,7 +6124,7 @@
       "ownership_plan": "docs/implementation-plan/18-IDENTITY-ONLY-JAVA-BOUNDARY.md",
       "primary_gate": "source_review",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it.",
+      "next_action": null,
       "classification_review_20261102": {
         "previous_java_flag": false,
         "current_identity_gateway_flag": false,
@@ -6137,7 +6137,7 @@
       "title": "DEM encoding seams voids and zoom behaviour",
       "owner": "OG16",
       "group": "source_dem_admission",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T007",
         "phase_id": "P12",
@@ -6189,12 +6189,12 @@
       ],
       "checklist_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/checklist.md",
       "validation_path": "phased-plan/04_MapAndSpatialFeatures/OG16_TerrainAndHillshade/validation.md",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): elevation was shown and withdrawn with the old layer controls. The earlier pass stays as history and is not a failure.",
-      "verified_receipt": null,
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: terrain tests (elevation renders, known DEM pixels) in 1 browser. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
+      "verified_receipt": "evidence/P12/P12-T007/rebuilt-page/manifest.json",
       "remaining_original_assertions": [],
       "out_of_date_receipt": "evidence/P12/scenarios/P12-T007/manifest.json",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P12-T025",
@@ -13245,7 +13245,7 @@
     {
       "scenario_id": "P06-T015",
       "title": "Styles and required Indian scripts render from local assets",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T015",
         "phase_id": "P06",
@@ -13282,16 +13282,16 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/P06-T015/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T015/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): styles and scripts were rendered on the old page, and phase 8 replaced the styles, fonts and icons. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T016",
       "title": "Missing glyph or sprite shows explicit recoverable failure",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T016",
         "phase_id": "P06",
@@ -13326,11 +13326,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/P06-T016/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T016/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the missing-glyph failure and its recovery were shown on the old page, with its own retry button. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (missing) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T022",
@@ -13420,7 +13420,7 @@
     {
       "scenario_id": "P06-T024",
       "title": "Current location requires explicit consent",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T024",
         "phase_id": "P06",
@@ -13451,16 +13451,16 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/P06-T024/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T024/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place category'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T025",
       "title": "Denied timed-out and insecure-context location remain usable",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P06-T025",
         "phase_id": "P06",
@@ -13492,11 +13492,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P06/P06-T025/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P06/scenarios/P06-T025/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByLabel('Place category'), getByLabel('Place, address, PIN or coordinate'), getByLabel('Search latitude') and 8 more. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (location has no request before action, location denied, location timeout, location unavailable, location silent, location unsupported, location insecure) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P06-T030",
@@ -14747,7 +14747,7 @@
     {
       "scenario_id": "P12-T008",
       "title": "Satellite unavailable state is stable and informative",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P12-T008",
         "phase_id": "P12",
@@ -14780,11 +14780,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P12/P12-T008/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P12/scenarios/P12-T008/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): the unavailable imagery state was read in the old layer panel. The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: map tests (public view link rejects satellite, public view link rejects hybrid, inspector preserves) in 5 browsers. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P12-T024",
@@ -15012,7 +15012,7 @@
     {
       "scenario_id": "P13-T003",
       "title": "Style tile schema glyph and sprite compatibility",
-      "status": "out_of_date",
+      "status": "passed",
       "original_procedure": {
         "id": "P13-T003",
         "phase_id": "P13",
@@ -15051,11 +15051,11 @@
         "status": "planned",
         "applicability": "core"
       },
-      "verified_receipt": null,
+      "verified_receipt": "evidence/P13/P13-T003/rebuilt-page/manifest.json",
       "out_of_date_receipt": "evidence/P13/scenarios/P13-T003/manifest.json",
-      "decision": "Out of date since the page was rebuilt (LiquidGlassMapsUX, December 2026): its browser test used getByRole(button 'Dark'). The earlier pass stays as history and is not a failure.",
+      "decision": "Passed again on the rebuilt page, 2026-12-23. Browser steps of the original procedure on the rebuilt page: assets tests (streets and dark render) in 1 browser. The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated. Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip. Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them.",
       "blocked_by": null,
-      "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
+      "next_action": null
     },
     {
       "scenario_id": "P13-T013",
@@ -15154,7 +15154,7 @@
       "next_action": "Run the original procedure on the rebuilt page when the user asks for it."
     }
   ],
-  "updated_at_utc": "2026-12-23T13:58:11.221807+00:00",
+  "updated_at_utc": "2026-12-23T23:45:29.142354+00:00",
   "engineering_changes": [
     {
       "scenario_id": "P13-T026",

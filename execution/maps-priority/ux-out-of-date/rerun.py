@@ -92,7 +92,8 @@ CHECKS = {
     'XC-T028': {'studio': (('unadmitted extension',), FIVE)},
 }
 LIMITS = ['The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.',
-          'Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac\'s graphics chip.']
+          'Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac\'s graphics chip.',
+          'Other sessions used the same Docker on the night of the run, so a suite may have ended with "unrelated resources missing": their containers came and went. No test depends on them.']
 
 
 def sha(path):

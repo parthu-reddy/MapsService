@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "P06-T021",
+  "status": "passed",
+  "scope": "Browser steps of the original procedure on the rebuilt page: inspector tests (canonical inspector clears, canonical inspector ignores, canonical inspector keeps, canonical inspector distinguishes, canonical inspector gives explicit) in 1 browser; map tests (inspector preserves) in 5 browsers.",
+  "command": [
+    "python3 scripts/mapexperience/probe.py --inspector",
+    "python3 scripts/mapexperience/probe.py"
+  ],
+  "started_at_utc": "2026-12-23T23:31:06.208000+00:00",
+  "finished_at_utc": "2026-12-23T23:43:41.520503+00:00",
+  "inputs_sha256": {
+    "tests/e2e/shell.ts": "0a5f536f5eee63a0928dfbbc6bc09f80bddc1b83d3ec752ddec7e32ea65f36f3",
+    "tests/e2e/playwright.config.ts": "3bc0147fb232be066a4dcd6d99259e180dd631dc20dc12c6bb49981bb612d10c",
+    "execution/maps-priority/ux-out-of-date/rerun.py": "c84c4227aa4dadd70bfb2edebb8f5f59de18a77c1926d129cf85faaae64687f8",
+    "tests/e2e/mapexperience/workspace.spec.ts": "8d5a5aede1d1f611969c1d079edb6f6da2967909657e31d7d7fbf9b677f7f40b"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P06/P06-T021/rebuilt-page/browser-steps.json",
+      "sha256": "44ba5e76016526925b6d5edbe405296a696b192128ff84d9ea0dcf7b3187b2fc"
+    },
+    {
+      "path": "evidence/P06/P06-T021/rebuilt-page/runs/inspector-20261223T234243.801424Z.json",
+      "sha256": "6352673e505bd744b370cb95e3773bfa0ff802cc0ccfbcf3c01721fa979347e2"
+    },
+    {
+      "path": "evidence/P06/P06-T021/rebuilt-page/runs/map-20261223T233035.516233Z.json",
+      "sha256": "b688d4c0323bae6b9a0d167dad9409df1af6208d3a8cfd40aedb068793f3607f"
+    }
+  ],
+  "limitations": [
+    "The page steps ran again on the rebuilt page. Steps that need no page (database, engine, import and API checks) keep the earlier receipt named here; they were not repeated.",
+    "Owned fixtures, not real India data. Emulated phones, not physical devices. Chromium drew on the Mac's graphics chip.",
+    "Other sessions used the same Docker on the night of the run, so a suite may have ended with \"unrelated resources missing\": their containers came and went. No test depends on them."
+  ]
+}
