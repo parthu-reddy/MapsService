@@ -436,6 +436,71 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "none",
+              "start",
+              "start_right",
+              "start_left",
+              "destination",
+              "destination_right",
+              "destination_left",
+              "becomes",
+              "continue",
+              "slight_right",
+              "right",
+              "sharp_right",
+              "u_turn_right",
+              "u_turn_left",
+              "sharp_left",
+              "left",
+              "slight_left",
+              "ramp_straight",
+              "ramp_right",
+              "ramp_left",
+              "exit_right",
+              "exit_left",
+              "stay_straight",
+              "stay_right",
+              "stay_left",
+              "merge",
+              "roundabout_enter",
+              "roundabout_exit",
+              "ferry_enter",
+              "ferry_exit",
+              "transit",
+              "transit_transfer",
+              "transit_remain_on",
+              "transit_connection_start",
+              "transit_connection_transfer",
+              "transit_connection_destination",
+              "post_transit_connection_destination",
+              "merge_right",
+              "merge_left",
+              "elevator_enter",
+              "steps_enter",
+              "escalator_enter",
+              "building_enter",
+              "building_exit",
+              "level_change",
+              "park_vehicle"
+            ]
+          },
+          "street_names": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "roundabout_exit_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
           "instruction": {
             "type": "string",
             "minLength": 1,
@@ -459,6 +524,8 @@
           }
         },
         "required": [
+          "type",
+          "street_names",
           "instruction",
           "begin_shape_index",
           "end_shape_index",
@@ -680,6 +747,24 @@
             "minItems": 2,
             "maxItems": 16
           },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "via": {
+                "type": "array",
+                "maxItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              }
+            },
+            "required": [
+              "via"
+            ]
+          },
           "distance_m": {
             "type": "number",
             "minimum": 0
@@ -808,6 +893,7 @@
           "production_admitted",
           "coverage_validated",
           "requested_locations",
+          "summary",
           "distance_m",
           "duration_s",
           "legs",

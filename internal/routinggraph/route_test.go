@@ -14,24 +14,24 @@ import (
 
 // Frozen native response syntax; these are protocol-fault units, not native
 // routing evidence. Independent numeric expectations below are literal SI.
-const routeJSON = "{\"trip\":{\"status\":0,\"units\":\"kilometers\",\"locations\":[{\"lon\":77.592,\"lat\":12.97,\"original_index\":0,\"type\":\"break\"},{\"lon\":77.608,\"lat\":12.97,\"original_index\":1,\"type\":\"break\"}],\"summary\":{\"length\":1.735,\"time\":208.323},\"legs\":[{\"shape\":\"_`svW_{y~rC?_sN?_sN\",\"summary\":{\"length\":1.735,\"time\":208.323},\"maneuvers\":[{\"instruction\":\"Drive east.\",\"begin_shape_index\":0,\"end_shape_index\":2,\"length\":1.735,\"time\":208.323,\"travel_mode\":\"drive\",\"travel_type\":\"car\"}]}]}}"
+const routeJSON = "{\"trip\":{\"status\":0,\"units\":\"kilometers\",\"locations\":[{\"lon\":77.592,\"lat\":12.97,\"original_index\":0,\"type\":\"break\"},{\"lon\":77.608,\"lat\":12.97,\"original_index\":1,\"type\":\"break\"}],\"summary\":{\"length\":1.735,\"time\":208.323},\"legs\":[{\"shape\":\"_`svW_{y~rC?_sN?_sN\",\"summary\":{\"length\":1.735,\"time\":208.323},\"maneuvers\":[{\"type\":1,\"street_names\":[\"Owned Road\"],\"instruction\":\"Drive east.\",\"begin_shape_index\":0,\"end_shape_index\":2,\"length\":1.735,\"time\":208.323,\"travel_mode\":\"drive\",\"travel_type\":\"car\"}]}]}}"
 
 var routePoints = []Point{{Lon: 77.592, Lat: 12.97}, {Lon: 77.608, Lat: 12.97}}
 
 func TestRouteSIOrderAndProtocolDenial(t *testing.T) {
-	v, e := parseRoute([]byte(routeJSON), routePoints)
+	v, e := parseRoute(context.Background(), []byte(routeJSON), routePoints)
 	if e != nil || v.Distance != 1735 || v.Duration != 208.323 || v.Legs[0].Geometry[0] != [2]float64{77.592, 12.97} || v.Legs[0].Maneuvers[0].Distance != 1735 {
 		t.Fatal(v, e)
 	}
 	for _, change := range [][2]string{{`"length":1.735`, `"length":null`}, {`"time":208.323`, `"time":-1`}, {`"time":208.323`, `"unknown":208.323`}, {`"status":0`, `"unknown":0`}, {`"kilometers"`, `"miles"`}, {`"original_index":1`, `"original_index":0`}, {`"end_shape_index":2`, `"end_shape_index":3`}, {`"drive"`, `"bicycle"`}, {`"car"`, `"truck"`}, {`"lat":12.97`, `"lat":77.592`}, {`?_sN?_sN`, `?`}, {`"time":208.323`, `"time":1e309`}} {
 		raw := strings.ReplaceAll(routeJSON, change[0], change[1])
-		if _, e := parseRoute([]byte(raw), routePoints); e == nil {
+		if _, e := parseRoute(context.Background(), []byte(raw), routePoints); e == nil {
 			t.Fatal("accepted malformed response", change)
 		}
 	}
 	// Reject total/leg disagreement without deriving the expected value from code.
 	raw := strings.Replace(routeJSON, `"length":1.735`, `"length":9`, 1)
-	if _, e := parseRoute([]byte(raw), routePoints); e == nil {
+	if _, e := parseRoute(context.Background(), []byte(raw), routePoints); e == nil {
 		t.Fatal("inconsistent summaries")
 	}
 	for _, s := range []string{"", "?", "!", strings.Repeat("~", 20), "??", strings.Repeat("??", 1001)} {

@@ -64,22 +64,22 @@ func TestProfileNativeModesSIAndBoundaries(t *testing.T) {
 }
 func TestProfileModeNormalizationRetainsDismountAndRejectsWrongCosting(t *testing.T) {
 	raw := strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(routeJSON, `"summary":{`, `"summary":{"has_ferry":false,`), `"drive"`, `"bicycle"`), `"car"`, `"hybrid"`)
-	route, _, modes, e := parseProfileCandidate([]byte(raw), routePoints, "bicycle", "hybrid")
+	route, _, modes, e := parseProfileCandidate(context.Background(), []byte(raw), routePoints, "bicycle", "hybrid")
 	if e != nil || route.Distance != 1735 || modes[0][0] != (NativeManeuverMode{"bicycle", "hybrid"}) {
 		t.Fatal(route, modes, e)
 	}
 	walk := strings.ReplaceAll(strings.ReplaceAll(raw, `"bicycle"`, `"pedestrian"`), `"hybrid"`, `"foot"`)
-	_, _, modes, e = parseProfileCandidate([]byte(walk), routePoints, "bicycle", "hybrid")
+	_, _, modes, e = parseProfileCandidate(context.Background(), []byte(walk), routePoints, "bicycle", "hybrid")
 	if e != nil || modes[0][0].Mode != "pedestrian" {
 		t.Fatal(modes, e)
 	}
 	for _, mode := range []string{"drive", "truck", "motorcycle", "transit"} {
 		bad := strings.ReplaceAll(raw, `"bicycle"`, `"`+mode+`"`)
-		if _, _, _, e = parseProfileCandidate([]byte(bad), routePoints, "bicycle", "hybrid"); e == nil {
+		if _, _, _, e = parseProfileCandidate(context.Background(), []byte(bad), routePoints, "bicycle", "hybrid"); e == nil {
 			t.Fatal("wrong native mode", mode)
 		}
 	}
-	if _, _, _, e = parseProfileCandidate([]byte(raw), routePoints, "drive", "car"); e == nil {
+	if _, _, _, e = parseProfileCandidate(context.Background(), []byte(raw), routePoints, "drive", "car"); e == nil {
 		t.Fatal("bicycle silently mapped to car")
 	}
 }

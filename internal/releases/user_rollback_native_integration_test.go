@@ -111,9 +111,9 @@ func TestNativeReleaseUserRollback(t *testing.T) {
 	options := routinggraph.ProfileOptions{Profile: "car"}
 	profile, e := options.Release("upgrade-graph")
 	must(e)
-	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: "upgrade-graph", ProfileRelease: profile, Profile: "car", ETAModel: "static_model"}, NativeMode: "drive", NativeType: "car"}}
+	d := routinggraph.Direction{ProfileRoute: routinggraph.ProfileRoute{Route: routinggraph.Route{GraphRelease: "upgrade-graph", ProfileRelease: profile, Profile: "car", ETAModel: "static_model", Summary: routinggraph.RouteSummary{Via: []string{}}}, NativeMode: "drive", NativeType: "car"}}
 	d.Requested = []routinggraph.Point{{Lon: 77.5, Lat: 12.9}, {Lon: 77.51, Lat: 12.9}}
-	d.Legs = []routinggraph.Leg{{Index: 0, Geometry: [][2]float64{{77.5, 12.9}, {77.505, 12.901}, {77.51, 12.9}}, Distance: 100, Duration: 10, Maneuvers: []routinggraph.Maneuver{{Instruction: "Retain selected path", Begin: 0, End: 2, Distance: 100, Duration: 10}}}}
+	d.Legs = []routinggraph.Leg{{Index: 0, Geometry: [][2]float64{{77.5, 12.9}, {77.505, 12.901}, {77.51, 12.9}}, Distance: 100, Duration: 10, Maneuvers: []routinggraph.Maneuver{{Type: "continue", StreetNames: []string{}, Instruction: "Retain selected path", Begin: 0, End: 2, Distance: 100, Duration: 10}}}}
 	d.ManeuverModes = [][]routinggraph.NativeManeuverMode{{{Mode: "drive", Type: "car"}}}
 	d.EdgeWalks = [][]routinggraph.ProfileEdge{{{ID: "18446744073709551615", Way: "9007199254740993", Forward: true, Begin: 0, End: 2}}}
 	d.Distance = 100

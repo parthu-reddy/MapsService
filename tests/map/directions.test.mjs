@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
+import {readFile} from 'node:fs/promises';
 registerHooks({resolve(specifier,context,nextResolve){return nextResolve(specifier==='../areas/response'&&context.parentURL?.endsWith('/analyses.ts')?specifier+'.ts':['./model','./release'].includes(specifier)&&context.parentURL?.endsWith('/directions.ts')?specifier+'.ts':specifier,context);}});
-const {checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
+const {MANEUVER_TYPES,checkDirections,checkRouteCapabilities,routeRequest,directionRequest}=await import('../../apps/web/src/map/directions.ts');
 const {ReleaseClient}=await import('../../apps/web/src/map/release.ts');
 const hash=c=>'sha256:'+c.repeat(64);
 const caps={graph_release:hash('1'),coverage_snapshot:hash('2'),profile_gate:hash('3'),production_admitted:false,eta_model:'static_model',live_traffic:false,departure_time:false,ferry_exclusion:true,modes:['car','truck','bicycle','pedestrian'].map(profile=>({profile,available:true,reason:'SYNTHETIC_CORPUS_ONLY'}))};
 const q=routeRequest([['77','12'],['77.001','12']],'car',caps,false,[]);
-function result(){return {id:hash('4'),coverage_snapshot:hash('2'),coverage_source_release_id:'00000000-0000-4000-8000-000000000905',profile_gate:hash('3'),alternatives_supported:true,routes:[{id:hash('5'),graph_release:hash('1'),profile_release:hash('6'),profile:'car',eta_model:'static_model',production_admitted:false,coverage_validated:true,requested_locations:q.locations,distance_m:110,duration_s:12,legs:[{index:0,coordinates:[[77,12],[77.001,12]],distance_m:110,duration_s:12,maneuvers:[{instruction:'Continue east.',begin_shape_index:0,end_shape_index:1,distance_m:110,duration_s:12}]}],maneuver_modes:[[{travel_mode:'drive',travel_type:'car'}]],edge_walks:[[{edge_id:'9007199254740993',osm_way_id:'41',forward:true,begin_shape_index:0,end_shape_index:1}]]}]};}
+function result(){return {id:hash('4'),coverage_snapshot:hash('2'),coverage_source_release_id:'00000000-0000-4000-8000-000000000905',profile_gate:hash('3'),alternatives_supported:true,routes:[{id:hash('5'),graph_release:hash('1'),profile_release:hash('6'),profile:'car',eta_model:'static_model',production_admitted:false,coverage_validated:true,requested_locations:q.locations,summary:{via:['NH 44']},distance_m:110,duration_s:12,legs:[{index:0,coordinates:[[77,12],[77.001,12]],distance_m:110,duration_s:12,maneuvers:[{type:'roundabout_enter',street_names:['NH 44','Hosur Road'],roundabout_exit_count:2,instruction:'Continue east.',begin_shape_index:0,end_shape_index:1,distance_m:110,duration_s:12}]}],maneuver_modes:[[{travel_mode:'drive',travel_type:'car'}]],edge_walks:[[{edge_id:'9007199254740993',osm_way_id:'41',forward:true,begin_shape_index:0,end_shape_index:1}]]}]};}
 test('route request preserves visit order repeated stops and strict SI units',()=>{
  assert.deepEqual(q.locations,[{lon:77,lat:12},{lon:77.001,lat:12}]);
  assert.equal(routeRequest([['1','2'],['2','2'],['1','2']],'car',caps,false,[]).locations.length,3);assert.equal(routeRequest(Array.from({length:16},(_,i)=>[String(1+i/10),'2']),'car',caps,false,[]).locations.length,16);
@@ -53,6 +54,24 @@ test('response identity geometry SI summaries and narrative are one checked unit
  const res3=result(),r1=structuredClone(res3.routes[0]),r2={...structuredClone(res3.routes[0]),id:hash('7')},r3={...structuredClone(res3.routes[0]),id:hash('9')};
  res3.routes=[r1,r2,r3];assert.equal(checkDirections(res3,q).routes.length,3);
  const r4={...structuredClone(res3.routes[0]),id:hash('b')};assert.throws(()=>checkDirections({...res3,routes:[r1,r2,r3,r4]},q),/inconsistent/);
+});
+test('maneuver type, street names, exit count and via are checked, and types match the contract',async()=>{
+ const step=s=>s.routes[0].legs[0].maneuvers[0],spec=JSON.parse(await readFile(new URL('../../contracts/openapi/routing-directions-candidate-v1.json',import.meta.url),'utf8'));
+ assert.deepEqual([...MANEUVER_TYPES],spec.components.schemas.RouteManeuver.properties.type.enum);
+ for(const type of MANEUVER_TYPES){const s=result();step(s).type=type;assert.equal(step(checkDirections(s,q)).type,type);}
+ for(const accept of [
+  s=>delete step(s).roundabout_exit_count,s=>step(s).roundabout_exit_count=99,s=>{step(s).street_names=[];s.routes[0].summary.via=[];},
+  s=>step(s).street_names=['NH 44','b','c','d'],s=>step(s).street_names=['NH 44','x'.repeat(256)],s=>step(s).street_names=['NH 44','ರ'.repeat(85)]
+ ]){const s=result();accept(s);checkDirections(s,q);}
+ for(const mutate of [
+  s=>delete step(s).type,s=>step(s).type=10,s=>step(s).type='hover',s=>step(s).type='toString',s=>step(s).type=['right'],
+  s=>delete step(s).street_names,s=>step(s).street_names=null,s=>step(s).street_names='NH 44',s=>step(s).street_names=['NH 44','b','c','d','e'],
+  s=>step(s).street_names=['NH 44',''],s=>step(s).street_names=['NH 44',7],s=>step(s).street_names=['NH 44','x'.repeat(257)],s=>step(s).street_names=['NH 44','ರ'.repeat(86)],
+  s=>step(s).roundabout_exit_count=0,s=>step(s).roundabout_exit_count=100,s=>step(s).roundabout_exit_count=1.5,s=>step(s).roundabout_exit_count='2',s=>step(s).roundabout_exit_count=null,
+  s=>delete s.routes[0].summary,s=>s.routes[0].summary=null,s=>s.routes[0].summary={},s=>s.routes[0].summary.via='NH 44',s=>s.routes[0].summary.via=[''],
+  s=>s.routes[0].summary.via=['NH 44','NH 44'],s=>s.routes[0].summary.via=['A road the route never uses'],
+  s=>{step(s).street_names=['a','b','c'];s.routes[0].summary.via=['a','b','c'];}
+ ]){const s=result();mutate(s);assert.throws(()=>checkDirections(s,q),/inconsistent/,mutate.toString());}
 });
 test('only explicit validated static modes can be offered',()=>{
  assert.equal(checkRouteCapabilities(caps),caps);

@@ -162,7 +162,7 @@ func (l Lease) routeProfileCandidate(parent context.Context, points []Point, opt
 	if e != nil {
 		return ProfileRoute{}, e
 	}
-	route, ferry, modes, e := parseProfileCandidate(raw, points, mode, kind)
+	route, ferry, modes, e := parseProfileCandidate(ctx, raw, points, mode, kind)
 	if e != nil {
 		return ProfileRoute{}, e
 	}
@@ -208,10 +208,10 @@ func (l Lease) profileCallMedia(ctx context.Context, path string, body []byte, m
 	}
 	return raw, nil
 }
-func parseProfileCandidate(raw []byte, points []Point, mode, kind string) (Route, bool, [][]NativeManeuverMode, error) {
-	return parseProfileCandidateLimit(raw, points, mode, kind, RouteVertexLimit)
+func parseProfileCandidate(ctx context.Context, raw []byte, points []Point, mode, kind string) (Route, bool, [][]NativeManeuverMode, error) {
+	return parseProfileCandidateLimit(ctx, raw, points, mode, kind, RouteVertexLimit)
 }
-func parseProfileCandidateLimit(raw []byte, points []Point, mode, kind string, vertexLimit int) (Route, bool, [][]NativeManeuverMode, error) {
+func parseProfileCandidateLimit(ctx context.Context, raw []byte, points []Point, mode, kind string, vertexLimit int) (Route, bool, [][]NativeManeuverMode, error) {
 	// Verify actual native mode before adapting its common geometry/metrics to
 	// the existing strict W02 parser. This explicit DTO normalization cannot
 	// convert a wrongly costed route into an accepted mode.
@@ -263,7 +263,7 @@ func parseProfileCandidateLimit(raw []byte, points []Point, mode, kind string, v
 	trip["legs"], _ = json.Marshal(legs)
 	doc["trip"], _ = json.Marshal(trip)
 	adapted, _ := json.Marshal(doc)
-	route, e := parseRouteLimit(adapted, points, vertexLimit)
+	route, e := parseRouteLimit(ctx, adapted, points, vertexLimit)
 	return route, *summary.Ferry, modes, e
 }
 

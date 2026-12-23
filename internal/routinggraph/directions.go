@@ -170,7 +170,7 @@ func (l Lease) directionsAttempt(ctx context.Context, points []Point, opt Profil
 	out := make([]Direction, 0, len(candidates))
 	seen := map[string]bool{}
 	for _, candidate := range candidates {
-		route, ferry, modes, err := parseProfileCandidateLimit(candidate, points, native.mode, native.kind, l.vertexLimit())
+		route, ferry, modes, err := parseProfileCandidateLimit(ctx, candidate, points, native.mode, native.kind, l.vertexLimit())
 		if err != nil {
 			return nil, nil, err
 		}

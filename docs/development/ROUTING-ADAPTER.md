@@ -32,6 +32,13 @@ Summary, leg and maneuver totals must agree within declared native rounding
 budgets (one metre per rounded contribution; 0.01 seconds per contribution).
 Maneuver index ranges must be continuous and span the corresponding leg.
 
+Every maneuver has a `type` word and a `street_names` list of at most four names,
+each at most 256 bytes; longer, blank and repeated names are left out. A
+`roundabout_exit_count` from 1 to 99 appears only when the engine gives one. The
+route's `summary.via` holds up to two street names covering the longest distance.
+An unknown engine type is returned as `continue` and logged once per route answer
+with `error_kind` `unknown_maneuver_type`.
+
 Bounds: 4,096 input bytes, 2–16 locations, 1,000 total decoded geometry vertices,
 64 KiB native response, 50 m native search cutoff/radius, one candidate request
 per handler, two-second native HTTP timeout, four-second total route context.

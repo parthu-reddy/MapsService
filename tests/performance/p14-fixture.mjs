@@ -12,6 +12,10 @@ import path from 'node:path';
 import {PROFILES} from '../../scripts/performance/mixed-public-load.mjs';
 
 const recorded=JSON.parse(await readFile(new URL('./fixtures/p14-live-answers.json',import.meta.url),'utf8'));
+// The route was recorded on 14 December 2026, before answers carried maneuver details, and staging can only be recorded
+// again after they are deployed (p14_oracle.py --record-answers). Until then these neutral values stand in for them here;
+// the file keeps what staging sent. Delete this loop with the next recording.
+for(const r of recorded.public.route.body.routes){r.summary={via:[]};for(const l of r.legs)for(const m of l.maneuvers){m.type='continue';m.street_names=[];}}
 export const sha=b=>createHash('sha256').update(b).digest('hex');
 export const USERS=[481,482,483,484,485,486],SMOKE_USERS=[481,482,483,484,485,486,487,488,489,490],ORIGIN='https://maps.example.test';
 const tileBody=Buffer.from('owned tile'),tileRelease='b'.repeat(64),pub=`/public/${'c'.repeat(64)}/tiles/`;
