@@ -73,7 +73,7 @@ Two things later packages need:
 ## P8.3, P8.5 and P8.6 record, 23 December 2026
 
 - **Fonts:** seven Noto files from the commit already pinned, with hash, size and licence in `font-lock.json`. The bundle has nine scripts,
-  32 glyph ranges and 54 files: 4,123,558 bytes of 4,194,304, so about 70 KB is left. Gateway change: ApiGateway `ec651aa`, local only.
+  32 glyph ranges and 54 files: 4,123,558 bytes of 4,194,304, so about 70 KB is left. Gateway change: ApiGateway `ec651aa`, merged in pull request 13.
 - **Second line:** from zoom 14, in the local script. The rule, and why a large city has none, is in `docs/development/MAP-ASSETS.md`.
 - **Contrast check:** `liquid_glass_ux.py phase8` passes on the bundle (lowest label 5.10:1, nearest colour 19.9). With place labels planted
   as `#9aa3ad`, `style_contrast` failed at 2.35:1.

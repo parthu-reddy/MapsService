@@ -12,7 +12,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       tests pass, unedited. Add the native PostGIS test and the cleanup table entry.
 - [x] **P7.3 · Sonnet** (after P7.2): Gateway policies for the new paths on `codex/maps-production-integration`, with
       tests.
-      Built 23 December 2026: ApiGateway `af88da5`, local only.
+      Built 23 December 2026: ApiGateway `af88da5`, merged in pull request 13.
 - [ ] **P7.4 · Opus** (after P7.2, P7.3): Security review of P7.2 and P7.3 before any interface uses them. Open the
       gateway PR.
       Reviewed 23 December 2026: owner-only access, first save, blocked accounts, unknown-ID answers, limits, body sizes, caching and logs.
@@ -63,7 +63,7 @@ Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has
 - **Two suites not run.** `make delivery-test` and `make permissions-test` need the pinned Keycloak image, which is not on this
   Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. They were not run before the ship either: run them before P7.4.
 - **Staging database.** Nothing is recreated: 0005 is unchanged, 0035 replaces its kind check and 0036 adds the first-save rule (changed at the merges, 23 December).
-- **Gateway.** The policies are ApiGateway `af88da5`, local only (P7.3).
+- **Gateway.** The policies are ApiGateway `af88da5`, merged in pull request 13 (P7.3).
 - **Erasure.** No route deletes a place for good; archive only hides it. The plan asks for no more.
 
 ## Why the live site hides three panels (read for P6.7 and P7.6, 23 December 2026)

@@ -107,6 +107,23 @@ class Admission(unittest.TestCase):
                     stack.map_data(config)
                 stack.map_data(config, Path(source))  # an explicit, admitted fixture set needs no pinned hash
 
+    def test_the_pinned_bundle_must_hold_exactly_the_files_the_page_requires(self):
+        required = sorted(stack.page_map_files())
+        self.assertIn('fonts/NotoSansTamil-Regular.ttf', required)
+        for label, names, accepted in (('exact', required, True), ('one missing', required[1:], False),
+                                       ('one more', [*required, 'fonts/Other.ttf'], False)):
+            with self.subTest(label), tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime:
+                fixtures(source, bundle=dict(synthetic=True, production_admitted=False, files={name: {} for name in names}))
+                pinned = {key: hashlib.sha256((Path(source)/path).read_bytes()).hexdigest() for key, path in (
+                    ('snapshot_manifest_sha256', stack_build.SNAPSHOT), ('bundle_manifest_sha256', stack_build.BUNDLE))}
+                config = dict(stack.load_config(), map_data=dict(fixtures=source, **pinned))
+                with mock.patch.object(stack, 'RUNTIME', Path(runtime)):
+                    if accepted:
+                        stack.map_data(config)
+                    else:
+                        with self.assertRaisesRegex(stack.CheckFailed, 'map_data_bundle_differs_from_page'):
+                            stack.map_data(config)
+
     def test_symbolic_links_in_a_fixture_are_refused(self):
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as runtime:
             fixtures(source)

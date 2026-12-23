@@ -31,7 +31,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       (needs the routing engine). **For P5.7:** `stack.py configure`, the mount and the memory limit do not know the index yet.
 - [x] **P5.4 · Sonnet** (after P5.3): Gateway policies for both `suggest` paths on `codex/maps-production-integration`,
       with tests.
-      Built 23 December 2026: ApiGateway `a617ad4`, local only. It admits the release-set path alone: no service with an index answers
+      Built 23 December 2026: ApiGateway `a617ad4`, merged in pull request 13. It admits the release-set path alone: no service with an index answers
       `/api/v1/suggest` directly, and the gateway admits only paths that a service serves.
 - [x] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
       and every rejection, on server and client.

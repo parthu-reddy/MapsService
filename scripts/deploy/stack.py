@@ -217,6 +217,12 @@ def web_inputs():
     return sha256_text(git(ROOT, 'ls-tree', '-r', 'HEAD', '--', 'apps/web'))
 
 
+def page_map_files():
+    """The files the page requires of a map bundle: REQUIRED_ASSETS in apps/web/src/map-assets/load.ts."""
+    text = (ROOT/'apps/web/src/map-assets/load.ts').read_text()
+    return set(re.findall(r'"([^"]+)"', re.search(r'REQUIRED_ASSETS[^=]*= \[(.*?)\];', text, re.S).group(1)))
+
+
 def map_data(config, fixtures=None):
     """Prepare the map-data fixtures in RUNTIME for the public origin. Admission (synthetic and not production-admitted)
     is checked on the source bytes before anything is copied or sent. The default source is the retained owned fixture
@@ -228,6 +234,10 @@ def map_data(config, fixtures=None):
         bundle = stack_build.sha256((source/stack_build.BUNDLE).read_bytes())
         if prepared['snapshot_sha256'] != settings['snapshot_manifest_sha256'] or bundle != settings['bundle_manifest_sha256']:
             raise CheckFailed('map_data_fixture_hash_differs')
+        # The page refuses a bundle with any other list of files, and then shows no map (23 Dec 2026: seven new fonts were
+        # merged while the configuration still named the bundle without them). national_basemap.py prepare --pin makes it.
+        if set(json.loads((source/stack_build.BUNDLE).read_bytes()).get('files') or {}) != page_map_files():
+            raise CheckFailed('map_data_bundle_differs_from_page')
     return prepared
 
 

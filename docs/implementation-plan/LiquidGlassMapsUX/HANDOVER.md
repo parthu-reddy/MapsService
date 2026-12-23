@@ -39,7 +39,8 @@ Asked by the CI/CD and UI/UX session on 23 December 2026, which relays the user'
 
 - Page, services and map bundle go out together: page and server each refuse the other's old shape (route answers, startup document).
 - `deploy/java-integration.json` pins gateway commit `ec651aa`.
-- The map bundle is built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
+- The map bundle is `.tools/deploy/oracle-staging/national-20261223-ten-fonts` in the main checkout, pinned in `config/deploy/oracle-staging.json`.
+  It was built from the glyph folder `20261223T115630Z` in the main checkout's `.tools/mapassets/glyphs`. It is there; do not clean it up.
 - Migration 0036 goes live with this ship. 0001 to 0035 are deployed and must not be edited.
 - **Tested:** the new page against today's live server loses search and directions, so a half-finished ship shows exactly that.
 - Afterwards run `scripts/testing/staging_main_checks.mjs OUT_DIR` (it knows the new page; its old version did not) and `p14_oracle.py --record-answers`, then delete the stand-in loop in

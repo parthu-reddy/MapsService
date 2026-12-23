@@ -7,12 +7,17 @@
 //
 // Set PLAYWRIGHT_BROWSERS_PATH=.tools/playwright-browsers. NAME runs one visit. Prints one line per check, exits 1 on a failure.
 // Live, it reads public pages only: nobody signs in, so sign-in is checked as far as its phone number form.
-// --preview opens the same live address and gives the browser the new page's own files from apps/web/dist; everything public (map, search,
-// PIN, directions) is answered by the live site. Nothing private reaches it: the session, saved places and areas are answered here, by a
+// --preview opens the same live address and gives the browser the new page's own files from apps/web/dist, and this checkout's map bundle
+// (styles, fonts, icons) under the live bundle's address: page and bundle ship together, and the page refuses a bundle with another list of
+// files. The bundle needs the glyph files (scripts/mapassets/glyphs.py). Everything else public (tiles, search, PIN, directions) is answered
+// by the live site. Nothing private reaches it: the session, saved places and areas are answered here, by a
 // stand-in, and so are suggestions and the promise of up to three routes, for as long as the live site has neither. So it proves the page,
 // not those services.
-import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ORIGIN='https://maps.labouffe.in',API='/api/v1/';
@@ -31,6 +36,22 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'
 const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,AT='2026-12-23T10:00:00.000000Z',csrf='c'.repeat(43);
 const results=[];
 
+/** This checkout's map bundle as internal/mapassets would serve it, at the live bundle's address. */
+async function newBundle(){
+ const {assets,attribution}=await (await fetch(ORIGIN+API+'release/bootstrap')).json(),scratch=mkdtempSync(path.join(tmpdir(),'main-checks-')),dir=path.join(scratch,'bundle');
+ try{
+  execFileSync('python3',[fileURLToPath(new URL('../mapassets/build.py',import.meta.url)),dir,'--osm-india-source-sha256',attribution.notices[0].source_sha256]);
+  const files=new Map(),index={};
+  for(const [name,{content_type}] of Object.entries(JSON.parse(readFileSync(path.join(dir,'manifest.json'),'utf8')).files)){
+   let body=readFileSync(path.join(dir,name));
+   if(name.startsWith('styles/'))body=Buffer.from(body.toString().replaceAll('{{ASSETS}}',assets.asset_url).replaceAll('{{TILEJSON}}',assets.tilejson));
+   files.set(name,{body,content_type});index[name]={sha256:createHash('sha256').update(body).digest('hex'),content_type};
+  }
+  return {files,prefix:new URL(assets.asset_url).pathname+'/',release:{...assets,files:index},used:new Set()};
+ }finally{rmSync(scratch,{recursive:true,force:true});}
+}
+const bundle=preview?await newBundle():null;
+
 /** Answers for one browser: `state` is its account and its places. */
 async function answers(context,state){
  const json=(route,value,status=200,headers={})=>route.fulfill({status,headers:{'content-type':'application/json','cache-control':'private, no-store',...headers},body:JSON.stringify(value)});
@@ -38,9 +59,15 @@ async function answers(context,state){
   const request=route.request(),url=new URL(request.url()),file=path.join(DIST,url.pathname==='/'?'index.html':decodeURIComponent(url.pathname));
   if(file.startsWith(DIST)&&path.extname(file)&&existsSync(file))return route.fulfill({status:200,contentType:TYPES[path.extname(file)]??'application/octet-stream',body:readFileSync(file)});
   const at=url.pathname;
+  if(at.startsWith(bundle.prefix)){
+   const name=decodeURIComponent(at.slice(bundle.prefix.length)),file=bundle.files.get(name.replace(/^glyphs\/[^/]+\//,'glyphs/'));
+   if(name==='release.json')return json(route,bundle.release);
+   if(!file)return json(route,{},404);
+   bundle.used.add(name);return route.fulfill({status:200,headers:{'content-type':file.content_type},body:file.body});
+  }
   if(at===API+'release/bootstrap'){
    const live=await route.fetch(),value=await live.json();
-   return route.fulfill({response:live,json:{...value,route_capabilities:{...value.route_capabilities,alternatives_supported:true},suggest:{available:state.suggest,reason:state.suggest?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'}}});
+   return route.fulfill({response:live,json:{...value,assets:bundle.release,route_capabilities:{...value.route_capabilities,alternatives_supported:true},suggest:{available:state.suggest,reason:state.suggest?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'}}});
   }
   // The live service gives one route; the new one says that two stops may have others.
   if(at.includes('/graph/')&&request.method()==='POST'){
@@ -200,5 +227,6 @@ if(preview)await visit('remove',chromium,desktop,{signedIn:true,places:[{id:uuid
 await visit('iphone',webkit,devices['iPhone 13'],{},async(p,check)=>{
  await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);
 });
+if(preview)console.log('map files used: '+[...bundle.used].filter(n=>/^(styles|fonts)/.test(n)).sort().join(', '));
 writeFileSync(path.join(out,'report'+(only?'-'+only:'')+'.json'),JSON.stringify({origin:ORIGIN,finished_at_utc:new Date().toISOString(),results},null,2)+'\n');
 process.exit(results.every(r=>r.passed)?0:1);

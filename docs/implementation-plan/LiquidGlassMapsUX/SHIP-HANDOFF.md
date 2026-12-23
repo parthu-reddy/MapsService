@@ -7,23 +7,23 @@ Written 23 December 2026, 17:40 IST, for an agent who has seen none of the earli
 
 One ship to `https://maps.labouffe.in` that carries all of this branch and the gateway change. The user then wants one short check of the live site. Nothing here is live yet.
 
-**Nobody else is working on this.** The earlier sessions stopped at the user's request and have no uncommitted files. The building is done; what is left is
-to review and merge two branches, run the few checks below, ask the user, and ship.
+**State on 23 December 2026, evening:** steps 1 to 5 below are done. Both local branches are reviewed and merged here, the checks passed on the
+combined result, and ApiGateway pull request 13 is merged (`33faa82`, user's yes). Step 6, the user's yes for merge and ship, is next.
 
 ## Where everything is
 
 | What | Where |
 | --- | --- |
 | This branch, MapsService pull request 41 (draft) | `claude/maps-phases-5-8-ship`: phases 5 to 8 as built at `26d186a38`, CI/CD phase 7, and this file |
-| Browser fixes and the main checks (P5.11, P6.8) | `claude/ux-phases-5-8-d7c76d`: 2 more commits, `8ede54200` and `59bcea539`. **Local only, on this Mac** |
-| Seven map fonts and the access suites (P8.3, P8.5, P8.6) | `claude/access-and-fonts-76d157`: 1 more commit, `6654669b1`. **Local only, on this Mac** |
-| Gateway, ApiGateway pull request 13 | `codex/maps-production-integration`: `8ad37f8`, `a617ad4` (type-ahead), `af88da5` (saved places) are pushed. `ec651aa` (fonts) is **local only**, in `~/Documents/MapsDependenciesClones.nosync/ApiGateway` |
-
-A trial merge of the two local branches conflicts only in `HANDOVER.md`: keep the version of `claude/ux-phases-5-8-d7c76d` and add from the other the line about the glyph folder.
+| Browser fixes and the main checks (P5.11, P6.8) | `claude/ux-phases-5-8-d7c76d` (`59bcea539`), merged into this branch |
+| Seven map fonts and the access suites (P8.3, P8.5, P8.6) | `claude/access-and-fonts-76d157` (`6654669b1`), merged into this branch |
+| Gateway, ApiGateway pull request 13 | `8ad37f8`, `a617ad4`, `af88da5`, `ec651aa`: merged into its `main`. `deploy/java-integration.json` pins `ec651aa` |
 
 Keep these; git ignores them and they exist once:
 
 - `.tools/mapassets/glyphs/20261223T115630Z` in the main checkout: the letter shapes that the new map bundle is built from. The ship needs it.
+- `.tools/deploy/oracle-staging/national-20261223-ten-fonts` in the main checkout: the new map bundle (53 files, same tiles), which
+  `config/deploy/oracle-staging.json` pins. `national` beside it is the live bundle; a rollback of the page needs it.
 - The worktrees `ux-phases-5-8-d7c76d` (pictures in `evidence/ux-main-checks-20261223`) and `access-and-fonts-76d157` (evidence of the access suites).
 
 ## What this branch changes
@@ -58,9 +58,10 @@ Reported by the sessions that built the work:
 
 ## Not tested, or not finished
 
-1. **`6654669b1` has not had its full review.** Its own session reviewed it, and a second reader stopped partway. Read the whole diff before merging. Its gateway commit
-   `ec651aa` was read by two sessions, with nothing found.
-2. **The two branches together.** The browser checks ran without the fonts branch, which also changes MapLibre's worker file, and without the new map colours.
+1. Done: `6654669b1` was read in full before the merge, with nothing found.
+2. Done: the two branches together. The first run showed no map, because the page requires the new bundle and the check used the live one. The
+   check now serves this branch's bundle; 34 of 34 pass (`evidence/ux-main-checks-merged-20261223b` in this worktree), with 326 web unit tests,
+   the Go tests of the changed packages, the type check, the build and the contracts check.
 3. Signing in with a real account, saving against the real server, the real suggestion service, and choosing between several routes.
 4. The new font addresses through a running gateway and Cloudflare. Real phones, Firefox and desktop Safari.
 5. Four probe scripts changed on the fonts branch, the native tile test, and the hosted `performance` group.
@@ -73,9 +74,8 @@ Hidden on the live site on purpose: saved routes and analyses. The national dire
 
 ## What the user has decided
 
-- **Done with the user's approval:** the Keycloak image and the seven fonts are downloaded; this branch and gateway commits up to `af88da5` are pushed; both pull requests are open.
-- **Not approved:** merging either pull request into `main`, the ship, any other download, and the India type-ahead index (U3: where to build it). Ask once, for merge and ship together.
-- Pushing further commits to these two pull request branches belongs to finishing them. The user has not said so for a new agent: take it from your own instructions, or ask.
+- **Done with the user's approval:** the Keycloak image and the seven fonts are downloaded; this branch is pushed; ApiGateway pull request 13 is merged.
+- **Not approved:** merging pull request 41 into `main`, the ship, any other download, and the India type-ahead index (U3: where to build it). Ask once, for merge and ship together.
 - Any signed-in account may save its own places.
 - Test only the few main things, once. Rerun only what failed, and list the rest as not tested. Say at once when an estimate slips.
 - The repository stays public until both plans finish. Before every push: `python3 scripts/dev/repository_guard.py`, a secret scan of the new commits, and
@@ -84,24 +84,20 @@ Hidden on the live site on purpose: saved routes and analyses. The national dire
 
 ## Steps to the finish
 
-1. Review `git diff 26d186a38 claude/access-and-fonts-76d157` in full, and `26d186a38..claude/ux-phases-5-8-d7c76d`. A session's report is not proof.
-2. In the worktree `.claude/worktrees/maps-phases-5-8-ship`, merge both branches with `--no-ff`. Correct the lines in `HANDOVER.md` and the last section of
-   `docs/integration/JAVA-CHANGE-REQUIREMENTS.md` that still call the gateway commits local only.
-3. Run once: the web unit tests, build and type check, the Go tests of changed packages, `make contracts-check`, `python3 -m unittest tests.deploy.test_ship`,
-   `python3 scripts/testing/liquid_glass_plan.py`, `python3 scripts/testing/pipeline_plan.py`, `python3 scripts/dev/repository_guard.py`. The access suites need no rerun unless the
-   review changes access, delivery or database code.
-4. Run once `node scripts/testing/staging_main_checks.mjs OUT_DIR --preview`; the build command is at the top of that script.
-5. Push gateway commit `ec651aa` to pull request 13, then move `deploy/java-integration.json` from `8ad37f8` to its full 40-character hash. Push this branch.
+1. to 5. Done: review, merges, checks, browser checks, gateway push and pin.
 6. Ask the user to approve the merges and the ship. List what was not tested.
-7. After the yes, follow `.claude/skills/ship-to-staging/SKILL.md`: merge into `main`, then `python3 scripts/deploy/ship.py` from the main checkout. **The gateway goes live first;** it still
-   admits today's page. Then page, services and map bundle go out together: tested, the new page against today's services loses search and directions. If the ship cannot keep that
-   order, stop and say so.
+7. After the yes, follow `.claude/skills/ship-to-staging/SKILL.md`, **as two ships, one after the other.** One ship cannot put the gateway
+   first: `stack.py deploy` places the page's files, then starts the services in the order release, edge, gateway, proxy.
+   - First ship: a commit on `main` that changes only `deploy/java-integration.json`. The new gateway still admits today's page.
+   - Second ship: merge pull request 41, then `python3 scripts/deploy/ship.py` from the main checkout. While its services restart, the new page
+     cannot open the old services or the old bundle, so expect search, directions or the map to fail until the deploy ends.
 8. After the ship, run once `node scripts/testing/staging_main_checks.mjs OUT_DIR`, then `p14_oracle.py --record-answers`, and delete the stand-in loop in `tests/performance/p14-fixture.mjs`.
 9. Ask the user to sign in, save Home and remove it. No agent can sign in for them.
 10. Record: tick the open lines in the phase 5 to 8 checklists, write `PROGRESS.md` and the lessons, and replace `HANDOVER.md` and this file.
-11. Keep the ship's receipt: it is the first of the two ships that CI/CD phase 7 measures (P7.2 and P7.4 stay open until the next ordinary ship).
+11. Keep the second ship's receipt: it is the first of the two ships that CI/CD phase 7 measures (P7.2 and P7.4 stay open until the next ordinary ship).
 
 If something breaks after the ship, tell the user at once and offer a rollback: `python3 scripts/deploy/stack.py deploy --rollback <pin>`; the deploy skill names the pins that can go back.
+That changes one image. The page and the map bundle go back only by shipping a commit that restores them.
 
 ## Local setup
 
