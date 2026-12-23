@@ -23,6 +23,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/jackc/pgx/v5"
 	"mapsservice.local/maps/internal/discovery"
 	"mapsservice.local/maps/internal/releasepool"
 )
@@ -49,6 +50,23 @@ type Marker struct {
 	User      string `json:"database_user"`
 	ReadOnly  bool   `json:"transaction_read_only"`
 	Superuser bool   `json:"superuser"`
+}
+
+var systemID = regexp.MustCompile(`^[0-9]{1,20}$`)
+
+// readOnlyRole is the only database session a marker is accepted from.
+func readOnlyRole(m Marker) bool { return m.User == "www-data" && m.ReadOnly && !m.Superuser }
+
+// ReadMarker reads the identity of the restored database through q.
+func ReadMarker(ctx context.Context, q interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}) (Marker, error) {
+	var m Marker
+	e := q.QueryRow(ctx, `SELECT r.source_sha256,r.recipe_sha256,c.system_identifier::text,current_user,current_setting('transaction_read_only')='on',(SELECT rolsuper FROM pg_roles WHERE rolname=current_user) FROM maps_country_search_release r CROSS JOIN pg_control_system() c WHERE r.singleton`).Scan(&m.Source, &m.Recipe, &m.System, &m.User, &m.ReadOnly, &m.Superuser)
+	if e != nil || !readOnlyRole(m) || !digest.MatchString(m.Source) || !digest.MatchString(m.Recipe) || !systemID.MatchString(m.System) {
+		return Marker{}, ErrUnavailable
+	}
+	return m, nil
 }
 
 type filePin struct {
@@ -291,7 +309,7 @@ func (a *Adapter) Check(ctx context.Context) (err error) {
 	}
 	stage = "native_source"
 	var marker Marker
-	if a.get(ctx, a.config.ProofURL, "/proof", nil, &marker) != nil || marker.Source != a.SourceSHA || marker.Recipe != a.recipe || marker.System != a.system || marker.User != "www-data" || !marker.ReadOnly || marker.Superuser {
+	if a.get(ctx, a.config.ProofURL, "/proof", nil, &marker) != nil || marker.Source != a.SourceSHA || marker.Recipe != a.recipe || marker.System != a.system || !readOnlyRole(marker) {
 		return ErrUnavailable
 	}
 	stage = "final_files"

@@ -35,8 +35,8 @@
 package suggest
 
 import (
-	"context"
 	"errors"
+	"sync"
 )
 
 const (
@@ -130,30 +130,10 @@ type Item struct {
 type PINLookup func(code string) (lon, lat float64, secondary string, ok bool)
 
 // Index is safe for concurrent use.
-type Index struct{}
-
-// Normalize returns the searchable form of a name or query.
-func Normalize(string) string { return "" }
-
-// Recipe identifies everything that decides which key matches which query:
-// format, normalisation (with its Unicode version), ranking constants.
-func Recipe() string { return "" }
-
-// Build reads every row once and writes IndexFile, then ManifestFile, into the
-// existing directory out. It never overwrites, and a failed build leaves no manifest.
-func Build(ctx context.Context, out string, id Identity, rows func(yield func(Row) error) error, o Options) (Manifest, error) {
-	return Manifest{}, ErrInvalid
-}
-
-func Open(ctx context.Context, c Config) (*Index, error) { return nil, ErrUnavailable }
-
-func (x *Index) Manifest() Manifest { return Manifest{} }
-
-// Check reports whether the opened files are still the ones on disk.
-func (x *Index) Check() error { return ErrUnavailable }
-
-func (x *Index) Close() {}
-
-func (x *Index) Suggest(ctx context.Context, q Query, pins PINLookup) ([]Item, error) {
-	return nil, ErrUnavailable
+type Index struct {
+	lock     sync.RWMutex // held by readers while they touch the mapping
+	data     []byte       // the mapped index; nil once closed
+	view     view
+	manifest Manifest
+	pins     []filePin
 }

@@ -442,6 +442,15 @@ func TestDuplicatesCollapse(t *testing.T) {
 	}
 }
 
+// Nominatim stores one row per class, so one OSM object can arrive twice.
+func TestOneObjectIsOneItem(t *testing.T) {
+	hotel, sight := place(1, "Palace Hotel", .1, 77.6, 13), place(1, "Palace Museum", .2, 77.6, 13)
+	hotel.Category, sight.Category = "tourism:hotel", "historic:palace"
+	x := open(t, Options{}, hotel, sight, place(2, "Palace Road", .05, 77.6, 13))
+	want(t, "once", ids(t, x, Query{Text: "palace"}), "osm:node:1", "osm:node:2")
+	want(t, "the dropped row's name still finds it", ids(t, x, Query{Text: "palace hotel"}), "osm:node:1")
+}
+
 func TestTablesKeepLocalPlaces(t *testing.T) {
 	rows := []Row{}
 	for i := range int64(40) { // far, important, one per 0.5° cell or closer
@@ -528,6 +537,7 @@ func TestPINCodesAndCoordinates(t *testing.T) {
 		{"lonlat:77.6063,12.9752", ptr(point("77.6063, 12.9752")), 1},
 		{"12 77", nil, 0},            // two whole numbers without a comma are text
 		{"51.5074, -0.1278", nil, 0}, // outside India
+		{"latlon:51.5074,-0.1278", nil, 0},
 		{"12.9752, 77.6063, 1", nil, 0},
 		{"12.9752,", nil, 0},
 	} {
