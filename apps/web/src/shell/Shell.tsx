@@ -22,7 +22,7 @@ import {ControlCluster} from './ControlCluster';
 import {KeyboardHelp} from './LazyKeyboardHelp';
 import type {Connection} from './Levels';
 import {Levels} from './LazyLevels';
-import type {Level} from './navigation';
+import {levelFor} from './navigation';
 import {BELOW_PILL,CARD_WIDTH,EDGE,freeSpace,PILL_HEIGHT,underSheet,WIDE} from './space';
 import {useMediaQuery} from './useMediaQuery';
 import {useNavigation} from './useNavigation';
@@ -38,16 +38,13 @@ function initial():ReturnType<typeof parseView>&{choice:StyleChoice;error:string
  try{const opened=parseView(location.search||recalledView());return {...opened,choice:startChoice(location.search,opened.view.theme),error:''};}
  catch{return {view:DEFAULT_VIEW,filters:DEFAULT_FILTERS,choice:startChoice('',DEFAULT_VIEW.theme),error:'This view link is invalid. The default public view is shown.'};}
 }
-/** The level that shows what a shared link or this tab's last view selected. */
-const levelFor=(selection?:{pin?:unknown;search?:unknown;tile?:unknown}):Level=>selection?.tile?'place':selection?.pin?'pin-code':selection?.search?'results':'home';
-
 /** The whole application: the map fills the page and one sheet over it holds one task at a time. Every panel stays
  * mounted and only the current level is shown, so moving between levels loses no half-finished search, route or edit.
  *
  * With a static releaseURL the basemap comes from the public map services; an attached national release then serves
  * search, postal and directions only, beside it. Without a releaseURL the release serves the whole map, and with
  * `unavailable` there is nothing to build a map from: the shell says so. */
-export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
+export function Shell({releaseURL,release,countryURL,countryRouting=false,countrySearch=false,terrainURL,searchAvailable=true,suggest=false,notices=[],assets:startupAssets,connection,unavailable}:{releaseURL:string;unavailable?:{checking:boolean;retry:()=>void};release?:ReleaseClient;countryURL?:string;countryRouting?:boolean;countrySearch?:boolean;terrainURL?:string;searchAvailable?:boolean;suggest?:boolean;notices?:string[];assets?:AssetRelease|null;connection?:Connection}){
  const publicOnly=!!release&&!releaseURL;
  const [start]=useState(initial);
  const [scope,setScope]=useState<MapScope>(start.mapScope??(countryURL?'india':'regional'));
@@ -95,8 +92,9 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
  const chooseSingle=(on:boolean)=>{keepSingleKeys(on);setSingle(on);};
  // Search opens its level and then takes the field, after the level's heading has taken focus.
  const [searching,setSearching]=useState(0);
- useEffect(()=>{if(searching)document.getElementById('place-query')?.focus();},[searching]);
- useShortcuts({search:()=>{open('results');setSearching(n=>n+1);},layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
+ useEffect(()=>{if(searching)document.querySelector<HTMLInputElement>('[data-search-field] input')?.focus();},[searching]);
+ const search=()=>{open('results');setSearching(n=>n+1);};
+ useShortcuts({search,layers:()=>open('layers'),locate:()=>{if(!place.locating&&(ready||place.shown))place.locate();},pin:dropAtCentre,help:()=>setHelp(true)},single);
  // A panel that is waiting for a point owns the next tap, so a tap opens the place only where no panel can be waiting.
  tapped.current=hit=>{if(picker!==null)return;if(hit){if(['home','results','place','pin','layers'].includes(level))open('place');}else if(level==='place')back();};
  /** A panel wants a point from the map: a sheet that covers the whole map makes way. */
@@ -111,7 +109,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
   <section id="map-viewport" ref={mapStage} tabIndex={-1} className="map-stage" aria-label="Public map"><div ref={container} className="map-canvas"/><output className="visually-hidden" aria-label="Map view">{view.lon.toFixed(6)}, {view.lat.toFixed(6)} · z{view.zoom.toFixed(2)} · bearing {view.bearing.toFixed(1)}°</output></section>
   <Surface as="nav" variant="glass-float" radius="full" elevation={3} className="search-pill" data-covered={!wide&&detent==='full'||undefined} aria-label="Search and account">
    <a className="brand-home" href={import.meta.env.BASE_URL} aria-label="labouffe Maps home"><MapPin size={20} aria-hidden="true"/></a>
-   <button id="map-search" type="button" onClick={()=>open('results')}><Search size={20} aria-hidden="true"/><span>Search places or PIN codes</span></button>
+   <button id="map-search" type="button" onClick={search}><Search size={20} aria-hidden="true"/><span>Search places or PIN codes</span></button>
    <IconButton surface="none" label="Directions" disabled={!!unavailable} onClick={()=>open('directions')}><CornerUpRight size={20}/></IconButton>
    {!publicOnly&&<IconButton surface="none" label={accountMessage?'Account, needs attention':'Account'} data-attention={!!accountMessage||undefined} onClick={()=>open('account')}><CircleUser size={22}/></IconButton>}
   </Surface>
@@ -124,7 +122,7 @@ export function Shell({releaseURL,release,countryURL,countryRouting=false,countr
    <div className={place.problem?undefined:'visually-hidden'}><span role="status" aria-label="Location status">{place.message}</span>{place.problem&&<Button variant="secondary" onClick={()=>{place.dismiss();mapStage.current?.focus();}}>Dismiss</Button>}</div>
   </div>
   {helpNeeded&&<div className="help-slot"><KeyboardHelp open={help} onClose={()=>setHelp(false)} single={single} setSingle={chooseSingle}/></div>}
-  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
+  <div className="levels"><Levels unavailable={!!unavailable} {...{releaseURL,release,countryURL,countryRouting,countrySearch,terrainURL,searchAvailable,suggest,notices,connection,start,scope,changeScope,browseFeatures,pin,dropAtCentre,
    instance,country,ready,place,selected,style,camera,picker,pick,letGo,heading,navigation,wide,setSheetHeight,hasPostal,openHelp:()=>setHelp(true)}}/></div>
  </div>;
 }

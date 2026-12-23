@@ -16,6 +16,8 @@ export function useSelection(start:PublicSelection|undefined,isCountry:boolean){
  return {
   references:{pin,search,tile} as PublicSelection,setPin,setSearch,selection,message,visible,release,choose,
   forgetReferences(){setPin(undefined);setSearch(undefined);setTile(undefined);},
+  /** A search result was chosen: no map feature is selected any more, and none is left to restore. */
+  unchoose(){wanted.current=undefined;setTile(undefined);setSelection(null);},
   /** A new map is being built: its first idle may restore the remembered feature once. */
   mapReplaced(){restored.current=false;setSelection(null);setVisible([]);},
   filtersChanged(first:boolean){

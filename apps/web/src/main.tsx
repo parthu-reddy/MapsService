@@ -33,7 +33,7 @@ function ConfiguredApp(){
 function StaticMap({releaseURL}:{releaseURL:string}){
  const {found}=useStartup();
  if(found===undefined)return checking;
- return <SessionProvider><Shell releaseURL={releaseURL} release={found?.client} countryRouting={found?.routing} countrySearch={found?.search} notices={found?.notices} assets={found?.assets} searchAvailable={!!found?.searchAvailable} terrainURL={terrainURL}/></SessionProvider>;
+ return <SessionProvider><Shell releaseURL={releaseURL} release={found?.client} countryRouting={found?.routing} countrySearch={found?.search} notices={found?.notices} assets={found?.assets} searchAvailable={!!found?.searchAvailable} suggest={found?.suggest} terrainURL={terrainURL}/></SessionProvider>;
 }
 paintPage(startTheme(location.search,matchMedia(PREFERS_DARK).matches));
 const node=document.getElementById('root');if(!node)throw new Error('Missing application root');

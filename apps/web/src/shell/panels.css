@@ -27,7 +27,7 @@ body{margin:0}
 .capability p{font-size:11px;color:var(--color-ink-2)}
 
 /* The sections of the panels, each under a line. */
-.postal-explorer,.directions-panel,.search-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
+.postal-explorer,.directions-panel,.saved-route-panel{border-top:1px solid var(--color-paper-line);margin-top:20px;padding-top:12px}
 
 .postal-explorer h2{font-size:19px}
 .postal-explorer h3{font-size:16px}
@@ -56,15 +56,7 @@ body{margin:0}
 .directions-panel details p{overflow-wrap:anywhere}
 .routing-disclosure{color:var(--color-info);background:var(--color-info-bg);padding:10px;border-radius:var(--radius-xs)}
 
-.search-panel h2{font-size:21px}
-.search-panel h3{font-size:15px}
-.search-panel p,.search-panel dl{font-size:12px;line-height:1.6}
-.search-panel ul{list-style:none;padding:0}
-.search-panel li{margin:8px 0}
-.search-panel li button{width:100%;text-align:left}
-.search-panel li span{display:block;font-size:11px}
-.search-panel button{margin:4px 4px 4px 0}
-.search-panel .search-provenance,.directions-panel [aria-label$=" source"]{overflow-wrap:anywhere}
+.directions-panel [aria-label$=" source"]{overflow-wrap:anywhere}
 
 .saved-route-panel h2{font-size:21px}
 .saved-route-panel h3{font-size:14px}

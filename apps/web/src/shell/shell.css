@@ -33,6 +33,13 @@ body:has(.shell){overflow:hidden}
 @keyframes maps-pin-drop{from{transform:translateY(-28px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.shell .pin-marker>*{animation:none}}
 
+/* A pin for each listed result. The one the visitor points at stands over the others. */
+.shell .result-pin{cursor:pointer}
+.shell .result-pin>*{border-color:var(--color-white)!important;transition:scale var(--duration-fast) var(--ease-out)}
+.shell .result-pin.raised{z-index:2}
+.shell .result-pin.raised>*{scale:1.3}
+@media (prefers-reduced-motion:reduce){.shell .result-pin>*{transition:none}}
+
 /* The dot is the fix; the circle around it is how sure the device is. */
 .shell .location-dot{width:16px;height:16px;border:3px solid var(--color-white);border-radius:50%;background:var(--color-maps-accent);box-shadow:var(--elevation-2);pointer-events:none}
 .shell .location-dot i{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid var(--color-maps-accent);border-radius:50%;background:color-mix(in srgb,var(--color-maps-accent) 14%,transparent)}
@@ -119,4 +126,16 @@ body:has(.shell){overflow:hidden}
 /* The place card and sharing: what can be done comes before where the details came from. */
 .shell .place-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .shell .share-view{margin:8px 0}
+/* Search. The field draws itself, so the panels' rules for buttons and inputs do not reach into it. */
+.shell .workspace .search-box input{margin:0;padding:0;border:0;background:transparent;font-size:16px}
+.shell .workspace .search-box input:focus-visible{outline:none}
+.shell .workspace .search-box button{margin:0;padding:0;border:0;background:transparent}
+.shell .search-line{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.shell .search-secondary{font-size:12px;color:var(--color-ink-2)}
+.shell .workspace .result-list{list-style:none;padding:0}
+.shell .workspace .result-list button{display:flex;width:100%;align-items:center;gap:10px;text-align:start}
+.shell .result-list svg{flex-shrink:0}
+.shell .found-place h4{margin:14px 0 6px;font-weight:700}
+.shell .found-place dd span{display:block}
+.shell .found-place a{color:var(--color-maps-accent-ink)}
 .shell .share-view small{display:block;margin:4px 0;font-size:12px;line-height:1.5;color:var(--color-ink-2)}

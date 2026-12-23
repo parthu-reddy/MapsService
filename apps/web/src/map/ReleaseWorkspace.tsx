@@ -27,5 +27,5 @@ export function ReleaseWorkspace({base,initial,terrainURL}:{base:string;initial?
   return()=>{abort.abort();if(client){client.onFailure=undefined;client.onRecovery=undefined;}};
  },[base,initial,attempt]);
  if(!connected||!found)return <div className="release-notice"><p role="status" aria-label="Map version status">{message}</p><button onClick={()=>setAttempt(n=>n+1)}>Retry map connection</button><button onClick={()=>location.reload()}>Reload current map</button></div>;
- return <Shell connection={{message,failed}} releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} terrainURL={terrainURL}/>;
+ return <Shell connection={{message,failed}} releaseURL="" release={found.client} countryURL={countryURL} countryRouting={!!countryURL&&found.routing} countrySearch={!!countryURL&&found.search} assets={found.assets} suggest={found.suggest} terrainURL={terrainURL}/>;
 }

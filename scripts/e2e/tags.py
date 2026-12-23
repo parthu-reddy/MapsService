@@ -107,7 +107,7 @@ SPOKEN = 'voiceover'
 OWNED = [(re.compile(pattern), tag) for pattern, tag in (
     (r'apps/web/src/areas/|internal/(areas|privateareas)/|apps/web/src/map/(PrivateAreas|SaveSelection|private-areas)\.', 'areas'),
     (r'internal/(postal|postalgraph|postalgeometry|postaldirectory)/|apps/web/src/map/(PostalExplorer|PostalPointLookup|postal)\.', 'postal'),
-    (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/map/(SearchPanel|CanonicalFeature|discovery)\.', 'search'),
+    (r'internal/(discovery|searchindex|placeindex)/|apps/web/src/(search/|map/(CanonicalFeature|discovery)\.)', 'search'),
     (r'internal/savedroutes/|apps/web/src/map/(RoutePanel|SavedRoutePanel|directions|saved-route)\.', 'routes'),
     (r'internal/(roads|roadnative)/|apps/web/src/roads/', 'roads'),
     (r'internal/relations/|apps/web/src/map/(RelationsPanel|relations)\.', 'relations'),

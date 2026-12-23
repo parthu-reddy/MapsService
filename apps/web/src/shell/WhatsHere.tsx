@@ -9,7 +9,7 @@ import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
 
 type Props={pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
- onDirections:(destination:boolean)=>void;onPIN?:(code:string)=>void;onPlace:(place:Omit<PlaceRequest,'sequence'>)=>void};
+ onDirections:(destination:boolean)=>void;onPIN?:(code:string)=>void;onPlace:(place:PlaceRequest)=>void};
 
 /** Everything about one dropped pin. The address and the PIN are asked for at once and answer on their own, so one that
  * fails never hides the other. Give it a key per pin: a newer pin then cancels what the older one asked for. */

@@ -6,8 +6,8 @@ export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|n
 export type SearchPage={release:SearchRelease;features:SearchFeature[];next_cursor:string|null;exhaustive:false;interpretation:{confidence:'unassessed';address_verified:false;ambiguity:'not_resolved';coverage_rule:'full_canonical_geometry'}};
 /** `release` is absent where the point came from no search result, such as a dropped pin. */
 export type Endpoint={label:string;id:string;release?:string;point:[number,number]};
-/** A place another panel asks the search to open. `sequence` tells a repeated request from the last one. */
-export type PlaceRequest={id:string;release:string;index:string;sequence:number};
+/** A place a dropped pin's address list asks to open. */
+export type PlaceRequest={id:string;release:string;index:string};
 export type EndpointChoice={endpoint:Endpoint;destination:boolean;sequence:number};
 const uuid=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 const hash=(s:unknown)=>typeof s==='string'&&/^sha256:[a-f0-9]{64}$/.test(s);
@@ -120,4 +120,3 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
  }
 }
 
-export function manualPoint(lon:string,lat:string){return coordinate(lon,lat);}

@@ -1,21 +1,7 @@
-import {PrivateContentSearch} from './PrivateContentSearch';
 import {useEffect,useRef,useState} from 'react';
 import {usePrivateScope} from '../Session';
 import {areaRequest,savedSnapshot,type SavedArea} from '../areas/saved';
 import {boundaryMatches,boundaryPoint,type BoundaryPoint,type BoundaryMatches} from './private-boundaries';
-import {SearchPanel} from './SearchPanel';
-import {PostalPointLookup} from './PostalPointLookup';
-
-// Product and isolated browser fixtures use this same point/epoch composition.
-// Public release workspaces keep the protected consumer disabled until their
-// actual identity-derived transport is mounted.
-export function BoundarySearch({privateBoundaries=false,postalBoundaries=false,...props}:Parameters<typeof SearchPanel>[0]&{privateBoundaries?:boolean;postalBoundaries?:boolean}){
- const [lookup,setLookup]=useState<{point:BoundaryPoint|null;sequence:number}>({point:null,sequence:0});
- return <><SearchPanel {...props} onLookupPoint={privateBoundaries||postalBoundaries?point=>{setLookup(previous=>({point,sequence:previous.sequence+1}));props.onLookupPoint?.(point);}:props.onLookupPoint}/>
- {postalBoundaries&&lookup.point&&<PostalPointLookup key={lookup.sequence} point={lookup.point} release={props.release} onPIN={props.onPIN}/>}
- {privateBoundaries&&<><PrivateContentSearch/><PrivateBoundaryLookup point={lookup.point} sequence={lookup.sequence}/></>}</>;
-}
-
 export function PrivateBoundaryLookup({point,sequence=0}:{point:BoundaryPoint|null;sequence?:number}){
  const [page,setPage]=useState<BoundaryMatches|null>(null),[selected,setSelected]=useState<SavedArea|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('Drop a pin or search for a coordinate to check permitted custom areas.');
  const epoch=useRef(0),work=useRef<AbortController|null>(null),shown=useRef<{point:BoundaryPoint;after?:string}|null>(null),latest=useRef(point);latest.current=point;

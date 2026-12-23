@@ -46,7 +46,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       where they chose, and record its receipt. If not, continue: the site ships with type-ahead off.
 - [x] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
       order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.
-- [ ] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
+- [x] **P5.9 · Sonnet** (after P5.8): Results level and the full place card. Delete `SearchPanel.tsx` once its behaviour
       has moved.
 - [ ] **P5.10 · Sonnet** (after P5.9): PIN level. Delete `PostalExplorer.tsx` and `PostalPointLookup.tsx`. Keep the
       required ambiguity and directory-only wording.
