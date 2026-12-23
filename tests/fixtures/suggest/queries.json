@@ -1,0 +1,630 @@
+{
+ "description": "Type-ahead quality corpus. An entry passes when ANY listed ID is in the first k items: a street is many OSM ways and the index keeps one of them. Typos are excluded.",
+ "attribution": "(c) OpenStreetMap contributors, ODbL 1.0",
+ "source": {
+  "region": "bengaluru",
+  "extract_sha256": "f6eaf7bd2d47f6b48adbb0b9fbfe06a3f7d20f3f9c502eff072d17d74b0a6917",
+  "features_sha256": "27dc1ea1d0d8e5e09fc27ab81bb7aa0acd71484784410dd918760667a6dccda5",
+  "rows_sha256": "e41d67b336713e31965dd2d90361d51341538dab7582baa4e043c9058a92b98d"
+ },
+ "threshold": null,
+ "threshold_note": "Set from the first run on an index built from the Bengaluru search database (P5.2). Null means not measured, and a gate must refuse it. The fixture rows must pass every entry.",
+ "entries": [
+  {
+   "script": "latin",
+   "q": "indir",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:448991617"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "Koramang",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429918282"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "mg road",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1101271052",
+    "osm:way:1101945532",
+    "osm:way:1106110231",
+    "osm:way:1109956874",
+    "osm:way:1112419799",
+    "osm:way:1112419800",
+    "osm:way:1112419801",
+    "osm:way:1112419802",
+    "osm:way:1125542416",
+    "osm:way:1125542417",
+    "osm:way:1148434865",
+    "osm:way:1151679464",
+    "osm:way:1151681832",
+    "osm:way:1166322819",
+    "osm:way:1166322820",
+    "osm:way:1166322823",
+    "osm:way:1166322824",
+    "osm:way:1166571293",
+    "osm:way:1196514128",
+    "osm:way:1227562842",
+    "osm:way:1227562843",
+    "osm:way:1227562844",
+    "osm:way:1278555476",
+    "osm:way:1308654687",
+    "osm:way:1308654713",
+    "osm:way:1368125926",
+    "osm:way:147859357",
+    "osm:way:157571651",
+    "osm:way:157575514",
+    "osm:way:161416663",
+    "osm:way:263812623",
+    "osm:way:38522039",
+    "osm:way:435249314",
+    "osm:way:544759837",
+    "osm:way:544759838",
+    "osm:way:638541495",
+    "osm:way:638541500",
+    "osm:way:661066794",
+    "osm:way:763183691",
+    "osm:way:763293422",
+    "osm:way:766406223",
+    "osm:way:824818261",
+    "osm:way:915684608"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "M.G. Road",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1101271052",
+    "osm:way:1101945532",
+    "osm:way:1106110231",
+    "osm:way:1109956874",
+    "osm:way:1112419799",
+    "osm:way:1112419800",
+    "osm:way:1112419801",
+    "osm:way:1112419802",
+    "osm:way:1125542416",
+    "osm:way:1125542417",
+    "osm:way:1148434865",
+    "osm:way:1151679464",
+    "osm:way:1151681832",
+    "osm:way:1166322819",
+    "osm:way:1166322820",
+    "osm:way:1166322823",
+    "osm:way:1166322824",
+    "osm:way:1166571293",
+    "osm:way:1196514128",
+    "osm:way:1227562842",
+    "osm:way:1227562843",
+    "osm:way:1227562844",
+    "osm:way:1278555476",
+    "osm:way:1308654687",
+    "osm:way:1308654713",
+    "osm:way:1368125926",
+    "osm:way:147859357",
+    "osm:way:157571651",
+    "osm:way:157575514",
+    "osm:way:161416663",
+    "osm:way:263812623",
+    "osm:way:38522039",
+    "osm:way:435249314",
+    "osm:way:544759837",
+    "osm:way:544759838",
+    "osm:way:638541495",
+    "osm:way:638541500",
+    "osm:way:661066794",
+    "osm:way:763183691",
+    "osm:way:763293422",
+    "osm:way:766406223",
+    "osm:way:824818261",
+    "osm:way:915684608"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "gandhi road",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1101271052",
+    "osm:way:1101945532",
+    "osm:way:1106110231",
+    "osm:way:1109956874",
+    "osm:way:1112419799",
+    "osm:way:1112419800",
+    "osm:way:1112419801",
+    "osm:way:1112419802",
+    "osm:way:1125542416",
+    "osm:way:1125542417",
+    "osm:way:1148434865",
+    "osm:way:1151679464",
+    "osm:way:1151681832",
+    "osm:way:1166322819",
+    "osm:way:1166322820",
+    "osm:way:1166322823",
+    "osm:way:1166322824",
+    "osm:way:1166571293",
+    "osm:way:1196514128",
+    "osm:way:1227562842",
+    "osm:way:1227562843",
+    "osm:way:1227562844",
+    "osm:way:1278555476",
+    "osm:way:1308654687",
+    "osm:way:1308654713",
+    "osm:way:1368125926",
+    "osm:way:147859357",
+    "osm:way:157571651",
+    "osm:way:157575514",
+    "osm:way:161416663",
+    "osm:way:263812623",
+    "osm:way:38522039",
+    "osm:way:435249314",
+    "osm:way:544759837",
+    "osm:way:544759838",
+    "osm:way:638541495",
+    "osm:way:638541500",
+    "osm:way:661066794",
+    "osm:way:763183691",
+    "osm:way:763293422",
+    "osm:way:766406223",
+    "osm:way:824818261",
+    "osm:way:915684608"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "south parade",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1101271052",
+    "osm:way:1101945532",
+    "osm:way:1106110231",
+    "osm:way:1109956874",
+    "osm:way:1112419799",
+    "osm:way:1112419800",
+    "osm:way:1112419801",
+    "osm:way:1112419802",
+    "osm:way:1125542416",
+    "osm:way:1125542417",
+    "osm:way:1148434865",
+    "osm:way:1151679464",
+    "osm:way:1151681832",
+    "osm:way:1166322819",
+    "osm:way:1166322820",
+    "osm:way:1166322823",
+    "osm:way:1166322824",
+    "osm:way:1166571293",
+    "osm:way:1196514128",
+    "osm:way:1227562842",
+    "osm:way:1227562843",
+    "osm:way:1227562844",
+    "osm:way:1278555476",
+    "osm:way:1308654687",
+    "osm:way:1308654713",
+    "osm:way:1368125926",
+    "osm:way:147859357",
+    "osm:way:157571651",
+    "osm:way:157575514",
+    "osm:way:161416663",
+    "osm:way:263812623",
+    "osm:way:38522039",
+    "osm:way:435249314",
+    "osm:way:544759837",
+    "osm:way:544759838",
+    "osm:way:638541495",
+    "osm:way:638541500",
+    "osm:way:661066794",
+    "osm:way:763183691",
+    "osm:way:763293422",
+    "osm:way:766406223",
+    "osm:way:824818261",
+    "osm:way:915684608"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "church st",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1049316087",
+    "osm:way:1093603997",
+    "osm:way:1093604004",
+    "osm:way:1332851253",
+    "osm:way:48166762",
+    "osm:way:98192938"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "brigade r",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:103639924",
+    "osm:way:1075317012",
+    "osm:way:1110166329",
+    "osm:way:1125542418",
+    "osm:way:1125542419",
+    "osm:way:1304119370",
+    "osm:way:1562167506",
+    "osm:way:1562167507",
+    "osm:way:23029284",
+    "osm:way:23029690",
+    "osm:way:239572010",
+    "osm:way:239572011",
+    "osm:way:764406991"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "commercial str",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:143240402"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "cubbon park",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:22895320"
+   ],
+   "k": 5
+  },
+  {
+   "script": "latin",
+   "q": "halasuru",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:1453825863"
+   ],
+   "k": 1
+  },
+  {
+   "script": "latin",
+   "q": "ulsoor",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:1453825863"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "blackpully",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429303186"
+   ],
+   "k": 1
+  },
+  {
+   "script": "latin",
+   "q": "shivaji",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429303186"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "domlur",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:347261886"
+   ],
+   "k": 1
+  },
+  {
+   "script": "latin",
+   "q": "richmond t",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:5164714917"
+   ],
+   "k": 3
+  },
+  {
+   "script": "latin",
+   "q": "taj mg",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:173435228"
+   ],
+   "k": 1
+  },
+  {
+   "script": "kannada",
+   "q": "ಇಂದಿರಾ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:448991617"
+   ],
+   "k": 3
+  },
+  {
+   "script": "kannada",
+   "q": "ಕೋರಮಂಗಲ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429918282"
+   ],
+   "k": 1
+  },
+  {
+   "script": "kannada",
+   "q": "ಹಲಸೂರು",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:1453825863"
+   ],
+   "k": 1
+  },
+  {
+   "script": "kannada",
+   "q": "ಮಹಾತ್ಮ ಗಾಂಧಿ ರ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1101271052",
+    "osm:way:1101945532",
+    "osm:way:1106110231",
+    "osm:way:1109956874",
+    "osm:way:1112419799",
+    "osm:way:1112419800",
+    "osm:way:1112419801",
+    "osm:way:1112419802",
+    "osm:way:1125542416",
+    "osm:way:1125542417",
+    "osm:way:1148434865",
+    "osm:way:1151679464",
+    "osm:way:1151681832",
+    "osm:way:1166322819",
+    "osm:way:1166322820",
+    "osm:way:1166322823",
+    "osm:way:1166322824",
+    "osm:way:1166571293",
+    "osm:way:1196514128",
+    "osm:way:1227562842",
+    "osm:way:1227562843",
+    "osm:way:1227562844",
+    "osm:way:1278555476",
+    "osm:way:1308654687",
+    "osm:way:1308654713",
+    "osm:way:1368125926",
+    "osm:way:147859357",
+    "osm:way:157571651",
+    "osm:way:157575514",
+    "osm:way:161416663",
+    "osm:way:263812623",
+    "osm:way:38522039",
+    "osm:way:435249314",
+    "osm:way:544759837",
+    "osm:way:544759838",
+    "osm:way:638541495",
+    "osm:way:638541500",
+    "osm:way:661066794",
+    "osm:way:763183691",
+    "osm:way:763293422",
+    "osm:way:766406223",
+    "osm:way:824818261",
+    "osm:way:915684608"
+   ],
+   "k": 3
+  },
+  {
+   "script": "kannada",
+   "q": "ಚರ್ಚ್ ಬೀ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:1049316087",
+    "osm:way:1093603997",
+    "osm:way:1093604004",
+    "osm:way:1332851253",
+    "osm:way:48166762",
+    "osm:way:98192938"
+   ],
+   "k": 3
+  },
+  {
+   "script": "kannada",
+   "q": "ಶಿವಾಜಿ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429303186"
+   ],
+   "k": 3
+  },
+  {
+   "script": "kannada",
+   "q": "ದೊಮ್ಮ",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:347261886"
+   ],
+   "k": 3
+  },
+  {
+   "script": "devanagari",
+   "q": "इंदिरा",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:448991617"
+   ],
+   "k": 3
+  },
+  {
+   "script": "devanagari",
+   "q": "कोरमंगला",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429918282"
+   ],
+   "k": 1
+  },
+  {
+   "script": "devanagari",
+   "q": "शिवाजी",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:429303186"
+   ],
+   "k": 3
+  },
+  {
+   "script": "devanagari",
+   "q": "कब्बन",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:way:22895320"
+   ],
+   "k": 3
+  },
+  {
+   "script": "devanagari",
+   "q": "रिचमंड",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "osm:node:5164714917"
+   ],
+   "k": 3
+  },
+  {
+   "script": "pin",
+   "q": "560001",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "pin:560001"
+   ],
+   "k": 1
+  },
+  {
+   "script": "coordinate",
+   "q": "12.9752, 77.6063",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "lonlat:77.6063,12.9752"
+   ],
+   "k": 1
+  },
+  {
+   "script": "coordinate",
+   "q": "77.6063 12.9752",
+   "bias": [
+    77.6,
+    12.975
+   ],
+   "expected_ids_in_top_k": [
+    "lonlat:77.6063,12.9752"
+   ],
+   "k": 1
+  }
+ ]
+}
