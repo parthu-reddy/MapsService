@@ -44,7 +44,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
         leaves private roads out, and an answer that says how far the start moved; neither exists. Until then P6.5 names the
         reason and the stop, and P6.6 lets the user drag it.
       - Page and server must go out together: each refuses the other's old shape.
-- [ ] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
+- [x] **P6.4 · Sonnet** (after P6.1): Client logic, tests first: stop list, automatic calculation, cancelling old
       requests, validation of the new fields, icon for every `type`.
 - [ ] **P6.5 · Sonnet** (after P6.3, P6.4): Directions level: stops, mode control, truck and ferry options, route cards.
       Delete `RoutePanel.tsx` once moved.
