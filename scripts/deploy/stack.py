@@ -116,15 +116,16 @@ STATE = PRIVATE/'state.json'
 SERVER_ROOT = '/opt/maps'
 SERVER_RUNTIME = f'{SERVER_ROOT}/runtime'
 SERVER_REPO = f'{SERVER_ROOT}/repo'
-# The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory and the rollout
-# generation hashes their content); national_basemap.py push puts it here and Martin mounts it read-only.
+SERVICE_INPUTS = f'{SERVER_REPO}/deploy/service_inputs.py'
+# The 3.3 GB national basemap archive stays out of the managed trees (place() builds them in memory);
+# national_basemap.py push puts it here and Martin mounts it read-only.
 SERVER_BASEMAP = f'{SERVER_ROOT}/data/basemap'
 # The national routing graph, postal boundaries and places (Phase 12) are kept out of the managed trees the same way;
 # national_services.py push lays them out here and writes the verified SHA-256 list beside them.
 SERVER_NATIONAL = national_services.DATA
 SERVER_NATIONAL_MANIFEST = national_services.MANIFEST
 # The national Nominatim database (Phase 12 H12a) is built in place by national_search.py and mounted read-write by the
-# nominatim service only; the small sealed manifest beside it identifies the build and is in the rollout generation.
+# nominatim service only; the small sealed manifest beside it identifies the build, and its content restarts its readers.
 SERVER_SEARCH = '/opt/maps/data/search'
 SERVER_SEARCH_MANIFEST = national_services.SEARCH_MANIFEST_VM
 SECRET_NAMES = ('store_password', 'database_password', 'relay_password', 'client_key_secret')
@@ -259,6 +260,7 @@ def managed(config, state, images):
         f'{SERVER_REPO}/deploy/publicmaps/martin.national.yaml': ((ROOT/'deploy/publicmaps/martin.national.yaml').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/nominatim-serve.sh': ((ROOT/'deploy/nominatim-serve.sh').read_bytes(), 0, 0o644),
         f'{SERVER_REPO}/deploy/vault_secrets.sh': ((ROOT/'scripts/deploy/vault_secrets.sh').read_bytes(), 0, 0o755),
+        SERVICE_INPUTS: ((ROOT/'scripts/deploy/service_inputs.py').read_bytes(), 0, 0o755),
         f'{SERVER_REPO}/deploy/internal_ca.sh': ((ROOT/'scripts/deploy/internal_ca.sh').read_bytes(), 0, 0o755),
         f'{SERVER_RUNTIME}/Caddyfile': ((ROOT/'deploy/Caddyfile.cloudflare').read_bytes(), 0, 0o644),
         f'{SERVER_RUNTIME}/compose.env': (environment(state, config, images).encode(), 0, 0o600),
@@ -275,9 +277,13 @@ def managed(config, state, images):
     return files
 
 
-# Trees this phase replaces wholesale (stale files removed); single files are written in place.
-MANAGED_TREES = (f'{SERVER_REPO}/deploy', f'{SERVER_RUNTIME}/web', f'{SERVER_RUNTIME}/public-maps', f'{SERVER_RUNTIME}/map-assets',
-                 f'{SERVER_RUNTIME}/release')
+# A container keeps the folder and the files it was started with, so configure touches only what differs. A service that
+# mounts a swapped tree restarts with it, and never sees half of a new one. In the other trees files are replaced one by
+# one: Caddy reads `web` live, and three files of `deploy` are each mounted by one service.
+SWAPPED_TREES = (f'{SERVER_RUNTIME}/public-maps', f'{SERVER_RUNTIME}/map-assets', f'{SERVER_RUNTIME}/release')
+WEB = f'{SERVER_RUNTIME}/web'
+IN_PLACE_TREES = (f'{SERVER_REPO}/deploy', WEB)
+MANAGED_TREES = IN_PLACE_TREES + SWAPPED_TREES
 MANAGED_FILES = (f'{SERVER_RUNTIME}/Caddyfile', f'{SERVER_RUNTIME}/compose.env', f'{SERVER_RUNTIME}/private/java-adapter.json',
                  f'{SERVER_RUNTIME}/private/identity-ca.pem')
 
@@ -306,28 +312,37 @@ def differences(expected, actual):
     return sorted({p for p in expected if actual.get(p) != expected[p]} | {p for p in actual if p not in expected})
 
 
-def place(target, files):
-    """Send every managed file in one tar with exact owners and modes, then swap each managed tree in whole."""
+def place(target, files, differ):
+    """Send what differs in one tar with exact owners and modes: a swapped tree whole, everything else file by file. New
+    files go first, then the web app's index.html, which names them, and stale files are removed last."""
     import io
+    import shlex
     import tarfile
+    trees = [tree for tree in SWAPPED_TREES if any(path.startswith(tree + '/') for path in differ)]
+    in_trees = {path for path in {*files, *differ} if path.startswith(tuple(f'{tree}/' for tree in trees))}
+    single = sorted((path for path in differ if path in files and path not in in_trees),
+                    key=lambda path: (path == f'{WEB}/index.html', path))
+    stale = [path for path in differ if path not in files and path not in in_trees]
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode='w') as archive:
-        for path, (data, owner, mode) in sorted(files.items()):
+        for path in [*sorted(in_trees & set(files)), *single]:
+            data, owner, mode = files[path]
             info = tarfile.TarInfo(path.lstrip('/'))
             info.size, info.uid, info.gid, info.mode, info.mtime = len(data), owner, owner, mode, 0
             archive.addfile(info, io.BytesIO(data))
-    trees = ' '.join(MANAGED_TREES)
     script = f"""set -euo pipefail
 stage="$(mktemp -d {SERVER_ROOT}/.stage-XXXXXX)"; chmod 0700 "$stage"; trap 'rm -rf "$stage"' EXIT
 tar -x --same-owner --numeric-owner -p -C "$stage" -f -
-for t in {trees}; do
-  rm -rf "$t.new"; install -d -m 0755 "$(dirname "$t")"
+for t in {' '.join(trees)}; do
+  rm -rf "$t.new"; mkdir -p "$(dirname "$t")"
   if [ -d "$stage$t" ]; then mv "$stage$t" "$t.new"; else mkdir "$t.new"; fi
   chmod --reference="$t" "$t.new" 2>/dev/null || true
   rm -rf "$t.old"; [ -e "$t" ] && mv "$t" "$t.old"; mv "$t.new" "$t"; rm -rf "$t.old"
 done
+for f in {shlex.join(single)}; do mkdir -p "$(dirname "$f")"; mv -f "$stage$f" "$f"; done
+for f in {shlex.join(stale)}; do rm -f "$f"; done
+for t in {' '.join(IN_PLACE_TREES)}; do [ ! -d "$t" ] || find "$t" -mindepth 1 -type d -empty -delete; done
 chmod 0700 {SERVER_RUNTIME}/private
-for f in {' '.join(MANAGED_FILES)}; do mv -f "$stage$f" "$f"; done
 """
     subprocess_input = buffer.getvalue()
     run_id, started = remote.secrets.token_hex(8), time.monotonic()
@@ -368,7 +383,7 @@ def configure(config, target, images, fixtures=None, timings=None):
         rebuilt = build_web(config)
     files = managed(config, None, images)
     differ = differences(expected_listing(files), remote_listing(target))
-    sent = place(target, files) if differ else 0
+    sent = place(target, files, differ) if differ else 0
     return dict(web_rebuilt=rebuilt, paths_changed=len(differ), changed_paths=differ, bytes_sent=sent, map_release=prepared['release'],
                 snapshot_sha256=prepared['snapshot_sha256'])
 
@@ -383,20 +398,9 @@ CLOSED_PATHS = ('/healthz', '/readyz', '/metrics', '/actuator', '/actuator/healt
 SERVER_PORTS = (80, 443, 5432, 6379, 8080, 8081, 8443, 8446, 8780, 9443)
 
 
-GENERATION = r"""sources=""
-for p in __RUNTIME__/private __RUNTIME__/compose.env __RUNTIME__/Caddyfile __RUNTIME__/web __RUNTIME__/public-maps \
-         __RUNTIME__/map-assets __RUNTIME__/release __REPO__/deploy __NATIONAL_MANIFEST__ __SEARCH_MANIFEST__; do
-  [ -e "$p" ] && sources="$sources $p"
-done
-# The basemap archive is identified by size and mtime: hashing 3.3 GB on every rollout would cost far more than a
-# swapped file can hide (national_basemap.py push verifies the SHA-256 when it sends the file). The national data is
-# identified by its SHA-256 list (in the sources above), which national_services.py push writes only after verifying it.
-generation=$( { { ls -lnid $sources; ls -lniR $sources; } | awk '{print $1, $2, $4, $NF}'
-                 find $sources -type f -print0 | sort -z | xargs -0 sha256sum
-                 { stat -c '%n %s %Y' __BASEMAP__/basemap.mbtiles 2>/dev/null || echo basemap-absent; }; } | sha256sum | cut -c1-64)
-"""
-# Reports whether `up` would recreate (the generation differs from the applied one) without changing anything.
-GENERATION_CHECK = GENERATION + '[ "$generation" = "$(cat __RUNTIME__/applied-generation 2>/dev/null)" ] && echo generation=current || echo generation=stale\n'
+# Written on the server by service_inputs.py before each start: the label that puts a service's mounted files, its secrets
+# and the containers it follows into its compose config hash. Compose itself then restarts exactly what changed.
+INPUTS_OVERRIDE = f'{SERVER_RUNTIME}/compose.inputs.json'
 
 
 UP_SCRIPT = r"""set -euo pipefail
@@ -412,16 +416,18 @@ if [ -e /etc/systemd/system/__RETIRED_UNIT__ ]; then
   systemctl daemon-reload
 fi
 C="__COMPOSE__"
-# Compose recreates a container only when its compose definition changes, never when a file it bind-mounts changes. A
-# bind mount also pins the source's inode: configure (place) and origin_certificate.py replace files and whole trees by
-# rename, so a running container would keep the old Caddyfile or a deleted /srv. So
-# the generation covers the content and the inode of every bind-mount source, and any change recreates every service.
-# On 1 December a reconfigured java-adapter.json left the running edge on the old origin and every sign-in was refused.
-__GENERATION__
 # Compose's own up output (never the psql steps, whose errors can echo a password) is kept for the failure diagnostics.
 : > __RUNTIME__/up-compose.log
-applied=$(cat __RUNTIME__/applied-generation 2>/dev/null || true)
-R=""; [ "$generation" = "$applied" ] || R="--force-recreate"
+# start <seconds> <service>...: Compose recreates those whose image, definition, mounted files or followed containers
+# changed, starts those that are down and leaves the rest alone. The labels are written anew each time, because they name
+# the containers that the starts before this one may have replaced.
+start() {
+  seconds=$1; shift
+  python3 __SERVICE_INPUTS__ label __INPUTS_OVERRIDE__ $C
+  $C -f __INPUTS_OVERRIDE__ up --detach --pull never --wait --wait-timeout "$seconds" --no-deps "$@" 2>>__RUNTIME__/up-compose.log </dev/null
+}
+containers() { docker ps -a --no-trunc --filter label=com.docker.compose.project=__PROJECT__ --format '{{.Label "com.docker.compose.service"}} {{.ID}}' | sort; }
+before=$(containers)
 # Vault values are interpolated into SQL literals below; refuse anything but the 64-hex form vault_secrets.sh generates.
 hex64() { case "$1" in *[!0-9a-f]*|'') return 1 ;; esac; [ "${#1}" -eq 64 ]; }
 # Every image comes from OCIR by digest (Phase 6); nothing is built or loaded here. maps-db comes out of the pinned tools
@@ -434,11 +440,18 @@ $C pull --quiet
 # The nominatim service serves the sealed national search build; national_search.py seal writes this manifest.
 [ -s __SEARCH_MANIFEST__ ] || { echo national_search_missing >&2; exit 6; }
 docker pull --quiet '__TOOLS_IMAGE__' >/dev/null
+rm -f __TOOLS__/applied
 tool=$(docker create '__TOOLS_IMAGE__')
 install -d -m 0700 __TOOLS__
 docker cp "$tool:/maps-db" __TOOLS__/maps-db.tmp && docker rm "$tool" >/dev/null
 chmod 0700 __TOOLS__/maps-db.tmp && mv __TOOLS__/maps-db.tmp __TOOLS__/maps-db
-$C up --detach --pull never --wait --wait-timeout 240 $R database 2>>__RUNTIME__/up-compose.log
+# secrets-init copies the private files into the services' volumes and exits. It runs first on every rollout, so that the
+# labels below describe what the services will read. (`up --wait` counts a container that has exited as a failure.)
+python3 __SERVICE_INPUTS__ label __INPUTS_OVERRIDE__ $C
+$C -f __INPUTS_OVERRIDE__ up --detach --pull never --no-deps secrets-init 2>>__RUNTIME__/up-compose.log </dev/null
+installed=$(docker wait "$($C ps -aq secrets-init)")
+[ "$installed" = 0 ] || { echo "secrets_install_failed:$installed" >&2; exit 7; }
+start 240 database
 # POSTGRES_PASSWORD_FILE applies only when the volume is first initialised; a password rotated in Vault is applied to
 # the existing volume here, over the container's local socket, before anything authenticates with it.
 database_password=$(cat __RUNTIME__/private/database_password)
@@ -499,15 +512,16 @@ GRANT USAGE ON SCHEMA tiles_public TO martin_runtime;
 GRANT EXECUTE ON FUNCTION tiles_public.public_fixture(integer,integer,integer,json) TO martin_runtime;
 SQL
 unset martin
+# Bootstrap, migrations and every grant above are applied: this names the tools image they came from. A pin of `tools`
+# alone changes no service, and without this a deploy that only adds a migration would find nothing to do.
+printf '%s\n' '__TOOLS_IMAGE__' > __TOOLS__/applied
 # Martin waits for the database and `public` waits for Martin's health. Recreating Martin inside the final `up` failed
 # twice on 3 Dec ("dependency martin failed to start ... No such container"), and an isolated probe of the same shape did
 # not reproduce it (cause unknown). Martin is started on its own, before anything that waits on it.
-$C up --detach --pull never --wait --wait-timeout 240 --no-deps $R martin 2>>__RUNTIME__/up-compose.log
-# Everything not started above. secrets-init ran as database's dependency; recreating it or Martin again here, under
-# --no-deps, would restart them concurrently with the services that depend on them.
-rest=$($C config --services | grep -vxE '__STARTED__')
-$C up --detach --pull never --wait --wait-timeout 300 --no-deps $R $rest 2>>__RUNTIME__/up-compose.log
-printf '%s\n' "$generation" > __RUNTIME__/applied-generation
+start 240 martin
+# Everything not started above, each service after the ones it calls.
+waves=$(python3 __SERVICE_INPUTS__ waves '__STARTED__' $C)
+while read -r wave; do start 300 $wave; done <<<"$waves"
 # Boot order (see BOOT_UNIT). Installed and activated while this run holds the lock, so the unit's own start finds the
 # lock taken and returns at once; it only marks the unit active so that shutdown runs its ordered stop.
 unit=/etc/systemd/system/__BOOT_NAME__
@@ -517,7 +531,7 @@ if ! echo __BOOT_UNIT_B64__ | base64 -d | cmp -s - "$unit"; then
 fi
 systemctl enable --quiet __BOOT_NAME__
 systemctl is-active --quiet __BOOT_NAME__ || systemctl start __BOOT_NAME__
-echo "recreated=${R:+1}"
+echo "recreated=$(comm -13 <(echo "$before") <(containers) | cut -d' ' -f1 | sort -u | paste -sd' ')"
 """
 BOOT_NAME = 'maps-stack.service'
 # After a reboot the Docker daemon restarts every `unless-stopped` container at once and ignores compose depends_on:
@@ -554,17 +568,21 @@ def boot_checks(text):
     """The boot unit is enabled and active (active means its ordered stop runs at shutdown), and no replica policy unit is left."""
     lines = text.split()
     return {'boot_unit': lines[:2] == ['enabled', 'active'], 'no_replica_policy_unit': lines[2:3] == ['retired-unit-absent']}
-# Started, in order, before the final `up`; the final `up` starts exactly the rest.
+# Started, in order, before the waves; the waves start exactly the rest.
 STARTED_FIRST = ('database', 'secrets-init', 'martin')
 
 
 def up_script(tools_image):
     """Database first; bootstrap and migrate (both idempotent, so every deploy applies new migrations); the relay login
     reads its Vault-managed password on the VM; then every service waits for health. Secrets never enter process argv."""
-    return (UP_SCRIPT.replace('__GENERATION__', GENERATION).replace('__COMPOSE__', COMPOSE).replace('__TOOLS__', TOOLS).replace('__RUNTIME__', SERVER_RUNTIME)
-            .replace('__BASEMAP__', SERVER_BASEMAP).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST).replace('__REPO__', SERVER_REPO).replace('__TOOLS_IMAGE__', tools_image).replace('__STARTED__', '|'.join(STARTED_FIRST))
-            .replace('__BOOT_UNIT_B64__', base64.b64encode(BOOT_UNIT.encode()).decode()).replace('__BOOT_NAME__', BOOT_NAME)
-            .replace('__RETIRED_UNIT__', RETIRED_UNIT))
+    script = UP_SCRIPT
+    for name, value in dict(COMPOSE=COMPOSE, TOOLS=TOOLS, RUNTIME=SERVER_RUNTIME, BASEMAP=SERVER_BASEMAP, PROJECT=PROJECT,
+                            NATIONAL_MANIFEST=SERVER_NATIONAL_MANIFEST, SEARCH_MANIFEST=SERVER_SEARCH_MANIFEST,
+                            SERVICE_INPUTS=SERVICE_INPUTS, INPUTS_OVERRIDE=INPUTS_OVERRIDE, TOOLS_IMAGE=tools_image,
+                            STARTED='|'.join(STARTED_FIRST), BOOT_UNIT_B64=base64.b64encode(BOOT_UNIT.encode()).decode(),
+                            BOOT_NAME=BOOT_NAME, RETIRED_UNIT=RETIRED_UNIT).items():
+        script = script.replace(f'__{name}__', value)
+    return script
 
 
 def diagnostics(target, label):
@@ -682,18 +700,59 @@ def maintain_secrets(config, target, check=False):
     return 'secrets_ok'
 
 
-def up(config, target, images):
-    """Start the pinned images. It makes no secrets pass: the caller has just made one (run_deploy, the `up` action)."""
+def tools_image():
     found, failures = pins.load()
     if failures:
         raise CheckFailed('; '.join(failures))
+    return pins.reference('tools', found['tools'])
+
+
+def up(config, target, images):
+    """Start the pinned images. It makes no secrets pass: the caller has just made one (run_deploy, the `up` action)."""
     try:
-        output = remote.run(target, up_script(pins.reference('tools', found['tools'])), 'stack_up', 'compose_up', timeout=900, root=True,
+        output = remote.run(target, up_script(tools_image()), 'stack_up', 'compose_up', timeout=900, root=True,
                             retain_stderr=False)  # psql errors can echo a password; up-compose.log is the safe record
     except remote.RemoteError:
         print(f'diagnostics: {diagnostics(target, "up-failure")}', file=sys.stderr)
         raise
-    return dict(recreated='recreated=1' in output)
+    ended = next((line for line in output.splitlines() if line.startswith('recreated=')), None)
+    if ended is None:  # the script's last line: on 1 Dec it stopped half way and still exited 0
+        raise CheckFailed('rollout_unconfirmed')
+    return dict(recreated=ended.split('=', 1)[1].split())
+
+
+def rollout_state(target):
+    """What `up` would change, found without changing anything. Returns (checks, inputs): inputs:<service>, its containers
+    run exactly the current definition, mounted files, secrets and followed containers; migrations_applied, the last
+    rollout finished the pinned tools image's migrations. inputs is service -> dict(now, started)."""
+    text = remote.run(target, f'set -e\npython3 {SERVICE_INPUTS} state {COMPOSE}\ncat {TOOLS}/applied 2>/dev/null || echo none',
+                      'stack_deploy', 'service_inputs', root=True)
+    state, applied = text.splitlines()
+    state = json.loads(state)
+    checks = {f'inputs:{name}': row['current'] for name, row in sorted(state.items())}
+    checks['migrations_applied'] = applied == tools_image()
+    return checks, {name: dict(now=row['inputs'], started=row['started']) for name, row in state.items()}
+
+
+def restart_reasons(before, after):
+    """service -> the inputs that differ between the label it ran with and the one it runs with now, for a deploy receipt."""
+    found = {}
+    for name, row in after.items():
+        old, new = (before.get(name) or {}).get('started') or {}, row['started'] or {}
+        changed = sorted(key for key in {*old, *new} if old.get(key) != new.get(key))
+        if changed:
+            found[name] = changed if old else ['no_label']
+    return found
+
+
+def mount_checks(target, files):
+    """mounts:<service>: every read-only file its running container sees is the one deployed. On 1 December the server
+    had the new java-adapter.json and the running edge the old one. Returns (checks, service -> differing paths)."""
+    sent = {path: hashlib.sha256(data).hexdigest() for path, (data, _, _) in files.items()}
+    script = f"python3 {SERVICE_INPUTS} mounts {COMPOSE} <<'SENT'\n{json.dumps(sent)}\nSENT\n"
+    found = json.loads(remote.run(target, script, 'stack_deploy', 'mounted_files', root=True))
+    checks = {f'mounts:{name}': found.get(name) == [] for name in sorted(expected_services() - {'secrets-init'})}
+    return checks, {name: paths for name, paths in found.items() if paths}
 
 
 STATUS_FORMAT = ('{{index .Config.Labels "com.docker.compose.service"}} {{.State.Status}} '
@@ -1170,11 +1229,6 @@ def remote_compose(target, script, operation, stage, **kwargs):
     return remote.run(target, script.replace('__COMPOSE__', COMPOSE), operation, stage, root=True, **kwargs)
 
 
-def generation_current(target):
-    script = GENERATION_CHECK.replace('__RUNTIME__', SERVER_RUNTIME).replace('__BASEMAP__', SERVER_BASEMAP).replace('__REPO__', SERVER_REPO).replace('__NATIONAL_MANIFEST__', SERVER_NATIONAL_MANIFEST).replace('__SEARCH_MANIFEST__', SERVER_SEARCH_MANIFEST)
-    return 'generation=current' in remote.run(target, script, 'stack_deploy', 'generation', root=True).splitlines()
-
-
 def deploy(config, target, images, rollback=None):
     """pins --check, gates, configure, pull, up, images --check, UTC, verify (through the hostname). A changing stage
     is `reused` when its exact inputs are already applied; checks always run. Gates refuse before contacting the VM.
@@ -1239,7 +1293,7 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     # by the vault_secrets.sh configure just placed) must already hold any new secret variable. On 3 Dec the first deploy
     # failed at pull on MAPS_MARTIN_DSN.
     with timings.part('secrets_vault'):
-        secrets_vault(target)  # idempotent; a rotated Vault value changes the generation below
+        secrets_vault(target)  # idempotent; a rotated Vault value restarts its readers below
     with timings.part('secrets_certificates'):
         secrets_certificates(config, target)
     # The CA key search runs beside the pull, and starts only now: internal_ca.sh may just have rotated the key. Leaving
@@ -1255,7 +1309,8 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('up'):
         pinned = image_checks(running_images(target), images)
         healthy = status_checks(services(target))
-        if generation_current(target) and all(pinned.values()) and all(healthy.values()):
+        current, inputs_before = rollout_state(target)
+        if all(current.values()) and all(pinned.values()) and all(healthy.values()):
             stages['up'] = 'reused'
         else:
             up(config, target, images)
@@ -1263,6 +1318,10 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('images'):
         checks = dict(status_checks(services(target)))
         checks.update(image_checks(running_images(target), images))
+        current, inputs_after = rollout_state(target)
+        checks.update(current)
+        mounted, mounts_differ = mount_checks(target, managed(config, None, images))
+        checks.update(mounted)
         stages['images'] = 'checked'
     with timings.part('utc'):
         checks.update(operate.utc_checks(remote_compose(target, operate.UTC_SCRIPT, 'stack_deploy', 'utc')))
@@ -1284,7 +1343,8 @@ def run_deploy(config, target, images, rollback, stages, started, timings=None):
     with timings.part('inventory'):
         after = operate.parse_containers(remote_compose(target, operate.CONTAINERS, 'stack_deploy', 'containers'))
     return dict(started=started, stages=stages, rollback=rollback, pulled=pulled, changed_paths=changed_paths, containers_before=before,
-                ca_key_copies=ca_key_copies,
+                ca_key_copies=ca_key_copies, inputs_before=inputs_before, inputs_after=inputs_after, mounts_differ=mounts_differ,
+                restart_reasons=restart_reasons(inputs_before, inputs_after),
                 containers_after=after, recreated=sorted(n for n in after if before.get(n) != after[n]),
                 passed=all(checks.values()), checks=checks, **detail)
 
@@ -1494,7 +1554,8 @@ def main():
             noop = operate.expect_noop(outcome)
             path = receipt('deploy', dict(outcome, expect_noop=noop))
             operate.write_log(ROOT/'evidence/deploy/oracle-staging/stack', ROOT)
-            print(json.dumps(dict(stages=outcome['stages'], pulled=outcome['pulled'], recreated=outcome['recreated'])))
+            print(json.dumps(dict(stages=outcome['stages'], pulled=outcome['pulled'], recreated=outcome['recreated'],
+                                  restart_reasons=outcome['restart_reasons'])))
             print(path)
             if args.expect_noop and not noop:
                 for name in sorted(results):
@@ -1525,7 +1586,7 @@ def main():
         elif args.action == 'up':
             maintain_secrets(config, target)
             outcome = up(config, target, images)
-            results = status_checks(services(target))
+            results = dict(status_checks(services(target)), **rollout_state(target)[0])
             print(json.dumps(outcome))
             print(receipt('up', dict(**outcome, checks=results)))
         elif args.action == 'status':

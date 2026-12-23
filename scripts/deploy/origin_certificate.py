@@ -78,7 +78,7 @@ def main():
         return 2
     key_path.unlink()
     print(f'installed origin certificate; certificate_sha256={cert_hash}; key_sha256={key_hash}; local_key_deleted=true')
-    # The proxy bind-mounts these files by inode; `up` sees the new files in its generation and recreates the stack.
+    # The proxy bind-mounts these files by inode; `up` sees the new files and restarts the proxy.
     print('next: python3 scripts/deploy/stack.py up && python3 scripts/deploy/stack.py verify')
     return 0
 
