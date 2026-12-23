@@ -5,7 +5,7 @@ every oracle). Saved places were approved by the user on 11 December 2026 (INPUT
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [ ] **P7.1 · Opus** (after P4.12): Saved places: schema (edit the existing migration set in place), contract, and the
+- [x] **P7.1 · Opus** (after P4.12; started early, 23 December 2026): Saved places: schema (edit the existing migration set in place), contract, and the
       failing authority tests: owner scope, identical answers for unknown, foreign and archived IDs, revocation, session
       change, cache identity, one active Home and Work, limit of 500.
 - [ ] **P7.2 · Sonnet** (after P7.1): Implement store and handlers on the `internal/savedroutes` pattern until those

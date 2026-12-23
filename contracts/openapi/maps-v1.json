@@ -2536,6 +2536,1037 @@
         },
         "x-reject-unknown-query-parameters": true
       }
+    },
+    "/api/v1/places": {
+      "get": {
+        "operationId": "listPlaces",
+        "summary": "The caller's active places in id order",
+        "description": "Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else.",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePage"
+                }
+              }
+            },
+            "headers": {
+              "X-Maps-Cache-Key": {
+                "description": "Private cache identity: caller, revisions and authorisation revision. Never equal for two callers.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      },
+      "post": {
+        "operationId": "createPlace",
+        "summary": "Save a place",
+        "description": "Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else. At most one active home, one active work and 500 active places in all.",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "description": "Session CSRF token",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "One key per command. A retry with the same key and body returns the first receipt.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 4096 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
+    },
+    "/api/v1/places/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readPlace",
+        "summary": "One active place",
+        "description": "Private to the signed-in owner. A place is never shared, published, exported or searchable by anyone else.",
+        "responses": {
+          "200": {
+            "description": "The place",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"place:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+                }
+              },
+              "X-Maps-Cache-Key": {
+                "description": "Private cache identity: caller, revisions and authorisation revision. Never equal for two callers.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      },
+      "put": {
+        "operationId": "replacePlace",
+        "summary": "Replace the whole value of an active place",
+        "description": "An omitted feature_ref removes it.",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "description": "Session CSRF token",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "One key per command. A retry with the same key and body returns the first receipt.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "The ETag of the revision being changed.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"place:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The place changed since the revision in If-Match",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 4096 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
+    },
+    "/api/v1/places/{id}/archive": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "archivePlace",
+        "summary": "Remove a place from every read",
+        "description": "Frees its Home or Work slot and its place in the limit. Restore undoes it.",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "description": "Session CSRF token",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "One key per command. A retry with the same key and body returns the first receipt.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "The ETag of the revision being changed.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"place:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The place changed since the revision in If-Match",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 4096 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
+    },
+    "/api/v1/places/{id}/restore": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "restorePlace",
+        "summary": "Undo an archive",
+        "description": "Refused while another active Home or Work holds the slot, or at the limit.",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "description": "Session CSRF token",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "One key per command. A retry with the same key and body returns the first receipt.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "The ETag of the revision being changed.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"place:[0-9a-f-]{36}:[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No current session. The same answer for every ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF refused, or this account may not use saved places",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserAuthError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such place for this caller. An ID that is unknown, belongs to someone else, is archived, names another kind of resource, or whose caller lost access gets identical bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT: the key was used for another command. PLACE_KIND_TAKEN: an active Home or Work exists. PLACE_LIMIT: 500 active places. PLACE_ACTIVE: restore of a place that is not archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The place changed since the revision in If-Match",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 4096 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSessionRefusal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authority or storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlaceError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaceSessionRefusal"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-reject-unknown-query-parameters": true
+      }
     }
   },
   "components": {
@@ -3890,6 +4921,238 @@
           "code",
           "remedy"
         ]
+      },
+      "PlaceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "1 to 64 UTF-8 bytes (not characters), not blank, without control characters."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "starred"
+            ]
+          },
+          "feature_ref": {
+            "type": "string",
+            "pattern": "^osm:(node|way|relation):[1-9][0-9]{0,18}$",
+            "description": "The public map feature the place was saved from. Never resolved by this resource."
+          },
+          "point": {
+            "type": "array",
+            "description": "[longitude, latitude] in degrees, returned exactly as stored.",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "label",
+          "kind",
+          "point"
+        ]
+      },
+      "Place": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "1 to 64 UTF-8 bytes (not characters), not blank, without control characters."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "starred"
+            ]
+          },
+          "feature_ref": {
+            "type": "string",
+            "pattern": "^osm:(node|way|relation):[1-9][0-9]{0,18}$",
+            "description": "The public map feature the place was saved from. Never resolved by this resource."
+          },
+          "point": {
+            "type": "array",
+            "description": "[longitude, latitude] in degrees, returned exactly as stored.",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "created_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+          },
+          "updated_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "label",
+          "kind",
+          "point",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PlacePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            }
+          },
+          "next_after": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "description": "Pass as after for the next page. Absent on the last page."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PlaceReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "event_id",
+          "resource_id",
+          "revision",
+          "epoch"
+        ],
+        "description": "Proof of one committed command, the same for every replay of its key. It holds no label or coordinate."
+      },
+      "PlaceError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "MALFORMED_REQUEST",
+                  "AUTHENTICATION_REQUIRED",
+                  "DENIED",
+                  "NOT_FOUND",
+                  "METHOD_NOT_ALLOWED",
+                  "IDEMPOTENCY_CONFLICT",
+                  "PLACE_KIND_TAKEN",
+                  "PLACE_LIMIT",
+                  "PLACE_ACTIVE",
+                  "STALE_REVISION",
+                  "PRECONDITION_REQUIRED",
+                  "PAYLOAD_TOO_LARGE",
+                  "UNSUPPORTED_MEDIA_TYPE",
+                  "PLACES_UNAVAILABLE"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PlaceSessionRefusal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SIGN_IN_REQUIRED",
+              "ADMISSION_EXCEEDED",
+              "AUTHORITY_UNAVAILABLE"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "description": "The session guard answers before the resource does, in its own shape."
       }
     }
   }

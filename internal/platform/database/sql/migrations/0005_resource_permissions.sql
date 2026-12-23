@@ -11,7 +11,7 @@ CREATE TABLE spatial.actor_authorities (
 );
 CREATE TABLE spatial.resource_authorities (
   id uuid PRIMARY KEY,
-  kind text NOT NULL CHECK (kind IN ('area','metadata','saved_route')),
+  kind text NOT NULL CHECK (kind IN ('area','metadata','saved_route','place')),
   owner_issuer text NOT NULL,
   owner_subject text NOT NULL,
   visibility text NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','public')),
