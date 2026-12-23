@@ -115,5 +115,57 @@
    "tests.deploy.test_registry"
   ],
   "expect": "test_valhalla_runtime_is_the_pin"
+ },
+ {
+  "name": "side_by_side_file_death_accepted",
+  "file": "scripts/dev/unittest_outcomes.py",
+  "old": "done.returncode != 0 or record is None",
+  "new": "done.returncode != 0",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics.SideBySideTest"
+  ],
+  "expect": "test_one_file_that_fails_dies_or_holds_no_test_fails_the_run_and_the_others_are_kept"
+ },
+ {
+  "name": "side_by_side_failure_accepted",
+  "file": "scripts/dev/unittest_outcomes.py",
+  "old": "done.returncode != 0 or record is None",
+  "new": "record is None",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics.SideBySideTest"
+  ],
+  "expect": "test_one_file_that_fails_dies_or_holds_no_test_fails_the_run_and_the_others_are_kept"
+ },
+ {
+  "name": "side_by_side_record_loses_files",
+  "file": "scripts/dev/unittest_outcomes.py",
+  "old": "tests.update((record or {}).get('tests', {}))",
+  "new": "tests = (record or {}).get('tests', {})",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics.SideBySideTest"
+  ],
+  "expect": "test_the_record_holds_every_file"
+ },
+ {
+  "name": "side_by_side_empty_folder_passes",
+  "file": "scripts/dev/unittest_outcomes.py",
+  "old": "tests, fixtures, failed = {}, {}, not files",
+  "new": "tests, fixtures, failed = {}, {}, False",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.foundation.test_ci_diagnostics.SideBySideTest"
+  ],
+  "expect": "test_a_folder_without_tests_fails"
  }
 ]

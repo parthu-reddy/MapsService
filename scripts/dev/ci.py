@@ -160,7 +160,7 @@ def main(argv=()):
            'web-build':['npm','--prefix','apps/web','run','build'],
            'contracts-check':['make','contracts-check'],
            'maintenance':['python3','scripts/dev/unittest_outcomes.py','tests/maintenance',str(run/'maintenance-outcomes.json')],
-           'deploy':['python3','scripts/dev/unittest_outcomes.py','tests/deploy',str(run/'deploy-outcomes.json')],
+           'deploy':['python3','scripts/dev/unittest_outcomes.py','--jobs=4','tests/deploy',str(run/'deploy-outcomes.json')],
            'performance':['python3','scripts/dev/unittest_outcomes.py','tests/performance',str(run/'performance-outcomes.json')],
            **{shard:timed_node(run,shard,'--test','--test-concurrency=1',*['tests/performance/'+name for name in files]) for shard,files in SHARDS.items()}}
  # Drift of the generated types is judged only where api-types writes them.

@@ -200,7 +200,7 @@ class Checks(Scratch):
         self.assertEqual(commands, {
             'repository-guard': ['python3', 'scripts/dev/repository_guard.py'],
             'foundation': ['python3', 'scripts/dev/unittest_outcomes.py', 'tests/foundation', '/logs/foundation-outcomes.json'],
-            'deploy': ['python3', 'scripts/dev/unittest_outcomes.py', 'tests/deploy', '/logs/deploy-outcomes.json'],
+            'deploy': ['python3', 'scripts/dev/unittest_outcomes.py', '--jobs=4', 'tests/deploy', '/logs/deploy-outcomes.json'],
             'contracts-check': ['make', 'contracts-check']})
 
     def test_the_records_and_logs_are_ignored_by_git(self):

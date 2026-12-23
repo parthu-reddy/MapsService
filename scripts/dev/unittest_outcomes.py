@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Run one unittest directory verbosely and record each test's outcome and seconds by test id only.
 
-usage: unittest_outcomes.py TEST_DIRECTORY OUTCOMES_JSON
+usage: unittest_outcomes.py [--jobs=N] TEST_DIRECTORY OUTCOMES_JSON
+
+--jobs=N runs the directory's test files N at a time, each in a process of its own, and writes one record of all of them.
+A file whose process ends without its record, or that holds no test, fails the run. Use it only for a suite whose files
+share nothing and measure no time: the deploy tests, which start hundreds of short processes one after another.
 
 The file is {"tests": {id: {"outcome": word, "seconds": number}}, "fixtures": {module.Class: seconds}}. A test's
 seconds include setUp, tearDown and its cleanups; fixtures are the class and module set-up and tear-down around them.
@@ -10,8 +14,12 @@ scripts/dev/ci.py prints these ids to the hosted log so a reader can see which t
 is module.Class.method from test source; failure text, skip reasons and test output stay in the local stderr file.
 Exit 1 when any test failed or errored, or when nothing ran.
 """
+import argparse
+import concurrent.futures
 import json
+import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -101,10 +109,10 @@ class TimedSuite(unittest.TestSuite):
         self._timed(result, previous, super()._handleModuleTearDown, result)
 
 
-def main(directory, destination):
+def run(directory, destination, pattern='test*.py'):
     loader = unittest.TestLoader()
     loader.suiteClass = TimedSuite
-    suite = loader.discover(directory, top_level_dir=directory)
+    suite = loader.discover(directory, pattern, top_level_dir=directory)
     result = unittest.TextTestRunner(verbosity=2, resultclass=Outcomes).run(suite)
     tests = {test: {'outcome': outcome, 'seconds': result.seconds.get(test, 0.0)}
              for test, outcome in result.outcomes.items()}
@@ -112,7 +120,31 @@ def main(directory, destination):
     return not (result.wasSuccessful() and result.testsRun)
 
 
+def run_side_by_side(directory, destination, jobs):
+    # The largest files first: they take the longest, and none should start last.
+    files = sorted(Path(directory).glob('test*.py'), key=lambda path: -path.stat().st_size)
+    tests, fixtures, failed = {}, {}, not files
+    with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        def one(path):
+            record = Path(folder)/f'{path.stem}.json'
+            done = subprocess.run([sys.executable, __file__, f'--file={path.name}', directory, str(record)],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+            return done, json.loads(record.read_text()) if record.exists() else None
+        for path, (done, record) in zip(files, pool.map(one, files)):
+            print(f'== {path.name}: exit {done.returncode}\n{done.stdout}', file=sys.stderr, flush=True)
+            failed = failed or done.returncode != 0 or record is None
+            tests.update((record or {}).get('tests', {}))
+            fixtures.update((record or {}).get('fixtures', {}))
+    Path(destination).write_text(json.dumps({'tests': tests, 'fixtures': fixtures}, indent=1, sort_keys=True) + '\n')
+    return failed
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        raise SystemExit(__doc__)
-    raise SystemExit(main(*sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--jobs', type=int, default=1)
+    parser.add_argument('--file', default='test*.py', help=argparse.SUPPRESS)
+    parser.add_argument('directory')
+    parser.add_argument('destination')
+    args = parser.parse_args()
+    raise SystemExit(run_side_by_side(args.directory, args.destination, args.jobs) if args.jobs > 1
+                     else run(args.directory, args.destination, args.file))
