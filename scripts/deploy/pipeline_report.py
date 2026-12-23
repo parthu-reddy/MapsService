@@ -19,9 +19,8 @@ the report does not have.
 
 publish-images calls foundation-checks as its job `checks`, so a publish run also lists jobs `checks / <name>`. They are
 read the same way, with the names without that prefix. `pins_seconds` runs from the run's start to the end of its `pins`
-job, the moment a ship goes on; `checks_seconds` of a publish run to the end of `checks / verify`. A ship with no
-foundation-checks run of its own takes its checks time from its publish run. Runs from before have neither and are read
-as they are.
+job, the moment a ship goes on; `checks_seconds` of a publish run to the end of `checks / verify`. A ship takes
+its checks time from its publish run, whatever else ran beside it. Runs from before have neither and are read as they are.
 """
 import argparse
 import concurrent.futures
@@ -424,8 +423,8 @@ def ship_entry(group, listed, attempts, deploys, ships, run_git):
     # The publish run whose pins this ship could take: the newest whose `pins` succeeded, whatever happened to it later.
     pinned = next((a for a in reversed(runs) if a['kind'] == 'publish' and a['pins_seconds'] is not None),
                   good['publish'])
-    checked_in_publish = not any(a['kind'] == 'checks' for a in runs) and bool(pinned) and \
-        pinned['checks_seconds'] is not None
+    # The ship waited for these checks. A foundation-checks run started beside it, by hand, held nothing up.
+    checked_in_publish = bool(pinned) and pinned['checks_seconds'] is not None
     commit = group['publish_commit']
     if not published:
         commit = next((s['commit'] for s in reversed(mine) if s['commit'] and not s['nothing_to_ship']), None) or \

@@ -107,6 +107,20 @@ class Case(unittest.TestCase):
         self.assertTrue(ok, reason)
         return reason
 
+    def inside_the_publish_run(self):
+        """No foundation-checks run: the publish run lists the checks as its own jobs."""
+        listed, attempts = recorded_tests.published_with_checks()
+        held = attempts[0]
+        held['run']['run_attempt'] = 1
+        self.github.lists = {'foundation.yml': [], 'publish-images.yml': [listed]}
+        self.github.attempts = {(listed['databaseId'], 1): held}
+        self.github.raw = {listed['databaseId']: held}
+        self.ship(finished='20261223T101000Z', started='20261223T095900Z', stages=[
+            dict(name=n, elapsed_ms=1000, run_id=listed['databaseId'] if n == 'publish' else None, error_kind=None)
+            for n in STAGES])
+        self.deploy(finished='20261223T100900Z', started='20261223T100352Z')
+        return held
+
 
 class Stages(unittest.TestCase):
     """The list the check expects is what ship() really runs."""
@@ -254,25 +268,17 @@ class MatchesGitHub(Case):
         self.ship()
         self.deploy()
 
-    def test_the_report_agrees_with_the_raw_times(self):
-        self.assertEqual(self.passes(self.check), 'checks 623 s, pins 197 s, publish 296 s equal GitHub')
-
-    def inside_the_publish_run(self):
-        """No foundation-checks run: the publish run lists the checks as its own jobs."""
-        listed, attempts = recorded_tests.published_with_checks()
-        held = attempts[0]
-        held['run']['run_attempt'] = 1
-        self.github.lists = {'foundation.yml': [], 'publish-images.yml': [listed]}
-        self.github.attempts = {(listed['databaseId'], 1): held}
-        self.github.raw = {listed['databaseId']: held}
-        self.ship(finished='20261223T101000Z', started='20261223T095900Z', stages=[
-            dict(name=n, elapsed_ms=1000, run_id=listed['databaseId'] if n == 'publish' else None, error_kind=None)
-            for n in STAGES])
-        self.deploy(finished='20261223T100900Z', started='20261223T100352Z')
-        return held
+    def test_a_ship_whose_publish_run_held_no_checks_is_refused(self):
+        self.refuses(self.check, 'holds no checks that passed')
 
     def test_checks_inside_the_publish_run_agree(self):
         self.inside_the_publish_run()
+        self.assertEqual(self.passes(self.check), 'checks 209 s, pins 225 s, publish 302 s equal GitHub')
+
+    def test_a_checks_run_started_by_hand_beside_the_ship_changes_nothing(self):
+        self.inside_the_publish_run()
+        self.github.lists['foundation.yml'] = [recorded_tests.row(CHECKS, '2026-12-23T09:59:30Z', ['clean_checks'])[0]]
+        self.github.attempts[(CHECKS, 1)] = recorded_tests.recorded('clean_checks')
         self.assertEqual(self.passes(self.check), 'checks 209 s, pins 225 s, publish 302 s equal GitHub')
 
     def test_another_time_of_a_job_inside_the_publish_run_is_refused(self):
@@ -302,7 +308,7 @@ class MatchesGitHub(Case):
         self.refuses(self.check, 'publish: report says 296 s')
 
     def test_a_different_job_time_is_refused(self):
-        self.github.raw[CHECKS]['jobs']['jobs'][0]['completed_at'] = '2026-12-22T09:26:39Z'
+        self.github.raw[PUBLISH]['jobs']['jobs'][0]['completed_at'] = '2026-12-22T09:26:39Z'
         self.refuses(self.check, 'job times')
 
     def test_github_being_unavailable_is_refused(self):
@@ -310,7 +316,7 @@ class MatchesGitHub(Case):
         self.refuses(self.check, 'gh_unavailable')
 
     def test_a_question_github_does_not_answer_is_refused(self):
-        self.github.raw[CHECKS] = {'run': {}, 'jobs': {}}
+        self.github.raw[PUBLISH] = {'run': {}, 'jobs': {}}
         self.refuses(self.check, 'could not be checked')
 
     def test_a_missing_run_id_is_refused(self):
@@ -384,8 +390,8 @@ class Command(Case):
         self.assertEqual(self.github.calls, [])
 
     def test_exit_zero_only_when_all_pass(self):
-        self.ship()
-        self.deploy(public_origin='https://host.example')
+        self.inside_the_publish_run()
+        self.deploy(finished='20261223T100900Z', started='20261223T100352Z', public_origin='https://host.example')
         for name, body in ((report.LEDGER, dict(rows=[])), (report.STATE, dict(work_packages={}, scenarios={}))):
             (self.tmp/name).parent.mkdir(parents=True, exist_ok=True)
             (self.tmp/name).write_text(json.dumps(body))

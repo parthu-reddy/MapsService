@@ -1251,6 +1251,9 @@
     "test_operate.Order.test_up_is_skipped_only_when_inputs_migrations_images_and_health_are_current",
     "test_stack_rollout.Rollout.test_the_state_names_each_service_and_whether_the_pinned_migrations_were_applied"
    ],
+   "test_pipeline_checks.MatchesGitHub.test_the_report_agrees_with_the_raw_times": [
+    "test_pipeline_checks.MatchesGitHub.test_checks_inside_the_publish_run_agree"
+   ],
    "test_publish_gate.PublishGate.test_a_passed_commit_publishes_although_the_status_filter_lags": [
     "test_publish_gate.PublishGate.test_the_commit_asked_for_publishes_from_main"
    ],
