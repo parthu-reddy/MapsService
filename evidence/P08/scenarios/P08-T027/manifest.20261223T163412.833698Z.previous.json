@@ -1,0 +1,749 @@
+{
+  "schema_version": 1,
+  "id": "P08-T027",
+  "status": "passed",
+  "scope": "Actual fixed-principal area restore denial, stale-edit race, canonical immutable history and transaction-bound audit/receipt/outbox; existing native area/schema/geometry/revision suite and database/process restart. Historical changed inputs are bound to exact pre-source-review edit snapshots; this is not a fresh execution or a claim about the new actual-raster implementation.",
+  "command": [
+    "python3",
+    "scripts/arearevisions/probe.py",
+    "--browser",
+    "--archive-report",
+    "evidence/P06/archive-runs/20261027T075945.870167Z/build-a/report.json"
+  ],
+  "started_at_utc": "2026-10-28T02:34:00.680391+00:00",
+  "finished_at_utc": "2026-10-28T02:35:38.303929+00:00",
+  "inputs_sha256": {
+    "docs/implementation-plan/SCENARIOS-FOUNDATION.json": "0a9a581b86764add45decb0f570baefe7a219e5b8df278064b63c8d39ae75ae2",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T021400.315703Z/reviews/P08-T027.json": "cf3741417a79c37741af1ec583895b540aba74e0b58c1cd2b1c81fbb511fd5db",
+    "scripts/testing/record_scenario_acceptance.py": "305d0476de8c6789b17883520df3a51b0cc0c1d12137c69f5e6f75cf2b8f4995",
+    "evidence/acceptance/policy-snapshots/9bf4f4e797ce7ded837016493d7fc9e3fa40ce9f238eb757538a854a4649cbe8/PLAN-TRACKER.json.snapshot": "9bf4f4e797ce7ded837016493d7fc9e3fa40ce9f238eb757538a854a4649cbe8",
+    "phased-plan/OWNERSHIP.json": "19443475154089a55baa9c16203dedbf1b6d63609659e32cdaa925e330bf0757",
+    "evidence/P08/scenarios/P08-T027/inputs/deploy/compose.json.snapshot": "441e4409dbc8e3cc420a6ce11e09eb008682f84d6ddfad4a8df5303c4b9f3fde",
+    "config/toolchain/stack-images.json": "c7f48fb651917157a17b80304afdf1b87b94723026090d5df3cf5246e4d0978d",
+    "cmd/maps-db/main_test.go": "b239335394257e58550b0b81b0d8834326a4b97bfa592cf4f28b45a38fcd678f",
+    "internal/platform/database/rolling_native_integration_test.go": "7f7027c499ef5b0236f59d451783daa4ddf4e3969d190566725c36bef670f7dd",
+    "internal/platform/database/upgrade_fixture/contract.sql": "4cdef5463ff944ac57e6d11ff10b17f00c0dff508622649354c550828173bf8e",
+    "internal/platform/database/upgrade_fixture/expand.sql": "af88a2b7b335ed5d96386f56390f9c4faaefcedceeefd5e16f5c9033996147e0",
+    "internal/platform/database/upgrade_fixture/prepare.sql": "8532cd4aa4986f3ca292da1b06b2aed3fc239d5ccd8cd65dc69fc08ab20d6206",
+    "internal/platform/database/sql/fixtures.sql": "6f33328fc026341452704cf6c3545f92c5ba98d0a1ae87fc50ef87278ed5ee9d",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/bootstrap.sql.snapshot": "734ce93ae75d1c0554d47e88712e86bba0cd6a37c7fee3de5b94b062331ec808",
+    "internal/platform/database/sql/migrations/0022_layer_catalogue.sql": "1f3e9b7f8edd16aef5a03def754ed38f18bc421fad6edcae06f25e0e0a8c87b2",
+    "internal/platform/database/sql/migrations/0025_road_metadata_reasons.sql": "272e2195f4d529545582e5850564db9eb127e0cc7eb14796ca59904b8bfaf355",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot": "057f960e96357c4ce0ba1179d80faf9ab8ddfc559ee69eeae1ea1f5a392029ea",
+    "internal/platform/database/sql/migrations/0026_routing_metadata_templates.sql": "cfdb5a012d444f75cb1ae3835aceab5f5ebb28ad26abcb95c00380cfe872a4a1",
+    "internal/platform/database/sql/migrations/0020_road_corrections.sql": "1ba930d606c2a5972348d76a993d35052f5bf0cbd32fa45e41055b8f331257b3",
+    "internal/platform/database/sql/migrations/0027_regional_osm_staging.sql": "0e83d856686c74131a18b080d9ed9d6a0600bbc079f236a1e5f03461c13fb114",
+    "internal/platform/database/sql/migrations/0017_metadata_lifecycle.sql": "3d7fa2b7f1f5d9ed6b7b04821426611c270e5860bd323208176a9b2802170c0e",
+    "internal/platform/database/sql/migrations/0006_delivery_jobs_and_machines.sql": "c97b088288711e6f004f351d42a76b0cb13b2a48d917e3d924dc87e2e01b130e",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot": "dc40c463ff95368b54d74942770a5c9a81786a49bf2a5f539e8a9d7e6744d053",
+    "internal/platform/database/sql/migrations/0004_osm_candidates.sql": "eba6c9cdae468438c8796e8506d7bb2e969fb6379ea7d5eaa42e9203463d7142",
+    "internal/platform/database/sql/migrations/0013_area_drafts.sql": "9cbe289b1d58b8f2827a7c9b54e3e33425e8b43ad3429f8df5f2442fe1967fde",
+    "internal/platform/database/sql/migrations/0029_reviewed_area_publication.sql": "370e98193b30ad6f1e7a707550c472caef273e45d442e1c0a23d342ea3cc473d",
+    "internal/platform/database/sql/migrations/0015_metadata_contracts.sql": "8967f44e824f7fdbf74510a83a44c946362aad0048d77cb2ee67bc2ce131dd9c",
+    "internal/platform/database/sql/migrations/0005_resource_permissions.sql": "c13989805f1d4981df3aaeaf77ee73991cfd7e3d52e74f68494a7e638500f77a",
+    "internal/platform/database/sql/migrations/0002_ingestion_staging.sql": "e3cf95801eba3a84e7188a7efd0369044631f17c3b59971de1c12b371b428eca",
+    "internal/platform/database/sql/migrations/0021_typed_routing_controls.sql": "4837090f821e3766356df83ad47990f8ca7fb1fe05ff42e2b429d4ff7073274f",
+    "internal/platform/database/sql/migrations/0023_compatible_releases.sql": "2db2cce3d961af7fab04f7afcacb36a5811edc440ea6ccf41ecfa215ecd1e104",
+    "internal/platform/database/sql/migrations/0019_road_metadata.sql": "24f4ab10d2cd89e993acf21cbb44c49ae54ecc10ee212f63189565586a477d4f",
+    "internal/platform/database/sql/migrations/0014_area_revisions.sql": "d639cda5ae2b65ecb04de6f5a7f211400a7697cffd8a120a635f22795e40c0fc",
+    "internal/platform/database/sql/migrations/0009_postal_read_models.sql": "74ce9798fcdd18d4e27f30b98dec8e0026348662c423eeda5fe0182bbc30334a",
+    "internal/platform/database/sql/migrations/0010_postal_graph_builds.sql": "eb3ead4a2b309a9931c74d09930e29ba76f73a2c8c91ea7e4ea5a7c27b669af8",
+    "internal/platform/database/sql/migrations/0012_public_discovery.sql": "b90c6511dc02fcfa02db1b60ba1a15889bb4101521af5c754cf0099419f00e47",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot": "734afdf34d90647d07f53c4f1950ee05d534487747927898b08e8cb39abd2a62",
+    "internal/platform/database/sql/migrations/0028_area_repair_consents.sql": "8f647105fe65f0969f9671c6447186e08d810509954ac8962406e512fef9993a",
+    "internal/platform/database/sql/migrations/0008_public_fixture_tiles.sql": "2296396f29e94f5471735c75f310c0727b468bac8d6eeb680ee01622f98db02d",
+    "internal/platform/database/sql/migrations/0003_postal_candidates.sql": "6831260e92ff075e89161c67049afcc0dbdfdbc4543762ba2e1a741ad1b25847",
+    "internal/platform/database/sql/migrations/0011_spatial_relation_read.sql": "1b9e99a7a30f9050723df8c319904c76aeed3074a73b6ac06ff1031436194ba9",
+    "internal/platform/database/sql/migrations/0024_graph_upgrade_reviews.sql": "3145bf94766a712ef1d6edd43284077d4bdd24f23b12f5d609da023bbf434b72",
+    "internal/platform/database/sql/migrations/0001_fixture_tables.sql": "2ba091239d909a2d9c463fb8e85b7494a496133c4f117b8340869464c41b8f71",
+    "internal/areas/native_integration_test.go": "1da6154a84a844c6fcc968bfe7c660a06c910ed5fa0fd0fca2d58b0d53bd6fff",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/document_test.go.snapshot": "0d42a19b019915bbeaa7127e3421a0d57d54771c133828e0eb7a5604f62331e6",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/abuse_test.go.snapshot": "ef8e1649498e2baae325546e71a6a70c37131bc6eef597222e5d545134441f6c",
+    "internal/areas/store.go": "2c18ed2cb891bb6cf6828c2c054e7f4f7554f7c1b8e4e4559f34c743dc676c7c",
+    "internal/areas/repair.go": "ec13b6ef5578f6a7412aada8df7b5781a72f0b4db8992ce8d792b984b66ec01a",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/editor_test.go.snapshot": "5817809a6628ac58cd110c16be00fdd9f68f13f8ac72c3c8789bb67a9c146f15",
+    "internal/areas/repair_http_test.go": "9ae62f9f66bcf1cbd6dce1005775611fe28d6dc11d8e2a7f67d3bfcd51cab681",
+    "internal/areas/geometry_test.go": "1c98b755beeaddf0c26c80c6c6601f07e749b179f0ba07b9db028e9346061554",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/revisions.go.snapshot": "4be4403638efc3aaa6f17f472786a524dfc74408c5fab07396841d092cd4d773",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/read_http_test.go.snapshot": "4de6c740219e9fd012d095d5346cb6915e315cc16d53a24461d60fcdd79654af",
+    "internal/areas/revisions_test.go": "0c11db1ab8029258ed534b56dfe3f3e06d7085217e80eaea88713dbfee37ddec",
+    "internal/areas/geometry.go": "012e3dc49d939d659e4d5a0edd7d945d02bb48a4e4ff0cec63c372e93eaa2f66",
+    "internal/areas/replace_http_test.go": "d830b19836ee962ec8e92c592af8895fc3cd94d13dc86847fe972f01d3f430bf",
+    "internal/areas/publication.go": "913d6e4c7d9cf9723a38b9e56018615b75115ddfde924d8d6378abf8d322a04e",
+    "internal/areas/document.go": "f64b17e4449486b2e7a76efa52931c6a0e88b241717c826af972f0eea797d1e7",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/repair_http.go.snapshot": "529ae3cc3a884ed53a5c1852dc7851e4fb3d9750654a6de9fa0e2145d0672751",
+    "internal/areas/geometry_native_integration_test.go": "b092a25469374498ef5046dc6b2f56aac7ae9eb119265fd6910f374b908ad64a",
+    "internal/areas/repair_native_integration_test.go": "7b5f8acec6473f4e81a6e6faed4b4bf41f82c5547ee15ca7adae3c52895e032a",
+    "internal/areas/validation.go": "a9f22cd1e096c4878f486bca545c0fcc0eb25cb5a7752d453683d2aed922ece6",
+    "internal/areas/editor_native_integration_test.go": "ca4007f9ab43fe78fe743c6f788582bfbe161a077990c6cf5c420a2e80630751",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/workflows_native_integration_test.go.snapshot": "a81f685ef869ab1d453931d4d182517cd51b6196a5ccb388caebc331633b50d3",
+    "internal/areas/saved_view.go": "27d314ea247ca535f03ac9d0e5c9f5e36c0c679600f442115e917287a71efa73",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/read_http.go.snapshot": "83f80d182b5a41ec9eabe7e99b5a77e2fecfb5f76e675224891e781c8d68f9a2",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/replace_http.go.snapshot": "0976f3951b846145bb20f5bc87bdccb080ef15b5d8e7ab09e1b8bd04117d5117",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areas/editor.go.snapshot": "739e465d1a027e4bb2c75f34248bdffde4c4a46e30e00a4c3282bb957382d6a4",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/access/access_test.go.snapshot": "51620ec35aad3b990d5b2e3bb7a40f0b9cbcac2f26624a7dbbecbe4628770daa",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/access/page.go.snapshot": "75d97194644881a6244aedfd806f3c6697be577c0daeb3cc03af9a4ad9a7d965",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/access/access.go.snapshot": "f0b9421a11a322d11909ca16dc16a3837dac44d62309afcd9a1df370fe523b22",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/access/mutation.go.snapshot": "422bdb3acae8f57245132463f2419c0b35628324c67685813e10101f4e7e6b64",
+    "internal/access/account.go": "d024ca911196883e62d46c17f1bf30df71edf36b82a8143a174e1012b2a9bb78",
+    "internal/areapublication/native_integration_test.go": "bf4f26817ce4690c7ca6c7fbba8f09dc6b2365252eb2b2423466b794046e4d66",
+    "internal/areapublication/browser_native_integration_test.go": "99a05bd0aa20cc6ea5cabc3c6a1f35ea4854e73b1f87163c12c242801f95f3be",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areapublication/http_test.go.snapshot": "4ec685caa14c1958576a71a8414fca498ade702a652ce8225bc8dfb2e6f3c1fa",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/areapublication/http.go.snapshot": "0cd944545a6d1adb50486c9b4afce58196c432990ad72e36468c243a75d9a2bf",
+    "internal/areapublication/projection.go": "9982fbbab1de28c1c528136657f365ac83da289f3dde1610a1b38a82b033e2b0",
+    "evidence/P08/scenarios/P08-T027/inputs/config/contracts/limits.v1.json.snapshot": "45401f1d8cb8c8396d7ad95c38104b1a62c946c2aec3daff27101860bb84a80a",
+    "config/contracts/metadata.v1.json": "f7c977d8be60e2d0fdd5d64dba1688e3988d9a524aa6a243c4ec4e0924bf97b4",
+    "contracts/openapi/area-publication-candidate-v1.json": "998ab4a7db64077c6dec5e58bed331a8729558aea3360ef93d0c019cc08c4485",
+    "tests/fixtures/areas/geometry.json": "981af34f8a2871f2d51af79fad1eeb0a345be1e2415a5957f22dc3b2eb79761a",
+    "scripts/areageometry/fixtures.py": "153c3dbf80ff2bbec64e7c478a46b5b4a0fdde13cf7ef487d378f0a8d2af4b4c",
+    "experiments/P02/topology/requirements-oracle.lock": "0a1e340c57fb2836ca086f1f15c0ce3fe74bea87d610dd1767b7b98fdcb776c8",
+    "internal/ingestion/build_input.go": "0429ca8495434c2738c5b8d847531c32bea7422211588b953bccd6b3745e0f2b",
+    "internal/ingestion/build_input_test.go": "ced5d97131db603361e0c5dac38adef2a1b33c015c8c32a7e837388a6c239fa0",
+    "internal/ingestion/native_integration_test.go": "e63241abae8aeb0f35b899f30fd86b94f7d86f8115bd520cbefbd859c82c1140",
+    "internal/ingestion/osm.go": "52f5c2425b7efe8db93ea513895bfc00a230888fc0c5415810dc86de6455242d",
+    "internal/ingestion/osm_native_integration_test.go": "d6ad9c8286c2076ad41e7b10ad1df5b2e71325b5422463cfef604442f1b4f268",
+    "internal/ingestion/osm_projection.go": "355d9fa391392a0fb7c948587d53432ac1dccc804d7eab1ec7e7cfb17dca5bd3",
+    "internal/ingestion/osm_test.go": "373a47ac41fdb106947cde270eca21a5e33deada2bf908ab2a868d97313b8cda",
+    "internal/ingestion/pbf.go": "a0056363557fc921e0a3550f63b85a64ecb6e64b66418e8bd48bf54de09e153c",
+    "internal/ingestion/pbf_projection.go": "e09e37231f5550324e538829ff29be0b43b793f8267edb3bc39ab4e10494c990",
+    "internal/ingestion/pbf_projection_test.go": "68a0cfff000499ee8b0934994265b84090dc3efd0824e77d99ddc9763554f152",
+    "internal/ingestion/pbf_stream.go": "a2d57456f20a59f60da8d4aa8d199e69f2f01ab982e4c5adfb31d55ac253b0e4",
+    "internal/ingestion/pbf_stream_test.go": "dd77738e3c74c55458c9f40836c3cb7f4975d359d796edc5b631a64dc0a3f0e5",
+    "internal/ingestion/pbf_test.go": "db2bda69baaf6f27db5a36a5725fe86dc46d6f5adc9bb7fefd15801bd7433877",
+    "internal/ingestion/postal.go": "ebf4dadc3306d2fbfc44104b4a4eedda907fbc26c7bcd4123d6cc12b1f7ef5e1",
+    "internal/ingestion/postal_native_integration_test.go": "0f3e388a19f1787a3e27335fcb33ab4d4cded41a16fb27fb6c30dc41c662d3db",
+    "internal/ingestion/postal_source_test.go": "511ad83104b382fcf11b11189435423de576a795b4577a7b8be0387e2af4552d",
+    "internal/ingestion/postal_test.go": "b14e037e7b3967e6c4199dc6200fed9c42533aa7ae74a3acd22791a8b67e6373",
+    "internal/ingestion/projection_input.go": "65097810c4cbf4de93fa5b667d587ddc3ffbd957e99e1590d7984e853268de6a",
+    "internal/ingestion/projection_input_test.go": "6010ad9d25c5db28e5190b9349048b450378bd8e5700dcfb090e146497114c3d",
+    "internal/ingestion/stage.go": "29def0367eb7edb31a390d89872562a6234a51c2e2b673e0a8ab3c641ea14da9",
+    "internal/ingestion/validate.go": "7b85ba4c6bc2ded89de4d972245bb8a498acf3600b636121edfc714e282c6de2",
+    "internal/ingestion/validate_test.go": "5c7cf11b2f79a5852a8999bedcd8f3e23410ee6e8e8e344dcc3abd01b22e7545",
+    "internal/inspection/http.go": "f7e7bead9db41e339298f79d2adb689c47f4382bea0fa21e96dfffa757bf19eb",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/inspection/http_test.go.snapshot": "1e8cc207123d77e7fea7b577195b68e509e5ff056bed9382c8ec37bb58111a74",
+    "internal/metadata/area_transfer.go": "9808230ad7b92b4b07eaa9ae74267dc1825da152f69b68e9ddefb13879af1e80",
+    "internal/metadata/document.go": "1d6a1e4bccc2f6d5eda3bd6ff98c7813cdefb6b131064f7aba447f4b2b684bae",
+    "internal/metadata/document_test.go": "8e669d6cf1e85e9695d6d1a68e62bdf33556e6d3787f7fb2bd26ed32cb75d5a0",
+    "internal/metadata/editor.go": "073521a491fb1cd8298622d450343a228084c4917d53663198b5b3cce5b15fc8",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/metadata/enrichment.go.snapshot": "35a1b41b5acba8cb47cf3037128bc494c4dafb43810316763b9adf82775758d9",
+    "internal/metadata/enrichment_test.go": "6dc17b1a86c0755b7d543dfe8e58d8c7920517e1575349fb2a63f200c645830a",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/metadata/http.go.snapshot": "2524cec3de7fb9c0108459c78bb44cbc978c01621790b7c56481f4181a5c9d7d",
+    "internal/metadata/json.go": "7465830b8b6fa773fb93ff4d8225614a9157bb06d38c2309b11d841573264cd9",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/metadata/lifecycle.go.snapshot": "a4b0cc5e4463bdb502ea3bb09f89c731b3bebc126bdf6784520f02287af77c8e",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/metadata/lifecycle_native_integration_test.go.snapshot": "6d6f19d1556f5dde2ad71976c137418b2955a6f33851fff66784e15c8afd7c92",
+    "internal/metadata/lifecycle_test.go": "eca0e9cbe0691df87dedd474ebda3ea2f58e9d357856cd7b1e88f0d1bf6e21dc",
+    "internal/metadata/page.go": "f82b8b7a33efa515fb8baae243d044d7bffd1b61c787b26e4a8fc21e5e5649f1",
+    "internal/metadata/patterns.go": "820078b1be68f48bb74c4b622fab3a513e73ec044fe44ee543c75a5fb56310ff",
+    "internal/metadata/store.go": "a4d67ea5f312f58f652cf15687cabb5d4cb367ca05c552af63e811da83e8a0c7",
+    "internal/metadata/transfer.go": "77e7dd2a4c02576101b38be4dfc2414d57e2bb56348fc7b5b22f8cb5ca98995a",
+    "internal/metadata/transfer_test.go": "6497ae4872fb4e447c3ab36ac829073c5ba33b9f71acf4a23d980786c1baa662",
+    "internal/nativeosm/pb/fileformat.pb.go": "68c9b75ce35cd06281766976516cf1e16acd83edc6b3cae5b48fda27a088657c",
+    "internal/nativeosm/pb/osmformat.pb.go": "be0fb7584b9f4175bce130b32e3381694612b9e2352a5924cc829e7600cf893d",
+    "internal/nativevalhalla/enginepb/api.pb.go": "b939ef98b25ab79c46c98627a60789bbf3e8aa629b0ec97fbf6bd12a0fcc117e",
+    "internal/nativevalhalla/enginepb/common.pb.go": "80c3735d88a02eb15dd82ee72ea87bebff5745d685812e21be597498a2815b52",
+    "internal/nativevalhalla/enginepb/directions.pb.go": "68cb5686c703334df19e8e4e2a356554f2d42845db985da06383829ffd1e0eb5",
+    "internal/nativevalhalla/enginepb/expansion.pb.go": "80208f5eac43331df2dbab866b594231dea801aca2b4b8a4e6027ec7d18fd213",
+    "internal/nativevalhalla/enginepb/incidents.pb.go": "4635f6276479b767744d1f1f59cd74a1fdc4adbba2f0563ca929f69c1d04ee0b",
+    "internal/nativevalhalla/enginepb/info.pb.go": "6b72afd817564a28dec4321ab28f915b0c3007384d471257ec6efa058f181567",
+    "internal/nativevalhalla/enginepb/isochrone.pb.go": "7e739a8e17d2b3b85c8a307ae2b9b85af37c46e638b5085f0437f743f42add07",
+    "internal/nativevalhalla/enginepb/matrix.pb.go": "2a816732b8683755dee56684f4b123d05b16801fd0889a1500914cee1107a6a8",
+    "internal/nativevalhalla/enginepb/options.pb.go": "37f1857952fabf3d5e239f590e00cba0b62e810aacb267a210540c50278562dd",
+    "internal/nativevalhalla/enginepb/sign.pb.go": "66e9cb27b5f93a1c143fa6b400d7f50399f609ab959f50d1b383fdafd8e669ad",
+    "internal/nativevalhalla/enginepb/status.pb.go": "652f100aa71dc1795372968bb5f665e85affec34f50c995ce24a7c0f33429f7d",
+    "internal/nativevalhalla/enginepb/transit.pb.go": "18adbec91b2b98c9b7b29c6565e5dcfaabc858c40891ffbb5acde55304ea6eb2",
+    "internal/nativevalhalla/enginepb/transit_fetch.pb.go": "07b10daaea3c7660877d6447968d6cee3f5754b2dbf93d2ad0d8b36ab0bfd8b0",
+    "internal/nativevalhalla/enginepb/trip.pb.go": "9c577aed12d0b19b7d53ea57bd8c589f297cf34989c09bde37c9b10dbf3ef9de",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/analysis.go.snapshot": "c86bc895a36487baa48e465c1cbce9ab98a9a66f49b8b90acf61e1af5cec429d",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/controls.go.snapshot": "e1f7e20a2c52c2db0e44c0f642a074383c97a53e19e44077ff06c9f1ebd96717",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/controls_test.go.snapshot": "23f4beb460c25432c62adb5c89a1be54bf60c47e756b849f57887f430ac04836",
+    "internal/platform/httpapi/coordinate.go": "edf09e9076978e88d4d523329616c3f0b6e4a5895da51fde638341189e2fd18a",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/http.go.snapshot": "1ee3ac187c405bc5620c117ae77d3156b1af76ce2e4730dd79faaf9fd75e3799",
+    "internal/platform/httpapi/http_integration_test.go": "3964d004a07fde2a816f37064865d5b109db4d628801057be7b0a3655e455ebb",
+    "internal/platform/httpapi/query.go": "c4de43ac0f104a1581d88d94ad8995f429586d6aec7b8aa1113a7999f3389663",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/road.go.snapshot": "e73c41c9298adea7a983b9285ec276792b43d39f4a3772dde908837dcd20a1a0",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/telemetry.go.snapshot": "e4f7cbbf061c194b6a582be2692a2032d3a10b5f2ae9e09d6f542d20b91d1668",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/config.go.snapshot": "28366186318b75eecbd9a51e0b3b5aca19d700e6b5df74609343aa80efd84ee6",
+    "internal/platform/readiness/dependencies.go": "03d9185207f3cab383810b8d7c90fd4df14ae254f11a02b9a41a30cf9dff8d0a",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/dependencies_test.go.snapshot": "7afb7541f271f57b268af17518bd1d65e5733d5594bb03e1dcca95212d4f22c6",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/monitor.go.snapshot": "88e65072e7687f6d41091129992a99424013fa82002b435b0ba7cfe7c6a06526",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/monitor_test.go.snapshot": "f93cd33784aeb6cf4cb834b03fa426695fa4d381fdadc14e605f40febbe1aeaf",
+    "internal/platform/readiness/native_integration_test.go": "e22abef2f2bec3ad2bfe7ba2f14f1e297c0809d596f75da12a70a98b508a3b29",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/platform/server/server.go.snapshot": "a66c811eac9d68af21780d0389ecfda404b6aacdcb8302ce4d0d9b30efd2a07e",
+    "internal/roads/catalog.go": "f0411d3c1654971e935c59ed29054dffeea4d648e56998625a1324ba9257d14b",
+    "internal/roads/catalog_test.go": "f21f30d70626530c7e5af559920b388f1b20ae341eee35c23ee8ccdf5857f635",
+    "internal/roads/corrections.go": "a34d8a03224c465f62853aebe53fc4f94e90d8e7afe8f85fa9a7312b28a7d35d",
+    "internal/roads/corrections_native_integration_test.go": "f4df10c72f9cb76c1aae1a54d7c722278acc0310b533a36fcd88bece3c907cff",
+    "internal/roads/corrections_test.go": "e135dce84ce075157808d3e6e6f720bf00ccca4f15f93ad7b9218356e951961d",
+    "internal/roads/crossing_native_integration_test.go": "b05fad79d41f45e3824e605335bfc27b320cdf2e89852c1afc695184766df8c4",
+    "internal/roads/curve_test.go": "5e3c8ef04085a99c6fab1f4739870a2933fd2cfb077aa05cd8e9f1eb42c5ff94",
+    "internal/roads/curved_corrections_native_integration_test.go": "cd49175ea00de0fbb1d2bbfe09107d086f8f0b256aab0329d5d7420164408cd4",
+    "internal/roads/editor.go": "b62b0c4a4f70f3aaf1b2c334ad3e7f07527ea2d445825d6b03df852323c26463",
+    "internal/roads/editor_barriers_native_integration_test.go": "9847513e86b5bedf7aab8d48e74c19475463d3ae86ba6ad292cb5bcee3443fa6",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/roads/editor_native_integration_test.go.snapshot": "551e4a6d4292537447562de7919af22aa580c9f2c2d01c9fc372342d00e8faf1",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/roads/enrichment.go.snapshot": "65b0ea7f500aa1fbcdce3a5b77f9219ca9daf095b8a6df9c91834512d2c6edb1",
+    "internal/roads/http.go": "df9fc4308cedd4b4c7fa89f06aa5a98383f76695900209623beae4b7af8acf79",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/roads/metadata.go.snapshot": "c8ddabd5f38c276a522489009c6397325693dca9c958026c90f1110b5d0a11cd",
+    "internal/roads/native_bridge_integration_test.go": "a926d2ef2984a6802bf3a034ea5f196ad19844909123dd7b9554c60beeec5616",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/roads/selection_http_integration_test.go.snapshot": "0c40453e58600008635719f7df64271c002ecfb9f689b657ce6368e5e6a7e6c5",
+    "internal/roads/store.go": "d8b9516af21ec991de1ed2dd52adcf7093f4387c1cec5d798792097f14e478ae",
+    "internal/roads/templates.go": "e4142b3797f6f9e0b3439d216803c427691eb752313878028df8c248e46ee091",
+    "internal/roads/templates_native_integration_test.go": "f0d59f0df6947327168df1d55686cf68cf2a04d9d210f948118cd7fbbb3194d3",
+    "internal/roads/transfer.go": "8e6ca58d4a7a5522b8d60c25b20633baed826f001b19f8d7ee641fbc59a1c0a0",
+    "internal/roads/transfer_templates_native_integration_test.go": "ee34f48f9fa7b4faf1b72ead6c31669d8a201408f7e6a87926a652cfdc7db700",
+    "internal/routingcontrols/compiler.go": "3ade31a739045c70d91e09756ef1e90dfd816b9ca2e61fbfa41d7a0cd6453be4",
+    "internal/routingcontrols/engine_native_integration_test.go": "7868238cf33439c9e71e2a8b3ca8c0aa8d1e3deff706ad212f5a0f7367ccbcce",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/http.go.snapshot": "1472ebddf9139bfba7af3309510d28c26e05180706372ec2667be55a2639914e",
+    "internal/routingcontrols/http_test.go": "d6ebbeca94179067274b2ccae2db867f7306c385642b0ba68b440b78ef8312e1",
+    "internal/routingcontrols/native_integration_test.go": "a62fe588b7e7665b2657940a7dda581ae3b933a545ce3a572c9cfe3e33540d6e",
+    "internal/routingcontrols/rule.go": "3cc03ff50b176f9873c9d44036b519d7e77da3644439655a2cf000f0a97b533e",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/rule_test.go.snapshot": "fec2835768bd8ae45643ea384a709e917e7a0834e240ccac4184107a508ffc5b",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/store.go.snapshot": "bcf5ce4169c9f79cfaf8a45e0850e6cece5b547bfc1e103349d2e43003bd01e9",
+    "internal/routinggraph/analysis.go": "8243843ecb6151c381b29b2b241643a267907ff3dfd12648ce6b57cc0a3d55e5",
+    "internal/routinggraph/analysis_controls.go": "ded96d3774cc663ee272ab05036e72f2c633012f3fbb3b65f664142f10c9269e",
+    "internal/routinggraph/bundle.go": "ba276ef31c3293a54fb0441adf7dda5aed9da14750468276858ce34eaacf84fd",
+    "internal/routinggraph/bundle_test.go": "c755d419b64f41cfc1eaf1a3f747f38316b35de476122d4a097454b71c3d6850",
+    "internal/routinggraph/canary.go": "942560d9f80b4151d54c06250997d708b5edfce4a40d8b0079f5e728828734f8",
+    "internal/routinggraph/canary_test.go": "36fa97667ab27c599af4e6cbdc3bb1e487e44c252758252ac6d7672a0e762186",
+    "internal/routinggraph/controls.go": "c732cc91cd92fb1a04a8312a9bdadaa9425ae1203aa3ad9a0600e3253bc9bd84",
+    "internal/routinggraph/native_integration_test.go": "9aa99051671f2ef8b3b120485b4858f7e7e86e91ef4b3a982e2cd50cf69ea02d",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/routinggraph/pool_test.go.snapshot": "42a37c024862d03e374e9b3ded5a3587deb5ad866ac942392ac40bb97c089ce9",
+    "internal/routinggraph/profile_access.go": "942b33ae80e0fd5d8157f66f8fc4e87f2d2d07f61ce95db1a0f7380edbb499e2",
+    "internal/routinggraph/profile_candidate_test.go": "939ea9a196f4d380a80efd29e65cb52300e69aa878514840b1c7e9bc7726d546",
+    "internal/routinggraph/profile_corpus.go": "67ab6cef1b0aa434440dedbf93c965d2545b78ac187ffc46082ac1ca25ed27f5",
+    "internal/routinggraph/road_catalog.go": "541e013e9b1153d545602948d68ed5679d9ca686228a65a19c28837361d312b2",
+    "internal/routinggraph/road_catalog_test.go": "eb4461f9deb9eee57fb127aba2ba33ba87c319f92b72371babceb8cb0329a9d6",
+    "internal/routinggraph/road_inventory.go": "fb69fa54cc737507484104330bd467b2a289bb6eefba9af61a5eff9818f8b119",
+    "internal/routinggraph/road_inventory_test.go": "22f0764fe4b570ac7d6164e96591e7050f517ca84544511e6e8823e4ebc33757",
+    "internal/routinggraph/route_test.go": "3a8922d644eff99984e8e9f3b13bee4091cc2bbb3b18f4af822c32e87e6b2651",
+    "internal/savedroutes/enrichment.go": "4fd54a2dad7e7b282642ed4e3e5773979fa5b80a6ca2f7a36a21f61a76ea60b8",
+    "internal/savedroutes/enrichment_native_integration_test.go": "dfd92d9eac878e0324322d26cbcc2088dc9a2c62976932995f92abf7537386c7",
+    "internal/savedroutes/http.go": "af886e7a54c77639727957d296c2e4cf9d1ba8d140a4bd90a73d8c728b264fbb",
+    "internal/savedroutes/http_test.go": "f487241783cf1b5faed16b4148003d06b776aa657ecfbe634172e5c99f46055b",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/native_integration_test.go.snapshot": "20878fd0fd32385b735dfb62819305a5ec68f55be9828326788317895564c728",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/path.go.snapshot": "7403ab0c23a98deba08c8dc48897a98a916b53a6f7e427d48e82f26d12554194",
+    "internal/savedroutes/path_test.go": "0d7df8dc30d585da7f287b9dc772518995bf00f4383e217cce51cde34850f57a",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/selection.go.snapshot": "01817cce6d8348635d7a9c84660931432ce0ca88b3872d918da80a09cb50edf2",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/selection_test.go.snapshot": "fae87d572e7ed025db5435e1d2d331b8f5b52377f0ea0116a8adb533f3dfbe60",
+    "internal/savedroutes/store.go": "1e15dba335dd27741f515323ace513dca92cb055f4e58d1fc1d7dabdee0b0e1c",
+    "internal/savedroutes/transfer.go": "1af9ecb28854154a011f11d82fe7b851bba908a4318da5c21e56c53a707e047e",
+    "internal/savedroutes/transfer_native_integration_test.go": "b490d93a259699dbfb7439d4afb4cbf18c99e3270c7ec694bc5b084fb9e325d8",
+    "evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/write_http.go.snapshot": "d7eea636a07408777c5363dc2c72536147c47cd8df53f3cd4cf0ec6d9f4f53a2",
+    "scripts/testing/go_closure.py": "69b3ad49c277eb224176c37298fbfd6d9a010593b27e746e73cf0dbe37bfa265",
+    "tests/e2e/areapublication.config.ts": "e0b983e567cf93fea5af62201e79d7a9594c13d01b558b317e002a2a64bd41fd",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/Account.tsx.snapshot": "b609beec925cb18447020734c8c554a8fcc8b4a29e06d6ecc475b93024b7bb71",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/api.ts.snapshot": "cbab066e0ece2179db046c264756e165b83d797930baee4f9c51dc439983f495",
+    "apps/web/src/vite-env.d.ts": "f8f94c59eccfe21490f860cd7a2d3bc94f6d83579afb4ab624cbdf631c7bb7a7",
+    "apps/web/src/style.css": "dbebd905bae953cba339e474db9e4791e74280ed6cdde3230b75757bc354ecb0",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/api-schema.d.ts.snapshot": "8a84f301970389c99deb40b36635ccbb50395cd7abac389de45184cc53a15136",
+    "apps/web/src/areas/vertices.ts": "396f41ce2acb818e6744e395a30c8da561d2f7ed6774dcb05fb2c8c4c1302ad2",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/areas/saved.ts.snapshot": "baa71958085fdc99f9ea54601f23f5ad065d54ea14484a708b52ca2fb2e3f8b9",
+    "apps/web/src/areas/studio.css": "9cf53a332bf63453a9f759314e872c95ba9b45d6ff9f3008d1503e312f6c466e",
+    "apps/web/src/areas/composition.ts": "24df1e8b8f6eb9341c26ce7df7a2a40163d7146ca152cf2ebb1ac67ea52459d1",
+    "apps/web/src/areas/resources.ts": "35ff5282213396fd4823b019c8fbadf424f9bf6eb86b1037875210901bdb72e9",
+    "apps/web/src/areas/document.ts": "5eaff4265656389cfcab41a4ff84304f63d7b85360b5a464699ebe153ddc4be0",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/areas/model.ts.snapshot": "840107dbd8d5e2a837ab95a34fe7448da5f556d139db7a603163d8f93bdd1e44",
+    "apps/web/src/areas/response.ts": "e67fbb9cd04c4f0a5e2d532632a3a802e14ae9bcd972807d3abee2da88259ea9",
+    "apps/web/src/areas/preview.ts": "365e50a9c7ca8b9ff23d020773fe9bbd1a2736e5c2e819b57e367aae554194c9",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/saved-route.ts.snapshot": "67a16533b9f0be9380e3e6c753f2a5c4c80c372a3e0d9b1fe2da9aff3272138f",
+    "apps/web/src/map/location.ts": "8fe1772c9af1cd2171953a39e7b4acbf98fff26626f1bde717a951a78441d56b",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/postal.ts.snapshot": "95aea04161cc4c4263608667b7fb3692d270e3cdea580c27dab0874b05c9894b",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/SaveSelection.tsx.snapshot": "41e2d5c4db940d2b8d2d5aa07fe2116b324f74b316f6d3edce7966a0ccd59b24",
+    "apps/web/src/map/workspace.css": "8b9a585be161cdb855163dd18dc74e4693ae82aba19a5899f815d8f4deedcd57",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot": "0d33e54f7bee01d6bf7db27e6c636441d5a771333266056bb4ffdc2864d2657c",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/roads/client.ts.snapshot": "8e0ca71b9ff0d5483b5caf06d68fffb5872a1b0ec16ff10f15f9b62b62ff602d",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot": "c61aaa7c15d5140449cbca07945a8f1ff996f44df3e855e67af1b2c6c563b77b",
+    "apps/web/src/roads/roads.css": "d659e500768d589de4a22d2844fd90f33fa47f263d7a2f1a780fb284a91940d8",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/Inspector.tsx.snapshot": "5b46d434ae73e5290e82aa3f3ff0735b3243ec72cba7287c9a10a01289feee0b",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot": "124218dcc04e631445b79b6a3e3f70aff0776f54f7a4817a3adf78a630563c1c",
+    "evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/client.ts.snapshot": "b3ecefa3e2e76239a4b41cef58266401160cb8304ddf43a40019581a61c0c1fe",
+    "tests/e2e/areapublication/publication.spec.ts": "da78ea20c9324e2ff272706e7fe80f44460733354662f53cb0f2aab10d4649b4",
+    "evidence/acceptance/bytes/8582b7aa600197fb-65d6c5343f2bb0e7.snapshot": "8582b7aa600197fb3ecda6efbfd4bfc80f5df4c13d8158ceac900fbeb53232d5",
+    "evidence/acceptance/bytes/899ffbb104b43bc6-f562d92f99906abe.snapshot": "899ffbb104b43bc69019dd613a79706c7ea005f5edf686d496533e8fafd86199",
+    "evidence/acceptance/bytes/0b4c0fbd8a5f6dc1-af4d4d3f9929c622.snapshot": "0b4c0fbd8a5f6dc1dc980154849fb28bf27684a7c44e6753224481718bc3bae9",
+    "evidence/acceptance/bytes/d7eba1e4785d085a-182e46afcc37c021.snapshot": "d7eba1e4785d085a03e87d98a4ea05f287da7ce74008a9a71a1a2e0f8c857964",
+    "evidence/acceptance/bytes/e42ed9ec314d03dc-d25cf88aaf1bd6d8.snapshot": "e42ed9ec314d03dccbb5f5f41c20e14f2bfc414f33fa6910ae0d446899a5f61f",
+    "evidence/acceptance/bytes/d0e296578d00fee4-1d753918b8b57e55.snapshot": "d0e296578d00fee4c88efb7109e1a38b099a7323cdcb694ba0bc21e5b14a2f7c",
+    "evidence/acceptance/bytes/527e0a181236c65a-9cf70ae840dc8e2f.snapshot": "527e0a181236c65a35b6b903cb2eaa4d7949bb508c8939f44a55211d9d03d02c",
+    "evidence/acceptance/bytes/2bb9bab46c99b10d-3b58742454bac978.snapshot": "2bb9bab46c99b10dcab7a2ad5b9b884a4450aa7ad83a64132fa8cbb978655e05",
+    "evidence/acceptance/bytes/38d5837d6290a697-6d9cea853f6a7fba.snapshot": "38d5837d6290a697be849a44147ed6dccabeb79e4a32f52eea249609697e92ca",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/Session.tsx.snapshot": "641d56c736544c6348cb0ed2107e03ab56f775dc1c5980cffe637b2dd9e30adf",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/CanonicalFeature.tsx.snapshot": "11aef970426dec36cbe6d739893baf2012972f9e72b9ea8b111783acbd999cec",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/model.ts.snapshot": "3cd3d5adcc1bddbda6c3564d825228f94ece38f85bd9cb7bb6d6d34a67a65fd0",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T064027.929535Z/sources/apps/web/src/map/discovery.ts.snapshot": "0b37245e9dc9b1e2dc3ef390725fe9ed74fd12b22fe3a3d29667caedb3b830d5",
+    "evidence/P13/country-workspace/20261028T160000.460869Z/sources/apps/web/src/map/ReleaseWorkspace.tsx.snapshot": "80981279ad4a642ea423abeb5ecaba724bb6e429eb9fc946c9dcefdf2b2aa5d0",
+    "evidence/P13/country-workspace/20261028T160000.460869Z/sources/apps/web/src/map/view-state.ts.snapshot": "8e12f0b7e1062dc62f045f83b2d3815c88b02e6e3141762267db216ae992137b",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/directions.go.snapshot": "b3742a848b6548eaf824e7c51f13934fdc83ba1e8883c55a014da1edbad42993",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/directions_test.go.snapshot": "6369e733de3b05fc548643a4afb9f2aac71854611bdea6f49641f45f2dfeb829",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/pool.go.snapshot": "37f4a584df8eb2014a581a29681249e25509573c85ea9b4f99d50280d18f0b2b",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/profile_candidate.go.snapshot": "f87e1c5a9fd258f3b21bc80554edf56985d8bb5e6b96240ee6494eee563e1aff",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/regional.go.snapshot": "0d108faf8a169feb463bee0bd090138709d0d4595c2b3c036c32426a269b94b4",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/internal/routinggraph/route.go.snapshot": "5f5b496c378675a851111a9acaf8caf1409c0172e02efa1516998c20db8b3745",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/apps/web/src/map/RoutePanel.tsx.snapshot": "b0fdeaacb723778a197f03f2f6cb6cd8ede24c63d2ca572c3b38d4f9f8725950",
+    "evidence/P09/country-workspace/20261029T034527.204772Z/sources/apps/web/src/map/directions.ts.snapshot": "98298a14bc03a5a6c56383c5f40a7ce4ff94be6f816e8664991895437bbf56dd",
+    "evidence/P04/national-search/20261029T050741.556393Z/sources/apps/web/src/map/SearchPanel.tsx.snapshot": "7d31d39d1b4b8ec96bccdacbc8b20a3faa24fcc33d27e02b3dcbfb1e77fa5cb4",
+    "evidence/P13/regional-history/20261029T110301.071179Z/sources/internal/ingestion/postal_source.go.815dc9e6cea7.snapshot": "815dc9e6cea736d6a0c2c9dfbedc06ae107fa6e3cbf5d5906632d0cba205ba93",
+    "evidence/P13/regional-history/20261029T121151.665342Z/sources/apps/web/src/map/PostalExplorer.tsx.2713d22f2b5a.snapshot": "2713d22f2b5add9c9bbf20423d60cc026ba6b3a577a53899b2c8b52cbc29461b",
+    "evidence/P13/physical-collector/20261029T211824.486562Z/before/internal/platform/database/native_integration_test.go.snapshot": "08b30a716a02422a7fd5ebf885c58146f0f0b2c581e41e3e78b46dd1ece24024",
+    "evidence/P13/physical-collector/20261029T211824.486562Z/before/internal/platform/database/database_test.go.snapshot": "663d10108166c373dc0d20c72fc7a3011cbd2d74a97c245ffda5a16e4aa1943f",
+    "evidence/P13/rolling-applications/20261030T031737.016596Z/before/sources/internal/platform/database/database.go.snapshot": "c90be981a5ac885cb8b3e2c0b578c1497a4027b6d2c4e826dd031e42f680a7a1",
+    "evidence/P13/rolling-applications/20261030T031737.016596Z/before/sources/apps/web/src/map/release.ts.snapshot": "c63dec6522a78659cd02bc8e59388514024b48565a5d2c59ec9f31948e76839e",
+    "evidence/acceptance/next18/20261030T040914.109098Z/resume/20261030T084837.089030Z/before/sources/apps/web/src/main.tsx.snapshot": "d7928f71f98589cdc6423429ad6f41be69238d4ca21e715758c0a2a73263cb1a",
+    "evidence/acceptance/maps-nine/20261101T062328.772647Z/sources/internal/roads/native_integration_test.go.snapshot": "a2e25e820a6696efaf73491fedc32089fba2b0ca8cb6d4516ca61c4098303895",
+    "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/sources/scripts/arearevisions/probe.py.snapshot": "c0a442730fd14f4ce2081e2fe8190d4d5c1add6dae0d588d4feeca7e35b7bfe2",
+    "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/sources/internal/areas/revisions_native_integration_test.go.snapshot": "9750114b7a91a0e52e6ac8b8febe2c143f9d455939b200f4fbb17dd66c25e0a0",
+    "evidence/acceptance/maps-next-nine/20261101T073038.306428Z/sources/internal/metadata/native_integration_test.go.snapshot": "2c786b0459b8af6ada9bbfe1d8503535b34d91a39262496d64c57df2218b68f4",
+    "evidence/acceptance/non-java-browser/20261101T094107.391428Z/before/sources/apps/web/src/map-assets/load.ts.snapshot": "f640c380bd227f3b9389391b3428ad9ec1959c1455d53f18bce0e71deed11782",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/go.mod": "d1e5d44874fd076743986608168d12f96bc23834c6a1ac1996bcc2169084ee44",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/go.sum": "696aa8c9d5f6459af318f34e339b865cc01e4d39d8cf26298b7a3e5ee0f55a0e",
+    "evidence/acceptance/supply-chain/20261101T115457.815110Z/before/config/technology/P02-candidates.json": "ee4bda3a5591391fee218cb54442ab639f5fd45e1cd360a9bf15a31a2566f857",
+    "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/before/internal/platform/httpapi/diagnostic.go.snapshot": "a76448a2be037c6cdcaaa787b215706dfe6c9bdb598e5f23f812a48b9b7dfa19",
+    "evidence/planning/next-nine-source/20261102T112700.692927Z/resumed/20261102T130429.659603Z/before/internal/platform/httpapi/telemetry_test.go.snapshot": "0f232ef0163ff81ae3c3318c4e406613f6a434aaaa90f38165e4fefe921ef487"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/report.json",
+      "sha256": "7f90b3c0d92a5ef12ef04393b90cf560ff3313f6987fe55eb7a4750c6d6dec9e"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-versions.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-publication-recovery.stdout",
+      "sha256": "6e7b5ea75c4e10157c12758f65c95efd1915322db29767cf3abb9ea854b62250"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-publication.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/local-docker.stdout",
+      "sha256": "de8431e5efe51bd662742922d160ea48ff0594dbd71a52e318c87ac7b96b3f26"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-owner.stdout",
+      "sha256": "94f38b3b641845a158039a1b62553941d872db049505c5980ee91e7a5086010b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/native-integration.stderr",
+      "sha256": "77c5b5c482f5e260d3d575342969504b31f339801656aa193497303abb9c53f4"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-recovery-owner.stdout",
+      "sha256": "94f38b3b641845a158039a1b62553941d872db049505c5980ee91e7a5086010b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/volume-owner.stdout",
+      "sha256": "94f38b3b641845a158039a1b62553941d872db049505c5980ee91e7a5086010b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-browser-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-stack.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-integration.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/native-restart-recovery.stdout",
+      "sha256": "995cba7f2f550294d6b3dd477609bfadb3b935d761e6def4455b90d07e60d22c"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-client.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-stack.stderr",
+      "sha256": "16749661a494c78bc630be53640ec405af225bd4bf9dac83f63414e354cda25b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/volume-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-recovery-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-browser-1.stdout",
+      "sha256": "299e06912d52f2ddb598b6da948a623d556c5218547d9dd61ba684c60ed73c4c"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-client.stdout",
+      "sha256": "553fbff80f5d6897cde862d65fd6068282487ae4468f56a6f57e643b7d2730f9"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-integration.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/native-restart-recovery.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/native-integration.stdout",
+      "sha256": "8258002bc2860b9b44570c6e01a941026ed37f3ea4443319d4ea14a8b7c630f7"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-publication-recovery.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-publication.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/local-docker.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-versions.stdout",
+      "sha256": "21a1d97d8afe3cf8209b91dd5b74d89ad39473952e4d4d6091eb9219e324c7fe"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-stop.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-native.stdout",
+      "sha256": "d4cb4b71ac6bc79e231d6756a681dc663a7516614de259098aa061a73c380984"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-restart-recovery.stdout",
+      "sha256": "572bf0922bfeb3c98367b40f83ce7b2aace9a217154f1d58b87e4aa7a375f4f9"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-logs.stdout",
+      "sha256": "a5d0bd9f5c7347d013447e8d026f494f9cf39604b5a945c25d395627807f75ee"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/client-owner.stdout",
+      "sha256": "94f38b3b641845a158039a1b62553941d872db049505c5980ee91e7a5086010b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-cli.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/compose.json",
+      "sha256": "55fc6a71b70ce8b169a0f5d991e6c68e6a566fb3224c80ee42f1367cde377bf0"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-restart.stderr",
+      "sha256": "a77b89fb32a41e64ca6f223b1acfe5005fccea45d6c3edba7b56e1e4349065fa"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/start-database.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-recovery.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-browser-0.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/recovery-owner.stdout",
+      "sha256": "94f38b3b641845a158039a1b62553941d872db049505c5980ee91e7a5086010b"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-publication.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/client-bounds-and-exit.stdout",
+      "sha256": "e666bdfb38e13b79ca5438d4b9f806323abb5789c1cf499729f8c5c15c483b91"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/unit-contracts.stdout",
+      "sha256": "a60ed4f0765f38d88ab49611c90812ef6ec5c12d93712c125c1b1355953f5bc2"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/client-bounds-and-exit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/unit-contracts.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-recovery.stdout",
+      "sha256": "b6b8b8014552a80146daed78f84c669704f5a61cdefc4d36ad0b6fb54042e1b0"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/cleanup-owned-publication.stdout",
+      "sha256": "2c83d87a966c63ed3f5145387e2b0f5bb2b353a59e68f91a505ded4aa5468f7a"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-browser-0.stdout",
+      "sha256": "54c8ffb707ccf756387c16abc141921fb9155d3e2efbbb8622d23f3d67d32f5a"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/recovery-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/build-cli.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-restart.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-logs.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/client-owner.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/start-database.stderr",
+      "sha256": "9052556d7a82666fd9049254fa70a04409411349e7213018e18e255f067a665e"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/database-stop.stderr",
+      "sha256": "d8e55c87adb71c8d1a10f9a502d4bbe8eac09249dd7cbd8d31740856316a5941"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-native.stderr",
+      "sha256": "80f25af27b987d7b59059a9f5a066193003cfbf688eaf39c8cc595b9150a609d"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/publication-restart-recovery.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/inert-literals.json",
+      "sha256": "47a480b2c86029c416ea0a51489a6fb75218aee9b15f3f27aa45debb81f9af2d"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/area-point-http.json",
+      "sha256": "4a7e2ab5a51de4817f335634f0cb077f66c8fc8f4b1a4b6d00888f25a700e8b1"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/patch-precondition.json",
+      "sha256": "168731b424b9bccff1513f3eec8cdaf24941e2ab5de4202e59160e4b18bb01e3"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/publication-native.json",
+      "sha256": "15a524a3db64b32baca1c0f1b99daa24dd3c556cfa02a1f2fc56d1befa8ee553"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/browser.done",
+      "sha256": "a4c3ed04a95a3da14a9d235c83d868bed7c0f45cf7f3faa751ee8f50598d2211"
+    },
+    {
+      "path": "evidence/P08/revision-runs/20261028T023400.679312Z/results/row-lock-timeout.json",
+      "sha256": "154f4ff9abcfd147310befd192dced6181664cc37aa703b2e25eb77da20594e5"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T021400.315703Z/reviews/P08-T027.json",
+      "sha256": "cf3741417a79c37741af1ec583895b540aba74e0b58c1cd2b1c81fbb511fd5db"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T025827.458034Z/manifests/P08-T027.json.snapshot",
+      "sha256": "4f89313e8efec47066cb0a3c2236050f4b0d743629d9e7f5e1105959cdb53d91"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T040123.678273Z/manifests/P08-T027.json.snapshot",
+      "sha256": "8d8ddb66280556aec8bd174dcbde764811a6b0234f1f8f5f7d75c4dc72346261"
+    },
+    {
+      "path": "evidence/acceptance/session/20261027T205003.194144Z/source-history/20261028T061748.355972Z/manifests/P08-T027.json.snapshot",
+      "sha256": "7091439cb06c3d04ce7e525acbfdf5ba261db864a544aab8ca3c885bedc35b64"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T080056.057729Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "ea832a58a99121026781d27903889c5e0318081f79842add9a1d4dadd505d9ee"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T080056.057729Z/P08-T027.json",
+      "sha256": "600eb5f2b40c238ea355b80f8ca217e3f69b62c27adbe013de1fecbdf599145b"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T163339.791683Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "5a8d4bf7f4c7afe572205797ade86b3a169c29f83a0952e5e0990822ef66b864"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261028T163339.791683Z/P08-T027.json",
+      "sha256": "7aa949fbbd0e742762dd2e952a164e97ec7ef3c3bd257c4919cb65f24de670a1"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T044957.604961Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "e9c9cbed5fc745d094962441165fd61083c9d2bbcb9153a23b1826f22d7dce64"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T044957.604961Z/P08-T027.json",
+      "sha256": "bc925a416ef810d68c054a6f1265669610c2c7a0525945cff4bf20038f5e6cec"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T071338.828112Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "c49f9811b1f34379401bac4ca56360fa4c32bf7ae6438a707c2b58c357366663"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T071338.828112Z/P08-T027.json",
+      "sha256": "ac0fb8a60c64fce6c07c2a6f60f9b45f9717f70a4671171e62429fdd76b6936b"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T110301.071179Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "1603f3bab9f61685347bb714205ecb5065fb952e069d111348f1e382c1973d7b"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T110301.071179Z/P08-T027.json",
+      "sha256": "df2926570ef7eac4b1792a07dda920aa38d1a20743b2bd06904babcc203ee656"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T121151.665342Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "1a247ef3b8ff8730eb6148858dd848c816e6c544a3e696ee2b4e77d83b548c03"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261029T121151.665342Z/P08-T027.json",
+      "sha256": "001bc384097960b20a34412efe1233fd3b712a14cfb51c684a498f6f6060aad2"
+    },
+    {
+      "path": "evidence/P13/physical-collector/20261029T211824.486562Z/historical-preservation/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "11cc784908c135012cebccf898200c9fddb185998c7d2eb3db4aeea41f466e17"
+    },
+    {
+      "path": "evidence/P13/physical-collector/20261029T211824.486562Z/historical-preservation/11cc784908c135012cebccf898200c9fddb185998c7d2eb3db4aeea41f466e17.json",
+      "sha256": "d0a5872335dcb528de3889999e6a4b342e01735ea9c0764fad32de830cd40d9d"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T035149.526466Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "962b29f69b7dc27adaaa53d4961fd638ca2ba314b65dde699ffba782bd3f600e"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T035149.526466Z/P08-T027.json",
+      "sha256": "c3b311705785846250dd90d0ac4866eac1226ffa10299e7ab732033e912959b7"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T115728.968725Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "a443821e5147cd18f54afdbf1b5ac36c6b7b8f24ed6dd3fa98c112e191c688bd"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261030T115728.968725Z/P08-T027.json",
+      "sha256": "97291542e4577cdd06fd3bfe8807093bea65f03c8fd704237633b3a885e03522"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T065629.385633Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "79ab6b5574aa7eb20e61193f021bd1631f4b66508f15460573bb388aab8686fa"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T065629.385633Z/P08-T027.json",
+      "sha256": "2a4bf552cfc2ec0e2e3542387709d4fbfdc7b4633d096b38900a62914d989d8c"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T081605.739925Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "31f1ef24a3f6b22c54333f607f208e05f091d3b6f7a1076aa1cdd1e082068bac"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T081605.739925Z/P08-T027.json",
+      "sha256": "84b12cc51bcd417cbed0e70af96a7e2067f549d40e138cb239d1bbba4cb491a3"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T103257.984004Z/proofs/evidence/P08/scenarios/P08-T027/manifest.json.snapshot",
+      "sha256": "73665056f6ae038815ac85eeb14ff446214350fc7e2fbcb64b6f1cd2de7e8c0e"
+    },
+    {
+      "path": "evidence/P13/regional-history/20261101T103257.984004Z/P08-T027.json",
+      "sha256": "4b1ac7bd4702739dc3503af31c96433aab818b2cb6c836e3fa6886ee56161ec9"
+    }
+  ],
+  "limitations": [
+    "Tiny synthetic coverage and current fixed-principal domain/HTTP transport. No Java authenticated product/session, actual India/source rights, physical-device, deployed, whole-unit or production acceptance. Separate metadata publication remains independently authorized.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Continuation preserves exact historical source and canonical-reference bytes. Commands/results/scopes/statuses are unchanged and not rerun or promoted. The separate final execution validator rechecks the full closure.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Exact historical source and canonical-parent byte preservation after the physical collector batch. Original historical commands/assertions/results/statuses are unchanged and are not replayed or promoted.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Historical source/artifact paths now resolve exact retained bytes after the independent regional development continuation. Historical commands/results/statuses are unchanged and not rerun or promoted by this metadata maintenance.",
+    "Security dependency/Go1.27.3continuation preserves exact older source and canonical-child bytes. Historical commands, results, scope and acceptance remain unchanged and were not rerun or promoted by this path rebinding.",
+    "Actual-raster/source-review work changed current source/owner records on2026-11-02. Exact recorded prior bytes and original runtime outcomes are retained; no original acceptance count follows from this historical preservation.",
+    "Input deploy/compose.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/deploy/compose.json.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose deploy/compose.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/bootstrap.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/bootstrap.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/bootstrap.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0016_road_sections.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0016_road_sections.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0016_road_sections.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0018_saved_routes.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0018_saved_routes.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0018_saved_routes.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/database/sql/migrations/0007_audit_outbox_and_retries.sql has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/document_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/document_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/document_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/abuse_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/abuse_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/abuse_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/editor_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/editor_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/editor_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/revisions.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/revisions.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areas/revisions.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/read_http_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/read_http_test.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/read_http_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/repair_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/repair_http.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areas/repair_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/workflows_native_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/workflows_native_integration_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/areas/workflows_native_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/read_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/read_http.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/read_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/replace_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/replace_http.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/areas/replace_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areas/editor.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areas/editor.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areas/editor.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/access/access_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/access/access_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/page.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/access/page.go.snapshot, found in git history at e7919b21b54869cec0d78c1d65ad8f5e3250696e (the newest commit on HEAD whose internal/access/page.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/access.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/access/access.go.snapshot, found in git history at e7919b21b54869cec0d78c1d65ad8f5e3250696e (the newest commit on HEAD whose internal/access/access.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/access/mutation.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/access/mutation.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/access/mutation.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areapublication/http_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areapublication/http_test.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areapublication/http_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/areapublication/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/areapublication/http.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/areapublication/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/contracts/limits.v1.json changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/config/contracts/limits.v1.json.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose config/contracts/limits.v1.json has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/inspection/http_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/inspection/http_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/inspection/http_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/metadata/enrichment.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/metadata/enrichment.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/metadata/enrichment.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/metadata/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/metadata/http.go.snapshot, found in git history at 6737b1789a4cae06c8be94360dfc9aac868429b7 (the newest commit on HEAD whose internal/metadata/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/metadata/lifecycle.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/metadata/lifecycle.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/metadata/lifecycle.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/metadata/lifecycle_native_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/metadata/lifecycle_native_integration_test.go.snapshot, found in git history at 4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5 (the newest commit on HEAD whose internal/metadata/lifecycle_native_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/analysis.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/analysis.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/analysis.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/controls.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/controls.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/controls.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/controls_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/controls_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/controls_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/http.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/road.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/road.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/httpapi/road.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/httpapi/telemetry.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/httpapi/telemetry.go.snapshot, found in git history at fb4b2288e7fe1bc3276d86f5495fee6d0ee389dc (the newest commit on HEAD whose internal/platform/httpapi/telemetry.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/config.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/config.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/config.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/dependencies_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/dependencies_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/dependencies_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/monitor.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/monitor.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/monitor.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/readiness/monitor_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/readiness/monitor_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/readiness/monitor_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/platform/server/server.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/platform/server/server.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/platform/server/server.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/roads/editor_native_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/roads/editor_native_integration_test.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/roads/editor_native_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/roads/enrichment.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/roads/enrichment.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/roads/enrichment.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/roads/metadata.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/roads/metadata.go.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose internal/roads/metadata.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/roads/selection_http_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/roads/selection_http_integration_test.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/roads/selection_http_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/routingcontrols/http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/http.go.snapshot, found in git history at 4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5 (the newest commit on HEAD whose internal/routingcontrols/http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/routingcontrols/rule_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/rule_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/routingcontrols/rule_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/routingcontrols/store.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/routingcontrols/store.go.snapshot, found in git history at 4dd4bc1db02aa8606e3d1b3c22aadda9f25774e5 (the newest commit on HEAD whose internal/routingcontrols/store.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/routinggraph/pool_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/routinggraph/pool_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/routinggraph/pool_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/savedroutes/native_integration_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/native_integration_test.go.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose internal/savedroutes/native_integration_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/savedroutes/path.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/path.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/savedroutes/path.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/savedroutes/selection.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/selection.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/savedroutes/selection.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/savedroutes/selection_test.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/selection_test.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/savedroutes/selection_test.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input internal/savedroutes/write_http.go changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/internal/savedroutes/write_http.go.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose internal/savedroutes/write_http.go has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/Account.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/Account.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/Account.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/api-schema.d.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/api-schema.d.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api-schema.d.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/areas/saved.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/areas/saved.ts.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose apps/web/src/areas/saved.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/areas/model.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/areas/model.ts.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose apps/web/src/areas/model.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/saved-route.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/saved-route.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/saved-route.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/postal.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/postal.ts.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose apps/web/src/map/postal.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/SaveSelection.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/SaveSelection.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/SaveSelection.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/map/SavedRoutePanel.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/map/SavedRoutePanel.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/map/SavedRoutePanel.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/roads/client.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/roads/client.ts.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose apps/web/src/roads/client.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/roads/RoadPanel.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/roads/RoadPanel.tsx.snapshot, found in git history at c2f50877ab4b0793e8943eb9becc53877a291951 (the newest commit on HEAD whose apps/web/src/roads/RoadPanel.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/Inspector.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/Inspector.tsx.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/metadata/Inspector.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/useMetadata.tsx changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/useMetadata.tsx.snapshot, found in git history at cda1a8010384b97ada1d385a34e37b7ec709b268 (the newest commit on HEAD whose apps/web/src/metadata/useMetadata.tsx has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/metadata/client.ts changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/metadata/client.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/metadata/client.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input apps/web/src/api.ts changed after this run (P13-T025 (commit 6e4602308) bound capabilities, retained public snapshots/bundles, the web capabilities contract and the private cache identity to the active release after this receipt was recorded; the run is unchanged). It is bound to its exact recorded bytes at evidence/P08/scenarios/P08-T027/inputs/apps/web/src/api.ts.snapshot, found in git history at cc766568c18b2fecd9b5366cdd5f65241576f332 (the newest commit on HEAD whose apps/web/src/api.ts has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

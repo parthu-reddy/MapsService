@@ -1,0 +1,8 @@
+{
+  "scope": "Local ARM64 development/fixtures; native PostGIS. Original AMD64 production/compatibility candidates remain separate.",
+  "postgis": "mapsservice/postgis:18.6-3.6.4-arm64@sha256:0795fed364c3e293ece17ed8d4ff05884407f43a14a29068fd5afb98b7f0abdf",
+  "gateway": "docker.io/caddy:2-alpine@sha256:84058f1a0e5beb97664a9b79dcfd267b594c033d5bb88d8463cdfb59c0779197",
+  "cache": "docker.io/valkey/valkey:9-alpine@sha256:eb5a657e070199befde516f47a1015338b752f083e09c7736cb8c07d9ec99bdd",
+  "resolution_evidence": "evidence/P03/image-resolution/20261019T103635.847224Z",
+  "postgis_platform": "linux/arm64"
+}

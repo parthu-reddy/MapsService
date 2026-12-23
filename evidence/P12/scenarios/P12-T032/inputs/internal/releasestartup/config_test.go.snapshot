@@ -1,0 +1,256 @@
+package releasestartup
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"log/slog"
+	"mapsservice.local/maps/internal/countrymap"
+	"mapsservice.local/maps/internal/countrysearch"
+	"mapsservice.local/maps/internal/regionalmap"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func configuration() Config {
+	return Config{Version: 1, Mode: "engineering", Listen: "127.0.0.1:8780", PublicURL: "https://maps.example/maps-service/", WebDirectory: "/web", DatabaseFile: "/secrets/dsn", CursorKeyFile: "/secrets/key", DescriptorsDirectory: "/descriptors", GraphDirectory: "/graph", GraphEngineURL: "http://engine:8002", ProfileCorpusFile: "/corpus.json", CoverageRelease: "00000000-0000-4000-8000-000000000001", PostalRelease: "00000000-0000-4000-8000-000000000001", MapDirectory: "/map", AssetsDirectory: "/assets", MartinURL: "http://martin:3000", SearchDirectory: "/search", DiscoveryRelease: "00000000-0000-4000-8000-000000000001"}
+}
+
+func TestStartupConfigurationAndPrivateFailure(t *testing.T) {
+	c := configuration()
+	raw, _ := json.Marshal(c)
+	if _, err := decode(raw); err != nil {
+		t.Fatal(err)
+	}
+	for _, budget := range []int{0, 1, 4, 8} {
+		v := c
+		v.DatabasePoolConnections = budget
+		b, _ := json.Marshal(v)
+		parsed, e := decode(b)
+		want := int32(budget)
+		if budget == 0 {
+			want = 4
+		}
+		if e != nil || parsed.databaseConnections() != want {
+			t.Fatal("bounded database budget refused", budget, e)
+		}
+	}
+	for _, budget := range []int{-1, 9, 1000000} {
+		v := c
+		v.DatabasePoolConnections = budget
+		b, _ := json.Marshal(v)
+		if _, e := decode(b); e == nil {
+			t.Fatal("unbounded database budget accepted", budget)
+		}
+	}
+	if _, e := decode(append([]byte(`{"database_pool_connections":1.5,`), raw[1:]...)); e == nil {
+		t.Fatal("fractional database budget accepted")
+	}
+	analysis := &AnalysisConfig{MatrixURL: "http://matrix:8002", IsochroneURL: "http://isochrone:8002", MatchURL: "http://match:8002", OptimiseURL: "http://optimise:8002"}
+	c.Analysis = analysis
+	enabled, _ := json.Marshal(c)
+	if _, err := decode(enabled); err != nil {
+		t.Fatal("complete isolated analysis configuration refused", err)
+	}
+	for _, endpoint := range []string{"", "http://engine:8002/", "http://MATRIX:8002", "http://matrix:8002?", "http://user:secret@worker:8002", "https://worker:8002", "http://worker:8002/private"} {
+		copy := *analysis
+		copy.MatchURL = endpoint
+		c.Analysis = &copy
+		if c.validate() == nil {
+			t.Fatal("invalid/shared analysis endpoint accepted")
+		}
+	}
+	c.Analysis = nil
+	previousBundle := c
+	c.Retained = map[string]Config{strings.Repeat("a", 64): previousBundle}
+	retained, _ := json.Marshal(c)
+	if _, err := decode(retained); err != nil {
+		t.Fatal("valid bounded retained bundle refused", err)
+	}
+	for _, mutate := range []func(*Config){
+		func(c *Config) { c.Retained["wrong"] = previousBundle },
+		func(c *Config) {
+			p := previousBundle
+			p.DatabasePoolConnections = 8
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.DatabaseFile = "/different/dsn"
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.PublicURL = "https://other.example/"
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			p := previousBundle
+			p.Retained = map[string]Config{}
+			c.Retained[strings.Repeat("a", 64)] = p
+		},
+		func(c *Config) {
+			for _, h := range []string{"b", "c", "d"} {
+				c.Retained[strings.Repeat(h, 64)] = previousBundle
+			}
+		},
+	} {
+		v := c
+		v.Retained = map[string]Config{strings.Repeat("a", 64): previousBundle}
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsafe/unbounded retained bundle accepted")
+		}
+	}
+	c.Retained = nil
+	for name, raw := range map[string][]byte{"duplicate": append([]byte(`{"mode":"production",`), raw[1:]...), "unknown": append([]byte(`{"unexpected":true,`), raw[1:]...), "trailing": append(append([]byte{}, raw...), []byte("{}")...), "oversized": bytes.Repeat([]byte(" "), 32769), "null": []byte("null")} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := decode(raw); err == nil {
+				t.Fatal("ambiguous configuration accepted")
+			}
+		})
+	}
+	for _, mutate := range []func(*Config){func(c *Config) { c.PostalRelease = "" }, func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = ":8780" }, func(c *Config) { c.PublicURL = "http://public.example/" }, func(c *Config) { c.PublicURL = "https://maps.example/%2e/" }, func(c *Config) { c.DatabaseFile = "relative" }} {
+		v := c
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsafe config accepted")
+		}
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	// Resolve the platform's temporary directory alias before testing link denial.
+	path, _ = filepath.EvalSymlinks(path)
+	if _, err := Load(path); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(filepath.Dir(path), "link")
+	if err := os.Symlink(path, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(link); err == nil {
+		t.Fatal("symlink config accepted")
+	}
+	if _, err := ReadFile(path, int64(len(raw)-1)); err == nil {
+		t.Fatal("oversize file accepted")
+	}
+	var sink bytes.Buffer
+	previous := log
+	log = slog.New(slog.NewJSONHandler(&sink, nil))
+	defer func() { log = previous }()
+	c.DatabaseFile = "/private-dsn-CANARY-do-not-log"
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	h, err := Start(ctx, c)
+	if err == nil || h != nil {
+		t.Fatal("failed start exposed handler")
+	}
+	if strings.Contains(sink.String(), "CANARY") || strings.Contains(sink.String(), "maps.example") {
+		t.Fatal("private configuration logged")
+	}
+	var entry map[string]any
+	if json.Unmarshal(sink.Bytes(), &entry) != nil || entry["operation"] != "public_startup" || entry["stage"] != "database_configuration" || entry["run_id"] == "" || entry["duration_seconds"] == nil || entry["error_kind"] != "context_unavailable" {
+		t.Fatalf("incomplete safe log: %s", sink.String())
+	}
+}
+
+func TestRegionalModeIsLocalAndDisjoint(t *testing.T) {
+	c := Config{Version: 1, Mode: "regional_development", Listen: "127.0.0.1:8810", PublicURL: "http://127.0.0.1:8810/", WebDirectory: "/web", Regional: &regionalmap.Config{Directory: "/regional", ManifestSHA256: strings.Repeat("a", 64), GraphURL: "http://127.0.0.1:8811", SearchURL: "http://127.0.0.1:8812"}}
+	raw, _ := json.Marshal(c)
+	if _, e := decode(raw); e != nil {
+		t.Fatal(e)
+	}
+	search := c
+	regionalCopy := *c.Regional
+	search.Regional = &regionalCopy
+	search.Regional.CountrySearch = &countrysearch.Config{Directory: "/country", BuildSHA: strings.Repeat("a", 64), QAFile: "/qa.json", QASHA: strings.Repeat("b", 64), EngineURL: "http://127.0.0.1:8833", ProofURL: "http://127.0.0.1:8834"}
+	if search.validate() != nil {
+		t.Fatal("local reviewed country search refused")
+	}
+	search.PublicURL = "https://owned-preview.trycloudflare.com/"
+	if search.validate() == nil {
+		t.Fatal("country source development index escaped local host")
+	}
+	preview := c
+	preview.PublicURL = "https://owned-preview.trycloudflare.com/"
+	if preview.validate() != nil {
+		t.Fatal("explicit HTTPS preview refused")
+	}
+	withCountry := c
+	withCountry.Country = &countrymap.Config{PublicURL: c.PublicURL}
+	if withCountry.validate() != nil {
+		t.Fatal("local country display configuration refused")
+	}
+	for _, mutate := range []func(*Config){
+		func(v *Config) { v.Country.PublicURL = "http://127.0.0.1:8830/" },
+		func(v *Config) { v.Country.PublicURL = "https://maps.example/" },
+		func(v *Config) { v.Mode = "engineering" },
+		func(v *Config) { v.PublicURL = "https://owned-preview.trycloudflare.com/" },
+	} {
+		v := withCountry
+		pin := *withCountry.Country
+		v.Country = &pin
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("country display escaped local regional host")
+		}
+	}
+	for _, mutate := range []func(*Config){func(c *Config) { c.Mode = "production" }, func(c *Config) { c.Listen = "0.0.0.0:8810" }, func(c *Config) { c.PublicURL = "http://maps.example/" }, func(c *Config) { c.DatabaseFile = "/private/dsn" }, func(c *Config) { c.GraphEngineURL = "http://other:8002" }, func(c *Config) { c.Regional = nil }} {
+		copy := c
+		mutate(&copy)
+		if copy.validate() == nil {
+			t.Fatal("unsafe or mixed regional configuration accepted")
+		}
+	}
+}
+
+func TestManagedGraphConfigurationIsExplicitAndBounded(t *testing.T) {
+	c := configuration()
+	c.GraphDirectory, c.GraphEngineURL = "/data", "http://127.0.0.1:8002"
+	c.ManagedGraph = &ManagedGraphConfig{Version: 1, LeaseDirectory: "/leases", ReleaseSetSHA256: strings.Repeat("a", 64), GraphRelease: "sha256:" + strings.Repeat("b", 64), Executable: "/usr/local/bin/valhalla_service", ExecutableSHA256: strings.Repeat("c", 64)}
+	raw, _ := json.Marshal(c)
+	if _, err := decode(raw); err != nil {
+		t.Fatal("explicit bounded managed recipe refused", err)
+	}
+	for _, mutate := range []func(*Config){
+		func(v *Config) { v.ManagedGraph.Version = 2 },
+		func(v *Config) { v.ManagedGraph.ReleaseSetSHA256 = "" },
+		func(v *Config) { v.ManagedGraph.GraphRelease = strings.Repeat("b", 64) },
+		func(v *Config) { v.ManagedGraph.ExecutableSHA256 = strings.Repeat("C", 64) },
+		func(v *Config) { v.ManagedGraph.Executable = "/bin/sh" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/data/leases" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/secrets" },
+		func(v *Config) { v.ManagedGraph.LeaseDirectory = "/data/../leases" },
+		func(v *Config) { v.GraphDirectory = "/other" },
+		func(v *Config) { v.GraphEngineURL = "http://external:8002" },
+		func(v *Config) { v.Analysis = &AnalysisConfig{} },
+		func(v *Config) { v.Retained = map[string]Config{} },
+		func(v *Config) { v.Mode = "production" },
+	} {
+		v := c
+		m := *c.ManagedGraph
+		v.ManagedGraph = &m
+		mutate(&v)
+		if v.validate() == nil {
+			t.Fatal("unsupported managed ownership accepted")
+		}
+	}
+	for _, injected := range []string{`"arguments":["/bin/sh"],`, `"pid":123,`, `"lease_directory":"/other",`} {
+		bad := bytes.Replace(raw, []byte(`"managed_graph":{`), []byte(`"managed_graph":{`+injected), 1)
+		if _, err := decode(bad); err == nil {
+			t.Fatal("ambiguous/arbitrary managed command accepted")
+		}
+	}
+	previous := c
+	c.ManagedGraph = nil
+	c.Retained = map[string]Config{strings.Repeat("d", 64): previous}
+	if c.validate() == nil {
+		t.Fatal("managed retained engine escaped v1 single-bundle boundary")
+	}
+}

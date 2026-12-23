@@ -1,0 +1,89 @@
+package routinggraph
+
+import (
+	"context"
+	"math"
+	"time"
+)
+
+const CountryRouteVertexLimit = 32000
+
+func (l Lease) vertexLimit() int {
+	if l.pool != nil && l.pool.countryBudget {
+		return CountryRouteVertexLimit
+	}
+	return RouteVertexLimit
+}
+func (l Lease) operationTimeout(normal time.Duration) time.Duration {
+	if l.pool != nil && l.pool.countryBudget {
+		return 18 * time.Second
+	}
+	return normal
+}
+func segmentMetres(a, b [2]float64) float64 {
+	const r = math.Pi / 180
+	v := math.Pow(math.Sin((b[1]-a[1])*r/2), 2) + math.Cos(a[1]*r)*math.Cos(b[1]*r)*math.Pow(math.Sin((b[0]-a[0])*r/2), 2)
+	return 12742008.8 * math.Asin(math.Sqrt(min(1, v)))
+}
+
+// Native trace limits are independent of route length. Check continuous chunks
+// then merge boundary fragments before any whole-leg source-access decisions.
+func (l Lease) inspectCountryChunks(parent context.Context, leg Leg, opt ProfileOptions) ([]ProfileEdge, error) {
+	ctx, cancel := context.WithTimeout(parent, 18*time.Second)
+	defer cancel()
+	if _, e := l.Check(ctx); e != nil {
+		return nil, e
+	}
+	points := make([][2]float64, 0, len(leg.Geometry))
+	for _, p := range leg.Geometry {
+		if len(points) == 0 || p != points[len(points)-1] {
+			points = append(points, p)
+		}
+	}
+	start := 0
+	metres := 0.0
+	var out []ProfileEdge
+	appendChunk := func(end int) error {
+		chunk := leg
+		chunk.Geometry = points[start : end+1]
+		edges, e := l.inspectProfilePath(ctx, chunk, opt, false)
+		if e != nil {
+			return e
+		}
+		for _, edge := range edges {
+			edge.Begin += start
+			edge.End += start
+			if len(out) > 0 {
+				last := &out[len(out)-1]
+				if last.ID == edge.ID && last.Way == edge.Way && last.Forward == edge.Forward && last.End == edge.Begin {
+					last.End = edge.End
+					continue
+				}
+			}
+			out = append(out, edge)
+		}
+		return nil
+	}
+	for i := 1; i < len(points); i++ {
+		metres += segmentMetres(points[i-1], points[i])
+		if metres >= 100000 || i-start >= 2000 {
+			if e := appendChunk(i); e != nil {
+				return nil, e
+			}
+			start = i
+			metres = 0
+		}
+	}
+	if start < len(points)-1 {
+		if e := appendChunk(len(points) - 1); e != nil {
+			return nil, e
+		}
+	}
+	return out, nil
+}
+
+// Splitting a pinned polyline can round its interpolated endpoint once more in
+// Valhalla. Permit one 1e-6 degree quantum only at chunk ends, never interiors.
+func sameBoundaryQuantum(a, b [2]float64) bool {
+	return math.Abs(a[0]-b[0]) <= 1.00001e-6 && math.Abs(a[1]-b[1]) <= 1.00001e-6 && segmentMetres(a, b) <= .16
+}
