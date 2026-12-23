@@ -2,6 +2,7 @@ import {publicJSON,type ReleaseClient} from './release';
 import type {Feature,MultiPolygon,Polygon} from 'geojson';
 import type {components} from '../api-schema';
 import {COPY} from '../shell/copy';
+import {sendOnline} from '../online';
 export type PostalCode=components['schemas']['PostalCode'];
 export type PostalPoint=components['schemas']['PostalPoint'];
 export type PostalFeature=Feature<Polygon|MultiPolygon,{country_iso:string;postal_code:string;boundary_release_id:string;relation?:string;shared_border_m?:number}>;
@@ -54,7 +55,7 @@ export function bounds(features:PostalFeature[]):[[number,number],[number,number
 export const postalMessages:Record<string,string>={UNKNOWN_POSTAL_CODE:COPY.postal.unknown,GEOMETRY_UNAVAILABLE:COPY.postal.noBoundary,INCOMPLETE_DATASET:COPY.postal.maybeMore,COMPLETE_EMPTY:'No exact neighbours in this complete postal release.',OUT_OF_COVERAGE:'This point is outside supported postal coverage.',DATA_RELEASE_UNAVAILABLE:COPY.postal.notYet,POSTAL_UNAVAILABLE:COPY.postal.temporarily,ADJACENCY_UNAVAILABLE:'The neighbour graph is unavailable. Retry the search.',RELEASE_MISMATCH:COPY.postal.released,TOO_COMPLEX:COPY.postal.tooComplex};
 export async function postalRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
  const suffix=path+(params.size?'?'+params:'');
- const response=release?await release.fetch('postal',suffix,signal):await fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}});
+ const response=release?await release.fetch('postal',suffix,signal):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/countries/IN/postal-codes/'+suffix,{signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/geo+json, application/json'}}),signal);
  const value=await publicJSON(response,1048576);
  if(!response.ok)throw Error(postalMessages[value?.error?.code]??COPY.postal.unavailable);
  return value as T;

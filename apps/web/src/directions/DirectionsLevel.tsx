@@ -21,6 +21,7 @@ import {Steps} from './Steps';
 import {addStop,dragged,emptyStops,MAX_STOPS,moveStop,removeStop,setStop,swapStops,typeStop,type StopRow} from './stops';
 import {useRouteMap,useStopPins,type Step,type StopPin} from './useRouteMap';
 import {COPY} from '../shell/copy';
+import {onlineTimeout} from '../online';
 
 type Props={map:MapGL|null;release?:ReleaseClient;routes?:RouteCapabilities;shown:boolean;suggest:boolean;endpointChoice?:EndpointChoice|null;
  locate:()=>Promise<[number,number]>;onSaved:(id:string)=>void;onSelection:(value:RouteSelection|null)=>void};
@@ -44,13 +45,13 @@ export function DirectionsLevel({map,release,routes,shown,suggest,endpointChoice
   if(routes||!seen)return;
   const abort=new AbortController(),started=performance.now(),run=crypto.randomUUID();
   const log=(error_kind:'capability_unavailable'|'deadline_exceeded')=>console.info(JSON.stringify({operation:'routing_workflow',stage:'capabilities',request_id:run,elapsed_ms:Math.round(performance.now()-started),error_kind}));
-  const timer=setTimeout(()=>{log('deadline_exceeded');abort.abort();setAsked({error:COPY.route.timedOut});},8000);setAsked({});
+  const endTimer=onlineTimeout(()=>{log('deadline_exceeded');abort.abort();setAsked({error:COPY.route.timedOut});},8000);setAsked({});
   void (async()=>{
    try{const found=checkRouteCapabilities(await directionRequest<RouteCapabilities>('capabilities',abort.signal,undefined,release));if(!abort.signal.aborted)setAsked({caps:found});}
    catch(e){if(!abort.signal.aborted){log('capability_unavailable');setAsked({error:e instanceof Error?e.message:COPY.route.unavailable});}}
-   finally{clearTimeout(timer);}
+   finally{endTimer();}
   })();
-  return ()=>{clearTimeout(timer);abort.abort();};
+  return ()=>{endTimer();abort.abort();};
  },[routes,seen,release,attempt]);
  function showRoute(next:RouteState){setRoute(next);setSelected(0);setStep(null);setSteps(false);}
  const calculate=(capabilities:RouteCapabilities)=>createCalculator({capabilities,onChange:showRoute,ask:(q,signal)=>directionRequest<DirectionSet>('directions',signal,q,release)});

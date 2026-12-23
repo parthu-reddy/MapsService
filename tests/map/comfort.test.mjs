@@ -23,6 +23,9 @@ test('every sentence for a visitor is finished, short and free of engineering wo
   assert.doesNotMatch(text,/\b(release|admitted|candidate|canonical|source-backed|payload|engine|fixture|geometry|UTF-8|ASCII)\b/i,name);
  }
 });
+test('no control waits for the exact words of a message, which may be reworded',async()=>{
+ for(const file of await files())assert.doesNotMatch(await readFile(new URL(file,SRC),'utf8'),/[mM]essage\.(startsWith|includes)\('[A-Z]/,file);
+});
 test('the camera never moves for longer than 900 ms, nothing springs, and no motion is forced on a visitor who asked for less',async()=>{
  for(const file of await files()){
   const text=await readFile(new URL(file,SRC),'utf8');

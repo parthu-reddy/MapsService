@@ -12,6 +12,7 @@ import {createTypeahead} from '../search/typeahead';
 import {placeOptions,stopOptions,type StopOption} from './options';
 import type {StopRow} from './stops';
 import {COPY} from '../shell/copy';
+import {onlineTimeout} from '../online';
 
 type Props={name:string;row:StopRow;map:MapGL|null;release?:ReleaseClient;suggest:boolean;
  locate?:()=>Promise<[number,number]>;onType:(text:string)=>void;onSet:(endpoint:Endpoint)=>void};
@@ -20,22 +21,22 @@ const coordinateStop=(reading:Reading):Endpoint=>{const [lon,lat]=reading.query.
 /** The search field of one stop. What it offers and loads is its own, and ends with it. */
 export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Props){
  const [suggestions,setSuggestions]=useState<SuggestPage['suggestions']>([]),[found,setFound]=useState<Option[]>([]),[message,setMessage]=useState(''),[reopen,setReopen]=useState(0);
- const input=useRef<HTMLInputElement>(null),epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),ahead=useRef<ReturnType<typeof createTypeahead>|null>(null);
+ const input=useRef<HTMLInputElement>(null),epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<(()=>void)|undefined>(undefined),ahead=useRef<ReturnType<typeof createTypeahead>|null>(null);
  useEffect(()=>{
   const box=createTypeahead({available:suggest,ask:(params,signal)=>discoveryRequest<SuggestPage>('suggest',params,signal,release),onChange:state=>setSuggestions(state.items)});
   ahead.current=box;return()=>{box.stop();setSuggestions([]);};
  },[suggest,release]);
- function clear(text=''){const token=epoch.current.next();abort.current?.abort();clearTimeout(timer.current);ahead.current?.stop();setSuggestions([]);setFound([]);setMessage(text);return token;}
- useEffect(()=>()=>{epoch.current.next();abort.current?.abort();clearTimeout(timer.current);},[]);
+ function clear(text=''){const token=epoch.current.next();abort.current?.abort();timer.current?.();ahead.current?.stop();setSuggestions([]);setFound([]);setMessage(text);return token;}
+ useEffect(()=>()=>{epoch.current.next();abort.current?.abort();timer.current?.();},[]);
  // A stop set from anywhere, a pin drag or another level, ends what this field was still waiting for.
  useEffect(()=>{if(row.endpoint)clear();},[row.endpoint]);
  // The package closes its list on Enter; an arrow opens it again on what Enter found.
  useEffect(()=>{if(reopen&&input.current===document.activeElement)input.current!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));},[reopen]);
  async function run(work:(signal:AbortSignal,current:()=>boolean)=>Promise<void>){
   const token=clear('Searching…'),c=new AbortController(),current=()=>epoch.current.current(token);abort.current=c;
-  timer.current=setTimeout(()=>{if(current())clear(COPY.search.timedOut);},8000);
+  timer.current=onlineTimeout(()=>{if(current())clear(COPY.search.timedOut);},8000);
   try{await work(c.signal,current);}catch(e){if(current())setMessage(e instanceof Error?e.message:COPY.search.unavailable);}
-  finally{if(current())clearTimeout(timer.current);}
+  finally{if(current())timer.current?.();}
  }
  function place(id:string,label:string){
   onType(label);

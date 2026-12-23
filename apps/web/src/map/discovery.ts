@@ -1,6 +1,7 @@
 import type {ReleaseClient} from './release';
 import {coordinate,publicFeatureID} from './model';
 import {COPY} from '../shell/copy';
+import {onlineTimeout,sendOnline} from '../online';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
 export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheelchair'|'cuisine'|'brand'|'operator',string>>;
 export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails};
@@ -91,7 +92,7 @@ export function coordinateEndpoint(raw:string,v:any,allowCountry=false):Endpoint
 export function searchText(s:string){if(!s.trim()||new TextEncoder().encode(s).length>128||/[\u0000-\u001f\u007f]/.test(s))throw Error(COPY.search.tooLong);return s;}
 const messages:Record<string,string>={SEARCH_UNAVAILABLE:COPY.search.localPartly,POSTAL_UNAVAILABLE:COPY.postal.unavailableTry,SEARCH_BUSY:COPY.search.busy,PRIVATE_SEARCH_UNAVAILABLE:'Private content search is not connected yet.',OUT_OF_COVERAGE:COPY.search.outside,UNKNOWN_POSTAL_CODE:COPY.postal.unknown,AMBIGUOUS_COORDINATES:'Use lonlat:longitude,latitude or latlon:latitude,longitude.',FEATURE_NOT_FOUND:COPY.search.gone,FEATURE_UNAVAILABLE:COPY.search.notIndexed,STALE_SEARCH_CONTEXT:COPY.search.releaseMoved,SOURCE_CONTEXT_MISMATCH:COPY.search.sourceMoved,TOO_COMPLEX:COPY.search.tooWide};
 export async function discoveryRequest<T>(path:string,params:URLSearchParams,signal:AbortSignal,release?:ReleaseClient):Promise<T>{
- const started=performance.now(),deadline=AbortSignal.any([signal,AbortSignal.timeout(10000)]);
+ const started=performance.now(),limit=new AbortController(),endLimit=onlineTimeout(()=>limit.abort(),10000),deadline=AbortSignal.any([signal,limit.signal]);
  let response:Response|undefined,stage='request',serviceMessage:string|undefined;
  const diagnostic=(cause:string)=>console.info(JSON.stringify({operation:'public_search',stage,cause,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),request_id:response?.headers.get('X-Request-ID')?.match(/^[a-zA-Z0-9-]{1,80}$/)?.[0]??null}));
  let reader:ReadableStreamDefaultReader<Uint8Array>|undefined,complete=false;
@@ -99,7 +100,7 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
  try{
   if(!['search','reverse','pois','suggest'].includes(path)&&!(path.startsWith('features/')&&publicFeatureID(path.slice(9))))throw invalid();
   deadline.throwIfAborted();
-  response=release?await release.fetch('search',path+(params.size?'?'+params:''),deadline):await fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal:deadline,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
+  response=release?await release.fetch('search',path+(params.size?'?'+params:''),deadline):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/'+path+(params.size?'?'+params:''),{signal:deadline,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}}),deadline);
   stage='response';
   reader=response.body?.getReader();if(!reader)throw invalid();
   deadline.addEventListener('abort',abort,{once:true});deadline.throwIfAborted();
@@ -117,7 +118,7 @@ export async function discoveryRequest<T>(path:string,params:URLSearchParams,sig
   if(!serviceMessage)diagnostic('response_invalid');
   throw serviceMessage?Error(serviceMessage):invalid();
  }finally{
-  deadline.removeEventListener('abort',abort);
+  endLimit();deadline.removeEventListener('abort',abort);
   if(reader){try{if(!complete)await reader.cancel().catch(()=>{});}finally{reader.releaseLock();}}
  }
 }

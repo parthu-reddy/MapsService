@@ -2,6 +2,7 @@ import type {ReleaseClient} from './release';
 import {ReleaseError} from './release';
 import {coordinate} from './model';
 import {COPY} from '../shell/copy';
+import {sendOnline} from '../online';
 export type Stop={lon:number;lat:number};
 export type Mode='car'|'truck'|'bicycle'|'pedestrian';
 export type RouteCapabilities={scope?:'country_development'|'regional_development'|'inactive_synthetic_validated_profiles';alternatives_supported?:boolean;graph_release:string;coverage_snapshot:string;profile_gate:string;production_admitted:false;eta_model:'static_model';live_traffic:false;departure_time:false;modes:{profile:string;available:boolean;reason:string}[];ferry_exclusion:boolean};
@@ -68,7 +69,7 @@ const messages:Record<string,string>={PATH_VERIFICATION_UNAVAILABLE:COPY.route.u
 Object.assign(messages,{RELEASE_UNAVAILABLE:COPY.route.mapsDown,RELEASE_RELOAD_REQUIRED:COPY.route.reload,RELEASE_CONTEXT_MISMATCH:COPY.route.unsure});
 export async function directionRequest<T>(path:string,signal:AbortSignal,body?:RouteRequest,release?:ReleaseClient):Promise<T>{
  let response:Response;
- try{response=release?await release.fetch('graph',path,signal,body):await fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});}
+ try{response=release?await release.fetch('graph',path,signal,body):await sendOnline(()=>fetch(import.meta.env.BASE_URL+'api/v1/routes/'+path,{method:body?'POST':'GET',signal,credentials:'omit',cache:'no-store',headers:{Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),signal);}
  catch(error){if(error instanceof ReleaseError&&messages[error.code])throw Error(messages[error.code]);throw error;}
  const reader=response.body?.getReader();if(!reader)throw invalid();const parts:Uint8Array[]=[];let size=0;
  try{for(;;){const {value,done}=await reader.read();if(done)break;if((size+=value.length)>(body?.routing_scope==='country_development'?2097152:1048576))throw Error(COPY.route.tooMuch);parts.push(value);}}catch(e){await reader.cancel();throw e;}finally{reader.releaseLock();}

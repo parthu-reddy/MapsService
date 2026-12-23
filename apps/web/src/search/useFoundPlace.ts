@@ -5,6 +5,7 @@ import type {ReleaseClient} from '../map/release';
 import {addressLine} from './results';
 import {remember} from './recents';
 import {COPY} from '../shell/copy';
+import {onlineTimeout} from '../online';
 
 /** A place to open: its id, and what it was when the visitor saw it, where they did. */
 export type Wanted={id:string;ref?:{release:string;index:string};same?:{feature:SearchFeature;release:SearchRelease}};
@@ -17,15 +18,15 @@ export type Found={sequence:number;id:string;fit:boolean;saved:boolean;loading:b
  * reference only while it is shown. */
 export function useFoundPlace(release:ReleaseClient|undefined,onSelection:(value:PublicSelection['search'])=>void){
  const [found,setFound]=useState<Found|null>(null);
- const epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
- function stop(){const token=epoch.current.next();abort.current?.abort();clearTimeout(timer.current);return token;}
+ const epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<(()=>void)|undefined>(undefined);
+ function stop(){const token=epoch.current.next();abort.current?.abort();timer.current?.();return token;}
  function drop(){stop();onSelection(undefined);setFound(null);}
  function cancel(){stop();setFound(old=>old&&{...old,loading:false,message:COPY.search.cancelled});}
  async function open({id,ref,same}:Wanted,how:How){
   const token=stop(),c=new AbortController(),shown={sequence:token,id,fit:how==='chosen'||how==='pointed',saved:how==='saved'};abort.current=c;onSelection(undefined);
   const end=(message:string,place?:Found['place'])=>setFound({...shown,loading:false,message,place});
   setFound({...shown,loading:true,message:'Searching…'});
-  timer.current=setTimeout(()=>{if(epoch.current.current(token)){stop();end(COPY.search.timedOut);}},8000);
+  timer.current=onlineTimeout(()=>{if(epoch.current.current(token)){stop();end(COPY.search.timedOut);}},8000);
   try{
    const page=checkSearchPage(await discoveryRequest<SearchPage>('features/'+id,new URLSearchParams({lang:'en'}),c.signal,release),same?.release);
    if(!epoch.current.current(token))return;
@@ -38,7 +39,7 @@ export function useFoundPlace(release:ReleaseClient|undefined,onSelection:(value
    if(how!=='saved')onSelection(current);
    end(how==='restored'?COPY.search.restored:COPY.search.selected,{feature,page,ref:current});
   }catch(e){if(epoch.current.current(token))end(e instanceof Error?e.message:COPY.search.unavailable);}
-  finally{if(epoch.current.current(token))clearTimeout(timer.current);}
+  finally{if(epoch.current.current(token))timer.current?.();}
  }
  useEffect(()=>()=>{stop();},[]);
  return {found,open,drop,cancel};

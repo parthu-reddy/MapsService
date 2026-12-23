@@ -117,7 +117,7 @@ export const COPY={
   selectionGone:'This place isn\'t on the map here any more. Press it again.',
   badLink:'This link doesn\'t work, so you see the usual map.',
   down:'The map is not available right now. Try again in a moment.',
-  offline:'You\'re offline. The map you\'ve seen stays visible.',
+  offline:'You\'re offline. The map you\'ve seen stays visible, and searches go on when you\'re back.',
   pressHold:'Press and hold the map to see what\'s there.',
   dragStop:'Drag a stop to change your route.',
   privateView:'You can\'t share this view, because it shows something private.',

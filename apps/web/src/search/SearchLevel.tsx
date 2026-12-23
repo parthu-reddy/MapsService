@@ -18,6 +18,7 @@ import {useResultPins,type ResultPin} from './useResultPins';
 import {PrivateAreaCard,useYourStuff} from './useYourStuff';
 import type {Wanted} from './useFoundPlace';
 import {COPY} from '../shell/copy';
+import {onlineTimeout} from '../online';
 
 /** A nearby search another level asks for. `sequence` tells a repeated request from the last one. */
 export type NearbyRequest={category:string;point:[number,number];sequence:number};
@@ -34,17 +35,17 @@ export function SearchLevel({map,release,countrySearch=false,available=true,sugg
  const [observedPIN,setObservedPIN]=useState<string|null>(null),[asked,setAsked]=useState<Reading[]>([]),[suggestions,setSuggestions]=useState<SuggestPage['suggestions']>([]);
  const [raised,setRaised]=useState<string|null>(null),[,setForgotten]=useState(0);
  const [lookup,setLookup]=useState<{point:[number,number]|null;sequence:number}>({point:null,sequence:0});
- const epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),choice=useRef(0),ahead=useRef<ReturnType<typeof createTypeahead>|null>(null);
+ const epoch=useRef(new RequestEpoch()),abort=useRef<AbortController|null>(null),timer=useRef<(()=>void)|undefined>(undefined),choice=useRef(0),ahead=useRef<ReturnType<typeof createTypeahead>|null>(null);
  useEffect(()=>{
   const box=createTypeahead({available:suggest,ask:(params,signal)=>discoveryRequest<SuggestPage>('suggest',params,signal,release),onChange:state=>setSuggestions(state.items)});
   ahead.current=box;return()=>{box.stop();setSuggestions([]);};
  },[suggest,release]);
- useEffect(()=>()=>{epoch.current.next();abort.current?.abort();clearTimeout(timer.current);},[]);
+ useEffect(()=>()=>{epoch.current.next();abort.current?.abort();timer.current?.();},[]);
  const point=(next:[number,number]|null)=>{if(postalBoundaries)setLookup(previous=>({point:next,sequence:previous.sequence+1}));};
  /** `keep` leaves the found place as it is: a search for what is near it is not a new subject. */
- function clear(text:string,keep=false){point(null);if(!keep)onDrop();epoch.current.next();abort.current?.abort();clearTimeout(timer.current);ahead.current?.stop();own.store.stop();setSuggestions([]);setBusy(false);setListed(null);setEndpoint(null);setPin(null);setObservedPIN(null);setAsked([]);setRaised(null);setMessage(text);}
- async function run(work:(signal:AbortSignal,token:number)=>Promise<void>,keep=false){clear('Searching…',keep);own.store.close();const c=new AbortController();abort.current=c;const token=epoch.current.next();setBusy(true);timer.current=setTimeout(()=>{if(epoch.current.current(token))clear(COPY.search.timedOut,keep);},8000);
-  try{await work(c.signal,token);}catch(e){if(epoch.current.current(token))setMessage(e instanceof Error?e.message:COPY.search.unavailable);}finally{if(epoch.current.current(token)){clearTimeout(timer.current);setBusy(false);}}
+ function clear(text:string,keep=false){point(null);if(!keep)onDrop();epoch.current.next();abort.current?.abort();timer.current?.();ahead.current?.stop();own.store.stop();setSuggestions([]);setBusy(false);setListed(null);setEndpoint(null);setPin(null);setObservedPIN(null);setAsked([]);setRaised(null);setMessage(text);}
+ async function run(work:(signal:AbortSignal,token:number)=>Promise<void>,keep=false){clear('Searching…',keep);own.store.close();const c=new AbortController();abort.current=c;const token=epoch.current.next();setBusy(true);timer.current=onlineTimeout(()=>{if(epoch.current.current(token))clear(COPY.search.timedOut,keep);},8000);
+  try{await work(c.signal,token);}catch(e){if(epoch.current.current(token))setMessage(e instanceof Error?e.message:COPY.search.unavailable);}finally{if(epoch.current.current(token)){timer.current?.();setBusy(false);}}
  }
  const active=(token:number)=>epoch.current.current(token);
  function accept(p:SearchPage){checkSearchPage(p);const centre=map?.getCenter().wrap();setListed({page:p,centre:centre?[centre.lng,centre.lat]:null});setMessage(p.features.length?COPY.search.pick:NO_MATCHES);}

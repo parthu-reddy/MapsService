@@ -9,6 +9,7 @@ import type {ReleaseClient} from '../map/release';
 import {AddressList,SearchProvenance} from '../map/SearchResult';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {COPY} from './copy';
+import {onlineTimeout} from '../online';
 
 type Props={save?:(target:Target)=>ReactNode;pin:Pin;release?:ReleaseClient;countrySearch:boolean;addressAvailable:boolean;postalAvailable:boolean;privateAreas:boolean;
  onDirections:(destination:boolean)=>void;onPIN?:(code:string)=>void;onPlace:(place:PlaceRequest)=>void};
@@ -41,7 +42,7 @@ function Coordinates({point:[lon,lat]}:{point:[number,number]}){
 function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,number];release?:ReleaseClient;countrySearch:boolean;onPlace:Props['onPlace']}){
  const [found,setFound]=useState<{page?:SearchPage;error?:string}>({}),[retry,setRetry]=useState(0),epoch=useRef(new RequestEpoch());
  useEffect(()=>{
-  const token=epoch.current.next(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000),started=performance.now(),run=crypto.randomUUID();
+  const token=epoch.current.next(),abort=new AbortController(),endTimer=onlineTimeout(()=>abort.abort(),8000),started=performance.now(),run=crypto.randomUUID();
   setFound({});
   void (async()=>{
    try{
@@ -51,9 +52,9 @@ function Address({point:[lon,lat],release,countrySearch,onPlace}:{point:[number,
     if(!epoch.current.current(token))return;
     setFound({error:abort.signal.aborted?COPY.search.timedOut:error instanceof Error?error.message:COPY.search.unavailable});
     console.info(JSON.stringify({operation:'whats_here_address',stage:'reverse',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:abort.signal.aborted?'deadline_exceeded':'response_unavailable'}));
-   }finally{clearTimeout(timer);}
+   }finally{endTimer();}
   })();
-  return ()=>{epoch.current.next();clearTimeout(timer);abort.abort();};
+  return ()=>{epoch.current.next();endTimer();abort.abort();};
  },[lon,lat,release,retry]);
  const {page,error}=found,nearest=page?.features[0],others=page?.features.slice(1)??[];
  const show=(id:string)=>page&&onPlace({id,release:page.release.release_id,index:page.release.index_release});

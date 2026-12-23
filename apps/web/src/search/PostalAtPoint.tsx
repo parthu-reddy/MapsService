@@ -4,6 +4,7 @@ import type {ReleaseClient} from '../map/release';
 import {SkeletonRows} from '../map/SkeletonRows';
 import {pointMessage} from './pin';
 import {COPY} from '../shell/copy';
+import {onlineTimeout} from '../online';
 
 const CHECKING=COPY.postal.checking;
 
@@ -15,7 +16,7 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
  useEffect(()=>{
   const controller=new AbortController(),started=performance.now(),run=crypto.randomUUID();
   let current=true;
-  const timeout=setTimeout(()=>controller.abort(),5000);
+  const endTimer=onlineTimeout(()=>controller.abort(),5000);
   setResult(null);setMessage(CHECKING);
   void (async()=>{
    try{
@@ -26,9 +27,9 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
      setMessage(COPY.postal.lookupFailed);
      console.info(JSON.stringify({operation:'postal_point_lookup',stage:'matches',run_id:run,elapsed_ms:Math.max(0,Math.round(performance.now()-started)),error_kind:controller.signal.aborted?'deadline_exceeded':'response_unavailable'}));
     }
-   }finally{clearTimeout(timeout);}
+   }finally{endTimer();}
   })();
-  return ()=>{current=false;clearTimeout(timeout);controller.abort();};
+  return ()=>{current=false;endTimer();controller.abort();};
  },[lon,lat,release,retry]);
  return <section className="postal-at-point" aria-label="Postal boundaries at this point"><h3>Postal boundaries at this point</h3>
   <p role="status" aria-label="Postal boundary lookup status">{message}</p>
@@ -37,6 +38,6 @@ export function PostalAtPoint({point,release,onPIN}:{point:[number,number];relea
    <span>PIN {match.postal_code}{match.on_boundary&&' · on the boundary'}</span>
    {onPIN&&<button aria-label={'Show boundary of PIN '+match.postal_code} onClick={()=>onPIN(match.postal_code)}>Show boundary</button>}
   </li>)}</ul>}
-  {message.startsWith('Postal boundaries are unavailable')&&<button onClick={()=>setRetry(n=>n+1)}>Retry postal boundary lookup</button>}
+  {message===COPY.postal.lookupFailed&&<button onClick={()=>setRetry(n=>n+1)}>Retry postal boundary lookup</button>}
  </section>;
 }
