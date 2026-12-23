@@ -1,0 +1,236 @@
+[
+  {
+    "name": "changed_inputs_kept",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "    if image.fingerprint != pin['inputs']:",
+    "new": "    if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_only_a_changed_image"
+  },
+  {
+    "name": "refresh_never",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "not timedelta(0) <= age < timedelta(days=refresh_days)",
+    "new": "age < timedelta(0)",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_system_packages_are_refreshed"
+  },
+  {
+    "name": "future_build_time_trusted",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "not timedelta(0) <= age <",
+    "new": "not age <",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_system_packages_are_refreshed"
+  },
+  {
+    "name": "missing_digest_kept",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "            if not held:",
+    "new": "            if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_a_digest_gone"
+  },
+  {
+    "name": "index_parts_unchecked",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": " and all(client.manifest(name, child, token) for child in manifest['children'])",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_the_registry_check"
+  },
+  {
+    "name": "unknown_name_ignored",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "    if unknown:",
+    "new": "    if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_an_image_can_be_asked_for"
+  },
+  {
+    "name": "missing_build_pinned",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "    if set(digests) != expected:",
+    "new": "    if set(digests) - expected:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_pins_are_written_only_when"
+  },
+  {
+    "name": "unplanned_build_accepted",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "    if set(digests) != expected:",
+    "new": "    if expected - set(digests):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_pins_are_written_only_when"
+  },
+  {
+    "name": "moved_pin_overwritten",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "path.read_text() != text:",
+    "new": "(name not in build and path.read_text() != text):",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_any_pin_that_moved"
+  },
+  {
+    "name": "platform_pinned_for_the_index",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "f'{name}--index' if len(image['platforms']) > 1 else part(name, image['platforms'][0])",
+    "new": "part(name, image['platforms'][0])",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_an_image_with_two_platforms"
+  },
+  {
+    "name": "index_platforms_unchecked",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "        if platforms != sorted(image['platforms']):",
+    "new": "        if False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_join_makes_one_index"
+  },
+  {
+    "name": "dirty_binary_shipped",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "    if build_provenance.main(['--revision', revision, *binaries]):",
+    "new": "    if build_provenance.main(['--revision', revision, *binaries]) and False:",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_go_binaries"
+  },
+  {
+    "name": "go_flags_dropped",
+    "file": "scripts/deploy/publish_plan.py",
+    "old": "*settings['flags'], ",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_publish_plan"
+    ],
+    "expect": "test_go_binaries"
+  },
+  {
+    "name": "failed_build_still_pins",
+    "file": ".github/workflows/publish-images.yml",
+    "old": " && !contains(needs.*.result, 'failure')",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Workflow"
+    ],
+    "expect": "test_a_job_that_was_not_planned"
+  },
+  {
+    "name": "gateway_failure_not_awaited",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "needs: [gate, build, join, gateway, mirror]",
+    "new": "needs: [gate, build, join, mirror]",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Workflow"
+    ],
+    "expect": "test_a_job_that_was_not_planned"
+  },
+  {
+    "name": "job_skips_settle",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "            python3 scripts/deploy/publish_plan.py settle --plan \"$RUNNER_TEMP/plan/plan.json\" --digests \"$RUNNER_TEMP/digests\"\n",
+    "new": "",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.PinsJob"
+    ],
+    "expect": "test_built_images_are_pinned"
+  },
+  {
+    "name": "build_ignores_the_time_limit",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "push-minutes: ${{ matrix.push_minutes }}",
+    "new": "push-minutes: 60",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_image_inputs.RecipeMatchesWorkflow"
+    ],
+    "expect": "test_the_build_job_uses"
+  },
+  {
+    "name": "java_token_in_the_build_job",
+    "file": ".github/workflows/publish-images.yml",
+    "old": "          IMAGE: ${{ matrix.image }}\n",
+    "new": "          IMAGE: ${{ matrix.image }}\n          TOKEN: ${{ secrets.CHECKOUT_TOKEN }}\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_registry.Workflow"
+    ],
+    "expect": "test_secrets_reach_only"
+  }
+]

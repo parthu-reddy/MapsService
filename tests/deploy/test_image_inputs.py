@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/deploy'))
 import image_inputs  # noqa: E402
+import publish_plan  # noqa: E402
 import pins  # noqa: E402
 
 SCRIPT = ROOT/'scripts/deploy/image_inputs.py'
@@ -482,72 +483,66 @@ class RealRepository(unittest.TestCase):
 
 
 class RecipeMatchesWorkflow(unittest.TestCase):
-    """images.json says what publish-images does today; P3.5 makes the workflow read it and replaces these."""
+    """The builds the workflow starts for each image are the ones images.json, and so the fingerprint, describe."""
 
     @classmethod
     def setUpClass(cls):
-        cls.workflow = load_yaml(ROOT/'.github/workflows/publish-images.yml')
+        cls.jobs = load_yaml(ROOT/'.github/workflows/publish-images.yml')['jobs']
         cls.config = json.loads((ROOT/image_inputs.CONFIG).read_text())
-        cls.pushes = {}
-        for job in cls.workflow['jobs'].values():
-            for step in job['steps']:
-                if step.get('uses', '').startswith('docker/build-push-action@'):
-                    with_ = step['with']
-                    name = re.search(r'/maps/([a-z]+)\b|\}\}/([a-z]+)\b', with_.get('tags') or with_['outputs'])
-                    cls.pushes.setdefault(name[1] or name[2], []).append((job, step))
+        cls.build = {name: dict(tag='t', source='s', platforms=entry['platforms']) for name, entry in cls.config['images'].items()}
+        cls.outputs = publish_plan.outputs(dict(build=cls.build))
+        cls.rows = json.loads(cls.outputs['builds'])
 
-    def test_every_push_matches_its_entry(self):
-        self.assertEqual(set(self.pushes), ALL-{'martin'})
-        for name, pushes in self.pushes.items():
-            entry = self.config['images'][name]
+    def test_every_image_has_its_builds(self):
+        self.assertEqual({row['image'] for row in self.rows}, ALL-{'martin', 'gateway'})
+        self.assertEqual((self.outputs['gateway'], self.outputs['mirror_tag'], self.outputs['mirror_source'], self.outputs['join']),
+                         ('true', 't', 's', 'true'))
+        self.assertEqual(len({row['answer'] for row in self.rows}), len(self.rows))
+        for name in ALL-{'martin', 'gateway'}:
+            entry, rows = self.config['images'][name], [row for row in self.rows if row['image'] == name]
             with self.subTest(name):
-                self.assertEqual(sorted({s['with']['platforms'] for _, s in pushes}), sorted(entry['platforms']))
-                self.assertEqual(len(pushes), 2 * len(entry['platforms']))
-                for job, step in pushes:
-                    self.assertEqual(step['with']['file'], entry.get('dockerfile', entry.get('external_dockerfile')))
-                    self.assertEqual(step['with']['context'], entry['context'])
-                    self.assertEqual(step['timeout-minutes'], entry['push_minutes'])
-                    self.assertEqual(job['runs-on'], entry['runners'][step['with']['platforms']])
-                    self.assertNotIn('build-args', step['with'])
+                self.assertEqual([row['platform'] for row in rows], entry['platforms'])
+                for row in rows:
+                    self.assertEqual((row['file'], row['context'], row['push_minutes'], row['runner']),
+                                     (entry['dockerfile'], entry['context'], entry['push_minutes'], entry['runners'][row['platform']]))
+                    self.assertEqual(row['go'], self.config['go']['version'] if 'go' in entry else '')
+                    repository = f'hyd.ocir.io/axboggo7hxqm/maps/{name}'
+                    if len(rows) == 1:
+                        self.assertEqual((row['tags'], row['outputs']), (f'{repository}:t', ''))
+                    else:
+                        self.assertEqual((row['tags'], row['outputs']), (
+                            '', f'type=image,name={repository},push-by-digest=true,name-canonical=true,push=true'))
 
-    def test_go_builds_match(self):
-        job = self.workflow['jobs']['app']
-        build = next(step for step in job['steps'] if 'go build' in step.get('run', ''))
-        settings = self.config['go']
-        self.assertEqual(build['env'], settings['env'])
-        setup = next(step for step in job['steps'] if step.get('uses', '').startswith('actions/setup-go@'))
-        self.assertEqual(setup['with']['go-version'], settings['version'])
-        built = {}
-        for line in build['run'].splitlines():
-            loop = re.match(r'\s*for name in (.*?); do go build (.*?) -o "(out/\w+)/\$\{name\}"', line)
-            one = re.match(r'\s*go build (.*?) -o (out/\w+)/([\w-]+) \./cmd/([\w-]+)$', line)
-            if loop:
-                self.assertEqual(loop[2].split(), settings['flags'])
-                built.setdefault(loop[3], []).extend(loop[1].split())
-            elif one:
-                self.assertEqual((one[1].split(), one[3]), (settings['flags'], one[4]))
-                built.setdefault(one[2], []).append(one[4])
-            else:
-                self.assertNotIn('go build', line.split('#')[0])
-        self.assertEqual(built, {e['go']['output']: e['go']['commands']
-                                 for e in self.config['images'].values() if 'go' in e})
+    def test_the_build_job_uses_every_value_of_its_row(self):
+        text = json.dumps(self.jobs['build'])
+        self.assertEqual(set(re.findall(r'matrix\.(\w+)', text)), set(self.rows[0]))
+        push = next(step for step in self.jobs['build']['steps'] if step.get('id') == 'push')
+        self.assertEqual(push['with'], {'context': '${{ matrix.context }}', 'file': '${{ matrix.file }}',
+                                        'platforms': '${{ matrix.platform }}', 'tags': '${{ matrix.tags }}',
+                                        'outputs': '${{ matrix.outputs }}', 'push-minutes': '${{ matrix.push_minutes }}'})
+        self.assertEqual(self.jobs['build']['runs-on'], '${{ matrix.runner }}')
 
     def test_the_gateway_build_and_the_mirror_match(self):
-        steps = self.workflow['jobs']['gateway']['steps']
-        entry = self.config['images']['gateway']
+        job, entry = self.jobs['gateway'], self.config['images']['gateway']
+        steps = job['steps']
         java = next(s for s in steps if s.get('uses', '').startswith('actions/setup-java@'))['with']
         self.assertEqual((java['java-version'], java['distribution']),
                          (entry['maven']['java_version'], entry['maven']['distribution']))
-        self.assertEqual([s['run'] for s in steps if 'run' in s], [entry['maven']['command']])
+        self.assertEqual([s['run'] for s in steps if s.get('run', '').startswith('mvn')], [entry['maven']['command']])
         repositories = [s['with']['repository'].split('/')[1] for s in steps if 'repository' in s.get('with', {})]
         self.assertEqual(repositories, entry['commits']['repositories'])
+        push = next(step for step in steps if step.get('id') == 'push')['with']
+        self.assertEqual((push['context'], push['file'], [push['platforms']], push['push-minutes'], job['runs-on']),
+                         (entry['context'], entry['external_dockerfile'], entry['platforms'], entry['push_minutes'],
+                          entry['runners']['linux/arm64']))
         mirror = self.config['images']['martin']
-        job = self.workflow['jobs']['mirrors']
-        step = job['steps'][-1]
-        self.assertEqual(step['timeout-minutes'], mirror['push_minutes'])
-        self.assertEqual(job['runs-on'], mirror['runners'][mirror['mirror']['platform']])
-        self.assertIn(f"json.load(open('{mirror['mirror']['file']}'))['images']['martin']['platforms']"
-                      f"['{mirror['mirror']['platform']}']", step['run'])
+        step = next(step for step in self.jobs['mirror']['steps'] if step.get('id') == 'push')
+        self.assertEqual((step['timeout-minutes'], self.jobs['mirror']['runs-on']),
+                         (mirror['push_minutes'], mirror['runners'][mirror['mirror']['platform']]))
+        for name in ('gateway', 'mirror'):
+            image = 'martin' if name == 'mirror' else name
+            answer = next(s for s in self.jobs[name]['steps'] if s.get('name') == 'Hand the digest over')['env']['ANSWER']
+            self.assertEqual(answer, publish_plan.part(image, self.config['images'][image]['platforms'][0]))
 
 
 # --- the push action ----------------------------------------------------------------------------------------------------

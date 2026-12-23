@@ -25,6 +25,7 @@ import build_provenance  # noqa: E402
 import ocir_cleanup  # noqa: E402
 import operate  # noqa: E402
 import pins  # noqa: E402
+import publish_plan  # noqa: E402
 import registry_login  # noqa: E402
 import stack  # noqa: E402
 
@@ -69,6 +70,9 @@ class Workflow(unittest.TestCase):
     def test_every_action_is_pinned_to_a_commit(self):
         uses = [step['uses'] for step in self.steps() if 'uses' in step]
         self.assertTrue(uses)
+        local = [u for u in uses if u.startswith('./')]  # this repository's own action, at the commit that runs
+        self.assertEqual(sorted(local), ['./.github/actions/push-image', './MapsService/.github/actions/push-image'])
+        uses = [u for u in uses if u not in local]
         self.assertEqual([u for u in uses if not re.fullmatch(r'[\w.-]+/[\w.-]+@[0-9a-f]{40}', u)], [])
 
     def test_only_maps_paths_and_never_labouffe_pins(self):
@@ -79,18 +83,34 @@ class Workflow(unittest.TestCase):
         for forbidden in ('food-delivery/', 'axekmbadoczl', 'env_deployments', 'retention.py'):
             self.assertNotIn(forbidden, code)
         for step in self.steps():
-            tags = step.get('with', {}).get('tags')
-            if tags:
-                self.assertTrue(tags.startswith('${{ env.REGISTRY }}/'), tags)
             if step.get('with', {}).get('repository') == 'parthu-reddy/Deployment':
                 self.assertEqual(step['with'].get('persist-credentials'), False)  # read-only use of Deployment
 
-    def test_every_pinned_image_is_built_or_mirrored(self):
-        pushed = set(re.findall(r'\$\{\{ env\.REGISTRY \}\}/([a-z-]+)[:,]', self.text))  # by tag, or by digest (valhalla's halves)
-        mirrored = set(re.search(r'for name in ([a-z ]+); do', self.text).group(1).split())
-        self.assertEqual(pushed | mirrored, set(pins.IMAGES))
-        written = set(re.findall(r'^\s+write ([a-z-]+) ', self.text, re.M))
-        self.assertEqual(written, set(pins.IMAGES))
+    def test_secrets_reach_only_the_jobs_that_need_them(self):
+        used = {name: set(re.findall(r'secrets\.(\w+)', json.dumps(job))) for name, job in self.workflow['jobs'].items()}
+        registry = {'OCIR_USERNAME', 'OCIR_TOKEN'}
+        self.assertEqual(used, dict(gate=registry, build=registry, join=registry, mirror=registry, cleanup=registry, pins=set(),
+                                    gateway=registry | {'CHECKOUT_TOKEN', 'PACKAGES_TOKEN'}))
+
+    def test_a_job_that_was_not_planned_is_skipped_and_a_failed_one_stops_the_pins(self):
+        jobs = self.workflow['jobs']
+        self.assertEqual({name: jobs[name].get('if') for name in ('build', 'join', 'gateway', 'mirror')}, dict(
+            build="needs.gate.outputs.builds != '[]'", join="needs.gate.outputs.join == 'true'",
+            gateway="needs.gate.outputs.build_gateway == 'true'", mirror="needs.gate.outputs.mirror_source != ''"))
+        self.assertEqual(set(jobs['pins']['needs']), set(jobs)-{'pins', 'cleanup'})
+        self.assertEqual(jobs['pins']['if'], "${{ !cancelled() && needs.gate.result == 'success' && "
+                         "!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}")
+        self.assertEqual(jobs['cleanup']['if'], "${{ !cancelled() && needs.pins.result == 'success' }}")
+        for name, job in jobs.items():
+            self.assertNotIn('continue-on-error', json.dumps(job), name)
+
+    def test_the_gate_offers_exactly_what_the_plan_writes(self):
+        offered = {key: value for key, value in self.workflow['jobs']['gate']['outputs'].items() if 'steps.plan.' in value}
+        read = {re.fullmatch(r'\$\{\{ steps\.plan\.outputs\.(\w+) \}\}', value)[1] for value in offered.values()}
+        plan = dict(build={}, pins={})
+        self.assertEqual(read, set(publish_plan.outputs(plan)))
+        for key in set(re.findall(r'needs\.gate\.outputs\.(\w+)', self.text)):
+            self.assertIn(key, self.workflow['jobs']['gate']['outputs'])
 
     def test_java_checkouts_use_the_pinned_commits(self):
         refs = {step['with']['repository']: step['with']['ref'] for step in self.steps()
@@ -133,14 +153,6 @@ class BuildProvenance(unittest.TestCase):
     # The pinned local toolchain, or the one setup-go puts on PATH in foundation-checks.
     PINNED_GO = ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go'
     GO = PINNED_GO if PINNED_GO.exists() else Path(shutil.which('go') or PINNED_GO)
-
-    def test_the_app_job_checks_every_binary_after_the_last_build(self):
-        job = load_workflow()['jobs']['app']
-        run = next(step['run'] for step in job['steps'] if 'go build' in step.get('run', ''))
-        lines = [line.strip() for line in run.splitlines() if line.strip() and not line.strip().startswith('#')]
-        self.assertEqual(lines[-1], 'python3 scripts/deploy/build_provenance.py --revision "$GITHUB_SHA" out/*/*')
-        self.assertTrue(all(line.startswith(('mkdir', 'for name', 'go build')) for line in lines[:-1]), lines)
-        self.assertTrue(all(' -o out/' in line or ' -o "out/' in line for line in lines if 'go build' in line))
 
     def test_the_build_folder_is_ignored(self):
         out = subprocess.run(['git', 'check-ignore', '--no-index', 'out/app/maps-edge'], cwd=ROOT, capture_output=True, text=True)
@@ -370,26 +382,17 @@ class DerivedImages(unittest.TestCase):
                 for base in bases:
                     self.assertRegex(base, r'^(docker\.io|ghcr\.io)/[a-z0-9./-]+:[\w.-]+@sha256:[0-9a-f]{64}$')
                 self.assertIn(upgrade, text)
-                workflow = (ROOT/'.github/workflows/publish-images.yml').read_text()
-                self.assertIn(f'file: deploy/{name}\n', workflow)
 
     def test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build(self):
         text = (ROOT/'deploy/Dockerfile.valhalla').read_text()
         self.assertEqual(re.findall(r'^FROM (\S+)', text, re.M),
                          [UPSTREAM_VALHALLA+':3.9.3@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d'])
         self.assertNotIn('USER', text)  # upstream's runtime user is kept
-        # Both platforms are published, each built natively (no QEMU), then joined into the one pinned index.
-        workflow = WORKFLOW.read_text()
-        self.assertNotIn('setup-qemu-action', workflow)
-        for arch, runner in (('arm64', 'ubuntu-24.04-arm'), ('amd64', 'ubuntu-24.04')):
-            leg = workflow.split(f'\n  valhalla-{arch}:\n', 1)[1].split('\n  valhalla', 1)[0]
-            self.assertIn(f'runs-on: {runner}\n', leg)
-            self.assertEqual(leg.count(f'platforms: linux/{arch}\n'), 2, 'build and retry')
-            self.assertEqual(leg.count('push-by-digest=true'), 2)
-        job = workflow.split('\n  valhalla:\n', 1)[1].split('\n  gateway:\n', 1)[0]
-        self.assertIn('needs: [valhalla-arm64, valhalla-amd64]', job)
-        self.assertIn('docker buildx imagetools create --tag "$image:$GITHUB_SHA" "$image@$ARM64" "$image@$AMD64"', job)
-        self.assertIn('[ "$platforms" = "linux/amd64 linux/arm64" ]', job)
+        # Both platforms are published, each built natively (no QEMU); publish_plan.py joins them into the one pinned index.
+        self.assertNotIn('setup-qemu-action', WORKFLOW.read_text())
+        entry = json.loads((ROOT/'config/deploy/images.json').read_text())['images']['valhalla']
+        self.assertEqual(entry['runners'], {'linux/arm64': 'ubuntu-24.04-arm', 'linux/amd64': 'ubuntu-24.04'})
+        self.assertEqual(sorted(entry['platforms']), sorted(entry['runners']))
         # The identity graphs, saved routes and road-inventory seals record: one value, upstream 3.9.3, never run.
         identity = re.search(r'^const EngineImage = "([^"]+)"$', (ROOT/'internal/routinggraph/bundle.go').read_text(), re.M)[1]
         sdk = json.loads(pins.NATIVE_ROAD_SDK.read_text())
@@ -510,57 +513,42 @@ class SyncReferences(unittest.TestCase):
 
 class PinsJob(unittest.TestCase):
     """The `pins` job's own run script, taken from the workflow and run by bash in a scratch repository with a bare origin.
-    pins.py is the real one; image_inputs.py, date and sleep are stubs."""
-    OUTPUTS = dict(APP='app', TOOLS='tools', POSTGIS='postgis', GATEWAY='gateway', CADDY='caddy', CACHE='cache', REDIS='redis',
-                   PUBLIC='public', ASSETS='assets', MARTIN='martin', RELEASE='release', VALHALLA='valhalla',
-                   NOMINATIM='nominatim', PLANETILER='planetiler')
-    GATEWAY_COMMIT = 'e' * 40
-    MARTIN_SOURCE = 'ghcr.io/maplibre/martin:2.0.0@sha256:' + '9' * 64
-    STUB = '''import json, subprocess, sys
-from pathlib import Path
-here = Path(__file__).resolve().parent
-with open(here/'calls', 'a') as log:
-    log.write(' '.join(sys.argv[1:]) + '\\n')
-assert sys.argv[1] == '--commit' and sys.argv[3:] == ['--json'], sys.argv
-subprocess.run(['git', 'cat-file', '-e', sys.argv[2] + '^{commit}'], check=True)
-answer = json.loads((here/'answer.json').read_text())
-print(json.dumps(answer['fingerprints'], indent=2))
-sys.exit(answer['exit'])
-'''
+    The scripts are the real ones; only sleep is a stub. test_publish_plan.py covers what a plan may pin."""
+    BUILT = {'app': ['linux/arm64'], 'valhalla': ['linux/arm64', 'linux/amd64']}
 
-    def test_the_checkout_has_the_built_commit(self):
-        checkout = load_workflow()['jobs']['pins']['steps'][0]
-        self.assertEqual(checkout['with'], {'ref': 'main', 'fetch-depth': 0})
-
-    def test_the_real_fingerprint_output_names_exactly_the_pins(self):
-        out = subprocess.run([sys.executable, str(ROOT/'scripts/deploy/image_inputs.py'), '--commit', 'HEAD', '--json'],
-                             capture_output=True, text=True, check=True).stdout
-        found = json.loads(out)
-        self.assertEqual(set(found), set(pins.IMAGES))
-        for value in found.values():
-            self.assertRegex(value, r'^[0-9a-f]{64}$')
-
-    def run_job(self, raw, fingerprints=None, exit_code=0, reject_first_push=False):
-        folder = Path(raw)
-        work, origin, tools = folder/'work', folder/'origin.git', folder/'bin'
+    def run_job(self, raw, build=None, leave_out=(), reject_first_push=False, others_pin=None):
+        folder, build = Path(raw), self.BUILT if build is None else build
+        work, origin, tools, runner = folder/'work', folder/'origin.git', folder/'bin', folder/'runner'
         env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
 
         def git(*args, cwd=work):
             return subprocess.run(['git', *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
         subprocess.run(['git', 'init', '-q', '--bare', '-b', 'main', str(origin)], env=env, check=True)
         subprocess.run(['git', 'init', '-q', '-b', 'main', str(work)], env=env, check=True)
-        for path in [pins.CONFIG, *pins.SYNCED.values(), ROOT/'scripts/deploy/pins.py']:
+        scripts = [ROOT/'scripts/deploy'/f'{name}.py' for name in
+                   ('pins', 'publish_plan', 'image_inputs', 'ocir_cleanup', 'build_provenance')]
+        for path in [pins.CONFIG, *pins.SYNCED.values(), *pins.PINS.glob('*.env'), *scripts]:
             (work/path.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(path, work/path.relative_to(ROOT))
-        (work/'scripts/deploy/image_inputs.py').write_text(self.STUB)
-        answer = {'fingerprints': fingerprints if fingerprints is not None else self.fingerprints(), 'exit': exit_code}
-        (work/'scripts/deploy/answer.json').write_text(json.dumps(answer))
-        (work/'.gitignore').write_text('__pycache__/\nscripts/deploy/calls\n')
+        (work/'.gitignore').write_text('__pycache__/\n')
         git('config', 'user.email', 't@example.invalid')
         git('config', 'user.name', 't')
         git('add', '-A')
         git('commit', '-q', '-m', 'built')
-        built_commit = git('rev-parse', 'HEAD')
+        sha = git('rev-parse', 'HEAD')
+        plan = dict(commit=sha, built=BUILT, pins={name: (pins.PINS/f'{name}.env').read_text() for name in pins.IMAGES},
+                    build={name: dict(reason='x', tag=sha, source=f'MapsService@{sha}', inputs=INPUTS, platforms=platforms)
+                           for name, platforms in build.items()})
+        (runner/'plan').mkdir(parents=True)
+        (runner/'plan/plan.json').write_text(json.dumps(plan))
+        answers = [publish_plan.part(name, p) for name, platforms in build.items() for p in platforms]
+        answers += [f'{name}--index' for name, platforms in build.items() if len(platforms) > 1]
+        for answer in set(answers)-set(leave_out):
+            (runner/'digests').mkdir(exist_ok=True)
+            (runner/'digests'/answer).write_text(_digest(answer)+'\n')
+        if others_pin:
+            (work/f'deploy/pins/{others_pin}.env').write_text(pin_text(others_pin))
+            git('add', '-A')
         git('commit', '-q', '--allow-empty', '-m', 'main moved on')
         git('remote', 'add', 'origin', str(origin))
         git('push', '-q', 'origin', 'main')
@@ -570,69 +558,55 @@ sys.exit(answer['exit'])
             hook.write_text(f'#!/bin/sh\n[ -e "{folder}/rejected" ] || {{ touch "{folder}/rejected"; exit 1; }}\n')
             hook.chmod(0o755)
         tools.mkdir()
-        # Each call of date answers one second later, so a time taken again would differ.
-        (tools/'date').write_text(f'''#!/bin/sh
-[ "$*" = "-u +%Y-%m-%dT%H:%M:%SZ" ] || exit 9
-echo x >> "{folder}/dates"
-printf '2026-12-23T10:00:%02dZ\\n' "$(wc -l < "{folder}/dates")"
-''')
         (tools/'sleep').write_text('#!/bin/sh\nexit 0\n')
-        for tool in tools.iterdir():
-            tool.chmod(0o755)
+        (tools/'sleep').chmod(0o755)
         step = load_workflow()['jobs']['pins']['steps'][-1]
-        (folder/'run.sh').write_text(step['run'])
-        outputs = {key: 'sha256:' + hashlib.sha256(name.encode()).hexdigest() for key, name in self.OUTPUTS.items()}
-        self.assertEqual(set(step['env']), {*outputs, 'SHA', 'GATEWAY_COMMIT', 'MARTIN_TAG', 'MARTIN_SOURCE'})
-        env.update(outputs, SHA=built_commit, GATEWAY_COMMIT=self.GATEWAY_COMMIT, MARTIN_TAG='upstream-999999999999',
-                   MARTIN_SOURCE=self.MARTIN_SOURCE, GITHUB_RUN_ID='1', PATH=f'{tools}{os.pathsep}{env["PATH"]}')
-        proc = subprocess.run(['bash', '-e', str(folder/'run.sh')], cwd=work, env=env, capture_output=True, text=True, timeout=120)
-        return dict(proc=proc, output=proc.stdout+proc.stderr, sha=built_commit, before=before,
-                    after=git('rev-parse', 'main', cwd=origin), calls=(work/'scripts/deploy/calls').read_text().splitlines(),
-                    show=lambda path: git('show', f'main:{path}', cwd=origin) + '\n')
-
-    def fingerprints(self):
-        return {name: hashlib.sha256(b'in:'+name.encode()).hexdigest() for name in pins.IMAGES}
+        self.assertEqual(set(step['env']), {'SHA'})
+        env.update(SHA=sha, RUNNER_TEMP=str(runner), GITHUB_RUN_ID='1', PATH=f'{tools}{os.pathsep}{env["PATH"]}')
+        proc = subprocess.run(['bash', '-e', '-c', step['run']], cwd=work, env=env, capture_output=True, text=True, timeout=120)
+        return dict(proc=proc, output=proc.stdout+proc.stderr, sha=sha, before=before, after=git('rev-parse', 'main', cwd=origin),
+                    show=lambda path: subprocess.run(['git', 'show', f'main:{path}'], cwd=origin, env=env, check=True,
+                                                     capture_output=True, text=True).stdout)
 
     def check_pushed(self, run):
         self.assertEqual(run['proc'].returncode, 0, run['output'])
         self.assertNotEqual(run['after'], run['before'])
-        self.assertEqual(run['calls'], [f"--commit {run['sha']} --json"])
-        self.assertEqual(len(self.OUTPUTS), 14)
         for name in pins.IMAGES:
+            text = run['show'](f'deploy/pins/{name}.env')
             with self.subTest(name):
-                pin = pins.parse(name, run['show'](f'deploy/pins/{name}.env'))
-                source = {'gateway': 'ApiGateway@'+self.GATEWAY_COMMIT, 'martin': self.MARTIN_SOURCE}.get(name)
-                if source:
-                    self.assertEqual(pin['source'], source)
-                else:
-                    self.assertEqual(pin['source'].split()[0], 'MapsService@'+run['sha'])
-                self.assertEqual(pin['digest'], 'sha256:' + hashlib.sha256(name.encode()).hexdigest())
-                self.assertEqual((pin['commit'], pin['inputs'], pin['built']),
-                                 (run['sha'], self.fingerprints()[name], '2026-12-23T10:00:01Z'))
+                if name not in self.BUILT:
+                    self.assertEqual(text, (pins.PINS/f'{name}.env').read_text())  # byte for byte
+                    continue
+                answer = 'valhalla--index' if name == 'valhalla' else 'app--linux-arm64'
+                self.assertEqual(pins.parse(name, text), dict(tag=run['sha'], digest=_digest(answer), commit=run['sha'],
+                                 source=f"MapsService@{run['sha']}", inputs=INPUTS, built=BUILT))
+        self.assertIn(_digest('valhalla--index'), run['show']('config/toolchain/native-road-sdk.json'))  # references follow
 
-    def test_every_pin_gets_the_six_keys(self):
+    def test_built_images_are_pinned_and_the_others_left_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as raw:
             self.check_pushed(self.run_job(raw))
 
-    def test_a_push_retry_keeps_the_fingerprints_and_the_build_time(self):
+    def test_a_push_that_main_refused_is_tried_again(self):
         with tempfile.TemporaryDirectory() as raw:
             run = self.run_job(raw, reject_first_push=True)
             self.assertTrue((Path(raw)/'rejected').exists(), run['output'])
             self.check_pushed(run)
 
-    def test_a_missing_fingerprint_stops_the_job_with_nothing_pushed(self):
-        for name in ('app', 'valhalla', 'planetiler'):
-            with self.subTest(name), tempfile.TemporaryDirectory() as raw:
-                run = self.run_job(raw, {k: v for k, v in self.fingerprints().items() if k != name})
-                self.assertNotEqual(run['proc'].returncode, 0, run['output'])
-                self.assertIn(f'{name}: no fingerprint for this image', run['output'])
-                self.assertEqual(run['after'], run['before'])
-
-    def test_a_failing_fingerprint_script_stops_the_job_with_nothing_pushed(self):
-        with tempfile.TemporaryDirectory() as raw:  # it prints a complete answer and still fails
-            run = self.run_job(raw, exit_code=1)
-            self.assertNotEqual(run['proc'].returncode, 0, run['output'])
+    def test_nothing_built_ends_well_and_pushes_nothing(self):
+        with tempfile.TemporaryDirectory() as raw:
+            run = self.run_job(raw, build={})
+            self.assertEqual(run['proc'].returncode, 0, run['output'])
+            self.assertIn('pins unchanged', run['output'])
             self.assertEqual(run['after'], run['before'])
+
+    def test_a_missing_digest_or_a_pin_written_since_stops_the_job(self):
+        for label, options in {'app': dict(leave_out=['app--linux-arm64']), 'index': dict(leave_out=['valhalla--index']),
+                               'kept pin moved': dict(others_pin='caddy'), 'built pin moved': dict(others_pin='app')}.items():
+            with self.subTest(label), tempfile.TemporaryDirectory() as raw:
+                run = self.run_job(raw, **options)
+                self.assertNotEqual(run['proc'].returncode, 0, run['output'])
+                self.assertIn('FAIL ', run['output'])
+                self.assertEqual(run['after'], run['before'])
 
 
 class RegistryLogin(unittest.TestCase):

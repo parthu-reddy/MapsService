@@ -39,32 +39,6 @@
   "expect": "test_repositories_are_cleaned_concurrently_and_reported_in_order"
  },
  {
-  "name": "amd64_half_emulated_on_arm",
-  "file": ".github/workflows/publish-images.yml",
-  "old": "  valhalla-amd64:\n    needs: gate\n    runs-on: ubuntu-24.04\n",
-  "new": "  valhalla-amd64:\n    needs: gate\n    runs-on: ubuntu-24.04-arm\n",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.deploy.test_registry"
-  ],
-  "expect": "test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build"
- },
- {
-  "name": "index_platforms_unchecked",
-  "file": ".github/workflows/publish-images.yml",
-  "old": "          [ \"$platforms\" = \"linux/amd64 linux/arm64\" ] || { echo \"index platforms: $platforms\"; exit 1; }\n",
-  "new": "",
-  "command": [
-   "python3",
-   "-m",
-   "unittest",
-   "tests.deploy.test_registry"
-  ],
-  "expect": "test_valhalla_runtime_is_the_pin_and_its_identity_is_the_upstream_build"
- },
- {
   "name": "ci_go_two_workers_on_runner",
   "file": "scripts/dev/ci.py",
   "old": " return str(cpus or 2) if environ.get('GITHUB_ACTIONS')=='true' else '2'\n",
@@ -128,5 +102,18 @@
    "tests.foundation.test_lifecycle"
   ],
   "expect": "test_sigterm_between_a_workers_start_and_its_record_still_stops_the_command"
+ },
+ {
+  "name": "amd64_half_emulated_on_arm",
+  "file": "config/deploy/images.json",
+  "old": "\"linux/amd64\": \"ubuntu-24.04\"",
+  "new": "\"linux/amd64\": \"ubuntu-24.04-arm\"",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_registry"
+  ],
+  "expect": "test_valhalla_runtime_is_the_pin"
  }
 ]

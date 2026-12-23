@@ -52,8 +52,11 @@ fingerprint and the workflow both read it, so a recipe cannot change without the
 - **The gateway's commit does not cover all of it.** ApiGateway's Dockerfile names its base image without a digest, and its parent POM is a snapshot. Decided: a
   newer base or shared library reaches the gateway when its pinned commit moves, at the refresh age, or when a build is asked for by hand.
 - **Measured over the last 20 publishes:** 43 image changes against 300 builds. The seven third-party images changed 0 times.
-- **One matrix job builds every planned image** in parallel, one runner each, and hands its digest over as an artifact. `pins` requires the set of digests received to
-  equal the set `gate` planned. Go images restore a compile cache; the provenance check on every binary stays.
+- **How it runs (P3.5, `scripts/deploy/publish_plan.py`).** `gate` writes the plan: what is built and why, each tag and source, every pin as it was, and the time.
+  One matrix job builds every planned Dockerfile image, one runner for each image and platform; `gateway` (so its Java tokens reach no other build) and `mirror` have
+  jobs of their own; `join` makes Valhalla's index. Each hands over a digest as an artifact, and `settle` requires exactly the planned ones before it writes any pin.
+- **`_BUILT` is the plan's time.** A later job of an old run that is started again cannot make an image look newer, and is refused once any pin has moved.
+- Go images keep a compile cache for each `go.sum`; the provenance check on every binary stays.
 
 **Risks.** A missing input would ship old code while reporting success, the worst failure in this plan. So completeness is tested by changing each kind of input and
 watching the fingerprint change, and Opus owns the rule. Syncing pins also rewrites two Go files in `internal/nationaltiles`; Opus checks which programs that rebuilds.
