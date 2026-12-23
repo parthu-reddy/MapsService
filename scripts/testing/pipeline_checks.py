@@ -1630,10 +1630,14 @@ def preflight_quick(context):
 
 
 def alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
+    '''Still there after 10 s, far less than the check sleeps. A killed process answers until launchd has cleared it, some 20 ms.'''
+    end = time.monotonic() + 10
+    while time.monotonic() < end:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        time.sleep(0.05)
     return True
 
 

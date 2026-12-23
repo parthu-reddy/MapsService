@@ -57,10 +57,14 @@ sys.exit(ship.main())
 
 
 def gone(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return True
+    """Ended within 10 s, far less than the check sleeps. A killed process answers until launchd has cleared it, some 20 ms."""
+    end = time.monotonic()+10
+    while time.monotonic() < end:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.05)
     return False
 
 
