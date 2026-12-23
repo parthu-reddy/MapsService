@@ -388,6 +388,145 @@ func TestGeocoderRefusals(t *testing.T) {
 	}
 }
 
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// A place's details are the seven checked OpenStreetMap facts. Only a lookup asks for them and returns them; a value
+// that fails its rule is dropped and never fails the answer.
+func TestPlaceDetailsAreCheckedAndLookupOnly(t *testing.T) {
+	_, root := postalFixture(t, nil)
+	answers := readAnswers(t)
+	const searchKey = "/search?MG Road, Bengaluru"
+	var rows []map[string]any
+	d := json.NewDecoder(strings.NewReader(answers[searchKey]))
+	d.UseNumber()
+	if err := d.Decode(&rows); err != nil || len(rows) == 0 {
+		t.Fatal("recorded search answer", err)
+	}
+	row := rows[0]
+	kind := fmt.Sprint(row["osm_type"])
+	id := fmt.Sprintf("osm:%s:%v", kind, row["osm_id"])
+	lookupKey := fmt.Sprintf("/lookup?%s%v", osmType[kind], row["osm_id"])
+	// answer makes the engine give this row, with these extratags, to both the lookup and the search.
+	answer := func(extratags ...any) {
+		delete(row, "extratags")
+		if len(extratags) == 1 {
+			row["extratags"] = extratags[0]
+		}
+		raw, _ := json.Marshal([]any{row})
+		answers[lookupKey], answers[searchKey] = string(raw), string(raw)
+	}
+	answer()
+	g, err := openGeocoder(context.Background(), geocoderFixture(t, root, answers), strings.Repeat("c", 64))
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked := map[string]string{}
+	next := g.client.Transport
+	g.client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+		asked[r.URL.Path] = r.URL.Query().Get("extratags")
+		return next.RoundTrip(r)
+	})
+	lookup := func() map[string]string {
+		t.Helper()
+		page, err := g.Lookup(context.Background(), id, "en")
+		if err != nil || len(page.Features) != 1 {
+			t.Fatal("lookup", err, page)
+		}
+		return page.Features[0].Details
+	}
+	check := func(name string, tags map[string]any, want map[string]string) {
+		t.Helper()
+		answer(tags)
+		if got := lookup(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s: got %q want %q", name, got, want)
+		}
+	}
+	one := func(key, value string) map[string]any { return map[string]any{key: value} }
+
+	every := map[string]string{"opening_hours": "Mo-Su 09:00-22:00", "phone": "+91 (80) 2345-67.89", "website": "https://example.com/menu?a=1#b",
+		"wheelchair": "limited", "cuisine": "indian;chinese", "brand": "Café Coffee Day", "operator": "ಬಿಬಿಎಂಪಿ"}
+	tags := map[string]any{"email": "a@example.com", "fax": "+918023456789"}
+	for k, v := range every {
+		tags[k] = " " + v + " "
+	}
+	check("every key, trimmed, others left out", tags, every)
+
+	for _, v := range []string{"yes", "no", "limited", "designated"} {
+		check("wheelchair "+v, one("wheelchair", v), map[string]string{"wheelchair": v})
+	}
+	for _, v := range []string{"123456", "+123456789012345", "080-2345 6789", "(080) 2345 6789", "+91.80.2345.6789", "91 (80) 2345 6789"} {
+		check("phone "+v, one("phone", v), map[string]string{"phone": v})
+	}
+	for _, v := range []string{"https://example.com", "https://www.example.co.in:8443/a%20b?q=https://x.example/@y", "https://ಉದಾಹರಣೆ.ಭಾರತ/"} {
+		check("website "+v, one("website", v), map[string]string{"website": v})
+	}
+	long := strings.Repeat("é", 128)
+	check("256 bytes", one("brand", long), map[string]string{"brand": long})
+
+	for key, values := range map[string][]string{
+		"opening_hours": {"", "   ", long + "x", "Mo\nTu", "Mo\x00", "Mo\u0085Tu", "Mo\ufffd"},
+		"phone": {"12345", "1234567890123456", "++9180234567", "91+80234567", "((080) 2345 6789", "080 2345 6789 ext 2", "080/23456789",
+			"+91 80 2345 6789,+91 80 2345 6780", "tel:+918023456789", "080\t23456789", "123456-", "phone", ";"},
+		"website": {"http://example.com", "javascript:alert(1)", "JavaScript://example.com/%0Aalert(1)", "data:text/html,x", "//example.com",
+			"example.com", "HTTPS://example.com", "https://", "https:///path", "https:example.com", "https://user@example.com",
+			"https://user:secret@example.com", "https://@example.com", "https://exa mple.com", "https://example.com/a b", "https://example.com\\@evil.example",
+			"https://example.com/\u00a0x", "https://exa<mple.com", "https://ex%61mple.com", "https://example.com/%zz", "https://example.com:port",
+			"https://example.com;https://other.example/ x", "https://example.com/" + strings.Repeat("a", 240)},
+		"wheelchair": {"Yes", "true", "partial", "yes;no"},
+		"cuisine":    {long + "x"},
+		"brand":      {"a\tb"},
+		"operator":   {"a\x7fb"},
+	} {
+		for _, v := range values {
+			check(key+" "+strconv.Quote(v), one(key, v), nil)
+		}
+	}
+	check("first valid phone", one("phone", "call us; +91 80 2345 6789 ;+91 80 2345 6780"), map[string]string{"phone": "+91 80 2345 6789"})
+	check("first valid phone of a long list", one("phone", strings.Repeat("080 23456789;", 40)), map[string]string{"phone": "080 23456789"})
+
+	contact := map[string]any{"contact:phone": "+918023456789", "contact:website": "https://contact.example"}
+	check("contact fallback when absent", contact, map[string]string{"phone": "+918023456789", "website": "https://contact.example"})
+	contact["phone"], contact["website"] = "none", "http://plain.example"
+	check("contact fallback when rejected", contact, map[string]string{"phone": "+918023456789", "website": "https://contact.example"})
+	contact["phone"], contact["website"] = "080 23456789", "https://plain.example"
+	check("own tag before contact", contact, map[string]string{"phone": "080 23456789", "website": "https://plain.example"})
+	check("bad contact values", map[string]any{"contact:phone": "x", "contact:website": "http://contact.example"}, nil)
+	check("non-string values", map[string]any{"phone": 91802345, "website": []any{"https://a.example"}, "wheelchair": true, "brand": map[string]any{}, "cuisine": nil, "operator": "BBMP"},
+		map[string]string{"operator": "BBMP"})
+
+	for name, tags := range map[string][]any{"absent": nil, "null": {nil}, "empty": {map[string]any{}}} {
+		answer(tags...)
+		if got := lookup(); got != nil {
+			t.Fatal(name, "extratags gave details", got)
+		}
+	}
+	answer(map[string]any{"cuisine": "indian", "website": "javascript:alert(1)"})
+	s := &searchService{geocoder: g, gate: make(chan struct{}, 1)}
+	status, v := get(t, s, "/features/"+id)
+	if status != 200 || !reflect.DeepEqual(v["features"].([]any)[0].(map[string]any)["details"], map[string]any{"cuisine": "indian"}) {
+		t.Fatal("details in the answer", status, v)
+	}
+	status, v = get(t, s, "/search?q=MG%20Road%2C%20Bengaluru&limit=5")
+	found, _ := v["features"].([]any)
+	if status != 200 || len(found) != 1 {
+		t.Fatal("search", status, v)
+	}
+	if _, set := found[0].(map[string]any)["details"]; set {
+		t.Fatal("search answered with details", found[0])
+	}
+	if _, err = g.Reverse(context.Background(), 77.5946, 12.9716, "en"); err != nil {
+		t.Fatal(err)
+	}
+	if asked["/lookup"] != "1" || asked["/search"] != "" || asked["/reverse"] != "" {
+		t.Fatal("extratags asked of the engine", asked)
+	}
+	if _, err = g.POIs(context.Background(), "amenity:cafe", 77.5946, 12.9716, 1000, "en", 50); err != nil || asked["/search"] != "" {
+		t.Fatal("extratags asked for nearby places", err, asked)
+	}
+}
+
 func TestConfigShape(t *testing.T) {
 	c, root := postalFixture(t, nil)
 	h := strings.Repeat("a", 64)

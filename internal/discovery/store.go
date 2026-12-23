@@ -42,6 +42,8 @@ type Feature struct {
 	GeometryStatus string            `json:"geometry_status"`
 	Supported      bool              `json:"supported_coverage"`
 	Distance       *float64          `json:"distance_m"`
+	// Details are a few checked facts about one place; only the national lookup fills them.
+	Details map[string]string `json:"details,omitempty"`
 }
 type Page struct {
 	RankingPolicy  string          `json:"ranking_policy,omitempty"`

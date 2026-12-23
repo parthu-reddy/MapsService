@@ -895,6 +895,54 @@
               "type": "string"
             }
           },
+          "details": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "opening_hours": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "website": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^https://"
+              },
+              "wheelchair": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "enum": [
+                  "yes",
+                  "no",
+                  "limited",
+                  "designated"
+                ]
+              },
+              "cuisine": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "brand": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "operator": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
           "geometry": {
             "anyOf": [
               {

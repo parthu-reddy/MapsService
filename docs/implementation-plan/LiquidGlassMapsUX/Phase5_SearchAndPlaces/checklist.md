@@ -33,8 +33,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       with tests.
       Built 23 December 2026: ApiGateway `a617ad4`, local only. It admits the release-set path alone: no service with an index answers
       `/api/v1/suggest` directly, and the gateway admits only paths that a service serves.
-- [ ] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
+- [x] **P5.5 · Sonnet** (after P4.12): Place details with `extratags=1` and the allow-list, with a test for every field
       and every rejection, on server and client.
+      Built 23 December 2026. Lookup alone asks for the tags. A value that fails its rule is dropped, never logged. Not
+      checked: that the deployed India database holds these tags (the build script imports the `full` style).
 - [ ] **P5.6 · Opus** (after P5.3, P5.4, P5.5): Review the backend: privacy, limits, pinned files, ranking on the
       corpus. Open the gateway PR.
 - [ ] **P5.7 · Opus** (after P5.6): Ask the user U3 with the Bengaluru measurements. If answered, run the India build

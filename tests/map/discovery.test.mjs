@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(s==='./model'&&c.parentURL?.endsWith('/discovery.ts')?'./model.ts':s,c);}});
-const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText}=await import('../../apps/web/src/map/discovery.ts');
+const {checkCountryPostcodeObservation,checkSearchPage,checkSuggestPage,coordinateEndpoint,featureEndpoint,sameFeature,searchText,telephone}=await import('../../apps/web/src/map/discovery.ts');
 const release={release_id:'00000000-0000-4000-8000-000000001101',index_release:'sha256:'+'a'.repeat(64),source_id:'owned',source_sha256:'b'.repeat(64),prepared_sha256:'c'.repeat(64),coverage_release_id:'00000000-0000-4000-8000-000000001101',source_effective_at:null,production_admitted:false};
 const feature={id:'osm:node:9007199254740993',osm_type:'node',osm_id:'9007199254740993',name:'<img onerror=alert(1)>',label:{text:'Second place',language:'en',basis:'source_name'},category:null,address:{street:'Literal text'},geometry:{type:'Point',coordinates:[77.602,12.97]},geometry_status:'available',supported_coverage:true};
 const page=()=>({release:structuredClone(release),features:[structuredClone(feature)],next_cursor:null,exhaustive:false,interpretation:{confidence:'unassessed',address_verified:false,ambiguity:'not_resolved',coverage_rule:'full_canonical_geometry'}});
@@ -50,6 +50,32 @@ test('response validation rejects source skew duplicates malformed geometry and 
  const maxID='9223372036854775807',maxFeature={...structuredClone(feature),id:'osm:node:'+maxID,osm_id:maxID};assert.equal(checkSearchPage({...page(),features:[maxFeature]}).features[0].osm_id,maxID);
  assert.equal(checkSearchPage({...page(),next_cursor:'c'.repeat(4096)}).next_cursor,'c'.repeat(4096));
  assert.throws(()=>checkSearchPage(page(),{...release,index_release:'sha256:'+'d'.repeat(64)}),/changed/);
+});
+const detailed=details=>({...page(),features:[{...structuredClone(feature),details}]});
+test('place details are accepted only as the seven checked OpenStreetMap facts',()=>{
+ const every={opening_hours:'Mo-Su 09:00-22:00',phone:'+91 (80) 2345-67.89',website:'https://example.com/menu?a=1#b',wheelchair:'limited',cuisine:'indian;chinese',brand:'Café Coffee Day',operator:'ಬಿಬಿಎಂಪಿ'};
+ assert.deepEqual(checkSearchPage(detailed(every)).features[0].details,every);
+ assert.equal(checkSearchPage(page()).features[0].details,undefined);
+ checkSearchPage(detailed({}));
+ for(const [key,values] of Object.entries({
+  wheelchair:['yes','no','limited','designated'],
+  phone:['123456','+123456789012345','080-2345 6789','(080) 2345 6789','+91.80.2345.6789'],
+  website:['https://example.com','https://www.example.co.in:8443/a%20b?q=https://x.example/@y','https://ಉದಾಹರಣೆ.ಭಾರತ/'],
+  brand:['é'.repeat(128)]
+ }))for(const v of values)checkSearchPage(detailed({[key]:v}));
+ const long='é'.repeat(128)+'x';
+ for(const [key,values] of Object.entries({
+  opening_hours:['',' Mo',' ','Mo ','\ufeffMo',long,'Mo\nTu','Mo\u0000','Mo\u0085Tu','Mo\ufffd','Mo\ud800',7,null,['Mo'],{}],
+  phone:['12345','1234567890123456','++9180234567','91+80234567','((080) 2345 6789','080 2345 6789 ext 2','080/23456789','+918023456789;+918023456780','tel:+918023456789','080\t23456789','123456-','phone'],
+  website:['http://example.com','javascript:alert(1)','JavaScript://example.com/%0Aalert(1)','data:text/html,x','//example.com','example.com','HTTPS://example.com','https://','https:///path','https:example.com','https://user@example.com','https://user:secret@example.com','https://@example.com','https://exa mple.com','https://example.com/a b','https://example.com\\@evil.example','https://example.com/\u00a0x','https://exa<mple.com','https://ex%61mple.com','https://example.com:port','https://example.com/'+'a'.repeat(240)],
+  wheelchair:['Yes','true','partial','yes;no'],
+  cuisine:[long],brand:['a\tb'],operator:['a\u007fb']
+ }))for(const v of values)assert.throws(()=>checkSearchPage(detailed({[key]:v})),/inconsistent/,key+' '+JSON.stringify(v));
+ for(const details of [null,[],'phone',7,{email:'a@example.com'},{'contact:phone':'+918023456789'},{toString:'x'},JSON.parse('{"__proto__":"x"}')])
+  assert.throws(()=>checkSearchPage(detailed(details)),/inconsistent/,JSON.stringify(details));
+});
+test('a telephone link carries only the plus sign and digits',()=>{
+ assert.equal(telephone('+91 (80) 2345-67.89'),'tel:+918023456789');assert.equal(telephone('080-2345 6789'),'tel:08023456789');
 });
 const item={kind:'place',id:'osm:node:7',label:'<b>Indiranagar</b>',secondary:'Bengaluru, Karnataka',category:'place:suburb',point:[77.64,12.97]};
 const pin={kind:'pin_code',id:'pin:560001',label:'560001',secondary:'PIN code',category:'',point:[77.6,12.98]};

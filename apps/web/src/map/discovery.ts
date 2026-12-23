@@ -1,7 +1,8 @@
 import type {ReleaseClient} from './release';
 import {coordinate,publicFeatureID} from './model';
 export type SearchRelease={release_id:string;index_release:string;source_id:string;source_sha256:string;prepared_sha256:string;coverage_release_id:string;source_effective_at:string|null;production_admitted:false};
-export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean};
+export type PlaceDetails=Partial<Record<'opening_hours'|'phone'|'website'|'wheelchair'|'cuisine'|'brand'|'operator',string>>;
+export type SearchFeature={id:string;osm_type:string;osm_id:string;name:string|null;label:{text:string;language:string|null;basis:string};category:string|null;address:Record<string,string>;geometry:{type:string;coordinates:unknown}|null;geometry_status:string;supported_coverage:boolean;details?:PlaceDetails};
 export type SearchPage={release:SearchRelease;features:SearchFeature[];next_cursor:string|null;exhaustive:false;interpretation:{confidence:'unassessed';address_verified:false;ambiguity:'not_resolved';coverage_rule:'full_canonical_geometry'}};
 /** `release` is absent where the point came from no search result, such as a dropped pin. */
 export type Endpoint={label:string;id:string;release?:string;point:[number,number]};
@@ -15,6 +16,15 @@ const invalid=()=>Error('Search data is inconsistent or changed. Submit again.')
 // The source parser accepts a 256-byte tag key and 4096-byte value; category
 // concatenates those with one colon. Keep the complete source value bounded.
 const SOURCE_CATEGORY_LIMIT=256+1+4096;
+// The same rules the server applies (internal/nationalrelease/geocoder.go), checked again here.
+const phoneNumber=/^\+?\(?[0-9](?:[ .()-]*[0-9])*$/;
+const webAddress=/^https:\/\/[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)*\.?(?::[0-9]{1,5})?(?:[/?#].*)?$/u;
+const detailText=(v:unknown):v is string=>typeof v==='string'&&v!==''&&v===v.trim()&&new TextEncoder().encode(v).length<=256&&!/[\u0000-\u001f\u007f-\u009f\ud800-\udfff\ufffd]/u.test(v);
+const phone=(v:string)=>{const digits=v.replace(/[^0-9]/g,'').length;return phoneNumber.test(v)&&digits>=6&&digits<=15;};
+const detailRules:Record<string,(v:string)=>boolean>={opening_hours:()=>true,phone,website:v=>webAddress.test(v)&&!/[\s\\]/.test(v),wheelchair:v=>['yes','no','limited','designated'].includes(v),cuisine:()=>true,brand:()=>true,operator:()=>true};
+const validDetails=(d:unknown)=>typeof d==='object'&&d!==null&&!Array.isArray(d)&&Object.entries(d).every(([k,v])=>Object.hasOwn(detailRules,k)&&detailText(v)&&detailRules[k](v));
+/** A dialling link for an accepted phone number: only the plus sign and digits. */
+export const telephone=(value:string)=>'tel:'+value.replace(/[^+0-9]/g,'');
 /** The release every search answer carries, held to the one already on screen when there is one. */
 function checkRelease(r:SearchRelease,prior?:SearchRelease){
  if(!r||!uuid(r.release_id)||!uuid(r.coverage_release_id)||!hash(r.index_release)||!digest(r.source_sha256)||!digest(r.prepared_sha256)||typeof r.source_id!=='string'||!r.source_id||r.production_admitted!==false||r.source_effective_at!==null&&typeof r.source_effective_at!=='string')throw invalid();
@@ -26,7 +36,7 @@ export function checkSearchPage(p:SearchPage,prior?:SearchRelease):SearchPage{tr
  if(!i||i.confidence!=='unassessed'||i.address_verified!==false||i.ambiguity!=='not_resolved'||i.coverage_rule!=='full_canonical_geometry'||p.exhaustive!==false||!Array.isArray(p.features)||p.features.length>50||p.next_cursor!==null&&(typeof p.next_cursor!=='string'||p.next_cursor.length>4096))throw invalid();
  const seen=new Set<string>();let vertices=0;
  for(const f of p.features){
-  if(!f||!publicFeatureID(f.id)||typeof f.osm_id!=='string'||f.id!=='osm:'+f.osm_type+':'+f.osm_id||seen.has(f.id)||f.name!==null&&(typeof f.name!=='string'||f.name.length>16384)||f.category!==null&&(typeof f.category!=='string'||new TextEncoder().encode(f.category).length>SOURCE_CATEGORY_LIMIT)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Array.isArray(f.address)||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384))throw invalid();seen.add(f.id);
+  if(!f||!publicFeatureID(f.id)||typeof f.osm_id!=='string'||f.id!=='osm:'+f.osm_type+':'+f.osm_id||seen.has(f.id)||f.name!==null&&(typeof f.name!=='string'||f.name.length>16384)||f.category!==null&&(typeof f.category!=='string'||new TextEncoder().encode(f.category).length>SOURCE_CATEGORY_LIMIT)||!f.label||typeof f.label.text!=='string'||!f.label.text||f.label.text.length>4096||typeof f.supported_coverage!=='boolean'||!f.address||Array.isArray(f.address)||Object.entries(f.address).some(([k,v])=>k.length>256||typeof v!=='string'||v.length>16384)||f.details!==undefined&&!validDetails(f.details))throw invalid();seen.add(f.id);
   if(f.geometry!==null){if(!f.supported_coverage||f.geometry_status!=='available'||!['Point','LineString','Polygon','MultiPolygon'].includes(f.geometry.type))throw invalid();
    const walk=(a:unknown):void=>{if(!Array.isArray(a)||!a.length)throw invalid();if(typeof a[0]==='number'){if(a.length!==2||a.some(v=>typeof v!=='number'||!Number.isFinite(v))||Math.abs(a[0])>180||Math.abs(a[1])>90||++vertices>20000)throw invalid();}else a.forEach(walk);};walk(f.geometry.coordinates);
    if(f.geometry.type==='Point'&&(!Array.isArray(f.geometry.coordinates)||typeof f.geometry.coordinates[0]!=='number'))throw invalid();
