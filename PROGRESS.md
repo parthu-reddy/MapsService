@@ -1,12 +1,16 @@
-## Liquid Glass Maps phase 3 built: the map starts from one request — 22 December 2026
+## Liquid Glass Maps phase 3 is live; two of its six checks still fail — 22 December 2026
 
-Ledger **491/507 passed, 16 remaining** (no change). Built and tested; the staging measurements follow the deploy.
+Ledger **491/507 passed, 16 remaining** (no change).
 
 - **Start:** the page asks one question instead of four, downloads each style file once, and loads the area, road and metadata tools when used.
 - **Size:** first script 84 KiB (limit 300). With the preloaded map code 400 KiB, down from 468; MapLibre alone is about 309 KiB.
 - **Fixed:** a layer filter changed while tiles were loading was dropped (CP-134).
 - **Tests:** five browser suites had been failing since the November and December sign-in work. They are repaired and pass.
-- **Next:** deploy Maps, then the gateway, then measure. Details in the
+- **Measured on staging:** a first visit is ready after 6.9 s on desktop (was 13.8) and 3.5 s on the iPhone profile (was 11.2); a repeat visit after
+  2.0 and 1.2 s.
+- **Open:** desktop first visits miss both speed limits in the recorder, which draws on the processor; with normal graphics the first tile request
+  meets its limit. One 3 KB file was sent uncompressed; the fix is committed, not deployed.
+- **Next:** ship the fix, measure again. Details in the
   [phase 3 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase3_FastStartAndServing/checklist.md).
 
 ## Liquid Glass Maps phase 2 finished: the shared glass kit exists and Maps pins it — 22 December 2026

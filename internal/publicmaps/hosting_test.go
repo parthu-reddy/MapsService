@@ -217,6 +217,24 @@ func TestPublicSnapshotGuards(t *testing.T) {
 			t.Fatal("independent HEAD returned a body or wrong representation")
 		}
 
+		// The page reads basemap.json before the first tile, so it travels compressed like the tiles.
+		for _, name := range []string{"basemap.json", "schema.json"} {
+			plain, zipped := request("GET", url+name, nil), request("GET", url+name, map[string]string{"Accept-Encoding": "gzip"})
+			if zipped.Code != 200 || zipped.Header().Get("Content-Encoding") != "gzip" || zipped.Header().Get("Content-Type") != "application/json" || zipped.Header().Get("Vary") != "Accept-Encoding" || zipped.Header().Get("ETag") == plain.Header().Get("ETag") {
+				t.Fatalf("%s was not served as gzip JSON: %d %v", name, zipped.Code, zipped.Header())
+			}
+			zr, err := gzip.NewReader(bytes.NewReader(zipped.Body.Bytes()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if same, err := io.ReadAll(zr); err != nil || !bytes.Equal(same, plain.Body.Bytes()) || plain.Header().Get("Content-Encoding") != "" {
+				t.Fatalf("%s differs between its encodings", name)
+			}
+		}
+		if whole := request("GET", url+"basemap.pmtiles", map[string]string{"Accept-Encoding": "gzip"}); whole.Code != 200 || whole.Header().Get("Content-Encoding") != "" || !bytes.Equal(whole.Body.Bytes(), archive) {
+			t.Fatal("the archive must never be encoded: byte ranges address the stored file")
+		}
+
 		compressed := request("GET", url+"tiles/0/0/0.mvt", map[string]string{"Accept-Encoding": "gzip"})
 		if compressed.Code != 200 || compressed.Header().Get("Content-Type") != "application/vnd.mapbox-vector-tile" || compressed.Header().Get("Content-Encoding") != "gzip" || compressed.Header().Get("Vary") != "Accept-Encoding" {
 			t.Fatal("encoded tile transport changed")

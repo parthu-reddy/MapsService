@@ -76,6 +76,8 @@ type Config struct {
 	LiveFixtures        bool     `json:"live_fixtures"`
 }
 
+const mvt = "application/vnd.mapbox-vector-tile"
+
 // MaxRetained bounds the retained release snapshots one process verifies and holds.
 const MaxRetained = 3
 
@@ -83,9 +85,11 @@ type blob struct {
 	data              []byte
 	contentType, etag string
 }
+
+// tileData is one response in the two encodings it is served in. Only basemap.pmtiles has no gzip form.
 type tileData struct{ identity, gzip blob }
 type snapshot struct {
-	static map[string]blob
+	static map[string]tileData
 	tiles  map[string]tileData
 	// national marks the admitted real basemap: tiles are read from Martin per request, not held.
 	national bool
@@ -264,9 +268,9 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 	urls := strings.TrimSuffix(publicURL, "/") + "/public/" + revision
 	tilejson["tiles"] = []string{urls + "/tiles/{z}/{x}/{y}.mvt"}
 	tjbytes, _ := json.Marshal(tilejson)
-	s := &snapshot{static: map[string]blob{"basemap.json": makeBlob(tjbytes, "application/json"), "schema.json": makeBlob(schema, "application/json")}, tiles: map[string]tileData{}, national: national}
+	s := &snapshot{static: map[string]tileData{"basemap.json": representations(tjbytes, "application/json"), "schema.json": representations(schema, "application/json")}, tiles: map[string]tileData{}, national: national}
 	if !national {
-		s.static["basemap.pmtiles"] = makeBlob(archive, "application/vnd.pmtiles")
+		s.static["basemap.pmtiles"] = tileData{identity: makeBlob(archive, "application/vnd.pmtiles")}
 	}
 	total := 0
 	for _, tile := range m.Tiles {
@@ -293,17 +297,17 @@ func (h *Hosting) load(ctx context.Context, publicURL, directory string) (string
 		if total > maxSnapshot {
 			return "", nil, errors.New("snapshot budget exceeded")
 		}
-		s.tiles[key] = representations(body)
+		s.tiles[key] = representations(body, mvt)
 	}
 	return revision, s, nil
 }
 
-func representations(body []byte) tileData {
+func representations(body []byte, contentType string) tileData {
 	var zipped bytes.Buffer
 	w, _ := gzip.NewWriterLevel(&zipped, gzip.BestSpeed)
 	_, _ = w.Write(body)
 	_ = w.Close()
-	return tileData{makeBlob(body, "application/vnd.mapbox-vector-tile"), makeBlob(zipped.Bytes(), "application/vnd.mapbox-vector-tile")}
+	return tileData{makeBlob(body, contentType), makeBlob(zipped.Bytes(), contentType)}
 }
 
 // Revision is the revision of Config.Directory; Revisions lists every served one.
@@ -383,7 +387,6 @@ func (h *Hosting) nationalTile(ctx context.Context, key string, decode bool) (ti
 	if len(stored) < 18 || stored[0] != 0x1f || stored[1] != 0x8b {
 		return tileData{}, false, errors.New("stored tile is not gzip")
 	}
-	const mvt = "application/vnd.mapbox-vector-tile"
 	if !decode {
 		return tileData{gzip: makeBlob(stored, mvt)}, false, nil
 	}
@@ -435,8 +438,12 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fail(w, 404)
 				return
 			}
-			b = item
 			archive = name == "basemap.pmtiles"
+			if archive {
+				b = item.identity
+			} else {
+				tiles, gzipAllowed = item, true
+			}
 		} else {
 			parts := strings.Split(name, "/")
 			if len(parts) != 4 || !strings.HasSuffix(parts[3], ".mvt") {
@@ -572,7 +579,7 @@ func (h *Hosting) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			fail(w, 500)
 			return
 		}
-		tiles = representations(data)
+		tiles = representations(data, mvt)
 		for _, item := range []*blob{&tiles.identity, &tiles.gzip} {
 			item.etag = `"` + hash([]byte(cacheKey+"\n"+item.etag)) + `"`
 		}
