@@ -3,7 +3,8 @@
 
 Each path is copied to `/Volumes/Parthu/Offload/<original absolute path>`, every
 copied file is re-read from the drive and its SHA-256 compared with the source,
-and only then is the source removed. A manifest per run (paths, sizes, hashes)
+symlinks inside a folder are recreated with the same target, and only then is the
+source removed. A manifest per run (paths, sizes, hashes)
 goes to `/Volumes/Parthu/Offload/_manifests/<stamp>.json` and to --receipt.
 
 Without --apply it only reports what would move. Nothing is moved when the drive
@@ -41,6 +42,10 @@ def files_of(src):
     return sorted(p for p in src.rglob('*') if p.is_file() and not p.is_symlink())
 
 
+def links_of(src):
+    return sorted(p for p in src.rglob('*') if p.is_symlink()) if src.is_dir() else []
+
+
 def open_files(src):
     proc = subprocess.run(['lsof', '-Fn', '+D' if src.is_dir() else '--', str(src)],
                           capture_output=True, text=True, timeout=120)
@@ -66,12 +71,20 @@ def offload(src, root):
         if digest(target) != expected:
             raise SystemExit(f'copy mismatch: {f}')
         rows.append({'path': str(f), 'bytes': f.stat().st_size, 'sha256': expected})
+    links = []
+    for link in links_of(src):
+        target = dest / link.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(os.readlink(link), target)
+        if os.readlink(target) != os.readlink(link):
+            raise SystemExit(f'link mismatch: {link}')
+        links.append({'path': str(link), 'target': os.readlink(link)})
     if src.is_dir():
         clone_retire.remove_tree(src)
     else:
         src.unlink()
     return {'source': str(src), 'destination': str(dest), 'files': len(rows),
-            'bytes': sum(r['bytes'] for r in rows), 'rows': rows}
+            'bytes': sum(r['bytes'] for r in rows), 'rows': rows, 'links': links}
 
 
 def main(argv=None):

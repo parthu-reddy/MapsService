@@ -33,6 +33,19 @@ class OffloadTests(unittest.TestCase):
         self.assertEqual((dest / 'mod/b.go').read_bytes(), b'b')
         self.assertEqual(result['files'], 2)
 
+    def test_links_inside_a_folder_are_kept_even_when_broken(self):
+        src = self.base / 'home/tools'
+        (src / 'real').mkdir(parents=True)
+        (src / 'real/a').write_bytes(b'a')
+        os.symlink('real', src / 'current')
+        os.symlink('/nowhere/file', src / 'broken')
+        result = offload.offload(src, self.root)
+        dest = self.root / src.relative_to('/')
+        self.assertEqual(os.readlink(dest / 'current'), 'real')
+        self.assertEqual(os.readlink(dest / 'broken'), '/nowhere/file')
+        self.assertEqual((result['files'], len(result['links'])), (1, 2))
+        self.assertFalse(src.exists())
+
     def test_existing_destination_keeps_the_source(self):
         src = self.base / 'f.bin'
         src.write_bytes(b'x')
