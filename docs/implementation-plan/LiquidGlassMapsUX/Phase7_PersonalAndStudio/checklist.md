@@ -30,7 +30,9 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [ ] **P7.8 · Sonnet** (after P7.7): Update the sign-in, saved-place and Studio specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
 - [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
       Shipped 23 December 2026 at `ba347ff28`, after the gateway on its own at `98cabc14b`. The live main checks passed 20 of 20, once:
-      the sign-in form opens, and saved places answer 401 when signed out. **Not ticked:** the user has not yet signed in, saved Home and removed it.
+      the sign-in form opens, and saved places answer 401 when signed out. The user then signed in on the live site, saved Home and removed it: "It worked"
+      (23 December 2026, by the user's report). Not tested by anyone: Studio and private search with a real account.
+      P7.5 to P7.9 are done but unticked: P7.5 follows P5.12, which waits for U3 (P5.7).
 
 ## P7.1 and P7.2: built early, 23 December 2026
 
