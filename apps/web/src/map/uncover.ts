@@ -15,15 +15,17 @@ export function boundsOf(coordinates:unknown[]):Bounds|null{
  add(coordinates);return box;
 }
 type Projected={getPadding():{top?:number;left?:number;right?:number;bottom?:number};getContainer():{clientWidth:number;clientHeight:number};
- project(at:[number,number]):{x:number;y:number};easeTo(options:{center:[number,number];duration:number}):unknown};
-const MARGIN=16;
+ project(at:[number,number]):{x:number;y:number};easeTo(options:{center:[number,number];duration:number},data:object):unknown};
+const MARGIN=16,BY_CARD={uncovering:true};
+/** Whether a map event comes from uncover. The visitor chose a feature and went nowhere, so the list it may have come from stays. */
+export const uncovered=(event:object)=>'uncovering' in event;
 /** Brings the box to the middle of the free map, only if none of it shows there now. The free part is what the camera's
  * padding says, which the sheet keeps current. MapLibre jumps instead of easing under reduced motion. */
 export function uncover(map:Projected,[[west,south],[east,north]]:Bounds){
  const corners=([[west,south],[east,south],[east,north],[west,north]] as [number,number][]).map(at=>map.project(at));
  const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y),{top=0,left=0,right=0,bottom=0}=map.getPadding(),{clientWidth,clientHeight}=map.getContainer();
  if(Math.max(...xs)>=left+MARGIN&&Math.min(...xs)<=clientWidth-right-MARGIN&&Math.max(...ys)>=top+MARGIN&&Math.min(...ys)<=clientHeight-bottom-MARGIN)return;
- map.easeTo({center:[(west+east)/2,(south+north)/2],duration:500});
+ map.easeTo({center:[(west+east)/2,(south+north)/2],duration:500},BY_CARD);
 }
 /** Once for each selection that is shown: a later pan or drag of the sheet is the visitor's own. */
 export function useUncover(map:MapGL|null,selection:Selection|null,shown:boolean){

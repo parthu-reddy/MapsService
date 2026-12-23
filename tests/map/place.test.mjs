@@ -8,7 +8,7 @@ const {HIGHLIGHT,selectionOf}=await import('../../apps/web/src/map/selection.ts'
 const {applyFilters}=await import('../../apps/web/src/map/filters.ts');
 const {DEFAULT_FILTERS}=await import('../../apps/web/src/map/model.ts');
 const {shareReason}=await import('../../apps/web/src/map/camera.ts');
-const {boundsOf,uncover}=await import('../../apps/web/src/map/uncover.ts');
+const {boundsOf,uncover,uncovered}=await import('../../apps/web/src/map/uncover.ts');
 
 test('a point feature carries its own position, a line or an area none',()=>{
   const properties={feature_ref:'osm:node:2',osm_type:'node',osm_id:'2'};
@@ -26,7 +26,7 @@ test('the box covers every position of every piece',()=>{
   assert.equal(boundsOf([undefined,[]]),null);
 });
 // One unit per pixel; a phone with the half sheet up.
-function phone(){const moves=[];return {moves,getPadding:()=>({top:84,left:0,right:0,bottom:400}),getContainer:()=>({clientWidth:390,clientHeight:800}),project:([x,y])=>({x,y}),easeTo:o=>moves.push(o.center)};}
+function phone(){const moves=[];return {moves,getPadding:()=>({top:84,left:0,right:0,bottom:400}),getContainer:()=>({clientWidth:390,clientHeight:800}),project:([x,y])=>({x,y}),easeTo:(o,data)=>{moves.push(o.center);assert.equal(uncovered({type:'movestart',...data}),true);}};}
 test('the camera moves only for a feature with nothing of it on the free map',()=>{
   for(const box of [[[200,200],[200,200]],[[-500,300],[900,300]],[[100,380],[120,700]]]){const map=phone();uncover(map,box);assert.deepEqual(map.moves,[],JSON.stringify(box));}
   for(const [box,centre] of [[[[200,600],[200,600]],[200,600]],[[[200,390],[210,450]],[205,420]],[[[500,200],[700,300]],[600,250]],[[[200,40],[200,60]],[200,50]]]){const map=phone();uncover(map,box);assert.deepEqual(map.moves,[centre],JSON.stringify(box));}
@@ -40,3 +40,4 @@ test('a paused share says why, and a used location is not said to be clearable',
   assert.doesNotMatch(why({sensitiveLocation:true}),/[Cc]lear/);
   assert.match(why({privateFocus:true,sensitiveLocation:true}),/private selection/);
 });
+test('a visitor\'s own move is not taken for the card\'s',()=>{assert.equal(uncovered({type:'movestart',originalEvent:{}}),false);});

@@ -17,7 +17,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       classes.
 - [x] **P4.6 · Sonnet** (after P4.2): `useMapGestures` and `WhatsHere`: long-press, right-click, the `P` key, parallel
       address and PIN lookups with skeleton rows.
-- [ ] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
+- [x] **P4.7 · Sonnet** (after P4.2): `PlaceCard` and `InThisView`, with the required disclosures from phase 1.
 - [ ] **P4.8 · Sonnet** (after P4.4, P4.5, P4.6, P4.7): Delete `workspace.css`, `style.css` and the placeholder
       screen (`Workspace.tsx` went in P4.2). Rename "Atlas" to "labouffe Maps". Keep `:where(.app)` scoping (CP-104).
 - [ ] **P4.9 · Sonnet** (after P4.8): Update every affected spec and fixture from the interaction map. Change selectors,
@@ -135,3 +135,17 @@ Verified: types; 225 unit tests; 95 foundation tests and the guard; `shell.spec.
 out at load 46 and passed alone; after the review the pin and place tests on both browsers. Planted and caught: a second drop per gesture, a click that still
 taps, a card that does not start afresh for a newer pin. Startup JS 383.6 of 410 KiB before the review changes.
 Not tested in a browser: signed-in area matches, a coverage change, real phones. Older specs that use the removed controls fail until P4.9.
+
+## P4.7, 23 December 2026
+
+`PlaceCard.tsx` shows name, class and address, then directions and Share; "About this data" holds the rest. `highlight.ts` marks the feature, `uncover.ts` moves the
+camera only when the card would cover it, `InThisView.tsx` is the keyboard way to every feature. `ShareView.tsx` copies the link and says why sharing is paused.
+
+The usage limit stopped its agent before the first browser result was read; another session finished it. On the merged tree (P4.6 and P4.7):
+
+- **Two faults that only the phone showed.** Focusing Share raises the sheet, and the sheet's own camera move erased the link just made. The nudge that keeps a feature
+  clear of the card emptied the list the visitor had come from, so Escape had nowhere to return to. Both moves are now told apart from the visitor's (`madeRoom`, `uncovered`).
+- First failures of the test itself: a longitude compared as text (`77.60799999999995`), and a tap aimed at empty ground that the taller card had moved onto a road.
+
+Verified: types; 231 unit tests; `shell.spec.ts` 10 of 10 on Chromium desktop before the two fixes and 10 of 10 on the iPhone profile across the runs after them.
+Chromium after the fixes is covered by the full run of P4.8.

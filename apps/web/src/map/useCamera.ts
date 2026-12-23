@@ -12,7 +12,7 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
  isCountry:boolean;sensitiveLocation:RefObject<boolean>;locating:boolean}){
  const [view,setView]=useState<View>(start),[share,setShare]=useState('');
  const [coords,setCoords]=useState<[string,string]>([String(start.lon),String(start.lat)]),[coordMessage,setCoordMessage]=useState('Longitude first, then latitude.');
- const viewRef=useRef(view);viewRef.current=view;
+ const viewRef=useRef(view),shifted=useRef<View|null>(null);viewRef.current=view;
  // Save the public camera before an authorized private projection moves it.
  // Keep the pause synchronous so a fit or style event cannot persist it.
  const publicCamera=useRef<View|null>(null);
@@ -39,12 +39,16 @@ export function useCamera({map,start,theme,filters,selection,scope,isCountry,sen
  useEffect(()=>{setView(old=>old.theme===theme?old:{...old,theme});},[theme]);
  // MapLibre can emit idle repeatedly with an identical camera. Invalidate a
  // created link only when its public view operands actually change.
- useEffect(()=>{if(shareable())rememberView(view,filters,selection,scope);setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
+ useEffect(()=>{if(shareable())rememberView(view,filters,selection,scope);},[view.lon,view.lat,view.zoom,view.bearing,view.pitch,view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
+ useEffect(()=>{setShare('');},[view.theme,filters,selection.pin,selection.search,selection.tile,scope]);
+ useEffect(()=>{const own=shifted.current===view;shifted.current=null;if(!own)setShare('');},[view.lon,view.lat,view.zoom,view.bearing,view.pitch]);
+ /** The centre after the sheet took or gave back room. The picture did not move, so a link made of it still holds. */
+ function shiftView(next:View){shifted.current=next;setView(next);}
  function createLink(){if(!shareable())return '';const link=viewLink(location.origin+location.pathname,view,filters,selection,scope);setShare(link);return link;}
  function goToCoordinate(){try{const p=coordinate(...coords);map.current?.jumpTo({center:p,...(isCountry?{zoom:Math.max(14,map.current.getZoom())}:{})});setCoordMessage(coordinateMessage(p[1]));}catch(error){setCoordMessage(error instanceof Error?error.message:'Invalid coordinate.');}}
  /** Starts again at `next`, forgetting any private camera: the map is about to be built for another coverage. */
  function reset(next:View){viewRef.current=next;publicCamera.current=null;setPrivateFocus(false);setView(next);setCoords([String(next.lon),String(next.lat)]);}
  const roomy=useRef<MapGL|null>(null);
  const keepClear=useCallback((m:MapGL,space:Space)=>{makeRoom(m,space,roomy.current!==m);roomy.current=m;},[]);
- return {view,viewRef,keepClear,setView,share,setShare,createLink,privateFocus,beginPrivateFocus,returnToPublicView,coords,setCoords,coordMessage,goToCoordinate,reset};
+ return {view,viewRef,keepClear,setView,shiftView,share,setShare,createLink,privateFocus,beginPrivateFocus,returnToPublicView,coords,setCoords,coordMessage,goToCoordinate,reset};
 }

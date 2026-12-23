@@ -151,8 +151,8 @@ test('a tapped place opens over the map, survives a pan and is dismissed by an e
  const view=page.getByLabel('Map view'),before=await view.textContent();
  await canvas.focus();await page.keyboard.press('ArrowRight');await expect(view).not.toHaveText(before!);await ready(page);
  await expect(place).toContainText('osm:way:1');
- // Between the fixture's roads there is nothing to select.
- await page.mouse.click(free.x,free.y-110);await expect(title(page)).toHaveText('Explore');await expect.poll(()=>marked(page)).toBe(0);
+ // Off the fixture's roads there is nothing to select. On a phone the sheet's present height decides where that is.
+ await page.mouse.click(free.x,wide?free.y-110:(await sheet(page).boundingBox())!.y-60);await expect(title(page)).toHaveText('Explore');await expect.poll(()=>marked(page)).toBe(0);
 });
 test('In this view reaches a feature, its card and a public link by keyboard alone',async({page},info)=>{
  await page.emulateMedia({reducedMotion:'reduce'});

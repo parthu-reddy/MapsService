@@ -4,6 +4,7 @@ import {countryStyle} from '../countryStyle';
 import {VerifiedAssets,loadVerified} from '../map-assets/load';
 import type {CountryMap} from './country';
 import {madeRoom,viewOf} from './camera';
+import {uncovered} from './uncover';
 import {approvedResource,mapRelease,type MapSource} from './map-release';
 import {INDIA,RequestEpoch,type MapScope,type Theme} from './model';
 import {observeMapResources} from './resource-observer';
@@ -86,8 +87,8 @@ export function useMapInstance({map,container,source,scope,fitCountry,style,came
      if(refreshStates&&current.getSource('basemap')){refreshStates=false;style.readStates(current);}
      selection.restore(current);
     });
-    current.on('movestart',event=>{if(live()&&!madeRoom(event)){interactive=false;setReady(false);setStatus('Updating map view…');selection.moved();}});
-    current.on('moveend',()=>{if(!live())return;refreshStates=true;camera.setView(viewOf(current,chosen.current));camera.setShare('');});
+    current.on('movestart',event=>{if(live()&&!madeRoom(event)){interactive=false;setReady(false);setStatus('Updating map view…');if(!uncovered(event))selection.moved();}});
+    current.on('moveend',event=>{if(!live())return;refreshStates=true;const view=viewOf(current,chosen.current);if(madeRoom(event))camera.shiftView(view);else{camera.setView(view);camera.setShare('');}});
     current.on('click',event=>{if(live())gestures.press(current,event,interactive);});
     // Permission is requested only by the Locate button, and a position is watched only while it follows.
    }catch(error){if(live()&&!abort.signal.aborted)fail(error instanceof Error?error.message:'Map unavailable. Retry map.');}
