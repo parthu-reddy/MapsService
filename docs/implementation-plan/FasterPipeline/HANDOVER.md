@@ -1,15 +1,16 @@
 # Handover, 23 December 2026
 
-Phases 1, 2 and 3 are finished, and so are P5.2, P6.1, P6.4 and P6.5. Phases 4 and 5 each run in a session of their own since 23 December.
+Phases 1, 2 and 3 are finished, and so are P6.1, P6.4 and P6.5. Phase 5 is finished except for one app-only deploy (P5.7). Phase 4 runs in a session of its own since 23 December.
 Read [README.md](README.md) and [EXECUTION.md](EXECUTION.md) first, then this file and the lessons of [phase 2](Phase2_FastChecks/mistakes_and_improvements.md) and
 [phase 3](Phase3_BuildOnlyWhatChanged/mistakes_and_improvements.md).
 
-Staging runs `8fbb93fc1`, a web-only change; the images are those of pins commit `34333d1a0`. The branches `claude/faster-pipeline`, `-p23` and `-p52` and their worktrees hold nothing that `main` lacks.
+Staging runs `6b6c45366`; the images are those of pins commit `34333d1a0`. The branches `claude/faster-pipeline`, `-p23` and `-p52` and their worktrees hold nothing that `main` lacks.
 
 ## What the user allowed
 
 - "go ahead with phase 3, if needed take new session" (23 December). This covered P3.6 and P3.7 only.
 - "yes, go ahead with P3.5, P5.2 and P6.1 too" (after P3.3). **Ask before any other package.**
+- "go ahead with phase 5 in a new session" (23 December), for P5.3 to P5.7, and "Yes, six deploys" for its staging deploys. Five are done; the app-only one is left.
 - "Open and ship", for one public window and one ship; both are used up. Every window and ship needs a new yes.
 
 ## The first ship with everything
@@ -26,8 +27,9 @@ From the command to the end the last ship took 896 s, longer than the 822 s befo
 
 ## Where the time is now
 
-1. **Deploy, 280 s.** `secrets` 72 s and `up_secrets` 29 s (P5.3), public and map checks 117 s (P5.4), restarts 49 s (P5.5). P5.3 is ready.
-2. **Preflight.** Splitting the deploy tests into three groups side by side took 51 s instead of about 85 s here, with every test. That would meet the 75 s target.
+1. **Deploy.** 42 s with no change, 57 s for a Caddyfile change, 77 s for one image, 121 s when everything restarts, against 238 to 280 s
+   ([phase 5](Phase5_DeployOnlyWhatChanged/mistakes_and_improvements.md)).
+2. **Preflight, 89 s on a quiet Mac.** The deploy tests run four files at a time since phase 5 (79 s). `foundation` is now the longest group (84 s).
 3. **Cleanup, 94 s.** The ship waits for it although the pins are already written. P4.3 and P4.4 end that wait.
 
 ## How to split the work into sessions
@@ -42,18 +44,20 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 | Phase | Remaining | Can start | What it needs from the user besides approval |
 | --- | --- | --- | --- |
 | 1, 2, 3 | nothing | | |
-| 5 Deploy only what changed | P5.3 one secrets pass; P5.4 checks side by side; P5.5 restart only what changed; P5.6 tests; P5.7 review with four real deploys | now | deploys and one rollback on staging |
+| 5 Deploy only what changed | P5.7: one app-only deploy, then `pipeline_checks.py phase5` with the receipts its checklist names | when an app image is built | a yes for building that image |
 | 4 One run | P4.1 to P4.6, the whole phase | now | public windows. The scan work in P4.3 stays on hold |
 | 6 Fewer failed ships | P6.2 `--plan` and early end; P6.3 `--status` and the measurement lock; P6.6 checks; P6.7 review | after phases 3 and 5 | |
 | 7 Prove and hand over | P7.1 to P7.4, the whole phase | after phases 4, 5 and 6 | five ordinary ships |
 
-Recommended order: 5 (the deploy is now the longest part of a ship), 4, 6, 7.
+Recommended order: 4, 6, 7.
 
 ## Not proven yet
 
 - The `gateway`, `mirror` and `join` jobs of the new publish workflow, and the 7-day refresh, have not run on GitHub. Since P3.6 their scripts, conditions and artifact names are tested here with
   stubs. The first publish after 29 December 23:40 UTC refreshes eight images and runs `gateway` and `join`; look at that run.
-- `--rollback` works again only for `tools`, `public` and `release`; it refuses the other images until each has been built once more.
+- `--rollback` works for `tools`, `public` and `release`; it refuses the other images until each has been built once more. It was tried for `public` on 23 December.
+- An app-only deploy: the target is 150 s, with the database kept. The first one after phase 5 shows it.
+- A rotated Vault value restarting only its readers is tested in the sandbox, not on staging.
 
 ## Notes for the next packages
 

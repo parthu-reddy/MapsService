@@ -12,11 +12,19 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       It saved no visible time: 280 s against 282 s, though the deploys differ (the first `secrets` part took 72 s against 35 s, cause unknown). Accepted risks: a silently frozen connection can delay the next
       call by about a minute (keepalives), and if the master dies in the instant between sending a command and confirming it, OpenSSH may connect directly and send it again.
       The second was read from OpenSSH's design and never seen.
-- [ ] **P5.3 · Sonnet** (after P5.2): Make one secrets pass per deploy and run the CA key search beside the image pull, in `scripts/deploy/stack.py`. Time its three parts
+- [x] **P5.3 · Sonnet** (after P5.2): Make one secrets pass per deploy and run the CA key search beside the image pull, in `scripts/deploy/stack.py`. Time its three parts
       separately.
-- [ ] **P5.4 · Sonnet** (after P5.3): Run the public and map checks a few at a time over reused connections. The result names and rules stay identical.
-- [ ] **P5.5 · Opus** (after P5.1, P5.4): Replace the global fingerprint in `scripts/deploy/stack.py` with the per-service one, and delete the old one.
-- [ ] **P5.6 · Sonnet** (after P5.5): Rewrite the rollout tests in `tests/deploy/test_stack_rollout.py` and `tests/deploy/test_operate.py`: one case per mounted source, each
+      On staging: Vault 7 s, certificates 0.2 s, search 0.6 s beside the pull, against 56 to 101 s for the two passes before. The old search hashed 132,912 small files: 26 s when the
+      server had to read them from disk and 3.8 s when they were in memory, which is why `secrets` varied between 29 and 72 s.
+- [x] **P5.4 · Sonnet** (after P5.3): Run the public and map checks a few at a time over reused connections. The result names and rules stay identical.
+      On staging: 18 to 32 s together, against 117 s. All 74 checks of the baseline deploy are in every receipt.
+- [x] **P5.5 · Opus** (after P5.1, P5.4): Replace the global fingerprint in `scripts/deploy/stack.py` with the per-service one, and delete the old one.
+      `scripts/deploy/service_inputs.py`. On staging a Caddyfile change restarted the proxy alone, and an unchanged deploy nothing.
+- [x] **P5.6 · Sonnet** (after P5.5): Rewrite the rollout tests in `tests/deploy/test_stack_rollout.py` and `tests/deploy/test_operate.py`: one case per mounted source, each
       naming exactly which services restart. Add the phase 5 checks and planted defects.
+      The table is `SOURCES` in `tests/deploy/test_service_inputs.py`; the real rollout script runs there against a fake `docker`. 58 defects planted (`pipeline5*.json`), all caught,
+      and all 221 older ones that touch the changed files.
 - [ ] **P5.7 · Opus** (after P5.6): Review. Follow one app-only deploy, one Caddyfile change, one no-change deploy and one rollback on the server, outside any measurement.
       Commit and record lessons.
+      Done on staging on 23 December, all passing: first deploy, no change, Caddyfile, rollback of `public`, return. **Open: the app-only deploy.** No Go change waits to be built,
+      so it needs a new app image. `phase5` then passes with these receipts and that one: `20261223T034111Z`, `034233Z`, `034718Z`, `034843Z` (all `-deploy.json`).

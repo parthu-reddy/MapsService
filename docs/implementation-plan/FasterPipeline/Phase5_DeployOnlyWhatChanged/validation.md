@@ -1,12 +1,13 @@
 # Phase 5 validation
 
 ```bash
-python3 -m unittest tests.deploy.test_stack_rollout tests.deploy.test_stack_configure tests.deploy.test_operate
+python3 -m unittest tests.deploy.test_service_inputs tests.deploy.test_stack_rollout tests.deploy.test_stack_configure tests.deploy.test_operate
+python3 scripts/testing/mutate.py tests/deploy/mutations/pipeline5.json --out <folder>   # also pipeline5_checks.json and pipeline5_web.json
 python3 scripts/deploy/stack.py deploy --expect-noop
-python3 scripts/testing/pipeline_checks.py phase5 --receipt <deploy receipt>
+python3 scripts/testing/pipeline_checks.py phase5 --receipt <deploy receipt> [--receipt <another> ...]
 ```
 
-`pipeline_checks.py phase5` asserts:
+`pipeline_checks.py phase5` judges every receipt given; among them it needs one app-only and one no-change deploy. It asserts:
 
 - **restarts_match:** the containers recreated are exactly the services whose image, definition, mounted files or secrets changed, computed separately from the receipt.
 - **mounts_are_current:** for every running container, each mounted file seen from inside has the hash of the deployed file. This is the check for the 1 December fault.
