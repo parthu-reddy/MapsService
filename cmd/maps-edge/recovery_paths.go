@@ -35,7 +35,7 @@ func recoveryScopesFor(path string) []recoveryfence.Scope {
 		prefixes []string
 		scopes   []recoveryfence.Scope
 	}{
-		{[]string{"/api/v1/areas", "/api/v1/area-editor/", "/api/v1/spatial/", "/api/v1/metadata/"}, []recoveryfence.Scope{recoveryfence.Areas}},
+		{[]string{"/api/v1/areas", "/api/v1/places", "/api/v1/area-editor/", "/api/v1/spatial/", "/api/v1/metadata/"}, []recoveryfence.Scope{recoveryfence.Areas}},
 		{[]string{"/api/v1/roads/", "/api/v1/road-metadata/", "/api/v1/saved-routes", "/api/v1/inspection/"}, []recoveryfence.Scope{recoveryfence.Roads}},
 		// Route answers depend on current typed controls.
 		{[]string{"/api/v1/routes/", "/api/v1/editor-routes/"}, []recoveryfence.Scope{recoveryfence.Controls}},

@@ -405,7 +405,8 @@ class Cleanup(Harness):
                               ('spatial.metadata_objects', 'spatial.resource_authorities'),
                               ('spatial.area_publication_reviews', 'spatial.area_revisions'), ('spatial.area_repair_consents', 'spatial.area_revisions'),
                               ('spatial.area_revisions', 'spatial.area_records'), ('spatial.area_records', 'spatial.resource_authorities'),
-                              ('spatial.delivery_jobs', 'spatial.resource_authorities')]:
+                              ('spatial.delivery_jobs', 'spatial.resource_authorities'),
+                              ('spatial.saved_places', 'spatial.resource_authorities')]:
             self.assertLess(order.index(child), order.index(parent), (child, parent))
         self.assertEqual(order[-1], 'spatial.resource_authorities')
 

@@ -42,6 +42,10 @@ type bodyRoute struct {
 var bodyRoutes = []bodyRoute{
 	{"/api/v1/areas", areas.RequestBytes},
 	{"/api/v1/areas/", areas.RequestBytes},
+	{"POST /api/v1/places", httpapi.ObjectBytes},
+	{"PUT /api/v1/places/{id}", httpapi.ObjectBytes},
+	{"POST /api/v1/places/{id}/archive", httpapi.ObjectBytes},
+	{"POST /api/v1/places/{id}/restore", httpapi.ObjectBytes},
 	{"/api/v1/area-editor/import", areas.RequestBytes},
 	{"/api/v1/area-editor/validate", areas.RequestBytes},
 	{"/api/v1/area-editor/repair", areas.RequestBytes},
@@ -87,6 +91,8 @@ var bodyRoutes = []bodyRoute{
 // mounted behind the guard: an anonymous request is refused without authority.
 var privateReadRoutes = []string{
 	"GET /api/v1/areas/overlay/{z}/{x}/{y}",
+	"GET /api/v1/places",
+	"GET /api/v1/places/{id}",
 	"GET /api/v1/metadata/areas/{id}",
 	"GET /api/v1/metadata/records/{id}",
 	"GET /api/v1/metadata/records/{id}/{revision}",

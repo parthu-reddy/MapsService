@@ -120,6 +120,10 @@ permissions-test:
 delivery-test:
 	$(PYTHON) scripts/implementation/probe_delivery.py
 
+.PHONY: saved-places-test
+saved-places-test:
+	$(PYTHON) scripts/savedplaces/probe.py
+
 .PHONY: controls-test
 controls-test:
 	$(PYTHON) scripts/implementation/probe_controls.py

@@ -2667,6 +2667,16 @@
                 }
               }
             }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
           }
         },
         "x-reject-unknown-query-parameters": true
@@ -2818,6 +2828,16 @@
                 }
               }
             }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
           }
         },
         "x-reject-unknown-query-parameters": true
@@ -2957,6 +2977,16 @@
                       "$ref": "#/components/schemas/PlaceSessionRefusal"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
                 }
               }
             }
@@ -3148,6 +3178,16 @@
                       "$ref": "#/components/schemas/PlaceSessionRefusal"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
                 }
               }
             }
@@ -3357,6 +3397,16 @@
                 }
               }
             }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
+                }
+              }
+            }
           }
         },
         "x-reject-unknown-query-parameters": true
@@ -3560,6 +3610,16 @@
                       "$ref": "#/components/schemas/PlaceSessionRefusal"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The request ran out of time. Retry with the same key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceError"
                 }
               }
             }

@@ -5,7 +5,7 @@ every oracle). Saved places were approved by the user on 11 December 2026 (INPUT
 
 Each line is one work package: ID, model, what it waits for, and what it delivers. Rules: [EXECUTION.md](../EXECUTION.md).
 
-- [x] **P7.1 · Opus** (after P4.12; started early, 23 December 2026): Saved places: schema (edit the existing migration set in place), contract, and the
+- [ ] **P7.1 · Opus** (after P4.12): Saved places: schema (edit the existing migration set in place), contract, and the
       failing authority tests: owner scope, identical answers for unknown, foreign and archived IDs, revocation, session
       change, cache identity, one active Home and Work, limit of 500.
 - [ ] **P7.2 · Sonnet** (after P7.1): Implement store and handlers on the `internal/savedroutes` pattern until those
@@ -24,3 +24,43 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       defects. Run the suites and take the screenshots.
 - [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and screenshots, commit, ship through a Sonnet agent, run the
       live journey. `PROGRESS.md` and lessons.
+
+## P7.1 and P7.2: built early, 23 December 2026
+
+Both are built and verified on the local branch `claude/saved-places`. They stay unticked because `liquid_glass_plan.py`
+refuses a tick before P4.12: tick them once P4.12 is ticked and the branch is merged.
+
+**Rules of the resource**
+
+- The table is `spatial.saved_places` (migration 0035), with the ledger kind `place` (0005, edited in place). It is in the
+  spatial ledger, which areas already use on the live site.
+- Only the owner can use a place. The store ignores a grant, and the database refuses to store one.
+- Only the present value is kept, so there is no history of where someone lives. Archived places are kept without an end date.
+- The limit of 500 counts active places. A second active Home or Work answers 409 and does not replace the first.
+- On an ID, an account that lost access gets the unknown-ID answer. On the collection it gets 403, never an empty list.
+- `/resources`, `/search/resources`, export jobs and grants never show a place. The listing skips places: with 120 of them,
+  `limit=1` answered 422 `TOO_COMPLEX` before that change.
+
+**Verified**
+
+- `make saved-places-test`: 13 cases on a throwaway PostGIS, including a database restart. It reports `id_parity`.
+- 11 planted defects in the owner, revocation, session, archive, limit and cache rules each made the matching case fail. A
+  twelfth, dropping the kind check on writes, changed nothing: the place lookup after it gives the same refusal.
+- `load_users_vm.py` is the only job that deletes an owner's rows (searched all Python, shell, JavaScript, Go and SQL). It
+  covers the table, and the native test runs its real SQL and compares its list with the foreign keys.
+- `make database-test`, `scripts/dbupgrade/probe.py` and its `--rolling-applications` run pass with 35 migrations. They pin the
+  number of migrations in integration-only files, which the ordinary Go tests do not run, so the P7.1 commit alone fails them.
+
+**Open**
+
+- **Two suites not run.** `make delivery-test` and `make permissions-test` need the pinned Keycloak image, which is not on this
+  Mac, and nothing was downloaded. Both cover shared code: P7.2 changed the resource listing. Run them before the merge.
+- **Who may save (user decision).** The shared access rule lets only an approved `editor` or `publisher` write, and nothing in
+  this repository creates that row at sign-in. An ordinary signed-in account therefore gets 403 when it saves a place. Decide
+  before P7.5.
+- **Staging database.** 0005 changed, so the migrator will refuse the present staging database ("migration history differs from
+  embedded build"). It must be recreated before a deploy that contains this branch.
+- **Browser types.** `apps/web/src/api-schema.d.ts` must be regenerated (`npm --prefix apps/web run contract:generate`), or the
+  `api-types` CI check fails. `apps/web` was being changed by another session.
+- **Gateway.** ApiGateway has no policy for these paths yet (P7.3).
+- **Erasure.** No route deletes a place for good; archive only hides it. The plan asks for no more.

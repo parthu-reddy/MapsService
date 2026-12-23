@@ -17,6 +17,7 @@ import (
 	"mapsservice.local/maps/internal/platform/httpapi"
 	"mapsservice.local/maps/internal/privaterouting"
 	"mapsservice.local/maps/internal/relations"
+	"mapsservice.local/maps/internal/savedplaces"
 	"mapsservice.local/maps/internal/savedroutes"
 )
 
@@ -51,6 +52,7 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 	for _, action := range []string{"import", "validate", "repair"} {
 		mux.Handle("/api/v1/area-editor/"+action, editor)
 	}
+	mountSavedPlaces(mux, auth, repo.Authority, resolve)
 	mountAreaMetadata(mux, auth, metadata.SpatialStore{Authority: repo.Authority}, resolve)
 	mountAreaResources(mux, auth, repo.Authority, origin, routing)
 	var relationKey [32]byte
@@ -64,6 +66,21 @@ func HandlerWithAreasAndRoutingSearch(auth *identity.JavaAdapter, repo *areas.Re
 	clear(relationKey[:])
 	mux.Handle("/", HandlerWithIdentity(auth))
 	return mux
+}
+
+// mountSavedPlaces mounts the owner-only places on the spatial ledger.
+func mountSavedPlaces(mux *http.ServeMux, auth *identity.JavaAdapter, store access.Store, resolve func(*http.Request) access.Identity) {
+	places := auth.GuardBody(savedplaces.Handler(savedplaces.NewStore(store), resolve), httpapi.ObjectBytes)
+	for _, route := range []string{
+		"GET /api/v1/places",
+		"POST /api/v1/places",
+		"GET /api/v1/places/{id}",
+		"PUT /api/v1/places/{id}",
+		"POST /api/v1/places/{id}/archive",
+		"POST /api/v1/places/{id}/restore",
+	} {
+		mux.Handle(route, places)
+	}
 }
 
 func mountAreaMetadata(mux *http.ServeMux, auth *identity.JavaAdapter, store metadata.SpatialStore, resolve func(*http.Request) access.Identity) {
