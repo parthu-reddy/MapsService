@@ -201,7 +201,8 @@ class Checks(Scratch):
         commands = preflight.hosted_commands(ROOT, Path('/logs'))
         self.assertEqual(commands, {
             'repository-guard': ['python3', 'scripts/dev/repository_guard.py'],
-            'foundation': ['python3', 'scripts/dev/unittest_outcomes.py', 'tests/foundation', '/logs/foundation-outcomes.json'],
+            'foundation': ['python3', 'scripts/dev/unittest_outcomes.py', '--jobs=4', 'tests/foundation',
+                           '/logs/foundation-outcomes.json'],
             'deploy': ['python3', 'scripts/dev/unittest_outcomes.py', '--jobs=4', 'tests/deploy', '/logs/deploy-outcomes.json'],
             'contracts-check': ['make', 'contracts-check']})
 

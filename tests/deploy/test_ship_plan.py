@@ -10,6 +10,7 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -28,6 +29,7 @@ from rollout_sandbox import ROOT, stack  # noqa: E402
 import image_inputs  # noqa: E402
 import pins  # noqa: E402
 import remote  # noqa: E402
+import ship  # noqa: E402
 import ship_plan  # noqa: E402
 import stack_build  # noqa: E402
 
@@ -51,7 +53,7 @@ def run(target, script, operation, stage, **kwargs):
     key = f'{operation}.{stage}'
     if stage == 'definitions':
         key = script.split()[-1].rsplit('/', 1)[-1]
-    if os.environ.get('FAKE_RECORD') and key == 'stack_configure.listing':
+    if os.environ.get('FAKE_RECORD') and not (folder/'stack_configure.listing').exists():
         import pins, stack
         images = pins.compose_images()
         files = stack.managed(stack.load_config(), None, images)
@@ -147,9 +149,9 @@ class Scratch:
         return subprocess.run(['git', '-c', 'user.email=a@b', '-c', 'user.name=a', *args], cwd=self.repo, check=True,
                               capture_output=True, text=True).stdout.strip()
 
-    def commit(self, subject):
+    def commit(self, subject, author='a'):
         self.git('add', '-A')
-        self.git('commit', '--quiet', '-m', subject)
+        self.git('commit', '--quiet', '-m', subject, f'--author=a <{author}>')
         return self.git('rev-parse', 'HEAD')
 
     def append(self, path, text):
@@ -160,7 +162,10 @@ class Scratch:
     def pin(self, name, **values):
         path = self.repo/f'deploy/pins/{name}.env'
         prefix = name.upper().replace('-', '_') + '_'
-        lines = [line.split('=', 1) for line in path.read_text().splitlines()]
+        text = path.read_text()
+        if 'COMMIT' in values:  # a source that names a commit of this repository names that one
+            text = re.sub(r'MapsService@\S+', f"MapsService@{values['COMMIT']}", text)
+        lines = [line.split('=', 1) for line in text.splitlines()]
         path.write_text(''.join(f'{k}={values.get(k.removeprefix(prefix), v)}\n' for k, v in lines))
 
     def change(self, path, text, parent=None):
@@ -179,18 +184,22 @@ class Scratch:
         stack_build.prepare(fixtures, prepared, stack.origin(config))
         tree = self.git('ls-tree', '-r', 'HEAD', '--', 'apps/web')
         digest = stack_build.tree_digest(prepared/'public-maps', prepared/'map-assets')
-        (held/'web.inputs').write_text(stack.sha256_text(tree + digest + stack.origin(config)) + '\n')
+        (held/'web.inputs').write_text(stack.sha256_text(stack.sha256_text(tree) + digest + stack.origin(config)) + '\n')
         (held/'national-services').mkdir()
         (held/'national-services/shipment.json').write_text('{}')
         receipts = self.repo/'evidence/deploy/oracle-staging/ship'
         receipts.mkdir(parents=True)
-        (receipts/'20261223T000000Z-ship.json').write_text(json.dumps(dict(
-            schema_version=1, kind='ship', started='20261223T000000Z', finished='20261223T000100Z', elapsed_ms=1,
-            commit=self.base, skip_publish=False, nothing_to_ship=False, passed=True, error_kind=None, stages=[])))
+        # The newer one ended early, so it shipped nothing: what waits is counted from the older one.
+        for stamp, commit, early in (('20261223T000000Z', self.base, False), ('20261223T010000Z', '0'*40, True)):
+            (receipts/f'{stamp}-ship.json').write_text(json.dumps(dict(
+                schema_version=1, kind='ship', started=stamp, finished=stamp, elapsed_ms=1, commit=commit,
+                skip_publish=False, nothing_to_ship=early, passed=True, error_kind=None, stages=[])))
 
     def environment(self, **more):
-        return dict(os.environ, MAPS_DEPLOY_TARGET=str(self.target), FAKE_SERVER=str(self.server), TMPDIR=str(self.tmp),
-                    PYTHONDONTWRITEBYTECODE='1', **more)
+        env = dict(os.environ, MAPS_DEPLOY_TARGET=str(self.target), FAKE_SERVER=str(self.server), TMPDIR=str(self.tmp),
+                   PYTHONDONTWRITEBYTECODE='1')
+        env.update(more)
+        return env
 
     def command(self, sha, full=False):
         return [sys.executable, str(self.folder/'driver.py'), str(self.repo/'scripts/deploy'), str(self.repo), sha,
@@ -216,9 +225,11 @@ class Plans(unittest.TestCase):
         box = cls.box = Scratch(Path(folder.name).resolve())
         cls.recorded = box.plan(box.base, FAKE_RECORD='1')
         document = box.change('docs/made.md', 'words\n')
+        box.append('config/technology/P02-candidates.json', '\n')  # a served file that a publish run also writes
+        pinned = box.commit('pins of a publish run', author=ship.PINS_AUTHOR)
         commits = dict(
             documents=document,
-            caddyfile=box.change('deploy/Caddyfile.cloudflare', '# changed\n', parent=document),
+            caddyfile=box.change('deploy/Caddyfile.cloudflare', '# changed\n', parent=pinned),
             go=box.change('cmd/maps-edge/main.go', '// changed\n'),
             dockerfile=box.change('deploy/Dockerfile.app', '# changed\n'),
             compose=box.change('deploy/compose.cloudflare.json', '\n'),
@@ -233,7 +244,8 @@ class Plans(unittest.TestCase):
         box.append('cmd/maps-edge/main.go', 'this is not Go\n')
         box.append('config/local/ignored.json', '{')
         calls = {name: dict(sha=sha) for name, sha in commits.items()}
-        calls.update(full=dict(sha=commits['caddyfile'], full=True), server=dict(sha=document, FAKE_FAIL='listing'),
+        calls['caddyfile']['full'] = True  # the one plan of --plan
+        calls.update(server=dict(sha=document, FAKE_FAIL='listing'),
                      capabilities=dict(sha=document, FAKE_CAPABILITIES='down'),
                      target=dict(sha=document, MAPS_DEPLOY_TARGET=str(box.folder/'absent.json')))
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
@@ -279,17 +291,19 @@ class Plans(unittest.TestCase):
                 self.assertEqual(self.answers[name]['unknown'], [reason])
 
     def test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts(self):
-        text = self.goes_on('full', f'served commits waiting since {self.box.base[:9]}: 1', 'restarts (a prediction): proxy')
+        text = self.goes_on('caddyfile', f'served commits waiting since {self.box.base[:9]}: 1', 'restarts (a prediction): proxy')
         self.assertIn('change deploy/Caddyfile.cloudflare', text)
         self.assertNotIn('change docs/made.md', text)
+        self.assertNotIn('pins of a publish run', text)
 
     def test_no_copy_or_no_answer_is_never_nothing(self):
         with mock.patch.object(ship_plan.preflight, 'ROOT', self.box.repo), mock.patch.object(ship_plan, 'ROOT', self.box.repo), \
                 mock.patch.object(ship_plan.tempfile, 'gettempdir', return_value=str(self.box.tmp)), \
                 contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(ship_plan.plan('0'*40)['unknown'], ['plan_copy_failed'])
-            with mock.patch.object(ship_plan, 'LIMIT', 0):
-                self.assertEqual(ship_plan.plan(self.box.base)['unknown'], ['plan_timeout'])
+            for limit, sha, kind in ((ship_plan.LIMIT, '0'*40, 'plan_copy_failed'), (0, self.box.base, 'plan_timeout')):
+                with mock.patch.object(ship_plan, 'LIMIT', limit):
+                    found = ship_plan.plan(sha)
+                self.assertEqual((found['nothing'], found['answered'], found['unknown']), (False, False, [kind]))
 
             def clone(body):
                 def made_copy(repository, commit, destination):
@@ -324,6 +338,43 @@ class Plans(unittest.TestCase):
         self.assertEqual(self.box.copies(), [])
         with self.assertRaises(ProcessLookupError):
             os.kill(child, 0)
+
+
+class Answer(unittest.TestCase):
+    """The child's verdict, one question at a time: nothing only when all are answered and none says it differs."""
+    SHA = 'a'*40
+
+    def answer(self, build=(), current=True, found=(), full=False, failing=None):
+        def question(name, value):
+            def ask(*args, **kwargs):
+                if name == failing:
+                    raise stack.CheckFailed('made_up')
+                return value
+            return ask
+        replaced = (
+            (ship, 'full_sha', question('head', self.SHA)), (stack, 'load_config', question('config', {})),
+            (ship_plan.publish_plan, 'decide', question('images', dict(build=dict(build)))),
+            (ship_plan, 'link_shipment', question('shipment', None)), (ship_plan, 'web_current', question('web', current)),
+            (remote, 'load_target', question('target', {})), (pins, 'compose_images', question('pins', {})),
+            (remote, 'shared_connection', lambda target: contextlib.nullcontext()),
+            (ship_plan, 'pending', question('server', dict(found))), (ship, 'capabilities', question('capabilities', {})))
+        with contextlib.ExitStack() as patched:
+            for module, name, value in replaced:
+                patched.enter_context(mock.patch.object(module, name, value))
+            return ship_plan.answer(self.SHA, Path('/no-checkout'), full)
+
+    def test_nothing_needs_every_question_answered_with_no_difference(self):
+        self.assertIs(self.answer()['nothing'], True)
+        for failing, named in (('images', 'images'), ('web', 'web'), ('target', 'server'), ('pins', 'server'),
+                               ('server', 'server'), ('capabilities', 'capabilities')):
+            with self.subTest(failing=failing):
+                found = self.answer(failing=failing)
+                self.assertEqual((found['nothing'], found['unknown']), (False, [f'{named}: made_up']))
+        for differs in (dict(build=dict(app=dict(reason='x'))), dict(current=False),
+                        dict(found=dict(files=['/opt/maps/x']))):
+            for full in (False, True):  # --plan asks the server after a build or web difference; still not nothing
+                with self.subTest(differs=differs, full=full):
+                    self.assertIs(self.answer(full=full, **differs)['nothing'], False)
 
 
 class Pending(unittest.TestCase):
@@ -426,6 +477,10 @@ class Pending(unittest.TestCase):
         self.assertIn('differs:database_password', found['secrets'])
         for value in ('f'*64, ingress.HEX):
             self.assertNotIn(value, json.dumps(found) + self.output)
+
+    def test_a_certificate_that_a_deploy_would_renew_is_pending(self):
+        with mock.patch.dict(self.config, certificate_renew_days=self.config['certificate_days'] + 1):
+            self.assertEqual(self.ask(self.server()), {'secrets': ['due']})
 
     def test_backup_files_that_a_deploy_would_write_are_pending(self):
         answers = self.server()

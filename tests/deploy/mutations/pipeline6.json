@@ -63,5 +63,161 @@
    "tests.deploy.test_public_ingress.InternalCA.test_a_check_says_when_a_run_would_issue_and_changes_nothing"
   ],
   "expect": "test_a_check_says_when_a_run_would_issue_and_changes_nothing"
+ },
+ {
+  "name": "plan_failure_taken_as_nothing",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "found = dict(commit=commit, nothing=False, capabilities=None, unknown=[kind]",
+  "new": "found = dict(commit=commit, nothing=True, capabilities=None, unknown=[kind]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_no_copy_or_no_answer_is_never_nothing"
+  ],
+  "expect": "test_no_copy_or_no_answer_is_never_nothing"
+ },
+ {
+  "name": "unread_server_taken_as_nothing",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "        answered, value = ask('server', server)\n",
+  "new": "        answered, value = ask('server', server)\n        if not answered:\n            unknown.pop()\n            answered, value = True, (None, None, {})\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Answer.test_nothing_needs_every_question_answered_with_no_difference"
+  ],
+  "expect": "test_nothing_needs_every_question_answered_with_no_difference"
+ },
+ {
+  "name": "web_not_current_ignored",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "and current is True and found == {}",
+  "new": "and mapped and found == {}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Answer.test_nothing_needs_every_question_answered_with_no_difference"
+  ],
+  "expect": "test_nothing_needs_every_question_answered_with_no_difference"
+ },
+ {
+  "name": "capabilities_not_asked",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "_, capabilities = ask('capabilities', ship.capabilities)",
+  "new": "capabilities = {}",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_an_unanswered_question_goes_on_and_names_it"
+  ],
+  "expect": "test_an_unanswered_question_goes_on_and_names_it"
+ },
+ {
+  "name": "working_folder_instead_of_copy",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "str(tree/'scripts/deploy/ship_plan.py')",
+  "new": "str(ROOT/'scripts/deploy/ship_plan.py')",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_a_commit_of_documents_only_is_nothing_to_ship_whatever_the_working_folder_holds"
+  ],
+  "expect": "test_a_commit_of_documents_only_is_nothing_to_ship_whatever_the_working_folder_holds"
+ },
+ {
+  "name": "deploy_change_taken_as_a_document",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "                differs = pending(config, target, compose)\n",
+  "new": "                differs = pending(config, target, compose)\n                differs.pop('files', None)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_one_changed_served_file_of_each_kind_goes_on"
+  ],
+  "expect": "test_one_changed_served_file_of_each_kind_goes_on"
+ },
+ {
+  "name": "ship_ends_without_proof",
+  "file": "scripts/deploy/ship.py",
+  "old": "return answer['capabilities'] if answer['nothing'] is True else None",
+  "new": "return answer['capabilities']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship.ShipReceipt.test_a_plan_that_fails_or_does_not_prove_nothing_never_ends_or_fails_the_ship"
+  ],
+  "expect": "test_a_plan_that_fails_or_does_not_prove_nothing_never_ends_or_fails_the_ship"
+ },
+ {
+  "name": "plan_flag_writes_a_receipt",
+  "file": "scripts/deploy/ship.py",
+  "old": "    if args.plan:\n        try:\n",
+  "new": "    if args.plan:\n        Receipt(args.skip_publish).write(None)\n        try:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship.ShipReceipt.test_plan_prints_and_starts_nothing_merges_nothing_and_leaves_no_receipt"
+  ],
+  "expect": "test_plan_prints_and_starts_nothing_merges_nothing_and_leaves_no_receipt"
+ },
+ {
+  "name": "waiting_counted_from_an_ended_early_ship",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": "if r['passed'] and not r['nothing_to_ship'] and r['commit']",
+  "new": "if r['passed'] and r['commit']",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+  ],
+  "expect": "test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+ },
+ {
+  "name": "report_takes_an_ended_early_ship_as_published",
+  "file": "scripts/deploy/pipeline_report.py",
+  "old": "and not s['skip_publish'] and not s['nothing_to_ship']\n                   and inside",
+  "new": "and not s['skip_publish']\n                   and inside",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_report.ChecksInsideThePublishRun.test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+  ],
+  "expect": "test_a_ship_whose_cleanup_failed_is_a_publish_of_the_commit_in_its_receipt"
+ },
+ {
+  "name": "checks_take_an_ended_early_ship_as_published",
+  "file": "scripts/testing/pipeline_checks.py",
+  "old": "and not s['skip_publish'] and not s['nothing_to_ship']]",
+  "new": "and not s['skip_publish']]",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_pipeline_checks.ShipReceipt.test_the_default_is_the_newest_passed_publishing_ship"
+  ],
+  "expect": "test_the_default_is_the_newest_passed_publishing_ship"
+ },
+ {
+  "name": "pins_commit_counted_as_waiting",
+  "file": "scripts/deploy/ship_plan.py",
+  "old": " and not ship.is_pins_commit(sha)[0]",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_plan.Plans.test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
+  ],
+  "expect": "test_the_full_plan_lists_the_served_commits_and_predicts_the_restarts"
  }
 ]

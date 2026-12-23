@@ -372,12 +372,14 @@ class ChecksInsideThePublishRun(Case):
         def cleanup_failed(run, jobs):
             run['conclusion'] = jobs['cleanup']['conclusion'] = 'failure'
         (self.evidence/'ship').mkdir(exist_ok=True)
-        for passed, skipped, expected in (
-                (True, False, (True, HEAD)), (False, False, (False, HEAD)), (True, True, (False, HEAD))):
-            with self.subTest(passed=passed, skip_publish=skipped):
+        for passed, skipped, early, expected in (
+                (True, False, False, (True, HEAD)), (False, False, False, (False, HEAD)),
+                (True, True, False, (False, HEAD)), (True, False, True, (False, None))):  # ended early: not published
+            with self.subTest(passed=passed, skip_publish=skipped, nothing_to_ship=early):
                 (self.evidence/'ship/20261223T101000Z-ship.json').write_text(json.dumps(dict(
                     schema_version=1, kind='ship', started='20261223T095800Z', finished='20261223T101000Z', elapsed_ms=720000,
-                    commit=HEAD, skip_publish=skipped, passed=passed, error_kind=None if passed else 'deploy_failed', stages=[])))
+                    commit=HEAD, skip_publish=skipped, nothing_to_ship=early, passed=passed,
+                    error_kind=None if passed else 'deploy_failed', stages=[])))
                 ship = self.ship(cleanup_failed)
                 self.assertEqual((ship['published'], ship['commit']), expected)
 
@@ -481,6 +483,14 @@ class Receipts(Case):
                          [dict(name='foundation', seconds=640, run_id=CHECKS, error_kind=None)])
         self.assertNotIn('10.0.0.1', json.dumps(result))
         self.assertNotIn('host.example', json.dumps(result))
+
+    def test_a_ship_with_nothing_to_ship_is_not_a_ship_after_the_last_deploy(self):
+        self.deploy('20261222T093158Z', '20261222T093738Z', 'new')
+        (self.evidence/'ship').mkdir()
+        (self.evidence/'ship/20261222T100100Z-ship.json').write_text(json.dumps(dict(
+            schema_version=1, kind='ship', started='20261222T100000Z', finished='20261222T100100Z', elapsed_ms=60000,
+            commit=HEAD, skip_publish=False, nothing_to_ship=True, passed=True, error_kind=None, stages=[])))
+        self.assertEqual([s['deployed'] for s in self.build(GitHub())['ships']], [True])
 
     def test_an_unreadable_receipt_is_named(self):
         self.deploy('20261222T093158Z', '20261222T093738Z', 'new')

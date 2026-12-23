@@ -81,7 +81,7 @@ class UnittestStagesTest(unittest.TestCase):
         self.assertEqual(ci.UNITTEST_STAGES,('foundation','maintenance','deploy','performance'))
         for stage in ci.UNITTEST_STAGES:
             self.assertIn(stage,ci.STAGES)
-            jobs="'--jobs=4'," if stage=='deploy' else ''
+            jobs="'--jobs=4'," if stage in ('foundation','deploy') else ''
             self.assertIn(f"['python3','scripts/dev/unittest_outcomes.py',{jobs}'tests/{stage}',str(run/'{stage}-outcomes.json')]",source)
         self.assertNotIn("'unittest','discover'",source)
 

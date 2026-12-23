@@ -5,7 +5,7 @@ usage: unittest_outcomes.py [--jobs=N] TEST_DIRECTORY OUTCOMES_JSON
 
 --jobs=N runs the directory's test files N at a time, each in a process of its own, and writes one record of all of them.
 A file whose process ends without its record, or that holds no test, fails the run. Use it only for a suite whose files
-share nothing and measure no time: the deploy tests, which start hundreds of short processes one after another.
+share nothing and measure no time: the deploy and foundation tests, which spend their time waiting for short processes.
 
 The file is {"tests": {id: {"outcome": word, "seconds": number}}, "fixtures": {module.Class: seconds}}. A test's
 seconds include setUp, tearDown and its cleanups; fixtures are the class and module set-up and tear-down around them.

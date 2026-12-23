@@ -147,7 +147,7 @@ def main(argv=()):
  run=ROOT/'evidence/P03/ci-runs'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ');run.mkdir(parents=True);go=shutil.which('go') or str(ROOT/'.tools/go/go1.27.5-darwin-arm64/go/bin/go');env=dict(os.environ,GOTOOLCHAIN='local',GOTELEMETRY='off',GOMAXPROCS=cores,GOCACHE=str(ROOT/'.tools/go-cache'),GOPATH=str(ROOT/'.tools/go-path'),GOFLAGS='-mod=readonly -p='+cores,MAPS_HTTP_EVIDENCE=str(run/'http-observations.jsonl'),MAPS_DEPLOY_TARGET=str(run/'no-deploy-target.json'));commands=[];errors=[]
  version_commands={'go':[go,'version'],'node':['node','--version'],'npm':['npm','--version']}
  sequence={'repository-guard':['python3','scripts/dev/repository_guard.py'],
-           'foundation':['python3','scripts/dev/unittest_outcomes.py','tests/foundation',str(run/'foundation-outcomes.json')],
+           'foundation':['python3','scripts/dev/unittest_outcomes.py','--jobs=4','tests/foundation',str(run/'foundation-outcomes.json')],
            'map-contracts':timed_node(run,'map-contracts','--test','--test-concurrency=1',*[str(p.relative_to(ROOT)) for p in sorted((ROOT/'tests/map').glob('*.test.mjs'))]),
            'browser-scopes':['node','--experimental-strip-types',*timed_node(run,'browser-scopes','--test','scripts/testing/browser_scopes.mjs')[1:]],
            'go-modules':[go,'mod','verify'],
