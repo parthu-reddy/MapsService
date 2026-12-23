@@ -3,6 +3,7 @@
 dispatch publish-images for that commit, follow that one run until its `pins` job succeeds (the checks run inside it and
 `pins` needs all of them), fast-forward to the pins commit it writes, run `stack.py deploy`, then read the live
 capabilities. The first failed job cancels the run. A failed preflight stops the ship before anything is started on GitHub.
+The web app is built by `stack.py web` while the publish run works; if that fails, the deploy builds it itself.
 
     python3 scripts/deploy/ship.py                 # ship origin/main
     python3 scripts/deploy/ship.py --skip-publish  # pins already current: no publish, but the checks must have passed
@@ -14,6 +15,7 @@ commit is resolved to its full sha first, every wait has a deadline, and each st
 Every ship, however it ends, leaves a receipt of its stages under evidence/deploy/oracle-staging/ship/.
 """
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -32,6 +34,7 @@ import image_inputs  # noqa: E402
 import pins  # noqa: E402
 import preflight  # noqa: E402
 import remote  # noqa: E402
+import stack  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SHA = re.compile('[0-9a-f]{40}')
@@ -48,6 +51,8 @@ POLL = 10
 FOUNDATION_DEADLINE = 25*60
 PUBLISH_DEADLINE = 30*60
 APPEAR_DEADLINE = 3*60
+# How long the deploy waits, after the pins, for the web build started at dispatch (4.7 s in the one timed deploy).
+WEB_DEADLINE = 5*60
 # Consecutive failed `gh run list` or `gh run view` polls tolerated before a wait gives up as unobservable: one minute of
 # them (each is logged with its kept stderr). One failure ended a ship on 7 Dec 2026 while the publish run it watched
 # went on to succeed.
@@ -63,6 +68,22 @@ class Failed(Exception):
 
 def utc():
     return time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+
+
+def keep_receipt(finished, kind, document):
+    """Write `<finished>-<kind>.json` beside the other receipts: atomically, never over an earlier one."""
+    RECEIPTS.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile('w', dir=RECEIPTS, suffix='.tmp') as partial:
+        partial.write(json.dumps(document, indent=2) + '\n')
+        partial.flush()
+        number = 1
+        while True:
+            name = f'{finished}-{kind}.json' if number == 1 else f'{finished}-{number}-{kind}.json'
+            try:
+                os.link(partial.name, RECEIPTS/name)  # unlike a rename, refuses an existing file
+                return
+            except FileExistsError:
+                number += 1
 
 
 class Receipt:
@@ -96,18 +117,7 @@ class Receipt:
                             elapsed_ms=round((time.monotonic()-self.clock)*1000), commit=self.commit,
                             skip_publish=self.skip_publish, passed=error_kind is None, error_kind=error_kind,
                             stages=self.stages)
-            RECEIPTS.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile('w', dir=RECEIPTS, suffix='.tmp') as partial:
-                partial.write(json.dumps(document, indent=2) + '\n')
-                partial.flush()
-                number = 1
-                while True:
-                    name = f'{finished}-ship.json' if number == 1 else f'{finished}-{number}-ship.json'
-                    try:
-                        os.link(partial.name, RECEIPTS/name)  # unlike a rename, refuses an existing file
-                        break
-                    except FileExistsError:
-                        number += 1
+            keep_receipt(finished, 'ship', document)
             self.written = True
         except Exception as failure:
             print(f'ship receipt not written: {type(failure).__name__}', file=sys.stderr)
@@ -302,6 +312,34 @@ def follow(run_id, sleep=time.sleep, clock=time.monotonic):
         sleep(POLL)
 
 
+def start_web(sha):
+    """Fast-forward to `sha` and start its web build beside the publish run. None when either could not be done."""
+    try:
+        run(['git', 'merge', '--ff-only', '-q', sha])
+        # ship_public.py reads our output until it closes, so the child holds none of it. Its own process group, so
+        # that ending a late build ends vite with it.
+        return subprocess.Popen([sys.executable, 'scripts/deploy/stack.py', 'web'], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except (Failed, OSError):
+        return None
+
+
+def finish_web(child):
+    """Wait for the web build. On return or on Failed nothing is left writing the folder the deploy builds into."""
+    if child is None:
+        raise Failed('web_build_unstarted')
+    try:
+        code = child.wait(WEB_DEADLINE)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait()
+        (stack.RUNTIME/'web.inputs').unlink(missing_ok=True)  # a half-written build must never look current
+        raise Failed('web_build_timeout')
+    if code:
+        raise Failed('web_build_failed', f'stack.py exit {code}')
+
+
 def proven_checks(sha, tip):
     """The ID of the run that proves the checks passed for `sha`: a publish-images run of it whose pins job succeeded
     (the run as a whole may have failed later, in cleanup), else a passed foundation-checks run, started if need be."""
@@ -372,22 +410,17 @@ def ship(skip_publish, receipt=None):
         stage(receipt, 'foundation', proven_checks, tested_base(sha), sha, waits=True)
     else:
         run_id = stage(receipt, 'dispatch', dispatch, sha)
-        stage(receipt, 'publish', follow, run_id, waits=True)
+        web = start_web(sha)
+        stage(receipt, 'publish', follow, run_id, waits=True)  # a failed publish neither waits for the build nor ends it
+        try:
+            stage(receipt, 'web_build', finish_web, web)
+        except Failed:
+            pass  # stage() logged it; the deploy builds a web app that is not current and reports its own failure
         stage(receipt, 'fetch_pins', fetch_pins, sha)
     stage(receipt, 'fast_forward', run, ['git', 'merge', '--ff-only', '-q', 'origin/main'])
     stage(receipt, 'deploy', deploy)
-    features = stage(receipt, 'capabilities', capabilities)
-    if skip_publish:
-        pass  # nothing was published, so nothing to scan
-    else:
-        # The vulnerability scan is on hold by the user's decision. At the very end the public window has closed, so
-        # GitHub refuses it as before; beside the deploy it could really run while the window is open. A scan that
-        # cannot be started never fails a ship: stage() logs it.
-        try:
-            stage(receipt, 'supply_chain_scan', run, ['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])
-        except Failed:
-            pass
-    return features
+    # The vulnerability scan is on hold (user, 23 December 2026); start it by hand: gh workflow run supply-chain.yml --ref main
+    return stage(receipt, 'capabilities', capabilities)
 
 
 def main():

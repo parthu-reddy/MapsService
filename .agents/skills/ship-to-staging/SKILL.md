@@ -31,7 +31,7 @@ job cancels the run and ends the ship. Every stage logs one JSON line (`operatio
 - Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
   `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again once the pins are fetched and the
   run's `cleanup` job has finished its checkout, when ship.py ends for any reason, or after 40 minutes. The deploy does not wait for this.
-  The vulnerability scan ship.py starts at the very end is then refused; it does not fail the ship.
+- Ships do not start the vulnerability scan: it is on hold (user, 23 December 2026). Do not start it without the user's yes.
 - Run it in the background; about 5 minutes to the pins (estimate until measured), then the deploy. Do not hand-chain
   `gh run list`/`gh run watch` (CP-099).
 

@@ -1265,8 +1265,11 @@
     "test_image_inputs.RecipeMatchesWorkflow.test_every_image_has_its_builds",
     "test_publish_plan.PublishPlan.test_pins_are_written_only_when_all_of_them_can_be"
    ],
+   "test_ship.SupplyChainAfterPublish.test_a_scan_that_cannot_start_does_not_stop_the_deploy": [
+    "test_ship.Publishing.test_a_whole_ship_starts_only_the_publish_workflow"
+   ],
    "test_ship.SupplyChainAfterPublish.test_the_scan_starts_after_a_publish_and_before_the_deploy": [
-    "test_ship.SupplyChainAfterPublish.test_the_scan_is_started_last"
+    "test_ship.Publishing.test_a_whole_ship_starts_only_the_publish_workflow"
    ],
    "test_ship.Wait.test_runs_before_the_dispatch_are_ignored": [
     "test_ship.Publishing.test_the_run_gh_printed_is_followed_although_a_newer_one_exists"
@@ -1281,5 +1284,5 @@
    ]
   }
  },
- "replaced_source": "P6.5 runs planted defects in disposable copies, so its journal, lock and file restore are gone with their tests. P3.5 replaced the workflow's hand-written build jobs with a plan. Each names what checks the same promise now. P5.5 replaced the one rollout generation with a label per service. P4.4 and P4.5 made ship.py follow one publish run and close the public window at cleanup."
+ "replaced_source": "P6.5 runs planted defects in disposable copies, so its journal, lock and file restore are gone with their tests. P3.5 replaced the workflow's hand-written build jobs with a plan. Each names what checks the same promise now. P5.5 replaced the one rollout generation with a label per service. P4.4 and P4.5 made ship.py follow one publish run and close the public window at cleanup. The user took the scan out of ship.py on 23 December 2026 while it is on hold."
 }

@@ -117,17 +117,17 @@
     "expect": "test_skipped_or_cancelled_checks_and_pins_never_deploy"
   },
   {
-    "name": "scan_before_the_deploy",
+    "name": "scan_started_again",
     "file": "scripts/deploy/ship.py",
-    "old": "    stage(receipt, 'deploy', deploy)\n",
-    "new": "    run(['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])\n    stage(receipt, 'deploy', deploy)\n",
+    "old": "    return stage(receipt, 'capabilities', capabilities)\n",
+    "new": "    run(['gh', 'workflow', 'run', 'supply-chain.yml', '--ref', 'main'])\n    return stage(receipt, 'capabilities', capabilities)\n",
     "command": [
       "python3",
       "-m",
       "unittest",
       "tests.deploy.test_ship"
     ],
-    "expect": "test_the_scan_is_started_last"
+    "expect": "test_a_whole_ship_starts_only_the_publish_workflow"
   },
   {
     "name": "queued_cleanup_closes",

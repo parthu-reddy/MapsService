@@ -56,6 +56,8 @@ It is the same whatever the experiment shows; only the closing rule depends on i
   also accept a publish run of that commit whose `checks` jobs passed. Otherwise a repeated deploy after a publish would be refused as `foundation_missing`.
 - The vulnerability scan is on hold and must behave as today: started by the ship, refused by GitHub, blocking nothing. If the window stays open past `pins`, a scan started at
   today's place could really run. So that stage moves to the end of the ship, when the repository has long been private.
+  **Changed the same day (user):** the repository is now public until both plans are finished, so GitHub would really run the scan and
+  others could read its report. Ships therefore no longer start it. The workflow stays and is started by hand.
 - The web build on the Mac can start while GitHub works. It saves about 5 s, only when web files changed. It needs an entry point in `stack.py`, which phase 5 owns.
 
 ### The experiment

@@ -4,9 +4,11 @@ On 5 December 2026 a shell chain asked `gh run list -c <short sha>`, which gh ne
 import contextlib
 import io
 import json
+import os
 import signal
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -34,6 +36,24 @@ class Clock:
 
     def sleep(self, seconds):
         self.now += seconds
+
+
+class Child:
+    """A fake `stack.py web` process. `code` None: it is still running until it is killed."""
+
+    def __init__(self, code=0, order=None):
+        self.pid, self.code, self.order, self.killed = 4242, code, [] if order is None else order, False
+
+    def wait(self, timeout=None):
+        self.order.append(('web_wait', timeout))
+        if self.code is None and not self.killed:
+            raise ship.subprocess.TimeoutExpired('web', timeout)
+        return -9 if self.killed else self.code
+
+
+def web_child():
+    """No test of ship() starts the real web build."""
+    return mock.patch.object(ship.subprocess, 'Popen', return_value=Child())
 
 
 def gh(sequence):
@@ -263,7 +283,7 @@ class Publishing(unittest.TestCase):
             self.children.append(argv)
             return ship.subprocess.CompletedProcess(argv, 0)
         out = io.StringIO()
-        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), \
+        with mock.patch.object(ship, 'run', actions), preflight(), pinned(), web_child(), \
                 mock.patch.object(ship.subprocess, 'run', child), mock.patch.object(ship.time, 'sleep', clock.sleep), \
                 mock.patch.object(ship, 'full_sha', return_value=A), mock.patch.object(ship, 'capabilities', return_value={}), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
@@ -280,6 +300,12 @@ class Publishing(unittest.TestCase):
                          [['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main', '-f', f'commit={A}']])
         self.assertIn(dict(operation='ship', stage='publish_run', github_run_id=77), [json.loads(x) for x in out.splitlines()])
         self.assertTrue(self.deployed())
+
+    def test_a_whole_ship_starts_only_the_publish_workflow(self):
+        actions = Actions(PASSED)
+        self.ship(actions)
+        self.assertTrue(self.deployed())
+        self.assertEqual([c[3] for c in actions.of('gh', 'workflow', 'run')], ['publish-images.yml'])
 
     def test_the_run_gh_printed_is_followed_although_a_newer_one_exists(self):
         actions = Actions(PASSED)
@@ -301,6 +327,143 @@ class Publishing(unittest.TestCase):
                     self.ship(actions)
                 self.assertEqual(caught.exception.kind, 'publish_images_failed')
                 self.assertFalse(self.deployed())
+
+
+class WebBuild(unittest.TestCase):
+    """The web app is built beside the publish run; the build never fails a ship and never overlaps the deploy."""
+
+    def ship(self, actions=None, child=None, started=None, refused=()):
+        """`self.order`: commands, the child's start and waits, kills and the deploy, in order."""
+        order = self.order = []
+        actions = actions or Actions(PASSED)
+        self.child = child or Child()
+        self.child.order = order
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.marker = Path(temp.name)/'web.inputs'
+        self.marker.write_text('key\n')
+
+        def run(argv, check=True):
+            order.append(argv)
+            if argv in list(refused):
+                raise ship.Failed('command_failed', 'git merge')
+            return actions(argv)
+
+        def popen(argv, **_):
+            order.append(('web_start', argv[1:]))
+            if started:
+                raise started
+            return self.child
+
+        def killpg(pid, number):
+            order.append(('killpg', pid, number))
+            self.child.killed = True
+
+        def deploy(argv, **_):
+            if 'scripts/deploy/stack.py' in argv:
+                order.append('deploy')
+            return ship.subprocess.CompletedProcess(argv, 0)
+        err = io.StringIO()
+        with mock.patch.object(ship, 'run', run), preflight(), pinned(), \
+                mock.patch.object(ship.subprocess, 'Popen', popen), mock.patch.object(ship.subprocess, 'run', deploy), \
+                mock.patch.object(ship.os, 'killpg', killpg), mock.patch.object(ship.stack, 'RUNTIME', Path(temp.name)), \
+                mock.patch.object(ship.time, 'sleep'), mock.patch.object(ship, 'full_sha', return_value=A), \
+                mock.patch.object(ship, 'capabilities', return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            ship.ship(skip_publish=False)
+        return [json.loads(x)['error_kind'] for x in err.getvalue().splitlines() if '"web_build"' in x]
+
+    def at(self, entry):
+        return self.order.index(entry)
+
+    def test_the_build_of_the_shipped_commit_starts_after_the_dispatch_and_is_waited_for_before_the_deploy(self):
+        self.assertEqual(self.ship(), [None])
+        dispatched = self.at(['gh', 'workflow', 'run', 'publish-images.yml', '--ref', 'main', '-f', f'commit={A}'])
+        forwarded = self.at(['git', 'merge', '--ff-only', '-q', A])
+        started = self.at(('web_start', ['scripts/deploy/stack.py', 'web']))
+        watched = self.at(['gh', 'run', 'view', '77', '--json', 'status,conclusion,jobs'])
+        waited = self.at(('web_wait', ship.WEB_DEADLINE))
+        self.assertTrue(dispatched < forwarded < started < watched < waited < self.at('deploy'), self.order)
+        self.assertEqual(ship.WEB_DEADLINE, 300)
+        self.assertTrue(self.marker.exists())
+
+    def test_a_failed_web_build_does_not_fail_the_ship(self):
+        self.assertEqual(self.ship(child=Child(code=2)), ['web_build_failed'])
+        self.assertIn('deploy', self.order)
+
+    def test_a_web_build_that_cannot_start_does_not_fail_the_ship(self):
+        for case in (dict(started=OSError('no')), dict(refused=[['git', 'merge', '--ff-only', '-q', A]])):
+            with self.subTest(case=case):
+                self.assertEqual(self.ship(**case), ['web_build_unstarted'])
+                self.assertIn('deploy', self.order)
+
+    def test_a_late_web_build_is_ended_before_the_deploy_and_does_not_look_current(self):
+        self.assertEqual(self.ship(child=Child(code=None)), ['web_build_timeout'])
+        killed = self.at(('killpg', 4242, signal.SIGKILL))
+        self.assertTrue(killed < self.at(('web_wait', None)) < self.at('deploy'), self.order)
+        self.assertFalse(self.marker.exists())
+
+    def test_a_failed_publish_neither_waits_for_the_web_build_nor_ends_it(self):
+        with self.assertRaises(ship.Failed) as caught:
+            self.ship(actions=Actions(seen(job('gate', 'failure'))), child=Child(code=None))
+        self.assertEqual(caught.exception.kind, 'publish_images_failed')
+        self.assertFalse([x for x in self.order if x[0] in ('web_wait', 'killpg')])
+        self.assertTrue(self.marker.exists())
+
+
+class WebProcess(unittest.TestCase):
+    """start_web and finish_web with real processes, over a stand-in stack.py."""
+
+    def start(self, script):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        (root/'scripts/deploy').mkdir(parents=True)
+        (root/'scripts/deploy/stack.py').write_text(script)
+        with mock.patch.object(ship, 'ROOT', root), mock.patch.object(ship, 'run', return_value=''):
+            child = ship.start_web(A)
+
+        def end():
+            with contextlib.suppress(OSError):
+                os.killpg(child.pid, signal.SIGKILL)
+            child.wait(10)
+        self.addCleanup(end)
+        return root, child
+
+    def test_the_child_holds_none_of_our_streams(self):
+        root, child = self.start('import json, os\n'
+                                 'null = os.stat(os.devnull).st_rdev\n'
+                                 'open("streams", "w").write(json.dumps([os.fstat(n).st_rdev == null for n in (0, 1, 2)]))\n')
+        self.assertEqual(child.wait(30), 0)
+        self.assertEqual(json.loads((root/'streams').read_text()), [True, True, True])
+
+    def test_ending_a_late_build_also_ends_what_it_started(self):
+        root, child = self.start('import os, subprocess, sys, time\n'
+                                 'vite = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])\n'
+                                 'open("pid.part", "w").write(str(vite.pid))\n'
+                                 'os.rename("pid.part", "pid")\n'
+                                 'time.sleep(60)\n')
+        deadline = time.monotonic()+30
+        while not (root/'pid').exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        grandchild = int((root/'pid').read_text())
+
+        def alive():
+            try:
+                os.kill(grandchild, 0)
+            except ProcessLookupError:
+                return False
+            return True
+        self.addCleanup(lambda: alive() and os.kill(grandchild, signal.SIGKILL))
+        with mock.patch.object(ship, 'WEB_DEADLINE', 0.1), mock.patch.object(ship.stack, 'RUNTIME', root), \
+                self.assertRaises(ship.Failed) as caught:
+            ship.finish_web(child)
+        self.assertEqual(caught.exception.kind, 'web_build_timeout')
+        self.assertIsNotNone(child.poll())
+        deadline = time.monotonic()+10
+        while alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertFalse(alive(), 'what the build started still runs')
 
 
 class EnsureFoundation(unittest.TestCase):
@@ -343,37 +506,6 @@ class EnsureFoundation(unittest.TestCase):
             self.assertEqual([x.strip() for x in block.splitlines() if x.strip() and not x.startswith(('permissions', 'concurrency', 'env'))][:1], ['workflow_dispatch:'], path.name)
             for automatic in ('push', 'pull_request', 'schedule', 'workflow_run'):
                 self.assertNotIn(automatic, block, f'{path.name} would start on {automatic}')
-
-
-class SupplyChainAfterPublish(unittest.TestCase):
-    def ship(self, scan_fails):
-        order = []
-
-        def run(argv, check=True):
-            order.append(argv[:4])
-            if scan_fails and argv[:4] == ['gh', 'workflow', 'run', 'supply-chain.yml']:
-                raise ship.Failed('command_failed', 'gh')
-            return ''
-        with mock.patch.object(ship, 'run', run), preflight(), pinned(), \
-                mock.patch.object(ship.subprocess, 'run', side_effect=lambda argv, **_: order.append(list(argv[1:]))
-                                  or ship.subprocess.CompletedProcess(argv, 0)), \
-                mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
-                mock.patch.object(ship, 'dispatch', return_value=1), \
-                mock.patch.object(ship, 'follow', return_value=1), \
-                mock.patch.object(ship, 'capabilities', side_effect=lambda: order.append('capabilities') or {'x': 1}), \
-                contextlib.redirect_stderr(io.StringIO()):
-            return ship.ship(skip_publish=False), order
-
-    def test_the_scan_is_started_last(self):
-        _, order = self.ship(False)
-        self.assertEqual(order[-3:], [['scripts/deploy/stack.py', 'deploy'], 'capabilities',
-                                      ['gh', 'workflow', 'run', 'supply-chain.yml']])
-        self.assertEqual(order.count(['gh', 'workflow', 'run', 'supply-chain.yml']), 1)
-
-    def test_a_scan_that_cannot_start_does_not_stop_the_deploy(self):
-        features, order = self.ship(True)
-        self.assertEqual(features, {'x': 1})
-        self.assertIn(['scripts/deploy/stack.py', 'deploy'], order)
 
 
 class PinsOfTheCommit(unittest.TestCase):
@@ -512,8 +644,7 @@ class Capabilities(unittest.TestCase):
 
 class ShipReceipt(unittest.TestCase):
     """Every ship leaves a receipt with the seconds of each stage, however it ends."""
-    ORDER = ['fetch', 'preflight', 'dispatch', 'publish', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities',
-             'supply_chain_scan']
+    ORDER = ['fetch', 'preflight', 'dispatch', 'publish', 'web_build', 'fetch_pins', 'fast_forward', 'deploy', 'capabilities']
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -538,7 +669,7 @@ class ShipReceipt(unittest.TestCase):
         with mock.patch.object(ship, 'RECEIPTS', folder or self.folder), \
                 mock.patch.object(ship.time, 'monotonic', self.clock), \
                 mock.patch.object(ship.sys, 'argv', ['ship.py', *argv]), \
-                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), \
+                mock.patch.object(ship, 'run', run), preflight(checked), pinned(stale), web_child(), \
                 mock.patch.object(ship.subprocess, 'run', child), \
                 mock.patch.object(ship, 'full_sha', side_effect=[A, B]), \
                 mock.patch.object(ship, 'tested_base', return_value=C), \
@@ -571,7 +702,7 @@ class ShipReceipt(unittest.TestCase):
                          {'publish': 22})
         times = {s['name']: s['elapsed_ms'] for s in doc['stages']}
         self.assertEqual((times['fetch'], times['publish'], times['deploy']), (1000, 10000, 100000))
-        self.assertEqual(doc['elapsed_ms'], sum(times.values()))
+        self.assertEqual(doc['elapsed_ms'], sum(times.values()) + 1000)  # plus the fast forward before the web build
         self.assertTrue(all(s['error_kind'] is None for s in doc['stages']))
         self.assertTrue(list(self.folder.iterdir())[0].name.endswith('-ship.json'))
 

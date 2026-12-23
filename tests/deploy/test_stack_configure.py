@@ -1,6 +1,7 @@
 """Non-secret configuration, public origin and drift checks for the Vault-backed deployment."""
 import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -245,6 +246,32 @@ class Sending(unittest.TestCase):
             changed = stack.configure({}, {}, {})
         self.assertEqual((same['paths_changed'], same['bytes_sent'], place.call_count), (0, 0, 1))
         self.assertEqual(changed['changed_paths'], [f'{self.runtime}/Caddyfile'])
+
+
+class Web(unittest.TestCase):
+    """`stack.py web` only builds: ship.py runs it beside the publish run, when no pin of the commit exists yet."""
+
+    def test_web_builds_the_web_app_without_pins_a_target_or_a_receipt(self):
+        calls = []
+
+        def build(config):
+            calls.append('build_web')
+            print('building the web app')
+            return True
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError('web went past the build')
+        with tempfile.TemporaryDirectory() as runtime, mock.patch.object(stack, 'RUNTIME', Path(runtime)), \
+                mock.patch.object(stack.lis, 'RUNTIME', Path(runtime)), \
+                mock.patch.object(stack.sys, 'argv', ['stack.py', 'web']), \
+                mock.patch.object(stack, 'map_data', lambda config: calls.append('map_data')), \
+                mock.patch.object(stack, 'build_web', build), \
+                mock.patch.object(stack.pins, 'compose_images', forbidden), \
+                mock.patch.object(stack.remote, 'load_target', forbidden), mock.patch.object(stack, 'receipt', forbidden), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(stack.main(), 0)
+        self.assertEqual(calls, ['map_data', 'build_web'])
+        self.assertEqual(out.getvalue(), '{"web_rebuilt": true}\n')
 
 
 class Drift(unittest.TestCase):

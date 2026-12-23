@@ -12,6 +12,8 @@ record. The window closes at the first of these:
 - ship.py's output ends (success or any failure) or the command is interrupted;
 - WINDOW (CHECKS_WINDOW for the checks).
 A detached watchdog closes it if this process is killed. Exit 3 means it could not be confirmed private.
+A shipping window leaves `<utc>-window.json` beside the ship receipts: when it was read back public and private, and
+what closed it.
 """
 import argparse
 import json
@@ -43,14 +45,17 @@ def visibility(call=gh):
     return call('repo', 'view', '--json', 'visibility', '--jq', '.visibility').stdout.strip()
 
 
-def change(target, call=gh, sleep=time.sleep):
-    """Set the visibility and read it back; True only when GitHub reports `target`."""
+def change(target, call=gh, sleep=time.sleep, times=None):
+    """Set the visibility and read it back; True only when GitHub reports `target`. `times` keeps, per target, when
+    GitHub first reported it."""
     for attempt in range(TRIES):
         try:
             call('repo', 'edit', '--visibility', target, '--accept-visibility-change-consequences')
             if visibility(call) == target.upper():
-                print(json.dumps({'operation': 'ship_public', 'stage': target, 'attempt': attempt+1,
-                                  'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}), flush=True)
+                at = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+                if times is not None:
+                    times.setdefault(target, at)
+                print(json.dumps({'operation': 'ship_public', 'stage': target, 'attempt': attempt+1, 'at': at}), flush=True)
                 return True
         except (OSError, subprocess.SubprocessError):
             pass
@@ -109,24 +114,27 @@ def await_cleanup(run_id, done, call=gh, clock=time.monotonic):
     return False
 
 
-def supervise(lines, close, window=WINDOW, watch=await_cleanup):
+def supervise(lines, close, window=WINDOW, watch=await_cleanup, why=None):
     """Echo ship.py's output and call `close` once: when `watch` says the publish run no longer needs the window, at the
-    deadline, or when the output stops. `watch` runs beside the echo, so it holds up neither the output nor the others."""
+    deadline, or when the output stops. `watch` runs beside the echo, so it holds up neither the output nor the others.
+    `why` receives which of these closed it."""
     lock, closed, done = threading.Lock(), [], threading.Event()
 
-    def once():
+    def once(reason):
         with lock:
             if not closed:
+                if why is not None:
+                    why.append(reason)
                 closed.append(close())
                 done.set()
 
     def after_cleanup(run_id):
         if watch(run_id, done):
-            once()
-    timer = threading.Timer(window, once)
+            once('cleanup')
+    timer = threading.Timer(window, once, ('deadline',))
     timer.daemon = True
     timer.start()
-    run_id = None
+    run_id, ended = None, 'output_end'
     try:
         for line in lines:
             print(line, end='', flush=True)
@@ -135,14 +143,27 @@ def supervise(lines, close, window=WINDOW, watch=await_cleanup):
                 run_id = record.get('github_run_id')
             elif record.get('stage') == 'fetch_pins' and record.get('error_kind') is None:
                 if run_id is None:  # no run to watch: private is the safe side
-                    once()
+                    once('cleanup')
                 else:
                     threading.Thread(target=after_cleanup, args=(run_id,), daemon=True).start()
+    except BaseException:
+        ended = 'interrupted'
+        raise
     finally:
         done.set()
         timer.cancel()
-        once()
+        once(ended)
     return closed[0]
+
+
+def keep_window(times, closed_by, private):
+    """The window receipt. `private`: GitHub's last answer confirmed it. A failure to write changes nothing else."""
+    try:
+        closed = times.get('private') if private else None
+        ship.keep_receipt(ship.utc(), 'window', dict(schema_version=1, kind='window', opened=times['public'], closed=closed,
+                                                    closed_by=closed_by, confirmed_private=closed is not None))
+    except Exception as failure:
+        print(f'window receipt not written: {type(failure).__name__}', file=sys.stderr, flush=True)
 
 
 def run_checks(count, start=ship.run, listed=ship.runs, sleep=time.sleep, clock=time.monotonic):
@@ -198,19 +219,26 @@ def main():
     watchdog = subprocess.Popen([sys.executable, __file__, '--watchdog', str(window+300)], cwd=ROOT,
                                 start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     private, code = False, 1
+    times, why = {}, []
     try:
         opened = time.monotonic()
-        if change('public') and reachable():
+        if change('public', times=times) and reachable():
             child = subprocess.Popen([sys.executable, *command], cwd=ROOT, stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, text=True)
-            private = supervise(child.stdout, lambda: change('private'), window-(time.monotonic()-opened))
+            private = supervise(child.stdout, lambda: change('private', times=times), window-(time.monotonic()-opened),
+                                why=why)
             code = child.wait()
+    except BaseException:
+        why.append('interrupted')  # counts only when nothing had closed the window before
+        raise
     finally:
-        private = private or change('private')
+        private = private or change('private', times=times)
         if private:
             watchdog.terminate()
         else:
             print('NOT CONFIRMED PRIVATE: the watchdog will retry; check the repository now', file=sys.stderr, flush=True)
+        if not args.checks and 'public' in times:
+            keep_window(times, why[0] if why else 'output_end', private)
     return code if private else 3
 
 

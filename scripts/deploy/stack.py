@@ -3,6 +3,7 @@
 
   python3 scripts/deploy/stack.py configure [--check|--expect-noop] [--fixtures DIR]
                                             # send non-secret configuration, the map-data fixtures and the web build
+  python3 scripts/deploy/stack.py web       # only prepare the map data and the web build of HEAD: no pins, no server
   python3 scripts/deploy/stack.py up        # one secrets pass; pull the pinned images, copy maps-db out of the tools image, start
   python3 scripts/deploy/stack.py images    # every running container has its pinned digest and linux/arm64
   python3 scripts/deploy/stack.py verify [--phone N]  # through https://<public_hostname>: Cloudflare edge, origin lock;
@@ -1586,7 +1587,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=['configure', 'up', 'down', 'status', 'images', 'verify', 'secrets', 'deploy',
                                            'reconcile', 'prune', 'backup', 'backup-schedule', 'backup-fetch', 'restore-check',
-                                           'reboot-check'])
+                                           'reboot-check', 'web'])
     parser.add_argument('name', nargs='?', help='restore-check, backup-fetch: a backup name (maps-<UTC>.dump) or latest')
     parser.add_argument('--rollback', metavar='IMAGE', choices=sorted(pins.IMAGES), help='deploy: the previous pin of IMAGE')
     parser.add_argument('--apply', action='store_true', help='reconcile/prune: remove what the report lists')
@@ -1603,6 +1604,12 @@ def main():
     lis.RUNTIME = RUNTIME  # where the imported builders write their failure log
     RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
+        if args.action == 'web':  # ship.py runs this beside the publish run: no pins, target file, server or receipt
+            with contextlib.redirect_stdout(sys.stderr):  # the builder's progress lines; stdout carries the answer only
+                map_data(config)
+                rebuilt = build_web(config)
+            print(json.dumps(dict(web_rebuilt=rebuilt)))
+            return 0
         try:
             images = pins.compose_images()
         except pins.PinError as failure:
