@@ -1,19 +1,17 @@
 # Phase 5: mistakes and improvements
 
-Written on 23 December 2026 with the app-only deploy of P5.7 still open.
-
 ## Result
 
 Seconds on staging. The first two columns are the deploys before this phase.
 
-| Part | `8080496b7` | `8fbb93fc1`, web only | First with the new code | No change | Caddyfile | Rollback of `public` |
-| --- | --- | --- | --- | --- | --- | --- |
-| Secrets, both passes | 101 | 56 | 7 | 8 | 8 | 8 |
-| Restarts (`up`) | 49 | 48 | 69 | 3 | 18 | 38 |
-| Public checks | 55 | 57 | 12 | 8 | 9 | 9 |
-| Map checks | 62 | 61 | 20 | 11 | 9 | 10 |
-| **Whole deploy** | **280** | **238** | **121** | **42** | **57** | **77** |
-| Services restarted | 12 | 12 | 13, all | none | proxy | public, gateway, proxy |
+| Part | `8080496b7` | `8fbb93fc1`, web only | First with the new code | App only | No change | Caddyfile | Rollback of `public` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Secrets, both passes | 101 | 56 | 7 | 8 | 8 | 8 | 8 |
+| Restarts (`up`) | 49 | 48 | 69 | 45 | 3 | 18 | 38 |
+| Public checks | 55 | 57 | 12 | 9 | 8 | 9 | 9 |
+| Map checks | 62 | 61 | 20 | 10 | 11 | 9 | 10 |
+| **Whole deploy** | **280** | **238** | **121** | **83** | **42** | **57** | **77** |
+| Services restarted | 12 | 12 | 13, all | edge, spatial, routing, gateway, proxy | none | proxy | public, gateway, proxy |
 
 - The first deploy restarted everything because no container had its label yet. Its restarts took longer than before (69 s against 49 s): services now start in waves, each
   after the ones it follows. That happens again only when nearly everything changes.

@@ -24,7 +24,8 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       naming exactly which services restart. Add the phase 5 checks and planted defects.
       The table is `SOURCES` in `tests/deploy/test_service_inputs.py`; the real rollout script runs there against a fake `docker`. 58 defects planted (`pipeline5*.json`), all caught,
       and all 221 older ones that touch the changed files.
-- [ ] **P5.7 · Opus** (after P5.6): Review. Follow one app-only deploy, one Caddyfile change, one no-change deploy and one rollback on the server, outside any measurement.
+- [x] **P5.7 · Opus** (after P5.6): Review. Follow one app-only deploy, one Caddyfile change, one no-change deploy and one rollback on the server, outside any measurement.
       Commit and record lessons.
-      Done on staging on 23 December, all passing: first deploy, no change, Caddyfile, rollback of `public`, return. **Open: the app-only deploy.** No Go change waits to be built,
-      so it needs a new app image. `phase5` then passes with these receipts and that one: `20261223T034111Z`, `034233Z`, `034718Z`, `034843Z` (all `-deploy.json`).
+      Done on staging on 23 December: first deploy, no change, Caddyfile, rollback of `public` and the return, and the app-only deploy of phase 4's ship (`d95e89825`). All passed, with
+      `stack.py status` and `stack.py images` clean after each. `pipeline_checks.py phase5` passes all six checks on the receipts `20261223T034111Z`, `034233Z`, `034718Z`, `034843Z`
+      and `041407Z` (all `-deploy.json`). App-only took 83 s of the 150 s allowed, no change 42 s of 60 s.
