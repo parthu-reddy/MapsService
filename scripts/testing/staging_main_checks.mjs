@@ -55,6 +55,8 @@ const bundle=preview?await newBundle():null;
 /** Answers for one browser: `state` is its account and its places. */
 async function answers(context,state){
  const json=(route,value,status=200,headers={})=>route.fulfill({status,headers:{'content-type':'application/json','cache-control':'private, no-store',...headers},body:JSON.stringify(value)});
+ // Firefox also accepts zstd, which Playwright cannot read back.
+ const ask=(route,options={})=>route.fetch({...options,headers:{...route.request().headers(),'accept-encoding':'gzip'}});
  await context.route(url=>url.origin===ORIGIN,async route=>{
   const request=route.request(),url=new URL(request.url()),file=path.join(DIST,url.pathname==='/'?'index.html':decodeURIComponent(url.pathname));
   if(file.startsWith(DIST)&&path.extname(file)&&existsSync(file))return route.fulfill({status:200,contentType:TYPES[path.extname(file)]??'application/octet-stream',body:readFileSync(file)});
@@ -66,18 +68,18 @@ async function answers(context,state){
    bundle.used.add(name);return route.fulfill({status:200,headers:{'content-type':file.content_type},body:file.body});
   }
   if(at===API+'release/bootstrap'){
-   const live=await route.fetch(),value=await live.json();
+   const live=await ask(route),value=await live.json();
    return route.fulfill({response:live,json:{...value,assets:bundle.release,route_capabilities:{...value.route_capabilities,alternatives_supported:true},suggest:{available:state.suggest,reason:state.suggest?'RELEASE_ACTIVE':'DATA_RELEASE_UNAVAILABLE'}}});
   }
   // The live service gives one route; the new one says that two stops may have others.
   if(at.includes('/graph/')&&request.method()==='POST'){
-   const live=await route.fetch({postData:{...request.postDataJSON(),alternatives:false}}),value=await live.json();
+   const live=await ask(route,{postData:{...request.postDataJSON(),alternatives:false}}),value=await live.json();
    return live.ok()&&value.routes?route.fulfill({response:live,json:{...value,alternatives_supported:request.postDataJSON().locations.length===2}}):route.fulfill({response:live});
   }
   if(at.endsWith('/suggest')){
    state.suggested++;
    const search=new URL(url);search.pathname=at.replace(/suggest$/,'search');search.search=new URLSearchParams({q:url.searchParams.get('q')??'',limit:'5',lang:'en'});
-   const live=await route.fetch({url:search.href}),page=await live.json();
+   const live=await ask(route,{url:search.href}),page=await live.json();
    if(!live.ok()||!page.features)return route.fulfill({response:live});
    const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',point:f.geometry.coordinates}));
    return route.fulfill({response:live,json:{release:page.release,suggestions,exhaustive:false}});
