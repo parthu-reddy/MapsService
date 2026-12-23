@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """An owned, isolated copy of the Maps server stack for recovery drills (P15-T011, P15-T030, P15-T031, XC-T020).
 
-    python3 scripts/recovery/isolated_stack.py up [--port 8447] | down
+    python3 scripts/recovery/isolated_stack.py up [--port 8459] | down
 
 It is deploy/compose.production.json with real Java sign-in, two edge replicas behind the gateway, PostGIS, the security
 journal, the public map services and the sealed synthetic routing graph. It composes scripts/e2e/review_stack.py and
@@ -17,6 +17,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -32,7 +33,6 @@ stack, PROJECT = review.stack, review.PROJECT
 SUBNET, EDGES = '172.30.247.0/24', 2
 WORK = ROOT/'.tools/recovery-stack'
 CONTROL = stack.RUNTIME/'control'
-KEY_VOLUMES = ('publisher_keys', 'rotation_keys')
 review.WORK, review.MAP_SERVICES = WORK, ('public', 'assets')
 
 
@@ -85,11 +85,10 @@ def publisher_volumes(publisher):
     hashed = subprocess.run(['/usr/sbin/htpasswd', '-niBC', '12', 'fixture'], input=publisher['password']+'\n', capture_output=True,
                             text=True, check=True, timeout=30).stdout.strip().split(':', 1)[1]
     image = local_image('postgis')['image']
-    for name in KEY_VOLUMES:
-        review.docker('volume', 'create', '--label', 'com.docker.compose.project='+PROJECT, '--label', 'com.docker.compose.volume='+name, f'{PROJECT}_{name}')
-    for name, script in (('publisher_keys', 'cat > /v/password-hash && chown 1000:1000 /v/password-hash'), ):
-        stack.run('docker', 'run', '--rm', '-i', '--pull', 'never', '--network', 'none', '--user', '0', '--mount', f'type=volume,src={PROJECT}_{name},dst=/v',
-                  '--entrypoint', '/bin/sh', image, '-c', 'umask 077; '+script, input=hashed+'\n')
+    volume = f'{PROJECT}_publisher_keys'
+    review.docker('volume', 'create', '--label', 'com.docker.compose.project='+PROJECT, '--label', 'com.docker.compose.volume=publisher_keys', volume)
+    stack.run('docker', 'run', '--rm', '-i', '--pull', 'never', '--network', 'none', '--user', '0', '--mount', f'type=volume,src={volume},dst=/v',
+              '--entrypoint', '/bin/sh', image, '-c', 'umask 077; cat > /v/password-hash && chown 1000:1000 /v/password-hash', input=hashed+'\n')
 
 
 def overlay(publisher, images):
@@ -133,6 +132,9 @@ def routing_fixture():
 def up(args):
     if stack.STATE.exists() or any(review.labelled(kind) for kind in ('container', 'volume', 'network')):
         raise SystemExit(f'{PROJECT} already exists; run `down` first')
+    with socket.socket() as probe:
+        if probe.connect_ex(('127.0.0.1', args.port)) == 0:
+            raise SystemExit(f'port {args.port} is in use; pass --port')
     started, origin = time.monotonic(), f'https://localhost:{args.port}'
     os.environ['PATH'] = f'{review.GOROOT}/bin{os.pathsep}{os.environ["PATH"]}'
     WORK.mkdir(parents=True, exist_ok=True)
@@ -161,13 +163,28 @@ def up(args):
 
 
 def down(_):
-    review.down(None)
+    if not review.labelled('container'):
+        # A start that stopped early leaves the volume it made before Compose knew of it.
+        for volume in review.labelled('volume'):
+            review.docker('volume', 'rm', volume)
+    env = stack.RUNTIME/'compose.env'
+    if env.is_file():
+        # A start that stopped before the map services leaves folder settings Compose reads as volume names.
+        os.environ.update({line.split('=', 1)[0]: '/unused' for line in env.read_text().splitlines() if line.endswith('=unused')})
+    try:
+        review.down(None)
+    finally:
+        if not review.labelled('container'):
+            # Only this project's own two names; the published image they were built on stays.
+            for tag in (f'{PROJECT}-gateway:current', f'{PROJECT}-gateway-base:local'):
+                if present(tag):
+                    review.docker('image', 'rm', tag)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=['up', 'down'])
-    parser.add_argument('--port', type=int, default=8447)
+    parser.add_argument('--port', type=int, default=8459)
     parser.add_argument('--java-home', type=Path, default=Path('/opt/homebrew/opt/openjdk@21'))
     args = parser.parse_args()
     {'up': up, 'down': down}[args.action](args)

@@ -15,6 +15,7 @@ this module contacts the VM until `main` runs.
   python3 scripts/recovery/staging_restore.py probe seed|revoke|matrix LABEL RUN [--fresh]
   python3 scripts/recovery/staging_restore.py events AREA_ID once|repeat RUN
 
+`restore` ends every session and worker credential the dump brought back, before any service starts.
 `restore` replaces the live `maps` database with a dump kept on the VM by `stack.py backup --local` (the backup at T0).
 Writers (edge, spatial, routing) stop first; `DROP DATABASE ... WITH (FORCE)` ends every other connection; `pg_restore
 --create` rebuilds the database with its own properties and ACL. spatial and routing start again; the edge stays stopped
@@ -51,6 +52,15 @@ JOURNAL_NAME = re.compile(r'^journal-[0-9]{8}T[0-9]{6}Z\.tar$')
 
 # The edge stays stopped: the drill starts it fenced only after choosing the journal (Variant B empty, A restored), so no
 # protected answer can come from the restored database before the fence exists.
+# What a dump brings back that no current authority issued: every browser session's sealed relay (one signed out after T0
+# would live again) and every live worker credential (one revoked after T0 would work again; revocations are not in the
+# security journal). It runs before any writer starts. People sign in again; the operator issues a new worker credential.
+INVALIDATE_SQL = """BEGIN;
+DELETE FROM platform.browser_identity_relays;
+UPDATE spatial.machine_credentials SET revoked=true WHERE NOT revoked;
+COMMIT;"""
+LEFT_SQL = """SELECT (SELECT count(*) FROM platform.browser_identity_relays)||'|'||(SELECT count(*) FROM spatial.machine_credentials WHERE NOT revoked)"""
+
 RESTORE_SCRIPT = r"""set -uo pipefail
 C="__COMPOSE__"
 fail() { echo "failed:$1"; echo "finished_at=$(date -u +%s.%N)"; exit 0; }
@@ -73,6 +83,11 @@ sql 'DROP DATABASE IF EXISTS maps WITH (FORCE)' >/dev/null 2>&1 || fail drop
 echo "dropped_at=$(now)"
 $C exec -T database pg_restore -U maps_bootstrap -d postgres --create --exit-on-error < "$dir/$name" >/dev/null 2>&1 || fail restore
 echo "restored_at=$(now)"
+mapsql() { printf '%s\n' "$1" | $C exec -T database psql -X -q -At -v ON_ERROR_STOP=1 -U maps_bootstrap -d maps; }
+mapsql "__INVALIDATE__" >/dev/null 2>&1 || fail invalidate_credentials
+left=$(mapsql "__LEFT__") || fail invalidate_credentials
+echo "sessions_left=${left%|*} worker_credentials_left=${left#*|}"
+echo "invalidated_at=$(now)"
 echo "schema_version=$(printf '%s\n' '__VERSION__' | $C exec -T database psql -X -q -At -U maps_bootstrap -d maps)"
 $C up --detach --no-deps --no-recreate --wait --wait-timeout 300 __DATA_WRITERS__ >/dev/null 2>&1 || fail start_writers
 echo "edge_running=$($C ps -q --status running edge | wc -l)"
@@ -276,12 +291,13 @@ def restore_checks(text, name):
     """The in-place restore passed only if the named dump was verified and restored, every stage ran in order, and the
     edge came back fenced (never normal) after the database was restored."""
     values, failed, _ = lines(text)
-    order = [instant(values, k) for k in ('restore_started_at', 'writers_stopped_at', 'dropped_at', 'restored_at', 'finished_at')]
+    order = [instant(values, k) for k in ('restore_started_at', 'writers_stopped_at', 'dropped_at', 'restored_at', 'invalidated_at', 'finished_at')]
     return {
         'no_failed_stage': not failed,
         'backup_verified': values.get('backup') == name and bool(re.fullmatch(r'[0-9a-f]{64}', values.get('sha256', ''))),
         'stages_in_order': None not in order and order == sorted(order),
         'schema_restored': values.get('schema_version', '').isdigit() and int(values['schema_version']) > 0,
+        'old_credentials_ended': values.get('sessions_left') == '0' and values.get('worker_credentials_left') == '0',
         'edge_left_stopped': values.get('edge_running') == '0',
     }
 
@@ -404,7 +420,7 @@ def main(argv=None):
     common = dict(compose=stack.COMPOSE, backups=stack.BACKUPS)
     if args.action == 'restore':
         script = render(RESTORE_SCRIPT, name=args.name, writers=' '.join(WRITERS), data_writers=' '.join(w for w in WRITERS if w != 'edge'),
-                        version=operate.VERSION_SQL, **common)
+                        version=operate.VERSION_SQL, invalidate=INVALIDATE_SQL, left=LEFT_SQL, **common)
         text = remote.run(target, script, 'recovery_restore', 'in_place', root=True, timeout=3600, retain_stderr=False)
         checks, run, step = restore_checks(text, args.name), args.run, 'restore'
         payload = dict(checks=checks, backup=args.name, timing=restore_timing(text))

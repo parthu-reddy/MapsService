@@ -23,6 +23,8 @@ martin_restarts_before=0
 writers_stopped_at=101.0
 dropped_at=102.0
 restored_at=140.0
+sessions_left=0 worker_credentials_left=0
+invalidated_at=141.0
 schema_version=57
 edge_running=0
 martin_restarts_after=0
@@ -32,7 +34,8 @@ finished_at=150.0
 
 def rendered():
     return sr.render(sr.RESTORE_SCRIPT, compose='C', backups='/b', name='maps-20261217T170000Z.dump', writers='edge spatial routing',
-                     data_writers='spatial routing', version='SELECT 1')
+                     data_writers='spatial routing', version='SELECT 1',
+                     invalidate=sr.INVALIDATE_SQL, left=sr.LEFT_SQL)
 
 
 class RestoreScript(unittest.TestCase):
@@ -43,6 +46,15 @@ class RestoreScript(unittest.TestCase):
                                            'DROP DATABASE IF EXISTS maps WITH (FORCE)', 'pg_restore', 'up --detach --no-deps --no-recreate')]
         self.assertEqual(order, sorted(order))
         self.assertIn('--create --exit-on-error', script)
+
+    def test_restored_sessions_and_worker_credentials_end_before_any_service_starts(self):
+        script = rendered()
+        order = [script.index(s) for s in ('pg_restore', 'DELETE FROM platform.browser_identity_relays', 'SET revoked=true',
+                                           'fail invalidate_credentials', 'up --detach --no-deps --no-recreate')]
+        self.assertEqual(order, sorted(order))
+        name = 'maps-20261217T170000Z.dump'
+        for left in ('sessions_left=1 worker_credentials_left=0', 'sessions_left=0 worker_credentials_left=1', ''):
+            self.assertFalse(sr.restore_checks(GOOD.replace('sessions_left=0 worker_credentials_left=0', left), name)['old_credentials_ended'])
 
     def test_the_edge_is_never_started_by_the_restore(self):
         script = rendered()
