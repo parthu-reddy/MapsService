@@ -59,9 +59,8 @@ func handler() http.Handler {
 			return
 		}
 		defer conn.Close(ctx)
-		var proof countrysearch.Marker
-		e = conn.QueryRow(ctx, `SELECT r.source_sha256,r.recipe_sha256,c.system_identifier::text,current_user,current_setting('transaction_read_only')='on',(SELECT rolsuper FROM pg_roles WHERE rolname=current_user) FROM maps_country_search_release r CROSS JOIN pg_control_system() c WHERE r.singleton`).Scan(&proof.Source, &proof.Recipe, &proof.System, &proof.User, &proof.ReadOnly, &proof.Superuser)
-		if e != nil || proof.User != "www-data" || !proof.ReadOnly || proof.Superuser {
+		proof, e := countrysearch.ReadMarker(ctx, conn)
+		if e != nil {
 			unavailable()
 			return
 		}

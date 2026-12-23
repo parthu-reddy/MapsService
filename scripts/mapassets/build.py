@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import glyphs  # noqa: E402
+import icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / 'experiments/P02/cartographic/fonts'
@@ -16,21 +17,86 @@ STACK = ['Noto Sans Regular', 'Noto Sans Devanagari Regular', 'Noto Sans Kannada
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
+# The map's look ("calm streets", LiquidGlassMapsUX phase 8): every colour, width and size a style may use, by name.
+# scripts/testing/map_style.py judges styles made of them; scripts/mapassets/samples.py draws them on real tiles. Hold a
+# change to both. Roads and fills stay muted, and away from the Maps accent, so a route is always the strongest line.
+PALETTE = {
+    'streets': {
+        'land': '#f7f5f0', 'built': '#f0eee9', 'park': '#dae7d3', 'field': '#eceee0', 'sand': '#f2ebd9', 'water': '#bcd8e6',
+        'building': '#ebe8e1', 'building-line': '#fbf9f5', 'boundary': '#9b95a3',
+        'road-major': '#f3dba9', 'road-major-casing': '#dcc08a', 'road-primary': '#faecca', 'road-primary-casing': '#e2d0a4',
+        'road-minor': '#ffffff', 'road-minor-casing': '#dcd8cf',
+        'label-place': '#27303a', 'label-area': '#4a515c', 'label-road': '#4a515c', 'label-poi': '#414a56', 'halo': '#f7f5f0',
+        'shadow': 'rgba(138, 130, 118, .34)', 'water-depth': 'rgba(140, 184, 210, .5)', 'water-shine': 'rgba(240, 248, 252, .9)',
+        'park-shine': 'rgba(238, 245, 230, .9)', 'road-major-shine': '#fbedcb', 'road-primary-shine': '#fff7e4'},
+    'dark': {
+        'land': '#141a21', 'built': '#19212a', 'park': '#1d2e2b', 'field': '#1a2424', 'sand': '#262620', 'water': '#1d384c',
+        'building': '#26303c', 'building-line': '#36424f', 'boundary': '#767d8a',
+        'road-major': '#696252', 'road-major-casing': '#35322b', 'road-primary': '#524f47', 'road-primary-casing': '#2c2b28',
+        'road-minor': '#37424f', 'road-minor-casing': '#10151b',
+        'label-place': '#d9dee5', 'label-area': '#b2bbc6', 'label-road': '#b2bbc6', 'label-poi': '#c2cad3', 'halo': '#141a21',
+        'shadow': 'rgba(6, 9, 13, .7)', 'water-depth': 'rgba(13, 30, 46, .6)', 'water-shine': 'rgba(74, 118, 150, .7)',
+        'park-shine': 'rgba(52, 78, 70, .8)', 'road-major-shine': '#6d6655', 'road-primary-shine': '#5d5a51'},
+}
+# What a polygon of the tiles' land layer is painted as. A class not listed stays plain land.
+LAND_CLASSES = {
+    'built': ['landuse:residential', 'landuse:commercial', 'landuse:retail', 'landuse:industrial', 'landuse:railway',
+              'landuse:garages', 'landuse:education', 'landuse:institutional', 'landuse:hospital', 'landuse:construction',
+              'landuse:military', 'landuse:religious'],
+    'park': ['landuse:grass', 'landuse:forest', 'landuse:recreation_ground', 'landuse:village_green', 'landuse:meadow',
+             'landuse:cemetery', 'natural:wood', 'natural:grassland', 'natural:scrub', 'natural:heath'],
+    'field': ['landuse:farmland', 'landuse:orchard', 'landuse:vineyard', 'landuse:plant_nursery', 'landuse:farmyard',
+              'landuse:greenfield'],
+    'sand': ['natural:sand'],
+}
+# Widest class first; drawn in reverse, so a motorway crosses above a lane. `width` is {zoom: px}, joined by an
+# exponential curve of base WIDTH_BASE. A casing adds `casing` px to each side from zoom `casing_from`.
+WIDTH_BASE = 1.4
+ROADS = [
+    dict(id='major', colour='road-major', minzoom=5, casing_from=11, casing=.6, classes=['motorway', 'trunk'],
+         width={5: .6, 8: 1.3, 11: 2.6, 14: 5.5, 17: 16, 20: 44}),
+    dict(id='primary', colour='road-primary', minzoom=7, casing_from=14, casing=.8,
+         classes=['primary', 'motorway_link', 'trunk_link', 'primary_link'],
+         width={7: .5, 9: 1, 11: 2, 14: 4.5, 17: 13, 20: 36}),
+    dict(id='secondary', colour='road-minor', minzoom=9, casing_from=14, casing=.8, classes=['secondary', 'secondary_link'],
+         width={9: .5, 11: 1.3, 14: 3.6, 17: 11, 20: 32}),
+    dict(id='tertiary', colour='road-minor', minzoom=10, casing_from=14, casing=.7, classes=['tertiary', 'tertiary_link'],
+         width={10: .5, 12: 1.1, 14: 2.8, 17: 9, 20: 27}),
+    dict(id='local', colour='road-minor', minzoom=12, casing_from=14, casing=.6,
+         classes=['residential', 'unclassified', 'service', 'living_street'], width={12: .4, 14: 1.3, 17: 6.5, 20: 21}),
+    dict(id='paths', colour='road-minor', minzoom=14, casing_from=14, casing=.5,
+         classes=['path', 'track', 'footway', 'cycleway', 'pedestrian'], width={14: .4, 17: 1.8, 20: 6}),
+]
+# Depth, as if lit from above like the glass controls: what stands up casts `shadow`, what lies low has a deep edge, and
+# a `shine` runs along lit edges. It is drawn, not measured: the tiles carry no heights.
+SHADOW = {'offset': {14: .5, 17: 2.5, 20: 7}, 'road': 1.6, 'from': 11}  # px down and right; px of softness past a road's edge
+SHINE = {'from': 12, 'width': .42}  # of the road's own width
+EDGE = {9: .8, 14: 5, 17: 12}  # px the shade of a shore reaches into the water
+BUILDINGS_FROM = 15  # a dense city's outlines crowd the streets below this zoom
+# The label hierarchy, strongest first: a label that meets a stronger one gives way. `size` and `padding` (the clear
+# space a label keeps around itself) are {zoom: px}. `spaced` sets it in spaced capitals, so a state never reads as a city.
+HALO_WIDTH = 1.5
+LABELS = [
+    dict(id='states', source='labels', colour='label-area', minzoom=0, maxzoom=9, classes=['continent', 'country', 'state'], spaced=.12,
+         size={4: 10, 8: 13}, padding={4: 6}),
+    dict(id='places', source='labels', colour='label-place', minzoom=0, classes=['city', 'town'],
+         size={4: 11, 8: 13, 12: 16, 16: 18}, padding={4: 10, 14: 10, 16: 4}),
+    dict(id='areas', source='labels', colour='label-area', minzoom=10, classes=['village', 'hamlet', 'locality'],
+         size={10: 11, 14: 12.5, 17: 14}, padding={10: 12, 14: 12, 16: 4}),
+    dict(id='major-roads', source='roads', colour='label-road', minzoom=12,
+         classes=['motorway', 'trunk', 'primary', 'secondary'], size={12: 10.5, 14: 11.5, 17: 13}, padding={12: 12, 16: 4}),
+    dict(id='pois', source='pois', colour='label-poi', minzoom=15, classes=None, size={15: 11, 17: 12}, padding={15: 8, 17: 3}),
+    dict(id='minor-roads', source='roads', colour='label-road', minzoom=15,
+         classes=['tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian'], size={15: 10.5, 17: 12},
+         padding={15: 8, 17: 3}),
+]
+
 def sprite(scale):
-    """Original POI ring artwork, RGBA PNG, with a transparent background."""
-    size = 24 * scale
-    raw = bytearray()
-    for y in range(size):
-        raw.append(0)
-        for x in range(size):
-            radius = ((x+.5-size/2)**2 + (y+.5-size/2)**2)**.5/scale
-            color = (255,255,255,255) if radius < 10 else (0,0,0,0)
-            if radius < 7: color = (27,107,137,255)
-            if radius < 3: color = (255,255,255,255)
-            raw.extend(color)
+    """(PNG, index) of the place icons at one pixel ratio: original artwork, described in scripts/mapassets/icons.py."""
+    width, height, raw, index = icons.sheet(scale)
     def chunk(kind, body):
         return struct.pack('>I',len(body))+kind+body+struct.pack('>I',zlib.crc32(kind+body)&0xffffffff)
-    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(raw),9))+chunk(b'IEND',b'')
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',width,height,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b''), index
 
 # H6, 3 Dec 2026: the OSM India extract is the one real source the deployment may serve (internal/mapsource).
 OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · ODbL 1.0'
@@ -91,8 +157,9 @@ def build(out, source_sha256=None):
         write(f'glyphs/{label}.pbf',data,'application/x-protobuf')
     for scale in [1,2]:
         suffix='' if scale==1 else '@2x'
-        write('sprites/poi'+suffix+'.png',sprite(scale),'image/png')
-        js('sprites/poi'+suffix+'.json',{'poi':{'width':24*scale,'height':24*scale,'x':0,'y':0,'pixelRatio':scale}})
+        png,index=sprite(scale)
+        write('sprites/poi'+suffix+'.png',png,'image/png')
+        js('sprites/poi'+suffix+'.json',index)
     write('schema.json',(ROOT/'pipelines/basemap/schema.v1.json').read_bytes(),'application/json')
     attribution = OSM_ATTRIBUTION if real else 'MapsService self-authored synthetic fixture; no actual India coverage'
     js('capabilities.json',{'streets':True,'dark':True,'terrain':False,'hillshade':False,'satellite':False,'hybrid':False,'reason':'No admitted DEM or imagery release','scripts':['Latin','Devanagari (Hindi)','Kannada'],'scope':('OpenStreetMap India basemap only; postal, coverage, political and elevation data are not part of it. Other scripts and language-wide shaping acceptance remain open.' if real else 'Reviewed tiny fixtures only; other scripts and language-wide shaping acceptance remain open.')})

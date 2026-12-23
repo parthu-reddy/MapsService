@@ -42,9 +42,10 @@ needs_glyphs = unittest.skipUnless(national_basemap.mapassets_build.glyphs.avail
                                    'machine; scripts/mapassets/glyphs.py generate recreates them')
 
 
-# The synthetic bundle with every glyph range the pinned fonts cover (glyph-lock.json, 6 Dec 2026). The P15-T005 fixture
+# The synthetic bundle with every glyph range the pinned fonts cover (glyph-lock.json, 6 Dec 2026) and the place icons of
+# scripts/mapassets/icons.py (23 Dec 2026). The P15-T005 fixture
 # (fd65d9d8..., three ranges) predates that and is no longer what the builder makes.
-SYNTHETIC_BUNDLE_MANIFEST_SHA256 = '93ca267237ed5f7fb5d31cf1720c120a4d2bafd51f6c3263fd70f423601ff6b0'
+SYNTHETIC_BUNDLE_MANIFEST_SHA256 = '5897d1820942d9f08d1a126a7dc2b5a0dbef7cf1b5e1b89821f38887fb839773'
 
 
 class Prepare(unittest.TestCase):
