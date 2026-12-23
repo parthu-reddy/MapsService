@@ -7,6 +7,9 @@ analyses, postal, discovery and elevation. This script adds what they lack: veri
 release address (scripts/e2e/review_release.py) and the independent map client.
 
   up      prepare the whole stack (Docker running, the pinned images pullable or present)
+  replicas  add a second gateway and Maps edge to a stack that is up (revocation.spec.ts, XC-T001)
+  publisher  add an owned publisher to a stack that is up (p05-authorization.spec.ts)
+  canary    log fetches by hostile content on a stack that is up (hostile-content.spec.ts, XC-T022)
   run     run the journeys, one browser suite at a time, through scripts/e2e/maps_session.py --live-stack
   down    remove this project's containers, volumes, networks, images and files, and prove none remain
   all     up, run, down
@@ -29,6 +32,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -289,6 +293,112 @@ def set_environment(updates):
 
 def compose(*args, timeout=200):
     return stack.run(*stack.compose_command(), *args, timeout=timeout)
+
+
+def second_edge(services):
+    """The compose services of a second gateway and Maps edge, from the first pair's own resolved settings. The new pair
+    meets on a network of its own, so neither gateway can reach the other's edge."""
+    pair = {}
+    for name in ('edge', 'gateway'):
+        copied = json.loads(json.dumps({key: value for key, value in services[name].items() if key not in ('depends_on', 'ports')}))
+        networks = {key: value for key, value in copied['networks'].items() if key != 'app'}
+        pair[f'{name}-b'] = {**copied, 'networks': {**networks, 'app-b': {'aliases': [name]}}}
+    return pair
+
+
+def routed_twice(caddyfile):
+    """The front door sends a private overlay read to the edge the request names, and says which one answered."""
+    normal = '   reverse_proxy gateway:8080\n'
+    if caddyfile.count(normal) != 1:
+        raise SystemExit('the front door no longer sends requests to the gateway in one place')
+    return caddyfile.replace(normal, """   @second {
+    path /api/v1/resources/*
+    header X-Maps-Review-Replica edge-b
+   }
+   handle @second {
+    header X-Maps-Review-Replica edge-b
+    reverse_proxy gateway-b:8080 {
+     header_up -X-Maps-Review-Replica
+    }
+   }
+   handle {
+    header X-Maps-Review-Replica edge
+    reverse_proxy gateway:8080 {
+     header_up -X-Maps-Review-Replica
+    }
+   }
+""")
+
+
+def replicas(args):
+    """Adds the second pair XC-T001 needs to a stack that is up."""
+    services = json.loads(compose('config', '--format', 'json'))['services']
+    value = json.loads(stack.REVIEW_OVERLAY.read_text())
+    value['services'].update(second_edge(services))
+    value['networks']['app-b'] = {'internal': True}
+    path = stack.RUNTIME/'Caddyfile'
+    # In place: the running front door has this very file mounted.
+    path.write_text(routed_twice(path.read_text()))
+    write_overlay(value)
+    stack.REVIEW_OVERLAY.chmod(0o600)
+    stack.step('adding a second gateway and Maps edge')
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', 'edge-b', 'gateway-b', timeout=240)
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '60', '--force-recreate', 'proxy')
+
+
+def publisher_settings(value, subject):
+    """The one account Identity lets publish, and where its second factor is; the product ships with neither."""
+    value['services']['identity']['environment'].update({
+        'IDENTITY_MAPS_PUBLISHERSUBJECT': subject, 'IDENTITY_MAPS_PUBLISHERPASSWORDFILE': '/run/maps-publisher/password-hash'})
+    value['services']['identity']['volumes'] = ['publisher_factor:/run/maps-publisher:ro']
+    value.setdefault('volumes', {})['publisher_factor'] = {}
+    return value
+
+
+def publisher(args):
+    """Gives a stack that is up what p05-authorization.spec.ts needs: an owned publisher with a second factor, and the
+    reviewed road publication and machine export switches."""
+    login = {'subject': str(uuid.uuid4()), 'phone': '9000'+str(secrets.randbelow(1000000)).zfill(6), 'password': secrets.token_urlsafe(28)}
+    control = ROOT/'.tools/p05-complete/control'
+    control.mkdir(parents=True, exist_ok=True)
+    file = control/'publisher-login.json'
+    file.unlink(missing_ok=True)
+    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as out:
+        json.dump(login, out)
+    for name, switch in (('java-adapter', 'reviewed_machine_exports'), ('routing-config', 'reviewed_road_publication')):
+        path = stack.PRIVATE/f'{name}.json'
+        path.write_text(json.dumps(json.loads(path.read_text()) | {switch: True}))
+    stack.step('adding an owned publisher with a second factor')
+    hashed = stack.run('/usr/sbin/htpasswd', '-niBC', '12', 'fixture', input=login['password']+'\n').strip().split(':', 1)[1]
+    write_overlay(publisher_settings(json.loads(stack.REVIEW_OVERLAY.read_text()), login['subject']))
+    stack.REVIEW_OVERLAY.chmod(0o600)
+    volume, image = f'{PROJECT}_publisher_factor', docker('inspect', '--format', '{{.Image}}', f'{PROJECT}-database-1')
+    docker('volume', 'create', '--label', f'com.docker.compose.project={PROJECT}', '--label', 'com.docker.compose.volume=publisher_factor', volume)
+    stack.run('docker', 'run', '--rm', '--interactive', '--pull', 'never', '--network', 'none', '--user', '0',
+              '--mount', f'type=volume,src={volume},dst=/factor', '--entrypoint', '/bin/sh', image, '-c',
+              'umask 077; cat > /factor/password-hash && chown 1000:1000 /factor/password-hash', input=hashed+'\n')
+    stack.run(*stack.compose_command(), 'exec', '--no-TTY', 'identity-database', 'sh', '-c',
+              'exec psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+              input=f"INSERT INTO users(id,phone_number) VALUES ('{login['subject']}','{login['phone']}');")
+    compose('run', '--rm', '--no-deps', 'secrets-init')
+    edges = [name for name in ('edge', 'edge-b') if name in json.loads(compose('config', '--format', 'json'))['services']]
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '180', '--force-recreate', 'identity', *edges, timeout=240)
+
+
+def with_canary(caddyfile, recipe):
+    """The front door also answers, and alone logs, the address hostile content would fetch if it ever ran."""
+    start = '{$MAPS_PUBLIC_HOST} {\n'
+    if caddyfile.count(start) != 1 or recipe in caddyfile:
+        raise SystemExit('the front door has no single site to add the canary to')
+    return caddyfile.replace(start, start+recipe)
+
+
+def canary(args):
+    """Adds the fetch canary XC-T022 needs to a stack that is up."""
+    path = stack.RUNTIME/'Caddyfile'
+    path.write_text(with_canary(path.read_text(), (ROOT/'tests/fixtures/local-stack/hostile-content-caddy.conf').read_text()))
+    stack.step('adding the fetch canary')
+    compose('up', '--no-deps', '--detach', '--wait', '--wait-timeout', '60', '--force-recreate', 'proxy')
 
 
 def map_images():
@@ -576,7 +686,7 @@ def down(_):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('action', choices=['up', 'run', 'down', 'all'])
+    parser.add_argument('action', choices=['up', 'replicas', 'publisher', 'canary', 'run', 'down', 'all'])
     parser.add_argument('--port', type=int, default=8444)
     parser.add_argument('--profile', action='append', choices=PROFILES)
     choice = parser.add_mutually_exclusive_group()
@@ -598,7 +708,7 @@ def main():
             return 0 if run(args) else 1
         finally:
             down(args)
-    return 1 if {'up': up, 'run': run, 'down': down}[args.action](args) is False else 0
+    return 1 if {'up': up, 'replicas': replicas, 'publisher': publisher, 'canary': canary, 'run': run, 'down': down}[args.action](args) is False else 0
 
 
 if __name__ == '__main__':

@@ -123,6 +123,38 @@ class OwnedOnly(unittest.TestCase):
         self.assertNotIn('pinned/caddy', [argument for call in asked for argument in call])
         self.assertFalse([call for call in asked if call[0] == 'pull'])
 
+    def test_the_second_edge_is_the_first_ones_copy_on_its_own_network(self):
+        first = {'image': 'edge:1', 'networks': {'app': {'aliases': ['edge']}, 'data': None}, 'ports': ['1:1'], 'depends_on': {'database': {}}}
+        pair = review.second_edge({'edge': first, 'gateway': {'image': 'gateway:1', 'networks': {'app': None, 'ingress': None}}})
+        self.assertEqual(pair, {'edge-b': {'image': 'edge:1', 'networks': {'data': None, 'app-b': {'aliases': ['edge']}}},
+                                'gateway-b': {'image': 'gateway:1', 'networks': {'ingress': None, 'app-b': {'aliases': ['gateway']}}}})
+        self.assertIn('ports', first)
+
+    def test_the_front_door_names_the_edge_that_answered_and_refuses_a_file_it_does_not_know(self):
+        written = review.routed_twice((ROOT/'deploy/Caddyfile.production.example').read_text())
+        self.assertEqual(written.count('reverse_proxy gateway-b:8080'), 1)
+        self.assertEqual(written.count('reverse_proxy gateway:8080'), 1)
+        self.assertEqual(written.count('header_up -X-Maps-Review-Replica'), 2)
+        with self.assertRaises(SystemExit):
+            review.routed_twice(written)
+
+    def test_the_canary_joins_the_front_door_once(self):
+        file = (ROOT/'deploy/Caddyfile.production.example').read_text()
+        recipe = (ROOT/'tests/fixtures/local-stack/hostile-content-caddy.conf').read_text()
+        written = review.with_canary(review.routed_twice(file), recipe)
+        self.assertIn(recipe.rstrip(), written)
+        self.assertIn('gateway-b:8080', written)
+        with self.assertRaises(SystemExit):
+            review.with_canary(written, recipe)
+
+    def test_a_publisher_is_one_account_whose_second_factor_only_identity_can_read(self):
+        value = review.publisher_settings(review.overlay({name: name for name in review.PULLED}), 'subject-1')
+        identity = value['services']['identity']
+        self.assertEqual(identity['environment']['IDENTITY_MAPS_PUBLISHERSUBJECT'], 'subject-1')
+        self.assertEqual(identity['volumes'], ['publisher_factor:/run/maps-publisher:ro'])
+        self.assertEqual([name for name, service in value['services'].items() if 'publisher_factor' in json.dumps(service)], ['identity'])
+        self.assertIn('IDENTITY_MAPS_CREDENTIALLIFETIME', identity['environment'])
+
     def test_an_unverified_identity_jar_is_refused(self):
         jar = self.root/'identity.jar'
         jar.write_bytes(b'not the verified build')
