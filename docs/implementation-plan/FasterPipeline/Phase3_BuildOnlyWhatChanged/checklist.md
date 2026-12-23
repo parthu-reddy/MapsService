@@ -24,9 +24,10 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Built 23 December: the five checks in `scripts/testing/pipeline_checks.py`, class `WorkflowScripts` in `tests/deploy/test_registry.py` (the Java, mirror, join and hand-over
       scripts run by bash, which jobs a refresh starts, and what joins the jobs), and 47 planted defects in `tests/deploy/mutations/pipeline3.json`. `phase3 --run 51213855266`
       passes all five checks. All 47 defects are caught, and so are those of `publish_plan.json` (21), `image_inputs.json` (6), `pins.json` (12) and `publish_gate.json` (2).
-- [ ] **P3.7 · Opus** (after P3.6): Review. Watch one ordinary ship with a Go change and one with a web-only change, and confirm what was built. Commit and record
+- [x] **P3.7 · Opus** (after P3.6): Review. Watch one ordinary ship with a Go change and one with a web-only change, and confirm what was built. Commit and record
       lessons.
       Review done 23 December. Eleven defects of the reviewer's own: four were caught, one changes nothing, and six in what joins the jobs survived until tests were added (CP-136).
       The Go ship counts: run 51213855266 for `8080496b7` built `tools`, `public` and `release`, the three images whose inputs changed, and its pins commit `34333d1a0` changed only
       those three files. `pipeline_checks.py phase3` worked both out again from the commit. Ship receipt: `20261223T010809Z-ship.json`, passed, 698 s.
-      **Open: the web-only ship.** Everything else in this package is done.
+      The web-only ship, 23 December: `8fbb93fc1` (three web files and their test), publish run 51226638263. It built no image, made no pins commit and left all 14 pins as they were;
+      `pipeline_checks.py phase3` passes all five checks on it. Ship receipt: `20261223T022425Z-ship.json`, passed, 589 s.
