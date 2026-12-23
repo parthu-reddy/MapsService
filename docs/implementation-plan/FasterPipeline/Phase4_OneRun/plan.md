@@ -23,7 +23,7 @@ Today: checks (10.4 min), then a second run that first asks GitHub whether the c
 
 ## P4.1 design, 23 December 2026
 
-Written from the source at `6651d5584`. The experiment has **not** been run: it waits for P3.7 and for the user's yes to its public window. Nothing below is built yet.
+Written from the source at `6651d5584`. The experiment ran on 23 December, with the user's yes; its result and the chosen rule are at the end.
 
 ### What the first real ships show
 
@@ -78,3 +78,15 @@ Expected window: 2 to 3 minutes, and at most 20 (the command's own limit).
 
 In every case it also closes on any failure, when the ship's output ends, at the 40-minute limit, and by the watchdog, as today. Closing after the pins are fetched, not before,
 also keeps that `git fetch` away from the moment of the change, when GitHub may answer that the repository is disabled.
+
+### Result and decision
+
+Run 51232475305 on `4ea463614`; the record is [window-experiment.json](window-experiment.json). Public from 02:54:01 to 02:55:13 UTC, then read back as private.
+
+- **Running jobs survive.** Seven group jobs were running at the switch (the eighth, `web`, had just passed). All seven ended with success, the last 99 s after it.
+- **A job that starts later is refused.** `verify` was created 99 s after the switch, got no machine, and failed with GitHub's billing message.
+- Not tested: a job already queued, but without a machine, at the switch. The rule treats it as refused.
+
+**Decision, the second row of the table:** `ship_public.py` closes the window when `cleanup` runs and its checkout has finished, or the run has ended. The checkout is part
+of the rule because GitHub may answer that a repository is disabled just after a change of visibility. The deploy does not wait for this. No job may ever be added after
+`cleanup`, or beside it without joining the rule: it would be refused.
