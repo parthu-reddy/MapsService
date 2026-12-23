@@ -6,32 +6,30 @@ Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you c
 
 - MapsService: branch `claude/ux-phases-5-8-d7c76d`, local only, on top of `77bb3aac1`. Worktree `.claude/worktrees/ux-phases-5-8-d7c76d`.
 - ApiGateway: `a617ad4` (type-ahead) and `af88da5` (saved places) on `codex/maps-production-integration` in
-  `~/Documents/MapsDependenciesClones.nosync/ApiGateway`, local only, on top of `8ad37f8`. The text for pull request 13 is the last section of
-  `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`.
+  `~/Documents/MapsDependenciesClones.nosync/ApiGateway`, on top of `8ad37f8`. The text for pull request 13 is the last section of
+  `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`. Both are pushed since; see below.
 - `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
 
 ## State
 
 - Built and committed: everything of phases 5 to 8 that needs no decision, and CI/CD phase 7 (merged here, its three checks passed).
 - The main checks ran once and passed; each phase's checklist has its record. P7.4 to P7.8 are built but unticked, because their lines wait for others.
-- Not built: the India type-ahead index (P5.7), the fonts for seven scripts and what follows them (P8.3, P8.5, P8.6), the rest of P8.8.
+- Not built: the India type-ahead index (P5.7) and the rest of P8.8. The fonts (P8.3, P8.5) are on the branch named below.
 - **Out of date, not run:** about 19 files under `tests/e2e` that name old controls or sentences, among them `private-projections*`,
   `directions/routes.spec.ts`, `search/search.spec.ts`, `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`,
   `releasepool/workspace-*` and `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; the tools `scripts/searchui/finalize.py`,
   `scripts/postalexplorer`, `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`
   and `scripts/testing/ux_baseline.mjs`; and `interaction-map.json` of phase 1, about 745 rows behind. No hosted check runs any of them.
 
-## What waits for the user
+## The ship is prepared on another branch
 
-Ask these together, once. None is approved.
+`SHIP-HANDOFF.md` on `claude/maps-phases-5-8-ship` is newer than this file on approvals and steps. Two branches must be merged into it: this one, and
+`claude/access-and-fonts-76d157` (`6654669b1`: the seven fonts, P8.5, and by its own record both access suites passed). They conflict only in this file.
 
-1. Push and ship phases 5 to 8 with CI/CD phase 7. The gateway goes first: it only widens what is allowed.
-2. Push the gateway branch (pull request 13).
-3. Download the pinned Keycloak image, for `make permissions-test` and `make delivery-test`. **Both must pass before the ship,** because it brings
-   the controls of saved places (P7.4).
-4. U3: where to build the India type-ahead index. Until then the site ships with type-ahead off, and Enter still searches.
-5. Download seven Noto font files (Tamil, Telugu, Malayalam, Bengali, Gujarati, Gurmukhi, Odia) from the `notofonts/noto-fonts` commit already pinned in
-   `experiments/P02/cartographic/fonts/font-lock.json`. P8.3 and the pictures of P8.5 wait for them. The ship does not.
+- **Approved and done, by that hand-off and git:** the Keycloak and font downloads; the push of gateway commits `a617ad4` and `af88da5`.
+  `ec651aa` (fonts) is committed on the gateway branch and not pushed.
+- **Not approved:** merging into `main`, the ship, and U3 (where to build the India type-ahead index). Ask for merge and ship once, together.
+- The browser checks here ran without the fonts branch, which also repairs the MapLibre worker. After the merge, run `staging_main_checks.mjs OUT_DIR --preview` once more.
 
 ## CI/CD phase 7 goes out in the same ship
 
