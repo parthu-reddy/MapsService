@@ -128,5 +128,57 @@
       "tests.deploy.test_ship"
     ],
     "expect": "test_the_scan_is_started_last"
+  },
+  {
+    "name": "queued_cleanup_closes",
+    "file": "scripts/deploy/ship_public.py",
+    "old": "(job['status'] == 'completed' or any(",
+    "new": "(job['status'] == 'completed' or not job['steps'] or any(",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship_public"
+    ],
+    "expect": "test_waits_until_the_checkout_of_cleanup_is_done"
+  },
+  {
+    "name": "unobservable_run_cancelled",
+    "file": "scripts/deploy/ship.py",
+    "old": "                raise Failed('publish_images_unobservable'",
+    "new": "                cancel(run_id)\n                raise Failed('publish_images_unobservable'",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_too_many_failed_polls_are_unobservable"
+  },
+  {
+    "name": "half_the_outage_tolerated",
+    "file": "scripts/deploy/ship.py",
+    "old": "POLL_FAILURES = 60//POLL",
+    "new": "POLL_FAILURES = 3",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_too_many_failed_polls_are_unobservable"
+  },
+  {
+    "name": "failure_after_pins_fails_the_ship",
+    "file": "scripts/deploy/ship.py",
+    "old": "        if pins_passed(jobs):\n            return run_id\n",
+    "new": "        if pins_passed(jobs) and not any(j['conclusion'] == 'failure' for j in jobs):\n            return run_id\n",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "tests.deploy.test_ship"
+    ],
+    "expect": "test_a_failed_cleanup_does_not_stop_the_ship"
   }
 ]

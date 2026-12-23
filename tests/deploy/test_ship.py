@@ -249,6 +249,7 @@ class Follow(unittest.TestCase):
         actions = Actions(ship.Failed('command_failed', 'gh run view'))
         self.assertEqual(self.fails(actions).kind, 'publish_images_unobservable')
         self.assertEqual(len(actions.of('gh', 'run', 'view')), ship.POLL_FAILURES+1)
+        self.assertEqual(self.clock.now, 60, 'an outage of a minute is tolerated, however often GitHub is asked')
         self.assertFalse(actions.of('gh', 'run', 'cancel'))
 
 
