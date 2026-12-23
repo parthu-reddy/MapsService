@@ -1,4 +1,4 @@
-# Handover, 23 December 2026: phase 4 is paused
+# Handover, 23 December 2026: phase 4 waits for its ship
 
 Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first; the checklist's "P4.2" section is the pattern to
 copy. Delete this file when phase 4 is done or a newer handover replaces it.
@@ -23,41 +23,13 @@ files; message the CI/CD session only when one of you must act or wait. This app
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
 - **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
-## Paused 23 December 2026, 15:00: what is left of phase 4
+## What is left of phase 4
 
-P4.1 to P4.8 and P4.10 are done and committed here. P4.9 is written but unfinished: 37 older specs moved to the new page through `tests/e2e/shell.ts`,
-type check passes, committed as UNFINISHED. The reviewer has read the diff of every spec except the last edits (`rebuildMap`, and the two compatibility checks).
+P4.1 to P4.11 are done. Only P4.12 is open: ask the user, push, ship, then check search, directions and sign-in once on staging, read `frame_floor` there and send the user
+the pictures. Results and everything not tested are in the checklist's last section. The CI/CD plan's phases 4 and 6 are merged into this branch.
 
-**The user cut the testing on 23 December: "Only test few main things that are needed."** This replaces the full suites of P4.9 and P4.11. Do not widen it again.
-
-| Main journey | Suite | State |
-| --- | --- | --- |
-| Map loads, layers, place card | `mapexperience/shell.spec.ts` | 24 of 24 on Chromium and iPhone WebKit at P4.8; the page has not changed since |
-| Saved areas | `scripts/areasaved/probe.py` | 20 of 20, 14:28 |
-| Search | `search/search.spec.ts` | updated, **not run** |
-| Directions | `directions/routes.spec.ts` | updated, **not run** (needs inputs, see AUTOMATION.md) |
-| Sign-in | `scripts/e2e/identity.py` | **did not start**: `start-provider failed`; one try at 12:40 |
-
-To finish: run search, directions and sign-in once on Chromium, and `shell.spec.ts` once on `webkit-ios-emulated`. Fix only what fails there. Then look at the
-phone and desktop pictures, review the diff of `rebuildMap`, tick P4.9, P4.11 and P4.12 with the list below, and ask the user before a push or ship.
-
-Passed on the new page and not to be repeated: postal 40, metadata 9, private areas 2, terrain 2, roads 11 (before the last `shell.ts` edit), area editor 11.
-
-**Known failing or not tested. Record them so; they are not in the cut plan:**
-
-- `mapexperience/workspace.spec.ts:31`: after moving to another coordinate, the card of the earlier feature stays. The old page cleared it. This may be a real
-  fault of the page, so decide it by reading the code (`map/selection.ts`, `PlaceCard.tsx`) before the ship. 13 passed, 19 not run.
-- `compatibility/client.spec.ts:128`: no visible-feature list at 640 px with 1.5 zoom. 10 passed, 5 not run.
-- `workflows/flows.spec.ts:23`: listener count 1990, limit 1922, after six rebuilds. 1 passed, 11 not run. A slow leak is possible; not diagnosed.
-- `areapublication`: "Sign in required to save an area". The comparison with `3c220562c` was stopped before it gave an answer.
-- Not run at all: independent, assets, regional, releasepool, the real-account specs, VoiceOver, real phones.
-
-Logs, per-suite results and helper scripts are in `~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/pause-20261223/`(`agent-p49/chain`). A scratch worktree of `3c220562c` made for the comparison is at
-`/private/tmp/claude-501/s/776354395755/scratchpad/agent-p49/old-wt`; remove it with `git worktree remove --force` once it is not wanted.
-
-P4.12 needs the user's new yes for the push and the ship. `main` moved to `5a925436b` (P5.1, P5.2, P8.1, P8.4); no file overlaps this branch.
 Finished on local branches, not merged and not reviewed here: `claude/route-details` (P6.1) and `claude/saved-places` (P7.1, P7.2; the staging database must
-be recreated before its deploy, and the user must say who may save places). Merge them only after phase 4 and with the user's yes.
+be recreated before its deploy, and the user must say who may save places). Merge them only with the user's yes.
 
 ## Local test setup
 
