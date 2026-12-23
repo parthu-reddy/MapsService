@@ -6190,3 +6190,16 @@ Prevention rules:
 - The engine does not know the original-source access rules. Ask it for candidates (`/locate`) and choose among them with those rules.
 - Try a routing change on the pinned India graph with real places before trusting it. The fixtures have no private grounds.
 - A further attempt must not replace a clear refusal with an outage code (`TestAFurtherSearchNeverMakesTheAnswerWorse`).
+
+## CP-147: The first search for a name can wait for the disk although every repeat is fast
+
+Observed 23 Dec 2026. A place search ended at the gateway's 3-second limit while repeats took 0.1 s. The India search database is on a
+network disk, and a search for common words reads thousands of separate blocks: one unseen name took 2.7 s for 6,159 blocks.
+Measured on the server with 25 unseen names before and 25 others after its files were read into memory: 3 took over 1 s (longest 1.9 s)
+before, none after (longest 0.17 s), and the median went from 77 ms to 16 ms.
+
+Prevention rules:
+
+- Measure search with names that nobody has asked for since the start. A repeated name measures memory, not the service.
+- `deploy/nominatim-serve.sh` reads the search files (11.4 GB) at start, in about 3.5 minutes; searches in that time can still be slow.
+- The container's memory limit counts those files. When the search data grows, raise the limit with it (`tests/deploy/test_nominatim_serve.py`).

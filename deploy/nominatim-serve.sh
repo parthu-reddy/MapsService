@@ -41,6 +41,24 @@ gunicorn --bind 0.0.0.0:8080 --workers "${MAPS_SEARCH_WORKERS:-2}" --worker-clas
   --timeout 30 --graceful-timeout 20 --worker-tmp-dir /tmp --no-control-socket nominatim_api.server.falcon.server:run_wsgi &
 api_pid=$!
 log api started
+
+# Read the files that a search needs into memory now. On the server's network disk each block read alone takes 0.4 ms, so
+# the first search for a name of common words needed up to 3 s, the gateway's limit; from memory it takes 0.1 s. This runs
+# beside the service, smallest gain last: the word lists and indexes, then the search rows, then the places themselves.
+warm() {
+  local started=$SECONDS relation path bytes=0 size
+  for relation in word idx_word_word_token idx_word_full_word idx_search_name_name_vector idx_search_name_nameaddress_vector \
+    idx_search_name_place_id idx_place_id idx_place_addressline_place_id search_name placex; do
+    path=$("$pg/psql" -h /tmp -d nominatim -At -c "SELECT pg_relation_filepath('$relation')" 2>/dev/null) || path=''
+    if [ -z "$path" ] || ! size=$(cat "/data/db/$path" $(compgen -G "/data/db/$path.[0-9]*" || true) 2>/dev/null | wc -c); then
+      log warm failed ",\"relation\":\"$relation\",\"error_kind\":\"relation_unreadable\""
+      return
+    fi
+    bytes=$((bytes + size))
+  done
+  log warm finished ",\"bytes\":$bytes,\"seconds\":$((SECONDS - started))"
+}
+warm &
 wait -n "$pg_pid" "$api_pid" || true
 log engine exited ',"error_kind":"engine_process_exited"'
 stop 1

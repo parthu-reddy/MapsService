@@ -1,0 +1,55 @@
+"""deploy/nominatim-serve.sh reads the search files into memory at start, so that a visitor's search does not wait for the disk."""
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = (ROOT/'deploy/nominatim-serve.sh').read_text()
+
+
+class WarmSearchFiles(unittest.TestCase):
+    def warm(self, missing=None):
+        """Run the script's own warm function on files of known size; psql names the file after the relation."""
+        function = re.search(r'^warm\(\) \{.*?^\}', SCRIPT, re.M | re.S).group(0)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'psql').write_text('#!/bin/bash\nname=${@: -1}; name=${name#*\\(\\\'}; echo "base/${name%%\\\'*}"\n')
+            (root/'psql').chmod(0o755)
+            (root/'base').mkdir()
+            for name in re.search(r'for relation in (.*?); do', function, re.S).group(1).replace('\\', '').split():
+                if name != missing:
+                    (root/'base'/name).write_bytes(b'x' * 10)
+            # PostgreSQL keeps a large table in 1 GB files: name, name.1, name.2; the free space map is not needed.
+            for name, size in (('placex.1', 100), ('placex.2', 1000), ('placex_fsm', 5)):
+                (root/'base'/name).write_bytes(b'x' * size)
+            log = re.search(r'^log\(\).*$', SCRIPT, re.M).group(0)
+            done = subprocess.run(['bash', '-c', f'set -euo pipefail\npg={root}\n{log}\n{function}\nwarm'.replace('/data/db', str(root))],
+                                  capture_output=True, text=True, timeout=20)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_every_file_of_every_relation_is_read(self):
+        result = self.warm()
+        self.assertEqual((result['stage'], result['event'], result['bytes']), ('warm', 'finished', 10 * 10 + 1100))
+
+    def test_an_unreadable_relation_is_named_and_does_not_stop_the_service(self):
+        result = self.warm(missing='search_name')
+        self.assertEqual((result['event'], result['relation'], result['error_kind']), ('failed', 'search_name', 'relation_unreadable'))
+
+    def test_it_runs_beside_the_service_and_its_end_does_not_end_the_service(self):
+        after = SCRIPT.split('api_pid=$!')[1]
+        self.assertRegex(after, r'(?m)^warm &$')
+        self.assertIn('wait -n "$pg_pid" "$api_pid"', after)
+        self.assertLess(after.index('\nwarm &\n'), after.index('wait -n'))
+
+    def test_the_memory_limit_holds_what_is_read(self):
+        # The files are 11.4 GB (24 December 2026); the kernel counts them against the container's limit.
+        services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']
+        self.assertGreaterEqual(int(services['nominatim']['mem_limit'][:-1]), 12 * 1024)
+
+
+if __name__ == '__main__':
+    unittest.main()
