@@ -1,6 +1,6 @@
 import {test as base,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
-import {COPY} from '../../../apps/web/src/shell/copy';
+import {COPY,LABEL} from '../../../apps/web/src/shell/copy';
 import {chooseStyle,freeCentre,openLevel,zoomIn,rebuildMap} from '../shell';
 const url=process.env.MAPS_ASSET_CLIENT!,origin=process.env.MAPS_ASSET_ORIGIN!,inspectorFixture=process.env.MAPS_INSPECTOR_FIXTURE==='owned-disposable';
 const test=base.extend<{audit:{requests:{url:string;status?:number}[];errors:string[]}}>({audit:[async({page,context,browser},use,info)=>{
@@ -84,16 +84,16 @@ test('location has no request before action, shows fresh granted mock and preven
  await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toContainText('Location shown');expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(1);
  await expect(page.locator('.maplibregl-marker')).toHaveCount(1);await openLevel(page,'home');await expect(page.getByRole('button',{name:'Share',exact:true})).toBeDisabled();expect(page.url()).not.toContain('77.60123');expect(audit.requests.every(r=>!r.url.includes('77.60123'))).toBe(true);
 });
-for(const fault of ['denied','timeout','unavailable','silent','unsupported','insecure'])test('location '+fault+' leaves ordinary browsing usable',async({page})=>{
+for(const [name,fault] of [['denied','denied'],['timeout','timedOut'],['unavailable','unavailable'],['silent','silent'],['unsupported','unsupported'],['insecure','insecure']] as const)test('location '+name+' leaves ordinary browsing usable',async({page})=>{
  // Explicit platform fault injection only; all interactions use rendered controls.
  await page.addInitScript(f=>{if(f==='insecure')Object.defineProperty(window,'isSecureContext',{value:false});else if(f==='unsupported')Object.defineProperty(navigator,'geolocation',{value:undefined});else if(f==='silent')navigator.geolocation.getCurrentPosition=()=>{};else navigator.geolocation.getCurrentPosition=(_ok,err)=>err?.({code:f==='denied'?1:f==='unavailable'?2:3,message:'Owned platform fixture',PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2,TIMEOUT:3});},fault);
- await open(page);await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toContainText(fault==='denied'?'denied':['timeout','silent'].includes(fault)?'timed out':fault==='unavailable'?'unavailable':fault==='unsupported'?'unsupported':'secure connection',{timeout:15000});await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await point(page,'77.6','12.975');await expect(page.getByLabel('Map view')).toContainText('77.600000');
+ await open(page);await page.getByRole('button',{name:'Locate me',exact:true}).click();await expect(page.getByRole('status',{name:'Location status'})).toHaveText(COPY.location[fault==='silent'?'timedOut':fault],{timeout:15000});await expect(page.locator('.maplibregl-marker')).toHaveCount(0);await point(page,'77.6','12.975');await expect(page.getByLabel('Map view')).toContainText('77.600000');
 });
 test('superseded resource request cannot restore the old style; Retry recovers resource failure',async({page,context})=>{
  let held!:()=>void;const barrier=new Promise<void>(r=>held=r);let delay=true;
  await context.route('**/release.json',async route=>{if(delay){delay=false;await barrier;}await route.continue().catch(()=>{});});
- await page.goto(url);await expect(status(page)).toContainText('Checking');await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
- await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText('The map didn\'t load. Check your connection and try again.',{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
+ await page.goto(url);await expect(status(page)).toHaveText(COPY.map.loading);await chooseStyle(page,'Dark');await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});held();await expect(status(page)).toHaveText('Dark map ready.');
+ await context.route('**/glyphs/0-255.pbf',route=>route.fulfill({status:404,body:'Owned fault'}));await rebuildMap(page);await expect(status(page)).toHaveText(COPY.map.failed,{timeout:20000});await context.unroute('**/glyphs/0-255.pbf');await page.getByRole('button',{name:'Retry map',exact:true}).click();await expect(status(page)).toHaveText('Dark map ready.',{timeout:25000});
 });
 test('late tile response cannot restore old style filter or selection',async({page,context})=>{
  let release!:()=>void,entered!:()=>void,completed!:()=>void,first=true;
@@ -129,7 +129,7 @@ if(inspectorFixture){
    if(fault==='missing'){await route.fulfill({response,status:404,json:{error:{code:'FEATURE_NOT_FOUND',detail:'PRIVATE-INSPECTOR-CANARY'}}});return;}
    const body=await response.json();if(fault==='wrong-id'){body.features[0].id='osm:way:4';body.features[0].osm_type='way';}else body.features[0].name={secret:'PRIVATE-INSPECTOR-CANARY'};await route.fulfill({response,json:body});
   });
-  await load.click();await expect(detail.getByRole('status')).toContainText(fault==='missing'?'no longer available':fault==='wrong-id'?'does not match':'inconsistent');await expect(detail.locator('dl')).toHaveCount(0);await expect(page.locator('body')).not.toContainText('PRIVATE-INSPECTOR-CANARY');
+  await load.click();await expect(detail.getByRole('status')).toHaveText(fault==='missing'?COPY.search.gone:fault==='wrong-id'?LABEL.sourceDetailDoesNot:COPY.search.inconsistent);await expect(detail.locator('dl')).toHaveCount(0);await expect(page.locator('body')).not.toContainText('PRIVATE-INSPECTOR-CANARY');
   await expect.poll(()=>failures.length).toBe(1);const failure=failures[0];expect(Object.keys(failure).sort()).toEqual(['cause','elapsed_ms','operation','run_id','stage']);expect(failure.run_id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);expect(failure.stage).toBe(fault==='missing'?'request':fault==='wrong-id'?'selection_validation':'source_validation');expect(failure.cause).toBe(fault==='missing'?'request_failed':fault==='wrong-id'?'feature_mismatch':'source_invalid');expect(Number(failure.elapsed_ms)).toBeGreaterThanOrEqual(0);expect(JSON.stringify(failures)).not.toMatch(/CANARY|osm:|coordinates|token|secret/);
   await context.unroute('**/search/features/osm:node:4?*');await load.click();await expect(detail.getByRole('status')).toHaveText('Source detail loaded from this map version.');await expect(detail).toContainText('Unknown name');
  });
@@ -152,7 +152,7 @@ if(inspectorFixture){
   }
  });
  for(const fault of ['deleted','stale'])test('canonical inspector gives explicit '+fault+' tile-reference state',async({page,context},info)=>{
-  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByRole('status',{name:'Selection status'})).toContainText('unavailable in this view or release');await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
+  const query=new URLSearchParams({tile:fault==='deleted'?'osm:node:6':'osm:way:1',tile_release:fault==='deleted'?process.env.MAPS_INSPECTOR_TILE_REVISION!:'f'.repeat(64)});await open(page,'?'+query);await expect(page.getByRole('status',{name:'Selection status'})).toHaveText(COPY.map.selectionGone);await expect(page.getByLabel('Canonical feature detail')).toHaveCount(0);
   if(fault==='deleted'){
    const pin=await (await context.request.get(new URL(url).origin+'/inspector/v1/context')).json();const response=await context.request.get(new URL(url).origin+'/inspector/v1/sets/'+pin.release+'/search/features/osm:node:6?lang=en');expect(response.status()).toBe(404);expect((await response.json()).error.code).toBe('FEATURE_NOT_FOUND');await info.attach('deleted-source-refusal',{body:Buffer.from(JSON.stringify({release:pin.release,id:'osm:node:6',status:response.status(),headers:response.headers(),body:await response.json()})),contentType:'application/json'});
   }

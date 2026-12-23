@@ -1,4 +1,5 @@
 import {expect,type Page} from '@playwright/test';
+import {COPY} from '../../apps/web/src/shell/copy';
 
 /** How every spec of the product's own page moves around the shell: one sheet, one level of it shown at a time. */
 export type Level='home'|'results'|'directions'|'layers'|'pin-code'|'studio'|'account';
@@ -87,6 +88,6 @@ export async function contextLoss(p:Page,selector:string){return p.locator(selec
 /** Retry is offered only while the map has failed, so a healthy map is rebuilt by really losing its graphics first.
  * `beforeRetry` runs between the failure and the press, for a measurement that starts at the press. */
 export async function rebuildMap(p:Page,beforeRetry?:()=>Promise<unknown>){
- await contextLoss(p,'.map-canvas canvas');await expect(p.getByRole('status',{name:'Map status'})).toContainText('Map graphics were interrupted');
+ await contextLoss(p,'.map-canvas canvas');await expect(p.getByRole('status',{name:'Map status'})).toHaveText(COPY.map.lostGraphics);
  await beforeRetry?.();await p.getByRole('button',{name:'Retry map',exact:true}).click();
 }
