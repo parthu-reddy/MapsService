@@ -63,3 +63,13 @@ Both are on staging since `6cd5e1888`. Nothing reaches them yet: the gateway has
 - **Staging database.** Nothing is recreated: 0005 is unchanged, 0035 replaces its kind check and 0036 adds the first-save rule (changed at the merges, 23 December).
 - **Gateway.** The policies are ApiGateway `af88da5`, local only (P7.3).
 - **Erasure.** No route deletes a place for good; archive only hides it. The plan asks for no more.
+
+## Why the live site hides three panels (read for P6.7 and P7.6, 23 December 2026)
+
+Read in the source, not tried on the live site. `Levels.tsx` hides all three behind `!release`.
+
+- **Saved routes: a server part is missing, so they stay hidden there.** Saving needs the ticket `save_selection`, which `internal/savedroutes` checks against
+  `runtime.Selections`. Only `internal/routing/directions.go` issues it. The live site's directions come from `internal/nationalrelease`, which has no such
+  field. A Save action on the live route card needs a server change first.
+- **Analyses: the same.** They are served by `internal/routing`; `internal/nationalrelease` has no analysis route.
+- **Relations: the service is mounted** in `internal/edge/areas.go` for a signed-in caller. The plan keeps it where its scopes allow, in Studio.
