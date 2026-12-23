@@ -1,0 +1,262 @@
+[
+ {
+  "name": "checks_run_in_the_working_folder",
+  "file": "scripts/deploy/preflight.py",
+  "old": "        results = {} if stopped else run_checks(copy/'tree', logs, run_id, stopped)\n",
+  "new": "        results = {} if stopped else run_checks(ROOT, logs, run_id, stopped)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_the_working_folder_does_not_change_the_result"
+ },
+ {
+  "name": "pass_record_of_another_commit_counts",
+  "file": "scripts/deploy/preflight.py",
+  "old": "            and record.get('commit') == commit and isinstance(record.get('seconds'), dict)\n",
+  "new": "            and isinstance(record.get('seconds'), dict)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_only_a_pass_record_of_the_same_commit_counts"
+ },
+ {
+  "name": "one_check_left_out",
+  "file": "scripts/deploy/preflight.py",
+  "old": "HOSTED = ('repository-guard', 'foundation', 'deploy', 'contracts-check')  # stages of ci.py\n",
+  "new": "HOSTED = ('repository-guard', 'foundation', 'contracts-check')  # stages of ci.py\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_every_failed_check_is_reported_and_keeps_a_private_log"
+ },
+ {
+  "name": "exit_code_ignored",
+  "file": "scripts/deploy/preflight.py",
+  "old": "                    kind = 'check_failed' if process.returncode else None\n",
+  "new": "                    kind = 'check_failed' if False else None\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_failing_foundation_test_stops_a_ship_before_any_github_call"
+ },
+ {
+  "name": "only_the_first_failure_reported",
+  "file": "scripts/deploy/preflight.py",
+  "old": "    for name in failed:\n",
+  "new": "    for name in failed[:1]:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_every_failed_check_is_reported_and_keeps_a_private_log"
+ },
+ {
+  "name": "a_failure_leaves_a_record",
+  "file": "scripts/deploy/preflight.py",
+  "old": "    if failed:\n",
+  "new": "    if False:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_failure_leaves_no_record"
+ },
+ {
+  "name": "time_limit_ignored",
+  "file": "scripts/deploy/preflight.py",
+  "old": "                    if time.monotonic()-started < CHECK_LIMIT:\n",
+  "new": "                    if True:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_check_over_its_time_limit_is_a_named_failure"
+ },
+ {
+  "name": "sigterm_not_caught",
+  "file": "scripts/deploy/preflight.py",
+  "old": "SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)\n",
+  "new": "SIGNALS = (signal.SIGINT, signal.SIGHUP)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_sigterm_leaves_no_copy_and_no_check"
+ },
+ {
+  "name": "sigint_left_ignored_for_the_checks",
+  "file": "scripts/deploy/preflight.py",
+  "old": "SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)\n",
+  "new": "SIGNALS = (signal.SIGTERM, signal.SIGHUP)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_checks_get_sigint_even_when_the_preflight_started_with_it_ignored"
+ },
+ {
+  "name": "checks_left_running_on_a_signal",
+  "file": "scripts/deploy/preflight.py",
+  "old": "    finally:\n        for process, _ in running.values():  # all at once, then each is waited for\n",
+  "new": "    finally:\n        running = {}\n        for process, _ in running.values():  # all at once, then each is waited for\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_sigterm_leaves_no_copy_and_no_check"
+ },
+ {
+  "name": "signal_not_passed_on",
+  "file": "scripts/deploy/preflight.py",
+  "old": "            signal.raise_signal(stopped[0])\n",
+  "new": "            pass\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_sigterm_to_a_ship_cleans_up_and_still_writes_the_receipt"
+ },
+ {
+  "name": "dead_owners_copy_kept",
+  "file": "scripts/deploy/preflight.py",
+  "old": "        if pid.isdigit() and (int(pid) == os.getpid() or not alive(int(pid))):\n",
+  "new": "        if pid.isdigit() and (int(pid) == os.getpid() or False):\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_dead_owners_copy_is_removed_and_a_live_ones_kept"
+ },
+ {
+  "name": "live_owners_copy_removed",
+  "file": "scripts/deploy/preflight.py",
+  "old": "        if pid.isdigit() and (int(pid) == os.getpid() or not alive(int(pid))):\n",
+  "new": "        if pid.isdigit() and (int(pid) == os.getpid() or True):\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_dead_owners_copy_is_removed_and_a_live_ones_kept"
+ },
+ {
+  "name": "address_printed",
+  "file": "scripts/deploy/preflight.py",
+  "old": "        print('FAIL', failure.replace(host, '<target>'))\n",
+  "new": "        print('FAIL', failure, host)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_the_address_is_found_and_never_shown"
+ },
+ {
+  "name": "missing_target_skips_the_scan",
+  "file": "scripts/deploy/preflight.py",
+  "old": "        unstarted[SCAN] = failure.kind\n",
+  "new": "        commands[SCAN] = (['true'], env)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_a_missing_target_file_is_a_named_failure"
+ },
+ {
+  "name": "log_readable_by_others",
+  "file": "scripts/deploy/preflight.py",
+  "old": "            descriptor = os.open(logs/f'{name}.log', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)\n",
+  "new": "            descriptor = os.open(logs/f'{name}.log', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_preflight"
+  ],
+  "expect": "test_every_failed_check_is_reported_and_keeps_a_private_log"
+ },
+ {
+  "name": "ship_ignores_the_preflight",
+  "file": "scripts/deploy/ship.py",
+  "old": "    if not preflight.preflight(sha):\n",
+  "new": "    if preflight.preflight(sha) is None:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship"
+  ],
+  "expect": "test_a_failed_preflight_is_the_last_stage_in_both_modes"
+ },
+ {
+  "name": "ship_skips_the_preflight",
+  "file": "scripts/deploy/ship.py",
+  "old": "    stage(receipt, 'preflight', passed_preflight, sha)\n",
+  "new": "",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship"
+  ],
+  "expect": "test_a_successful_ship_lists_every_stage_in_order_with_run_ids"
+ },
+ {
+  "name": "repository_opened_before_the_preflight",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "    ship.run(['git', 'fetch', '-q', 'origin'])\n",
+  "new": "    change('public')\n    ship.run(['git', 'fetch', '-q', 'origin'])\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_a_failed_preflight_never_opens_the_repository"
+ },
+ {
+  "name": "public_ignores_the_preflight",
+  "file": "scripts/deploy/ship_public.py",
+  "old": "    if not preflight.preflight(ship.full_sha('origin/main')):\n",
+  "new": "    if preflight.preflight(ship.full_sha('origin/main')) is None:\n",
+  "command": [
+   "python3",
+   "-m",
+   "unittest",
+   "tests.deploy.test_ship_public"
+  ],
+  "expect": "test_a_failed_preflight_never_opens_the_repository"
+ }
+]

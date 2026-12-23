@@ -8,6 +8,7 @@ import subprocess
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'scripts/deploy'))
 import ship_public  # noqa: E402
@@ -83,6 +84,37 @@ class Settling(unittest.TestCase):
 
     def test_a_repository_that_stays_disabled_is_given_up(self):
         self.assertEqual(self.ask([128]), (False, 7))
+
+
+class Preflight(unittest.TestCase):
+    """The repository is opened only after origin/main passed the local checks."""
+
+    def main(self, argv, passed):
+        order = []
+
+        def opened(target):
+            order.append(target)
+            return False  # nothing is started after it
+        with mock.patch.object(ship_public.sys, 'argv', ['ship_public.py', '--user-confirmed', *argv]), \
+                mock.patch.object(ship_public, 'visibility', return_value='PRIVATE'), \
+                mock.patch.object(ship_public, 'change', opened), \
+                mock.patch.object(ship_public.ship, 'run', lambda a, check=True: order.append(a[1]) or ''), \
+                mock.patch.object(ship_public.ship, 'full_sha', lambda ref: ref), \
+                mock.patch.object(ship_public.preflight, 'preflight', lambda sha: order.append(sha) or passed), \
+                mock.patch.object(ship_public.subprocess, 'Popen', lambda *a, **k: order.append('process') or mock.Mock()), \
+                mock.patch.object(ship_public.signal, 'signal'), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return ship_public.main(), order
+
+    def test_a_failed_preflight_never_opens_the_repository(self):
+        for argv in ((), ('--checks', '2')):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.main(argv, False), (1, ['fetch', 'origin/main']))
+
+    def test_the_fetched_main_is_checked_before_the_repository_is_opened(self):
+        for argv in ((), ('--checks', '1')):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.main(argv, True)[1][:4], ['fetch', 'origin/main', 'process', 'public'])
 
 
 class Checks(unittest.TestCase):
