@@ -54,7 +54,7 @@
     "data/manifests/sources/soi-outline-vector-review/20261102T233727.199036Z-ad9fc396.json": "f86eb41b60c8aaaa2646ecf2298f05bf1d33e874da650fd95a7dc5b9830b4de0",
     "evidence/acceptance/source-rights/20261102T233645.795471Z/primary/political-2026-intake.json": "ae65287f2e0ce5a32f87917c82aaefa437f6d2dcecd4d776b048cbca7aaabdc3",
     "data/manifests/sources/soi-political-2026-review/20261102T233727.231218Z-46065129.json": "efee30354ee6e60cc6340a546aae2261d3afe11bfe886bc2e796aa8728bd5684",
-    "config/data-source-selection.json": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
+    "evidence/P01/scenarios/P01-T013/inputs/config/data-source-selection.json.snapshot": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
     "evidence/acceptance/source-rights/20261102T233645.795471Z/approved/20261103T000645.569427Z/operator-decision.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
     "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/political-reference-use-decision-2026-11-03.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
     "phased-plan/06_IntegrationAndAcceptance/OG31_SourcePrivacyAndGeographicAcceptance/HumanResponsibility/resources/operator-source-rights-geography-review.json": "c3e057c315b863dcb067bc958072cebf8638a1b3cb1be3caf54ec9db386344bf",
@@ -131,6 +131,7 @@
     "Five existing completed contract checks and retained source/date/visual evidence reuse exact hashes; no fresh browser/native/capacity run or new map publication is claimed.",
     "IdentityService/ApiGateway/shared authentication remain with their owner; long load/soak/capacity remains at the end.",
     "Exact historical test bytes retained after cancellation-aware notification fixture fix. Historical results/status/commands are unchanged; this is not a rerun or claim about the new fixture.",
-    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T013/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T013/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/data-source-selection.json changed after this run (P9.8: the archive drive can be read again; files changed in bytes only since the recorded run). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T013/inputs/config/data-source-selection.json.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose config/data-source-selection.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

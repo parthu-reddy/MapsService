@@ -58,4 +58,4 @@ Physical-device gaps stay open and are listed above. The deployment log is writt
 
 **P9.9, final review against plan section 5.** The main checks pass and the rest is listed as not tested. The ledger says 407 of 507, 84 out of date. One measurement is
 recorded, with its one miss (first tile on the phone, 3.4 s against 3.0 s). The product is "labouffe Maps" with the teal accent, and accounts have saved places.
-The only open package of the plan is the ship of P5.7.
+P5.7 was shipped the same evening, so every package of the plan is done.

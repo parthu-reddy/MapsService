@@ -31,8 +31,6 @@ build, restart and carry; it reads the server and changes nothing). Every stage 
 - Pins already current on `origin/main` (no new images needed): `python3 scripts/deploy/ship.py --skip-publish`. It needs proof that the
   checks passed on the newest commit that is not a publish-images pins commit: a `publish-images` run of it whose `pins` job
   succeeded, else a passed `foundation-checks` run, which it starts and waits for (deadline 25 min) when that commit is the tip.
-- **The repository is public until the CI/CD and UI/UX plans are finished** (user, 23 December 2026; see `AGENTS.md`). Use `ship.py` as above.
-  Do not make it private, and do not use `ship_public.py`. The next point applies only after it is private again.
 - Runs refused for billing ("recent account payments have failed"): ask the user for this one public window, then
   `python3 scripts/deploy/ship_public.py --user-confirmed`. It makes the repository private again once the pins are fetched and the
   run's `cleanup` job has finished its checkout, when ship.py ends for any reason, or after 40 minutes. The deploy does not wait for this.

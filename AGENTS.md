@@ -29,24 +29,6 @@ in OG02 HumanResponsibility. These decisions do not grant general source/product
 admission. Long-running validation stays deferred; short affected regression
 checks belong with implementation.
 
-## Repository stays public until the CI/CD and UI/UX work is done — user, 23 December 2026
-
-The user decided to keep the GitHub repository `parthu-reddy/MapsService` **public** until all of
-[FasterPipeline](docs/implementation-plan/FasterPipeline/README.md) (CI/CD) and
-[LiquidGlassMapsUX](docs/implementation-plan/LiquidGlassMapsUX/README.md) (UI/UX) is finished. It has been public since
-2026-12-23T03:00:57Z. Reason: GitHub refuses private Actions runs for billing. This replaces every older "short public
-window", "ask before each window" and "make it private again" rule, for this repository only.
-
-- **Do not make it private** after a run, a ship, a phase or a session, and do not ask for a public window.
-- Ship with `python3 scripts/deploy/ship.py` and start hosted checks with `gh workflow run foundation.yml --ref main`.
-  Do not use `scripts/deploy/ship_public.py`: it closes the repository afterwards. It refuses to start while it is public.
-- **Every push is public at once, on any branch.** Before each push run `python3 scripts/dev/repository_guard.py`, scan the
-  new commits for secrets, and run `python3 scripts/deploy/validate_plan.py` in the main checkout. Never push credentials,
-  server addresses or personal data. If a secret does get out, rotate it and tell the user; deleting it is not enough.
-- This allows visibility only. Pushes, ships and deploys keep their own approvals, and sessions still take turns on them.
-- **When every phase of both plans is finished,** tell the user, make the repository private, confirm it with
-  `gh repo view --json visibility`, and remove this section and the matching note in the `ship-to-staging` skill.
-
 ## Dependency clones location — updated 11 November 2026
 
 Use `/Users/parthureddy/Documents/MapsDependenciesClones.nosync/` for this and

@@ -162,7 +162,7 @@ const route=async(p,check)=>{
   await loads(p);await button(p,'Directions').click();await raise(p);
   const boxes=p.locator('.route-stops').getByRole('combobox');
   // Beside a road: the centre of a park is more than 50 metres from one, and the route service refuses it.
-  await pick(p,boxes.nth(0),'Chinnaswamy');await p.getByLabel('Stop 1 source').waitFor({state:'attached'});
+  await pick(p,boxes.nth(0),'Chinnaswamy Mudaliar');await p.getByLabel('Stop 1 source').waitFor({state:'attached'});
   await boxes.nth(1).fill('lonlat:77.6408,12.9784');await boxes.nth(1).press('Enter');
   await status(p,'Directions status','Directions ready.');
   need(!await p.getByRole('button',{name:/calculate/i}).count(),'a Calculate button is shown');await p.waitForTimeout(1500);

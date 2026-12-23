@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "updated_date": "2026-10-26",
+  "authority": "Direct user instruction to retain duplicates and avoid redundant parsing; OpenCity kept for possible later use.",
+  "scope": "Future source-engineering input selection only; source admission and original scenario states unchanged.",
+  "production_admitted": false,
+  "policy": {
+    "preserve_all_originals": true,
+    "delete_or_move_files": false,
+    "verify_exact_source_hash_before_use": true,
+    "reuse_parse_only_for_same_hash_parser_config_policy_and_role": true,
+    "compare_semantics_before_calling_different_hashes_duplicates": true,
+    "require_explicit_reason_to_revisit_held_inputs": true,
+    "never_merge_national_osm_with_overlapping_zones_as_extra_coverage": true
+  },
+  "default_by_role": {
+    "postal_polygon_candidate": "postal-boundary-kaggle-geojson",
+    "postal_display_overlay": "postal-display-pmtiles",
+    "postal_office_lookup": "postal-office-directory"
+  },
+  "sources": [
+    {
+      "id": "postal-boundary-kaggle-geojson",
+      "role": "postal_polygon_candidate",
+      "use_status": "selected_for_engineering_when_needed",
+      "use_for_new_polygon_parse": true,
+      "files": [
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/All_India_pincode_Boundary-19312.geojson",
+          "bytes": 90323809,
+          "sha256": "fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947"
+        }
+      ],
+      "origin_url": "https://www.kaggle.com/datasets/amannaik247/all-india-pincode-boundary?resource=download",
+      "admission": "pending"
+    },
+    {
+      "id": "postal-boundary-bharatlas-geojson",
+      "role": "postal_polygon_candidate",
+      "use_status": "do_not_use_for_now",
+      "use_for_new_polygon_parse": false,
+      "equivalent_to": "postal-boundary-kaggle-geojson",
+      "equality": "geometry_and_properties_after_explicit_representation_normalization; not byte-identical or proven same upstream lineage",
+      "files": [
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.geojson",
+          "bytes": 90323643,
+          "sha256": "5405c3d79e0f0dee854ffaa05007b45caa3da10775873e5551701714480b8f5e"
+        }
+      ],
+      "evidence": [
+        "evidence/P01/postal-inspection/20261019T085855.244526Z/report.json",
+        "evidence/P01/postal-postgis/20261019T085940.737204Z/report.json",
+        "evidence/P01/postal-ordering-review/20261019T091014.200222Z/report.json"
+      ]
+    },
+    {
+      "id": "postal-boundary-alternate-formats",
+      "role": "postal_polygon_candidate",
+      "use_status": "do_not_use_for_now",
+      "use_for_new_polygon_parse": false,
+      "comparison_status": "cross_format_equivalence_unverified",
+      "reason": "Retain alternate formats; default geometry input already selected. Explicit distinct validation need required before another full parse.",
+      "files": [
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.kml",
+          "bytes": 74444825,
+          "sha256": "757719a8e8d14b64233acebaac577a0dfbc5af1e903b2258aa73a0af64256bde"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.parquet",
+          "bytes": 19819662,
+          "sha256": "6e9ea296b91f691e265656f4b596dc65546f37bf79518b37a9156c5aabc42a0e"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.shp",
+          "bytes": 54534028,
+          "sha256": "2a6f67a24168dde96a2442522cef2ddf18af98e3021cb25bdf958f9e14c80a38"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.shx",
+          "bytes": 154596,
+          "sha256": "17db7136f4111a3f0054195d370cf226c1f44e7d870bce476a7a09f839b95847"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.dbf",
+          "bytes": 7744306,
+          "sha256": "d768c689d7c92320fa055c1deda2b5468eb470e647f2b74a5a56f0877f1e5944"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.prj",
+          "bytes": 145,
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.cpg",
+          "bytes": 5,
+          "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+        }
+      ]
+    },
+    {
+      "id": "postal-display-pmtiles",
+      "role": "postal_display_overlay",
+      "use_status": "retain_distinct_display_role",
+      "use_for_new_polygon_parse": false,
+      "reason": "Existing generalized archive is a display input, not canonical polygon geometry. Preserve current fixture/release use.",
+      "files": [
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/Datagov_Pincode_Boundaries.pmtiles",
+          "bytes": 20897963,
+          "sha256": "704f733e46e010ef040e36593c9882dff07418c83205a1b566b3bd01b69248f7"
+        }
+      ]
+    },
+    {
+      "id": "postal-office-directory",
+      "role": "postal_office_lookup",
+      "use_status": "retain_distinct_lookup_role",
+      "use_for_new_polygon_parse": false,
+      "reason": "Office records supply distinct information; not a duplicate of postal polygons.",
+      "files": [
+        {
+          "path": "phased-plan/01_PlanningAndFeasibility/OG02_SourceFeasibilityAndRights/HumanResponsibility/resources/5c2f62fe-5afa-4119-a499-fec9d604d5bd.csv",
+          "bytes": 23066077,
+          "sha256": "701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5"
+        }
+      ]
+    },
+    {
+      "id": "opencity-india-pincode-maps-2025",
+      "role": "postal_polygon_reference",
+      "use_status": "do_not_use_for_now",
+      "reference_only": true,
+      "use_for_new_polygon_parse": false,
+      "download_by_default": false,
+      "resource_page": "https://data.opencity.in/dataset/india-pincode-maps-2025/resource/962ca587-6a88-4ee2-89f5-14a20aa3a183",
+      "resource_id": "962ca587-6a88-4ee2-89f5-14a20aa3a183",
+      "download_url": "https://data.opencity.in/dataset/a85a2a89-24bb-4b35-8914-c8d77b23f473/resource/962ca587-6a88-4ee2-89f5-14a20aa3a183/download/dd7bfd69-143e-462b-bfa3-2ac35d931342.kmz",
+      "archive_bytes": 21297054,
+      "member_metadata": {
+        "name": "india_pin_codes_2025.kml",
+        "crc32": "45ac632b",
+        "compressed_bytes": 21296836,
+        "uncompressed_bytes": 80137100,
+        "local_header_offset": 0
+      },
+      "provided_exact_archive": false,
+      "provided_exact_member": false,
+      "comparison_status": "size_differs_from_supplied_kml; geometry_equivalence_unverified",
+      "files": [],
+      "evidence": [
+        "evidence/P01/opencity-source-review/20261026T012732.502753Z/report.json"
+      ]
+    }
+  ]
+}

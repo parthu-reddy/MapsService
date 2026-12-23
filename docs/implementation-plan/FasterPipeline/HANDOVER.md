@@ -77,9 +77,8 @@ This list approves nothing. It is here so the user can approve a whole phase at 
 
 - **The vulnerability scan is on hold** (user). Do no scan work and start no scan. Ships no longer start it (user, 23 December): in a public repository it would really run and
   others could read its report. The workflow and `scripts/security` stay as they are.
-- **The repository stays public until this plan and LiquidGlassMapsUX are finished** (user, 23 December; the rule is in `AGENTS.md`). Ask for no public window, do not make it
-  private and do not use `ship_public.py`. Every push is public at once, so before each push run `repository_guard.py`, `validate_plan.py` in the main checkout, and this scan of
-  the commits since the last one, which must print 0 (scanned up to `d8a59ffdf`; the two hits before it are made-up values in phase 5's tests):
+- **Both plans are finished, so the repository is private again** (the user's rule of 23 December). Before each push run `repository_guard.py`, `validate_plan.py` in the main
+  checkout, and this scan of the commits since the last one, which must print 0:
 
   ```bash
   git diff d8a59ffdf..HEAD -- . ':!docs/implementation-plan/FasterPipeline/HANDOVER.md' | grep '^+' | grep -cEi 'BEGIN [A-Z ]*PRIVATE KEY|ghp_|github_pat_|AKIA[0-9A-Z]{12}|ocid1\.[a-z]|postgres(ql)?://[^ ]*:[^ ]*@|eyJ[A-Za-z0-9_-]{20,}'

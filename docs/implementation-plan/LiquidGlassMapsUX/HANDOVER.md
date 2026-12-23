@@ -1,29 +1,25 @@
-# Handover, 23 December 2026: everything is live except the India suggestions, which wait for their ship
+# Handover, 23 December 2026: every package is done and live
 
 Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
 ## State
 
-- **Live on `https://maps.labouffe.in`:** `d03315f5f`, shipped after `ba347ff28` and ApiGateway `ec651aa`. Migration 0036 is applied: never edit 0001 to 0036.
+- **Live on `https://maps.labouffe.in`:** `298dc7a98` with ApiGateway `bae227a`. Migration 0036 is applied: never edit 0001 to 0036.
 - **Live checks, once:** 29 of 29. Speed, pictures and everything not tested: [phase 9 record](Phase9_VerifyAndShip/checklist.md#record-23-december-2026).
 - **Acceptance passes: 407 of 507.** 84 passes used the old page and are marked `out_of_date`. Run them again only if the user asks.
 
 ## Open
 
 1. **A change to sign-in on labouffe.in waits for the user's yes.** The details are not written here, because this repository is public: ask the user.
-2. **Ship P5.7, India suggestions with Overture places.** Built and tested on branch `claude/overture-search`; the order of the steps is in the
-   [phase 5 checklist](Phase5_SearchAndPlaces/checklist.md). The gateway change is uncommitted in the ApiGateway clone, on `codex/maps-production-integration`.
-   Do not merge the branch before its ship (CP-145).
-3. When P5.7 is live, both plans are finished: follow the repository-visibility section of `AGENTS.md`.
 4. **About 19 old browser test files** name removed controls, among them `private-projections*`, `directions/routes.spec.ts`, `search/search.spec.ts`,
    `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`, `releasepool/workspace-*` and
    `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; also the tools `scripts/searchui/finalize.py`, `scripts/postalexplorer`,
    `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`, the seven timed
    interactions of `scripts/testing/ux_baseline.mjs` (`--loads-only` leaves them out), and `interaction-map.json` of phase 1. No hosted check runs any of them.
 5. **Failing since phase 4, cause not found:** `compatibility/client.spec.ts:128`, `workflows/flows.spec.ts:23` (a slow memory leak is possible), `areapublication`.
-6. **Directions to Cubbon Park and Vidhana Soudha fail:** their first search result is more than 50 m from a road.
+6. **Directions to large places fail** (Cubbon Park, Vidhana Soudha, Chinnaswamy Stadium): their centre is more than 50 m from a road. Suggestions list such places first, so this is met more often since P5.7. Fix this next.
 7. Saved routes and analyses stay hidden on the live site: the national directions service issues no `save_selection` ticket (`internal/nationalrelease`).
-8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after an earlier deploy, cause not found. 27 later ones passed, slowest 2.4 s.
+8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after an earlier deploy, cause not found. 27 later ones passed, slowest 2.4 s. On 23 December a settlement search timed out the same way after the ship of P5.7; the next run was clean.
 9. **First tile on the phone:** 3.4 s on a first visit against a limit of 3.0 s, in one measurement. Measure again before changing anything.
 
 The user signed in on the live site, saved Home and removed it on 23 December 2026, and it worked.
@@ -43,4 +39,4 @@ them; the old bundle is kept in `.tools/deploy/oracle-staging/national` in the m
 ## Rules in force
 
 - Test only the few main things, once (user, 23 December). A ship and any download each need a new yes.
-- The repository is public until both plans finish. Before a push: `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.
+- Before a push: `repository_guard.py`, a secret scan of the new commits, and `validate_plan.py` in the main checkout.

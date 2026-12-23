@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "id": "P01-T017",
+  "status": "passed",
+  "scope": "Complete original dated-source/geographic/cost feasibility comparison only. Actual source/QA observations remain dated and sparse; deliberately omitted rural and uncertain currentness/funding prevent national completeness. No source admission, new national parse/build, Java or production acceptance.",
+  "command": [
+    "python3",
+    "scripts/sources/review_feasibility_dossier.py",
+    "--dossier",
+    "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-feasibility-dossier.json",
+    "--output",
+    "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review"
+  ],
+  "started_at_utc": "2026-11-01T14:20:40.342277+00:00",
+  "finished_at_utc": "2026-11-01T14:20:41.916346+00:00",
+  "inputs_sha256": {
+    "docs/implementation-plan/SCENARIOS-FOUNDATION.json": "0a9a581b86764add45decb0f570baefe7a219e5b8df278064b63c8d39ae75ae2",
+    "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-reviews/P01-T017.json": "80102092e7aaf6d7f7660143c83ea7a253c415f4f1cfbb3e7396dd480167000c",
+    "scripts/testing/record_scenario_acceptance.py": "305d0476de8c6789b17883520df3a51b0cc0c1d12137c69f5e6f75cf2b8f4995",
+    "evidence/acceptance/policy-snapshots/0ac88d80127f5400369b697e4de804b60a4dd58da8a10c15d628301dcfbfc316/PLAN-TRACKER.json.snapshot": "0ac88d80127f5400369b697e4de804b60a4dd58da8a10c15d628301dcfbfc316",
+    "phased-plan/OWNERSHIP.json": "19443475154089a55baa9c16203dedbf1b6d63609659e32cdaa925e330bf0757",
+    "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-feasibility-dossier.json": "5aeb9b94ee1b6ab997fdcd47366b3aac8157c9e016b90fa5d55073b54dd35005",
+    "data/manifests/sources/geofabrik-india-261018-user-upload/20261019T094455.736951Z-3cd2094f.json": "f4bd2b41fbd7a1e909ce111b0d74977a075436b0de026174b452cb32bf57b77b",
+    "evidence/P01/osm-extract-receipt/20261019T094452.137794Z/report.json": "2f5cfda1835dfb2898051f241453bbef1264e5b489b878719b6bf0adba9082e9",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-multicity-source-oracle.json": "f7e76e0f93bfe174885037d7e1f8005075e457a46c1ef10a8a910a399a840a3e",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json": "80a94001a6bd94b2f888956dff4476ed48821d8ea69a5878dce4ec6e466ffac8",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-qa-inputs.json": "d91ca82d5f574d14c6d724a78f6daba59bff0a127cb09db9fbb3d726f30cd61c",
+    "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/resource-observation.json": "101f7d1626fd873223e09b5baa76cd44bd86832a3fc24050a08a8f9b34f03619",
+    ".tools/national/india-basemap/20261028T143938.192467Z/build.json": "f7d532082c24dd0347680a8a2212f461c9919ff063117fe22b8016b0bf0291d2",
+    ".tools/national/india-basemap/20261028T143938.192467Z/pins.json": "3caa3185af9c85063026448cdf8a3f316847d6fd47174f67158ca9adbb4bae74",
+    "config/data-source-selection.json": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
+    "docs/data/SOURCE-SELECTION.md": "3f50c4fc44513a638aa1fd7bfbeff6ef3ea61b4f82a47e4a7735192c01db8cdb",
+    "scripts/sources/review_feasibility_dossier.py": "e9e935f45d7b5bb926b9918ad4845c14fc00b0927a8996b127b87a29c7649dd5",
+    "tools/source_intake.py": "aabdac4df50fd30f010a1993aa5de6f5960df08c8257142b298d7419b3adb3b3",
+    "evidence/P01/scenarios/P01-T017/inputs/tools/phase0_contracts.py.snapshot": "f45976d63def4752c9ef1bdcaf12be4f40f889788e873a1648c8384d6a9f7c06",
+    "tests/contract/test_source_intake.py": "8b873e86fdbb3ec31b41ed9eea0f4e2a4b241e2b31a1a9412350bad9d97078f2",
+    "contracts/schemas/task-state.schema.json": "b025c993da19f15219b293893533f387583ec6421e6ce5176cbc2029ad0350e6",
+    "contracts/schemas/source-manifest.schema.json": "46b812e2b71d765cee4709f0f68716f9112de3f73e625d323c14af3576ee32b1",
+    "contracts/schemas/evidence-manifest.schema.json": "6e9a749fbf158c9e098ad9a6dec4bc1d73987441a08e870e750d3882389cf0c1",
+    "contracts/schemas/release-set.schema.json": "abd90fc34f8ea81c2bcb12b076d3b7893b05f407a25cc4aa000d21d34a46cf3f",
+    "contracts/schemas/routing-control.schema.json": "57c1cc92714eb7bb8ef3a69eaa87c40365abb07f19653a90207ace3ad6e36ba1",
+    "contracts/schemas/area-draft.schema.json": "3438d4376a1ead066c39e4b4fe7227674e7687d1d66319bdbd5cbcf352f63271",
+    "contracts/schemas/layer-bundle.schema.json": "93019c225d0c8c51073276e856fed7e3c2937a60c67bb53df048a8cc4342ddf7",
+    "contracts/schemas/resume-checkpoint.schema.json": "506522ac90418af01e98896d1771f793d365b2d2084a1f3df9a53c8f2d8e4c0a",
+    "contracts/schemas/metadata-transfer.schema.json": "11f07073a1bf62a665f94b920b26fee89184356bb2333f49acf76253a81e61e1",
+    "contracts/schemas/metadata-template.schema.json": "a1d1835cf41220cb454c1b1981c7e260bd4ba4dbbf3ce363fff39d282443e536",
+    "contracts/schemas/graph-upgrade-job.schema.json": "b156dc9271af2abaa88cd96c92be37b3c8b7bbbf02d3c8a7536094fc3b49ffdc",
+    "contracts/schemas/metadata-record.schema.json": "c8e344405aa968c9ab96daef8fbcd37e2df1f8ff5213d5177e40cc79b2347404",
+    "data/originals/sha256/ac/ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06/original": "ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06"
+  },
+  "artifacts": [
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/report.json",
+      "sha256": "8be57087390ded8065566543e9faa15fc5e1057a4b74131c11b3a85fabe68e04"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/selected-test.log",
+      "sha256": "5deb8795992dad431f01b1af30b8c85a107b9a315ada50a1b896fa817bd3e699"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/test-observations/P01-T017/observations.json",
+      "sha256": "e9732a681dc88e13109ca42413806c8b30157299204c3f3a9dce79bd0fbe03c5"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/tools/source_intake.py.snapshot",
+      "sha256": "aabdac4df50fd30f010a1993aa5de6f5960df08c8257142b298d7419b3adb3b3"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/tools/phase0_contracts.py.snapshot",
+      "sha256": "f45976d63def4752c9ef1bdcaf12be4f40f889788e873a1648c8384d6a9f7c06"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/config/data-source-selection.json.snapshot",
+      "sha256": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/data/manifests/sources/geofabrik-india-261018-user-upload/20261019T094455.736951Z-3cd2094f.json.snapshot",
+      "sha256": "f4bd2b41fbd7a1e909ce111b0d74977a075436b0de026174b452cb32bf57b77b"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/.tools/national/india-basemap/20261028T143938.192467Z/build.json.snapshot",
+      "sha256": "f7d532082c24dd0347680a8a2212f461c9919ff063117fe22b8016b0bf0291d2"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/.tools/national/india-basemap/20261028T143938.192467Z/pins.json.snapshot",
+      "sha256": "3caa3185af9c85063026448cdf8a3f316847d6fd47174f67158ca9adbb4bae74"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/scripts/sources/review_feasibility_dossier.py.snapshot",
+      "sha256": "e9e935f45d7b5bb926b9918ad4845c14fc00b0927a8996b127b87a29c7649dd5"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/docs/data/SOURCE-SELECTION.md.snapshot",
+      "sha256": "3f50c4fc44513a638aa1fd7bfbeff6ef3ea61b4f82a47e4a7735192c01db8cdb"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/tests/contract/test_source_intake.py.snapshot",
+      "sha256": "8b873e86fdbb3ec31b41ed9eea0f4e2a4b241e2b31a1a9412350bad9d97078f2"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/metadata-transfer.schema.json.snapshot",
+      "sha256": "11f07073a1bf62a665f94b920b26fee89184356bb2333f49acf76253a81e61e1"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/resume-checkpoint.schema.json.snapshot",
+      "sha256": "506522ac90418af01e98896d1771f793d365b2d2084a1f3df9a53c8f2d8e4c0a"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/metadata-template.schema.json.snapshot",
+      "sha256": "a1d1835cf41220cb454c1b1981c7e260bd4ba4dbbf3ce363fff39d282443e536"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/evidence-manifest.schema.json.snapshot",
+      "sha256": "6e9a749fbf158c9e098ad9a6dec4bc1d73987441a08e870e750d3882389cf0c1"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/source-manifest.schema.json.snapshot",
+      "sha256": "46b812e2b71d765cee4709f0f68716f9112de3f73e625d323c14af3576ee32b1"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/graph-upgrade-job.schema.json.snapshot",
+      "sha256": "b156dc9271af2abaa88cd96c92be37b3c8b7bbbf02d3c8a7536094fc3b49ffdc"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/release-set.schema.json.snapshot",
+      "sha256": "abd90fc34f8ea81c2bcb12b076d3b7893b05f407a25cc4aa000d21d34a46cf3f"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/area-draft.schema.json.snapshot",
+      "sha256": "3438d4376a1ead066c39e4b4fe7227674e7687d1d66319bdbd5cbcf352f63271"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/metadata-record.schema.json.snapshot",
+      "sha256": "c8e344405aa968c9ab96daef8fbcd37e2df1f8ff5213d5177e40cc79b2347404"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/task-state.schema.json.snapshot",
+      "sha256": "b025c993da19f15219b293893533f387583ec6421e6ce5176cbc2029ad0350e6"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/routing-control.schema.json.snapshot",
+      "sha256": "57c1cc92714eb7bb8ef3a69eaa87c40365abb07f19653a90207ace3ad6e36ba1"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/contracts/schemas/layer-bundle.schema.json.snapshot",
+      "sha256": "93019c225d0c8c51073276e856fed7e3c2937a60c67bb53df048a8cc4342ddf7"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/P01/osm-extract-receipt/20261019T094452.137794Z/report.json.snapshot",
+      "sha256": "2f5cfda1835dfb2898051f241453bbef1264e5b489b878719b6bf0adba9082e9"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-qa-inputs.json.snapshot",
+      "sha256": "d91ca82d5f574d14c6d724a78f6daba59bff0a127cb09db9fbb3d726f30cd61c"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-multicity-source-oracle.json.snapshot",
+      "sha256": "f7e76e0f93bfe174885037d7e1f8005075e457a46c1ef10a8a910a399a840a3e"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/resource-observation.json.snapshot",
+      "sha256": "101f7d1626fd873223e09b5baa76cd44bd86832a3fc24050a08a8f9b34f03619"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/national-country-archive-qa.json.snapshot",
+      "sha256": "80a94001a6bd94b2f888956dff4476ed48821d8ea69a5878dce4ec6e466ffac8"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/dossier-review/sources/evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-feasibility-dossier.json.snapshot",
+      "sha256": "5aeb9b94ee1b6ab997fdcd47366b3aac8157c9e016b90fa5d55073b54dd35005"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-feasibility-dossier.json",
+      "sha256": "5aeb9b94ee1b6ab997fdcd47366b3aac8157c9e016b90fa5d55073b54dd35005"
+    },
+    {
+      "path": "evidence/acceptance/rated-build-isolation/20261101T132723.322819Z/source-reviews/P01-T017.json",
+      "sha256": "80102092e7aaf6d7f7660143c83ea7a253c415f4f1cfbb3e7396dd480167000c"
+    }
+  ],
+  "limitations": [
+    "Original negative feasibility only; dated sparse actual samples deliberately omit rural. Source admission/complete India geography/currentness/production cost/fundedHA remain open.",
+    "No raw national parse/import/build or political acquisition. Existing exact original-source and native QA receipts retain their dates and limits.",
+    "Only changed source-test17 is fresh; full historical18methodsuite is not relabelled. No Go/browser change is part of this source review; shared current product CI is recorded separately for P13load changes.",
+    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T017/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+  ]
+}

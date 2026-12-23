@@ -28,7 +28,7 @@
     "evidence/acceptance/session/20261027T205003.194144Z/continuations/20261028T121553.451160Z/resource-observation.json": "101f7d1626fd873223e09b5baa76cd44bd86832a3fc24050a08a8f9b34f03619",
     ".tools/national/india-basemap/20261028T143938.192467Z/build.json": "f7d532082c24dd0347680a8a2212f461c9919ff063117fe22b8016b0bf0291d2",
     ".tools/national/india-basemap/20261028T143938.192467Z/pins.json": "3caa3185af9c85063026448cdf8a3f316847d6fd47174f67158ca9adbb4bae74",
-    "config/data-source-selection.json": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
+    "evidence/P01/scenarios/P01-T017/inputs/config/data-source-selection.json.snapshot": "33d3086dc71926cc55e89a74a799af06179b49403c3aebdc53144b6a52dbfda7",
     "docs/data/SOURCE-SELECTION.md": "3f50c4fc44513a638aa1fd7bfbeff6ef3ea61b4f82a47e4a7735192c01db8cdb",
     "scripts/sources/review_feasibility_dossier.py": "e9e935f45d7b5bb926b9918ad4845c14fc00b0927a8996b127b87a29c7649dd5",
     "tools/source_intake.py": "aabdac4df50fd30f010a1993aa5de6f5960df08c8257142b298d7419b3adb3b3",
@@ -182,6 +182,7 @@
     "Original negative feasibility only; dated sparse actual samples deliberately omit rural. Source admission/complete India geography/currentness/production cost/fundedHA remain open.",
     "No raw national parse/import/build or political acquisition. Existing exact original-source and native QA receipts retain their dates and limits.",
     "Only changed source-test17 is fresh; full historical18methodsuite is not relabelled. No Go/browser change is part of this source review; shared current product CI is recorded separately for P13load changes.",
-    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T017/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged."
+    "Input tools/phase0_contracts.py changed after this run (source committed after the run changed pinned inputs (later batches, including nine-resilience)). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T017/inputs/tools/phase0_contracts.py.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose tools/phase0_contracts.py has the recorded SHA-256). The run was not re-executed and its result is unchanged.",
+    "Input config/data-source-selection.json changed after this run (P9.8: the archive drive can be read again; files changed in bytes only since the recorded run). It is bound to its exact recorded bytes at evidence/P01/scenarios/P01-T017/inputs/config/data-source-selection.json.snapshot, found in git history at 85dedab4d44d2e727ba19dfb88b1840fe470cacd (the newest commit on HEAD whose config/data-source-selection.json has the recorded SHA-256). The run was not re-executed and its result is unchanged."
   ]
 }

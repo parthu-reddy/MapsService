@@ -42,16 +42,19 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       Reviewed 23 December 2026. Neither the service, the gateway nor the web proxy logs what was typed. Type-ahead has its own
       16 slots. The index files are pinned by hash and checked again at every request. Ranking passed 32 of 32 on the
       Bengaluru index (P5.2). The gateway text is in `docs/integration/JAVA-CHANGE-REQUIREMENTS.md`; pushing it to PR 13 waits for the user.
-- [ ] **P5.7 · Opus** (after P5.6): Build the India index, connect it to search, and ship it.
-      Built and connected 23 December 2026; **only the ship is open.** The user gave the Overture places file and asked to merge it into search. The build runs on the
+- [x] **P5.7 · Opus** (after P5.6): Build the India index, connect it to search, and ship it.
+      Built, connected and shipped 23 December 2026. The user gave the Overture places file and asked to merge it into search. The build runs on the
       Mac without a search database, from the OSM India extract and that file, so U3 no longer needs a build machine.
       **India build:** 5,055,073 places, 3,618,957 of them from Overture; 164 s, 5.0 GB peak memory, 1,205,968,157 bytes. The 32 examples pass, slowest 5.7 ms; the slowest
       spot check was "hdfc bank" at 23 ms. Reading the extract took 272 s. From Overture 3,799,386 of 4,973,908 rows are used; left out are 1,163,202 with a confidence below
       0.4, 11,218 with unusable names and 102 closed places.
       Commands: `scripts/national/suggest_osm.py`, `scripts/national/suggest_overture.py`, then `cmd/maps-suggest-build --osm --overture --output`. The result is pinned in
       `config/deploy/national-services.json`.
-      **To ship, in this order:** merge and pin the ApiGateway change that admits `overture:<uuid>`, merge this work to `main`, `national_services.py prepare` and `push` (1.2 GB), ship,
-      then `national_services_check.py` and `staging_main_checks.mjs`. After the merge run `rebind_ledger.py` once more for the files changed here.
+      **Ship:** ApiGateway `bae227a` (PR 14) merged, the index uploaded and verified (1.2 GB, 219 s with the checks), then `298dc7a98` shipped in 460 s: publish 202 s, deploy 127 s,
+      inside every budget. The release service peaked at 510 MiB of its 2 GB.
+      **Live checks:** all 19 of `national_services_check.py` and every visit of `staging_main_checks.mjs`, one of which opens an Overture place. First run: one settlement search
+      timed out (504) minutes after the deploy, which also failed the header check; the second run was clean. The route visits failed because "Chinnaswamy" now suggests
+      the stadium first, whose centre is more than 50 m from a road; they pass with a street as the first stop. Pictures: `evidence/ux-live-checks-20261223-3`.
       **Known limits:** a name together with a locality ("truffles koramangala") finds nothing while typing; nearby places use OpenStreetMap only; some Overture places are wrong or repeated.
 - [x] **P5.8 · Sonnet** (after P5.6): Omnibox logic, tests first: debounce, one request in flight, coordinates in either
       order, recent searches (20, clearable, never sent), hidden type-ahead when unavailable.

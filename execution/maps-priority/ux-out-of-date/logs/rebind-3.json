@@ -1,0 +1,52 @@
+{
+ "P01-T013": {
+  "receipt": "evidence/P01/scenarios/P01-T013/manifest.json",
+  "paths": [
+   "config/data-source-selection.json"
+  ],
+  "returncode": 0
+ },
+ "P01-T017": {
+  "receipt": "evidence/P01/scenarios/P01-T017/manifest.json",
+  "paths": [
+   "config/data-source-selection.json"
+  ],
+  "returncode": 0
+ },
+ "P13-T011": {
+  "receipt": "evidence/P13/P13-T011/manifest.json",
+  "paths": [
+   "config/deploy/national-services.json"
+  ],
+  "returncode": 0
+ },
+ "P14-T005": {
+  "receipt": "evidence/P14/P14-T005/manifest.json",
+  "paths": [
+   "config/deploy/national-services.json"
+  ],
+  "returncode": 0
+ },
+ "P14-T006": {
+  "receipt": "evidence/P14/P14-T006/manifest.json",
+  "paths": [
+   "config/deploy/national-services.json",
+   "deploy/compose.production.json"
+  ],
+  "returncode": 0
+ },
+ "P14-T020": {
+  "receipt": "evidence/P14/P14-T020/manifest.json",
+  "paths": [
+   "deploy/compose.production.json"
+  ],
+  "returncode": 0
+ },
+ "P15-T022": {
+  "receipt": "evidence/P15/scenarios/P15-T022/manifest.json",
+  "paths": [
+   "config/data-source-selection.json"
+  ],
+  "returncode": 0
+ }
+}

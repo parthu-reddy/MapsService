@@ -1,12 +1,12 @@
-## Overture places in search, and India suggestions while typing: built, not shipped — 23 December 2026
+## Overture places in search, and India suggestions while typing, are live — 23 December 2026
 
 Ledger **407/507 passed, 100 remaining**, unchanged.
 
 - **Built:** a type-ahead index of 5.06 million places in India, 3.62 million of them businesses and places from Overture Maps. Search by Enter and the place card use it too.
-- **Checked:** 32 of 32 example searches on the real index, the Go, page and deploy tests, and an Overture place opened in a browser with a stand-in for the server.
+- **Checked:** 32 of 32 example searches on the real index, the Go, page and deploy tests, and an Overture place opened on the live site.
 - **Records:** 43 receipts rebound after the drive came back. CI/CD plan closed: a ship takes 6 to 8 minutes, 23 before. Liquid Glass phase 9 closed.
-- **Open:** the ship, which needs the user's yes, and before it the gateway change. Steps in the
-  [phase 5 checklist](docs/implementation-plan/LiquidGlassMapsUX/Phase5_SearchAndPlaces/checklist.md).
+- **Live on maps.labouffe.in** (`298dc7a98`, 460 s): all 19 data checks and every browser visit pass. The first run had one search time out and a route check that chose a stadium.
+- **Open:** directions to large places fail when their centre is more than 50 m from a road, and suggestions now list such places first. Both plans are finished.
 
 ## Maps page: offline searches, one wording file, and an honest acceptance count — 23 December 2026
 
