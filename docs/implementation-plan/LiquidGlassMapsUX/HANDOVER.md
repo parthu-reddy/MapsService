@@ -1,15 +1,14 @@
-# Handover, 23 December 2026: P4.1 is done, P4.2 is next
+# Handover, 23 December 2026: P4.2 is done, P4.3 is next
 
-Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first. Delete this file when P4.2 is done or a newer
-handover replaces it.
+Read `README.md`, `EXECUTION.md` and `Phase4_MapShell/{plan,checklist,validation}.md` first; the checklist's "P4.2" section is the pattern to
+copy. Delete this file when phase 4 is done or a newer handover replaces it.
 
 ## Where the work is
 
-- Branch `claude/liquid-glass-phase2-6b177c`. It is **not pushed**; it is only on this Mac. Continue from it, not from `main`.
-- Old worktree: `.claude/worktrees/liquid-glass-phase2-6b177c` under the main checkout. Leave it: `evidence/` there is git-ignored and holds
-  the phase 3 staging reports (`evidence/P03/liquid-glass-phase3/`). The branch is checked out there, so a new worktree needs its own branch from it.
-- On the branch and not on `main`: the recorder with normal graphics (`451a142a0`), the 0.3 s wait removed before the map
-  (`lazy-panel.ts`, `LazyWorkspace.tsx`), the second staging measurement (phase 3 checklist), P4.1, and this draft of P4.2.
+- Branch `claude/epic-wilson-404829`, commit `d9003dafc` and this handover's own commit. It is **not pushed**; it is only on this Mac. It contains
+  `claude/liquid-glass-phase2-6b177c`. Continue from it, not from `main`.
+- Leave two worktrees in place: `.claude/worktrees/liquid-glass-phase2-6b177c` (its git-ignored `evidence/P03/liquid-glass-phase3/` holds the phase 3
+  staging reports) and `.claude/worktrees/epic-wilson-404829` (`evidence/P06/map-runs/` holds the P4.2 runs and screenshots).
 
 ## State
 
@@ -18,27 +17,26 @@ handover replaces it.
   visits: WebKit cuts off the first account check and starts it again just after the startup answer; the map does not wait for it.
   Do not raise a budget or weaken a check. After P3.9 passes, write `Phase3_FastStartAndServing/mistakes_and_improvements.md`.
 - **P4.1 is done**: `Workspace.tsx` is split into `map/use*.ts` and testable logic (`camera`, `selection`, `gestures`, `filters`, `map-release`, `location`).
-- **P4.2 is a draft in `Phase4_MapShell/draft-P4.2/`. It has never been compiled, tested or seen in a browser.** It is not in `apps/web/src`.
+- **P4.2 is done** and committed. What was run, and what was not, is in the checklist.
 
-## Finish P4.2
+## Next: P4.3 to P4.11
 
-1. Move the draft to `apps/web/src/shell/` and `tests/map/navigation.test.mjs`; delete the draft folder.
-2. Still to write: `shell.css` (package tokens only), `LazyShell` in place of `LazyWorkspace`, `main.tsx` and `ReleaseWorkspace.tsx` on the shell
-   (it passes `connection`), and unit tests for `space.ts`.
-3. Hook changes the draft expects: `useMapInstance` returns `failed`; `useCamera` returns a stable `keepClear(map, space)`; `useSelection.press` returns
-   whether it selected something; a selection survives a move (README decision 5), but a move before the first idle still cancels the restore.
-4. `keepClear` sets MapLibre's own padding, so every panel's `fitBounds` and `jumpTo` lands in the free part with no panel edited. Keep the picture
-   still when the sheet moves, and mark that move with event data so `movestart` does not treat it as the visitor's.
-5. Replace `Workspace.tsx` in `scripts/dev/maplibre-assets.mjs` (preload) and `scripts/testing/liquid_glass_ux.py` (`WORKSPACE`), then delete it.
-6. Take the layout rules out of `workspace.css`; the panels still need its panel rules until phases 5 to 7.
-
-Decisions made: panels stay mounted and only the current level is shown; "layers" is a level; the browser's history holds level names only; a tap opens
-the place only from home, results, place or layers, because other panels may be waiting for a point.
-
-P4.2 to P4.8 break specs that look for the old sidebar, and P4.9 updates them. **Do not push to `main` between P4.2 and P4.9.** P4.1 and
-everything before it can go to `main` once no ship is running.
+- P4.3 to P4.7 all edit `shell/Levels.tsx` or `Shell.tsx`: run them one at a time. Sonnet builds, Opus briefs, reviews, plants a defect and commits.
+- P4.3: the map is still rebuilt on a theme change (`theme` is in the dependencies of `useMapInstance`). The shell itself stays light in the dark style.
+- P4.4: MapLibre's own zoom and compass buttons still show, below the Layers button. The cluster replaces both and is one glass surface.
+- P4.7: `Selection status` and the visible-feature list are in the home level; the place level is the old inspector's text.
+- P4.8: `workspace.css` still holds the panels' own rules, with literal colours. The panels need them until phases 5 to 7, so move them to tokens
+  instead of deleting them. `style.css` now styles only the placeholder screen and `.account`.
+- P4.9: the older browser specs look for the sidebar and must open the right level first. They were **not run** after P4.2. In WebKit the native
+  selects are only 20 px high.
+- **Do not push to `main` between P4.2 and P4.9.** P4.12 needs the user's new yes.
 
 ## Local test setup
+
+- Scripts for this are in the sessions' shared notes folder
+  (`~/Library/Application Support/Claude/side-session-notes/local_8fa35cfc-a873-4ad1-ab30-1eaa162ccd77/`), all run from the worktree's root:
+  `setup-worktree.sh` clones dependencies, tools and the basemap archive into a new worktree; `map-suite.sh --project P --grep G` runs the map suite with
+  the older pins swapped in for the run only; `plant-unit-defects.py DIR` plants defects in a copy; `contact-sheet.py OUT WIDTH COLUMNS FILES` joins screenshots.
 
 - This Mac lacks the newest Planetiler image. `scripts/basemap/probe.py` ran with `config/technology/P02-candidates.json`,
   `deploy/pins/planetiler.env` and `internal/nationaltiles/planetiler_pin.go` temporarily at `fddc00840`. Restore them (`git checkout --`) before a commit.
