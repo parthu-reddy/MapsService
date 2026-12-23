@@ -6,7 +6,7 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseSync} from '../../apps/web/node_modules/vite/dist/node/index.js';
-import {INTERACTIONS,PROJECTS,SHARED_USE,answeredAll,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,requestRow,safePath,sanitize,serialPredecessors,softwareRenderer,summarize,transferred,validate} from '../../scripts/testing/ux_baseline.mjs';
+import {INTERACTIONS,PROJECTS,SHARED_USE,answeredAll,breaker,bundle,judgeLoad,judgeSample,checkOrigin,failures,frameStats,main,median,options,requestRow,safePath,sanitize,serialPredecessors,softwareRenderer,judgeRenderer,visitorLaunch,summarize,transferred,validate} from '../../scripts/testing/ux_baseline.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'ux-baseline-'));
 process.on('exit',()=>rmSync(root,{recursive:true,force:true}));
@@ -259,4 +259,14 @@ test('a cache answer has no size on the wire, in either engine',async()=>{
 });
 test('a recorded path names nothing of a person',()=>{
   assert.equal(safePath('/api/v1/areas/0f8fad5b-d9cb-469f-a165-70867728950e/x'),'/api/v1/areas/:id/x');
+});
+
+test('page loads use default graphics on desktop, and a software renderer fails them',()=>{
+  assert.deepEqual(visitorLaunch('chromium-desktop'),{headless:true,channel:'chromium',chromiumSandbox:true,args:[]});
+  assert.deepEqual(visitorLaunch('webkit-ios-emulated'),{headless:true});
+  const load={ok:true,message:'ready',map_ready_ms:4000};
+  const refused=judgeRenderer('chromium-desktop','ANGLE (Google, SwiftShader driver)',load);
+  assert.equal(refused.ok,false);assert.match(refused.message,/software renderer/);
+  assert.equal(judgeRenderer('chromium-desktop','ANGLE (Apple, ANGLE Metal Renderer: Apple M4)',load),load);
+  assert.equal(judgeRenderer('webkit-ios-emulated','Apple GPU',load),load);
 });

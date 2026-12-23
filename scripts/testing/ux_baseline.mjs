@@ -41,6 +41,13 @@ const DESKTOP='chromium-desktop';
  * run in the same browser build with its default graphics, and a software renderer fails them. */
 const GRAPHICS={channel:'chromium',chromiumSandbox:true,args:[]};
 export const softwareRenderer=name=>/swiftshader|llvmpipe|software|unavailable/i.test(name);
+/** Page loads run with default graphics too: in a new profile SwiftShader blocks the page for up to 2 s while WebGL starts.
+ * The phase 1 baseline loaded the page with SwiftShader. */
+export function visitorLaunch(name){
+  const {channel,launchOptions={}}=PROJECTS[name].use;
+  return {headless:true,...(name===DESKTOP?GRAPHICS:{...(channel?{channel}:{}),...launchOptions})};
+}
+export const judgeRenderer=(name,used,measured)=>name===DESKTOP&&softwareRenderer(used)?{...measured,ok:false,message:'software renderer: '+used}:measured;
 
 /** Every input the run types into the site. Bengaluru points: the staging route journey's pair, address nodes from
  * config/deploy/national-search-corpus.json, and Koramangala to Silk Board on public roads. Long distance: config/deploy/national-services.json interstate. */
@@ -386,7 +393,7 @@ async function collect({origin,browsers,samples},{opened,log}){
       const profile=mkdtempSync(join(os.tmpdir(),'maps-ux-'));
       const clean=()=>rmSync(profile,{recursive:true,force:true,maxRetries:5});
       try{
-        const context=await engine.launchPersistentContext(profile,{...options,...contextOptions});opened.add(context);
+        const context=await engine.launchPersistentContext(profile,{...visitorLaunch(name),...contextOptions});opened.add(context);
         const close=async()=>{await context.close();opened.delete(context);clean();};
         return {...await prepared(context),close};
       }catch(error){clean();throw error;}
@@ -401,6 +408,8 @@ async function collect({origin,browsers,samples},{opened,log}){
           log(`${name} ${phase} load ${i+1}/${samples}`);
           if(phase==='warm')await opening.page.goto('about:blank');
           measured=await load(opening.context,opening.page,origin,browserName);
+          // Asked after the load: asking first would start WebGL and fill the new profile's shader cache.
+          measured=judgeRenderer(name,await renderer(opening.page),measured);
           if(i===0&&phase==='cold')stop.firstCold(measured);
         }
         entry.startup[phase].push(measured);result.raw[`${name}-${phase}-${i+1}.json`]=measured;
