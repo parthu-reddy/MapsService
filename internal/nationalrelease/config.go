@@ -42,6 +42,8 @@ type Config struct {
 	AssetsURL      string                `json:"assets_url"`
 	OSMNotice      string                `json:"osm_notice"`
 	PostalNotice   string                `json:"postal_notice"`
+	// OvertureNotice credits the Overture places of the type-ahead index; it is set exactly when Suggest is.
+	OvertureNotice string `json:"overture_notice,omitempty"`
 	// Suggest is the type-ahead index (cmd/maps-suggest-build). Without it the set serves no suggestions.
 	Suggest *suggest.Config `json:"suggest,omitempty"`
 }
@@ -56,6 +58,6 @@ func Valid(c Config) bool {
 	_, assets := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
 	return e == nil && assets == nil && countryrouting.Valid(c.Routing) && postalgeometry.Valid(c.Postal.Geometry) && absolute(c.Postal.Adjacency) &&
 		digest.MatchString(c.Postal.AdjacencySHA) && validSearch(c.Search) && digest.MatchString(c.BasemapRelease) &&
-		(c.Suggest == nil || absolute(c.Suggest.Directory) && digest.MatchString(c.Suggest.ManifestSHA)) &&
+		(c.Suggest == nil && c.OvertureNotice == "" || c.Suggest != nil && notice(c.OvertureNotice) && absolute(c.Suggest.Directory) && digest.MatchString(c.Suggest.ManifestSHA)) &&
 		notice(c.OSMNotice) && notice(c.PostalNotice) && u.Host != ""
 }

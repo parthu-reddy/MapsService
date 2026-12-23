@@ -858,14 +858,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^osm:(node|way|relation):[1-9][0-9]{0,18}$"
+            "pattern": "^(?:osm:(?:node|way|relation):[1-9][0-9]{0,18}|overture:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
           },
           "osm_type": {
             "enum": [
               "node",
               "way",
               "relation"
-            ]
+            ],
+            "description": "Absent for an Overture place, like osm_id."
           },
           "osm_id": {
             "type": "string",
@@ -993,8 +994,6 @@
         },
         "required": [
           "id",
-          "osm_type",
-          "osm_id",
           "name",
           "category",
           "names",
@@ -1004,7 +1003,15 @@
           "supported_coverage",
           "distance_m",
           "label"
-        ]
+        ],
+        "dependentRequired": {
+          "osm_type": [
+            "osm_id"
+          ],
+          "osm_id": [
+            "osm_type"
+          ]
+        }
       },
       "Page": {
         "type": "object",
@@ -1099,7 +1106,9 @@
               "preferred_name",
               "source_name",
               "alternate_name",
-              "typed_identity"
+              "typed_identity",
+              "openstreetmap_nominatim_display_name",
+              "overture_places"
             ]
           }
         },

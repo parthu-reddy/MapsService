@@ -18,6 +18,8 @@ import stack  # noqa: E402
 OSM = 'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fea4bed17121f09b6c06'
 POSTAL = 'fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947'
 
+OVERTURE = 'f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1'
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -63,6 +65,11 @@ class Fixture:
                          corpus_file=str(f/'corpus.json'), corpus_sha256=sha(b'corpus.json')),
             postal=dict(source_file=str(f/'boundaries.geojson'), source_sha256=sha(source), index_file=str(f/'index.json'),
                         index_sha256=sha(index), notice='PIN boundaries, CC0 1.0'))
+        (f/'suggest').mkdir()
+        (f/'suggest/suggest.idx').write_bytes(b'index')
+        manifest = json.dumps(dict(source_sha256=OSM, overture_sha256=OVERTURE, index_sha256=sha(b'index'))).encode()
+        (f/'suggest/manifest.json').write_bytes(manifest)
+        self.config['suggest'] = dict(directory=str(f/'suggest'), manifest_sha256=sha(manifest), overture_sha256=OVERTURE, notice='Places: Overture Maps Foundation')
         self.path = f/'national-services.json'
         self.write()
         self.out = f/'out'
@@ -89,10 +96,10 @@ class Prepare(unittest.TestCase):
             f'{data}/routing/graph/build.json', f'{data}/routing/graph/valhalla.json', f'{data}/routing/graph/tiles/0/000/001.gph',
             f'{data}/routing/valhalla-serving.json', f'{data}/routing/access-index.bin', f'{data}/routing/route-qa.json',
             f'{data}/routing/corpus.json', f'{data}/postal/boundaries.geojson', f'{data}/postal/index.json',
-            f'{data}/postal/adjacency.json']))
+            f'{data}/postal/adjacency.json', f'{data}/suggest/manifest.json', f'{data}/suggest/suggest.idx']))
         for vm, digest in shipment['files'].items():
             self.assertEqual(sha(Path(shipment['sources'][vm]).read_bytes()), digest, vm)
-        self.assertEqual((record['files'], record['pins_with_edges']), (10, 2))
+        self.assertEqual((record['files'], record['pins_with_edges']), (12, 2))
 
     def test_adjacency_is_exact_shared_segments_then_vertex_contacts(self):
         self.fixture.prepare()
@@ -113,6 +120,11 @@ class Prepare(unittest.TestCase):
         self.fixture.write(config)
         with self.assertRaisesRegex(national_services.Refused, 'OSM source is not admitted'):
             self.fixture.prepare()
+        config = copy.deepcopy(self.fixture.config)
+        config['suggest']['overture_sha256'] = 'b'*64
+        self.fixture.write(config)
+        with self.assertRaisesRegex(national_services.Refused, 'Overture source is not admitted'):
+            self.fixture.prepare()
         self.assertFalse((self.fixture.out/'shipment.json').exists())
 
     def test_a_file_that_differs_from_its_pin_is_refused(self):
@@ -130,6 +142,16 @@ class Prepare(unittest.TestCase):
         config['routing']['build_sha256'] = sha((graph/'build.json').read_bytes())
         self.fixture.write(config)
         with self.assertRaisesRegex(national_services.Refused, 'routing build names another source'):
+            self.fixture.prepare()
+
+    def test_a_type_ahead_index_of_another_source_is_refused(self):
+        folder = Path(self.fixture.config['suggest']['directory'])
+        manifest = json.dumps(dict(json.loads((folder/'manifest.json').read_text()), overture_sha256='c'*64)).encode()
+        (folder/'manifest.json').write_bytes(manifest)
+        config = copy.deepcopy(self.fixture.config)
+        config['suggest']['manifest_sha256'] = sha(manifest)
+        self.fixture.write(config)
+        with self.assertRaisesRegex(national_services.Refused, 'type-ahead index was built from another source'):
             self.fixture.prepare()
 
     def test_unchanged_files_are_not_hashed_again_and_a_rewritten_one_is(self):
@@ -198,6 +220,8 @@ class ReleaseConfig(unittest.TestCase):
         for path in paths:
             self.assertTrue(path.startswith(national_services.DATA + '/'), path)
         self.assertEqual(national['postal']['adjacency_sha256'], shipment['files'][national['postal']['adjacency']])
+        self.assertEqual(national['suggest'], dict(directory=national_services.DATA + '/suggest', manifest_sha256=shipment['files'][national_services.DATA + '/suggest/manifest.json']))
+        self.assertEqual(national['overture_notice'], fixture.config['suggest']['notice'])
         self.assertEqual(national['basemap_release'], 'd'*64)
         assets = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']['assets']
         self.assertEqual(national['assets_url'], 'http://assets:'+assets['environment']['MAPS_LISTEN_ADDR'].rsplit(':', 1)[1])

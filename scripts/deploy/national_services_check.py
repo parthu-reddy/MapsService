@@ -48,7 +48,7 @@ LATENCY_CASES = ('chennai_auto', 'delhi_auto', 'kolkata_auto', 'mumbai_auto')
 LATENCY_SHORT = [{'lon': 77.592, 'lat': 12.97}, {'lon': 77.608, 'lat': 12.97}]
 LATENCY = dict(warmup=5, sequential=60, paced=60, rate=5.0, p95_ms=300, p99_ms=800)
 SEARCH_CORPUS = ROOT/'config/deploy/national-search-corpus.json'
-CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search',
+CHECKS = ('bootstrap', 'pin_lookup', 'pin_neighbours', 'pin_at_point', 'place_search', 'address_search', 'poi_search', 'overture_places',
           'browser_accepts_search', 'route_interstate', 'browser_accepts_route', 'release_headers', 'capabilities', 'attribution',
           'limits', 'route_latency', 'artifacts', 'memory', 'restarts')
 
@@ -240,7 +240,8 @@ def public_checks(origin, config, results, details, carry=None):
 
     text = json.dumps(boot.get('attribution') or {})
     results['attribution'] = 'OpenStreetMap' in text and 'ODbL' in text and 'CC0' in text \
-        and config['postal']['source_sha256'] in text and config['osm_source_sha256'] in text
+        and config['postal']['source_sha256'] in text and config['osm_source_sha256'] in text \
+        and config['suggest']['overture_sha256'] in text and 'Overture Maps Foundation' in text
 
     # ---- postal
     features_by_code, rows = load_postal(config)
@@ -305,6 +306,7 @@ def public_checks(origin, config, results, details, carry=None):
     results['place_search'] = found == PLACE_SAMPLE
     details['places'] = dict(found=found, misses=misses)
     search_checks(client, services['search'], results, details)
+    overture_checks(client, services['search'], config, results, details)
 
     # ---- routing
     status, graph = client.request(services['graph'] + 'capabilities')
@@ -411,6 +413,22 @@ def search_checks(client, search, results, details):
         accepted = done.returncode == 0 and len(done.stdout.splitlines()) == len(pages) + len(details_for_browser) and set(lines) == {'accepted'}
         details['browser_search'] = dict(pages=len(pages), details=len(details_for_browser), refused=[l for l in done.stdout.splitlines() if l != 'accepted'][:10])
     results['browser_accepts_search'] = bool(accepted)
+
+
+def overture_checks(client, search, config, results, details):
+    """The pinned Overture places are found while typing and by Enter, and open by their own id as the same place."""
+    missed = []
+    for case in config['suggest']['cases']:
+        near = dict(q=case['query'], lon=f"{case['point'][0]:.1f}", lat=f"{case['point'][1]:.1f}", lang='en')
+        _, typed = client.request(search + 'suggest?' + urllib.parse.urlencode(dict(near, limit='10')))
+        _, listed = client.request(search + 'search?' + urllib.parse.urlencode(dict(near, limit='10')))
+        _, opened = client.request(search + 'features/' + case['id'] + '?lang=en')
+        card = next(iter((opened or {}).get('features', [])), {})
+        if case['id'] not in [s['id'] for s in (typed or {}).get('suggestions', [])] or case['id'] not in [f['id'] for f in (listed or {}).get('features', [])] \
+                or card.get('id') != case['id'] or metres(card['geometry']['coordinates'], case['point']) > 1:
+            missed.append(case['id'])
+    results['overture_places'] = not missed
+    details['overture'] = dict(cases=len(config['suggest']['cases']), missed=missed)
 
 
 # ------------------------------------------------------------------ the VM

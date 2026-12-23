@@ -15,12 +15,14 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"mapsservice.local/maps/internal/postalgeometry"
+	"mapsservice.local/maps/internal/releasebootstrap"
 	"mapsservice.local/maps/internal/suggest"
 )
 
@@ -538,23 +540,25 @@ func TestConfigShape(t *testing.T) {
 		t.Fatal("valid configuration refused")
 	}
 	indexed := valid
-	indexed.Suggest = &suggest.Config{Directory: "/d/index", ManifestSHA: h}
+	indexed.Suggest, indexed.OvertureNotice = &suggest.Config{Directory: "/d/index", ManifestSHA: h}, "Places: Overture Maps Foundation"
 	if !Valid(indexed) {
 		t.Fatal("configured suggest index refused")
 	}
 	for name, mutate := range map[string]func(*Config){
-		"basemap":          func(c *Config) { c.BasemapRelease = "x" },
-		"assets":           func(c *Config) { c.AssetsURL = "http://assets:8793/assets/" },
-		"notice":           func(c *Config) { c.OSMNotice = "short" },
-		"newline":          func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
-		"engine":           func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
-		"relative":         func(c *Config) { c.Postal.Adjacency = "adjacency.json" },
-		"search":           func(c *Config) { c.Search.EngineURL = "http://nominatim:8080/search" },
-		"manifest":         func(c *Config) { c.Search.ManifestSHA = "x" },
-		"suggest relative": func(c *Config) { c.Suggest = &suggest.Config{Directory: "index", ManifestSHA: h} },
-		"suggest unclean":  func(c *Config) { c.Suggest = &suggest.Config{Directory: "/d/../index", ManifestSHA: h} },
-		"suggest hash":     func(c *Config) { c.Suggest = &suggest.Config{Directory: "/d/index", ManifestSHA: "x"} },
-		"suggest empty":    func(c *Config) { c.Suggest = &suggest.Config{} },
+		"basemap":                  func(c *Config) { c.BasemapRelease = "x" },
+		"assets":                   func(c *Config) { c.AssetsURL = "http://assets:8793/assets/" },
+		"notice":                   func(c *Config) { c.OSMNotice = "short" },
+		"newline":                  func(c *Config) { c.PostalNotice = "PIN boundaries\nCC0 1.0 licence" },
+		"engine":                   func(c *Config) { c.Routing.EngineURL = "http://maps.example.com:8002" },
+		"relative":                 func(c *Config) { c.Postal.Adjacency = "adjacency.json" },
+		"search":                   func(c *Config) { c.Search.EngineURL = "http://nominatim:8080/search" },
+		"manifest":                 func(c *Config) { c.Search.ManifestSHA = "x" },
+		"suggest relative":         func(c *Config) { *c = indexed; c.Suggest = &suggest.Config{Directory: "index", ManifestSHA: h} },
+		"suggest unclean":          func(c *Config) { *c = indexed; c.Suggest = &suggest.Config{Directory: "/d/../index", ManifestSHA: h} },
+		"suggest hash":             func(c *Config) { *c = indexed; c.Suggest = &suggest.Config{Directory: "/d/index", ManifestSHA: "x"} },
+		"suggest empty":            func(c *Config) { *c = indexed; c.Suggest = &suggest.Config{} },
+		"index without its credit": func(c *Config) { *c = indexed; c.OvertureNotice = "" },
+		"credit without its index": func(c *Config) { c.OvertureNotice = indexed.OvertureNotice },
 	} {
 		c := valid
 		mutate(&c)
@@ -582,10 +586,18 @@ func TestUUIDOfIsVersion4(t *testing.T) {
 func TestBootstrapNoticesAndOptions(t *testing.T) {
 	h, osm, pin := strings.Repeat("a", 64), strings.Repeat("b", 64), strings.Repeat("c", 64)
 	c := Config{BasemapRelease: h, AssetsURL: "http://assets:8793", OSMNotice: "© OpenStreetMap contributors, ODbL", PostalNotice: "PIN boundaries, CC0 1.0 licence"}
-	if open, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, true); err != nil || !open.Suggest {
-		t.Fatal("an open index is not announced", err)
+	config := suggestIndex(t, osm, canaryRows)
+	index, err := openSuggest(context.Background(), &config, osm)
+	if err != nil {
+		t.Fatal(err)
 	}
-	got, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, false)
+	defer index.Close()
+	c.OvertureNotice = "Places: Overture Maps Foundation"
+	if open, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, index); err != nil || !open.Suggest || len(open.Notices) != 3 ||
+		!reflect.DeepEqual(open.Notices[2], releasebootstrap.Notice{Services: []string{"search"}, Text: c.OvertureNotice, SourceSHA256: strings.Repeat("d", 64)}) {
+		t.Fatal("an open index is not announced and credited", err, open.Notices)
+	}
+	got, err := bootstrapConfig(c, http.NotFoundHandler(), osm, pin, nil)
 	if err == nil && got.Suggest {
 		t.Fatal("an absent index is announced")
 	}
@@ -600,14 +612,17 @@ func TestBootstrapNoticesAndOptions(t *testing.T) {
 	}
 }
 
-// suggestIndex builds a real index from rows, as cmd/maps-suggest-build does from the database.
+// suggestIndex builds a real index from rows, as cmd/maps-suggest-build does from the exports.
 func suggestIndex(t testing.TB, source string, rows []suggest.Row) suggest.Config {
 	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	identity := suggest.Identity{Source: source, Recipe: strings.Repeat("d", 64), System: "9876543210123456789"}
+	identity := suggest.Identity{Source: source}
+	if slices.ContainsFunc(rows, func(r suggest.Row) bool { return strings.HasPrefix(r.ID, "overture:") }) {
+		identity.Overture = strings.Repeat("d", 64)
+	}
 	if _, err = suggest.Build(context.Background(), dir, identity, func(yield func(suggest.Row) error) error {
 		for _, r := range rows {
 			if e := yield(r); e != nil {
@@ -625,8 +640,12 @@ func suggestIndex(t testing.TB, source string, rows []suggest.Row) suggest.Confi
 	return suggest.Config{Directory: dir, ManifestSHA: sum(raw)}
 }
 
-var canaryRows = []suggest.Row{{OSMType: "node", OSMID: 7, Category: "place:suburb", Importance: 0.3, Lon: 77.123456, Lat: 12.987654,
-	Names: map[string]string{"name": "Zzqxcanary Nagar", "name:hi": "कैनरी नगर"}, Context: []string{"Bengaluru", "Karnataka"}}}
+var canaryRows = []suggest.Row{{ID: "osm:node:7", Category: "place:suburb", Importance: 0.3, Lon: 77.123456, Lat: 12.987654,
+	Names: map[string]string{"name": "Zzqxcanary Nagar", "name:hi": "कैनरी नगर"}, Context: []string{"Bengaluru", "Karnataka"}},
+	{ID: overtureID, Category: "overture:ice_cream", Importance: 0.009, Lon: 77.59, Lat: 12.97, Names: map[string]string{"name": "Qqcanary Scoops", "name:hi": "स्कूप्स"},
+		Context: []string{"4 Church Street", "Bengaluru", "Karnataka"}, Details: suggest.Details{Street: "4 Church Street, first floor", City: "Bengaluru", State: "Karnataka", Postcode: "560001", Website: "https://scoops.example/"}}}
+
+const overtureID = "overture:0000049d-5431-44b2-8711-a2a83cd4d597"
 
 // suggestService is a search service over the three-PIN fixture and, when rows are given, a real index.
 func suggestService(t *testing.T, rows []suggest.Row) *searchService {
@@ -705,6 +724,67 @@ func TestSuggestPlacesPinsAndCoordinates(t *testing.T) {
 	expect("/suggest?q=12.5%2C77.5", `[{"category":"","id":"lonlat:77.5,12.5","kind":"coordinate","label":"12.5, 77.5","point":[77.5,12.5],"secondary":""}]`)
 	expect("/suggest?q=110001", `[]`)
 	expect("/suggest?q=nothingmatches&limit=1", `[]`)
+}
+
+// A search answers from the engine first, then adds the Overture places of the index; each opens by its own id.
+func TestOverturePlacesInSearch(t *testing.T) {
+	near := func(id, name string, lat float64) suggest.Row {
+		return suggest.Row{ID: "overture:" + id + "00049d-5431-44b2-8711-a2a83cd4d597", Category: "overture:road", Importance: 0.009, Lon: 77.6, Lat: lat, Names: map[string]string{"name": name}}
+	}
+	plain := suggestService(t, nil)
+	_, v := get(t, plain, "/search?q=MG%20Road%2C%20Bengaluru&limit=5")
+	engine := v["features"].([]any)
+	first := engine[0].(map[string]any)
+	at := first["geometry"].(map[string]any)["coordinates"].([]any)
+	repeated := near("aa", first["name"].(string), at[1].(float64))
+	repeated.Lon = at[0].(float64)
+	repeated.Names["alt_name"] = "MG Road, Bengaluru"
+	rows := append([]suggest.Row{repeated}, canaryRows...)
+	for i := range 6 {
+		rows = append(rows, near(fmt.Sprintf("b%d", i), fmt.Sprintf("MG Road Bengaluru Shop %d", i), 13+float64(i)))
+	}
+	s := suggestService(t, rows)
+	ids := func(path string) []string {
+		t.Helper()
+		status, v := get(t, s, path)
+		if status != 200 {
+			t.Fatal(path, status, v)
+		}
+		out := []string{}
+		for _, f := range v["features"].([]any) {
+			out = append(out, f.(map[string]any)["id"].(string))
+		}
+		return out
+	}
+	shop := func(i int) string { return fmt.Sprintf("overture:b%d00049d-5431-44b2-8711-a2a83cd4d597", i) }
+	want := []string{}
+	for _, f := range engine[:min(len(engine), 3)] {
+		want = append(want, f.(map[string]any)["id"].(string))
+	}
+	for i := 0; len(want) < 5; i++ {
+		want = append(want, shop(5-i))
+	}
+	if got := ids("/search?q=MG%20Road%2C%20Bengaluru&limit=5&lon=77.6&lat=18"); !slices.Equal(got, want) {
+		t.Fatalf("engine first, nearest shops next, nothing twice\n got %v\nwant %v", got, want)
+	}
+	status, v := get(t, s, "/features/"+overtureID+"?lang=hi")
+	if status != 200 || len(v["features"].([]any)) != 1 {
+		t.Fatal(status, v)
+	}
+	got, _ := json.Marshal(v["features"].([]any)[0])
+	const card = `{"address":{"addr:city":"Bengaluru","addr:postcode":"560001","addr:state":"Karnataka","addr:street":"4 Church Street, first floor"},"category":"overture:ice_cream","details":{"website":"https://scoops.example/"},` +
+		`"distance_m":null,"geometry":{"coordinates":[77.59,12.97],"type":"Point"},"geometry_status":"available","id":"` + overtureID + `","label":{"basis":"overture_places","language":null,"text":"स्कूप्स, 4 Church Street, Bengaluru, Karnataka"},"name":"स्कूप्स","names":{},"supported_coverage":true}`
+	if string(got) != card {
+		t.Fatalf("card\n got %s\nwant %s", got, card)
+	}
+	for path, code := range map[string]int{"/features/overture:0000049d-5431-44b2-8711-a2a83cd4d598": 404, "/features/overture:x": 404, "/search?q=a&lon=77": 400, "/search?q=a&lon=x&lat=1": 400} {
+		if status, _ := get(t, s, path); status != code {
+			t.Error(path, status)
+		}
+	}
+	if status, _ := get(t, plain, "/features/"+overtureID); status != 503 {
+		t.Error("a place was answered without an index", status)
+	}
 }
 
 func TestSuggestRefusesBadParameters(t *testing.T) {
@@ -883,10 +963,7 @@ func BenchmarkSuggestHandler(b *testing.B) {
 		if err = json.Unmarshal(lines.Bytes(), &r); err != nil {
 			b.Fatal(err)
 		}
-		row := suggest.Row{Category: r.Category, Importance: r.Importance, Lon: r.Point[0], Lat: r.Point[1], Names: r.Names, Context: r.Context}
-		if _, err = fmt.Sscanf(strings.ReplaceAll(r.ID, ":", " "), "osm %s %d", &row.OSMType, &row.OSMID); err != nil {
-			b.Fatal(err)
-		}
+		row := suggest.Row{ID: r.ID, Category: r.Category, Importance: r.Importance, Lon: r.Point[0], Lat: r.Point[1], Names: r.Names, Context: r.Context}
 		rows = append(rows, row)
 	}
 	config := suggestIndex(b, strings.Repeat("c", 64), rows)

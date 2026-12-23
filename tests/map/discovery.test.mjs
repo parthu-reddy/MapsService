@@ -14,6 +14,14 @@ test('chosen source identity and exact point survive without deriving polygon ce
  const unavailFeat={...structuredClone(feature),id:'osm:relation:9007199254740993',osm_type:'relation',geometry:null,supported_coverage:false,geometry_status:'unsupported_relation'};
  const unavailPage=checkSearchPage({...page(),features:[unavailFeat]});assert.equal(featureEndpoint(unavailPage.features[0],unavailPage.release),null);
 });
+test('an Overture place is a point named by its UUID, with no OpenStreetMap identity, and can be a suggestion',()=>{
+ const id='overture:0000049d-5431-44b2-8711-a2a83cd4d597',{osm_type,osm_id,...rest}=structuredClone(feature),place={...rest,id};
+ const p=checkSearchPage({...page(),features:[structuredClone(feature),place]});assert.equal(featureEndpoint(p.features[1],p.release).id,id);
+ for(const bad of [{...place,osm_type,osm_id},{...place,id:id.toUpperCase()},{...place,id:id+'0'},{...place,id:'overture:1'},{...rest,id:'osm:node:9007199254740993'}])assert.throws(()=>checkSearchPage({...page(),features:[bad]}),/changed while loading/);
+ const suggestion={kind:'place',id,label:'Shop',secondary:'Bengaluru',category:'overture:ice_cream',point:[77.6,12.9]};
+ assert.equal(checkSuggestPage({release,suggestions:[suggestion],exhaustive:false}).suggestions[0].id,id);
+ assert.throws(()=>checkSuggestPage({release,suggestions:[{...suggestion,id:'overture:1'}],exhaustive:false}));
+});
 test('response validation rejects source skew duplicates malformed geometry and invented certainty',()=>{
  const distinctFeats=n=>Array.from({length:n},(_,i)=>({...structuredClone(feature),id:`osm:node:${1000+i}`,osm_id:String(1000+i)}));
  assert.equal(checkSearchPage({...page(),features:distinctFeats(0)}).features.length,0);

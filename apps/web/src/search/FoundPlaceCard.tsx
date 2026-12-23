@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type ComponentProps,type ReactNode} from 'reac
 import {Button,Chip,ChipRow} from '@labouffe/ui';
 import type {GeoJSONSource,Map as MapGL} from 'maplibre-gl';
 import {CanonicalFeature} from '../map/CanonicalFeature';
+import {overturePlace} from '../map/model';
 import {featureEndpoint,type EndpointChoice} from '../map/discovery';
 import {PostalAtPoint} from './PostalAtPoint';
 import type {ReleaseClient} from '../map/release';
@@ -50,7 +51,7 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
  const {place,loading,sequence}=found;
  const status=<p role="status" aria-label={LABEL.searchStatus} aria-live="polite">{found.message}</p>;
  if(!place)return <section className="found-place" aria-label={LABEL.selectedSearchDetail}>{status}{loading?<><SkeletonRows/><button onClick={onCancel}>{LABEL.cancelSearch}</button></>:<button onClick={onSearch}>{LABEL.searchAgain}</button>}</section>;
- const {feature,page,ref}=place,endpoint=featureEndpoint(feature,page.release),centre=featurePoint(feature),rows=detailRows(feature.details),kind=categoryWords(feature.category),{title,where}=placeHeading(feature);
+ const {feature,page,ref}=place,endpoint=featureEndpoint(feature,page.release),centre=featurePoint(feature),rows=detailRows(feature.details),kind=categoryWords(feature.category),{title,where}=placeHeading(feature),overture=overturePlace(feature.id),from=overture?LABEL.fromOverture:LABEL.fromOpenstreetmap;
  const directions=(destination:boolean)=>endpoint&&onDirections({endpoint,destination,sequence:++choice.current});
  async function copy(){const [lon,lat]=endpoint!.point;
   try{await navigator.clipboard.writeText(lat+', '+lon);setCopied({sequence,message:COPY.search.copied});}
@@ -68,7 +69,7 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
   {endpoint&&save?.({point:endpoint.point,name:title,ref:feature.id})}
   <p role="status" aria-label={LABEL.copyStatus}>{copied.sequence===sequence?copied.message:''}</p>
   {status}
-  {rows.length>0&&<section aria-label={LABEL.fromOpenstreetmap}><h4>{LABEL.fromOpenstreetmap}</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{
+  {rows.length>0&&<section aria-label={from}><h4>{from}</h4><dl>{rows.map(row=><div key={row.key}><dt>{row.term}</dt><dd>{
    row.href?<a href={row.href} {...row.key==='website'?{target:'_blank',rel:'noopener noreferrer nofollow'}:{}}>{row.lines[0]}</a>:row.lines.map((line,i)=><span key={i}>{line}</span>)}</dd></div>)}</dl></section>}
   {postalAvailable&&endpoint&&<section aria-label={LABEL.pinCode}><PostalAtPoint key={sequence} point={endpoint.point} release={release} onPIN={onPIN}/></section>}
   {centre&&<section aria-label={LABEL.nearby}><h4>{LABEL.nearby}</h4><ChipRow label={LABEL.placeCategories}>{CATEGORIES.map(c=><Chip key={c.value} icon={<c.icon size={16}/>} onClick={()=>onNearby(c.value,centre)}>{c.label}</Chip>)}</ChipRow></section>}
@@ -76,7 +77,7 @@ export function FoundPlaceCard({map,found,shown,release,countrySearch,postalAvai
    <AddressList address={feature.address}/>
    <p>{feature.id} · {feature.geometry_status}</p>
    {endpoint&&<p>Latitude, longitude: {endpoint.point[1]}, {endpoint.point[0]}</p>}
-   <SearchProvenance page={page} release={release} countrySearch={countrySearch}/>
+   <SearchProvenance overture={overture} page={page} release={release} countrySearch={countrySearch}/>
    <CanonicalFeature release={release} id={feature.id} expected={ref}/>
   </details>
  </section>;

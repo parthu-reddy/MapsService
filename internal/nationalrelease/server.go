@@ -207,7 +207,7 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 	}
 	mux := http.NewServeMux()
 	mux.Handle(Base+"v1/", public)
-	startup, err := bootstrapConfig(c, public, graph.SourceSHA, s.postal.geometry.Manifest.SourceSHA, s.index != nil)
+	startup, err := bootstrapConfig(c, public, graph.SourceSHA, s.postal.geometry.Manifest.SourceSHA, s.index)
 	if err != nil {
 		return nil, err
 	}
@@ -260,23 +260,27 @@ func Start(parent context.Context, c Config) (host *Host, err error) {
 func skewEvidence(c Config) string {
 	text := c.OSMNotice + "\n" + c.PostalNotice
 	if c.Suggest != nil {
-		text += "\n" + c.Suggest.ManifestSHA
+		text += "\n" + c.Suggest.ManifestSHA + "\n" + c.OvertureNotice
 	}
 	return sum([]byte(text))
 }
 
 // bootstrapConfig is what this set's startup document says beyond the context.
-func bootstrapConfig(c Config, public http.Handler, osmSHA, postalSHA string, suggestions bool) (releasebootstrap.Config, error) {
+func bootstrapConfig(c Config, public http.Handler, osmSHA, postalSHA string, index *suggest.Index) (releasebootstrap.Config, error) {
 	assets, err := releasebootstrap.HTTPAssets(c.AssetsURL, c.BasemapRelease)
 	if err != nil {
 		return releasebootstrap.Config{}, err
 	}
-	return releasebootstrap.Config{Base: Base, Public: public, Assets: assets, Suggest: suggestions,
+	notices := []releasebootstrap.Notice{
+		{Services: []string{"graph", "search"}, Text: c.OSMNotice, SourceSHA256: osmSHA},
+		{Services: []string{"postal"}, Text: c.PostalNotice, SourceSHA256: postalSHA}}
+	if index != nil {
+		notices = append(notices, releasebootstrap.Notice{Services: []string{"search"}, Text: c.OvertureNotice, SourceSHA256: index.Manifest().Overture})
+	}
+	return releasebootstrap.Config{Base: Base, Public: public, Assets: assets, Suggest: index != nil,
 		SearchOptions: &releasebootstrap.SearchOptions{Version: 1, Scope: "country_development", SearchKind: "osm_addresses_places_and_pois", PostalDirectory: "unavailable",
 			PostalBoundaries: "selected_original_source_development", PostalPointLookup: "country", PostalNeighbors: AdjacencyAlgorithm},
-		Notices: []releasebootstrap.Notice{
-			{Services: []string{"graph", "search"}, Text: c.OSMNotice, SourceSHA256: osmSHA},
-			{Services: []string{"postal"}, Text: c.PostalNotice, SourceSHA256: postalSHA}}}, nil
+		Notices: notices}, nil
 }
 
 type observed struct {

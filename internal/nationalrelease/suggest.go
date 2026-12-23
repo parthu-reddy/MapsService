@@ -120,14 +120,9 @@ func suggestQuery(raw string) (suggest.Query, string) {
 		}
 	}
 	out := suggest.Query{Text: q.Get("q"), Limit: 8}
-	if q.Has("lon") || q.Has("lat") {
-		lon, e1 := strconv.ParseFloat(q.Get("lon"), 64)
-		lat, e2 := strconv.ParseFloat(q.Get("lat"), 64)
-		// The comparisons are false for NaN, and the bounds exclude the infinities.
-		if e1 != nil || e2 != nil || !(math.Abs(lon) <= 180 && math.Abs(lat) <= 90) {
-			return none, "MALFORMED_REQUEST"
-		}
-		out.Bias = &[2]float64{lon, lat}
+	var ok bool
+	if out.Bias, ok = biasPoint(q); !ok {
+		return none, "MALFORMED_REQUEST"
 	}
 	if q.Has("limit") {
 		if out.Limit, e = strconv.Atoi(q.Get("limit")); e != nil || out.Limit < 1 || out.Limit > suggest.MaxLimit {
@@ -141,6 +136,20 @@ func suggestQuery(raw string) (suggest.Query, string) {
 		out.Languages = []string{"en"}
 	}
 	return out, ""
+}
+
+// biasPoint reads the optional lon and lat that only rank results; false when they are not a point.
+func biasPoint(q url.Values) (*[2]float64, bool) {
+	if !q.Has("lon") && !q.Has("lat") {
+		return nil, true
+	}
+	lon, e1 := strconv.ParseFloat(q.Get("lon"), 64)
+	lat, e2 := strconv.ParseFloat(q.Get("lat"), 64)
+	// The comparisons are false for NaN, and the bounds exclude the infinities.
+	if e1 != nil || e2 != nil || !(math.Abs(lon) <= 180 && math.Abs(lat) <= 90) {
+		return nil, false
+	}
+	return &[2]float64{lon, lat}, true
 }
 
 // pinLookup places a typed PIN from this release's boundaries: the centre of its bounds when that lies inside the

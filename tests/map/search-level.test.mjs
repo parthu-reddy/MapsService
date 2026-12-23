@@ -4,7 +4,7 @@ import {registerHooks} from 'node:module';
 registerHooks({resolve(s,c,next){return next(/^\.\.?\/[\w/-]+$/.test(s)&&c.parentURL?.includes('/apps/web/src/')?s+'.ts':s,c);}});
 const {placeHeading,searchOptions,entered,detailRows,nearbyRadius,metres,distanceText,featurePoint,addressLine}=await import('../../apps/web/src/search/results.ts');
 const {CATEGORIES,categoryWords}=await import('../../apps/web/src/search/categories.ts');
-const {createTypeahead}=await import('../../apps/web/src/search/typeahead.ts');
+const {createTypeahead,roughly}=await import('../../apps/web/src/search/typeahead.ts');
 const {levelFor}=await import('../../apps/web/src/shell/navigation.ts');
 
 const suggestion=(kind,id,label)=>({kind,id,label,secondary:'Bengaluru',category:kind==='place'?'amenity:cafe':'',point:[77,12]});
@@ -30,7 +30,11 @@ test('Enter sends the one reading of a coordinate, asks between two, and leaves 
  assert.deepEqual(entered('latlon:12.97,77.59'),{query:'latlon:12.97,77.59'});
  assert.deepEqual(entered('560001'),{query:'560001'});
 });
+test('a search tells where the map is to one decimal only, or nothing',()=>{
+ assert.deepEqual(roughly([77.59456,12.97163]),{lon:'77.6',lat:'13.0'});assert.deepEqual(roughly(null),{});
+});
 test('a category is said in words',()=>{
+ assert.equal(categoryWords('overture:ice_cream'),'ice cream');
  assert.equal(categoryWords('amenity:cafe'),'Café');assert.equal(categoryWords('amenity:fast_food'),'fast food');assert.equal(categoryWords(null),'');
  assert.equal(CATEGORIES.length,8);assert.equal(new Set(CATEGORIES.map(c=>c.value)).size,8);
 });

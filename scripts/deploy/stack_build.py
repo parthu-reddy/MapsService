@@ -23,6 +23,10 @@ H6_ADMITTED_SOURCES = frozenset({'ac4a79b54db8f4b1e8fe61ba04b5f176d4067f6ef648fe
 # (PIN lookup, neighbours, point lookup). Source SHA-256 only; the office-directory CSV (701ee84b...) stays unadmitted.
 POSTAL_ADMITTED_SOURCES = frozenset({'fda259ea5e9a44ad992080f9edb9b21d81e4dc64d27a1812436943d956661947'})
 
+# 23 Dec 2026 ("merge this to our search"): Overture Maps places for India, release 2026-12-16, the file the user
+# downloaded. Served only through the type-ahead index built from it; every supplier is credited in the notice.
+OVERTURE_ADMITTED_SOURCES = frozenset({'f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1'})
+
 
 class AdmissionRefused(ValueError):
     pass

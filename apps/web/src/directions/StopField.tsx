@@ -8,7 +8,7 @@ import {OptionRow} from '../search/OptionRow';
 import {readings,type Reading} from '../search/readings';
 import {recents,remember} from '../search/recents';
 import {addressLine,NO_MATCHES,type Option} from '../search/results';
-import {createTypeahead} from '../search/typeahead';
+import {createTypeahead,roughly} from '../search/typeahead';
 import {placeOptions,stopOptions,type StopOption} from './options';
 import type {StopRow} from './stops';
 import {COPY,LABEL} from '../shell/copy';
@@ -65,7 +65,8 @@ export function StopField({name,row,map,release,suggest,locate,onType,onSet}:Pro
   if(read.length===1){clear();onSet(coordinateStop(read[0]));return;}
   if(read.length){setReopen(n=>n+1);return;}
   void run(async(signal,current)=>{
-   const v=await discoveryRequest<any>('search',new URLSearchParams({q:searchText(text),limit:'5',lang:'en'}),signal,release);if(!current())return;
+   const centre=suggest?map?.getCenter().wrap():undefined;
+   const v=await discoveryRequest<any>('search',new URLSearchParams({q:searchText(text),limit:'5',lang:'en',...roughly(centre&&[centre.lng,centre.lat])}),signal,release);if(!current())return;
    if(v.kind==='pin'||v.kind==='postcode_observation'){setMessage(COPY.route.pinNoPoint);return;}
    const page=checkSearchPage(v);setFound(placeOptions(page.features));setMessage(page.features.length?COPY.search.pick:NO_MATCHES);setReopen(n=>n+1);
   });

@@ -2,6 +2,8 @@ import {checkSuggestPage} from '../map/discovery';
 import type {Suggestion,SuggestPage} from '../map/discovery';
 import {readings} from './readings';
 export const DEBOUNCE_MS=120,CACHE=50;
+/** The centre can be the visitor's own position, so only one decimal of it (about 11 km) is ever sent. */
+export const roughly=(centre?:[number,number]|null):Record<string,string>=>centre?{lon:centre[0].toFixed(1),lat:centre[1].toFixed(1)}:{};
 export type TypeaheadState={text:string;items:Suggestion[]};
 
 export function createTypeahead({ask,onChange,available}:{ask:(params:URLSearchParams,signal:AbortSignal)=>Promise<SuggestPage>;onChange:(s:TypeaheadState)=>void;available:boolean}){
@@ -28,8 +30,7 @@ export function createTypeahead({ask,onChange,available}:{ask:(params:URLSearchP
   const q=text.trim(),key=q.replace(/\s+/g,' ').toLowerCase();
   // Coordinates are answered by the client, so they are never sent.
   if(!available||!q||new TextEncoder().encode(q).length>64||readings(q).length){abort();report(text,[],'');return;}
-  // The centre can be the visitor's own position, so only one decimal of it (about 11 km) is ever sent.
-  const bias:Record<string,string>=centre?{lon:centre[0].toFixed(1),lat:centre[1].toFixed(1)}:{};
+  const bias=roughly(centre);
   const id=JSON.stringify([key,bias]),hit=cached(id);
   if(hit){abort();report(text,hit,key);return;}
   const related=!!answered&&(key.startsWith(answered)||answered.startsWith(key));

@@ -22,7 +22,7 @@ import (
 )
 
 var ctx = context.Background()
-var identity = Identity{Source: strings.Repeat("a", 64), Recipe: strings.Repeat("b", 64), System: "9876543210123456789"}
+var identity = Identity{Source: strings.Repeat("a", 64)}
 
 func digestOf(raw []byte) string { h := sha256.Sum256(raw); return hex.EncodeToString(h[:]) }
 
@@ -77,7 +77,7 @@ func open(t testing.TB, o Options, rows ...Row) *Index {
 }
 
 func place(id int64, name string, importance, lon, lat float64) Row {
-	return Row{OSMType: "node", OSMID: id, Category: "place:suburb", Importance: importance, Lon: lon, Lat: lat, Names: map[string]string{"name": name}}
+	return Row{ID: fmt.Sprint("osm:node:", id), Category: "place:suburb", Importance: importance, Lon: lon, Lat: lat, Names: map[string]string{"name": name}}
 }
 
 func ids(t testing.TB, x *Index, q Query) []string {
@@ -132,10 +132,11 @@ func TestNormalize(t *testing.T) {
 // decoded is read by this test's own decoder, written from the package comment,
 // so a reader and writer that agree on a different format still fail.
 type decoded struct {
-	Rows   []Row // Names holds labels by language; Context holds the secondary text
-	Keys   []string
-	Posts  [][]uint32
-	Tables map[string]table
+	Rows     []Row // Names holds labels by language; Context holds the secondary text
+	Keys     []string
+	Posts    [][]uint32
+	Tables   map[string]table
+	Overture []string
 }
 type table struct {
 	National []uint32
@@ -149,21 +150,21 @@ func decode(t *testing.T, dir string) decoded {
 		t.Fatal(e)
 	}
 	le := binary.LittleEndian
-	if len(raw) < 88 || string(raw[:8]) != "MAPSUG01" {
+	if len(raw) < 96 || string(raw[:8]) != "MAPSUG02" {
 		t.Fatal("header")
 	}
 	var count [4]int
 	for i := range count {
 		count[i] = int(le.Uint32(raw[8+4*i:]))
 	}
-	var at [8]uint64
+	var at [9]uint64
 	for i := range at {
 		at[i] = le.Uint64(raw[24+8*i:])
 		if i > 0 && at[i] < at[i-1] {
 			t.Fatal("sections out of order")
 		}
 	}
-	if at[0] != 88 || at[7] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
+	if at[0] != 96 || at[8] != uint64(len(raw)) || at[1]-at[0] != uint64(24*count[0]) || at[3]-at[2] != uint64(16*count[2]) || at[6]-at[5] != uint64(8*count[3]) || count[2] != (count[1]+15)/16 {
 		t.Fatal("section sizes", at, count)
 	}
 	section := func(i int) []byte { return raw[at[i]:at[i+1]] }
@@ -191,9 +192,14 @@ func decode(t *testing.T, dir string) decoded {
 			t.Fatal("row", i)
 		}
 		r := Row{Lon: float64(int32(le.Uint32(b))) / 1e7, Lat: float64(int32(le.Uint32(b[4:]))) / 1e7, Importance: float64(math.Float32frombits(le.Uint32(b[8:]))), Names: map[string]string{}}
-		r.OSMType = kinds[rest[0]]
+		kind := rest[0]
 		rest = rest[1:]
-		r.OSMID = int64(number(&rest))
+		if kind == 'O' {
+			r.ID = "overture:" + uuidText(rest[:16])
+			rest = rest[16:]
+		} else {
+			r.ID = fmt.Sprintf("osm:%s:%d", kinds[kind], number(&rest))
+		}
 		r.Category = text(&rest)
 		r.Context = []string{text(&rest)}
 		last := ""
@@ -204,6 +210,9 @@ func decode(t *testing.T, dir string) decoded {
 			}
 			last = lang
 			r.Names[lang] = text(&rest)
+		}
+		if kind == 'O' {
+			r.Details = Details{text(&rest), text(&rest), text(&rest), text(&rest), text(&rest)}
 		}
 		d.Rows = append(d.Rows, r)
 	}
@@ -273,14 +282,28 @@ func decode(t *testing.T, dir string) decoded {
 	if len(rest) != 0 {
 		t.Fatal("table bytes left")
 	}
+	rest = section(7)
+	previous = ""
+	for len(rest) > 0 {
+		id := d.Rows[fixed(&rest)].ID
+		if !strings.HasPrefix(id, "overture:") || id <= previous {
+			t.Fatal("overture order", id)
+		}
+		previous = id
+		d.Overture = append(d.Overture, id)
+	}
 	return d
+}
+
+func uuidText(b []byte) string {
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
 func formatRows() []Row {
 	return []Row{
-		{OSMType: "way", OSMID: 2, Category: "tourism:hotel", Importance: .125, Lon: 77.5, Lat: 13,
+		{ID: "osm:way:2", Category: "tourism:hotel", Importance: .125, Lon: 77.5, Lat: 13,
 			Names: map[string]string{"name": "Road House", "name:kn": "ರಸ್ತೆ ಮನೆ", "name:etymology:wikidata": "Q1001", "ref": "NH 44", "name:left": "Left"}, Context: []string{"Hebbal", "Bengaluru", "Karnataka"}},
-		{OSMType: "relation", OSMID: 9007199254740993, Category: "highway:primary", Importance: .25, Lon: 77.6063, Lat: 12.9752,
+		{ID: "osm:relation:9007199254740993", Category: "highway:primary", Importance: .25, Lon: 77.6063, Lat: 12.9752,
 			Names: map[string]string{"name": "Mahatma Gandhi Road", "alt_name": "M G Road;Parade"}, Context: []string{"Bengaluru", "Bengaluru", "", "Karnataka"}},
 	}
 }
@@ -289,8 +312,8 @@ func TestFormat(t *testing.T) {
 	dir, m := build(t, Options{}, formatRows()...)
 	d := decode(t, dir)
 	rows := []Row{
-		{OSMType: "relation", OSMID: 9007199254740993, Category: "highway:primary", Importance: .25, Lon: 77.6063, Lat: 12.9752, Names: map[string]string{"": "Mahatma Gandhi Road"}, Context: []string{"Bengaluru, Karnataka"}},
-		{OSMType: "way", OSMID: 2, Category: "tourism:hotel", Importance: .125, Lon: 77.5, Lat: 13, Names: map[string]string{"": "Road House", "kn": "ರಸ್ತೆ ಮನೆ"}, Context: []string{"Hebbal, Bengaluru, Karnataka"}},
+		{ID: "osm:relation:9007199254740993", Category: "highway:primary", Importance: .25, Lon: 77.6063, Lat: 12.9752, Names: map[string]string{"": "Mahatma Gandhi Road"}, Context: []string{"Bengaluru, Karnataka"}},
+		{ID: "osm:way:2", Category: "tourism:hotel", Importance: .125, Lon: 77.5, Lat: 13, Names: map[string]string{"": "Road House", "kn": "ರಸ್ತೆ ಮನೆ"}, Context: []string{"Hebbal, Bengaluru, Karnataka"}},
 	}
 	if !reflect.DeepEqual(d.Rows, rows) {
 		t.Errorf("rows\n got %+v\nwant %+v", d.Rows, rows)
@@ -315,6 +338,64 @@ func TestFormat(t *testing.T) {
 	}
 }
 
+const truffles, truffles2 = "overture:0000049d-5431-44b2-8711-a2a83cd4d597", "overture:ffff049d-5431-44b2-8711-a2a83cd4d597"
+
+func overtureRows() []Row {
+	return []Row{
+		{ID: truffles2, Category: "overture:casual_eatery", Importance: .009, Lon: 77.61, Lat: 12.93, Names: map[string]string{"name": "Truffles"}, Context: []string{"5th Block", "Bengaluru"}},
+		{ID: truffles, Category: "amenity:cafe", Importance: .009, Lon: 77.60, Lat: 12.97, Names: map[string]string{"name": "Truffles", "name:hi": "ट्रफल्स"}, Context: []string{"St Marks Road", "Bengaluru", "Karnataka"},
+			Details: Details{"22, St Marks Road", "Bengaluru", "Karnataka", "560001", "https://truffles.example/"}},
+	}
+}
+
+func buildBoth(t testing.TB, o Options, rows ...Row) string {
+	t.Helper()
+	dir := directory(t)
+	both := identity
+	both.Overture = strings.Repeat("e", 64)
+	if m, e := Build(ctx, dir, both, feed(rows), o); e != nil || m.OvertureRows != 2 {
+		t.Fatal("build:", e, m)
+	}
+	return dir
+}
+
+func TestOverturePlaces(t *testing.T) {
+	dir := buildBoth(t, Options{}, append(overtureRows(), place(1, "Truffles Lane", .3, 77.6, 12.97))...)
+	if d := decode(t, dir); !slices.Equal(d.Overture, []string{truffles, truffles2}) {
+		t.Error("id section", d.Overture)
+	}
+	x, e := Open(ctx, pinned(t, dir))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer x.Close()
+	want(t, "typed", ids(t, x, Query{Text: "truff", Bias: &[2]float64{77.6, 12.97}}), "osm:node:1", truffles, truffles2)
+	first := overtureRows()[1]
+	expected := Place{Item{Kind: "place", ID: truffles, Label: "ट्रफल्स", Secondary: "St Marks Road, Bengaluru, Karnataka", Category: "amenity:cafe", Point: [2]float64{77.6, 12.97}}, first.Details}
+	if p, ok, e := x.Place(truffles, []string{"hi"}); e != nil || !ok || p != expected {
+		t.Errorf("place %v %v %+v", ok, e, p)
+	}
+	for _, id := range []string{"osm:node:1", "overture:0000049d-5431-44b2-8711-a2a83cd4d598", "overture:0", strings.ToUpper(truffles), ""} {
+		if p, ok, e := x.Place(id, nil); e != nil || ok || p != (Place{}) {
+			t.Errorf("%q: %v %v %+v", id, ok, e, p)
+		}
+	}
+	found, e := x.Places(ctx, Query{Text: "Truffles", Limit: 5, Bias: &[2]float64{77.61, 12.93}, Languages: []string{"en"}})
+	if e != nil || len(found) != 2 || found[0].ID != truffles2 || found[1].ID != truffles || found[1].Details != first.Details {
+		t.Errorf("a search gives Overture places only, nearest first: %v %+v", e, found)
+	}
+	if found, e = x.Places(ctx, Query{Text: "truffles", Limit: 1}); e != nil || len(found) != 1 {
+		t.Error("limit", e, found)
+	}
+	if found, e = x.Places(ctx, Query{Text: strings.Repeat("long ", 20), Limit: 5}); e != nil || len(found) != 0 {
+		t.Error("a query longer than any key finds nothing", e, found)
+	}
+	x.Close()
+	if _, _, e := x.Place(truffles, nil); !errors.Is(e, ErrUnavailable) {
+		t.Error("a closed index answered")
+	}
+}
+
 func fixture(t testing.TB) []Row {
 	t.Helper()
 	f, e := os.Open("../../tests/fixtures/suggest/rows.ndjson")
@@ -335,10 +416,7 @@ func fixture(t testing.TB) []Row {
 		if e := json.Unmarshal(lines.Bytes(), &r); e != nil {
 			t.Fatal(e)
 		}
-		row := Row{Category: r.Category, Importance: r.Importance, Lon: r.Point[0], Lat: r.Point[1], Names: r.Names, Context: r.Context}
-		if _, e := fmt.Sscanf(strings.ReplaceAll(r.ID, ":", " "), "osm %s %d", &row.OSMType, &row.OSMID); e != nil {
-			t.Fatal(e)
-		}
+		row := Row{ID: r.ID, Category: r.Category, Importance: r.Importance, Lon: r.Point[0], Lat: r.Point[1], Names: r.Names, Context: r.Context}
 		rows = append(rows, row)
 	}
 	if len(rows) < 100 {
@@ -403,12 +481,12 @@ func TestRanking(t *testing.T) {
 		{"25 km halves: .21/2 beats .10", "park", centre, []Row{place(1, "Park", .05, 77.6, 13), place(2, "Park", .16, 77.6, 13+degrees25km)}, []string{"osm:node:2", "osm:node:1"}},
 		{"a local POI beats a distant street", "park", centre, []Row{place(1, "Park", .00001, 77.6, 13), place(2, "Park", .2, 77.6, 15.7)}, []string{"osm:node:1", "osm:node:2"}},
 		{"ties: shorter label, then type, then id", "park", nil, []Row{
-			{OSMType: "relation", OSMID: 1, Category: "a:a", Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Park A"}},
-			{OSMType: "way", OSMID: 1, Category: "a:b", Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Park A"}},
+			{ID: "osm:relation:1", Category: "a:a", Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Park A"}},
+			{ID: "osm:way:1", Category: "a:b", Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Park A"}},
 			at(place(12, "Park A", 0, 77.6, 13), "a:c"), at(place(3, "Park A", 0, 77.6, 13), "a:d"), place(1, "Park AA", 0, 77.6, 13),
 		}, []string{"osm:node:3", "osm:node:12", "osm:way:1", "osm:relation:1", "osm:node:1"}},
 		{"one row matched twice appears once, at its best", "park", nil, []Row{
-			{OSMType: "node", OSMID: 1, Category: "a:a", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Old Park", "alt_name": "Park Side; Park"}},
+			{ID: "osm:node:1", Category: "a:a", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name": "Old Park", "alt_name": "Park Side; Park"}},
 			place(2, "Park Lane", .2, 77.6, 13)}, []string{"osm:node:1", "osm:node:2"}},
 		{"a word is matched from its start only", "ark", nil, []Row{place(1, "Park", .1, 77.6, 13)}, nil},
 	} {
@@ -422,7 +500,7 @@ func TestDuplicatesCollapse(t *testing.T) {
 		for k, v := range extra {
 			names[k] = v
 		}
-		return Row{OSMType: "way", OSMID: id, Category: category, Importance: importance, Lon: 77.6, Lat: lat, Names: names, Context: []string{context}}
+		return Row{ID: fmt.Sprint("osm:way:", id), Category: category, Importance: importance, Lon: 77.6, Lat: lat, Names: names, Context: []string{context}}
 	}
 	// A street is many ways: same name, category, context and 0.5° cell is one item.
 	// Anything else must also share a 0.05° cell, so two villages stay two.
@@ -442,7 +520,6 @@ func TestDuplicatesCollapse(t *testing.T) {
 	}
 }
 
-// Nominatim stores one row per class, so one OSM object can arrive twice.
 func TestOneObjectIsOneItem(t *testing.T) {
 	hotel, sight := place(1, "Palace Hotel", .1, 77.6, 13), place(1, "Palace Museum", .2, 77.6, 13)
 	hotel.Category, sight.Category = "tourism:hotel", "historic:palace"
@@ -496,8 +573,8 @@ func TestTablesKeepLocalPlaces(t *testing.T) {
 
 func TestLabelsFallBackWithoutChangingIdentity(t *testing.T) {
 	x := open(t, Options{},
-		Row{OSMType: "node", OSMID: 1, Category: "place:suburb", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name": "ಹಲಸೂರು", "name:en": "Halasuru", "name:hi": "हलसूरु", "old_name": "Ulsoor"}, Context: []string{"halasuru", "Bengaluru"}},
-		Row{OSMType: "node", OSMID: 2, Category: "place:suburb", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name:kn": "ದೊಮ್ಮಲೂರು", "name:ta": "டோம்லூர்"}})
+		Row{ID: "osm:node:1", Category: "place:suburb", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name": "ಹಲಸೂರು", "name:en": "Halasuru", "name:hi": "हलसूरु", "old_name": "Ulsoor"}, Context: []string{"halasuru", "Bengaluru"}},
+		Row{ID: "osm:node:2", Category: "place:suburb", Importance: .1, Lon: 77.6, Lat: 13, Names: map[string]string{"name:kn": "ದೊಮ್ಮಲೂರು", "name:ta": "டோம்லூர்"}})
 	for _, c := range []struct {
 		q, label string
 		langs    []string
@@ -661,9 +738,9 @@ func TestOpenRefusesAnyOtherFile(t *testing.T) {
 		*c = pinned(t, d)
 	})
 	refused("another format", func(d string, c *Config) {
-		reseal(d, c, func(b []byte) []byte { b[7] = '2'; return b })
+		reseal(d, c, func(b []byte) []byte { b[7] = '1'; return b })
 	})
-	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:88] }) })
+	refused("only a header", func(d string, c *Config) { reseal(d, c, func(b []byte) []byte { return b[:96] }) })
 	refused("section past the end", func(d string, c *Config) {
 		reseal(d, c, func(b []byte) []byte { binary.LittleEndian.PutUint64(b[24+8*4:], 1<<40); return b })
 	})
@@ -675,10 +752,10 @@ func TestOpenRefusesAnyOtherFile(t *testing.T) {
 // A hash proves the bytes, not that a buggy builder wrote sensible ones: damaged
 // contents may give wrong answers or an error, but never a crash.
 func TestDamagedContentsNeverPanic(t *testing.T) {
-	dir, _ := build(t, Options{ScanLimit: 1}, formatRows()...)
+	dir := buildBoth(t, Options{ScanLimit: 1}, append(formatRows(), overtureRows()...)...)
 	clean, _ := os.ReadFile(filepath.Join(dir, IndexFile))
 	manifest, _ := os.ReadFile(filepath.Join(dir, ManifestFile))
-	for at := 88; at < len(clean); at++ {
+	for at := 96; at < len(clean); at++ {
 		other := directory(t)
 		raw := bytes.Clone(clean)
 		raw[at] = 0xff
@@ -695,9 +772,11 @@ func TestDamagedContentsNeverPanic(t *testing.T) {
 		if e != nil {
 			continue
 		}
-		for _, q := range []string{"r", "road", "m", "ರ", "zz", "g road"} {
+		for _, q := range []string{"r", "road", "m", "ರ", "zz", "g road", "truffles"} {
 			x.Suggest(ctx, Query{Text: q, Limit: 10, Bias: &[2]float64{77.6, 13}}, nil)
+			x.Places(ctx, Query{Text: q, Limit: 10})
 		}
+		x.Place(truffles, nil)
 		x.Close()
 	}
 }
@@ -750,8 +829,12 @@ func TestChangedFileStopsAnswering(t *testing.T) {
 func TestBuildRefusals(t *testing.T) {
 	good := place(1, "Park", .1, 77.6, 13)
 	for name, change := range map[string]func(*Row){
-		"type":              func(r *Row) { r.OSMType = "area" },
-		"id":                func(r *Row) { r.OSMID = 0 },
+		"type":              func(r *Row) { r.ID = "osm:area:1" },
+		"id":                func(r *Row) { r.ID = "osm:node:0" },
+		"id spelling":       func(r *Row) { r.ID = "osm:node:01" },
+		"short uuid":        func(r *Row) { r.ID = "overture:12" },
+		"no Overture file":  func(r *Row) { r.ID = truffles },
+		"details of OSM":    func(r *Row) { r.Details.City = "Bengaluru" },
 		"NaN importance":    func(r *Row) { r.Importance = math.NaN() },
 		"negative weight":   func(r *Row) { r.Importance = -.1 },
 		"importance over 1": func(r *Row) { r.Importance = 1.1 },
@@ -770,9 +853,9 @@ func TestBuildRefusals(t *testing.T) {
 		}
 	}
 	london, unnamed, long := good, good, good
-	london.OSMID, london.Lon, london.Lat = 2, -.1, 51.5
-	unnamed.OSMID, unnamed.Names = 3, map[string]string{"alt_name": "Park Two", "ref": "7"}
-	long.OSMID, long.Names = 4, map[string]string{"name": strings.Repeat("park ", 60)}
+	london.ID, london.Lon, london.Lat = "osm:node:2", -.1, 51.5
+	unnamed.ID, unnamed.Names = "osm:node:3", map[string]string{"alt_name": "Park Two", "ref": "7"}
+	long.ID, long.Names = "osm:node:4", map[string]string{"name": strings.Repeat("park ", 60)}
 	if _, m := build(t, Options{}, good, london, unnamed, long); m.RowsRead != 4 || m.RowsSkipped != 3 || m.Rows != 1 {
 		t.Errorf("skipped rows not counted: %+v", m)
 	}

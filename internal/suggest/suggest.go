@@ -1,21 +1,25 @@
 // Package suggest builds and reads the type-ahead index: one immutable,
-// SHA-256-pinned file of normalised name prefixes, made offline from the
-// restored Nominatim database. It publishes nothing and serves no HTTP.
+// SHA-256-pinned file of normalised name prefixes, made offline from an OSM
+// extract and the Overture places (cmd/maps-suggest-build). It publishes nothing
+// and serves no HTTP.
 //
 // # File format (suggest.idx, little-endian)
 //
-//	0   magic   8 bytes "MAPSUG01"
+//	0   magic   8 bytes "MAPSUG02"
 //	8   u32     rows, keys, blocks, tables
-//	24  u64×8   absolute offsets, contiguous and in this order: rows, records,
-//	            blocks, keys, postings, table directory, tables, end of file
-//	88          first section
+//	24  u64×9   absolute offsets, contiguous and in this order: rows, records,
+//	            blocks, keys, postings, table directory, tables, Overture rows,
+//	            end of file
+//	96          first section
 //
 //	rows        24 bytes each: i32 lon×1e7, i32 lat×1e7, f32 importance, u32 zero,
 //	            u64 offset into records. Row order is importance descending, then
-//	            node < way < relation, then OSM id ascending.
-//	records     type byte 'N' 'W' 'R'; uvarint OSM id; string category; string secondary;
-//	            uvarint label count; per label: string language ("" for name), string
-//	            text; languages ascending. A string is uvarint byte length + UTF-8.
+//	            node < way < relation < Overture, then id ascending.
+//	records     type byte 'N' 'W' 'R' and uvarint OSM id, or 'O' and the 16 bytes of an
+//	            Overture id; string category; string secondary; uvarint label count; per
+//	            label: string language ("" for name), string text; languages ascending;
+//	            for 'O' also the strings street, city, state, postcode, website.
+//	            A string is uvarint byte length + UTF-8.
 //	blocks      16 bytes each, one per BlockKeys keys: u64 offset into keys,
 //	            u64 index of the block's first posting
 //	keys        distinct, byte-ascending, front-coded: uvarint bytes shared with the
@@ -25,6 +29,7 @@
 //	tables      string prefix; uvarint national count; uvarint cell count;
 //	            u32 posting × national; (u32 cell, u32 cumulative end) × cells, cells
 //	            ascending; u32 posting × last end
+//	overture    u32 row, one per 'O' row, Overture ids ascending
 //
 // A table exists for exactly the prefixes (cut at character boundaries) that
 // match more than ScanLimit postings; any other prefix is scanned. It holds the
@@ -40,7 +45,7 @@ import (
 )
 
 const (
-	FormatMagic   = "MAPSUG01"
+	FormatMagic   = "MAPSUG02"
 	IndexFile     = "suggest.idx"
 	ManifestFile  = "manifest.json"
 	MaxQueryBytes = 64  // after normalisation
@@ -70,20 +75,28 @@ var (
 // alt_name, old_name and short_name are searchable. Context is the short admin
 // context, nearest first (locality, city, state).
 type Row struct {
-	OSMType    string // node, way, relation
-	OSMID      int64
+	ID         string // osm:<node|way|relation>:<number> or overture:<uuid>
 	Category   string // class:type
 	Importance float64
 	Lon, Lat   float64
 	Names      map[string]string
 	Context    []string
+	Details    Details // of an Overture row only
 }
 
-// Identity names the database the rows were read from.
+// Details is what the card of an Overture place shows. An OSM place has none
+// here, because the search engine answers for it.
+type Details struct{ Street, City, State, Postcode, Website string }
+
+func (d *Details) fields() [5]*string {
+	return [5]*string{&d.Street, &d.City, &d.State, &d.Postcode, &d.Website}
+}
+
+// Identity names the files the rows were read from. Overture is empty in an
+// index without Overture rows.
 type Identity struct {
-	Source string `json:"source_sha256"`
-	Recipe string `json:"recipe_sha256"`
-	System string `json:"database_system_id"`
+	Source   string `json:"source_sha256"`
+	Overture string `json:"overture_sha256"`
 }
 
 type Manifest struct {
@@ -94,6 +107,7 @@ type Manifest struct {
 	RowsRead     int64   `json:"rows_read"`
 	RowsSkipped  int64   `json:"rows_skipped"` // unnamed or outside India's bounds
 	Rows         int64   `json:"rows"`         // after collapsing duplicates
+	OvertureRows int64   `json:"overture_rows"`
 	Keys         int64   `json:"keys"`
 	Postings     int64   `json:"postings"`
 	Tables       int64   `json:"tables"`
@@ -124,6 +138,12 @@ type Item struct {
 	Secondary string     `json:"secondary"`
 	Category  string     `json:"category"`
 	Point     [2]float64 `json:"point"`
+}
+
+// Place is one Overture place with everything the index holds about it.
+type Place struct {
+	Item
+	Details
 }
 
 // PINLookup answers from the postal directory, which this package does not own.

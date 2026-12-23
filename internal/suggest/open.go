@@ -8,15 +8,18 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"syscall"
 )
 
 const (
-	headerBytes = 88
+	headerBytes = 96
 	rowBytes    = 24
 	blockBytes  = 16
 	cellDegrees = 0.5
@@ -34,9 +37,85 @@ const (
 
 var qualities = [...]float64{exact: QualityExact, start: QualityStart, suffix: QualitySuffix}
 
-const osmTypes = "NWR" // in rank order
+const (
+	kinds    = "NWRO" // in rank order
+	overture = 3
+)
 
-var osmNames = [...]string{"node", "way", "relation"}
+var prefixes = [...]string{"osm:node:", "osm:way:", "osm:relation:", "overture:"}
+
+// ident is a public place id. An OSM number is in lo.
+type ident struct {
+	hi, lo uint64
+	kind   uint8
+}
+
+func parseID(id string) (ident, bool) {
+	for kind, prefix := range prefixes {
+		rest, ok := strings.CutPrefix(id, prefix)
+		if !ok {
+			continue
+		}
+		out := ident{kind: uint8(kind)}
+		if kind == overture {
+			raw, e := hex.DecodeString(strings.ReplaceAll(rest, "-", ""))
+			if e != nil || len(raw) != 16 {
+				return ident{}, false
+			}
+			out.hi, out.lo = binary.BigEndian.Uint64(raw), binary.BigEndian.Uint64(raw[8:])
+		} else {
+			n, e := strconv.ParseInt(rest, 10, 64)
+			if e != nil || n < 1 {
+				return ident{}, false
+			}
+			out.lo = uint64(n)
+		}
+		// Only the one spelling is an id.
+		return out, out.String() == id
+	}
+	return ident{}, false
+}
+
+func (a ident) String() string {
+	if a.kind != overture {
+		return prefixes[a.kind] + strconv.FormatUint(a.lo, 10)
+	}
+	return fmt.Sprintf("%s%08x-%04x-%04x-%04x-%012x", prefixes[overture], a.hi>>32, a.hi>>16&0xffff, a.hi&0xffff, a.lo>>48, a.lo&(1<<48-1))
+}
+
+func (a ident) compare(b ident) int {
+	return cmp.Or(cmp.Compare(a.kind, b.kind), cmp.Compare(a.hi, b.hi), cmp.Compare(a.lo, b.lo))
+}
+
+func (a ident) append(b []byte) []byte {
+	b = append(b, kinds[a.kind])
+	if a.kind != overture {
+		return binary.AppendUvarint(b, a.lo)
+	}
+	return binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint64(b, a.hi), a.lo)
+}
+
+// ident reads what append wrote.
+func (c *cursor) ident() ident {
+	kind := c.take(1)
+	if c.bad {
+		return ident{}
+	}
+	out := ident{kind: uint8(strings.IndexByte(kinds, kind[0]))}
+	switch {
+	case int(out.kind) >= len(kinds):
+		c.fail()
+	case out.kind == overture:
+		if raw := c.take(16); !c.bad {
+			out.hi, out.lo = binary.BigEndian.Uint64(raw), binary.BigEndian.Uint64(raw[8:])
+		}
+	default:
+		if out.lo = c.number(); out.lo > math.MaxInt64 {
+			c.fail()
+		}
+	}
+	return out
+}
 
 func score(quality uint8, importance float32) float64 {
 	return qualities[quality] * (WeightFloor + float64(importance))
@@ -44,13 +123,12 @@ func score(quality uint8, importance float32) float64 {
 
 // rank is what orders two matches of equal score, apart from the row itself.
 type rank struct {
-	id    int64
+	id    ident
 	runes int // characters in the default label
-	typ   uint8
 }
 
 func (a rank) compare(b rank) int {
-	return cmp.Or(cmp.Compare(a.runes, b.runes), cmp.Compare(a.typ, b.typ), cmp.Compare(a.id, b.id))
+	return cmp.Or(cmp.Compare(a.runes, b.runes), a.id.compare(b.id))
 }
 
 // gridIndex is the unclamped cell index along one axis, with the upper edge of
@@ -169,7 +247,7 @@ func pin(ctx context.Context, name, want string, limit int64, keep io.Writer) (*
 type view struct {
 	rows, keys, tables                                  int
 	records, blocks, coded, postings, directory, tabled []byte
-	row                                                 []byte
+	row, overture                                       []byte
 }
 
 func sections(data []byte) (view, error) {
@@ -182,7 +260,7 @@ func sections(data []byte) (view, error) {
 	for i := range count {
 		count[i] = uint64(le.Uint32(data[8+4*i:]))
 	}
-	var at [8]uint64
+	var at [9]uint64
 	for i := range at {
 		at[i] = le.Uint64(data[24+8*i:])
 		if at[i] > uint64(len(data)) || i > 0 && at[i] < at[i-1] {
@@ -192,12 +270,12 @@ func sections(data []byte) (view, error) {
 	section := func(i int) []byte { return data[at[i]:at[i+1]] }
 	rows, keys, blocks, tables := count[0], count[1], count[2], count[3]
 	// Counts are 32-bit, so none of these products can overflow.
-	if at[0] != headerBytes || at[7] != uint64(len(data)) || rows >= 1<<31 || at[1]-at[0] != rowBytes*rows || at[3]-at[2] != blockBytes*blocks ||
-		blocks != (keys+BlockKeys-1)/BlockKeys || (at[5]-at[4])%4 != 0 || at[6]-at[5] != 8*tables {
+	if at[0] != headerBytes || at[8] != uint64(len(data)) || rows >= 1<<31 || at[1]-at[0] != rowBytes*rows || at[3]-at[2] != blockBytes*blocks ||
+		blocks != (keys+BlockKeys-1)/BlockKeys || (at[5]-at[4])%4 != 0 || at[6]-at[5] != 8*tables || (at[8]-at[7])%4 != 0 {
 		return v, ErrUnavailable
 	}
 	return view{rows: int(rows), keys: int(keys), tables: int(tables), row: section(0), records: section(1), blocks: section(2),
-		coded: section(3), postings: section(4), directory: section(5), tabled: section(6)}, nil
+		coded: section(3), postings: section(4), directory: section(5), tabled: section(6), overture: section(7)}, nil
 }
 
 // Open verifies the pinned manifest and the index it pins, then maps the index.

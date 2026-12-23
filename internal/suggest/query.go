@@ -334,21 +334,16 @@ func (v view) record(s *scored) error {
 		return ErrUnavailable
 	}
 	c := cursor{b: v.records[offset:]}
-	kind := c.take(1)
-	id := c.number()
+	id := c.ident()
 	s.category, s.secondary = c.text(), c.text()
 	s.labels = c.number()
 	s.labelBytes = c
 	c.text()
 	first := c.text()
-	typ := -1
-	if len(kind) == 1 {
-		typ = strings.IndexByte(osmTypes, kind[0])
-	}
-	if c.bad || typ < 0 || id > math.MaxInt64 || s.labels == 0 {
+	if c.bad || s.labels == 0 {
 		return ErrUnavailable
 	}
-	s.rank = rank{int64(id), utf8.RuneCount(first), uint8(typ)}
+	s.rank = rank{id, utf8.RuneCount(first)}
 	return nil
 }
 
@@ -385,14 +380,15 @@ func distanceKM(a, b [2]float64) float64 {
 	return 2 * radius * math.Asin(math.Sqrt(min(h, 1)))
 }
 
-func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]Item, error) {
+// matches scores every row a prefix finds, or the best of them where a table answers.
+func (v view) matches(ctx context.Context, prefix []byte, bias *[2]float64) ([]scored, error) {
 	table, found, e := v.table(prefix)
 	if e != nil {
 		return nil, e
 	}
 	var matches []match
 	if found {
-		matches, e = v.candidates(table, prefix, q.Bias)
+		matches, e = v.candidates(table, prefix, bias)
 	} else {
 		matches, e = v.scan(ctx, prefix)
 	}
@@ -405,16 +401,23 @@ func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]
 	le := binary.LittleEndian
 	ranked := make([]scored, len(matches))
 	for i, m := range matches {
-		if uint64(m.row) >= uint64(v.rows) {
-			return nil, ErrUnavailable
+		s, e := v.point(m.row)
+		if e != nil {
+			return nil, e
 		}
-		b := v.row[rowBytes*int(m.row):]
-		s := scored{row: m.row, lon: float64(int32(le.Uint32(b))) / 1e7, lat: float64(int32(le.Uint32(b[4:]))) / 1e7}
-		s.score = score(m.quality, math.Float32frombits(le.Uint32(b[8:])))
-		if q.Bias != nil {
-			s.score /= 1 + distanceKM(*q.Bias, [2]float64{s.lon, s.lat})/DecayKM
+		s.score = score(m.quality, math.Float32frombits(le.Uint32(v.row[rowBytes*int(m.row)+8:])))
+		if bias != nil {
+			s.score /= 1 + distanceKM(*bias, [2]float64{s.lon, s.lat})/DecayKM
 		}
 		ranked[i] = s
+	}
+	return ranked, nil
+}
+
+func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]Item, error) {
+	ranked, e := v.matches(ctx, prefix, q.Bias)
+	if e != nil {
+		return nil, e
 	}
 	slices.SortFunc(ranked, func(a, b scored) int { return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.row, b.row)) })
 	// Only rows that can still be shown need their record read for tie-breaking.
@@ -437,8 +440,120 @@ func (v view) search(ctx context.Context, prefix []byte, q Query, limit int) ([]
 		if e != nil {
 			return nil, e
 		}
-		items = append(items, Item{Kind: "place", ID: "osm:" + osmNames[s.rank.typ] + ":" + strconv.FormatInt(s.rank.id, 10), Label: text,
+		items = append(items, Item{Kind: "place", ID: s.rank.id.String(), Label: text,
 			Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}})
 	}
 	return items, ctx.Err()
+}
+
+// place reads a whole Overture row; s holds its row and point.
+func (v view) place(s *scored, languages []string) (Place, error) {
+	if e := v.record(s); e != nil {
+		return Place{}, e
+	}
+	text, e := s.label(languages)
+	if e != nil || s.rank.id.kind != overture {
+		return Place{}, ErrUnavailable
+	}
+	p := Place{Item: Item{Kind: "place", ID: s.rank.id.String(), Label: text, Secondary: string(s.secondary), Category: string(s.category), Point: [2]float64{s.lon, s.lat}}}
+	c := s.labelBytes
+	for range 2 * s.labels {
+		if c.text(); c.bad {
+			return Place{}, ErrUnavailable
+		}
+	}
+	for _, field := range p.fields() {
+		*field = string(c.text())
+	}
+	if c.bad {
+		return Place{}, ErrUnavailable
+	}
+	return p, nil
+}
+
+func (v view) point(row uint32) (scored, error) {
+	if uint64(row) >= uint64(v.rows) {
+		return scored{}, ErrUnavailable
+	}
+	b := v.row[rowBytes*int(row):]
+	le := binary.LittleEndian
+	return scored{row: row, lon: float64(int32(le.Uint32(b))) / 1e7, lat: float64(int32(le.Uint32(b[4:]))) / 1e7}, nil
+}
+
+// Place returns one Overture place by its id; false when the index has none.
+func (x *Index) Place(id string, languages []string) (Place, bool, error) {
+	want, ok := parseID(id)
+	if x == nil {
+		return Place{}, false, ErrUnavailable
+	}
+	if !ok || want.kind != overture {
+		return Place{}, false, nil
+	}
+	x.lock.RLock()
+	defer x.lock.RUnlock()
+	if e := x.files(); e != nil {
+		return Place{}, false, e
+	}
+	v, damaged := x.view, false
+	read := func(i int) scored {
+		s, e := v.point(binary.LittleEndian.Uint32(v.overture[4*i:]))
+		if e == nil {
+			e = v.record(&s)
+		}
+		damaged = damaged || e != nil
+		return s
+	}
+	count := len(v.overture) / 4
+	i := sort.Search(count, func(i int) bool { return read(i).rank.id.compare(want) >= 0 })
+	if damaged {
+		return Place{}, false, ErrUnavailable
+	}
+	if i == count {
+		return Place{}, false, nil
+	}
+	s := read(i)
+	if s.rank.id != want {
+		return Place{}, false, nil
+	}
+	p, e := v.place(&s, languages)
+	return p, e == nil, e
+}
+
+// Places returns the Overture places a whole search finds, best first.
+func (x *Index) Places(ctx context.Context, q Query) ([]Place, error) {
+	text := Normalize(q.Text)
+	if text == "" || len(text) > MaxQueryBytes || q.Limit < 1 {
+		return nil, nil
+	}
+	if x == nil {
+		return nil, ErrUnavailable
+	}
+	x.lock.RLock()
+	defer x.lock.RUnlock()
+	if e := x.files(); e != nil {
+		return nil, e
+	}
+	ranked, e := x.view.matches(ctx, []byte(text), q.Bias)
+	if e != nil {
+		return nil, e
+	}
+	slices.SortFunc(ranked, func(a, b scored) int { return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.row, b.row)) })
+	out := []Place{}
+	for i := range ranked {
+		if len(out) == q.Limit {
+			break
+		}
+		if e := x.view.record(&ranked[i]); e != nil {
+			return nil, e
+		}
+		if ranked[i].rank.id.kind != overture {
+			continue
+		}
+		p, e := x.view.place(&ranked[i], q.Languages)
+		if e != nil {
+			return nil, e
+		}
+		out = append(out, p)
+	}
+	return out, ctx.Err()
 }

@@ -43,7 +43,7 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	allowed := map[string]bool{"lang": true}
 	switch r.URL.Path {
 	case "/search":
-		allowed["q"], allowed["limit"] = true, true
+		allowed["q"], allowed["limit"], allowed["lon"], allowed["lat"] = true, true, true, true
 	case "/reverse":
 		allowed["lon"], allowed["lat"] = true, true
 	case "/pois":
@@ -73,6 +73,10 @@ func (s *searchService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case strings.HasPrefix(r.URL.Path, "/features/"):
 		id := strings.TrimPrefix(r.URL.Path, "/features/")
+		if strings.HasPrefix(id, "overture:") {
+			s.overturePlace(w, id, lang)
+			return
+		}
 		if !discovery.ValidFeatureID(id) {
 			issue(w, 400, "INVALID_FEATURE_ID")
 			return
@@ -168,11 +172,17 @@ func (s *searchService) search(w http.ResponseWriter, r *http.Request, limit int
 	case "content":
 		issue(w, 503, "PRIVATE_SEARCH_UNAVAILABLE")
 	default:
-		page, e := s.geocoder.Search(r.Context(), p.Text, r.URL.Query().Get("lang"), limit)
+		q := r.URL.Query()
+		bias, ok := biasPoint(q)
+		if !ok {
+			issue(w, 400, "MALFORMED_REQUEST")
+			return
+		}
+		page, e := s.geocoder.Search(r.Context(), p.Text, q.Get("lang"), limit)
 		if e != nil {
 			issue(w, 503, "SEARCH_UNAVAILABLE")
 			return
 		}
-		reply(w, page)
+		reply(w, s.withOverture(r.Context(), page, p.Text, q.Get("lang"), bias, limit))
 	}
 }

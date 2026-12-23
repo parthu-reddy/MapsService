@@ -1,4 +1,4 @@
-import {publicFeatureID} from '../map/model';
+import {publicPlaceID} from '../map/model';
 import {readings} from './readings';
 export type Recent={text:string;place?:{id:string;label:string;secondary:string}};
 const STORED='maps.recent-searches.v1',LIMIT=20;
@@ -13,7 +13,7 @@ function kept(entry:unknown):Recent|null{
  if(!words||new TextEncoder().encode(words).length>128||/^(lonlat|latlon):/i.test(words)||readings(words).length)return null;
  if(place===undefined)return {text:words};
  const {id,label,secondary}=(place??{}) as {id?:unknown;label?:unknown;secondary?:unknown};
- if(!publicFeatureID(id)||typeof label!=='string'||typeof secondary!=='string')return null;
+ if(!publicPlaceID(id)||typeof label!=='string'||typeof secondary!=='string')return null;
  return {text:words,place:{id,label:cut(label),secondary:cut(secondary)}};
 }
 const same=(a:Recent,b:Recent)=>a.text.toLowerCase()===b.text.toLowerCase()||!!a.place&&a.place.id===b.place?.id;

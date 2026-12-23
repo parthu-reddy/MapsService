@@ -28,10 +28,8 @@ import (
 )
 
 var (
-	digest     = regexp.MustCompile(`^[a-f0-9]{64}$`)
-	systemID   = regexp.MustCompile(`^[0-9]{1,20}$`)
-	nameTag    = regexp.MustCompile(`^name:([a-z]{2,3}(?:-[A-Za-z0-9]+)*)$`)
-	validTypes = map[string]uint8{"node": 0, "way": 1, "relation": 2}
+	digest  = regexp.MustCompile(`^[a-f0-9]{64}$`)
+	nameTag = regexp.MustCompile(`^name:([a-z]{2,3}(?:-[A-Za-z0-9]+)*)$`)
 )
 
 // pending is a row before duplicates are collapsed; its variable parts live in
@@ -39,11 +37,10 @@ var (
 type pending struct {
 	record, group       uint64
 	recordLen, groupLen uint32
-	id                  int64
+	id                  ident
 	importance          float32
 	lon, lat            int32
 	runes               int32
-	typ                 uint8
 }
 
 type posting struct {
@@ -133,13 +130,18 @@ func (b *builder) addKey(key string, row uint32) error {
 
 func (b *builder) add(r Row) error {
 	b.read++
-	typ, known := validTypes[r.OSMType]
+	id, known := parseID(r.ID)
 	finite := func(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
-	if !known || r.OSMID <= 0 || r.Category == "" || !utf8.ValidString(r.Category) || !(r.Importance >= 0 && r.Importance <= 1) || !finite(r.Lon) || !finite(r.Lat) {
+	if !known || r.Category == "" || !utf8.ValidString(r.Category) || !(r.Importance >= 0 && r.Importance <= 1) || !finite(r.Lon) || !finite(r.Lat) {
 		return ErrInvalid
 	}
 	for _, c := range r.Context {
 		if !utf8.ValidString(c) {
+			return ErrInvalid
+		}
+	}
+	for _, field := range r.Details.fields() {
+		if !utf8.ValidString(*field) || *field != "" && id.kind != overture {
 			return ErrInvalid
 		}
 	}
@@ -170,14 +172,18 @@ func (b *builder) add(r Row) error {
 	}
 	secondary := strings.Join(context, ", ")
 
-	p := pending{record: uint64(len(b.records)), group: uint64(len(b.groups)), id: r.OSMID, importance: float32(r.Importance),
-		lon: int32(math.Round(r.Lon * 1e7)), lat: int32(math.Round(r.Lat * 1e7)), runes: int32(utf8.RuneCountInString(labels[0].text)), typ: typ}
-	b.records = append(b.records, osmTypes[typ])
-	b.records = binary.AppendUvarint(b.records, uint64(r.OSMID))
+	p := pending{record: uint64(len(b.records)), group: uint64(len(b.groups)), id: id, importance: float32(r.Importance),
+		lon: int32(math.Round(r.Lon * 1e7)), lat: int32(math.Round(r.Lat * 1e7)), runes: int32(utf8.RuneCountInString(labels[0].text))}
+	b.records = id.append(b.records)
 	b.records = appendText(appendText(b.records, r.Category), secondary)
 	b.records = binary.AppendUvarint(b.records, uint64(len(labels)))
 	for _, l := range labels {
 		b.records = appendText(appendText(b.records, l.language), l.text)
+	}
+	if id.kind == overture {
+		for _, field := range r.Details.fields() {
+			b.records = appendText(b.records, *field)
+		}
 	}
 	p.recordLen = uint32(uint64(len(b.records)) - p.record)
 
@@ -222,7 +228,7 @@ func (b *builder) collapse() []pending {
 	slices.SortFunc(order, func(i, j uint32) int {
 		x, y := b.rows[i], b.rows[j]
 		// The record and point only make the order independent of the input's.
-		return cmp.Or(cmp.Compare(y.importance, x.importance), cmp.Compare(x.typ, y.typ), cmp.Compare(x.id, y.id),
+		return cmp.Or(cmp.Compare(y.importance, x.importance), x.id.compare(y.id),
 			bytes.Compare(b.record(x), b.record(y)), cmp.Compare(x.lon, y.lon), cmp.Compare(x.lat, y.lat))
 	})
 	best := make([]uint32, len(order)) // by position: the position that is kept
@@ -239,10 +245,10 @@ func (b *builder) collapse() []pending {
 			}
 		}
 	}
-	// Nominatim stores one row per class, so one OSM object can arrive twice.
+	// One id is one item, however often it arrives.
 	merge(func(i, j uint32) int {
 		x, y := b.rows[order[i]], b.rows[order[j]]
-		return cmp.Or(cmp.Compare(x.id, y.id), cmp.Compare(x.typ, y.typ))
+		return x.id.compare(y.id)
 	})
 	positions = slices.DeleteFunc(positions, func(i uint32) bool { return best[i] != i })
 	group := func(i uint32) []byte {
@@ -324,7 +330,7 @@ func (r ranker) better(a, b match) int {
 	if c := cmp.Compare(score(b.quality, y.importance), score(a.quality, x.importance)); c != 0 {
 		return c
 	}
-	if c := (rank{x.id, int(x.runes), x.typ}).compare(rank{y.id, int(y.runes), y.typ}); c != 0 {
+	if c := (rank{x.id, int(x.runes)}).compare(rank{y.id, int(y.runes)}); c != 0 {
 		return c
 	}
 	return cmp.Or(cmp.Compare(a.row, b.row), cmp.Compare(a.quality, b.quality))
@@ -549,7 +555,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	if ctx.Err() != nil {
 		return Manifest{}, ctx.Err()
 	}
-	if info, e := os.Stat(out); e != nil || !info.IsDir() || !digest.MatchString(id.Source) || !digest.MatchString(id.Recipe) || !systemID.MatchString(id.System) || rows == nil {
+	if info, e := os.Stat(out); e != nil || !info.IsDir() || !digest.MatchString(id.Source) || id.Overture != "" && !digest.MatchString(id.Overture) || rows == nil {
 		return Manifest{}, ErrInvalid
 	}
 	limit := o.ScanLimit
@@ -579,6 +585,17 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		return Manifest{}, ErrInvalid
 	}
 	final := b.collapse()
+	places := []uint32{}
+	for i, r := range final {
+		if r.id.kind == overture {
+			places = append(places, uint32(i))
+		}
+	}
+	// Overture places and the file they are from come together or not at all.
+	if (len(places) > 0) != (id.Overture != "") {
+		return Manifest{}, ErrInvalid
+	}
+	slices.SortFunc(places, func(i, j uint32) int { return final[i].id.compare(final[j].id) })
 	keys, list, e := b.index()
 	if e != nil {
 		return Manifest{}, e
@@ -603,7 +620,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 	}
 	at := uint64(headerBytes)
 	header = le.AppendUint64(header, at)
-	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes} {
+	for _, size := range []uint64{rowBytes * uint64(len(final)), records, uint64(len(blocks)), uint64(len(coded)), 4 * uint64(len(list)), 8 * uint64(len(tables)), tableBytes, 4 * uint64(len(places))} {
 		at += size
 		header = le.AppendUint64(header, at)
 	}
@@ -647,6 +664,9 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		for _, t := range tables {
 			write(t.encoded)
 		}
+		for _, v := range places {
+			write(le.AppendUint32(scratch[:0], v))
+		}
 		return errors.Join(failed, ctx.Err())
 	}); e != nil {
 		return Manifest{}, cmp.Or(ctx.Err(), e)
@@ -657,7 +677,7 @@ func Build(ctx context.Context, out string, id Identity, rows func(yield func(Ro
 		}
 	}()
 	m = Manifest{Identity: id, IndexRecipe: Recipe(), IndexSHA: hex.EncodeToString(hash.Sum(nil)), Bytes: int64(at),
-		RowsRead: b.read, RowsSkipped: b.skipped, Rows: int64(len(final)), Keys: int64(len(keys)), Postings: int64(len(list)), Tables: int64(len(tables)),
+		RowsRead: b.read, RowsSkipped: b.skipped, Rows: int64(len(final)), OvertureRows: int64(len(places)), Keys: int64(len(keys)), Postings: int64(len(list)), Tables: int64(len(tables)),
 		BuildSeconds: time.Since(began).Seconds(), PeakRSSBytes: peakRSS()}
 	raw, e := json.Marshal(m)
 	if e != nil {

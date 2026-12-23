@@ -99,6 +99,27 @@ class RouteLatency(unittest.TestCase):
         self.assertNotIn('check_hostname = False', check.LATENCY_PROBE)
 
 
+class OverturePlaces(unittest.TestCase):
+    CASE = dict(query='scoops', id='overture:0000049d-5431-44b2-8711-a2a83cd4d597', point=[77.59, 12.97])
+
+    def run_with(self, **changed):
+        feature = dict(id=self.CASE['id'], geometry=dict(type='Point', coordinates=self.CASE['point']))
+        answers = dict(suggest=dict(suggestions=[dict(id=self.CASE['id'])]), search=dict(features=[feature]), features=dict(features=[feature]))
+        answers.update(changed)
+        client = mock.Mock()
+        client.request.side_effect = lambda url: (200, answers[url.split('/')[1].split('?')[0]])
+        results = {}
+        check.overture_checks(client, '/', dict(suggest=dict(cases=[self.CASE])), results, {})
+        return results['overture_places']
+
+    def test_a_place_must_be_typed_searched_and_opened(self):
+        self.assertTrue(self.run_with())
+        self.assertFalse(self.run_with(suggest=dict(suggestions=[])))
+        self.assertFalse(self.run_with(search=dict(features=[])))
+        self.assertFalse(self.run_with(features=None))
+        self.assertFalse(self.run_with(features=dict(features=[dict(id=self.CASE['id'], geometry=dict(coordinates=[77.6, 12.97]))])))
+
+
 class MemoryLimits(unittest.TestCase):
     def test_limits_are_the_compose_memory_limits(self):
         services = json.loads((ROOT/'deploy/compose.production.json').read_text())['services']

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ship the retained all-India routing and postal builds to the staging VM (deploy Phase 12).
+"""Ship the retained all-India routing, postal and type-ahead builds to the staging VM (deploy Phase 12).
 
 Nothing is rebuilt. config/deploy/national-services.json pins every input by SHA-256:
 
@@ -8,7 +8,7 @@ Nothing is rebuilt. config/deploy/national-services.json pins every input by SHA
     python3 scripts/deploy/national_services.py check     # read-only: every shipped file on the VM matches its pin (exit 2 if not)
 
 `prepare` refuses a source that is not admitted for this host (stack_build.H6_ADMITTED_SOURCES for OSM,
-stack_build.POSTAL_ADMITTED_SOURCES for the PIN boundaries), any file whose hash differs from its pin, and inputs built
+stack_build.POSTAL_ADMITTED_SOURCES for the PIN boundaries, stack_build.OVERTURE_ADMITTED_SOURCES for places), any file whose hash differs from its pin, and inputs built
 from different sources. It writes .tools/deploy/oracle-staging/national-services/{shipment.json,adjacency.json}; file
 hashes are cached by (size, mtime) so an unchanged 4.7 GB graph is not hashed again.
 
@@ -122,6 +122,9 @@ def plan(config, cache):
     postal, routing = config['postal'], config['routing']
     if postal['source_sha256'] not in stack_build.POSTAL_ADMITTED_SOURCES:
         raise Refused('postal source is not admitted for this host (stack_build.POSTAL_ADMITTED_SOURCES)')
+    suggest = config['suggest']
+    if suggest['overture_sha256'] not in stack_build.OVERTURE_ADMITTED_SOURCES:
+        raise Refused('Overture source is not admitted for this host (stack_build.OVERTURE_ADMITTED_SOURCES)')
     files = []
 
     def pinned(local, vm, sha):
@@ -147,6 +150,12 @@ def plan(config, cache):
     pinned(postal['index_file'], f'{DATA}/postal/index.json', postal['index_sha256'])
     if json.loads((ROOT/postal['index_file']).read_text())['source_sha256'] != postal['source_sha256']:
         raise Refused('postal index was built from another source')
+    index = ROOT/suggest['directory']
+    pinned(index/'manifest.json', f'{DATA}/suggest/manifest.json', suggest['manifest_sha256'])
+    built = json.loads((index/'manifest.json').read_text())
+    if (built['source_sha256'], built['overture_sha256']) != (config['osm_source_sha256'], suggest['overture_sha256']):
+        raise Refused('type-ahead index was built from another source')
+    pinned(index/'suggest.idx', f'{DATA}/suggest/suggest.idx', built['index_sha256'])
     return files
 
 
@@ -317,6 +326,7 @@ def release_config(shipment, config, basemap_release, listen='0.0.0.0:8794', eng
                                   index_sha256=files[f'{DATA}/postal/index.json']),
                     adjacency=f'{DATA}/postal/adjacency.json', adjacency_sha256=files[f'{DATA}/postal/adjacency.json']),
         search=search_config(config, search_manifest),
+        suggest=dict(directory=f'{DATA}/suggest', manifest_sha256=files[f'{DATA}/suggest/manifest.json']), overture_notice=config['suggest']['notice'],
         basemap_release=basemap_release, assets_url='http://assets:8793', osm_notice=config['osm_notice'], postal_notice=config['postal']['notice'])
     if routing['build_sha256'] != national['routing']['build_sha256']:
         raise Refused('shipment and configuration disagree on the routing build')

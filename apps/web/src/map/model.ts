@@ -15,6 +15,11 @@ export function publicFeatureID(value:unknown):value is string {
   const match=/^osm:(node|way|relation):([1-9][0-9]{0,18})$/.exec(value);
   return !!match&&(match[2].length<19||match[2]<='9223372036854775807');
 }
+/** A place a search can give: an OpenStreetMap feature, or an Overture place by its UUID. Tiles name only the first. */
+export function publicPlaceID(value:unknown):value is string {
+  return publicFeatureID(value)||overturePlace(value);
+}
+export const overturePlace=(value:unknown):value is string=>typeof value==='string'&&/^overture:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export function numberIn(raw:string,min:number,max:number):number {
   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw))throw Error('Enter a finite number.');
   const n=Number(raw);if(!Number.isFinite(n)||n<min||n>max)throw Error(`Enter a number from ${min} to ${max}.`);return n;
@@ -41,7 +46,7 @@ export function parseView(search:string):{view:View;filters:Filters;selection?:P
   const group=(keys:string[])=>{const count=keys.filter(k=>q.has(k)).length;if(count&&count!==keys.length)throw Error('Incomplete public selection.');return !!count;};
   if(q.has('corners')&&(!q.has('pin')||!['0','1'].includes(q.get('corners')!)))throw Error('Invalid postal corner filter.');
   if(group(['pin','postal_release'])){if(!/^[0-9]{6}$/.test(q.get('pin')!)||!uuid.test(q.get('postal_release')!))throw Error('Invalid postal selection.');selection.pin={code:q.get('pin')!,release:q.get('postal_release')!,...(q.get('corners')==='1'?{corners:true}:{})};}
-  if(group(['feature','search_release','index'])){if(!publicFeatureID(q.get('feature'))||!uuid.test(q.get('search_release')!)||!/^sha256:[a-f0-9]{64}$/.test(q.get('index')!))throw Error('Invalid search selection.');selection.search={id:q.get('feature')!,release:q.get('search_release')!,index:q.get('index')!};}
+  if(group(['feature','search_release','index'])){if(!publicPlaceID(q.get('feature'))||!uuid.test(q.get('search_release')!)||!/^sha256:[a-f0-9]{64}$/.test(q.get('index')!))throw Error('Invalid search selection.');selection.search={id:q.get('feature')!,release:q.get('search_release')!,index:q.get('index')!};}
   if(group(['tile','tile_release'])){if(!publicFeatureID(q.get('tile'))||! /^[a-f0-9]{64}$/.test(q.get('tile_release')!))throw Error('Invalid tile selection.');selection.tile={id:q.get('tile')!,release:q.get('tile_release')!};}
   const mapScope=q.get('map_scope');if(mapScope!==null&&mapScope!=='india'&&mapScope!=='regional')throw Error('Unknown map coverage.');
   return {view:v,filters:validateFilters(f),...(Object.keys(selection).length?{selection}:{}),...(mapScope?{mapScope:mapScope as MapScope}:{})};

@@ -1,5 +1,5 @@
 {
-  "description": "Phase 12 (docs/deployment/OracleStagingDeployment/Phase12_NationalServices): the retained national builds the staging VM serves. Paths are relative to the repository. national_services.py prepare hash-verifies each against these pins before anything is sent; national_services_check.py derives its independent samples from the same local files. Admission: OSM India extract ac4a79b5 (H6, 3 Dec 2026) and the Kaggle postal source fda259ea (user decision 3 Nov 2026, served on this host by the 3 Dec 2026 decision).",
+  "description": "Phase 12 (docs/deployment/OracleStagingDeployment/Phase12_NationalServices): the retained national builds the staging VM serves. Paths are relative to the repository. national_services.py prepare hash-verifies each against these pins before anything is sent; national_services_check.py derives its independent samples from the same local files. Admission: OSM India extract ac4a79b5 (H6, 3 Dec 2026) and the Kaggle postal source fda259ea (user decision 3 Nov 2026, served on this host by the 3 Dec 2026 decision), and the Overture places file f9435768 (user decision 23 Dec 2026), served only through the type-ahead index.",
   "server_data": "/opt/maps/data",
   "routing": {
     "graph_directory": ".tools/national/india-routing/20261206T-valhalla-3.9.3",
@@ -22,6 +22,17 @@
     "index_file": ".tools/national/postal-geometry/20261029T111556.295407Z/index.json",
     "index_sha256": "c23b24c6eb70905ef6b444aac3c72e6ad14713b2063a96ec49c20475c2df7f69",
     "notice": "PIN boundaries: All India Pincode Boundary (19,312 polygons), Kaggle version 1, distributed under CC0 1.0 and described by its mirror as data.gov.in (GODL-India). Boundaries are approximations, not survey records."
+  },
+  "suggest": {
+    "directory": ".tools/suggest/india-20261223",
+    "manifest_sha256": "e13c7c4217e028de32a9a9a931e6f66b8f4fcd88e985ef3b27c3a6cf73e7350f",
+    "overture_sha256": "f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1",
+    "notice": "Business and place listings: Overture Maps Foundation, 2026-12-16 release: data from Meta, Microsoft, DAC, Uberall, PinMeTo, OpenTravel and Birdeye (CDLA Permissive 2.0), Foursquare (Copyright 2024 Foursquare Labs, Inc. All rights reserved. Apache 2.0; transformed to the Overture schema) and AllThePlaces (CC0 1.0).",
+    "cases": [
+      {"query": "apollo pharmacy", "id": "overture:2401df2b-b1cb-4bfc-b9b4-90b7ef8b03d2", "point": [80.206348, 13.091601]},
+      {"query": "hdfc bank", "id": "overture:b1a1f21d-b79a-4e38-9903-283b26877fe0", "point": [72.813442, 18.988842]},
+      {"query": "truffles st marks", "id": "overture:6c425cc9-df3c-4434-940f-9d4da17ae3d0", "point": [77.60096, 12.971812]}
+    ]
   },
   "places": {
     "role": "Oracle only (national_services_check.py place_search): the named-settlement points file, read by the check, never shipped or served. Search is served by the national Nominatim build (config/deploy/national-search.json).",

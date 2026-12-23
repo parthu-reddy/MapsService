@@ -34,6 +34,11 @@ const {chromium,firefox,webkit,devices}=createRequire(new URL('../../tests/e2e/p
 mkdirSync(out,{recursive:true});
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'};
 const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,AT='2026-12-23T10:00:00.000000Z',csrf='c'.repeat(43);
+// One Overture place as the built index gives it; the preview adds it to the answers, the live site has to know it itself.
+const OVERTURE={id:'overture:6c425cc9-df3c-4434-940f-9d4da17ae3d0',name:'Truffles St. Marks',point:[77.60096,12.971812],category:'overture:burger_restaurant',street:"22, St Mark's Rd"};
+const overtureFeature={id:OVERTURE.id,name:OVERTURE.name,category:OVERTURE.category,names:{},address:{'addr:street':OVERTURE.street,'addr:city':'Bengaluru','addr:state':'Karnataka'},
+ details:{website:'https://truffles.example/'},geometry:{type:'Point',coordinates:OVERTURE.point},geometry_status:'available',supported_coverage:true,distance_m:null,
+ label:{text:`${OVERTURE.name}, ${OVERTURE.street}, Bengaluru, Karnataka`,language:null,basis:'overture_places'}};
 const results=[];
 
 /** This checkout's map bundle as internal/mapassets would serve it, at the live bundle's address. */
@@ -76,12 +81,20 @@ async function answers(context,state){
    const live=await ask(route,{postData:{...request.postDataJSON(),alternatives:false}}),value=await live.json();
    return live.ok()&&value.routes?route.fulfill({response:live,json:{...value,alternatives_supported:request.postDataJSON().locations.length===2}}):route.fulfill({response:live});
   }
+  if(at.endsWith('/search/features/'+OVERTURE.id)){
+   const search=new URL(url);search.pathname=at.replace(/features\/[^/]+$/,'search');search.search=new URLSearchParams({q:'Bengaluru',limit:'1',lang:'en'});
+   const live=await ask(route,{url:search.href}),page=await live.json();
+   return route.fulfill({response:live,json:{...page,features:[overtureFeature]}});
+  }
+  // The live search may not know the map's position yet.
+  if(at.endsWith('/search/search')){const search=new URL(url);search.searchParams.delete('lon');search.searchParams.delete('lat');return route.fulfill({response:await ask(route,{url:search.href})});}
   if(at.endsWith('/suggest')){
    state.suggested++;
    const search=new URL(url);search.pathname=at.replace(/suggest$/,'search');search.search=new URLSearchParams({q:url.searchParams.get('q')??'',limit:'5',lang:'en'});
    const live=await ask(route,{url:search.href}),page=await live.json();
    if(!live.ok()||!page.features)return route.fulfill({response:live});
    const suggestions=page.features.filter(f=>f.geometry?.type==='Point').map(f=>({kind:'place',id:f.id,label:f.label.text,secondary:'Bengaluru',category:f.category??'',point:f.geometry.coordinates}));
+   if(/^truffles/i.test(url.searchParams.get('q')))suggestions.push({kind:'place',id:OVERTURE.id,label:OVERTURE.name,secondary:OVERTURE.street+', Bengaluru, Karnataka',category:OVERTURE.category,point:OVERTURE.point});
    return route.fulfill({response:live,json:{release:page.release,suggestions,exhaustive:false}});
   }
   if(at.startsWith(API+'maps-session/')){
@@ -180,6 +193,17 @@ await visit('desktop',chromium,desktop,{},async(p,check,state)=>{
   await status(p,'Directions status','Directions ready.');await p.waitForTimeout(1200);
  });
  if(preview)await check('signed-out-asked-for-nothing-private',async()=>{need(!state.private.length,'asked: '+state.private.join(', '));return state.suggested+' suggestion requests';});
+});
+await visit('overture',chromium,desktop,{},async(p,check)=>{
+ await check('map',()=>loads(p));
+ await check('a-business-opens-with-its-own-credit',async()=>{
+  await button(p,'Search places or PIN codes').click();await p.waitForTimeout(700);
+  await pick(p,field(p,'Search places, addresses, PIN codes'),'truffles st marks',/Truffles St\. Marks/);
+  const card=p.getByLabel('Selected search detail');await seen(card.getByRole('heading',{level:3,name:/Truffles St\. Marks/}));await seen(button(p,'Directions to here'));
+  need(!await card.getByText('From OpenStreetMap').count(),'the place is credited to OpenStreetMap');
+  await seen(card.getByText(/Overture Maps/).or(card.locator('summary')));await p.waitForTimeout(1500);
+  need(/Overture Maps/.test(await card.textContent()),'the place does not name Overture Maps');
+ });
 });
 await visit('dark',chromium,{...desktop,colorScheme:'dark'},{},async(p,check)=>{
  await check('map',()=>loads(p));await suggestion(p,check);await route(p,check);

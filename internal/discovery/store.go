@@ -29,11 +29,13 @@ type Release struct {
 	EffectiveAt        *time.Time `json:"source_effective_at"`
 	ProductionAdmitted bool       `json:"production_admitted"`
 }
+
+// Feature is one place. OSMType and OSMID are empty for a place that is not from OpenStreetMap.
 type Feature struct {
 	Label          *Label            `json:"label,omitempty"`
 	ID             string            `json:"id"`
-	OSMType        string            `json:"osm_type"`
-	OSMID          string            `json:"osm_id"`
+	OSMType        string            `json:"osm_type,omitempty"`
+	OSMID          string            `json:"osm_id,omitempty"`
 	Name           *string           `json:"name"`
 	Category       *string           `json:"category"`
 	Names          map[string]string `json:"names"`
