@@ -128,6 +128,22 @@ def judge(needs, runs):
     return missing
 
 
+def retried(rows, retries):
+    """Put each retry (suite, run, reason, its rows) in place of the same test's failure; returns what was replaced.
+    A retry may not add a test that had no failure, and one that failed again changes nothing."""
+    replaced = []
+    for suite, run, reason, again in retries:
+        for browser, title, result in again:
+            before = [i for i, (b, t, r) in enumerate(rows.get(suite, [])) if (b, t, r) == (browser, title, 'failed')]
+            if not before:
+                raise SystemExit(f'nothing to retry: {suite} {browser}: "{title}"')
+            if result == 'passed':
+                for i in before:
+                    rows[suite][i] = (browser, title, 'passed')
+                replaced.append({'suite': suite, 'browser': browser, 'test': title, 'retry': run, 'why_the_first_run_failed': reason})
+    return replaced
+
+
 def named(pairs):
     found = {}
     for pair in pairs:
@@ -142,11 +158,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('runs', nargs='+')
     parser.add_argument('--earlier', action='append', default=[])
+    parser.add_argument('--retry', action='append', default=[], metavar='SUITE=RUN:REASON', help='a rerun of failed tests alone; the first failure stays in the receipt')
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     runs, earlier = named(args.runs), named(args.earlier)
     raw = {suite: [json.loads((ROOT/run/'playwright.json').read_text()) for run in paths] for suite, paths in runs.items()}
     rows = {suite: [row for report in reports for row in tests(report)] for suite, reports in raw.items()}
+    retries = []
+    for text in args.retry:
+        pair, _, reason = text.partition(':')
+        if not reason.strip():
+            raise SystemExit('a retry needs the reason its first run failed')
+        for suite, (run,) in named([pair]).items():
+            report = json.loads((ROOT/run/'playwright.json').read_text())
+            retries.append((suite, run, reason.strip(), list(tests(report))))
+            runs[suite].append(run)
+            raw[suite].append(report)
+    replaced = retried(rows, retries)
     ledger, state = json.loads((ROOT/LEDGER).read_text()), json.loads((ROOT/STATE).read_text())
     by_id, commit = {r['scenario_id']: r for r in ledger['rows']}, subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     recorded, open_, now = [], {}, datetime.now(timezone.utc).isoformat()
@@ -171,7 +199,8 @@ def main():
                     artifacts.append({'path': copy, 'sha256': sha(ROOT/copy)})
             matrix[suite] = {b: sorted({t for browser, t, _ in rows[suite] if browser == b and t.startswith(tuple(titles))}) for b in browsers}
         result = f'{folder}/browser-steps.json'
-        dump(ROOT/result, {'schema_version': 1, 'id': check, 'verdict': 'passed', 'commit': commit, 'passed_tests': matrix, 'earlier_receipt': row['out_of_date_receipt'], 'limitations': LIMITS})
+        again = [r for r in replaced if r['suite'] in needs and r['test'].startswith(tuple(needs[r['suite']][0]))]
+        dump(ROOT/result, {'schema_version': 1, 'id': check, 'verdict': 'passed', 'commit': commit, 'passed_tests': matrix, 'selective_retries': again, 'earlier_receipt': row['out_of_date_receipt'], 'limitations': LIMITS})
         spans = [(datetime.fromisoformat(r['stats']['startTime'].replace('Z', '+00:00')), r['stats']['duration']) for s in needs for r in raw[s]]
         scope = 'Browser steps of the original procedure on the rebuilt page: ' + '; '.join(
             f"{suite} tests ({', '.join(t.strip() for t in titles)}) in {len(browsers)} browser{'s' if len(browsers) > 1 else ''}" for suite, (titles, browsers) in needs.items()) + '.'

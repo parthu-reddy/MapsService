@@ -26,6 +26,19 @@ class Rerun(unittest.TestCase):
     def test_a_later_pass_does_not_hide_a_failure(self):
         self.assertTrue(rerun.judge(self.needs, {'map': [('webkit', 'two does a thing', 'failed'), *self.full]}))
 
+    def test_a_named_retry_replaces_only_its_own_failure_and_is_listed(self):
+        failed = ('webkit', 'two does a thing', 'failed')
+        def rows(): return {'map': [*self.full[:3], failed]}
+        again = rows()
+        listed = rerun.retried(again, [('map', 'run-2', 'load', [(*failed[:2], 'passed')])])
+        self.assertEqual(rerun.judge(self.needs, again), [])
+        self.assertEqual([(r['browser'], r['test'], r['retry'], r['why_the_first_run_failed']) for r in listed], [('webkit', 'two does a thing', 'run-2', 'load')])
+        again = rows()
+        self.assertEqual(rerun.retried(again, [('map', 'run-2', 'load', [failed])]), [])
+        self.assertTrue(rerun.judge(self.needs, again))
+        with self.assertRaises(SystemExit):
+            rerun.retried(rows(), [('map', 'run-2', 'load', [self.full[0]])])
+
     def test_a_suite_that_was_not_given_is_missing(self):
         self.assertEqual(len(rerun.judge(self.needs, {})), 4)
 
