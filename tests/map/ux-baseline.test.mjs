@@ -24,9 +24,9 @@ function measured(samples,browsers=Object.keys(PROJECTS)){
     frame_rate:browsers.includes('chromium-desktop')?{renderer:'software',browser:'chromium-desktop',gestures:{pan:{...gesture},zoom:{...gesture},rotate:{...gesture}}}:null};
 }
 let run=0;
-async function record(value,extra=[]){
+async function record(value,extra=[],see=()=>{}){
   const out=join(root,'out'+run++),lines=[];
-  const code=await main(['--origin','http://127.0.0.1:1','--out',out,'--samples','2','--dist',dist,...extra],{record:async()=>value,write:l=>lines.push(l)});
+  const code=await main(['--origin','http://127.0.0.1:1','--out',out,'--samples','2','--dist',dist,...extra],{record:async o=>{see(o);return value;},write:l=>lines.push(l)});
   const read=name=>existsSync(join(out,name))?JSON.parse(readFileSync(join(out,name),'utf8')):null;
   return {code,out,read,text:lines.join('\n')};
 }
@@ -166,6 +166,13 @@ test('a run limited to one browser is written as partial',async()=>{
   assert.equal(result.code,0,result.text);
   assert.ok(result.read('baseline.partial.json'));
   assert.equal(result.read('baseline.json'),null);
+});
+test('a run of page loads only times no interaction and is never written as a baseline',async()=>{
+  let asked;const own=measured(2,['chromium-desktop','webkit-ios-emulated']);
+  for(const entry of Object.values(own.browsers))entry.interactions={};
+  const result=await record(own,['--loads-only'],o=>{asked=o.interactions;});
+  assert.equal(result.code,0,result.text);
+  assert.deepEqual([asked,result.read('loads.json').inputs,result.read('baseline.json')],[[],[],null]);
 });
 test('the hard time limit ends the run and closes open browsers',async()=>{
   let closed=false;

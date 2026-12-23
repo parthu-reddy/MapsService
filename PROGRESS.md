@@ -1,3 +1,14 @@
+## Maps page: offline searches, one wording file, and an honest acceptance count — 23 December 2026
+
+Ledger **407/507 passed, 100 remaining** (491 before). Nothing failed: 84 passes used screens of the old page and are marked out of date.
+
+- **Live on maps.labouffe.in** (`d03315f5f`, 365 s): a search, PIN or route asked for while offline waits and goes on when the connection is back. The PIN retry button shows again.
+- **Checked on the live site, once:** 29 of 29, now with Firefox and the offline search. The first map tile is asked for after 2.9 s on a desktop (12.4 s in phase 1) and 3.4 s on
+  an emulated iPhone (10.6 s), which misses the 3.0 s limit. Moving the map stays at 60 frames a second.
+- **Receipts:** 61 rebound to their exact bytes, 46 wait for the evidence drive, which gives an input/output error.
+- **Open:** where to build the India type-ahead index (U3), and housekeeping (P9.8). **Not tested:** real phones, screen readers, desktop Safari, Studio with a real account.
+  More in the [phase 9 record](docs/implementation-plan/LiquidGlassMapsUX/Phase9_VerifyAndShip/checklist.md#record-23-december-2026).
+
 ## Search, directions, saved places, Studio and the new map look are live — 23 December 2026
 
 - **Live on maps.labouffe.in:** Liquid Glass phases 5 to 8 as built, CI/CD phase 7 and ApiGateway pull request 13. Two ships: the gateway alone, then page,

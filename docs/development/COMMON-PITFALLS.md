@@ -145,6 +145,8 @@ from prevention that still depends on following the instructions.
 | [CP-140](#cp-140-a-job-that-needs-another-can-still-run-when-that-one-was-skipped) | CI workflows | With a status function in `if`, ask for `needs.<job>.result == 'success'` for every needed job. |
 | [CP-141](#cp-141-a-map-font-can-be-missing-or-split-letters-and-every-test-still-passes) | Map labels, fonts | Look at a picture of joined letters per script; fail unless the script's own font file was served. |
 | [CP-142](#cp-142-a-change-to-the-map-bundle-is-not-shipped-until-its-hash-is-pinned) | Map bundle, ship | Prepare and pin the bundle in the commit that changes its files; preview the page with that bundle. |
+| [CP-143](#cp-143-code-that-compares-the-words-of-a-message-breaks-when-the-words-change) | Page wording | Compare with the wording file's entry, never with typed words |
+| [CP-144](#cp-144-a-check-that-crashes-can-look-like-a-check-that-passed) | Push, private data | Run the scan as its own step; go on only after reading a finished result |
 
 ## CP-001: Isolate the boundary being tested
 
@@ -6153,3 +6155,17 @@ have served a page that refuses its bundle, so no map. The browser check of the 
 
 Prevention rules: after a change to the bundle, run `scripts/deploy/national_basemap.py prepare --build DIR --out NEW_DIR --pin` and commit the pin. `stack.py`
 now refuses a pinned bundle whose files differ from the page's list (`map_data_bundle_differs_from_page`), before anything reaches the server.
+
+## CP-143: Code that compares the words of a message breaks when the words change
+
+**LiquidGlassMapsUX P8.8, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase8_CartographyAndComfort/mistakes_and_improvements.md)): the PIN retry button was
+shown only for a message with certain words. The wording was improved, and the button never appeared again. No test failed.
+
+Prevention rule: decide from the entry in `apps/web/src/shell/copy.ts` or from an error kind. `tests/map/comfort.test.mjs` refuses a comparison with typed words.
+
+## CP-144: A check that crashes can look like a check that passed
+
+**LiquidGlassMapsUX P9.7, 23 December 2026** ([record](../implementation-plan/LiquidGlassMapsUX/Phase9_VerifyAndShip/checklist.md)): the search for secrets before a push stopped
+with an error of its own. The push stood after it in the same command and went ahead. The repeated search found nothing.
+
+Prevention rule: never put a push after a check in one command unless the check's failure, crash included, stops it.

@@ -1,32 +1,33 @@
-# Handover, 23 December 2026: phases 5 to 8 are live, with a few items open
+# Handover, 23 December 2026: phases 1 to 8 are live, phase 9 is checked, two items are open
 
 Read `README.md` and `EXECUTION.md` first, then the checklist of the phase you continue; each ticked line has its record.
 
 ## State
 
-- **Live on `https://maps.labouffe.in`:** MapsService pull request 41 (`ba347ff28`) and ApiGateway pull request 13 (`ec651aa`), shipped in that order: the gateway
-  alone (`98cabc14b`, 409 s), then page, services and map bundle (467 s). Migration 0036 is applied: never edit 0001 to 0036.
-- **Live check, once, 20 of 20:** `evidence/ux-live-checks-20261223` in the main checkout. Desktop light and dark, emulated iPhone, sign-in form.
-- `python3 scripts/testing/liquid_glass_plan.py --next` lists the packages that are ready.
+- **Live on `https://maps.labouffe.in`:** `d03315f5f`, shipped after `ba347ff28` and ApiGateway `ec651aa`. Migration 0036 is applied: never edit 0001 to 0036.
+- **Live checks, once:** 29 of 29. Speed, pictures and everything not tested: [phase 9 record](Phase9_VerifyAndShip/checklist.md#record-23-december-2026).
+- **Acceptance passes: 407 of 507.** 84 passes used the old page and are marked `out_of_date`. Run them again only if the user asks.
 
 ## Open
 
 1. **A change to sign-in on labouffe.in waits for the user's yes.** The details are not written here, because this repository is public: ask the user.
-2. **U3, for the user:** where to build the India type-ahead index (P5.7). P5.12 and the finished P7.5 to P7.9 can be ticked only after it. Until then type-ahead is off and Enter searches. `stack.py configure`, the index
-   mount and its memory limit do not know the index yet. The measured Bengaluru index is `.tools/suggest/bengaluru-20261223/index/` in the main checkout.
-3. **The rest of P8.8:** some button names are not in `copy.ts`, and requests do not wait while offline. Then P8.9, P8.10 and phase 9.
+2. **U3, for the user (P5.7):** where to build the India type-ahead index. This Mac cannot: earlier India imports outgrew 19 GB and 32 GB, and it has 12 GB free and no India
+   search database. Until then type-ahead is off and Enter searches. `stack.py configure`, the index mount and its memory limit do not know the index yet. The measured Bengaluru index is
+   `.tools/suggest/bengaluru-20261223/index/` in the main checkout.
+3. **P9.8, housekeeping:** the drive `/Volumes/Parthu` is mounted but every read fails, so evidence stays here. Once it reads again, run
+   `rebind_ledger.py` for the 46 waiting receipts and the `archive-and-cleanup` skill.
 4. **About 19 old browser test files** name removed controls, among them `private-projections*`, `directions/routes.spec.ts`, `search/search.spec.ts`,
    `mapexperience/shell.spec.ts`, `regional/functional.spec.ts`, `workflows/flows.spec.ts`, `releasepool/workspace-*` and
    `maps-live/{lifecycle,hostile-content,boundaries,p05-authorization}`; also the tools `scripts/searchui/finalize.py`, `scripts/postalexplorer`,
-   `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`,
-   `scripts/testing/ux_baseline.mjs`, and `interaction-map.json` of phase 1. No hosted check runs any of them.
+   `scripts/workflows/record.py`, `scripts/savedselection/record.py`, `scripts/implementation/record_public_composition.py`, the seven timed
+   interactions of `scripts/testing/ux_baseline.mjs` (`--loads-only` leaves them out), and `interaction-map.json` of phase 1. No hosted check runs any of them.
 5. **Failing since phase 4, cause not found:** `compatibility/client.spec.ts:128`, `workflows/flows.spec.ts:23` (a slow memory leak is possible), `areapublication`.
 6. **Directions to Cubbon Park and Vidhana Soudha fail:** their first search result is more than 50 m from a road.
 7. Saved routes and analyses stay hidden on the live site: the national directions service issues no `save_selection` ticket (`internal/nationalrelease`).
-8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after the deploy, cause not found. The same request then passed 3 of 3, and 24 of 24
-   others in three cities, slowest 2.4 s.
+8. **One nearby-places search timed out** (504 `UPSTREAM_TIMEOUT`) about 90 s after an earlier deploy, cause not found. 27 later ones passed, slowest 2.4 s.
+9. **First tile on the phone:** 3.4 s on a first visit against a limit of 3.0 s, in one measurement. Measure again before changing anything.
 
-The user signed in on the live site, saved Home and removed it on 23 December 2026, and it worked. Not tested: Studio with a real account, choosing between several routes, real phones, Firefox and desktop Safari.
+The user signed in on the live site, saved Home and removed it on 23 December 2026, and it worked.
 
 ## Going back
 

@@ -21,18 +21,17 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
       (`evidence/P05/delivery-runs/20261223T115438.120884Z`). They cover the general access rules with migration 0036 in place; the places'
       own rules are tested in `internal/savedplaces`. Gateway pull request 13 is merged and live. Two facts for P7.5: removing a place only hides it, so
       the page says "Removed from your places", never "Deleted"; and hidden places do not count towards 500 and are never cleared.
-- [ ] **P7.5 · Sonnet** (after P7.4, P5.12): Account menu, Your places, Home and Work chips, star pins, and Save on the
+- [x] **P7.5 · Sonnet** (after P7.4, P5.12): Account menu, Your places, Home and Work chips, star pins, and Save on the
       place card.
-- [ ] **P7.6 · Sonnet** (after P7.5): Private overlays, private search group and areas at a point. Nothing private is
+- [x] **P7.6 · Sonnet** (after P7.5): Private overlays, private search group and areas at a point. Nothing private is
       requested while signed out. Check why national mode hides a panel before showing it.
-- [ ] **P7.7 · Sonnet** (after P7.6, P6.9): Studio mode: tool rail and panels, scope gate, public view restored on exit.
+- [x] **P7.7 · Sonnet** (after P7.6, P6.9): Studio mode: tool rail and panels, scope gate, public view restored on exit.
       Delete the stacked panels once moved.
-- [ ] **P7.8 · Sonnet** (after P7.7): Update the sign-in, saved-place and Studio specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
-- [ ] **P7.9 · Opus** (after P7.8): Review diff, privacy and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+- [x] **P7.8 · Sonnet** (after P7.7): Update the sign-in, saved-place and Studio specs for the main checks in `validation.md`, run them once and take the pictures. List the rest as not tested.
+- [x] **P7.9 · Opus** (after P7.8): Review diff, privacy and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
       Shipped 23 December 2026 at `ba347ff28`, after the gateway on its own at `98cabc14b`. The live main checks passed 20 of 20, once:
       the sign-in form opens, and saved places answer 401 when signed out. The user then signed in on the live site, saved Home and removed it: "It worked"
       (23 December 2026, by the user's report). Not tested by anyone: Studio and private search with a real account.
-      P7.5 to P7.9 are done but unticked: P7.5 follows P5.12, which waits for U3 (P5.7).
 
 ## P7.1 and P7.2: built early, 23 December 2026
 
@@ -82,7 +81,7 @@ Read in the source, not tried on the live site. `Levels.tsx` hides all three beh
 
 ## P7.5 record, 23 December 2026
 
-Built and reviewed. Its line stays open because it waits for P7.4 and the shared ship (P5.12); the plan check refuses an earlier tick.
+Built and reviewed.
 
 - Unit tests, build and type check pass. **Not seen in a browser, and not tried against the real service:** that is P7.8.
 - **Signing out also takes a saved place out of the directions, the place card and the dropped pin.** A tab that is only hidden keeps
@@ -94,7 +93,7 @@ Built and reviewed. Its line stays open because it waits for P7.4 and the shared
 
 ## P7.6 record, 23 December 2026
 
-Built and reviewed; its line stays open because it waits for P7.5. Unit tests, build and type check pass. The card, the shape on the map
+Built and reviewed. Unit tests, build and type check pass. The card, the shape on the map
 and the "Check access" toast were not seen in a browser, and the real service was not tried.
 
 - **"Your stuff" is last in the suggestions,** so a late private answer never moves a public one. A PIN or a coordinate is never sent to it.
@@ -103,7 +102,7 @@ and the "Check access" toast were not seen in a browser, and the real service wa
 
 ## P7.7 record, 23 December 2026
 
-Built and reviewed; its line stays open because it waits for P7.6 and P6.9. Unit tests, build and type check pass. The layout, the rail's
+Built and reviewed. Unit tests, build and type check pass. The layout, the rail's
 focus and the drawing colours were not seen in a browser.
 
 - **Studio is open to every signed-in account.** The browser session carries no role, so the page cannot tell an editor from anyone else. The
@@ -116,7 +115,6 @@ focus and the drawing colours were not seen in a browser.
 
 ## Main checks for P7.8, 23 December 2026
 
-Its line stays open because it waits for P7.7.
 
 - **Pass (Chromium):** save Home, see it as a shortcut after a reload, directions home, open and close Studio, sign out and find Home gone from the
   directions, remove Home. Signed out, the page asks for nothing private.

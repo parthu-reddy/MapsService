@@ -3,8 +3,10 @@
  *
  *   node scripts/testing/ux_baseline.mjs --origin https://HOST --out DIR
  *        [--samples 5] [--browsers chromium-desktop,webkit-ios-emulated] [--dist apps/web/dist]
- *        [--max-seconds 900] [--dry-run]
+ *        [--max-seconds 900] [--dry-run] [--loads-only]
  *
+ * --loads-only leaves out the seven timed interactions, whose controls belong to the page before phase 4, and writes
+ * DIR/loads.json: page loads, frame rate and accessibility only.
  * Writes DIR/baseline.json (only when every measurement succeeded and it matches baseline.schema.json) and
  * DIR/raw/*.json. A run with any failed measurement writes DIR/baseline.failed.json instead and exits 1.
  * A load fails without a tile request, or when a same-origin request answers 429 or 5xx, breaks or never finishes; an
@@ -186,20 +188,20 @@ export function bundle(dist){
   return {dist:inside&&!inside.startsWith('..')&&!isAbsolute(inside)?inside:'outside the repository',files,totals:{js:total(/\.m?js$/),css:total(/\.css$/)}};
 }
 export function options(argv){
-  const {values}=parseArgs({args:argv,options:{origin:{type:'string'},out:{type:'string'},samples:{type:'string',default:'5'},browsers:{type:'string'},dist:{type:'string'},'max-seconds':{type:'string',default:'900'},'dry-run':{type:'boolean',default:false}}});
+  const {values}=parseArgs({args:argv,options:{origin:{type:'string'},out:{type:'string'},samples:{type:'string',default:'5'},browsers:{type:'string'},dist:{type:'string'},'max-seconds':{type:'string',default:'900'},'dry-run':{type:'boolean',default:false},'loads-only':{type:'boolean',default:false}}});
   if(!values.origin||!values.out)throw Error('--origin and --out are required');
   const samples=Number(values.samples),maxSeconds=Number(values['max-seconds']);
   if(!Number.isInteger(samples)||samples<1||samples>10)throw Error('--samples must be an integer from 1 to 10');
   if(!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>3600)throw Error('--max-seconds must be above 0 and at most 3600');
   const browsers=values.browsers?[...new Set(values.browsers.split(','))]:Object.keys(PROJECTS);
   for(const name of browsers)if(!Object.hasOwn(PROJECTS,name))throw Error('unknown browser '+name+'; choose from '+Object.keys(PROJECTS).join(', '));
-  return {origin:checkOrigin(values.origin),out:resolve(values.out),samples,browsers,dist:resolve(values.dist??join(ROOT,'apps/web/dist')),maxSeconds,dryRun:values['dry-run']};
+  return {origin:checkOrigin(values.origin),out:resolve(values.out),samples,browsers,dist:resolve(values.dist??join(ROOT,'apps/web/dist')),maxSeconds,dryRun:values['dry-run'],interactions:values['loads-only']?[]:INTERACTIONS};
 }
 export function plan(o){
   return {origin:o.origin,out:o.out,samples:o.samples,browsers:o.browsers,max_seconds:o.maxSeconds,
-    per_browser:[`${o.samples} cold loads in fresh contexts, each followed by one warm load`,'axe-core on the home view',`${o.samples} runs of each of ${INTERACTIONS.length} interactions`],
-    frame_rate:o.browsers.includes(DESKTOP)?'3 s each of pan, zoom and rotate on '+DESKTOP:'not run',interactions:INTERACTIONS,
-    output:o.browsers.length===Object.keys(PROJECTS).length?'baseline.json':'baseline.partial.json'};
+    per_browser:[`${o.samples} cold loads in fresh contexts, each followed by one warm load`,'axe-core on the home view',`${o.samples} runs of each of ${o.interactions.length} interactions`],
+    frame_rate:o.browsers.includes(DESKTOP)?'3 s each of pan, zoom and rotate on '+DESKTOP:'not run',interactions:o.interactions,
+    output:!o.interactions.length?'loads.json':o.browsers.length===Object.keys(PROJECTS).length?'baseline.json':'baseline.partial.json'};
 }
 
 // ---- functions evaluated inside the page
@@ -370,7 +372,7 @@ function toolkit(){
   return {playwright:need('@playwright/test'),axe:readFileSync(need.resolve('axe-core/axe.min.js'),'utf8'),playwright_version:pinned['@playwright/test'],axe_version:pinned['axe-core']};
 }
 /** One browser at a time, one page at a time: nothing is requested beyond what the page itself asks for. */
-async function collect({origin,browsers,samples},{opened,log}){
+async function collect({origin,browsers,samples,interactions},{opened,log}){
   const tools=toolkit(),result={playwright_version:tools.playwright_version,axe_version:tools.axe_version,browsers:{},frame_rate:null,raw:{}};
   for(const name of browsers){
     const {device,use}=PROJECTS[name],{browserName,channel,launchOptions={}}=use;
@@ -448,10 +450,10 @@ async function collect({origin,browsers,samples},{opened,log}){
       }
       await context.close();
     }
-    const panels=stop.reason?null:await session();
+    const panels=stop.reason||!interactions.length?null:await session();
     // Without a ready map the panels can still be tried; the load samples already record that failure.
     const ready=panels&&await open(panels.page,origin).then(()=>true,()=>false);
-    for(const item of INTERACTIONS){
+    for(const item of interactions){
       const runs=[];
       for(let i=0;i<samples;i++){
         if(stop.reason){runs.push({ok:false,ms:null,message:stop.reason});continue;}
@@ -490,7 +492,7 @@ export async function main(argv,{record=collect,write=console.log}={}){
   try{measured=await bounded(o.maxSeconds,opened=>record(o,{opened,log:line=>process.stderr.write(line+'\n')}));}
   catch(e){write('recording stopped: '+sanitize(e.message));return 3;}
   const document={schema_version:1,origin:o.origin,samples:o.samples,provenance:provenance(measured),comparability:COMPARABILITY,
-    inputs:INTERACTIONS,browsers:measured.browsers,frame_rate:measured.frame_rate,bundle:built};
+    inputs:o.interactions,browsers:measured.browsers,frame_rate:measured.frame_rate,bundle:built};
   mkdirSync(join(o.out,'raw'),{recursive:true});
   const save=(name,value)=>writeFileSync(join(o.out,name),JSON.stringify(value,null,1)+'\n');
   for(const [name,value] of Object.entries(measured.raw??{}))save(join('raw',name),value);
@@ -500,6 +502,7 @@ export async function main(argv,{record=collect,write=console.log}={}){
     write(`FAILED: ${found.length} measurement(s); wrote ${join(o.out,'baseline.failed.json')} and no baseline\n`+found.join('\n'));
     return 1;
   }
+  if(!o.interactions.length){save('loads.json',document);write('wrote '+join(o.out,'loads.json'));return 0;}
   const errors=validate(document,o.browsers);
   if(errors.length){save('baseline.failed.json',document);write('baseline does not match its schema:\n'+errors.slice(0,20).join('\n'));return 2;}
   const name=partial?'baseline.partial.json':'baseline.json';

@@ -23,7 +23,7 @@ Each line is one work package: ID, model, what it waits for, and what it deliver
 - [x] **P8.8 · Sonnet** (after P8.7, P5.12, P6.9, P7.9): Move every visible string to `copy.ts`. Automatic theme, motion
       fixes, hints, haptics and the offline message, tests first.
 - [x] **P8.9 · Sonnet** (after P8.8): Run the main checks in `validation.md` once and take the pictures. List the rest as not tested.
-- [ ] **P8.10 · Opus** (after P8.6, P8.9): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
+- [x] **P8.10 · Opus** (after P8.6, P8.9): Review diff and pictures, commit, ship through a Sonnet agent, one staging check. `PROGRESS.md` and lessons.
 
 ## P8.1 record
 
